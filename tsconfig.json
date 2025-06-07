@@ -10,23 +10,30 @@
     "moduleDetection": "force",
     "noEmit": true,
     "composite": true,
-    
+
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
-    
+
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    
+
     "skipLibCheck": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
   "include": [],
-  "references": []
+  "references": [
+    {
+      "path": "./apps/server"
+    },
+    {
+      "path": "./apps/client"
+    }
+  ]
 }

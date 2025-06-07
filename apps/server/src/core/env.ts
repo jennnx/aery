@@ -25,13 +25,9 @@ const EnvSchema = z.object({
   GEMINI_API_KEY: z.string().optional(),
 
   // App
-  NODE_ENV: z
-    .enum(['development', 'production', 'test'])
-    .default('development'),
+  NODE_ENV: z.enum(['development', 'production', 'test']),
   PORT: z.string().transform(Number).default('3000'),
-  LOG_LEVEL: z
-    .enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal'])
-    .default('info'),
+  LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
