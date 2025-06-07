@@ -1,3 +1,4 @@
+import { authRouter } from './modules/auth/auth.routes';
 import { cors } from 'hono/cors';
 import { contextMiddleware } from './middlewares/context';
 import { loggerMiddleware } from './middlewares/logger';
@@ -44,8 +45,7 @@ export function createApp(bindings: AppBindings) {
   // app.use('/api/*', authGuard())
 
   // TODO: Mount feature routers here
-  // Example:
-  // app.route('/auth', authRouter)
+  app.route('/auth', authRouter);
   // app.route('/api/users', usersRouter)
   app.route('/api/health', healthRouter);
 

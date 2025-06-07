@@ -1,3 +1,6 @@
+import { ZodError } from 'zod/v4';
+import { defaultLogger } from './logger';
+
 export class AppError extends Error {
   constructor(
     public code: string,
@@ -6,6 +9,26 @@ export class AppError extends Error {
   ) {
     super(message);
     this.name = 'AppError';
+  }
+
+  static fromUnknown(error: unknown): AppError {
+    if (error instanceof AppError) {
+      return error;
+    }
+    if (error instanceof Error) {
+      return new InternalError(error.message);
+    }
+    if (typeof error === 'string') {
+      return new InternalError(error);
+    }
+
+    if (error instanceof ZodError) {
+      return new ValidationError(error.message);
+    }
+
+    defaultLogger.error({ error }, 'Unknown error');
+
+    return new InternalError('Unknown error');
   }
 }
 

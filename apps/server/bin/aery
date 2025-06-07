@@ -45,7 +45,7 @@ Creates a ${hasResource ? 'full CRUD' : 'minimal'} module structure.
 ${
   hasResource
     ? `import { zValidator } from '@hono/zod-validator'
-import { aery } from '$/app'
+import { aery } from '$/core/factory'
 import { ${pascal}Service } from './${kebab}.service'
 import { Create${pascal}RequestSchema, Update${pascal}RequestSchema } from './${kebab}.schemas'
 import { NotFoundError } from '$/core/errors'
@@ -110,7 +110,7 @@ ${camel}Router.delete('/:id', async (c) => {
 
   return c.json({ ok: true })
 })`
-    : `import { aery } from '$/app'
+    : `import { aery } from '$/core/factory'
 
 export const ${camel}Router = aery()
 

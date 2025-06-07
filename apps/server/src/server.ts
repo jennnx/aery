@@ -13,7 +13,7 @@ const bindings = createBindings();
 const app = createApp(bindings);
 
 // Start server
-const port = env.PORT || 3000;
+const port = env.PORT;
 
 console.log('');
 console.log('          🧘✨ zen server');

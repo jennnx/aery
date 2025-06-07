@@ -105,6 +105,24 @@ modules/auth/
 
 ## Error Handling
 
+### Safe Error Handling Pattern
+
+Always use the `safe()` function instead of try/catch (unless technically infeasible):
+
+```typescript
+type Safe<T> = [true, T] | [false, AppError];
+```
+
+```typescript
+// Sync: parse JSON safely
+const [ok, data] = safe(() => JSON.parse(jsonString));
+
+// Async: database query safely
+const [ok, user] = await safe(prisma.user.findFirst());
+```
+
+See `test/core/safe.test.ts` for more examples.
+
 ### Throwing Errors
 
 ```typescript

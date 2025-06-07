@@ -15,7 +15,7 @@ Creates a new feature module with minimal structure.
 1. `src/modules/[name]/[name].routes.ts`:
 
 ```typescript
-import { aery } from '$/app'
+import { aery } from '$/core/factory'
 
 export const [name]Router = aery()
 
@@ -148,7 +148,7 @@ Creates a full CRUD module with all the files from basic `make:module` PLUS:
 
 ```typescript
 import { zValidator } from '@hono/zod-validator'
-import { aery } from '$/app'
+import { aery } from '$/core/factory'
 import { [Name]Service } from './[name].service'
 import { Create[Name]RequestSchema, Update[Name]RequestSchema } from './[name].schemas'
 import { NotFoundError } from '$/core/errors'
@@ -568,7 +568,7 @@ Creates a new feature module with minimal structure.
 1. `src/modules/[name]/[name].routes.ts`:
 
 ```typescript
-import { aery } from '$/app'
+import { aery } from '$/core/factory'
 
 export const [name]Router = aery()
 
@@ -731,7 +731,7 @@ Creates a full CRUD module with all the files from basic `make:module` PLUS:
 
 ```typescript
 import { zValidator } from '@hono/zod-validator'
-import { aery } from '$/app'
+import { aery } from '$/core/factory'
 import { [Name]Service } from './[name].service'
 import { Create[Name]RequestSchema, Update[Name]RequestSchema } from './[name].schemas'
 import { NotFoundError } from '$/core/errors'
@@ -1149,7 +1149,7 @@ Creates a new feature module with minimal structure.
 1. `src/modules/[name]/[name].routes.ts`:
 
 ```typescript
-import { aery } from '$/app'
+import { aery } from '$/core/factory'
 
 export const [name]Router = aery()
 
@@ -1312,7 +1312,7 @@ Creates a full CRUD module with all the files from basic `make:module` PLUS:
 
 ```typescript
 import { zValidator } from '@hono/zod-validator'
-import { aery } from '$/app'
+import { aery } from '$/core/factory'
 import { [Name]Service } from './[name].service'
 import { Create[Name]RequestSchema, Update[Name]RequestSchema } from './[name].schemas'
 import { NotFoundError } from '$/core/errors'

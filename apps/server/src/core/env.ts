@@ -16,17 +16,22 @@ const EnvSchema = z.object({
   RESEND_API_KEY: z.string(),
 
   // OAuth (optional for now)
-  GOOGLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_CLIENT_ID: z.string(),
+  GOOGLE_CLIENT_SECRET: z.string(),
 
   // AI APIs (optional for now)
   OPENAI_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
 
+  // WorkOS
+  WORKOS_CLIENT_ID: z.string(),
+  WORKOS_API_KEY: z.string(),
+  WORKOS_COOKIE_PASSWORD: z.string(),
+
   // App
   NODE_ENV: z.enum(['development', 'production', 'test']),
-  PORT: z.string().transform(Number).default('3000'),
+  PORT: z.string().transform(Number).default('8282'),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']),
 });
 
