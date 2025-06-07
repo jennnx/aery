@@ -19,9 +19,9 @@ src/
 ├── generated/      # Generated Prisma client & Zod schemas
 │   └── prisma/     # Prisma client types
 │       └── zod/    # Zod schemas from Prisma models
-├── app.ts          # Factory & main app composition
+├── app.ts          # Main app composition
 ├── server.ts       # Minimal entry point
-├── core/           # Infrastructure (DI, errors, clients)
+├── core/           # Infrastructure (DI, errors, clients, factory)
 ├── middlewares/    # Global middleware
 └── modules/        # Feature modules (auth, webhooks, as well as their specific tests, etc.)
 prisma/             # Multi-file Prisma schemas
@@ -173,8 +173,9 @@ pnpm build  # Build for production
 ```
 
 Configuration in `rspack.config.mjs`:
+
 - **SWC** for TypeScript compilation targeting Node 22
-- **Path alias** `$` maps to `src/` directory  
+- **Path alias** `$` maps to `src/` directory
 - **Module resolution** via `tsconfig.json` integration
 - **ES modules** output with externalized Node.js dependencies
 
@@ -237,22 +238,27 @@ We use the new `prisma-client` generator for better control and visibility:
 
 ```typescript
 // PrismaClient comes from generated directory
-import { PrismaClient } from '$/generated/prisma/client'
+import { PrismaClient } from "$/generated/prisma/client";
 
 // Types and Zod schemas come from zod-prisma-types generator
-import { User, UserSchema, UserCreateInputSchema } from '$/generated/prisma/zod'
+import {
+  User,
+  UserSchema,
+  UserCreateInputSchema,
+} from "$/generated/prisma/zod";
 
 // Usage remains the same
-const prisma = new PrismaClient()
+const prisma = new PrismaClient();
 
 // IMPORTANT: Schemas are real Zod schemas with runtime validation!
-const result = UserSchema.safeParse(data) // Runtime type checking
+const result = UserSchema.safeParse(data); // Runtime type checking
 if (result.success) {
   // result.data is fully typed as User
 }
 ```
 
 Key differences:
+
 - Client generates into `src/generated/prisma/client/`
 - Types/Zod schemas in `src/generated/prisma/zod/`
 - Schemas provide both TypeScript types AND runtime validation

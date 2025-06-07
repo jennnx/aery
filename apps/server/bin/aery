@@ -10,32 +10,32 @@ const flags = args.slice(2);
 // Helper to format names
 const toPascalCase = str =>
   str
-    .split("-")
+    .split('-')
     .map(s => s.charAt(0).toUpperCase() + s.slice(1))
-    .join("");
+    .join('');
 const toKebabCase = str =>
   str
-    .replace(/([A-Z])/g, "-$1")
+    .replace(/([A-Z])/g, '-$1')
     .toLowerCase()
-    .replace(/^-/, "");
+    .replace(/^-/, '');
 
 // Command definitions
 const commands = {
-  "make:module": {
-    description: "Creates a new feature module",
-    usage: "make:module [name] [-r]",
+  'make:module': {
+    description: 'Creates a new feature module',
+    usage: 'make:module [name] [-r]',
     flags: {
-      "-r": "Create full CRUD resource with repository and service methods",
+      '-r': 'Create full CRUD resource with repository and service methods',
     },
     getInstructions: (itemName, flags) => {
-      const hasResource = flags.includes("-r");
+      const hasResource = flags.includes('-r');
       const kebab = toKebabCase(itemName);
       const pascal = toPascalCase(itemName);
       const camel = kebab.replace(/-([a-z])/g, g => g[1].toUpperCase());
 
-      let instructions = `*\`make:module ${itemName}${hasResource ? " -r" : ""}\`*
+      let instructions = `*\`make:module ${itemName}${hasResource ? ' -r' : ''}\`*
 
-Creates a ${hasResource ? "full CRUD" : "minimal"} module structure.
+Creates a ${hasResource ? 'full CRUD' : 'minimal'} module structure.
 
 **Files to create:**
 
@@ -165,7 +165,7 @@ export class ${pascal}Service {
     await this.repository.delete(id)
   }
 }`
-    : `import type { PrismaClient } from '@prisma/client'
+    : `import type { PrismaClient } from '$/generated/prisma/client'
 import type { Logger } from 'pino'
 
 export class ${pascal}Service {
@@ -182,28 +182,18 @@ export class ${pascal}Service {
 3. \`src/modules/${kebab}/${kebab}.schemas.ts\`:
 
 \`\`\`typescript
-import { z } from 'zod'
+import type { z } from 'zod'
+// Import generated Zod schemas for Prisma models
+import { ${pascal}Schema, ${pascal}CreateInputSchema, ${pascal}UpdateInputSchema } from '$/generated/prisma/zod'
 
-// Request schemas
-export const Create${pascal}RequestSchema = z.object({
-  // Define fields here
-})
+export { ${pascal}Schema }
+export const Create${pascal}RequestSchema = ${pascal}CreateInputSchema
+export const Update${pascal}RequestSchema = ${pascal}UpdateInputSchema
 
-export const Update${pascal}RequestSchema = z.object({
-  // Define fields here
-})
-
-// Response schemas
-export const ${pascal}ResponseSchema = z.object({
-  id: z.string(),
-  createdAt: z.date(),
-  updatedAt: z.date()
-})
-
-// Type exports
+// Type exports - re-export generated types
+export type ${pascal} = z.infer<typeof ${pascal}Schema>
 export type Create${pascal}Request = z.infer<typeof Create${pascal}RequestSchema>
-export type Update${pascal}Request = z.infer<typeof Update${pascal}RequestSchema>
-export type ${pascal}Response = z.infer<typeof ${pascal}ResponseSchema>
+export type Update${pascal}Request = z.infer<typeof Update${pascal}RequestSchema>  
 \`\`\`
 
 4. \`src/modules/${kebab}/tests/${kebab}.service.test.ts\`:
@@ -236,7 +226,7 @@ describe('${pascal}Service', () => {
 5. \`src/modules/${kebab}/${kebab}.repository.ts\`:
 
 \`\`\`typescript
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '$/generated/prisma/client'
 import type { Create${pascal}Request, Update${pascal}Request, ${pascal}Response } from './${kebab}.schemas'
 
 export class ${pascal}Repository {
@@ -329,41 +319,45 @@ describe('${pascal}Repository', () => {
   app.route('/${kebab}', ${camel}Router)
   \`\`\`
 
+**Important Notes:**
+
+- **Generated schemas**: The schemas file now imports and extends generated Zod schemas from Prisma
+- **Light wrappers**: Schema files should be thin wrappers that pick/extend generated schemas rather than defining everything from scratch
+- **Type safety**: All types come from generated schemas for maximum accuracy
+- **Prisma client**: Use the generated client from \`$/generated/prisma/client\`
+
 **Naming conventions:**
 
-- \`${kebab}\` = lowercase, kebab-case
+- \`${kebab}\` = lowercase, kebab-case  
 - \`${pascal}\` = PascalCase`;
 
       return instructions;
     },
   },
 
-  "make:model": {
-    description: "Creates a Prisma model",
-    usage: "make:model [name] [-f]",
+  'make:model': {
+    description: 'Creates a Prisma model',
+    usage: 'make:model [name] [-f]',
     flags: {
-      "-f": "Also create test factory",
+      '-f': 'Also create test factory',
     },
     getInstructions: (itemName, flags) => {
-      const hasFactory = flags.includes("-f");
+      const hasFactory = flags.includes('-f');
       const pascal = toPascalCase(itemName);
       const kebab = toKebabCase(itemName);
       const camel = kebab.replace(/-([a-z])/g, g => g[1].toUpperCase());
 
-      let instructions = `*\`make:model ${itemName}${hasFactory ? " -f" : ""}\`*
+      let instructions = `*\`make:model ${itemName}${hasFactory ? ' -f' : ''}\`*
 
 Creates or updates a Prisma schema file.
 
-**If** \`prisma/schema/[module].prisma\` exists where module is inferred from context or explicitly provided:
+**If** \`prisma/models/${kebab}.prisma\` already exists:
 
 - Add the model to the existing file
 
-**Otherwise** create \`prisma/schema/${kebab}.prisma\`:
+**Otherwise** create \`prisma/models/${kebab}.prisma\`:
 
 \`\`\`prisma
-// This file is part of the multi-file Prisma schema.
-// Learn more: https://pris.ly/d/prisma-schema
-
 model ${pascal} {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
@@ -381,7 +375,7 @@ model ${pascal} {
 \`\`\`typescript
 import { faker } from '@faker-js/faker'
 import { prisma } from '$/core/prisma'
-import type { ${pascal} } from '@prisma/client'
+import type { ${pascal} } from '$/generated/prisma/zod'
 
 export async function create${pascal}(overrides?: Partial<${pascal}>): Promise<${pascal}> {
   return prisma.${camel}.create({
@@ -409,38 +403,26 @@ export function build${pascal}(overrides?: Partial<${pascal}>): ${pascal} {
 
 **After creating the model:**
 
-1. **Check if a module exists** with matching name (e.g., \`${kebab}\` module for \`${pascal}\` model)
-2. **If module exists**, ask the user:
-   \`\`\`
-   ⚡ A module named '${kebab}' exists. Would you like to update ${kebab}.schemas.ts with auto-generated Prisma Zod types? (y/n)
-   \`\`\`
-3. **If user confirms**, update the schemas file to use generated types
-
-**Also update** \`prisma/schema/base.prisma\` to include the generator if not present:
-
-\`\`\`prisma
-generator zod {
-  provider                         = "zod-prisma-types"
-  output                           = "../src/generated/prisma/zod"
-  createRelationValuesTypes        = true
-  createPartialTypes               = true
-  createOptionalDefaultValuesTypes = true
-  createInputTypes                 = true
-}
-\`\`\`
+1. **Run** \`pnpm db:generate\` to generate the Prisma client and Zod schemas
+2. **Check if a module exists** with matching name (e.g., \`${kebab}\` module for \`${pascal}\` model)
+3. **If module exists**, the generated schemas are automatically available at:
+   - \`$/generated/prisma/zod\` for Zod schemas
+   - \`$/generated/prisma/client\` for Prisma client types
+4. **Update module schemas** to use the generated schemas as base
 
 **Naming conventions:**
 
 - Model name = PascalCase singular (e.g., \`${pascal}\`)
-- Table will be auto-pluralized by Prisma`;
+- Table will be auto-pluralized by Prisma
+- Generated types available immediately after \`pnpm db:generate\``;
 
       return instructions;
     },
   },
 
-  "make:factory": {
-    description: "Creates a test factory for an existing model",
-    usage: "make:factory [model]",
+  'make:factory': {
+    description: 'Creates a test factory for an existing model',
+    usage: 'make:factory [model]',
     getInstructions: itemName => {
       const pascal = toPascalCase(itemName);
       const kebab = toKebabCase(itemName);
@@ -455,7 +437,7 @@ Creates a test factory for an existing Prisma model.
 \`\`\`typescript
 import { faker } from '@faker-js/faker'
 import { prisma } from '$/core/prisma'
-import type { ${pascal} } from '@prisma/client'
+import type { ${pascal} } from '$/generated/prisma/zod'
 
 export async function create${pascal}(overrides?: Partial<${pascal}>): Promise<${pascal}> {
   return prisma.${camel}.create({
@@ -478,18 +460,21 @@ export function build${pascal}(overrides?: Partial<${pascal}>): ${pascal} {
 }
 \`\`\`
 
-**Note:** The model must already exist in Prisma schema.`;
+**Notes:**
+- The model must already exist in Prisma schema
+- Types are imported from generated schemas for accuracy
+- Use \`build${pascal}\` for in-memory objects, \`create${pascal}\` for database records`;
     },
   },
 
-  "make:job": {
-    description: "Creates a background job",
-    usage: "make:job [name] [-m module]",
+  'make:job': {
+    description: 'Creates a background job',
+    usage: 'make:job [name] [-m module]',
     flags: {
-      "-m": "Place job in module folder",
+      '-m': 'Place job in module folder',
     },
     getInstructions: (itemName, flags) => {
-      const moduleIndex = flags.indexOf("-m");
+      const moduleIndex = flags.indexOf('-m');
       const module = moduleIndex !== -1 ? flags[moduleIndex + 1] : null;
       const pascal = toPascalCase(itemName);
       const kebab = toKebabCase(itemName);
@@ -499,9 +484,9 @@ export function build${pascal}(overrides?: Partial<${pascal}>): ${pascal} {
         ? `src/modules/${module}/jobs/${kebab}.job.ts`
         : `src/jobs/${kebab}.job.ts`;
 
-      return `*\`make:job ${itemName}${module ? ` -m ${module}` : ""}\`*
+      return `*\`make:job ${itemName}${module ? ` -m ${module}` : ''}\`*
 
-Creates a background job${module ? ` in the ${module} module` : ""}.
+Creates a background job${module ? ` in the ${module} module` : ''}.
 
 **Create** \`${filepath}\`:
 
@@ -544,19 +529,19 @@ ${
 \`\`\`typescript
 export { ${camel}Job } from './${kebab}.job'
 \`\`\``
-    : ""
+    : ''
 }`;
     },
   },
 
-  "make:mail": {
-    description: "Creates an email template",
-    usage: "make:mail [name] [-m module]",
+  'make:mail': {
+    description: 'Creates an email template',
+    usage: 'make:mail [name] [-m module]',
     flags: {
-      "-m": "Place mail in module folder",
+      '-m': 'Place mail in module folder',
     },
     getInstructions: (itemName, flags) => {
-      const moduleIndex = flags.indexOf("-m");
+      const moduleIndex = flags.indexOf('-m');
       const module = moduleIndex !== -1 ? flags[moduleIndex + 1] : null;
       const pascal = toPascalCase(itemName);
       const kebab = toKebabCase(itemName);
@@ -565,9 +550,9 @@ export { ${camel}Job } from './${kebab}.job'
         ? `src/modules/${module}/${kebab}.mail.ts`
         : `src/core/mails/${kebab}.mail.ts`;
 
-      return `*\`make:mail ${itemName}${module ? ` -m ${module}` : ""}\`*
+      return `*\`make:mail ${itemName}${module ? ` -m ${module}` : ''}\`*
 
-Creates an email template${module ? ` in the ${module} module` : ""}.
+Creates an email template${module ? ` in the ${module} module` : ''}.
 
 **Create** \`${filepath}\`:
 
@@ -618,7 +603,7 @@ Usage: aery <command> [name] [flags]
 Commands:
 ${Object.entries(commands)
   .map(([cmd, info]) => `  ${cmd.padEnd(20)} ${info.description}`)
-  .join("\n")}
+  .join('\n')}
 
 Examples:
   aery make:module user -r
@@ -632,11 +617,11 @@ For detailed instructions, run any command and it will output the implementation
 if (!commands[command]) {
   console.error(`Error: Unknown command '${command}'
 
-Available commands: ${Object.keys(commands).join(", ")}`);
+Available commands: ${Object.keys(commands).join(', ')}`);
   process.exit(1);
 }
 
-if (!itemName && command !== "help") {
+if (!itemName && command !== 'help') {
   console.error(`Error: Missing name argument
 
 Usage: aery ${commands[command].usage}`);

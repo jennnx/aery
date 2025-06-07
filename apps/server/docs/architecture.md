@@ -3,7 +3,8 @@
 ## Build System
 
 **Rspack** with SWC for fast bundling:
-- **Dev**: `pnpm dev` - Hot reload dev server  
+
+- **Dev**: `pnpm dev` - Hot reload dev server
 - **Build**: `pnpm build` - Production ES modules
 - **Target**: Node.js 22 with modern ECMAScript features
 - **Alias**: `$` → `src/` for clean imports
@@ -19,6 +20,7 @@
 │   │   ├── bindings.ts          # Build app dependencies (DI)
 │   │   ├── env.ts               # Type-safe env with Zod validation
 │   │   ├── errors.ts            # Global error types (AppError hierarchy)
+│   │   ├── factory.ts           # Hono factory and aery() function
 │   │   ├── logger.ts            # Lightweight pino wrapper
 │   │   ├── mail.ts              # Resend wrapper with templates
 │   │   ├── prisma.ts            # Prisma client singleton
@@ -125,26 +127,30 @@ export function createBindings(overrides?: Partial<AppBindings>): AppBindings {
 }
 ```
 
+### `src/core/factory.ts`
+
+```typescript
+import { createFactory } from "hono/factory";
+import type { AppContext } from "./types";
+
+export const factory = createFactory<AppContext>();
+export const aery = () => factory.createApp();
+```
+
 ### `src/app.ts`
 
 ```typescript
-import { Hono } from "hono";
-import { createFactory } from "hono/factory";
 import { contextMiddleware } from "./middlewares/context";
 import { loggerMiddleware } from "./middlewares/logger";
 import { errorHandler } from "./middlewares/error";
 import { authGuard } from "./middlewares/auth";
-import type { AppContext, AppBindings } from "./core/types";
+import { aery } from "./core/factory";
+import type { AppBindings } from "./core/types";
 
 // Auth module
 import { authRouter } from "./modules/auth/auth.routes";
 // Webhooks module
 import { webhooksRouter } from "./modules/webhooks/webhooks.routes";
-
-export const factory = createFactory<AppContext>();
-
-// Convenience export for creating typed Hono apps
-export const aery = () => factory.createApp();
 
 export function createApp(bindings: AppBindings) {
   const app = aery();
@@ -225,7 +231,7 @@ export class NotFoundError extends AppError {
 ### `src/middlewares/error.ts`
 
 ```typescript
-import { factory } from "../app";
+import { factory } from "../core/factory";
 import { AppError } from "../core/errors";
 import { ZodError } from "zod";
 
@@ -316,7 +322,7 @@ export const CreateUserRequestSchema = UserCreateInputSchema.extend({
 
 ```typescript
 import { zValidator } from "@hono/zod-validator";
-import { aery } from "../../app";
+import { aery } from "../../core/factory";
 import { AuthService } from "./auth.service";
 import { AuthError } from "../../core/errors";
 import {

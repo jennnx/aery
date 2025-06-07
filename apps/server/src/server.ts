@@ -6,7 +6,7 @@ import { loadEnv } from './core/env';
 // Load environment variables
 const env = loadEnv();
 
-// Create app dependencies
+// Prepare dependencies
 const bindings = createBindings();
 
 // Create Hono app with all dependencies
