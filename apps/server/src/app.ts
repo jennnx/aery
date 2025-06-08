@@ -6,6 +6,7 @@ import type { AppBindings } from './core/types';
 import { healthRouter } from './modules/health/health.routes';
 import { aery } from './core/factory';
 import { errorHandler } from './middlewares/error';
+import { authGuard } from './middlewares/auth';
 
 // Convenience export for creating typed Hono apps
 export function createApp(bindings: AppBindings) {
@@ -42,11 +43,10 @@ export function createApp(bindings: AppBindings) {
   });
 
   // Protected API routes (auth required)
-  // app.use('/api/*', authGuard())
+  app.use('/api/*', authGuard());
 
-  // TODO: Mount feature routers here
+  // Mount feature routers here
   app.route('/auth', authRouter);
-  // app.route('/api/users', usersRouter)
   app.route('/api/health', healthRouter);
 
   // Catch-all 404
@@ -66,7 +66,7 @@ export function createApp(bindings: AppBindings) {
         ok: false,
         error: {
           code: 'NOT_FOUND',
-          message: 'Route not found',
+          message: 'not found',
           requestId: c.get('requestId'),
         },
       },

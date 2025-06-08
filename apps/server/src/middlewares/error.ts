@@ -1,5 +1,5 @@
 import type { ErrorHandler } from 'hono';
-import { AppError } from '$/core/errors';
+import { AppError, AuthError, InternalError } from '$/core/errors';
 import type { AppContext } from '$/core/types';
 import { ZodError } from 'zod';
 import type { StatusCode } from 'hono/utils/http-status';
@@ -11,7 +11,12 @@ export const errorHandler = (): ErrorHandler<AppContext> => {
 
     // Log error with request context
     const errorContext = {
-      error: err,
+      /**
+       * NOTE: We MUST name the error object 'err'.
+       * Pino applies special Error formatting (e.g. handling stack traces) for objects
+       * with the key 'err'.
+       */
+      err,
       requestId,
       method: c.req.method,
       path: c.req.path,
@@ -19,8 +24,28 @@ export const errorHandler = (): ErrorHandler<AppContext> => {
     };
 
     if (err instanceof AppError) {
+      if (err instanceof InternalError) {
+        // For 500 errors, we don't want to leak the error message to the client
+        // Instead, we should log the detailed error message
+        logger.error(errorContext, 'Internal error');
+
+        return c.json({
+          ok: false,
+          error: {
+            code: 'INTERNAL_ERROR',
+            message: 'An unexpected error occurred',
+            requestId,
+          },
+        });
+      }
+
       logger.warn(errorContext, 'App error');
       c.status(err.statusCode as StatusCode);
+
+      if (err instanceof AuthError) {
+        return c.redirect('/auth/login');
+      }
+
       return c.json({
         ok: false,
         error: {

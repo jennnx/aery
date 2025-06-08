@@ -1,4 +1,3 @@
-import { AppError } from '$/core/errors';
 import { aery } from '$/core/factory';
 import { AuthService } from './auth.service';
 
@@ -12,13 +11,23 @@ authRouter.get('/login', async c => {
 });
 
 authRouter.get('/callback', async c => {
-  const code = c.req.query('code');
+  const authService = new AuthService(c.get('logger'), c.get('env'));
+  const [ok, result] = await authService.handleCallback(c);
 
-  if (!code) {
-    throw new AppError('MISSING_CALLBACK_CODE', 'Missing callback code', 400);
+  if (!ok) {
+    throw result;
   }
 
+  return c.json({ ok: true });
+});
+
+authRouter.get('/logout', async c => {
   const authService = new AuthService(c.get('logger'), c.get('env'));
-  const user = authService.handleCallback(code);
-  return c.json(user);
+  const [ok, result] = await authService.logOut(c);
+
+  if (!ok) {
+    throw result;
+  }
+
+  return c.redirect(result);
 });

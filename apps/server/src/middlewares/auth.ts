@@ -1,27 +1,32 @@
 import type { MiddlewareHandler } from 'hono';
 import type { AppContext } from '$/core/types';
+import { WorkOS } from '@workos-inc/node';
+import { deleteCookie, getCookie } from 'hono/cookie';
+import { AuthError } from '$/core/errors';
 
 export const authGuard = (): MiddlewareHandler<AppContext> => {
   return async (c, next) => {
-    const logger = c.get('logger');
+    const sessionCookie = getCookie(c, 'wos-session');
+    if (!sessionCookie) {
+      throw new AuthError('Authentication required');
+    }
 
-    // TODO: Implement authentication logic
-    // For now, this is a stub that logs the request
-    logger.info(
-      {
-        requestId: c.get('requestId'),
-        path: c.req.path,
-        event: 'auth.guard',
-      },
-      'Auth guard middleware called (stub implementation)'
-    );
+    const workos = new WorkOS(c.get('env').WORKOS_API_KEY, {
+      clientId: c.get('env').WORKOS_CLIENT_ID,
+    });
 
-    // TODO: Extract and validate token
-    // TODO: Set user in context: c.set('user', user)
+    const session = workos.userManagement.loadSealedSession({
+      sessionData: sessionCookie,
+      cookiePassword: c.get('env').WORKOS_COOKIE_PASSWORD,
+    });
 
-    // For development, we'll pass through all requests
-    // In production, uncomment the line below to require authentication:
-    // throw new AuthError('Authentication required')
+    const result = await session.authenticate();
+    if (!result.authenticated) {
+      deleteCookie(c, 'wos-session');
+      throw new AuthError('Invalid session cookie');
+    }
+
+    c.set('user', result);
 
     await next();
   };

@@ -4,6 +4,7 @@ import type { Queue } from 'bullmq';
 import type { Logger } from 'pino';
 import type { loadEnv } from './env';
 import type { User } from '$/generated/prisma/zod';
+import type { AuthenticateWithSessionCookieSuccessResponse } from '@workos-inc/node';
 
 export type AppBindings = {
   prisma: PrismaClient;
@@ -14,7 +15,7 @@ export type AppBindings = {
 };
 
 export type AppVariables = {
-  user?: User;
+  user: AuthenticateWithSessionCookieSuccessResponse;
   requestId: string;
 };
 

@@ -9,15 +9,15 @@ export type Safe<T> = [true, T] | [false, AppError];
 /**
  * Wraps sync/async operations to catch errors and return a tuple result.
  * Converts any thrown errors to AppError instances for consistent error handling.
- * 
+ *
  * @template T - The type of the value returned on success
  * @param {Function | Promise} promiseOrFunction - Sync function or async promise to wrap
  * @returns {Safe<T> | Promise<Safe<T>>} Tuple of [success, value] or [false, error]
- * 
+ *
  * @example
  * // Sync usage
  * const [ok, data] = safe(() => JSON.parse(jsonString));
- * 
+ *
  * @example
  * // Async usage
  * const [ok, user] = await safe(prisma.user.findFirst());
