@@ -1,6 +1,6 @@
 model BusinessProfile {
   id         String   @id @default(cuid())
-  userId     String   @unique
+  userId     String   @unique @db.Uuid
   // For now, assume one user per business profile -- no many-to-many org relationship
   user       User     @relation(fields: [userId], references: [id])
   name       String

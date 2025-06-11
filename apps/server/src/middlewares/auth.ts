@@ -1,8 +1,10 @@
-import type { MiddlewareHandler } from 'hono';
+import type { Context, MiddlewareHandler } from 'hono';
 import type { AppContext } from '$/core/types';
 import { WorkOS } from '@workos-inc/node';
 import { deleteCookie, getCookie } from 'hono/cookie';
 import { AuthError } from '$/core/errors';
+import { ActiveProfileService } from '$/modules/business-profile/active-profile.service';
+import { BusinessProfileService } from '$/modules/business-profile/business-profile.service';
 
 export const authGuard = (): MiddlewareHandler<AppContext> => {
   return async (c, next) => {
@@ -27,7 +29,7 @@ export const authGuard = (): MiddlewareHandler<AppContext> => {
     }
 
     // User must exist here
-    // NOTE: It's crucial this middleware is NOT applied to the /auth routes.
+    // * NOTE: It's crucial this middleware is NOT applied to the /auth routes.
     // For certain auth routes, user may not exist yet in the db which leads to unexpected behavior.
 
     const user = await c.get('prisma').user.findUnique({
@@ -49,7 +51,34 @@ export const authGuard = (): MiddlewareHandler<AppContext> => {
 
     c.set('user', user);
     c.set('sessionId', result.sessionId);
+    const activeBusinessProfileId = await ensureActiveBusinessProfileId(c);
+    c.set('activeBusinessProfileId', activeBusinessProfileId);
 
     await next();
   };
+};
+
+const ensureActiveBusinessProfileId = async (c: Context<AppContext>) => {
+  const user = c.get('user');
+  const sessionId = c.get('sessionId');
+  const logger = c.get('logger');
+  const redis = c.get('redis');
+  const prisma = c.get('prisma');
+
+  const activeProfileService = new ActiveProfileService(redis, logger);
+  const activeBusinessProfileId = await activeProfileService.get(sessionId);
+  if (activeBusinessProfileId) {
+    // On a successful profile query, we auto-refresh the expiry
+    return activeBusinessProfileId;
+  }
+
+  const businessProfileService = new BusinessProfileService(
+    prisma,
+    logger,
+    redis
+  );
+  const businessProfile =
+    await businessProfileService.findOrCreateForUser(user);
+  await activeProfileService.set(sessionId, businessProfile.id);
+  return businessProfile.id;
 };

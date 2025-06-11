@@ -4,16 +4,22 @@ import type { InferResponseType } from 'hono/client';
 
 export type User = InferResponseType<typeof client.api.me.$get>['user'];
 export type SessionId = InferResponseType<typeof client.api.me.$get>['sessionId'];
+export type BusinessProfile = InferResponseType<typeof client.api.me.$get>['businessProfiles'][number];
 
 export const useAuth = defineStore('auth', {
   state: () => ({
     user: null as User | null,
     sessionId: null as SessionId | null,
+    activeBusinessProfileId: null as string | null,
+    businessProfiles: [] as BusinessProfile[],
     isInitialized: false,
   }),
 
   getters: {
     isAuthenticated: (state): boolean => state.user !== null,
+    activeBusinessProfile: (state): BusinessProfile | null => {
+      return state.businessProfiles.find(bp => bp.id === state.activeBusinessProfileId) ?? null;
+    },
   },
 
   actions: {
@@ -43,10 +49,12 @@ export const useAuth = defineStore('auth', {
           return;
         }
 
-        const { user: userData, sessionId: sessionIdData } = await response.json();
+        const { user: userData, sessionId: sessionIdData, businessProfiles, activeBusinessProfileId } = await response.json();
         this.user = userData;
         this.sessionId = sessionIdData;
         this.isInitialized = true;
+        this.businessProfiles = businessProfiles;
+        this.activeBusinessProfileId = activeBusinessProfileId;
       } catch (error) {
         console.error(error);
         this.redirectToLogin();

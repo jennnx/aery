@@ -15,22 +15,27 @@ type AuthRouterContext = {
  * @returns The auth service
  */
 const getAuthService = (c: Context<AuthRouterContext>) => {
-  return new AuthService(c.get('logger'), c.get('env'), c.get('prisma'));
+  return new AuthService(
+    c.get('logger'),
+    c.get('env'),
+    c.get('prisma'),
+    c.get('redis')
+  );
 };
 
 const authRouter = (aery() as unknown as Hono<AuthRouterContext>)
   .get('/login', async c => {
-    const authService = getAuthService(c);
+    const service = getAuthService(c);
     const redirectPath = c.req.query('redirect_uri');
     const redirectUri = redirectPath
       ? `${c.get('env').AERY_CLIENT_URL}${redirectPath}`
       : null;
-    const loginUrl = authService.getLoginUrl(redirectUri ?? '');
+    const loginUrl = service.getLoginUrl(redirectUri ?? '');
     return c.redirect(loginUrl);
   })
   .get('/callback', async c => {
-    const authService = getAuthService(c);
-    const [ok, result] = await authService.handleCallback(c);
+    const service = getAuthService(c);
+    const [ok, result] = await service.handleCallback(c);
 
     if (!ok) {
       return AppError.toResponse(c, result);
@@ -39,8 +44,8 @@ const authRouter = (aery() as unknown as Hono<AuthRouterContext>)
     return c.redirect(result);
   })
   .get('/logout', async c => {
-    const authService = getAuthService(c);
-    const [ok, result] = await authService.logOut(c);
+    const service = getAuthService(c);
+    const [ok, result] = await service.logOut(c);
 
     if (!ok) {
       return AppError.toResponse(c, result);

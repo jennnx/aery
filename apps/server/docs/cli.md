@@ -103,7 +103,7 @@ export type [Name]Response = z.infer<typeof [Name]ResponseSchema>
 ```typescript
 import { describe, it, expect, beforeEach } from 'vitest'
 import { [Name]Service } from '../[name].service'
-import { createMockBindings } from '$/test/helpers'
+import { createMockBindings } from '$/../test/helpers'
 import type { AppBindings } from '$/core/types'
 
 describe('[Name]Service', () => {
@@ -656,7 +656,7 @@ export type [Name]Response = z.infer<typeof [Name]ResponseSchema>
 ```typescript
 import { describe, it, expect, beforeEach } from 'vitest'
 import { [Name]Service } from '../[name].service'
-import { createMockBindings } from '$/test/helpers'
+import { createMockBindings } from '$/../test/helpers'
 import type { AppBindings } from '$/core/types'
 
 describe('[Name]Service', () => {
@@ -1237,7 +1237,7 @@ export type [Name]Response = z.infer<typeof [Name]ResponseSchema>
 ```typescript
 import { describe, it, expect, beforeEach } from 'vitest'
 import { [Name]Service } from '../[name].service'
-import { createMockBindings } from '$/test/helpers'
+import { createMockBindings } from '$/../test/helpers'
 import type { AppBindings } from '$/core/types'
 
 describe('[Name]Service', () => {

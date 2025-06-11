@@ -199,7 +199,7 @@ export type Update${pascal}Request = z.infer<typeof Update${pascal}RequestSchema
 \`\`\`typescript
 import { describe, it, expect, beforeEach } from 'vitest'
 import { ${pascal}Service } from '../${kebab}.service'
-import { createMockBindings } from '$/test/helpers'
+import { createMockBindings } from '$/../test/helpers'
 import type { AppBindings } from '$/core/types'
 
 describe('${pascal}Service', () => {

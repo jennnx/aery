@@ -17,6 +17,7 @@ export type AppBindings = {
 
 export type AppVariables = {
   user: User;
+  activeBusinessProfileId: string;
   requestId: string;
   sessionId: string;
 };

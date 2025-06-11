@@ -6,18 +6,27 @@ import { AppError, ForbiddenError } from '$/core/errors';
 import type { Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { PrismaClient } from '$/generated/prisma';
+import { BusinessProfileService } from '../business-profile/business-profile.service';
+import type { Redis } from 'ioredis';
 
 export class AuthService {
   private workos: WorkOS;
+  private businessProfileService: BusinessProfileService;
 
   constructor(
     private logger: Logger,
     private env: Env,
-    private prisma: PrismaClient
+    private prisma: PrismaClient,
+    private redis: Redis
   ) {
     this.workos = new WorkOS(env.WORKOS_API_KEY, {
       clientId: env.WORKOS_CLIENT_ID,
     });
+    this.businessProfileService = new BusinessProfileService(
+      prisma,
+      logger,
+      redis
+    );
   }
 
   // Service methods will be defined here
@@ -148,7 +157,7 @@ export class AuthService {
       throw result;
     }
 
-    await this.prisma.user.create({
+    const newUser = await this.prisma.user.create({
       data: {
         id: newUserId,
         workosId: id,
@@ -157,6 +166,16 @@ export class AuthService {
         email,
       },
     });
+
+    const [ok] = await safe(
+      this.businessProfileService.findOrCreateForUser(newUser)
+    );
+    if (!ok) {
+      this.logger.error(
+        { userId: newUser.id },
+        'Failed to find or create initial business profile'
+      );
+    }
   }
 
   /**
@@ -165,20 +184,27 @@ export class AuthService {
    * @returns The URL to redirect to after logging out
    */
   async logOut(context: Context): Promise<Safe<string>> {
-    const sessionData = getCookie(context, 'wos-session');
+    const sessionCookie = getCookie(context, 'wos-session');
 
-    if (!sessionData) {
+    if (!sessionCookie) {
       return [false, new ForbiddenError()];
     }
 
     const session = this.workos.userManagement.loadSealedSession({
-      sessionData,
+      sessionData: sessionCookie,
       cookiePassword: this.env.WORKOS_COOKIE_PASSWORD,
     });
+    const sessionData = await session.authenticate();
+    if (!sessionData.authenticated) {
+      return [false, new ForbiddenError()];
+    }
 
     const url = await session.getLogoutUrl();
 
     deleteCookie(context, 'wos-session');
+
+    // Also clear the active business profile
+    await this.businessProfileService.clearActive(sessionData.sessionId);
 
     return [true, url];
   }

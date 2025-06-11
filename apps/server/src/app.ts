@@ -4,9 +4,11 @@ import { contextMiddleware } from './middlewares/context';
 import { loggerMiddleware } from './middlewares/logger';
 import type { AppBindings } from './core/types';
 import healthRouter from './modules/health/health.routes';
+import businessProfileRouter from './modules/business-profile/business-profile.routes';
 import { aery } from './core/factory';
 import { errorHandler } from './middlewares/error';
 import { authGuard } from './middlewares/auth';
+import { BusinessProfileService } from './modules/business-profile/business-profile.service';
 
 // Convenience export for creating typed Hono apps
 export function createApp(bindings: AppBindings) {
@@ -51,14 +53,23 @@ export function createApp(bindings: AppBindings) {
     .get('/api/me', async c => {
       const user = c.get('user');
       const sessionId = c.get('sessionId');
-      return c.json({ user, sessionId });
+      const activeBusinessProfileId = c.get('activeBusinessProfileId');
+      const profileService = new BusinessProfileService(
+        c.get('prisma'),
+        c.get('logger'),
+        c.get('redis')
+      );
+      const businessProfiles = await profileService.findAll(user.id);
+      return c.json({
+        user,
+        sessionId,
+        activeBusinessProfileId,
+        businessProfiles,
+      });
     })
     // Mount feature routers here
-    .get('/api/me', async c => {
-      const user = c.get('user');
-      return c.json(user);
-    })
     .route('/api/health', healthRouter)
+    .route('/api/business-profile', businessProfileRouter)
     // Catch-all 404
     .notFound(c => {
       const logger = c.get('logger');
