@@ -12,6 +12,7 @@ export const contextMiddleware = (
     c.set('queue', bindings.queue);
     c.set('logger', bindings.logger);
     c.set('env', bindings.env);
+    c.set('cron', bindings.cron);
 
     // Set request ID
     const requestId = c.req.header('x-request-id') || randomUUID();

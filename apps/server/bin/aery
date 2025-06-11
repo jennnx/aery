@@ -50,71 +50,69 @@ import { ${pascal}Service } from './${kebab}.service'
 import { Create${pascal}RequestSchema, Update${pascal}RequestSchema } from './${kebab}.schemas'
 import { NotFoundError } from '$/core/errors'
 
-export const ${camel}Router = aery()
-
-// GET /${kebab} - List all
-${camel}Router.get('/', async (c) => {
-  const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
-  const items = await service.findAll()
-
-  return c.json({ ok: true, data: items })
-})
-
-// GET /${kebab}/:id - Get one
-${camel}Router.get('/:id', async (c) => {
-  const id = c.req.param('id')
-  const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
-  const item = await service.findById(id)
-
-  if (!item) {
-    throw new NotFoundError('${pascal}')
-  }
-
-  return c.json({ ok: true, data: item })
-})
-
-// POST /${kebab} - Create
-${camel}Router.post('/',
-  zValidator('json', Create${pascal}RequestSchema),
-  async (c) => {
-    const data = c.req.valid('json')
+const ${camel}Router = aery()
+  // GET /${kebab} - List all
+  .get('/', async (c) => {
     const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
-    const item = await service.create(data)
+    const items = await service.findAll()
 
-    return c.json({ ok: true, data: item }, 201)
-  }
-)
-
-// PUT /${kebab}/:id - Update
-${camel}Router.put('/:id',
-  zValidator('json', Update${pascal}RequestSchema),
-  async (c) => {
+    return c.json({ ok: true, data: items })
+  })
+  // GET /${kebab}/:id - Get one
+  .get('/:id', async (c) => {
     const id = c.req.param('id')
-    const data = c.req.valid('json')
     const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
-    const item = await service.update(id, data)
+    const item = await service.findById(id)
 
     if (!item) {
       throw new NotFoundError('${pascal}')
     }
 
     return c.json({ ok: true, data: item })
-  }
-)
+  })
+  // POST /${kebab} - Create
+  .post('/',
+    zValidator('json', Create${pascal}RequestSchema),
+    async (c) => {
+      const data = c.req.valid('json')
+      const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
+      const item = await service.create(data)
 
-// DELETE /${kebab}/:id - Delete
-${camel}Router.delete('/:id', async (c) => {
-  const id = c.req.param('id')
-  const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
-  await service.delete(id)
+      return c.json({ ok: true, data: item }, 201)
+    }
+  )
+  // PUT /${kebab}/:id - Update
+  .put('/:id',
+    zValidator('json', Update${pascal}RequestSchema),
+    async (c) => {
+      const id = c.req.param('id')
+      const data = c.req.valid('json')
+      const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
+      const item = await service.update(id, data)
 
-  return c.json({ ok: true })
-})`
+      if (!item) {
+        throw new NotFoundError('${pascal}')
+      }
+
+      return c.json({ ok: true, data: item })
+    }
+  )
+  // DELETE /${kebab}/:id - Delete
+  .delete('/:id', async (c) => {
+    const id = c.req.param('id')
+    const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
+    await service.delete(id)
+
+    return c.json({ ok: true })
+  })
+
+export default ${camel}Router`
     : `import { aery } from '$/core/factory'
 
-export const ${camel}Router = aery()
+const ${camel}Router = aery()
+  // Routes will be defined here
 
-// Routes will be defined here`
+export default ${camel}Router`
 }
 \`\`\`
 
@@ -123,7 +121,7 @@ export const ${camel}Router = aery()
 \`\`\`typescript
 ${
   hasResource
-    ? `import type { PrismaClient } from '@prisma/client'
+    ? `import type { PrismaClient } from '$/generated/prisma/client'
 import type { Logger } from 'pino'
 import { ${pascal}Repository } from './${kebab}.repository'
 import type { Create${pascal}Request, Update${pascal}Request, ${pascal}Response } from './${kebab}.schemas'
@@ -313,18 +311,23 @@ describe('${pascal}Repository', () => {
 - Import and mount the router in \`src/app.ts\`:
 
   \`\`\`typescript
-  import { ${camel}Router } from './modules/${kebab}/${kebab}.routes'
+  import ${camel}Router from './modules/${kebab}/${kebab}.routes'
 
   // In createApp function, add:
-  app.route('/${kebab}', ${camel}Router)
+  .route('/${kebab}', ${camel}Router)  // For public routes
+  // OR
+  .route('/api/${kebab}', ${camel}Router)  // For protected routes (requires auth)
   \`\`\`
 
 **Important Notes:**
 
+- **Method chaining**: All router methods MUST be chained off the initial \`aery()\` call for proper type inference
+- **Default exports**: Routers use default exports, not named exports
 - **Generated schemas**: The schemas file now imports and extends generated Zod schemas from Prisma
 - **Light wrappers**: Schema files should be thin wrappers that pick/extend generated schemas rather than defining everything from scratch
 - **Type safety**: All types come from generated schemas for maximum accuracy
 - **Prisma client**: Use the generated client from \`$/generated/prisma/client\`
+- **Protected routes**: Use \`/api/\` prefix for routes that require authentication
 
 **Naming conventions:**
 

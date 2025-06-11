@@ -1,7 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { AuthService } from '../auth.service';
-// import { createMockBindings } from '$/test/helpers';
-import type { AppBindings } from '$/core/types';
+import { describe, it, expect } from 'vitest';
 
 describe('AuthService', () => {
   // let service: AuthService;

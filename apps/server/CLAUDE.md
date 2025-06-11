@@ -225,6 +225,32 @@ export const syncUserJob = {
 };
 ```
 
+## Cron Jobs
+
+Cron jobs are registered during app initialization in `core/cron-jobs.ts`:
+
+```typescript
+// core/cron-jobs.ts
+export function registerCronJobs(cron: CronManager, bindings: AppBindings): void {
+  cron.register({
+    name: "cleanup-sessions",
+    schedule: "0 0 * * *", // Standard cron syntax
+    handler: async () => {
+      // Job logic with full access to bindings
+    },
+  });
+  
+  cron.start(); // Start all jobs
+}
+```
+
+The `CronManager` is available via context if needed:
+
+```typescript
+const cron = c.get("cron");
+cron.getJobs(); // Monitor job status
+```
+
 ## Email System
 
 Resend wrapper in `core/mail.ts`, feature-specific templates in modules:

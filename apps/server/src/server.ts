@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app';
 import { createBindings } from './core/bindings';
 import { loadEnv } from './core/env';
+// import { registerCronJobs } from './core/cron-jobs';
 
 // Load environment variables
 const env = loadEnv();
@@ -10,7 +11,11 @@ const env = loadEnv();
 const bindings = createBindings();
 
 // Create Hono app with all dependencies
-const app = createApp(bindings);
+const { app, routes } = createApp(bindings);
+export type AppType = typeof routes;
+
+// Register and start cron jobs
+// registerCronJobs(bindings.cron, bindings);
 
 // Start server
 const port = env.PORT;
@@ -43,9 +48,12 @@ process.on('SIGINT', async () => {
   console.log('\n  🌅 Received SIGINT, shutting down gracefully...');
 
   try {
+    bindings.cron.stop();
     await bindings.prisma.$disconnect();
     await bindings.redis.quit();
-    console.log('  ✨ Database and Redis connections closed');
+    console.log(
+      '  ✨ Cron jobs stopped, database and Redis connections closed'
+    );
   } catch (error) {
     console.error('L Error during shutdown:', error);
   }
@@ -57,9 +65,12 @@ process.on('SIGTERM', async () => {
   console.log('\n  🌅 Received SIGTERM, shutting down gracefully...');
 
   try {
+    bindings.cron.stop();
     await bindings.prisma.$disconnect();
     await bindings.redis.quit();
-    console.log('  ✨ Database and Redis connections closed');
+    console.log(
+      '  ✨ Cron jobs stopped, database and Redis connections closed'
+    );
   } catch (error) {
     console.error('L Error during shutdown:', error);
   }

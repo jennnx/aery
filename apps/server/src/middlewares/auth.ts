@@ -26,7 +26,29 @@ export const authGuard = (): MiddlewareHandler<AppContext> => {
       throw new AuthError('Invalid session cookie');
     }
 
-    c.set('user', result);
+    // User must exist here
+    // NOTE: It's crucial this middleware is NOT applied to the /auth routes.
+    // For certain auth routes, user may not exist yet in the db which leads to unexpected behavior.
+
+    const user = await c.get('prisma').user.findUnique({
+      where: {
+        workosId: result.user.id,
+      },
+    });
+
+    if (!user) {
+      c.get('logger').error(
+        {
+          requestId: c.get('requestId'),
+          workosId: result.user.id,
+        },
+        'User not found, but authenticated via WorkOS'
+      );
+      throw new AuthError('User not found');
+    }
+
+    c.set('user', user);
+    c.set('sessionId', result.sessionId);
 
     await next();
   };

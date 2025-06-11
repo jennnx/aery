@@ -1,5 +1,4 @@
 import type { PrismaClient } from '$/generated/prisma/client';
-import type { Logger } from 'pino';
 import type { Redis } from 'ioredis';
 
 export class HealthService {

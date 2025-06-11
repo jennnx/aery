@@ -1,5 +1,7 @@
 import { ZodError } from 'zod/v4';
 import { defaultLogger } from './logger';
+import type { Context } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
 export class AppError extends Error {
   constructor(
@@ -30,12 +32,25 @@ export class AppError extends Error {
 
     return new InternalError('Unknown error');
   }
+
+  static toResponse(c: Context, error: AppError, message?: string) {
+    return c.json(
+      {
+        error: {
+          code: error.code,
+          message: message ?? error.message,
+        },
+      },
+      error.statusCode as ContentfulStatusCode
+    );
+  }
 }
 
 export class AuthError extends AppError {
   constructor(message: string) {
     super('AUTH_ERROR', message, 401);
     this.name = 'AuthError';
+    this.code = 'AUTHENTICATION_ERROR';
   }
 }
 

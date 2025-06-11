@@ -1,0 +1,12 @@
+model BusinessProfile {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  // For now, assume one user per business profile -- no many-to-many org relationship
+  user       User     @relation(fields: [userId], references: [id])
+  name       String
+  logoUrl    String?
+  websiteUrl String?
+  category   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

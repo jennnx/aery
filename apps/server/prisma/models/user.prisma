@@ -1,5 +1,14 @@
 model User {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                String           @id @db.Uuid
+  workosId          String           @unique
+  firstName         String?
+  lastName          String?
+  email             String           @unique
+  profilePictureUrl String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  BusinessProfile   BusinessProfile?
+
+  @@index([workosId])
+  @@index([email])
 }

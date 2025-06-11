@@ -1,5 +1,5 @@
 import type { ErrorHandler } from 'hono';
-import { AppError, AuthError, InternalError } from '$/core/errors';
+import { AppError, InternalError } from '$/core/errors';
 import type { AppContext } from '$/core/types';
 import { ZodError } from 'zod';
 import type { StatusCode } from 'hono/utils/http-status';
@@ -41,10 +41,6 @@ export const errorHandler = (): ErrorHandler<AppContext> => {
 
       logger.warn(errorContext, 'App error');
       c.status(err.statusCode as StatusCode);
-
-      if (err instanceof AuthError) {
-        return c.redirect('/auth/login');
-      }
 
       return c.json({
         ok: false,
