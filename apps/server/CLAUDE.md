@@ -10,7 +10,6 @@ Aery is a modern TypeScript Hono server with first-class type safety, dependency
 - **Dependency Injection**: All services injected via Hono context
 - **Feature Modules**: Code organized by business domain, not technical layers
 - **Skinny Routes**: Routes contain minimal logic, delegate to services
-- **Repository Pattern**: All database queries isolated in repository files
 
 ## Project Structure
 
@@ -86,11 +85,8 @@ Each feature module contains:
 ```
 modules/auth/
 ├── auth.routes.ts      # Routes with inline handlers
-├── auth.service.ts     # Business logic
-├── auth.repository.ts  # Database queries
+├── auth.service.ts     # Business logic with direct Prisma usage
 ├── auth.schemas.ts     # Zod schemas + TypeScript types
-├── auth.mail.ts        # Email templates
-├── jobs/               # Background jobs
 └── tests/              # Module tests
 ```
 
@@ -99,9 +95,8 @@ modules/auth/
 1. **Route** receives request
 2. **Zod Validator** validates input
 3. **Handler** extracts dependencies from context
-4. **Service** executes business logic
-5. **Repository** handles database operations
-6. **Response** formatted as `{ ok: true, data: T }` or `{ ok: false, error: {...} }`
+4. **Service** executes business logic and database operations
+5. **Response** formatted as `{ ok: true, data: T }` or `{ ok: false, error: {...} }`
 
 ## Error Handling
 
@@ -183,19 +178,12 @@ authRouter.post("/login", zValidator("json", LoginRequestSchema), async c => {
 
 ## Build System
 
-Uses **Rspack** for fast development and production builds:
+Uses **Rspack** for production builds:
 
 ```bash
-pnpm dev    # Start dev server with hot reload
+pnpm dev    # Development with tsx watch
 pnpm build  # Build for production
 ```
-
-Configuration in `rspack.config.mjs`:
-
-- **SWC** for TypeScript compilation targeting Node 22
-- **Path alias** `$` maps to `src/` directory
-- **Module resolution** via `tsconfig.json` integration
-- **ES modules** output with externalized Node.js dependencies
 
 ## Environment Variables
 
@@ -213,58 +201,15 @@ export const loadEnv = () => EnvSchema.parse(process.env);
 
 ## Background Jobs
 
-Using BullMQ with Redis:
-
-```typescript
-// modules/auth/jobs/sync-user.job.ts
-export const syncUserJob = {
-  name: "sync-user",
-  async process(job: Job<SyncUserData>) {
-    // Job logic
-  },
-};
-```
+BullMQ infrastructure is configured but no jobs implemented yet. To add jobs, create job files in your module.
 
 ## Cron Jobs
 
-Cron jobs are registered during app initialization in `core/cron-jobs.ts`:
-
-```typescript
-// core/cron-jobs.ts
-export function registerCronJobs(cron: CronManager, bindings: AppBindings): void {
-  cron.register({
-    name: "cleanup-sessions",
-    schedule: "0 0 * * *", // Standard cron syntax
-    handler: async () => {
-      // Job logic with full access to bindings
-    },
-  });
-  
-  cron.start(); // Start all jobs
-}
-```
-
-The `CronManager` is available via context if needed:
-
-```typescript
-const cron = c.get("cron");
-cron.getJobs(); // Monitor job status
-```
+Cron infrastructure exists but no jobs registered yet. To add cron jobs, use the CronManager in `core/cron-jobs.ts`.
 
 ## Email System
 
-Resend wrapper in `core/mail.ts`, feature-specific templates in modules:
-
-```typescript
-// modules/auth/auth.mail.ts
-export async function sendWelcomeEmail(user: User) {
-  await mail.send({
-    to: user.email,
-    subject: "Welcome to Aery",
-    html: welcomeTemplate(user),
-  });
-}
-```
+Email infrastructure configured in `core/mail.ts`. To send emails, use the mail client directly in services.
 
 ## Prisma Multi-Schema
 
@@ -360,20 +305,11 @@ export class AuthService {
   ) {}
 
   async login(data: LoginRequest): Promise<LoginResponse> {
-    const repo = new AuthRepository(this.prisma);
-    // Business logic here
-  }
-}
-```
-
-### Repository Pattern
-
-```typescript
-export class AuthRepository {
-  constructor(private prisma: PrismaClient) {}
-
-  async findUserByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email } });
+    // Business logic with direct Prisma usage
+    const user = await this.prisma.user.findUnique({
+      where: { email: data.email },
+    });
+    // ...
   }
 }
 ```
@@ -393,11 +329,14 @@ authRouter.post("/login", zValidator("json", LoginRequestSchema), async c => {
 });
 ```
 
+## RPC Client
+
+The Hono app exports a typed RPC client for frontend consumption. Run `pnpm build:types` to generate TypeScript types for all routes.
+
 ## Quick Tips
 
 - Always use `aery()` to create routers for type safety
 - Only throw `AppError` subclasses
-- Keep all DB queries in repository files
 - Export Zod inferred types for frontend consumption
 - Use `c.get()` to access injected dependencies
-- Test at service/repository level, not routes
+- Use the `safe()` function for error handling instead of try/catch

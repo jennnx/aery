@@ -36,6 +36,7 @@ export class AppError extends Error {
   static toResponse(c: Context, error: AppError, message?: string) {
     return c.json(
       {
+        ok: false,
         error: {
           code: error.code,
           message: message ?? error.message,
