@@ -1,8 +1,8 @@
 import { AppError } from '$/core/errors';
 import { aery } from '$/core/factory';
 import type { AppBindings, AppContext } from '$/core/types';
-import { AuthService } from './auth.service';
 import type { Context, Hono } from 'hono';
+import { AuthService } from './auth.service';
 
 type AuthRouterContext = {
   Bindings: AppBindings;

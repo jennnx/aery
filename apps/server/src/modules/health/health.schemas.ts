@@ -1,10 +1,10 @@
-import type { z } from 'zod';
 // Import generated Zod schemas for Prisma models
 import {
-  HealthSchema,
   HealthCreateInputSchema,
+  HealthSchema,
   HealthUpdateInputSchema,
 } from '$/generated/prisma/zod';
+import type { z } from 'zod';
 
 export { HealthSchema };
 export const CreateHealthRequestSchema = HealthCreateInputSchema;

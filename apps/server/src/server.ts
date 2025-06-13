@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app';
 import { createBindings } from './core/bindings';
 import { loadEnv } from './core/env';
+// import ProfileBusinessJob from './modules/business-profile/jobs/profile-business.job';
 // import { registerCronJobs } from './core/cron-jobs';
 
 // Load environment variables
@@ -45,6 +46,13 @@ console.log(`  🩺 Health:  http://localhost:${port}/health`);
 console.log('');
 console.log('  🚀 Ready to serve some zen! ✨');
 console.log('');
+
+// const profileJob = new ProfileBusinessJob(bindings);
+
+// await profileJob.dispatch({
+//   businessProfileId: 'cmbv5yhv20001itb7zekzpaa4',
+//   url: 'https://www.myplatinumfitness.com/',
+// });
 
 // Graceful shutdown
 process.on('SIGINT', async () => {

@@ -27,11 +27,11 @@ export function safe<T>(promise: Promise<T>): Promise<Safe<T>>;
 export function safe<T>(
   promiseOrFunction: Promise<T> | (() => T)
 ): Safe<T> | Promise<Safe<T>> {
-  if (promiseOrFunction instanceof Promise) {
-    return safeParseAsync(promiseOrFunction);
+  if (typeof promiseOrFunction === 'function') {
+    return safeParse(promiseOrFunction);
   }
 
-  return safeParse(promiseOrFunction);
+  return safeParseAsync(promiseOrFunction);
 }
 
 /**

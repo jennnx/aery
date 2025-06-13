@@ -1,6 +1,6 @@
-import type { MiddlewareHandler } from 'hono';
-import type { AppBindings, AppContext } from '$/core/types';
 import { randomUUID } from 'node:crypto';
+import type { AppBindings, AppContext } from '$/core/types';
+import type { MiddlewareHandler } from 'hono';
 
 export const contextMiddleware = (
   bindings: AppBindings

@@ -1,7 +1,7 @@
-import { ZodError } from 'zod/v4';
-import { defaultLogger } from './logger';
 import type { Context } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import { ZodError } from 'zod/v4';
+import { defaultLogger } from './logger';
 
 export class AppError extends Error {
   constructor(

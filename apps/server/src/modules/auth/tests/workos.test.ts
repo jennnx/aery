@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeAll, assert } from 'vitest';
 import { createMockBindings } from '$/../test/helpers';
 import type { AppBindings } from '$/core/types';
 import { WorkOS } from '@workos-inc/node';
+import { assert, beforeAll, describe, expect, it } from 'vitest';
 
 describe.sequential('WorkOS', () => {
   let bindings: AppBindings;

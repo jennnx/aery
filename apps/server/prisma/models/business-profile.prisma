@@ -12,7 +12,12 @@ model BusinessProfile {
   businessOverview         String?  @db.Text
   idealCustomerProfile     String[]
   productAndPricingSummary String?  @db.Text
+  brandVoiceTone           String?  @db.Text
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  isProfilingComplete Boolean @default(false)
+
+  isDeleted Boolean  @default(false)
 }

@@ -1,8 +1,8 @@
-import type { ErrorHandler } from 'hono';
 import { AppError, InternalError } from '$/core/errors';
 import type { AppContext } from '$/core/types';
-import { ZodError } from 'zod';
+import type { ErrorHandler } from 'hono';
 import type { StatusCode } from 'hono/utils/http-status';
+import { ZodError } from 'zod';
 
 export const errorHandler = (): ErrorHandler<AppContext> => {
   return async (err, c) => {

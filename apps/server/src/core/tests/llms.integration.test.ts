@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeAll } from 'vitest';
 import { generateText } from 'ai';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { createLLMs } from '../llms';
 import type { LLMs } from '../llms';
 
@@ -22,6 +22,7 @@ describe('LLMs Integration Tests', () => {
       OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
       GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
       ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || '',
+      // biome-ignore lint/suspicious/noExplicitAny: typing bypass for testing
     } as any; // Type assertion to bypass full env validation for integration tests
 
     llms = createLLMs(env);

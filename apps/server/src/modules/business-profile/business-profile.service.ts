@@ -107,6 +107,36 @@ export class BusinessProfileService {
     );
 
     if (!ok) {
+      this.logger.error(
+        {
+          err: result,
+          id,
+          data,
+        },
+        'Failed to update business profile in database.'
+      );
+      return null;
+    }
+
+    return this.enrich(result);
+  }
+
+  async unsafe_updateWithoutUserIdCheck(
+    id: string,
+    data: UpdateBusinessProfileRequest
+  ): Promise<BusinessProfileResponse | null> {
+    const [ok, result] = await safe(
+      this.prisma.businessProfile.update({
+        where: { id },
+        data: data,
+      })
+    );
+
+    if (!ok) {
+      this.logger.error(
+        { err: result, id, data },
+        'Failed to update business profile in database.'
+      );
       return null;
     }
 

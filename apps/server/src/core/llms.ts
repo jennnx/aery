@@ -1,6 +1,6 @@
-import { createOpenAI } from '@ai-sdk/openai';
-import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createAnthropic } from '@ai-sdk/anthropic';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { createOpenAI } from '@ai-sdk/openai';
 import type { loadEnv } from './env';
 
 export function createLLMs(env: ReturnType<typeof loadEnv>) {
@@ -19,7 +19,9 @@ export function createLLMs(env: ReturnType<typeof loadEnv>) {
 
   return {
     openai: {
-      'o4-mini': openaiProvider('o4-mini'),
+      'o4-mini': openaiProvider('o4-mini', { reasoningEffort: 'high' }),
+      o3: openaiProvider('o3', { reasoningEffort: 'high' }),
+      'gpt-4.1-mini': openaiProvider('gpt-4.1-mini'),
     },
     google: {
       'gemini-2.0-flash-lite': googleProvider('gemini-2.0-flash-lite'),

@@ -1,11 +1,12 @@
+import type { CronManager } from '$/core/cron';
+import { loadEnv } from '$/core/env';
 import type { AppBindings } from '$/core/types';
+import type { WorkerService } from '$/core/worker';
 import type { PrismaClient } from '$/generated/prisma/client';
+import type { PerplexityService } from '$/services/perplexity.service';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import { vi } from 'vitest';
-import { loadEnv } from '$/core/env';
-import type { CronManager } from '$/core/cron';
-import type { WorkerService } from '$/core/worker';
 
 type MockBindingsOptions = {
   prisma?: Partial<PrismaClient>;
@@ -79,6 +80,8 @@ export function createMockBindings(
   const mockLLMs = {
     openai: {
       'o4-mini': createMockLanguageModel(),
+      o3: createMockLanguageModel(),
+      'gpt-4.1-mini': createMockLanguageModel(),
     },
     google: {
       'gemini-2.0-flash-lite': createMockLanguageModel(),
@@ -92,6 +95,10 @@ export function createMockBindings(
     },
   };
 
+  const mockPerplexity = {
+    performResearch: vi.fn(),
+  } as unknown as PerplexityService;
+
   return {
     prisma: mockPrisma,
     redis: mockRedis,
@@ -100,5 +107,6 @@ export function createMockBindings(
     cron: mockCron,
     worker: mockWorker,
     llms: mockLLMs,
+    perplexity: mockPerplexity,
   };
 }

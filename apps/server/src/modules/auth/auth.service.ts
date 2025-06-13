@@ -1,13 +1,13 @@
-import type { Logger } from 'pino';
-import { WorkOS, type User as WorkOSUser } from '@workos-inc/node';
 import type { Env } from '$/core/env';
-import { safe, type Safe } from '$/core/safe';
 import { AppError, ForbiddenError } from '$/core/errors';
+import { type Safe, safe } from '$/core/safe';
+import type { PrismaClient } from '$/generated/prisma';
+import { WorkOS, type User as WorkOSUser } from '@workos-inc/node';
 import type { Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import type { PrismaClient } from '$/generated/prisma';
-import { BusinessProfileService } from '../business-profile/business-profile.service';
 import type { Redis } from 'ioredis';
+import type { Logger } from 'pino';
+import { BusinessProfileService } from '../business-profile/business-profile.service';
 export class AuthService {
   private workos: WorkOS;
   private businessProfileService: BusinessProfileService;
@@ -94,7 +94,7 @@ export class AuthService {
     // See if state exists
     if (state) {
       // Try parse JSON
-      const [ok, result] = safe(JSON.parse(state));
+      const [ok, result] = safe(() => JSON.parse(state));
       if (ok) {
         const { redirectTo } = result as { redirectTo: string };
         const [ok, urlResult] = safe(() => new URL(redirectTo));

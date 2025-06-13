@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { BusinessProfileService } from '../business-profile.service';
 import { createMockBindings } from '$/../test/helpers';
 import type { AppBindings } from '$/core/types';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BusinessProfileService } from '../business-profile.service';
 
 describe('BusinessProfileService', () => {
   let service: BusinessProfileService;

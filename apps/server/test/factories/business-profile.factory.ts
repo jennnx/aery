@@ -1,6 +1,6 @@
-import { faker } from '@faker-js/faker';
 import { prisma } from '$/core/prisma';
 import type { BusinessProfile } from '$/generated/prisma/zod';
+import { faker } from '@faker-js/faker';
 
 export async function createBusinessProfile(
   overrides?: Partial<BusinessProfile>
@@ -13,8 +13,12 @@ export async function createBusinessProfile(
       websiteUrl: faker.internet.url(),
       category: faker.commerce.department(),
       businessOverview: faker.lorem.paragraph(),
-      idealCustomerProfile: [faker.person.jobDescriptor(), faker.person.jobDescriptor()],
+      idealCustomerProfile: [
+        faker.person.jobDescriptor(),
+        faker.person.jobDescriptor(),
+      ],
       productAndPricingSummary: faker.lorem.paragraph(),
+      brandVoiceTone: faker.lorem.sentence(),
       ...overrides,
     },
   });
@@ -31,8 +35,14 @@ export function buildBusinessProfile(
     websiteUrl: faker.internet.url(),
     category: faker.commerce.department(),
     businessOverview: faker.lorem.paragraph(),
-    idealCustomerProfile: [faker.person.jobDescriptor(), faker.person.jobDescriptor()],
+    idealCustomerProfile: [
+      faker.person.jobDescriptor(),
+      faker.person.jobDescriptor(),
+    ],
     productAndPricingSummary: faker.lorem.paragraph(),
+    brandVoiceTone: faker.lorem.sentence(),
+    isProfilingComplete: false,
+    isDeleted: false,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,

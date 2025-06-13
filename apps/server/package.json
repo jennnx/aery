@@ -3,10 +3,7 @@
   "type": "module",
   "main": "dist/server.js",
   "types": "dist/types.d.ts",
-  "files": [
-    "dist",
-    "bin"
-  ],
+  "files": ["dist", "bin"],
   "exports": {
     ".": {
       "types": "./dist/types.d.ts"

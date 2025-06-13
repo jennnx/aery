@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { safe } from '../../src/core/safe';
-import { ValidationError } from '../../src/core/errors';
 import assert from 'node:assert';
+import { describe, expect, it } from 'vitest';
+import { ValidationError } from '../../src/core/errors';
+import { safe } from '../../src/core/safe';
 
 describe('safe', () => {
   it('should handle successful synchronous functions with arguments', () => {

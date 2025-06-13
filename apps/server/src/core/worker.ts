@@ -1,15 +1,16 @@
 import { Worker } from 'bullmq';
-import type { Redis } from 'ioredis';
 import fg from 'fast-glob';
 import type { Logger } from 'pino';
+import { createBindings } from './bindings';
+import type { Env } from './env';
 import { Job } from './job';
 
 export class WorkerService {
   public workers: Worker[] = [];
 
   constructor(
-    private redis: Redis,
-    private logger: Logger
+    private logger: Logger,
+    private env: Env
   ) {}
 
   async start() {
@@ -17,6 +18,7 @@ export class WorkerService {
     const jobFiles = await fg('src/modules/**/*.job.ts', {
       absolute: true,
     });
+    const bindings = createBindings();
 
     for (const file of jobFiles) {
       this.logger.debug(`Found job file: ${file}`);
@@ -27,16 +29,22 @@ export class WorkerService {
         JobClass &&
         Object.prototype.isPrototypeOf.call(Job.prototype, JobClass.prototype)
       ) {
-        const jobInstance = new JobClass() as Job<unknown>;
+        const jobInstance = new JobClass(bindings) as Job<unknown>;
         this.logger.debug(`Starting worker for job: ${jobInstance.jobName}`);
 
         const worker = new Worker(
           jobInstance.jobName,
           jobInstance.handle.bind(jobInstance),
           {
-            connection: this.redis,
+            connection: {
+              host: this.env.REDIS_HOST,
+              port: this.env.REDIS_PORT,
+              password: this.env.REDIS_PASSWORD,
+            },
+            prefix: 'aery:jobs',
           }
         );
+
         this.workers.push(worker);
       }
     }

@@ -1,14 +1,14 @@
-import { zValidator } from '@hono/zod-validator';
+import { AppError, NotFoundError } from '$/core/errors';
 import { aery } from '$/core/factory';
-import { BusinessProfileService } from './business-profile.service';
+import type { AppBindings, AppContext } from '$/core/types';
+import { zValidator } from '@hono/zod-validator';
+import type { Hono } from 'hono';
 import {
   CreateBusinessProfileRequestSchema,
   UpdateBusinessProfileRequestSchema,
   ValidateUrlRequestSchema,
 } from './business-profile.schemas';
-import { AppError, NotFoundError } from '$/core/errors';
-import type { AppBindings, AppContext } from '$/core/types';
-import type { Hono } from 'hono';
+import { BusinessProfileService } from './business-profile.service';
 
 type BusinessProfileRouterContext = {
   Bindings: AppBindings;

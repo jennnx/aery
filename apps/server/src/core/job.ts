@@ -1,8 +1,9 @@
-import type { Queue, Job as BullJob, JobsOptions } from 'bullmq';
+import type { Job as BullJob, JobsOptions, Queue } from 'bullmq';
 import type { Redis } from 'ioredis';
+import { loadEnv } from './env';
 import { createQueue } from './queue';
 import { createRedisClient } from './redis';
-import { loadEnv } from './env';
+import type { AppBindings } from './types';
 
 // A map to store queue instances
 const queueInstances = new Map<string, Queue>();
@@ -31,9 +32,11 @@ export type JobPayload<T> = {
 export abstract class Job<T> {
   readonly jobName: string;
   private readonly queue: Queue;
+  protected readonly bindings: AppBindings;
 
-  constructor(jobName: string) {
+  constructor(jobName: string, bindings: AppBindings) {
     this.jobName = jobName;
+    this.bindings = bindings;
     this.queue = getQueue(this.jobName);
   }
 

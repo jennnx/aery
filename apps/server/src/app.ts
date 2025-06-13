@@ -1,14 +1,14 @@
-import authRouter from './modules/auth/auth.routes';
 import { cors } from 'hono/cors';
-import { contextMiddleware } from './middlewares/context';
-import { loggerMiddleware } from './middlewares/logger';
-import type { AppBindings } from './core/types';
-import healthRouter from './modules/health/health.routes';
-import businessProfileRouter from './modules/business-profile/business-profile.routes';
 import { aery } from './core/factory';
-import { errorHandler } from './middlewares/error';
+import type { AppBindings } from './core/types';
 import { authGuard } from './middlewares/auth';
+import { contextMiddleware } from './middlewares/context';
+import { errorHandler } from './middlewares/error';
+import { loggerMiddleware } from './middlewares/logger';
+import authRouter from './modules/auth/auth.routes';
+import businessProfileRouter from './modules/business-profile/business-profile.routes';
 import { BusinessProfileService } from './modules/business-profile/business-profile.service';
+import healthRouter from './modules/health/health.routes';
 
 // Convenience export for creating typed Hono apps
 export function createApp(bindings: AppBindings) {

@@ -18,9 +18,10 @@ const EnvSchema = z.object({
   GOOGLE_CLIENT_ID: z.string(),
   GOOGLE_CLIENT_SECRET: z.string(),
 
-  OPENAI_API_KEY: z.string().optional(),
-  ANTHROPIC_API_KEY: z.string().optional(),
-  GEMINI_API_KEY: z.string().optional(),
+  OPENAI_API_KEY: z.string(),
+  ANTHROPIC_API_KEY: z.string(),
+  GEMINI_API_KEY: z.string(),
+  PERPLEXITY_API_KEY: z.string(),
 
   // WorkOS
   WORKOS_CLIENT_ID: z.string(),

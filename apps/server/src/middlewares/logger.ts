@@ -1,5 +1,5 @@
-import type { MiddlewareHandler } from 'hono';
 import type { AppContext } from '$/core/types';
+import type { MiddlewareHandler } from 'hono';
 
 export const loggerMiddleware = (): MiddlewareHandler<AppContext> => {
   return async (c, next) => {

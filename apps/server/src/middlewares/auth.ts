@@ -1,10 +1,10 @@
-import type { Context, MiddlewareHandler } from 'hono';
-import type { AppContext } from '$/core/types';
-import { WorkOS } from '@workos-inc/node';
-import { deleteCookie, getCookie } from 'hono/cookie';
 import { AuthError } from '$/core/errors';
+import type { AppContext } from '$/core/types';
 import { ActiveProfileService } from '$/modules/business-profile/active-profile.service';
 import { BusinessProfileService } from '$/modules/business-profile/business-profile.service';
+import { WorkOS } from '@workos-inc/node';
+import type { Context, MiddlewareHandler } from 'hono';
+import { deleteCookie, getCookie } from 'hono/cookie';
 
 export const authGuard = (): MiddlewareHandler<AppContext> => {
   return async (c, next) => {

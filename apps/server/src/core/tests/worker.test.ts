@@ -1,18 +1,18 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { WorkerService } from '../worker';
-import { createMockBindings } from '$/../test/helpers';
-import type { AppBindings } from '../types';
-import fg from 'fast-glob';
 import { resolve } from 'node:path';
-import { Worker } from 'bullmq';
-import {
-  TestJob,
-  buildTestJobPayload,
-  InvalidJob,
-  FailingJob,
-  buildFailingJobPayload,
-} from '$/test/factories/job.factory';
+import { createMockBindings } from '../../../test/helpers';
 import { Job } from '$/core/job';
+import {
+  FailingJob,
+  InvalidJob,
+  TestJob,
+  buildFailingJobPayload,
+  buildTestJobPayload,
+} from 'test/factories/job.factory';
+import { Worker } from 'bullmq';
+import fg from 'fast-glob';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AppBindings } from '../types';
+import { WorkerService } from '../worker';
 
 vi.mock('fast-glob');
 vi.mock('bullmq', () => {
@@ -30,7 +30,7 @@ describe('WorkerService', () => {
 
   beforeEach(() => {
     bindings = createMockBindings();
-    workerService = new WorkerService(bindings.redis, bindings.logger);
+    workerService = new WorkerService(bindings.logger, bindings.env);
     vi.clearAllMocks();
   });
 
@@ -55,7 +55,12 @@ describe('WorkerService', () => {
     });
     expect(Worker).toHaveBeenCalledTimes(1);
     expect(Worker).toHaveBeenCalledWith('log-job', expect.any(Function), {
-      connection: bindings.redis,
+      connection: {
+        host: bindings.env.REDIS_HOST,
+        port: bindings.env.REDIS_PORT,
+        password: bindings.env.REDIS_PASSWORD,
+      },
+      prefix: 'aery:jobs',
     });
 
     await workerService.stop();
@@ -64,7 +69,7 @@ describe('WorkerService', () => {
 
   it('should handle job dispatch and processing flow', async () => {
     // Arrange
-    const testJob = new TestJob('dispatch-test-job');
+    const testJob = new TestJob(bindings, 'dispatch-test-job');
     const mockJobPayload = buildTestJobPayload({
       message: 'Test dispatch message',
       delay: 0,
@@ -115,8 +120,8 @@ describe('WorkerService', () => {
 
     vi.mocked(fg).mockResolvedValue([validJobPath]);
 
-    // Mock logger to capture info messages
-    const loggerInfoSpy = vi.spyOn(bindings.logger, 'info');
+    // Mock logger to capture debug messages
+    const loggerDebugSpy = vi.spyOn(bindings.logger, 'debug');
 
     // Act
     await workerService.start();
@@ -128,16 +133,21 @@ describe('WorkerService', () => {
 
     expect(Worker).toHaveBeenCalledTimes(1);
     expect(Worker).toHaveBeenCalledWith('log-job', expect.any(Function), {
-      connection: bindings.redis,
+      connection: {
+        host: bindings.env.REDIS_HOST,
+        port: bindings.env.REDIS_PORT,
+        password: bindings.env.REDIS_PASSWORD,
+      },
+      prefix: 'aery:jobs',
     });
 
     expect(workerService.workers).toHaveLength(1);
 
     // Should log discovery and worker creation
-    expect(loggerInfoSpy).toHaveBeenCalledWith(
+    expect(loggerDebugSpy).toHaveBeenCalledWith(
       `Found job file: ${validJobPath}`
     );
-    expect(loggerInfoSpy).toHaveBeenCalledWith(
+    expect(loggerDebugSpy).toHaveBeenCalledWith(
       'Starting worker for job: log-job'
     );
 
@@ -151,7 +161,7 @@ describe('WorkerService', () => {
     // biome-ignore lint/suspicious/noExplicitAny: mocking for testing
     class ValidTestJob extends Job<any> {
       constructor() {
-        super('valid-test');
+        super('valid-test', bindings);
       }
       async handle() {}
     }
@@ -176,9 +186,9 @@ describe('WorkerService', () => {
 
   it('should manage multiple job queues and handle job processing scenarios', async () => {
     // Arrange - Test multiple different job types creating separate queues
-    const testJob1 = new TestJob('queue-test-1');
-    const testJob2 = new TestJob('queue-test-2');
-    const failingJob = new FailingJob();
+    const testJob1 = new TestJob(bindings, 'queue-test-1');
+    const testJob2 = new TestJob(bindings, 'queue-test-2');
+    const failingJob = new FailingJob(bindings);
 
     const successPayload = buildTestJobPayload({
       message: 'Success test',

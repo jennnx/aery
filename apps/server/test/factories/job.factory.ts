@@ -1,5 +1,7 @@
-import { faker } from '@faker-js/faker';
+import { createMockBindings } from '../helpers';
 import { Job, type JobPayload } from '$/core/job';
+import type { AppBindings } from '$/core/types';
+import { faker } from '@faker-js/faker';
 import type { Job as BullJob } from 'bullmq';
 
 export type TestJobPayload = {
@@ -16,8 +18,11 @@ export type FailingJobPayload = {
 export class TestJob extends Job<TestJobPayload> {
   public processedJobs: BullJob<JobPayload<TestJobPayload>>[] = [];
 
-  constructor(jobName = 'test-job') {
-    super(jobName);
+  constructor(
+    bindings: AppBindings = createMockBindings(),
+    jobName = 'test-job'
+  ) {
+    super(jobName, bindings);
   }
 
   async handle(job: BullJob<JobPayload<TestJobPayload>>): Promise<void> {
@@ -34,8 +39,8 @@ export class TestJob extends Job<TestJobPayload> {
 }
 
 export class FailingJob extends Job<FailingJobPayload> {
-  constructor() {
-    super('failing-job');
+  constructor(bindings: AppBindings = createMockBindings()) {
+    super('failing-job', bindings);
   }
 
   async handle(job: BullJob<JobPayload<FailingJobPayload>>): Promise<void> {

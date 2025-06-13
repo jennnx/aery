@@ -1,9 +1,10 @@
-import { z } from 'zod';
 import {
   BusinessProfileSchema,
   BusinessProfileUncheckedCreateWithoutUserInputSchema,
   BusinessProfileUncheckedUpdateWithoutUserInputSchema,
 } from '$/generated/prisma/zod';
+import { z } from 'zod';
+import { businessCategories } from './business-profile.constants';
 
 export { BusinessProfileSchema };
 export const CreateBusinessProfileRequestSchema =
@@ -45,7 +46,28 @@ export type ValidateUrlResponse = z.infer<typeof ValidateUrlResponseSchema>;
 export type AISanityCheckResponse = z.infer<typeof AISanityCheckResponseSchema>;
 
 // Business profiling strategy types
-export type BusinessProfilingStrategy = 
-  | 'ABORT'                    // Not a legitimate business entity
-  | 'RESEARCH'                 // Unknown entity - needs web research
+export type BusinessProfilingStrategy =
+  | 'ABORT' // Not a legitimate business entity
+  | 'RESEARCH' // Unknown entity - needs web research
   | 'ANALYZE_WITHOUT_RESEARCH'; // Well-known entity - can analyze directly
+
+// Schema for AI-generated business profile data
+export const BusinessProfileDataSchema = z.object({
+  businessOverview: z
+    .string()
+    .describe('A one-paragraph summary of the business'),
+  category: z
+    .enum(businessCategories.map(c => c.slug) as [string, ...string[]])
+    .describe('Business category classification'),
+  idealCustomerProfile: z
+    .array(z.string())
+    .describe('Array of detailed customer persona descriptions'),
+  productAndPricingSummary: z
+    .string()
+    .describe('Comprehensive summary of offerings and pricing strategy'),
+  brandVoiceTone: z
+    .string()
+    .describe('Description of the brand voice, tone, and personality'),
+});
+
+export type BusinessProfileData = z.infer<typeof BusinessProfileDataSchema>;

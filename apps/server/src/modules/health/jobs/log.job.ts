@@ -1,4 +1,5 @@
 import { Job, type JobPayload } from '$/core/job';
+import type { AppBindings } from '$/core/types';
 import type { Job as BullJob } from 'bullmq';
 
 export type LogJobPayload = {
@@ -6,8 +7,8 @@ export type LogJobPayload = {
 };
 
 export default class LogJob extends Job<LogJobPayload> {
-  constructor() {
-    super('log-job');
+  constructor(bindings: AppBindings) {
+    super('log-job', bindings);
   }
 
   async handle(job: BullJob<JobPayload<LogJobPayload>>): Promise<void> {
