@@ -70,6 +70,16 @@ export class BusinessProfileService {
     return this.enrichAll(profiles);
   }
 
+  async findAllIdAndNames(
+    userId: string
+  ): Promise<{ id: string; name: string }[]> {
+    const profiles = await this.prisma.businessProfile.findMany({
+      where: { userId },
+      select: { id: true, name: true },
+    });
+    return profiles;
+  }
+
   async findById(
     userId: string,
     id: string

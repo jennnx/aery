@@ -9,6 +9,7 @@ import {
   ValidateUrlRequestSchema,
 } from './business-profile.schemas';
 import { BusinessProfileService } from './business-profile.service';
+import { businessCategories } from './business-profile.constants';
 
 type BusinessProfileRouterContext = {
   Bindings: AppBindings;
@@ -37,6 +38,11 @@ const businessProfileRouter = (
     const items = await service.findAll(c.get('user').id);
 
     return c.json({ ok: true, data: items });
+  })
+  // GET /business-profile/categories - List of categories
+  // NOTE: This MUST come before the /:id route, otherwise the route will be shadowed
+  .get('/categories', async c => {
+    return c.json({ ok: true, data: businessCategories } as const);
   })
   // GET /business-profile/:id - Get one
   .get('/:id', async c => {

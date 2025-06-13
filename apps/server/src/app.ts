@@ -59,7 +59,7 @@ export function createApp(bindings: AppBindings) {
         c.get('logger'),
         c.get('redis')
       );
-      const businessProfiles = await profileService.findAll(user.id);
+      const businessProfiles = await profileService.findAllIdAndNames(user.id);
       return c.json({
         user,
         sessionId,
