@@ -37,7 +37,7 @@ export class CronManager {
     });
 
     this.jobs.set(job.name, { task, job });
-    this.logger.info(
+    this.logger.debug(
       `Registered cron job: ${job.name} with schedule: ${job.schedule}`
     );
   }
@@ -49,14 +49,14 @@ export class CronManager {
         throw new Error(`Cron job ${jobName} not found`);
       }
       entry.task.start();
-      this.logger.info(`Started cron job: ${jobName}`);
+      this.logger.debug(`Started cron job: ${jobName}`);
       return;
     }
 
     // Start all jobs
     for (const [name, { task }] of this.jobs) {
       task.start();
-      this.logger.info(`Started cron job: ${name}`);
+      this.logger.debug(`Started cron job: ${name}`);
     }
   }
 
@@ -67,14 +67,14 @@ export class CronManager {
         throw new Error(`Cron job ${jobName} not found`);
       }
       entry.task.stop();
-      this.logger.info(`Stopped cron job: ${jobName}`);
+      this.logger.debug(`Stopped cron job: ${jobName}`);
       return;
     }
 
     // Stop all jobs
     for (const [name, { task }] of this.jobs) {
       task.stop();
-      this.logger.info(`Stopped cron job: ${name}`);
+      this.logger.debug(`Stopped cron job: ${name}`);
     }
   }
 

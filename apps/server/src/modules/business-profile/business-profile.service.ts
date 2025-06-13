@@ -7,6 +7,7 @@ import type {
   BusinessProfileResponse,
   CreateBusinessProfileRequest,
   UpdateBusinessProfileRequest,
+  ValidateUrlResponse,
 } from './business-profile.schemas';
 import type { Redis } from 'ioredis';
 import { ActiveProfileService } from './active-profile.service';
@@ -21,6 +22,26 @@ export class BusinessProfileService {
     private redis: Redis
   ) {
     this.activeProfileService = new ActiveProfileService(redis, logger);
+  }
+
+  static async verifyUrl(url: string): Promise<ValidateUrlResponse> {
+    const [ok, response] = await safe(fetch(url, { method: 'HEAD' }));
+
+    if (!ok) {
+      return {
+        valid: false,
+        error: response.message,
+      };
+    }
+
+    if (response.status >= 400) {
+      return {
+        valid: false,
+        error: `HTTP Status ${response.status}`,
+      };
+    }
+
+    return { valid: true };
   }
 
   private enrich(
@@ -42,7 +63,7 @@ export class BusinessProfileService {
   }
 
   async findAll(userId: string): Promise<BusinessProfileResponse[]> {
-    this.logger.info({ userId }, 'Fetching all business-profiles');
+    this.logger.debug({ userId }, 'Fetching all business-profiles');
     const profiles = await this.prisma.businessProfile.findMany({
       where: { userId },
     });
@@ -53,7 +74,7 @@ export class BusinessProfileService {
     userId: string,
     id: string
   ): Promise<BusinessProfileResponse | null> {
-    this.logger.info({ userId, id }, 'Fetching business-profile by id');
+    this.logger.debug({ userId, id }, 'Fetching business-profile by id');
     const profile = await this.prisma.businessProfile.findUnique({
       where: { id, userId },
     });
@@ -64,7 +85,7 @@ export class BusinessProfileService {
     userId: string,
     data: CreateBusinessProfileRequest
   ): Promise<BusinessProfileResponse> {
-    this.logger.info({ userId, data }, 'Creating business-profile');
+    this.logger.debug({ userId, data }, 'Creating business-profile');
     const item = await this.prisma.businessProfile.create({
       data: { ...data, userId },
     });
@@ -77,7 +98,7 @@ export class BusinessProfileService {
     id: string,
     data: UpdateBusinessProfileRequest
   ): Promise<BusinessProfileResponse | null> {
-    this.logger.info({ userId, id, data }, 'Updating business-profile');
+    this.logger.debug({ userId, id, data }, 'Updating business-profile');
     const [ok, result] = await safe(
       this.prisma.businessProfile.update({
         where: { id, userId },
@@ -93,7 +114,7 @@ export class BusinessProfileService {
   }
 
   async delete(userId: string, id: string): Promise<void> {
-    this.logger.info({ userId, id }, 'Deleting business-profile');
+    this.logger.debug({ userId, id }, 'Deleting business-profile');
     await this.prisma.businessProfile.delete({
       where: { id, userId },
     });
@@ -104,7 +125,7 @@ export class BusinessProfileService {
     userId: string,
     profileId: string
   ): Promise<void> {
-    this.logger.info(
+    this.logger.debug(
       { sessionId, userId, profileId },
       'Setting active business profile'
     );
@@ -126,7 +147,7 @@ export class BusinessProfileService {
   }
 
   async findOrCreateForUser(user: User): Promise<BusinessProfileResponse> {
-    this.logger.info(
+    this.logger.debug(
       { userId: user.id },
       'Finding or creating business profile'
     );

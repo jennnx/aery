@@ -15,7 +15,7 @@ export class ActiveProfileService {
 
   async set(sessionId: string, profileId: string): Promise<void> {
     const key = this.getKey(sessionId);
-    this.logger.info({ key, profileId }, 'Setting active business profile');
+    this.logger.debug({ key, profileId }, 'Setting active business profile');
     await this.redis.set(key, profileId, 'EX', ACTIVE_PROFILE_EXPIRY_SECONDS);
   }
 
@@ -29,13 +29,13 @@ export class ActiveProfileService {
    */
   async get(sessionId: string): Promise<string | null> {
     const key = this.getKey(sessionId);
-    this.logger.info({ key }, 'Getting active business profile');
+    this.logger.debug({ key }, 'Getting active business profile');
     return this.redis.getex(key, 'EX', ACTIVE_PROFILE_EXPIRY_SECONDS);
   }
 
   async clear(sessionId: string): Promise<void> {
     const key = this.getKey(sessionId);
-    this.logger.info({ key }, 'Clearing active business profile');
+    this.logger.debug({ key }, 'Clearing active business profile');
     await this.redis.del(key);
   }
 }

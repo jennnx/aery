@@ -21,12 +21,14 @@
 │   │   ├── env.ts               # Type-safe env with Zod validation
 │   │   ├── errors.ts            # Global error types (AppError hierarchy)
 │   │   ├── factory.ts           # Hono factory and aery() function
+│   │   ├── job.ts               # Abstract base class for background jobs
 │   │   ├── logger.ts            # Lightweight pino wrapper
 │   │   ├── mail.ts              # Resend wrapper with templates
 │   │   ├── prisma.ts            # Prisma client singleton
-│   │   ├── queue.ts             # Job queue abstraction (BullMQ)
+│   │   ├── queue.ts             # Factory for creating BullMQ queue instances
 │   │   ├── redis.ts             # Redis client with typed operations
-│   │   └── types.ts             # Global types (AppContext, AppBindings)
+│   │   ├── types.ts             # Global types (AppContext, AppBindings)
+│   │   └── worker.ts            # Service to discover and run BullMQ workers
 │   │
 │   ├── middlewares/              # Global middleware
 │   │   ├── auth.ts              # Auth guard middleware
@@ -80,14 +82,14 @@
 ```typescript
 import type { PrismaClient } from "$/generated/prisma/client";
 import type { Redis } from "ioredis";
-import type { Queue } from "bullmq";
+import type { WorkerService } from "./worker";
 import type { Logger } from "pino";
 import type { loadEnv } from "./env";
 
 export type AppBindings = {
   prisma: PrismaClient;
   redis: Redis;
-  queue: Queue;
+  worker: WorkerService;
   logger: Logger;
   env: ReturnType<typeof loadEnv>;
 };
@@ -108,19 +110,21 @@ export type AppContext = {
 ```typescript
 import { PrismaClient } from "$/generated/prisma/client";
 import Redis from "ioredis";
-import { Queue } from "bullmq";
 import pino from "pino";
 import { loadEnv } from "./env";
 import type { AppBindings } from "./types";
+import { WorkerService } from "./worker";
 
 export function createBindings(overrides?: Partial<AppBindings>): AppBindings {
   const env = loadEnv();
+  const redis = new Redis(env.REDIS_URL);
+  const logger = pino({ level: env.LOG_LEVEL });
 
   return {
     prisma: new PrismaClient(),
-    redis: new Redis(env.REDIS_URL),
-    queue: new Queue("main", { connection: new Redis(env.REDIS_URL) }),
-    logger: pino({ level: env.LOG_LEVEL }),
+    redis,
+    logger,
+    worker: new WorkerService(redis, logger),
     env,
     ...overrides,
   };
@@ -424,4 +428,47 @@ modules/[feature]/
     ├── routes.test.ts
     ├── service.test.ts
     └── repository.test.ts
+```
+
+## Background Job System
+
+The application uses BullMQ to handle background jobs, orchestrated by a custom `Job` and `WorkerService` architecture. This design provides a structured and scalable way to handle asynchronous tasks.
+
+### Core Components
+
+- **`Job` (`core/job.ts`)**: An abstract base class that defines the contract for all jobs. It handles the connection to a specific BullMQ queue (a job name maps to a queue name) and provides a `dispatch` method to add new jobs to that queue. Each job implementation must extend this class.
+
+- **`WorkerService` (`core/worker.ts`)**: This is a singleton service, initialized at server startup. Its primary responsibility is to scan the `src/modules` directory for any files matching the `*.job.ts` pattern. For each file found, it dynamically imports the job definition, instantiates the job class, and starts a BullMQ `Worker`. This worker listens on the queue associated with the job and executes its `handle` method for incoming jobs.
+
+- **`queue.ts` (`core/queue.ts`)**: A simple factory function for creating configured BullMQ `Queue` instances. It ensures all queues are created with consistent default options (e.g., retry attempts, backoff strategy). The `Job` class uses this factory internally.
+
+### Workflow
+
+1.  **Server Start**: `server.ts` creates all application bindings, which includes instantiating the `WorkerService`.
+2.  **Worker Initialization**: The `worker.start()` method is called. It scans for all `*.job.ts` files.
+3.  **Worker Registration**: For each job file, a `Worker` is created and begins listening to its designated Redis queue.
+4.  **Job Dispatch**: At runtime, an application service or route handler can instantiate a specific `Job` class (e.g., `new ProcessImageJob()`) and call its `dispatch(payload)` method.
+5.  **Queueing**: The base `Job` class adds the job and its payload to the appropriate BullMQ queue.
+6.  **Processing**: The corresponding `Worker` picks up the job from the queue and executes the `handle` method of the job class, passing the job's payload.
+
+This architecture decouples the job definition and dispatching from the processing, allowing for a clean, module-based approach to background tasks.
+
+### `src/middlewares/context.ts`
+
+```typescript
+import type { MiddlewareHandler } from "hono";
+import type { AppBindings, AppContext } from "../core/types";
+
+export const contextMiddleware = (
+  bindings: AppBindings
+): MiddlewareHandler<AppContext> => {
+  return async (c, next) => {
+    // Inject all bindings into context
+    Object.entries(bindings).forEach(([key, value]) => {
+      c.set(key as keyof AppBindings, value);
+    });
+
+    await next();
+  };
+};
 ```

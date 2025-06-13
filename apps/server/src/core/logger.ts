@@ -103,6 +103,7 @@ export function createLogger(options?: LoggerOptions): Logger {
 
   // Only enable redaction in production
   const isProduction = process.env.NODE_ENV === 'production';
+  const isTest = process.env.NODE_ENV === 'test';
 
   // Determine which fields to redact (only if in production)
   const fieldsToRedact = overrideSensitiveFields || [
@@ -118,8 +119,24 @@ export function createLogger(options?: LoggerOptions): Logger {
       }
     : undefined;
 
+  // Determine log level based on environment
+  let logLevel: string;
+  if (process.env.LOG_LEVEL) {
+    // Allow explicit override via environment variable
+    logLevel = process.env.LOG_LEVEL;
+  } else if (isTest) {
+    // Silent during tests to avoid noise
+    logLevel = 'silent';
+  } else if (isProduction) {
+    // Info and above in production
+    logLevel = 'info';
+  } else {
+    // Debug and above in development
+    logLevel = 'debug';
+  }
+
   return pino({
-    level: process.env.LOG_LEVEL || 'info',
+    level: logLevel,
     // Only apply redaction in production
     ...(redactionConfig && { redact: redactionConfig }),
     transport:

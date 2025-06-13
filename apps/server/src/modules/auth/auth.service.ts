@@ -8,7 +8,6 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { PrismaClient } from '$/generated/prisma';
 import { BusinessProfileService } from '../business-profile/business-profile.service';
 import type { Redis } from 'ioredis';
-
 export class AuthService {
   private workos: WorkOS;
   private businessProfileService: BusinessProfileService;

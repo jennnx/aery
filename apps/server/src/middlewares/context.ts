@@ -9,10 +9,11 @@ export const contextMiddleware = (
     // Inject all bindings into context
     c.set('prisma', bindings.prisma);
     c.set('redis', bindings.redis);
-    c.set('queue', bindings.queue);
     c.set('logger', bindings.logger);
     c.set('env', bindings.env);
     c.set('cron', bindings.cron);
+    c.set('worker', bindings.worker);
+    c.set('llms', bindings.llms);
 
     // Set request ID
     const requestId = c.req.header('x-request-id') || randomUUID();

@@ -1,12 +1,18 @@
 model BusinessProfile {
-  id         String   @id @default(cuid())
-  userId     String   @unique @db.Uuid
+  id         String  @id @default(cuid())
+  userId     String  @unique @db.Uuid
   // For now, assume one user per business profile -- no many-to-many org relationship
-  user       User     @relation(fields: [userId], references: [id])
+  user       User    @relation(fields: [userId], references: [id])
   name       String
   logoUrl    String?
   websiteUrl String?
-  category   String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+
+  // Fields to be populated by the profiling pipeline
+  category                 String?
+  businessOverview         String?  @db.Text
+  idealCustomerProfile     String[]
+  productAndPricingSummary String?  @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

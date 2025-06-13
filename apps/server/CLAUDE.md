@@ -201,7 +201,50 @@ export const loadEnv = () => EnvSchema.parse(process.env);
 
 ## Background Jobs
 
-BullMQ infrastructure is configured but no jobs implemented yet. To add jobs, create job files in your module.
+Use the CLI to create a new job file inside a module. The `WorkerService` will automatically find and run it.
+
+**1. Generate the Job**
+
+```bash
+# Creates a job named 'SyncInventory' in the 'product' module
+cd apps/server && ./bin/aery make:job product SyncInventory
+```
+
+**2. Implement the Job Handler**
+
+The CLI generates `src/modules/product/jobs/sync-inventory.job.ts`. Fill in your job's logic in the `handle` method.
+
+```typescript
+// src/modules/product/jobs/sync-inventory.job.ts
+import { Job, type JobPayload } from "$/core/job";
+import type { Job as BullJob } from "bullmq";
+
+export type SyncInventoryPayload = { productId: string };
+
+export default class SyncInventoryJob extends Job<SyncInventoryPayload> {
+  constructor() {
+    super("sync-inventory");
+  }
+
+  async handle(job: BullJob<JobPayload<SyncInventoryPayload>>): Promise<void> {
+    const { productId } = job.data.payload;
+    // Your business logic here...
+    console.log(`Syncing inventory for product ${productId}`);
+  }
+}
+```
+
+**3. Dispatch the Job**
+
+Instantiate your job class and call `.dispatch()` from anywhere in your app (e.g., in a service).
+
+```typescript
+// e.g., in product.service.ts
+import SyncInventoryJob from "../jobs/sync-inventory.job";
+
+const job = new SyncInventoryJob();
+await job.dispatch({ productId: "some-product-id" });
+```
 
 ## Cron Jobs
 

@@ -1,16 +1,15 @@
 import type { AppBindings } from '$/core/types';
 import type { PrismaClient } from '$/generated/prisma/client';
 import type { Redis } from 'ioredis';
-import type { Queue } from 'bullmq';
 import type { Logger } from 'pino';
 import { vi } from 'vitest';
 import { loadEnv } from '$/core/env';
 import type { CronManager } from '$/core/cron';
+import type { WorkerService } from '$/core/worker';
 
 type MockBindingsOptions = {
   prisma?: Partial<PrismaClient>;
   redis?: Partial<Redis>;
-  queue?: Partial<Queue>;
   logger?: Partial<Logger>;
   env?: Partial<ReturnType<typeof loadEnv>>;
 };
@@ -38,15 +37,9 @@ export function createMockBindings(
     set: vi.fn(),
     del: vi.fn(),
     expire: vi.fn(),
+    on: vi.fn(),
     ...options.redis,
   } as unknown as Redis;
-
-  const mockQueue = {
-    add: vi.fn().mockResolvedValue({ id: 'mock-job-id' }),
-    process: vi.fn(),
-    close: vi.fn().mockResolvedValue(undefined),
-    ...options.queue,
-  } as unknown as Queue;
 
   const mockLogger = {
     info: vi.fn(),
@@ -67,12 +60,23 @@ export function createMockBindings(
     validate: vi.fn(),
   } as unknown as CronManager;
 
+  const mockWorker = {
+    start: vi.fn(),
+    stop: vi.fn(),
+  } as unknown as WorkerService;
+
+  const mockLLM = {
+    call: vi.fn(),
+    research: vi.fn(),
+  };
+
   return {
     prisma: mockPrisma,
     redis: mockRedis,
-    queue: mockQueue,
     logger: mockLogger,
     env: { ...defaultEnv, ...options.env },
     cron: mockCron,
+    worker: mockWorker,
+    llm: mockLLM,
   };
 }

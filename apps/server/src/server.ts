@@ -10,6 +10,9 @@ const env = loadEnv();
 // Prepare dependencies
 const bindings = createBindings();
 
+// Start worker service
+bindings.worker.start();
+
 // Create Hono app with all dependencies
 const { app, routes } = createApp(bindings);
 export type AppType = typeof routes;
@@ -48,6 +51,7 @@ process.on('SIGINT', async () => {
   console.log('\n  🌅 Received SIGINT, shutting down gracefully...');
 
   try {
+    await bindings.worker.stop();
     bindings.cron.stop();
     await bindings.prisma.$disconnect();
     await bindings.redis.quit();
@@ -65,6 +69,7 @@ process.on('SIGTERM', async () => {
   console.log('\n  🌅 Received SIGTERM, shutting down gracefully...');
 
   try {
+    await bindings.worker.stop();
     bindings.cron.stop();
     await bindings.prisma.$disconnect();
     await bindings.redis.quit();

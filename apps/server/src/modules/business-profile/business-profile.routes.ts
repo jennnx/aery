@@ -4,6 +4,7 @@ import { BusinessProfileService } from './business-profile.service';
 import {
   CreateBusinessProfileRequestSchema,
   UpdateBusinessProfileRequestSchema,
+  ValidateUrlRequestSchema,
 } from './business-profile.schemas';
 import { AppError, NotFoundError } from '$/core/errors';
 import type { AppBindings, AppContext } from '$/core/types';
@@ -93,6 +94,17 @@ const businessProfileRouter = (
     await service.setActive(c.get('sessionId'), c.get('user').id, id);
 
     return c.json({ ok: true });
-  });
+  })
+  // POST /business-profile/verify-url - Verify a URL
+  .post(
+    '/verify-url',
+    zValidator('json', ValidateUrlRequestSchema),
+    async c => {
+      const { url } = c.req.valid('json');
+      const result = await BusinessProfileService.verifyUrl(url);
+
+      return c.json({ ok: true, data: result });
+    }
+  );
 
 export default businessProfileRouter;
