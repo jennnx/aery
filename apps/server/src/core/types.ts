@@ -5,22 +5,7 @@ import type { Logger } from 'pino';
 import type { CronManager } from './cron';
 import type { loadEnv } from './env';
 import type { WorkerService } from './worker';
-import type { LanguageModel } from 'ai';
-
-export type LLMs = {
-  openai: {
-    'gpt-4o-mini': LanguageModel;
-  };
-  google: {
-    'gemini-2.0-flash-exp': LanguageModel;
-    'gemini-2.5-flash': LanguageModel;
-    'gemini-2.5-pro': LanguageModel;
-  };
-  claude: {
-    'claude-3-5-sonnet-20241022': LanguageModel;
-    'claude-3-opus-20240229': LanguageModel;
-  };
-};
+import type { LLMs } from './llms';
 
 export type AppBindings = {
   prisma: PrismaClient;

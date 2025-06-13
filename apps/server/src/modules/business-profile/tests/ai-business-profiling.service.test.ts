@@ -2,6 +2,18 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { AIBusinessProfilingService } from '../ai-business-profiling.service';
 import { createMockBindings } from '$/../test/helpers';
 import type { AppBindings } from '$/core/types';
+import {
+  generateObject,
+  generateText,
+  type GenerateObjectResult,
+  type GenerateTextResult,
+} from 'ai';
+
+// Mock the AI SDK functions
+vi.mock('ai', () => ({
+  generateObject: vi.fn(),
+  generateText: vi.fn(),
+}));
 
 describe('AIBusinessProfilingService', () => {
   let service: AIBusinessProfilingService;
@@ -10,7 +22,7 @@ describe('AIBusinessProfilingService', () => {
   beforeEach(() => {
     bindings = createMockBindings();
     service = new AIBusinessProfilingService(
-      bindings.llm,
+      bindings.llms.claude['claude-4-sonnet'],
       bindings.logger
     );
   });
@@ -24,29 +36,38 @@ describe('AIBusinessProfilingService', () => {
       const mockResponse = {
         isLegitimateEntity: true,
         isWellKnown: true,
-        reasoning: 'This is a well-known company'
+        reasoning: 'This is a well-known company',
       };
-      
-      vi.mocked(bindings.llm.call).mockResolvedValue(JSON.stringify(mockResponse));
 
-      const result = await service.classifyEntityLegitimacy('https://stripe.com');
-      
+      vi.mocked(generateObject).mockResolvedValue({
+        object: mockResponse,
+      } as unknown as GenerateObjectResult<typeof mockResponse>);
+
+      const result =
+        await service.classifyEntityLegitimacy('https://stripe.com');
+
       expect(result).toEqual(mockResponse);
-      expect(bindings.llm.call).toHaveBeenCalledOnce();
+      expect(generateObject).toHaveBeenCalledOnce();
     });
 
     it('should successfully classify a legitimate, unknown entity', async () => {
       const mockResponse = {
         isLegitimateEntity: true,
         isWellKnown: false,
-        reasoning: 'This appears to be a legitimate business, but not well-known'
+        reasoning:
+          'This appears to be a legitimate business, but not well-known',
       };
-      
-      vi.mocked(bindings.llm.call).mockResolvedValue(JSON.stringify(mockResponse));
 
-      const result = await service.classifyEntityLegitimacy('https://example-small-business.com');
-      
+      vi.mocked(generateObject).mockResolvedValue({
+        object: mockResponse,
+      } as unknown as GenerateObjectResult<typeof mockResponse>);
+
+      const result = await service.classifyEntityLegitimacy(
+        'https://example-small-business.com'
+      );
+
       expect(result).toEqual(mockResponse);
+      expect(generateObject).toHaveBeenCalledOnce();
     });
   });
 
@@ -55,11 +76,14 @@ describe('AIBusinessProfilingService', () => {
       const aiResponse = {
         isLegitimateEntity: false,
         isWellKnown: false,
-        reasoning: 'This is a joke website'
+        reasoning: 'This is a joke website',
       };
 
-      const result = await service.determineProfilingStrategy('https://example.com', aiResponse);
-      
+      const result = await service.determineProfilingStrategy(
+        'https://example.com',
+        aiResponse
+      );
+
       expect(result).toBe('ABORT');
     });
 
@@ -67,11 +91,14 @@ describe('AIBusinessProfilingService', () => {
       const aiResponse = {
         isLegitimateEntity: true,
         isWellKnown: true,
-        reasoning: 'This is a well-known company'
+        reasoning: 'This is a well-known company',
       };
 
-      const result = await service.determineProfilingStrategy('https://stripe.com', aiResponse);
-      
+      const result = await service.determineProfilingStrategy(
+        'https://stripe.com',
+        aiResponse
+      );
+
       expect(result).toBe('ANALYZE_WITHOUT_RESEARCH');
     });
 
@@ -79,11 +106,14 @@ describe('AIBusinessProfilingService', () => {
       const aiResponse = {
         isLegitimateEntity: true,
         isWellKnown: false,
-        reasoning: 'This is legitimate but not well-known'
+        reasoning: 'This is legitimate but not well-known',
       };
 
-      const result = await service.determineProfilingStrategy('https://example.com', aiResponse);
-      
+      const result = await service.determineProfilingStrategy(
+        'https://example.com',
+        aiResponse
+      );
+
       expect(result).toBe('RESEARCH');
     });
   });
@@ -93,15 +123,19 @@ describe('AIBusinessProfilingService', () => {
       const mockResponse = {
         isLegitimateEntity: true,
         isWellKnown: false,
-        reasoning: 'This is legitimate but not well-known'
+        reasoning: 'This is legitimate but not well-known',
       };
-      
-      vi.mocked(bindings.llm.call).mockResolvedValue(JSON.stringify(mockResponse));
 
-      const result = await service.classifyBusinessEntity('https://example.com');
-      
+      vi.mocked(generateObject).mockResolvedValue({
+        object: mockResponse,
+      } as unknown as GenerateObjectResult<typeof mockResponse>);
+
+      const result = await service.classifyBusinessEntity(
+        'https://example.com'
+      );
+
       expect(result).toBe('RESEARCH');
-      expect(bindings.llm.call).toHaveBeenCalledOnce();
+      expect(generateObject).toHaveBeenCalledOnce();
     });
   });
 
@@ -121,51 +155,55 @@ The primary customers are environmentally conscious consumers aged 25-45...
 - Custom candle creation services
 - Wholesale options for retailers...`;
 
-      vi.mocked(bindings.llm.research).mockResolvedValue(mockMarkdownReport);
+      vi.mocked(generateText).mockResolvedValue({
+        text: mockMarkdownReport,
+      } as unknown as GenerateTextResult<Record<string, never>, string>);
 
-      const result = await service.performBusinessResearch('https://southerncandles.com');
-      
+      const result = await service.performBusinessResearch(
+        'https://southerncandles.com'
+      );
+
       expect(result).toBe(mockMarkdownReport);
-      expect(bindings.llm.research).toHaveBeenCalledOnce();
-      expect(bindings.llm.research).toHaveBeenCalledWith(
-        expect.stringContaining('https://southerncandles.com')
+      expect(generateText).toHaveBeenCalledOnce();
+      expect(generateText).toHaveBeenCalledWith(
+        expect.objectContaining({
+          prompt: expect.stringContaining('https://southerncandles.com'),
+        })
       );
     });
 
-    it('should retry on failure and eventually succeed', async () => {
-      const mockMarkdownReport = '## Business Overview\n\nSuccessful research report...';
-      
-      vi.mocked(bindings.llm.research)
-        .mockRejectedValueOnce(new Error('Network error'))
-        .mockResolvedValueOnce(mockMarkdownReport);
+    it('should handle AI SDK errors properly', async () => {
+      vi.mocked(generateText).mockRejectedValue(new Error('Network error'));
 
-      const result = await service.performBusinessResearch('https://example.com');
-      
-      expect(result).toBe(mockMarkdownReport);
-      expect(bindings.llm.research).toHaveBeenCalledTimes(2);
+      await expect(
+        service.performBusinessResearch('https://example.com')
+      ).rejects.toThrow('Network error');
+
+      expect(generateText).toHaveBeenCalledTimes(1);
     });
 
     it('should throw error after all retries fail', async () => {
-      vi.mocked(bindings.llm.research)
-        .mockRejectedValue(new Error('Persistent network error'));
+      vi.mocked(generateText).mockRejectedValue(
+        new Error('Persistent network error')
+      );
 
       await expect(
         service.performBusinessResearch('https://example.com')
       ).rejects.toThrow('Persistent network error');
-      
-      expect(bindings.llm.research).toHaveBeenCalledTimes(3); // Initial + 2 retries
+
+      expect(generateText).toHaveBeenCalledTimes(1); // AI SDK handles retries internally
     });
 
     it('should reject empty or invalid responses', async () => {
-      vi.mocked(bindings.llm.research)
-        .mockResolvedValueOnce('')
-        .mockResolvedValueOnce('   ')
-        .mockResolvedValueOnce('Valid markdown report');
+      vi.mocked(generateText).mockResolvedValue({
+        text: '',
+      } as unknown as GenerateTextResult<Record<string, never>, string>);
 
-      const result = await service.performBusinessResearch('https://example.com');
-      
-      expect(result).toBe('Valid markdown report');
-      expect(bindings.llm.research).toHaveBeenCalledTimes(3);
+      await expect(
+        service.performBusinessResearch('https://example.com')
+      ).rejects.toThrow('Research returned empty response');
+
+      expect(generateText).toHaveBeenCalledTimes(1);
     });
   });
 });

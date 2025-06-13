@@ -65,9 +65,31 @@ export function createMockBindings(
     stop: vi.fn(),
   } as unknown as WorkerService;
 
-  const mockLLM = {
-    call: vi.fn(),
-    research: vi.fn(),
+  // Create a mock LanguageModel that satisfies the interface
+  const createMockLanguageModel = () => ({
+    specificationVersion: 'v1' as const,
+    provider: 'mock',
+    modelId: 'mock-model',
+    defaultObjectGenerationMode: 'json' as const,
+    supportsStructuredOutputs: true,
+    doGenerate: vi.fn(),
+    doStream: vi.fn(),
+  });
+
+  const mockLLMs = {
+    openai: {
+      'o4-mini': createMockLanguageModel(),
+    },
+    google: {
+      'gemini-2.0-flash-lite': createMockLanguageModel(),
+      'gemini-2.0-flash': createMockLanguageModel(),
+      'gemini-2.5-flash-preview-05-20': createMockLanguageModel(),
+      'gemini-2.5-pro-preview-06-05': createMockLanguageModel(),
+    },
+    claude: {
+      'claude-4-opus': createMockLanguageModel(),
+      'claude-4-sonnet': createMockLanguageModel(),
+    },
   };
 
   return {
@@ -77,6 +99,6 @@ export function createMockBindings(
     env: { ...defaultEnv, ...options.env },
     cron: mockCron,
     worker: mockWorker,
-    llm: mockLLM,
+    llms: mockLLMs,
   };
 }
