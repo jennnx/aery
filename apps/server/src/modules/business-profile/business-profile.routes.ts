@@ -44,6 +44,14 @@ const businessProfileRouter = (
   .get('/categories', async c => {
     return c.json({ ok: true, data: businessCategories } as const);
   })
+  // GET /business-profile/:id/profiling-status - Profiling progress
+  .get('/:id/profiling-status', async c => {
+    const id = c.req.param('id');
+    const service = c.get('businessProfileService');
+    const result = await service.getProfilingStatus(c.get('user').id, id);
+
+    return c.json({ ok: true, data: result });
+  })
   // GET /business-profile/:id - Get one
   .get('/:id', async c => {
     const id = c.req.param('id');

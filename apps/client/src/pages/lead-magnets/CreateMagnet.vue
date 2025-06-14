@@ -4,20 +4,10 @@ import PageHeading from '@/components/core/PageHeading.vue'
 import LeadMagnetSection from '@/components/lead-magnets/LeadMagnetSection.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import AppLayout from '@/layouts/AppLayout.vue'
-import type { BreadcrumbItem, LeadMagnetCategory, LeadMagnetSubtype } from '@/types'
+import type { LeadMagnetCategory, LeadMagnetSubtype } from '@/types'
 import { ref, onMounted } from 'vue'
 
-const breadcrumbs: BreadcrumbItem[] = [
-  {
-    title: 'Lead Magnets',
-    href: '/lead-magnets',
-  },
-  {
-    title: 'Create Lead Magnet',
-    href: '/lead-magnets/create',
-  },
-]
+// Breadcrumbs handled via router meta
 
 // Dummy categories data with subtypes
 const categories = ref<
@@ -211,41 +201,39 @@ onMounted(() => {
 </script>
 
 <template>
-  <AppLayout :breadcrumbs="breadcrumbs">
-    <PageContainer class="flex flex-col gap-8">
-      <PageHeading>
-        <template #title>Create Lead Magnet</template>
-        <template #description>Choose a type of lead magnet to create for your audience</template>
-        <template #action>
-          <Button
-            class="cursor-pointer"
-            size="lg"
-            variant="default"
-            :disabled="!selectedSubtype || form.processing"
-            @click="handleCreate"
-          >
-            {{ form.processing ? 'Creating...' : 'Create' }}
-          </Button>
-        </template>
-      </PageHeading>
+  <PageContainer>
+    <PageHeading>
+      <template #title>Create Lead Magnet</template>
+      <template #description>Choose a type of lead magnet to create for your audience</template>
+      <template #action>
+        <Button
+          class="cursor-pointer"
+          size="lg"
+          variant="default"
+          :disabled="!selectedSubtype || form.processing"
+          @click="handleCreate"
+        >
+          {{ form.processing ? 'Creating...' : 'Create' }}
+        </Button>
+      </template>
+    </PageHeading>
 
-      <Alert v-if="form.errors.subtype_id" variant="destructive">
-        <AlertDescription>
-          {{ form.errors.subtype_id }}
-        </AlertDescription>
-      </Alert>
+    <Alert v-if="form.errors.subtype_id" variant="destructive">
+      <AlertDescription>
+        {{ form.errors.subtype_id }}
+      </AlertDescription>
+    </Alert>
 
-      <div class="flex flex-col gap-8">
-        <LeadMagnetSection
-          v-for="category in categories"
-          :key="category.id"
-          :category="category"
-          :category-name-override="pluralizeCategory(category.name)"
-          :selected-subtype="selectedSubtype"
-          :icon-map="iconMap"
-          @card-click="handleCardClick"
-        />
-      </div>
-    </PageContainer>
-  </AppLayout>
+    <div class="flex flex-col gap-8">
+      <LeadMagnetSection
+        v-for="category in categories"
+        :key="category.id"
+        :category="category"
+        :category-name-override="pluralizeCategory(category.name)"
+        :selected-subtype="selectedSubtype"
+        :icon-map="iconMap"
+        @card-click="handleCardClick"
+      />
+    </div>
+  </PageContainer>
 </template>

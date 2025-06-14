@@ -77,6 +77,31 @@ export const useAuth = defineStore('auth', {
        * destroy the Javascript context.
        */
       window.location.href = new URL(client.auth.logout.$url()).toString()
-    }
+      
+    },
+
+    /**
+     * Switch the user's active business profile both locally and on the server.
+     * @param profileId - The business profile ID to switch to
+     */
+    async setActiveBusinessProfile(profileId: string) {
+      if (this.activeBusinessProfileId === profileId) {
+        return;
+      }
+
+      try {
+        const response = await client.api['business-profile'][':id']['set-active'].$post({
+          param: { id: profileId },
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to set active business profile');
+        }
+
+        this.activeBusinessProfileId = profileId;
+      } catch (error) {
+        console.error(error);
+      }
+    },
   },
 })

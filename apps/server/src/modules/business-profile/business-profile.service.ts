@@ -11,10 +11,29 @@ import type {
 } from './business-profile.schemas';
 import type { Redis } from 'ioredis';
 import { ActiveProfileService } from './active-profile.service';
-import { ForbiddenError } from '$/core/errors';
+import { ForbiddenError, NotFoundError } from '$/core/errors';
 import type { User } from '$/generated/prisma/client';
+import { createQueue } from '$/core/queue';
+import type { JobState, Queue } from 'bullmq';
+import type ProfileBusinessJob from './jobs/profile-business.job';
+
+// ---------- Profiling Status Types ----------
+export type ProfilingStatus = JobState | 'unknown';
+
+export type ProfilingStatusResponse = {
+  status: ProfilingStatus;
+  progress: number | null;
+};
 
 export class BusinessProfileService {
+  /**
+   * Redis key helper for the profiling job ID of a business profile.
+   * Centralising this string template avoids typos across the codebase.
+   */
+  static profilingJobRedisKey(businessProfileId: string) {
+    return `businessProfile:${businessProfileId}:profilingJobId`;
+  }
+
   private activeProfileService: ActiveProfileService;
   constructor(
     private prisma: PrismaClient,
@@ -202,5 +221,63 @@ export class BusinessProfileService {
     return this.create(user.id, {
       name: `${user.firstName || user.email}'s Business Profile`,
     });
+  }
+
+  /**
+   * Returns the current profiling status (and progress %) for a business profile.
+   * This is used by the polling endpoint on the client.
+   *
+   * Logic:
+   * 1. If the profile is already completed → { status: 'completed', progress: 100 }.
+   * 2. Otherwise check Redis for the BullMQ job ID.
+   *    • No key    → { status: 'not_started' } (job not yet dispatched).
+   *    • Key found → fetch job from the 'profile-business' queue, return its Bull state & progress.
+   */
+  async getProfilingStatus(
+    userId: string,
+    businessProfileId: string
+  ): Promise<ProfilingStatusResponse> {
+    // Fetch minimal fields to validate ownership and completion state
+    const profile = await this.prisma.businessProfile.findUnique({
+      where: { id: businessProfileId, userId },
+      select: { id: true, isProfilingComplete: true },
+    });
+
+    if (!profile) {
+      throw new ForbiddenError('Business profile not found');
+    }
+
+    if (profile.isProfilingComplete) {
+      return { status: 'completed', progress: 100 } as const;
+    }
+
+    const redisKey =
+      BusinessProfileService.profilingJobRedisKey(businessProfileId);
+    const jobId = await this.redis.get(redisKey);
+
+    if (!jobId) {
+      throw new NotFoundError('Profiling job ID not found in Redis');
+    }
+
+    // Look up the job in the BullMQ queue
+    const queue: Queue<ProfileBusinessJob> = createQueue(
+      'profile-business',
+      this.redis
+    );
+
+    const job = await queue.getJob(jobId);
+
+    if (!job) {
+      this.logger.warn(
+        { jobId },
+        'Profiling job not found in queue, but job ID exists in Redis'
+      );
+      throw new NotFoundError('Profiling job not found in queue');
+    }
+
+    const state = await job.getState();
+    const progress = typeof job.progress === 'number' ? job.progress : null;
+
+    return { status: state, progress } as const;
   }
 }

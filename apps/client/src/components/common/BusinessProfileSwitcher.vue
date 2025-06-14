@@ -10,26 +10,24 @@ import {
 import { SidebarMenuButton } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
 import { Check, ChevronsUpDown } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import TextLink from '../core/TextLink.vue'
-import { RouterLink } from 'vue-router'
+import { useAuth } from '@/stores/auth'
 
-// Dummy business profiles data
-const businessProfiles = [
-  { id: 1, name: 'TechCorp Solutions', category: 'Technology' },
-  { id: 2, name: 'Digital Marketing Co', category: 'Marketing' },
-  { id: 3, name: 'StartupHub Inc', category: 'Business Services' },
-]
+const auth = useAuth()
 
-const activeBusinessId = ref(1)
-const selectedOrg = computed(
-  () => businessProfiles.find((bp) => bp.id === activeBusinessId.value) ?? businessProfiles[0],
-)
+const businessProfiles = computed(() => auth.businessProfiles)
+const activeBusinessId = computed(() => auth.activeBusinessProfileId)
+const selectedOrg = computed(() => {
+  return (
+    businessProfiles.value.find((bp) => bp.id === activeBusinessId.value) ??
+    businessProfiles.value[0]
+  )
+})
 
-const switchToProfile = (profileId: number) => {
-  if (profileId === activeBusinessId.value) return // Don't switch to the same profile
-  activeBusinessId.value = profileId
-  console.log(`Switched to business profile: ${profileId}`)
+const switchToProfile = async (profileId: string) => {
+  if (profileId === activeBusinessId.value) return
+  await auth.setActiveBusinessProfile(profileId)
 }
 </script>
 

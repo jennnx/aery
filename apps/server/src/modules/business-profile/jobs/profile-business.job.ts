@@ -39,6 +39,9 @@ export default class ProfileBusinessJob extends Job<ProfileBusinessPayload> {
   ): Promise<void> {
     const { url, businessProfileId } = job.data.payload;
 
+    // 5% – Job picked up
+    await job.updateProgress(5);
+
     this.logger.info(
       { url, businessProfileId },
       'Starting business profile job'
@@ -55,6 +58,9 @@ export default class ProfileBusinessJob extends Job<ProfileBusinessPayload> {
     const [strategyOk, profilingStrategy] = await safe(
       aiProfilingService.classifyBusinessEntity(url)
     );
+
+    // 25% – Finished entity classification
+    await job.updateProgress(25);
 
     if (!strategyOk) {
       this.logger.error(
@@ -98,6 +104,9 @@ export default class ProfileBusinessJob extends Job<ProfileBusinessPayload> {
       researchReport = report;
     }
 
+    // 50% – Finished (optional) research
+    await job.updateProgress(60);
+
     const [translateOk, businessProfileData] = await safe(
       aiProfilingService.translateToBusinessProfileData(
         url,
@@ -105,6 +114,9 @@ export default class ProfileBusinessJob extends Job<ProfileBusinessPayload> {
         researchReport
       )
     );
+
+    // 75% – Finished translating research to structured data
+    await job.updateProgress(85);
 
     if (!translateOk) {
       this.logger.error(
@@ -152,5 +164,8 @@ export default class ProfileBusinessJob extends Job<ProfileBusinessPayload> {
       { businessProfileId: result.id },
       'Successfully profiled and updated business profile.'
     );
+
+    // 100% – All done
+    await job.updateProgress(100);
   }
 }

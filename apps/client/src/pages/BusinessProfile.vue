@@ -12,68 +12,54 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import AppLayout from '@/layouts/AppLayout.vue'
-import type { BreadcrumbItem } from '@/types'
 import { ChevronDown, Plus } from 'lucide-vue-next'
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
+import { useAuth } from '@/stores/auth'
+import { useBusinessCategories } from '@/composables/useBusinessCategories'
+import { useBusinessProfile, useUpdateBusinessProfile } from '@/composables/useBusinessProfile'
 
-const breadcrumbs: BreadcrumbItem[] = [
-  {
-    title: 'Business Profile',
-    href: '/business-profile',
-  },
-]
+// Store integration
+const auth = useAuth()
 
-// Dummy business profiles data
-const businessProfiles = ref([
-  {
-    id: 1,
-    name: 'Acme Corporation',
-    logo: 'https://via.placeholder.com/100x100?text=ACME',
-    website: 'https://acme.com',
-    category: 'technology',
-  },
-  {
-    id: 2,
-    name: 'Tech Solutions Inc',
-    logo: 'https://via.placeholder.com/100x100?text=TECH',
-    website: 'https://techsolutions.com',
-    category: 'consulting',
-  },
-])
+// Queries
+const { data: categoriesData } = useBusinessCategories()
 
-const activeBusinessId = ref(1)
-const currentBusinessProfile = computed(
-  () =>
-    businessProfiles.value.find((profile) => profile.id === activeBusinessId.value) ||
-    businessProfiles.value[0],
-)
+const activeBusinessId = computed(() => auth.activeBusinessProfileId)
+const { data: fullProfile } = useBusinessProfile(activeBusinessId.value)
+const updateMutation = useUpdateBusinessProfile()
 
-// Dummy categories data
-const categories = ref({
-  technology: 'Technology',
-  consulting: 'Consulting',
-  ecommerce: 'E-commerce',
-  healthcare: 'Healthcare',
-  education: 'Education',
-  finance: 'Finance',
-  marketing: 'Marketing',
-  retail: 'Retail',
-  manufacturing: 'Manufacturing',
-  'real-estate': 'Real Estate',
+const businessProfiles = computed(() => auth.businessProfiles)
+
+const currentBusinessProfile = computed(() => fullProfile.value)
+
+// Categories mapping computed
+const categories = computed<Record<string, string>>(() => {
+  return (
+    categoriesData.value?.reduce(
+      (acc: Record<string, string>, c: { slug: string; name: string }) => {
+        acc[c.slug] = c.name
+        return acc
+      },
+      {} as Record<string, string>,
+    ) || {}
+  )
 })
 
 // Form data
 const form = ref({
-  name: currentBusinessProfile.value?.name || '',
-  logo: currentBusinessProfile.value?.logo || '',
-  website: currentBusinessProfile.value?.website || '',
-  category: currentBusinessProfile.value?.category || '',
+  name: '',
+  logoUrl: '',
+  websiteUrl: '',
+  category: '',
+  businessOverview: '',
+  productAndPricingSummary: '',
+  brandVoiceTone: '',
+  idealCustomerProfiles: [] as string[],
   processing: false,
   errors: {
     name: '',
-    logo: '',
-    website: '',
+    logoUrl: '',
+    websiteUrl: '',
     category: '',
   },
 })
@@ -91,209 +77,276 @@ const switchForm = ref({
 const updateFormFromProfile = () => {
   if (currentBusinessProfile.value) {
     form.value.name = currentBusinessProfile.value.name || ''
-    form.value.logo = currentBusinessProfile.value.logo || ''
-    form.value.website = currentBusinessProfile.value.website || ''
+    form.value.logoUrl = currentBusinessProfile.value.logoUrl || ''
+    form.value.websiteUrl = currentBusinessProfile.value.websiteUrl || ''
     form.value.category = currentBusinessProfile.value.category || ''
+    form.value.businessOverview = currentBusinessProfile.value.businessOverview || ''
+    form.value.productAndPricingSummary =
+      currentBusinessProfile.value.productAndPricingSummary || ''
+    form.value.brandVoiceTone = (currentBusinessProfile.value as any).brandVoiceTone || ''
+    form.value.idealCustomerProfiles = [
+      ...(currentBusinessProfile.value.idealCustomerProfile || []),
+    ]
   }
 }
 
-const handleSubmit = () => {
+const handleSubmit = async () => {
   if (!currentBusinessProfile.value?.id) {
     console.error('No business profile selected')
     return
   }
 
   form.value.processing = true
-  form.value.errors = { name: '', logo: '', website: '', category: '' }
+  form.value.errors = { name: '', logoUrl: '', websiteUrl: '', category: '' }
 
-  // Dummy validation
+  // Simple validation (client side)
   if (!form.value.name.trim()) {
     form.value.errors.name = 'Business name is required'
     form.value.processing = false
     return
   }
 
-  // Simulate API call
-  setTimeout(() => {
-    // Update the current business profile with form data
-    const profileIndex = businessProfiles.value.findIndex(
-      (p) => p.id === currentBusinessProfile.value?.id,
-    )
-    if (profileIndex !== -1) {
-      businessProfiles.value[profileIndex] = {
-        ...businessProfiles.value[profileIndex],
+  try {
+    await updateMutation.mutateAsync({
+      id: currentBusinessProfile.value.id,
+      payload: {
         name: form.value.name,
-        logo: form.value.logo,
-        website: form.value.website,
+        logoUrl: form.value.logoUrl,
+        websiteUrl: form.value.websiteUrl,
         category: form.value.category,
-      }
-    }
+        businessOverview: form.value.businessOverview,
+        productAndPricingSummary: form.value.productAndPricingSummary,
+        brandVoiceTone: form.value.brandVoiceTone,
+        idealCustomerProfile: form.value.idealCustomerProfiles.filter((p) => p.trim().length > 0),
+      },
+    })
 
     form.value.processing = false
     alert('Business profile updated successfully!')
-  }, 1000)
+  } catch (error) {
+    console.error(error)
+    form.value.processing = false
+  }
 }
 
-const switchBusinessProfile = (profileId: number) => {
-  if (profileId === activeBusinessId.value) return // Don't switch to the same profile
-
+const switchBusinessProfile = async (profileId: string) => {
+  if (profileId === activeBusinessId.value) return
   switchForm.value.processing = true
-
-  // Simulate API call
-  setTimeout(() => {
-    activeBusinessId.value = profileId
-    updateFormFromProfile()
-    switchForm.value.processing = false
-  }, 500)
+  await setActiveBusiness(profileId)
+  switchForm.value.processing = false
 }
 
 const createBusinessProfile = () => {
-  createForm.value.processing = true
-
-  // Simulate API call
-  setTimeout(() => {
-    const newId = Math.max(...businessProfiles.value.map((p) => p.id)) + 1
-    const newProfile = {
-      id: newId,
-      name: `New Business ${newId}`,
-      logo: '',
-      website: '',
-      category: '',
-    }
-
-    businessProfiles.value.push(newProfile)
-    activeBusinessId.value = newId
-    updateFormFromProfile()
-    createForm.value.processing = false
-    alert('New business profile created!')
-  }, 1000)
+  alert('Creating new business profiles is currently disabled.')
 }
 
-// Set page title and initialize form
+// Watch for changes to current profile and sync form values
+watch(
+  () => currentBusinessProfile.value,
+  () => {
+    updateFormFromProfile()
+  },
+  { immediate: true },
+)
+
+// Set page title
 onMounted(() => {
   document.title = 'Business Profile - Zen'
-  updateFormFromProfile()
 })
+
+// setter for activeBusinessId
+const setActiveBusiness = async (id: string) => {
+  await auth.setActiveBusinessProfile(id)
+}
 </script>
 
 <template>
-  <AppLayout :breadcrumbs="breadcrumbs">
-    <PageContainer>
-      <PageHeading>
-        <template #title>Business Profile</template>
-        <template #description>Manage your business information and settings</template>
-        <template #action>
-          <div class="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="ghost"
-              class="flex items-center"
-              @click="createBusinessProfile"
-              :disabled="createForm.processing"
-            >
-              <Plus class="h-4 w-4" />
-              <span>New Business</span>
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger as-child>
-                <Button variant="outline" class="flex items-center gap-2">
-                  {{ currentBusinessProfile?.name || 'Select Business' }}
-                  <ChevronDown class="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" class="w-56">
-                <DropdownMenuItem
-                  v-for="profile in businessProfiles"
-                  :key="profile.id"
-                  class="cursor-pointer"
-                  :class="{ 'bg-accent': profile.id === currentBusinessProfile?.id }"
-                  :disabled="switchForm.processing"
-                  @click="switchBusinessProfile(profile.id)"
+  <PageContainer>
+    <PageHeading>
+      <template #title>Business Profile</template>
+      <template #description>Manage your business information and settings</template>
+      <template #action>
+        <div class="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            class="flex items-center"
+            @click="createBusinessProfile"
+            :disabled="createForm.processing"
+          >
+            <Plus class="h-4 w-4" />
+            <span>New Business</span>
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger as-child>
+              <Button variant="outline" class="flex items-center gap-2">
+                {{ currentBusinessProfile?.name || 'Select Business' }}
+                <ChevronDown class="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" class="w-56">
+              <DropdownMenuItem
+                v-for="profile in businessProfiles"
+                :key="profile.id"
+                class="cursor-pointer"
+                :class="{ 'bg-accent': profile.id === currentBusinessProfile?.id }"
+                :disabled="switchForm.processing"
+                @click="switchBusinessProfile(profile.id)"
+              >
+                {{ profile.name }}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </template>
+    </PageHeading>
+
+    <div class="mt-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Business Information</CardTitle>
+          <CardDescription>
+            Update your business details that will be displayed across your lead magnets
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form @submit.prevent="handleSubmit" class="space-y-6">
+            <div class="space-y-2">
+              <Label for="name">Business Name</Label>
+              <Input
+                id="name"
+                v-model="form.name"
+                type="text"
+                placeholder="Enter your business name"
+                :disabled="form.processing"
+              />
+              <p v-if="form.errors.name" class="text-destructive text-sm">
+                {{ form.errors.name }}
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <Label for="logo">Logo URL</Label>
+              <Input
+                id="logo"
+                v-model="form.logoUrl"
+                type="text"
+                placeholder="https://example.com/logo.png"
+                :disabled="form.processing"
+              />
+              <p v-if="form.errors.logoUrl" class="text-destructive text-sm">
+                {{ form.errors.logoUrl }}
+              </p>
+              <p class="text-muted-foreground text-sm">Enter the URL of your business logo</p>
+            </div>
+
+            <div class="space-y-2">
+              <Label for="website">Website</Label>
+              <Input
+                id="website"
+                v-model="form.websiteUrl"
+                type="url"
+                placeholder="https://example.com"
+                :disabled="form.processing"
+              />
+              <p v-if="form.errors.websiteUrl" class="text-destructive text-sm">
+                {{ form.errors.websiteUrl }}
+              </p>
+              <p class="text-muted-foreground text-sm">Your business website URL</p>
+            </div>
+
+            <div class="space-y-2">
+              <Label for="category">Business Category</Label>
+              <BusinessCategoryComboBox
+                v-model="form.category"
+                :categories="categories"
+                :disabled="form.processing"
+              />
+              <p v-if="form.errors.category" class="text-destructive text-sm">
+                {{ form.errors.category }}
+              </p>
+              <p class="text-muted-foreground text-sm">
+                This helps us provide better context for your lead magnets
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <Label for="overview">Business Overview</Label>
+              <textarea
+                id="overview"
+                v-model="form.businessOverview"
+                rows="4"
+                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                :disabled="form.processing"
+                placeholder="Short paragraph describing your business overview"
+              ></textarea>
+            </div>
+
+            <div class="space-y-2">
+              <Label for="pricing-summary">Product & Pricing Summary</Label>
+              <textarea
+                id="pricing-summary"
+                v-model="form.productAndPricingSummary"
+                rows="3"
+                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                :disabled="form.processing"
+                placeholder="Describe your products / services and pricing"
+              ></textarea>
+            </div>
+
+            <div class="space-y-2">
+              <Label for="brand-voice">Brand Voice & Tone</Label>
+              <textarea
+                id="brand-voice"
+                v-model="form.brandVoiceTone"
+                rows="2"
+                class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                :disabled="form.processing"
+                placeholder="E.g. Friendly, professional, witty..."
+              ></textarea>
+            </div>
+
+            <div class="space-y-2">
+              <Label>Ideal Customer Profiles</Label>
+              <div class="space-y-2">
+                <div
+                  v-for="(persona, idx) in form.idealCustomerProfiles"
+                  :key="idx"
+                  class="flex items-center gap-2"
                 >
-                  {{ profile.name }}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </template>
-      </PageHeading>
-
-      <div class="mt-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Business Information</CardTitle>
-            <CardDescription>
-              Update your business details that will be displayed across your lead magnets
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form @submit.prevent="handleSubmit" class="space-y-6">
-              <div class="space-y-2">
-                <Label for="name">Business Name</Label>
-                <Input
-                  id="name"
-                  v-model="form.name"
-                  type="text"
-                  placeholder="Enter your business name"
+                  <Input
+                    v-model="form.idealCustomerProfiles[idx]"
+                    placeholder="e.g. Marketing Managers at SaaS startups"
+                    :disabled="form.processing"
+                  />
+                  <Button
+                    variant="destructive"
+                    size="icon"
+                    type="button"
+                    @click="form.idealCustomerProfiles.splice(idx, 1)"
+                    :disabled="form.processing"
+                  >
+                    &times;
+                  </Button>
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  @click="form.idealCustomerProfiles.push('')"
                   :disabled="form.processing"
-                />
-                <p v-if="form.errors.name" class="text-destructive text-sm">
-                  {{ form.errors.name }}
-                </p>
+                >
+                  Add Persona
+                </Button>
               </div>
+            </div>
 
-              <div class="space-y-2">
-                <Label for="logo">Logo URL</Label>
-                <Input
-                  id="logo"
-                  v-model="form.logo"
-                  type="text"
-                  placeholder="https://example.com/logo.png"
-                  :disabled="form.processing"
-                />
-                <p v-if="form.errors.logo" class="text-destructive text-sm">
-                  {{ form.errors.logo }}
-                </p>
-                <p class="text-muted-foreground text-sm">Enter the URL of your business logo</p>
-              </div>
-
-              <div class="space-y-2">
-                <Label for="website">Website</Label>
-                <Input
-                  id="website"
-                  v-model="form.website"
-                  type="url"
-                  placeholder="https://example.com"
-                  :disabled="form.processing"
-                />
-                <p v-if="form.errors.website" class="text-destructive text-sm">
-                  {{ form.errors.website }}
-                </p>
-                <p class="text-muted-foreground text-sm">Your business website URL</p>
-              </div>
-
-              <div class="space-y-2">
-                <Label for="category">Business Category</Label>
-                <BusinessCategoryComboBox
-                  v-model="form.category"
-                  :categories="categories"
-                  :disabled="form.processing"
-                />
-                <p v-if="form.errors.category" class="text-destructive text-sm">
-                  {{ form.errors.category }}
-                </p>
-                <p class="text-muted-foreground text-sm">
-                  This helps us provide better context for your lead magnets
-                </p>
-              </div>
-
-              <div class="flex items-center gap-3">
-                <Button type="submit" :disabled="form.processing"> Save Changes </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    </PageContainer>
-  </AppLayout>
+            <div class="flex items-center gap-3">
+              <Button type="submit" :disabled="form.processing"> Save Changes </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  </PageContainer>
 </template>

@@ -4,14 +4,12 @@ import AppShell from '@/components/common/AppShell.vue'
 import AppSidebar from '@/components/common/AppSidebar.vue'
 import PageBreadcrumbMenu from '@/components/common/PageBreadcrumbMenu.vue'
 import type { BreadcrumbItemType } from '@/types'
+import { RouterView, useRoute } from 'vue-router'
+import { computed } from 'vue'
 
-interface Props {
-  breadcrumbs?: BreadcrumbItemType[]
-}
-
-withDefaults(defineProps<Props>(), {
-  breadcrumbs: () => [],
-})
+// Read breadcrumbs from current route meta. Fallback to empty array.
+const route = useRoute()
+const breadcrumbs = computed(() => (route.meta?.breadcrumbs as BreadcrumbItemType[]) || [])
 </script>
 
 <template>
@@ -20,7 +18,7 @@ withDefaults(defineProps<Props>(), {
     <AppContent variant="sidebar">
       <PageBreadcrumbMenu :breadcrumbs="breadcrumbs" />
       <div class="@container/app mx-auto w-full max-w-[100rem] px-4 sm:px-6 lg:px-8">
-        <slot />
+        <RouterView />
       </div>
     </AppContent>
   </AppShell>

@@ -329,10 +329,14 @@ export class AIBusinessProfilingService {
       redis: this.redis,
     } as AppBindings;
     const job = new ProfileBusinessJob(bindings);
-    await job.dispatch({
+    const bullJob = await job.dispatch({
       url: profile.websiteUrl,
       businessProfileId: profile.id,
     });
+
+    // Store the BullMQ job ID so clients can poll for progress (7-day TTL)
+    const redisKey = BusinessProfileService.profilingJobRedisKey(profile.id);
+    await this.redis.set(redisKey, String(bullJob.id), 'EX', 60 * 60 * 24 * 7);
 
     this.logger.info(
       { businessProfileId: profile.id, url: profile.websiteUrl },

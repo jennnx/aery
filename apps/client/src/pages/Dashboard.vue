@@ -9,8 +9,9 @@ import RecentLeadsTable from '@/components/dashboard/RecentLeadsTable.vue'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
-import AppLayout from '@/layouts/AppLayout.vue'
-import { type BreadcrumbItem } from '@/types'
+import { useAuth } from '@/stores/auth'
+import { ChevronDown } from 'lucide-vue-next'
+import { ref, onMounted } from 'vue'
 import type {
   AggregateMetrics,
   DailyLeadCount,
@@ -19,20 +20,13 @@ import type {
   Quiz,
   UsageData,
 } from '@/types/dashboard'
-import { ChevronDown } from 'lucide-vue-next'
-import { ref, onMounted } from 'vue'
+
+const auth = useAuth()
 
 // Dummy greeting data instead of props
-const greeting = 'Good morning, John!'
+const greeting = `Good morning, ${auth.user?.firstName || auth.user?.email}!`
 
 const showLastMonth = ref(true)
-
-const breadcrumbs: BreadcrumbItem[] = [
-  {
-    title: 'Dashboard',
-    href: '/',
-  },
-]
 
 // Mock data for demonstration
 const metrics: KPIMetric[] = [
@@ -197,113 +191,109 @@ onMounted(() => {
 </script>
 
 <template>
-  <AppLayout :breadcrumbs="breadcrumbs">
-    <PageContainer>
-      <PageHeading>
-        <template #title>
-          <span class="text-4xl font-semibold tracking-tight">{{ greeting }}</span>
-        </template>
-        <template #description>See your recent activity at a glance</template>
-        <template #action>
-          <Button variant="outline" class="flex items-center gap-1">
-            This Month
-            <ChevronDown />
-          </Button>
-        </template>
-      </PageHeading>
-      <div class="flex h-full flex-1 flex-col gap-6 pt-4">
-        <!-- Metrics Overview -->
-        <MetricsOverview :metrics="metrics" />
+  <PageContainer>
+    <PageHeading>
+      <template #title>
+        <span class="text-4xl font-semibold tracking-tight">{{ greeting }}</span>
+      </template>
+      <template #description>See your recent activity at a glance</template>
+      <template #action>
+        <Button variant="outline" class="flex items-center gap-1">
+          This Month
+          <ChevronDown />
+        </Button>
+      </template>
+    </PageHeading>
+    <div class="flex h-full flex-1 flex-col gap-6 pt-4">
+      <!-- Metrics Overview -->
+      <MetricsOverview :metrics="metrics" />
 
-        <!-- Lead Trend Chart - Full Width -->
-        <div class="bg-card rounded-lg border">
-          <div class="flex items-center justify-between p-6 pb-2">
-            <div>
-              <h3 class="text-lg font-semibold">Lead Trends</h3>
-              <p class="text-muted-foreground text-sm">Daily lead capture for this billing cycle</p>
-            </div>
-            <div class="flex items-center gap-6">
-              <div class="flex items-center gap-4 text-sm">
-                <div class="flex items-center gap-2">
-                  <div class="bg-primary h-3 w-3 rounded-full"></div>
-                  <span class="font-medium">{{
-                    new Date().toLocaleDateString('en-US', { month: 'long' })
-                  }}</span>
-                  <span class="text-muted-foreground"
-                    >({{
-                      new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                    }}
-                    -
-                    {{
-                      new Date(
-                        new Date().getFullYear(),
-                        new Date().getMonth() + 1,
-                        0,
-                      ).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                      })
-                    }})</span
-                  >
-                </div>
-              </div>
+      <!-- Lead Trend Chart - Full Width -->
+      <div class="bg-card rounded-lg border">
+        <div class="flex items-center justify-between p-6 pb-2">
+          <div>
+            <h3 class="text-lg font-semibold">Lead Trends</h3>
+            <p class="text-muted-foreground text-sm">Daily lead capture for this billing cycle</p>
+          </div>
+          <div class="flex items-center gap-6">
+            <div class="flex items-center gap-4 text-sm">
               <div class="flex items-center gap-2">
-                <Checkbox :id="'show-last-month'" v-model:checked="showLastMonth" />
-                <Label
-                  :for="'show-last-month'"
-                  class="flex cursor-pointer items-center gap-2 text-sm font-normal"
+                <div class="bg-primary h-3 w-3 rounded-full"></div>
+                <span class="font-medium">{{
+                  new Date().toLocaleDateString('en-US', { month: 'long' })
+                }}</span>
+                <span class="text-muted-foreground"
+                  >({{ new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) }}
+                  -
+                  {{
+                    new Date(
+                      new Date().getFullYear(),
+                      new Date().getMonth() + 1,
+                      0,
+                    ).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                    })
+                  }})</span
                 >
-                  <div class="border-muted-foreground h-3 w-3 rounded-full border-2"></div>
-                  <span class="font-medium">{{
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <Checkbox :id="'show-last-month'" v-model:checked="showLastMonth" />
+              <Label
+                :for="'show-last-month'"
+                class="flex cursor-pointer items-center gap-2 text-sm font-normal"
+              >
+                <div class="border-muted-foreground h-3 w-3 rounded-full border-2"></div>
+                <span class="font-medium">{{
+                  new Date(new Date().getFullYear(), new Date().getMonth() - 1).toLocaleDateString(
+                    'en-US',
+                    { month: 'long' },
+                  )
+                }}</span>
+                <span class="text-muted-foreground"
+                  >({{
                     new Date(
                       new Date().getFullYear(),
                       new Date().getMonth() - 1,
-                    ).toLocaleDateString('en-US', { month: 'long' })
-                  }}</span>
-                  <span class="text-muted-foreground"
-                    >({{
-                      new Date(
-                        new Date().getFullYear(),
-                        new Date().getMonth() - 1,
-                        1,
-                      ).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                      })
-                    }}
-                    -
-                    {{
-                      new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                    }})</span
-                  >
-                </Label>
-              </div>
+                      1,
+                    ).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                    })
+                  }}
+                  -
+                  {{
+                    new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                  }})</span
+                >
+              </Label>
             </div>
           </div>
-          <div class="h-80 px-6 pb-6">
-            <LeadTrendChart :current-month="currentMonth" :previous-month="previousMonth" />
-          </div>
         </div>
-
-        <!-- Quiz Performance Hub - Full Width -->
-        <div class="bg-card rounded-lg border p-6">
-          <h3 class="mb-4 text-lg font-semibold">Quiz Performance</h3>
-          <QuizPerformanceHub
-            :quizzes="quizzes"
-            :aggregate-metrics="aggregateMetrics"
-            @quiz-selected="handleQuizSelected"
-          />
+        <div class="h-80 px-6 pb-6">
+          <LeadTrendChart :current-month="currentMonth" :previous-month="previousMonth" />
         </div>
-
-        <!-- Plan Usage - Full Width -->
-        <div class="bg-card rounded-lg border p-6">
-          <h3 class="mb-4 text-lg font-semibold">Plan Usage</h3>
-          <PlanUsageIndicators :ai-credits="aiCredits" :leads="leadsUsage" />
-        </div>
-
-        <!-- Recent Leads - Full Width -->
-        <RecentLeadsTable :leads="leads" @lead-clicked="handleLeadClicked" />
       </div>
-    </PageContainer>
-  </AppLayout>
+
+      <!-- Quiz Performance Hub - Full Width -->
+      <div class="bg-card rounded-lg border p-6">
+        <h3 class="mb-4 text-lg font-semibold">Quiz Performance</h3>
+        <QuizPerformanceHub
+          :quizzes="quizzes"
+          :aggregate-metrics="aggregateMetrics"
+          @quiz-selected="handleQuizSelected"
+        />
+      </div>
+
+      <!-- Plan Usage - Full Width -->
+      <div class="bg-card rounded-lg border p-6">
+        <h3 class="mb-4 text-lg font-semibold">Plan Usage</h3>
+        <PlanUsageIndicators :ai-credits="aiCredits" :leads="leadsUsage" />
+      </div>
+
+      <!-- Recent Leads - Full Width -->
+      <RecentLeadsTable :leads="leads" @lead-clicked="handleLeadClicked" />
+    </div>
+  </PageContainer>
 </template>
