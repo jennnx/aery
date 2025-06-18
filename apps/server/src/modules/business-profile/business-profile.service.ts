@@ -1,7 +1,13 @@
+import { ForbiddenError, NotFoundError } from '$/core/errors';
+import { createQueue } from '$/core/queue';
 import { safe } from '$/core/safe';
 import type { PrismaClient } from '$/generated/prisma/client';
 import type { BusinessProfile } from '$/generated/prisma/client';
+import type { User } from '$/generated/prisma/client';
+import type { JobState, Queue } from 'bullmq';
+import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
+import { ActiveProfileService } from './active-profile.service';
 import { businessCategories } from './business-profile.constants';
 import type {
   BusinessProfileResponse,
@@ -9,12 +15,6 @@ import type {
   UpdateBusinessProfileRequest,
   ValidateUrlResponse,
 } from './business-profile.schemas';
-import type { Redis } from 'ioredis';
-import { ActiveProfileService } from './active-profile.service';
-import { ForbiddenError, NotFoundError } from '$/core/errors';
-import type { User } from '$/generated/prisma/client';
-import { createQueue } from '$/core/queue';
-import type { JobState, Queue } from 'bullmq';
 import type ProfileBusinessJob from './jobs/profile-business.job';
 
 // ---------- Profiling Status Types ----------

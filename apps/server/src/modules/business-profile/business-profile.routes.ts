@@ -1,15 +1,17 @@
 import { AppError, NotFoundError } from '$/core/errors';
 import { aery } from '$/core/factory';
+import { safe } from '$/core/safe';
 import type { AppBindings, AppContext } from '$/core/types';
 import { zValidator } from '@hono/zod-validator';
 import type { Hono } from 'hono';
+import { AIBusinessProfilingService } from './ai-business-profiling.service';
+import { businessCategories } from './business-profile.constants';
 import {
   CreateBusinessProfileRequestSchema,
   UpdateBusinessProfileRequestSchema,
   ValidateUrlRequestSchema,
 } from './business-profile.schemas';
 import { BusinessProfileService } from './business-profile.service';
-import { businessCategories } from './business-profile.constants';
 
 type BusinessProfileRouterContext = {
   Bindings: AppBindings;
@@ -100,6 +102,38 @@ const businessProfileRouter = (
     await service.delete(c.get('user').id, id);
 
     return c.json({ ok: true });
+  })
+  // POST /business-profile/:id/start-profiling - Trigger AI profiling job
+  .post('/:id/start-profiling', async c => {
+    const id = c.req.param('id');
+
+    // Permission check: ensure the profile belongs to the current user
+    const userId = c.get('user').id;
+
+    // Collect dependencies for the AI profiling service
+    const logger = c.get('logger');
+    const llms = c.get('llms');
+    const perplexity = c.get('perplexity');
+    const prisma = c.get('prisma');
+    const redis = c.get('redis');
+
+    const aiProfilingService = new AIBusinessProfilingService(
+      logger,
+      llms,
+      perplexity,
+      prisma,
+      redis
+    );
+
+    const [ok, result] = await safe(
+      aiProfilingService.startProfilingJob(userId, id)
+    );
+
+    if (!ok) {
+      return AppError.toResponse(c, result);
+    }
+
+    return c.json({ ok: true, data: result });
   })
   // POST /business-profile/:id/set-active - Set active profile
   .post('/:id/set-active', async c => {

@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
-import { createMockBindings } from '../../../test/helpers';
 import { Job } from '$/core/job';
+import { Worker } from 'bullmq';
+import fg from 'fast-glob';
 import {
   FailingJob,
   InvalidJob,
@@ -8,9 +9,8 @@ import {
   buildFailingJobPayload,
   buildTestJobPayload,
 } from 'test/factories/job.factory';
-import { Worker } from 'bullmq';
-import fg from 'fast-glob';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMockBindings } from '../../../test/helpers';
 import type { AppBindings } from '../types';
 import { WorkerService } from '../worker';
 

@@ -14,7 +14,10 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@core/*": ["./src/modules/core/*"],
+      "@auth/*": ["./src/modules/auth/*"],
+      "@ui/*": ["./src/modules/core/components/ui/*"]
     }
   }
 }

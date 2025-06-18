@@ -1,18 +1,18 @@
-import { createMockBindings } from '../../../../../test/helpers';
 import type { AppBindings } from '$/core/types';
 import type { BusinessProfile } from '$/generated/prisma/client';
 import type { Job as BullJob } from 'bullmq';
 import {
+  type MockedObject,
   beforeEach,
   describe,
   expect,
   it,
   vi,
-  type MockedObject,
 } from 'vitest';
+import { createMockBindings } from '../../../../../test/helpers';
 import { AIBusinessProfilingService } from '../../ai-business-profiling.service';
-import { BusinessProfileService } from '../../business-profile.service';
 import type { BusinessProfileData } from '../../business-profile.schemas';
+import { BusinessProfileService } from '../../business-profile.service';
 import ProfileBusinessJob, {
   type ProfileBusinessPayload,
 } from '../profile-business.job';

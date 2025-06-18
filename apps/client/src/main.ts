@@ -8,7 +8,7 @@ import router from './router'
 import { PiniaColada } from '@pinia/colada'
 
 import App from './App.vue'
-import { useAuth } from './stores/auth'
+import { useAuth } from '@auth/stores/auth.store'
 
 const app = createApp(App)
 

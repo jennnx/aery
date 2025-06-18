@@ -1,8 +1,8 @@
-import { createMockBindings } from '../helpers';
 import { Job, type JobPayload } from '$/core/job';
 import type { AppBindings } from '$/core/types';
 import { faker } from '@faker-js/faker';
 import type { Job as BullJob } from 'bullmq';
+import { createMockBindings } from '../helpers';
 
 export type TestJobPayload = {
   message: string;
