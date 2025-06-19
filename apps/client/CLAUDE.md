@@ -27,3 +27,4 @@ It offers the following essential features:
 
 - We use Tailwind v4. All styles are defined in the main css file and processed as a simple vite preprocessor. Do NOT create a tailwind.config.ts file.
 - Do NOT create tests or documentation files unless explicitly asked.
+- ATTENTION: We use Pinia Colada, NOT TanStack Vue Query. Do not hallucinate options. The APIs are different; you MUST use key/query instead of queryKey/queryFn. For polling, there is NO refetchInterval; you must use the autoRefetch: true option with staleTime (this requires the auto-refetch plugin). If ever in doubt, check the docs at https://pinia-colada.esm.dev/ or ask the user before writing code. Assume that if you don't see a certain pattern being used in the codebase, it's because it's not supported (or has a different signature, in which case you should ask the user).

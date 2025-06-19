@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "@pinia/colada": "^0.17.1",
+    "@pinia/colada-plugin-auto-refetch": "^0.2.0",
+    "@pinia/colada-plugin-retry": "^0.1.0",
     "@tailwindcss/vite": "^4.1.8",
     "@vee-validate/zod": "^4.15.1",
     "@vueuse/core": "^13.3.0",

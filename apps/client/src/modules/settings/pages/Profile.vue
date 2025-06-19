@@ -1,0 +1,167 @@
+<script setup lang="ts">
+import HeadingSmall from '@core/components/common/HeadingSmall.vue'
+import InputError from '@core/components/common/InputError.vue'
+import DeleteUser from '@/modules/settings/components/DeleteUser.vue'
+import { Button } from '@ui/button'
+import { Input } from '@ui/input'
+import { Label } from '@ui/label'
+import SettingsLayout from '@/modules/shared/layouts/settings/Layout.vue'
+import type { User } from '@core/types'
+import { ref, onMounted } from 'vue'
+
+// Breadcrumbs managed via router meta
+
+// Dummy user data
+const user: User = {
+  id: 1,
+  name: 'John Doe',
+  email: 'john.doe@example.com',
+  email_verified_at: '2024-01-01T00:00:00Z', // Verified email
+  created_at: '2024-01-01T00:00:00Z',
+  updated_at: '2024-01-01T00:00:00Z',
+  avatar: 'https://via.placeholder.com/64x64?text=JD',
+}
+
+// Dummy props
+const mustVerifyEmail = false // Email already verified
+const status = ref<string>('')
+
+const form = ref({
+  name: user.name,
+  email: user.email,
+  processing: false,
+  recentlySuccessful: false,
+  errors: {
+    name: '',
+    email: '',
+  },
+})
+
+const submit = () => {
+  form.value.processing = true
+  form.value.errors = { name: '', email: '' }
+
+  // Dummy validation
+  if (!form.value.name.trim()) {
+    form.value.errors.name = 'Name is required'
+    form.value.processing = false
+    return
+  }
+
+  if (!form.value.email.trim()) {
+    form.value.errors.email = 'Email is required'
+    form.value.processing = false
+    return
+  }
+
+  // Email validation
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailPattern.test(form.value.email)) {
+    form.value.errors.email = 'Please enter a valid email address'
+    form.value.processing = false
+    return
+  }
+
+  // Simulate API call
+  setTimeout(() => {
+    form.value.processing = false
+    form.value.recentlySuccessful = true
+
+    // Update dummy user data
+    user.name = form.value.name
+    user.email = form.value.email
+
+    // Hide success message after 3 seconds
+    setTimeout(() => {
+      form.value.recentlySuccessful = false
+    }, 3000)
+  }, 1000)
+}
+
+const resendVerification = () => {
+  // Simulate sending verification email
+  status.value = 'verification-link-sent'
+
+  // Clear status after 5 seconds
+  setTimeout(() => {
+    status.value = ''
+  }, 5000)
+}
+
+// Set page title
+onMounted(() => {
+  document.title = 'Profile settings - Zen'
+})
+</script>
+
+<template>
+  <SettingsLayout>
+    <div class="flex flex-col space-y-6">
+      <HeadingSmall title="Profile information" description="Update your name and email address" />
+
+      <form @submit.prevent="submit" class="space-y-6">
+        <div class="grid gap-2">
+          <Label for="name">Name</Label>
+          <Input
+            id="name"
+            class="mt-1 block w-full"
+            v-model="form.name"
+            required
+            autocomplete="name"
+            placeholder="Full name"
+          />
+          <InputError class="mt-2" :message="form.errors.name" />
+        </div>
+
+        <div class="grid gap-2">
+          <Label for="email">Email address</Label>
+          <Input
+            id="email"
+            type="email"
+            class="mt-1 block w-full"
+            v-model="form.email"
+            required
+            autocomplete="username"
+            placeholder="Email address"
+          />
+          <InputError class="mt-2" :message="form.errors.email" />
+        </div>
+
+        <div v-if="mustVerifyEmail && !user.email_verified_at">
+          <p class="text-muted-foreground -mt-4 text-sm">
+            Your email address is unverified.
+            <button
+              type="button"
+              @click="resendVerification"
+              class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+            >
+              Click here to resend the verification email.
+            </button>
+          </p>
+
+          <div
+            v-if="status === 'verification-link-sent'"
+            class="mt-2 text-sm font-medium text-green-600"
+          >
+            A new verification link has been sent to your email address.
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <Button :disabled="form.processing">{{ form.processing ? 'Saving...' : 'Save' }}</Button>
+
+          <Transition
+            enter-active-class="transition ease-in-out"
+            enter-from-class="opacity-0"
+            leave-active-class="transition ease-in-out"
+            leave-to-class="opacity-0"
+          >
+            <p v-show="form.recentlySuccessful" class="text-sm text-neutral-600">Saved.</p>
+          </Transition>
+        </div>
+      </form>
+    </div>
+
+    <DeleteUser />
+  </SettingsLayout>
+</template>
