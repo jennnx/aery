@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryCache } from '@pinia/colada'
 import type { Ref } from 'vue'
 import { client } from '@core/lib/client'
 import type { InferRequestType } from 'hono/client'
-import { toTypedSchema } from '@vee-validate/zod'
 import z from 'zod'
 
 export const BUSINESS_PROFILE_QUERY_KEY = (id: string | null) => ['businessProfile', id ?? '']

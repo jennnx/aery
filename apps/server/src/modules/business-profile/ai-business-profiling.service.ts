@@ -14,6 +14,7 @@ import type { Logger } from 'pino';
 import {
   AI_SANITY_CHECK_PROMPT,
   BUSINESS_RESEARCH_PROMPT,
+  GENERATE_SUMMARY_PROMPT,
   TRANSLATE_RESEARCH_PROMPT,
   TRANSLATE_WELLKNOWN_PROMPT,
 } from './business-profile.prompts';
@@ -22,6 +23,8 @@ import {
   AISanityCheckResponseSchema,
   type BusinessProfileData,
   BusinessProfileDataSchema,
+  type BusinessProfileSummary,
+  BusinessProfileSummarySchema,
   type BusinessProfilingStrategy,
 } from './business-profile.schemas';
 import { BusinessProfileService } from './business-profile.service';
@@ -344,5 +347,47 @@ export class AIBusinessProfilingService {
     );
 
     return [true, profile];
+  }
+
+  async generateSummary(businessProfile: {
+    name: string;
+    businessOverview?: string | null;
+    category?: string | null;
+    idealCustomerProfile?: string[];
+    productAndPricingSummary?: string | null;
+    brandVoiceTone?: string | null;
+  }): Promise<BusinessProfileSummary> {
+    this.logger.debug(
+      { businessProfileName: businessProfile.name },
+      'Generating business profile summary'
+    );
+
+    const prompt = GENERATE_SUMMARY_PROMPT(businessProfile);
+
+    const [ok, result] = await safe(
+      generateObject({
+        model: this.llms.google['gemini-2.5-flash-preview-05-20'],
+        schema: BusinessProfileSummarySchema,
+        prompt,
+      })
+    );
+
+    if (!ok) {
+      this.logger.error(
+        {
+          businessProfileName: businessProfile.name,
+          error: result.message,
+        },
+        'Failed to generate business profile summary'
+      );
+      throw result;
+    }
+
+    this.logger.debug(
+      { businessProfileName: businessProfile.name },
+      'Successfully generated business profile summary'
+    );
+
+    return result.object;
   }
 }

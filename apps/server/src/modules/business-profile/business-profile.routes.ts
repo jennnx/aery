@@ -64,7 +64,7 @@ const businessProfileRouter = (
       return AppError.toResponse(c, new NotFoundError('BusinessProfile'));
     }
 
-    return c.json({ ok: true, data: item });
+    return c.json({ ok: true as const, data: item });
   })
   // POST /business-profile - Create
   .post(
@@ -86,7 +86,28 @@ const businessProfileRouter = (
       const id = c.req.param('id');
       const data = c.req.valid('json');
       const service = c.get('businessProfileService');
-      const item = await service.update(c.get('user').id, id, data);
+
+      // Create AI service for potential summary regeneration
+      const logger = c.get('logger');
+      const llms = c.get('llms');
+      const perplexity = c.get('perplexity');
+      const prisma = c.get('prisma');
+      const redis = c.get('redis');
+
+      const aiProfilingService = new AIBusinessProfilingService(
+        logger,
+        llms,
+        perplexity,
+        prisma,
+        redis
+      );
+
+      const item = await service.update(
+        c.get('user').id,
+        id,
+        data,
+        aiProfilingService
+      );
 
       if (!item) {
         return AppError.toResponse(c, new NotFoundError('BusinessProfile'));
@@ -99,7 +120,7 @@ const businessProfileRouter = (
   .delete('/:id', async c => {
     const id = c.req.param('id');
     const service = c.get('businessProfileService');
-    await service.delete(c.get('user').id, id);
+    await service.delete(c.get('user').id, id, c.get('sessionId'));
 
     return c.json({ ok: true });
   })
@@ -142,6 +163,65 @@ const businessProfileRouter = (
     await service.setActive(c.get('sessionId'), c.get('user').id, id);
 
     return c.json({ ok: true });
+  })
+  // POST /business-profile/:id/regenerate-summary - Regenerate AI summary
+  .post('/:id/regenerate-summary', async c => {
+    const id = c.req.param('id');
+    const userId = c.get('user').id;
+
+    // Get the business profile to validate ownership and get data
+    const service = c.get('businessProfileService');
+    const profile = await service.findById(userId, id);
+
+    if (!profile) {
+      return AppError.toResponse(c, new NotFoundError('BusinessProfile'));
+    }
+
+    // Collect dependencies for the AI profiling service
+    const logger = c.get('logger');
+    const llms = c.get('llms');
+    const perplexity = c.get('perplexity');
+    const prisma = c.get('prisma');
+    const redis = c.get('redis');
+
+    const aiProfilingService = new AIBusinessProfilingService(
+      logger,
+      llms,
+      perplexity,
+      prisma,
+      redis
+    );
+
+    const [summaryOk, summary] = await safe(
+      aiProfilingService.generateSummary({
+        name: profile.name,
+        businessOverview: profile.businessOverview,
+        category: profile.category,
+        idealCustomerProfile: profile.idealCustomerProfile,
+        productAndPricingSummary: profile.productAndPricingSummary,
+        brandVoiceTone: profile.brandVoiceTone,
+      })
+    );
+
+    if (!summaryOk) {
+      return AppError.toResponse(c, summary);
+    }
+
+    // Save the summary to the database
+    const [updateOk, updatedProfile] = await safe(
+      service.update(userId, id, {
+        summary,
+      })
+    );
+
+    if (!updateOk || !updatedProfile) {
+      return AppError.toResponse(
+        c,
+        new AppError('SUMMARY_SAVE_ERROR', 'Failed to save summary')
+      );
+    }
+
+    return c.json({ ok: true, data: updatedProfile });
   })
   // POST /business-profile/verify-url - Verify a URL
   .post(

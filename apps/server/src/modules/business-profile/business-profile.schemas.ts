@@ -11,10 +11,6 @@ export const CreateBusinessProfileRequestSchema =
   BusinessProfileUncheckedCreateWithoutUserInputSchema;
 export const UpdateBusinessProfileRequestSchema =
   BusinessProfileUncheckedUpdateWithoutUserInputSchema;
-export const BusinessProfileResponseSchema = BusinessProfileSchema.extend({
-  categoryName: z.string().optional(),
-});
-
 export const ValidateUrlRequestSchema = z.object({
   url: z.string().url('Must be a valid URL'),
 });
@@ -29,21 +25,6 @@ export const AISanityCheckResponseSchema = z.object({
   isWellKnown: z.boolean(),
   reasoning: z.string(),
 });
-
-// Type exports - re-export generated types
-export type BusinessProfile = z.infer<typeof BusinessProfileSchema>;
-export type BusinessProfileResponse = z.infer<
-  typeof BusinessProfileResponseSchema
->;
-export type CreateBusinessProfileRequest = z.infer<
-  typeof CreateBusinessProfileRequestSchema
->;
-export type UpdateBusinessProfileRequest = z.infer<
-  typeof UpdateBusinessProfileRequestSchema
->;
-export type ValidateUrlRequest = z.infer<typeof ValidateUrlRequestSchema>;
-export type ValidateUrlResponse = z.infer<typeof ValidateUrlResponseSchema>;
-export type AISanityCheckResponse = z.infer<typeof AISanityCheckResponseSchema>;
 
 // Business profiling strategy types
 export type BusinessProfilingStrategy =
@@ -71,3 +52,67 @@ export const BusinessProfileDataSchema = z.object({
 });
 
 export type BusinessProfileData = z.infer<typeof BusinessProfileDataSchema>;
+
+// Schema for the AI-generated business profile summary
+export const BusinessProfileSummarySchema = z.object({
+  elevatorPitch: z
+    .string()
+    .describe(
+      'One-liner that captures what they do, without using any dramatic jargon.'
+    ),
+  coreValueProps: z
+    .array(z.string())
+    .max(3)
+    .describe('2-3 core value propositions'),
+  keyOfferings: z
+    .array(
+      z.object({
+        name: z.string(),
+        description: z.string().describe('One-line description'),
+      })
+    )
+    .max(5)
+    .describe('Their main products/services'),
+  targetSegments: z
+    .array(
+      z.object({
+        title: z.string(),
+        description: z.string(),
+      })
+    )
+    .max(4)
+    .describe('Who they sell to'),
+  differentiators: z.array(z.string()).describe('What makes them special'),
+  brandPersonality: z
+    .object({
+      tone: z.string().describe('e.g., Professional yet approachable'),
+      attributes: z
+        .array(z.string())
+        .describe('e.g., innovative, customer-focused'),
+    })
+    .describe('Their vibe'),
+});
+
+export type BusinessProfileSummary = z.infer<
+  typeof BusinessProfileSummarySchema
+>;
+
+export const BusinessProfileResponseSchema = BusinessProfileSchema.extend({
+  categoryName: z.string().optional(),
+  summary: BusinessProfileSummarySchema.optional(),
+});
+
+// Type exports - re-export generated types
+export type BusinessProfile = z.infer<typeof BusinessProfileSchema>;
+export type BusinessProfileResponse = z.infer<
+  typeof BusinessProfileResponseSchema
+>;
+export type CreateBusinessProfileRequest = z.infer<
+  typeof CreateBusinessProfileRequestSchema
+>;
+export type UpdateBusinessProfileRequest = z.infer<
+  typeof UpdateBusinessProfileRequestSchema
+>;
+export type ValidateUrlRequest = z.infer<typeof ValidateUrlRequestSchema>;
+export type ValidateUrlResponse = z.infer<typeof ValidateUrlResponseSchema>;
+export type AISanityCheckResponse = z.infer<typeof AISanityCheckResponseSchema>;

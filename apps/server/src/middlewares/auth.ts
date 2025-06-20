@@ -66,17 +66,24 @@ const ensureActiveBusinessProfileId = async (c: Context<AppContext>) => {
   const prisma = c.get('prisma');
 
   const activeProfileService = new ActiveProfileService(redis, logger);
-  const activeBusinessProfileId = await activeProfileService.get(sessionId);
-  if (activeBusinessProfileId) {
-    // On a successful profile query, we auto-refresh the expiry
-    return activeBusinessProfileId;
-  }
-
   const businessProfileService = new BusinessProfileService(
     prisma,
     logger,
     redis
   );
+  const activeBusinessProfileId = await activeProfileService.get(sessionId);
+
+  if (activeBusinessProfileId) {
+    const profile = await businessProfileService.findById(
+      user.id,
+      activeBusinessProfileId
+    );
+    if (profile) {
+      // On a successful profile query, we auto-refresh the expiry
+      return activeBusinessProfileId;
+    }
+  }
+
   const businessProfile =
     await businessProfileService.findOrCreateForUser(user);
   await activeProfileService.set(sessionId, businessProfile.id);

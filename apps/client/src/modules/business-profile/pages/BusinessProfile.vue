@@ -8,34 +8,41 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@ui/dropdown-menu'
-import { ChevronDown } from 'lucide-vue-next'
+import { ChevronDown, Loader2 } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useAuth } from '@auth/stores/auth.store'
-import { useBusinessProfile } from '../api/useBusinessProfile'
-import NewBusinessProfileLauncher from '../components/NewBusinessProfileLauncher.vue'
 import BusinessProfileForm from '../components/BusinessProfileForm.vue'
+import BusinessProfileSummaryCard from '../components/BusinessProfileSummaryCard.vue'
 import { storeToRefs } from 'pinia'
 import { useDeleteBusinessProfile } from '../api/useDeleteBusinessProfile'
+import NewBusinessProfileLauncher from '../components/NewBusinessProfileLauncher.vue'
+import { useBusinessProfileSummary } from '../composables/useBusinessProfileSummary'
+import GenerateSummaryAlert from '../components/GenerateSummaryAlert.vue'
 
 // Store integration
 const auth = useAuth()
-const { activeBusinessProfileId: activeBusinessId } = storeToRefs(auth)
+const { activeBusinessProfileId } = storeToRefs(auth)
 
 // Data Composables
-const { data: currentBusinessProfile } = useBusinessProfile(activeBusinessId)
+const {
+  profile: currentBusinessProfile,
+  isRegenerating,
+  regenerateSummary,
+} = useBusinessProfileSummary(activeBusinessProfileId)
 const deleteMutation = useDeleteBusinessProfile()
+
+// View mode state
+const isEditMode = ref(false)
 const isDeleting = computed(() => deleteMutation.asyncStatus.value === 'loading')
 
-const switchForm = ref({
-  business_profile_id: 0,
-  processing: false,
-})
+// Computed properties
+const hasSummary = computed(() => !!currentBusinessProfile.value?.summary)
+const shouldShowSummary = computed(() => hasSummary.value && !isEditMode.value)
 
 const switchBusinessProfile = async (profileId: string) => {
-  if (profileId === activeBusinessId.value) return
-  switchForm.value.processing = true
+  if (profileId === activeBusinessProfileId.value) return
   await auth.setActiveBusinessProfile(profileId)
-  switchForm.value.processing = false
+  isEditMode.value = false // Reset to summary view on switch
 }
 
 function handleDeleteProfile() {
@@ -43,6 +50,15 @@ function handleDeleteProfile() {
   if (confirm(`Are you sure you want to delete ${currentBusinessProfile.value.name}?`)) {
     deleteMutation.mutate(currentBusinessProfile.value.id)
   }
+}
+
+function handleEditProfile() {
+  isEditMode.value = true
+}
+
+function handleRegenerateSummary() {
+  if (!currentBusinessProfile.value) return
+  regenerateSummary(currentBusinessProfile.value.id)
 }
 </script>
 
@@ -67,7 +83,7 @@ function handleDeleteProfile() {
                 :key="profile.id"
                 class="cursor-pointer"
                 :class="{ 'bg-accent': profile.id === currentBusinessProfile?.id }"
-                :disabled="switchForm.processing"
+                :disabled="deleteMutation.asyncStatus.value === 'loading'"
                 @click="switchBusinessProfile(profile.id)"
               >
                 {{ profile.name }}
@@ -79,7 +95,37 @@ function handleDeleteProfile() {
     </PageHeading>
 
     <div class="mt-6">
-      <BusinessProfileForm />
+      <Transition name="fade-scale" mode="out-in">
+        <!-- Summary View -->
+        <div v-if="shouldShowSummary && currentBusinessProfile?.summary">
+          <BusinessProfileSummaryCard
+            :business-name="currentBusinessProfile.name"
+            :summary="currentBusinessProfile.summary"
+            :is-regenerating="isRegenerating"
+            :on-edit="handleEditProfile"
+            :on-regenerate="handleRegenerateSummary"
+          />
+        </div>
+
+        <!-- Edit Form View -->
+        <div v-else>
+          <div v-if="isEditMode" class="flex justify-between items-center mb-4">
+            <Button
+              variant="outline"
+              @click="isEditMode = false"
+              :disabled="!hasSummary"
+            >
+              ← Back to Summary
+            </Button>
+          </div>
+          <GenerateSummaryAlert
+            v-else-if="!hasSummary && currentBusinessProfile"
+            :is-regenerating="isRegenerating"
+            @regenerate="handleRegenerateSummary"
+          />
+          <BusinessProfileForm />
+        </div>
+      </Transition>
     </div>
 
     <div class="mt-8 border-t pt-6">
@@ -90,9 +136,21 @@ function handleDeleteProfile() {
           @click="handleDeleteProfile"
         >
           <span v-if="isDeleting">Deleting...</span>
-          <span v-else>Delete Business</span>
+          <span v-else">Delete Business</span>
         </Button>
       </div>
     </div>
   </PageContainer>
 </template>
+
+<style scoped>
+.fade-scale-enter-active,
+.fade-scale-leave-active {
+  transition: all 0.2s ease-in-out;
+}
+.fade-scale-enter-from,
+.fade-scale-leave-to {
+  opacity: 0;
+  transform: scale(0.95);
+}
+</style>

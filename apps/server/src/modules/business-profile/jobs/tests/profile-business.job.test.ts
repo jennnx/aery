@@ -51,6 +51,7 @@ describe('ProfileBusinessJob Integration Test', () => {
     idealCustomerProfile: [],
     productAndPricingSummary: null,
     brandVoiceTone: null,
+    summary: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     isProfilingComplete: false,
@@ -65,7 +66,8 @@ describe('ProfileBusinessJob Integration Test', () => {
       id: 'test-job-id',
       name: 'profile-business',
       opts: {},
-    }) as BullJob<{ payload: ProfileBusinessPayload }>;
+      updateProgress: vi.fn(),
+    }) as unknown as BullJob<{ payload: ProfileBusinessPayload }>;
 
   beforeEach(() => {
     bindings = createMockBindings();
@@ -124,6 +126,7 @@ describe('ProfileBusinessJob Integration Test', () => {
           ...mockBusinessProfile,
           ...mockBusinessProfileData,
           isProfilingComplete: true,
+          summary: undefined,
         }
       );
 
@@ -149,6 +152,7 @@ describe('ProfileBusinessJob Integration Test', () => {
       ).toHaveBeenCalledWith(payload.businessProfileId, {
         ...mockBusinessProfileData,
         isProfilingComplete: true,
+        summary: undefined,
       });
 
       // Verify logging
@@ -199,6 +203,7 @@ describe('ProfileBusinessJob Integration Test', () => {
           ...mockBusinessProfile,
           ...mockBusinessProfileData,
           isProfilingComplete: true,
+          summary: undefined,
         }
       );
 
@@ -220,6 +225,7 @@ describe('ProfileBusinessJob Integration Test', () => {
       ).toHaveBeenCalledWith(payload.businessProfileId, {
         ...mockBusinessProfileData,
         isProfilingComplete: true,
+        summary: undefined,
       });
     });
   });
@@ -439,6 +445,7 @@ describe('ProfileBusinessJob Integration Test', () => {
           ...mockBusinessProfile,
           ...mockBusinessProfileData,
           isProfilingComplete: true,
+          summary: undefined,
         }
       );
 
@@ -456,6 +463,7 @@ describe('ProfileBusinessJob Integration Test', () => {
       ).toHaveBeenCalledWith(payload.businessProfileId, {
         ...mockBusinessProfileData,
         isProfilingComplete: true,
+        summary: undefined,
       });
     });
   });
@@ -493,6 +501,7 @@ describe('ProfileBusinessJob Integration Test', () => {
           ...mockBusinessProfile,
           ...completeBusinessProfileData,
           isProfilingComplete: true,
+          summary: undefined,
         }
       );
 
@@ -505,6 +514,7 @@ describe('ProfileBusinessJob Integration Test', () => {
       ).toHaveBeenCalledWith(payload.businessProfileId, {
         ...completeBusinessProfileData,
         isProfilingComplete: true,
+        summary: undefined,
       });
     });
   });

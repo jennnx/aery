@@ -4,3 +4,9 @@ import type { AppType } from '$/server';
 
 export type { AppType };
 export * from '$/generated/prisma/client';
+export {
+  BusinessProfileResponseSchema,
+  BusinessProfileSummarySchema,
+  type BusinessProfileResponse,
+  type BusinessProfileSummary,
+} from '$/modules/business-profile/business-profile.schemas';

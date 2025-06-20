@@ -3,24 +3,35 @@ import type { BusinessProfile } from '$/generated/prisma/zod';
 import { faker } from '@faker-js/faker';
 
 export async function createBusinessProfile(
-  overrides?: Partial<BusinessProfile>
+  overrides: Partial<BusinessProfile> = {}
 ): Promise<BusinessProfile> {
-  return prisma.businessProfile.create({
-    data: {
-      name: faker.company.name(),
-      userId: faker.string.uuid(),
-      logoUrl: faker.image.avatar(),
-      websiteUrl: faker.internet.url(),
-      category: faker.commerce.department(),
-      businessOverview: faker.lorem.paragraph(),
-      idealCustomerProfile: [
-        faker.person.jobDescriptor(),
-        faker.person.jobDescriptor(),
+  const { summary, ...restOverrides } = overrides;
+
+  const data = {
+    name: faker.company.name(),
+    userId: faker.string.uuid(),
+    logoUrl: faker.image.avatar(),
+    websiteUrl: faker.internet.url(),
+    category: faker.commerce.department(),
+    businessOverview: faker.lorem.paragraph(),
+    idealCustomerProfile: [
+      faker.person.jobDescriptor(),
+      faker.person.jobDescriptor(),
+    ],
+    productAndPricingSummary: faker.lorem.paragraph(),
+    brandVoiceTone: faker.lorem.sentence(),
+    summary: {
+      elevatorPitch: faker.lorem.sentence(),
+      coreValueProps: [faker.lorem.sentence(), faker.lorem.sentence()],
+      keyOfferings: [
+        { name: faker.lorem.sentence(), description: faker.lorem.sentence() },
       ],
-      productAndPricingSummary: faker.lorem.paragraph(),
-      brandVoiceTone: faker.lorem.sentence(),
-      ...overrides,
     },
+    ...restOverrides,
+  };
+
+  return prisma.businessProfile.create({
+    data,
   });
 }
 
@@ -41,6 +52,13 @@ export function buildBusinessProfile(
     ],
     productAndPricingSummary: faker.lorem.paragraph(),
     brandVoiceTone: faker.lorem.sentence(),
+    summary: {
+      elevatorPitch: faker.lorem.sentence(),
+      coreValueProps: [faker.lorem.sentence(), faker.lorem.sentence()],
+      keyOfferings: [
+        { name: faker.lorem.sentence(), description: faker.lorem.sentence() },
+      ],
+    },
     isProfilingComplete: false,
     isDeleted: false,
     createdAt: new Date(),

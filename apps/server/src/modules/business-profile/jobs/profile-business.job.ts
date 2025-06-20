@@ -165,6 +165,50 @@ export default class ProfileBusinessJob extends Job<ProfileBusinessPayload> {
       'Successfully profiled and updated business profile.'
     );
 
+    // 90% – Generate summary
+    await job.updateProgress(90);
+
+    const [summaryOk, summary] = await safe(
+      aiProfilingService.generateSummary({
+        name: result.name,
+        businessOverview: result.businessOverview,
+        category: result.category,
+        idealCustomerProfile: result.idealCustomerProfile,
+        productAndPricingSummary: result.productAndPricingSummary,
+        brandVoiceTone: result.brandVoiceTone,
+      })
+    );
+
+    if (!summaryOk) {
+      this.logger.error(
+        { error: summary, businessProfileId },
+        'Failed to generate business profile summary.'
+      );
+      // Don't fail the whole job if summary generation fails
+      // The profile data is already saved successfully
+    } else {
+      // Update the profile with the generated summary
+      const [summaryUpdateOk] = await safe(
+        businessProfileService.unsafe_updateWithoutUserIdCheck(
+          businessProfileId,
+          { summary }
+        )
+      );
+
+      if (!summaryUpdateOk) {
+        this.logger.error(
+          { businessProfileId },
+          'Failed to save generated summary to database.'
+        );
+        // Don't fail the job, the summary can be regenerated later
+      } else {
+        this.logger.info(
+          { businessProfileId },
+          'Successfully generated and saved business profile summary.'
+        );
+      }
+    }
+
     // 100% – All done
     await job.updateProgress(100);
   }

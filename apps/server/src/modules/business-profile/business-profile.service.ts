@@ -8,6 +8,7 @@ import type { JobState, Queue } from 'bullmq';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import { ActiveProfileService } from './active-profile.service';
+import type { AIBusinessProfilingService } from './ai-business-profiling.service';
 import { businessCategories } from './business-profile.constants';
 import type {
   BusinessProfileResponse,
@@ -15,6 +16,7 @@ import type {
   UpdateBusinessProfileRequest,
   ValidateUrlResponse,
 } from './business-profile.schemas';
+import { BusinessProfileSummarySchema } from './business-profile.schemas';
 import type ProfileBusinessJob from './jobs/profile-business.job';
 
 // ---------- Profiling Status Types ----------
@@ -23,6 +25,7 @@ export type ProfilingStatus = JobState | 'unknown';
 export type ProfilingStatusResponse = {
   status: ProfilingStatus;
   progress: number | null;
+  profile?: BusinessProfileResponse | null;
 };
 
 export class BusinessProfileService {
@@ -71,9 +74,26 @@ export class BusinessProfileService {
     }
 
     const category = businessCategories.find(c => c.slug === profile.category);
+
+    // Parse summary from JSON if it exists
+    let summary = undefined;
+    if (profile.summary) {
+      try {
+        // Validate the summary matches our schema
+        const parsed = BusinessProfileSummarySchema.safeParse(profile.summary);
+        summary = parsed.success ? parsed.data : undefined;
+      } catch (error) {
+        this.logger.warn(
+          { profileId: profile.id, error },
+          'Failed to parse business profile summary'
+        );
+      }
+    }
+
     return {
       ...profile,
       categoryName: category?.name,
+      summary,
     };
   }
 
@@ -125,9 +145,24 @@ export class BusinessProfileService {
   async update(
     userId: string,
     id: string,
-    data: UpdateBusinessProfileRequest
+    data: UpdateBusinessProfileRequest,
+    aiProfilingService?: AIBusinessProfilingService
   ): Promise<BusinessProfileResponse | null> {
     this.logger.debug({ userId, id, data }, 'Updating business-profile');
+
+    // First get the current profile to check for changes
+    const currentProfile = await this.prisma.businessProfile.findUnique({
+      where: { id, userId },
+    });
+
+    if (!currentProfile) {
+      return null;
+    }
+
+    // Check if any summary-triggering fields have changed
+    const shouldRegenerate = this.shouldRegenerateSummary(currentProfile, data);
+
+    // Update the profile first
     const [ok, result] = await safe(
       this.prisma.businessProfile.update({
         where: { id, userId },
@@ -147,7 +182,75 @@ export class BusinessProfileService {
       return null;
     }
 
+    // If changes warrant summary regeneration and we have an AI service
+    if (shouldRegenerate && currentProfile.summary && aiProfilingService) {
+      this.logger.info(
+        { profileId: id, triggeredBy: Object.keys(data) },
+        'Regenerating summary due to profile changes'
+      );
+
+      const updatedProfile = this.enrich(result);
+      if (!updatedProfile) {
+        // Should not happen, but for type safety
+        return this.enrich(result);
+      }
+
+      // Generate new summary with updated data (asynchronously, fire and forget)
+      safe(
+        this.regenerateAndSaveSummary(
+          userId,
+          id,
+          updatedProfile,
+          aiProfilingService
+        )
+      );
+    }
+
     return this.enrich(result);
+  }
+
+  /**
+   * Helper method to regenerate and save summary asynchronously.
+   * This is designed to be "fire-and-forget" from the client's perspective.
+   */
+  private async regenerateAndSaveSummary(
+    userId: string,
+    id: string,
+    profileData: BusinessProfileResponse,
+    aiProfilingService: AIBusinessProfilingService
+  ): Promise<void> {
+    const [summaryOk, summary] = await safe(
+      aiProfilingService.generateSummary({
+        name: profileData.name,
+        businessOverview: profileData.businessOverview,
+        category: profileData.category,
+        idealCustomerProfile: profileData.idealCustomerProfile,
+        productAndPricingSummary: profileData.productAndPricingSummary,
+        brandVoiceTone: profileData.brandVoiceTone,
+      })
+    );
+
+    if (summaryOk) {
+      const [updateOk] = await safe(
+        this.prisma.businessProfile.update({
+          where: { id, userId },
+          data: { summary },
+        })
+      );
+      if (updateOk) {
+        this.logger.info({ profileId: id }, 'Successfully regenerated summary');
+      } else {
+        this.logger.warn(
+          { profileId: id },
+          'Failed to save regenerated summary'
+        );
+      }
+    } else {
+      this.logger.warn(
+        { profileId: id, error: summary },
+        'Failed to regenerate summary'
+      );
+    }
   }
 
   async unsafe_updateWithoutUserIdCheck(
@@ -172,8 +275,14 @@ export class BusinessProfileService {
     return this.enrich(result);
   }
 
-  async delete(userId: string, id: string): Promise<void> {
-    this.logger.debug({ userId, id }, 'Deleting business-profile');
+  async delete(userId: string, id: string, sessionId: string): Promise<void> {
+    this.logger.debug({ userId, id, sessionId }, 'Deleting business-profile');
+
+    const activeProfileId = await this.activeProfileService.get(sessionId);
+    if (activeProfileId === id) {
+      await this.activeProfileService.clear(sessionId);
+    }
+
     await this.prisma.businessProfile.delete({
       where: { id, userId },
     });
@@ -248,7 +357,8 @@ export class BusinessProfileService {
     }
 
     if (profile.isProfilingComplete) {
-      return { status: 'completed', progress: 100 } as const;
+      const fullProfile = await this.findById(userId, businessProfileId);
+      return { status: 'completed', progress: 100, profile: fullProfile };
     }
 
     const redisKey =
@@ -279,5 +389,102 @@ export class BusinessProfileService {
     const progress = typeof job.progress === 'number' ? job.progress : null;
 
     return { status: state, progress } as const;
+  }
+
+  /**
+   * Determines if summary should be regenerated based on field changes
+   */
+  private shouldRegenerateSummary(
+    currentProfile: {
+      name: string;
+      businessOverview: string | null;
+      category: string | null;
+      idealCustomerProfile: string[];
+      productAndPricingSummary: string | null;
+      brandVoiceTone: string | null;
+    },
+    updateData: UpdateBusinessProfileRequest
+  ): boolean {
+    // Fields that always trigger regeneration
+    const alwaysTriggerFields = [
+      'businessOverview',
+      'category',
+      'idealCustomerProfile',
+      'productAndPricingSummary',
+      'brandVoiceTone',
+    ] as const;
+
+    // Check if any always-trigger fields have changed
+    for (const field of alwaysTriggerFields) {
+      if (field in updateData && updateData[field] !== currentProfile[field]) {
+        this.logger.debug(
+          {
+            field,
+            oldValue: currentProfile[field],
+            newValue: updateData[field],
+          },
+          'Summary regeneration triggered by field change'
+        );
+        return true;
+      }
+    }
+
+    // Special handling for name changes (only if significantly different)
+    if (
+      'name' in updateData &&
+      updateData.name &&
+      typeof updateData.name === 'string' &&
+      updateData.name !== currentProfile.name
+    ) {
+      const isSignificantNameChange = this.isSignificantNameChange(
+        currentProfile.name,
+        updateData.name
+      );
+
+      if (isSignificantNameChange) {
+        this.logger.debug(
+          { oldName: currentProfile.name, newName: updateData.name },
+          'Summary regeneration triggered by significant name change'
+        );
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /**
+   * Determines if a name change is significant enough to warrant summary regeneration
+   */
+  private isSignificantNameChange(oldName: string, newName: string): boolean {
+    // Remove common business suffixes and normalize for comparison
+    const normalize = (name: string) => {
+      return name
+        .toLowerCase()
+        .replace(/\b(inc|corp|corporation|llc|ltd|limited|co|company)\b/g, '')
+        .replace(/[^\w\s]/g, '')
+        .trim();
+    };
+
+    const normalizedOld = normalize(oldName);
+    const normalizedNew = normalize(newName);
+
+    // If normalized names are the same, it's not significant
+    if (normalizedOld === normalizedNew) {
+      return false;
+    }
+
+    // If one is a subset of the other and the difference is small, not significant
+    const lengthDiff = Math.abs(normalizedOld.length - normalizedNew.length);
+    if (
+      lengthDiff <= 3 &&
+      (normalizedOld.includes(normalizedNew) ||
+        normalizedNew.includes(normalizedOld))
+    ) {
+      return false;
+    }
+
+    // Otherwise, consider it significant
+    return true;
   }
 }

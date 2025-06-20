@@ -14,6 +14,9 @@ model BusinessProfile {
   productAndPricingSummary String?  @db.Text
   brandVoiceTone           String?  @db.Text
 
+  // AI-generated summary for quick profile preview
+  summary Json?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

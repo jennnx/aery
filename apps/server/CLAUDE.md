@@ -263,6 +263,8 @@ prisma/
     └── quiz.prisma # Quiz, Question models
 ```
 
+**Important**: We use `pnpm db:push` for development, not `prisma migrate`.
+
 ## Prisma Client (Early Access)
 
 We use the new `prisma-client` generator for better control and visibility:

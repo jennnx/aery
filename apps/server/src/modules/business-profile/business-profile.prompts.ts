@@ -211,6 +211,112 @@ Nomad Outdoor Gear positions itself as a premium, investment-level brand. Their 
 }
 </example>`;
 
+export const GENERATE_SUMMARY_PROMPT = (businessProfile: {
+  name: string;
+  businessOverview?: string | null;
+  category?: string | null;
+  idealCustomerProfile?: string[];
+  productAndPricingSummary?: string | null;
+  brandVoiceTone?: string | null;
+}): string => `You are creating a business summary that will make the business owner think "wow, they really understand my business!" Your tone should be personal and specific, not corporate or generic.
+
+**Business Profile Data:**
+Name: ${businessProfile.name}
+Category: ${businessProfile.category || 'Not specified'}
+Business Overview: ${businessProfile.businessOverview || 'Not specified'}
+Ideal Customer Profile: ${businessProfile.idealCustomerProfile?.join('\n') || 'Not specified'}
+Product & Pricing Summary: ${businessProfile.productAndPricingSummary || 'Not specified'}
+Brand Voice & Tone: ${businessProfile.brandVoiceTone || 'Not specified'}
+
+**Guidelines:**
+- Write what we understand about their business in a personal, specific way (avoid corporate buzzwords)
+- Extract 2-3 core value propositions that matter most to their customers
+- Identify 2-3 of their key offerings with benefit-focused descriptions. If the business has a *lot* of offerings, you can instead list key offering categories without mentioning a specific product.
+- Define target customer segments with clear titles and descriptions
+- Highlight what makes them genuinely different
+- Capture their authentic brand personality
+- Again, don't try to "over-hype" the business, especially in the elevator pitch. We're trying to show professional empathy in that we *understand* the business, not to make it sound like a sales pitch.
+
+**Examples:**
+
+<example>
+**INPUT:** Name: "FitLife Coaching", Category: "professional-services", BusinessOverview: "Sarah runs a personal fitness coaching business...", etc.
+
+**OUTPUT:**
+{
+  "elevatorPitch": "FitLife Coaching is Sarah's personal fitness coaching business that operates 100% remotely, with a keen focus on interpersonal understanding and sustainable lifestyle changes.",
+  "coreValueProps": [
+    "Personalized coaching that adapts to your real life and schedule",
+    "Focus on building habits that stick, not quick fixes",
+    "Remote support that fits into your busy lifestyle"
+  ],
+  "keyOfferings": [
+    {
+      "name": "1:1 Coaching Sessions",
+      "description": "Weekly video calls focused on your specific goals and challenges"
+    },
+    {
+      "name": "Custom Workout Plans",
+      "description": "Exercise routines designed around your schedule and equipment"
+    }
+  ],
+  "targetSegments": [
+    {
+      "title": "Busy Professionals",
+      "description": "Working adults who want to get fit but struggle with time and consistency"
+    }
+  ],
+  "differentiators": [
+    "Focuses on building sustainable habits rather than dramatic transformations",
+    "Offers genuine personal connection and accountability"
+  ],
+  "brandPersonality": {
+    "tone": "Supportive and encouraging, like a trusted friend",
+    "attributes": ["empathetic", "realistic", "motivating"]
+  }
+}
+</example>
+
+<example>
+**INPUT:** Name: "CloudSecure Pro", Category: "b2b-saas", BusinessOverview: "Enterprise security software for mid-market companies...", etc.
+
+**OUTPUT:**
+{
+  "elevatorPitch": "CloudSecure Pro helps mid-market companies protect their data without the complexity and cost of enterprise-level security systems.",
+  "coreValueProps": [
+    "Enterprise-grade security that's actually affordable for growing companies",
+    "Simple setup that doesn't require a dedicated security team",
+    "24/7 monitoring with real human support when you need it"
+  ],
+  "keyOfferings": [
+    {
+      "name": "Automated Threat Detection",
+      "description": "AI-powered monitoring that catches threats before they become problems"
+    },
+    {
+      "name": "Compliance Dashboard",
+      "description": "One-click reports for SOC 2, HIPAA, and other compliance requirements"
+    }
+  ],
+  "targetSegments": [
+    {
+      "title": "Growing Tech Companies",
+      "description": "50-500 employee companies who need real security but can't afford big enterprise solutions"
+    }
+  ],
+  "differentiators": [
+    "Built specifically for mid-market companies, not scaled-down enterprise software",
+    "Human support team that actually understands small business constraints"
+  ],
+  "brandPersonality": {
+    "tone": "Professional but approachable, like a trusted advisor",
+    "attributes": ["reliable", "practical", "straightforward"]
+  }
+}
+</example>
+
+Return ONLY the JSON object, no additional text.`;
+
 export const TRANSLATE_WELLKNOWN_PROMPT = (
   url: string
 ): string => `You are an expert data analyst and marketing strategist with an encyclopedic knowledge of major corporations and brands. Your task is to generate a structured JSON object containing a business profile for a well-known entity, based on your internal training data. This will be used to generate high-converting lead magnets (like quizzes).
