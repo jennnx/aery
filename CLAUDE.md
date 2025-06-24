@@ -4,14 +4,19 @@
 
 This is a typescript codebase.
 
-Never -- and I mean *truly*, **NEVER** -- use the `any` type when defining a type.
-If you are having trouble, stop and ask the user for help. If an `any` is ever committed to the codebase, you are risking a significant threat to the user's job security. Keep this in mind. 
+Never -- and I mean _truly_, **NEVER** -- use the `any` type when defining a type.
+If you are having trouble, stop and ask the user for help. If an `any` is ever committed to the codebase, you are risking a significant threat to the user's job security. Keep this in mind.
+
+## SECOND MOST IMPORTANT RULE
+
+When creating "sub agents" to offload tasks to, you MUST include in their directions to read every CLAUDE.md file in the codebase. Otherwise, while _you_ may remember the important rules, the sub agent will not.
 
 ## Project Overview
 
 Aery (codename: Zen) is a B2B AI SaaS platform that helps businesses create high-conversion lead magnets with just a few clicks. The platform enables businesses to automatically generate intelligent quizzes that capture and qualify leads through AI-powered dynamic responses and scoring.
 
 ### Key Features
+
 - Create lead magnets automatically via AI that understands your business and audience
 - Edit lead magnets effortlessly with a natural chat-based workflow
 - Deploy lead magnets to your website with a simple JS embed or hosted solution
@@ -22,6 +27,7 @@ Aery (codename: Zen) is a B2B AI SaaS platform that helps businesses create high
 ## Technical Architecture
 
 ### Monorepo Structure
+
 ```
 /
 ├── apps/
@@ -35,15 +41,19 @@ Aery (codename: Zen) is a B2B AI SaaS platform that helps businesses create high
 ### Tech Stack Overview
 
 **Frontend (`apps/client/`)**
+
 - Vue 3 with Composition API and TypeScript
 - Pinia for state management
+- Pinia Colada for data fetching
+- Hono RPC for type-safe API communication
 - Vue Router for routing
 - Tailwind CSS v4 (without config file - styles in main.css)
-- Vite for building
+- Vite for bundling
 - Reka UI components (built on Radix Vue)
 - Lucide Vue Next for icons
 
 **Backend (`apps/server/`)**
+
 - Node.js 22+ with TypeScript
 - Hono framework with dependency injection
 - PostgreSQL with Prisma ORM
@@ -55,6 +65,7 @@ Aery (codename: Zen) is a B2B AI SaaS platform that helps businesses create high
 - Rspack for production builds
 
 **DevOps & Infrastructure**
+
 - pnpm monorepo management
 - Biome for code quality (monorepo-wide)
 - GitHub for source control
@@ -64,42 +75,20 @@ Aery (codename: Zen) is a B2B AI SaaS platform that helps businesses create high
 ## Core Development Guidelines
 
 ### General Principles
+
 1. **Type Safety First**: Every request/response validated with Zod
 2. **Dependency Injection**: All services injected via Hono context
 3. **Feature Modules**: Code organized by business domain
 4. **Skinny Routes**: Routes contain minimal logic, delegate to services
 
-### Frontend Guidelines
-- Use Tailwind v4 with styles in main.css (NO tailwind.config.ts)
-- Components use Reka UI (Radix Vue based)
-- State management with Pinia stores
-- TypeScript strict mode enabled
-- NO test or documentation files unless explicitly requested
-
-### Backend Guidelines
-- Use the `aery()` factory function for type-safe routers
-- Always use the `safe()` function for error handling instead of try/catch
-- Only throw `AppError` subclasses
-- Services use constructor injection for dependencies
-- Direct Prisma usage in services (no repository pattern)
-- Export Zod inferred types for frontend consumption
-
-
 ### Monetization Model
+
 - **Paid Tiers**: Launch, Pro, Teams with increased limits
 - **AI Credits**: Consumed for quiz creation and AI-assisted editing
 - **Leads per Month**: Covers AI processing for end-user interactions
 
-### Key Success Metrics
-- User signups and activation rate
-- Weekly Active Users (WAU)
-- Quiz publication rate
-- Lead generation effectiveness
-- AI credit consumption patterns
-
-## Development Workflow
-
 ### Getting Started
+
 ```bash
 # Install dependencies
 pnpm install
@@ -118,13 +107,15 @@ pnpm check:fix
 ```
 
 ### Common Tasks
+
 1. **Creating new features**: Use the Aery CLI
 2. **Adding routes**: Use `aery()` factory for type safety
-3. **Database changes**: Update Prisma schema, run migrations
+3. **Database changes**: Update Prisma schema, run `pnpm db:push`
 4. **Background jobs**: Create with CLI, dispatch from services
 5. **AI features**: Inject models via context, use AI SDK
 
 ### Testing
+
 - Frontend: Vitest for unit tests, Playwright for E2E
 - Backend: Vitest with test factories and helpers
 - Mock AI SDK functions in tests
@@ -133,6 +124,7 @@ pnpm check:fix
 ## Current Development Status
 
 The application is in active development with the following recent features:
+
 - Business profile creation and AI-powered profiling
 - Multi-provider LLM integration with Vercel AI SDK
 - Job queue implementation for background processing
@@ -145,6 +137,7 @@ For specific implementation details, refer to the individual CLAUDE.md files in 
 **CRITICAL**: Making assumptions about the codebase configuration can break builds, corrupt databases, or create incompatible code. These are not "preferences" - they are critical architectural decisions that define how the entire system operates.
 
 Before implementing anything, you MUST explore the codebase to understand its configuration. Examples include (but are not limited to):
+
 - Package manager (pnpm vs npm vs yarn) - using the wrong one can break dependency resolution
 - Database workflow (migrate vs push) - running the wrong command can corrupt production data
 - Testing framework (vitest vs jest) - writing tests for the wrong framework wastes time and creates broken CI
@@ -153,6 +146,10 @@ Before implementing anything, you MUST explore the codebase to understand its co
 **The key principle: NEVER ASSUME ANYTHING.** Every codebase is different. Every team has different workflows. What worked in another project may be completely wrong here.
 
 **Required reading before any implementation:**
+
+Note: [[IMPORTANT]]: Even when given explicit, easy-to-complete one-off instructions from the user, you MUST read the codebase to understand the context.
+
+- CLAUDE.md (this file), as well as the other CLAUDE.md files in the codebase
 - package.json (scripts, dependencies, package manager config)
 - Directory structure and existing patterns
 - Configuration files (.env, config files, etc.)

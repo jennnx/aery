@@ -1,0 +1,113 @@
+model Quiz {
+  id                String  @id @default(cuid())
+  title             String
+  slug              String  @unique
+  status            QuizStatus @default(DRAFT)
+
+  content           Json?    
+  settings          Json?   
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  businessProfileId String
+  businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Optional link back to the idea that generated this quiz
+  quizIdeaId        String? @unique
+  quizIdea          QuizIdea? @relation(fields: [quizIdeaId], references: [id], onDelete: SetNull)
+
+  @@index([businessProfileId])
+  @@index([userId])
+}
+
+model QuizIdeaGeneration {
+  id                String  @id @default(cuid())
+  campaignGoal      String?
+  generatedAt       DateTime @default(now())
+  
+  businessProfileId String
+  businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
+  
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Relation to quiz ideas generated in this session
+  quizIdeas         QuizIdea[]
+  
+  @@index([businessProfileId])
+  @@index([userId])
+  @@index([generatedAt])
+}
+
+model QuizIdea {
+  id                String  @id @default(cuid())
+  title             String
+  userGoal          String?
+  
+  archetype         QuizArchetype
+  subtype           QuizSubtype
+
+  justification     String?
+  targetAudience    String?
+  recommendedScore  Float?
+
+  isArchived        Boolean @default(false)
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  businessProfileId String
+  businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Link to generation session (CASCADE delete - no orphaned ideas)
+  generationId      String
+  generation        QuizIdeaGeneration @relation(fields: [generationId], references: [id], onDelete: Cascade)
+
+  // The quiz that was created from this idea
+  quiz              Quiz?
+
+  @@index([businessProfileId])
+  @@index([userId])
+  @@index([generationId])
+}
+
+enum QuizStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum QuizArchetype {
+  DIAGNOSTIC_ASSESSMENT
+  RECOMMENDATION_SOLUTION
+  PERSONALITY_ARCHETYPE
+}
+
+enum QuizSubtype {
+  // Diagnostic & Assessment Subtypes
+  KNOWLEDGE_TEST
+  READINESS_ASSESSMENT
+  HEALTH_WELLNESS_DIAGNOSTIC
+  BUSINESS_PERFORMANCE_AUDIT
+  COMPETITIVE_BENCHMARK
+  CALCULATOR_FORECASTER
+
+  // Recommendation & Solution-Finder Subtypes
+  PRODUCT_RECOMMENDER
+  STYLE_SHADE_FINDER
+  GIFT_FINDER
+  PLAN_SERVICE_MATCHER
+  SOLUTION_BUILDER
+
+  // Personality & Archetype Subtypes
+  CLASSIC_WHAT_X_ARE_YOU
+  VALUES_PHILOSOPHY_ALIGNER
+  CREATIVE_ABSTRACT_ARCHETYPE
+} 
