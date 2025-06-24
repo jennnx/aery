@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Skeleton } from '@ui/skeleton'
+import { Lightbulb } from 'lucide-vue-next'
 import QuizGenerationCard from './QuizGenerationCard.vue'
 import type { QuizGeneration } from '../api/useQuizGenerations'
 
@@ -50,8 +51,12 @@ function handleGenerationClick(generation: QuizGeneration) {
     </div>
 
     <!-- Empty State -->
-    <div v-else class="text-center py-16">
-      <p class="text-muted-foreground">No previous ideas</p>
+    <div v-else class="flex flex-col items-center justify-center py-16 text-center">
+      <div class="rounded-full bg-muted p-3 mb-4">
+        <Lightbulb class="h-6 w-6 text-muted-foreground" />
+      </div>
+      <p class="text-sm font-medium mb-1">No quiz ideas yet</p>
+      <p class="text-xs text-muted-foreground">Your generated ideas will appear here</p>
     </div>
   </div>
 </template>

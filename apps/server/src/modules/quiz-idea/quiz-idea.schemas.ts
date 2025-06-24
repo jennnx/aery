@@ -1,7 +1,7 @@
 // Import generated Zod schemas for Prisma models
 import {
-  QuizIdeaSchema,
   QuizIdeaGenerationSchema,
+  QuizIdeaSchema,
   QuizIdeaUncheckedCreateWithoutUserInputSchema,
   QuizIdeaUncheckedUpdateWithoutUserInputSchema,
 } from '$/generated/prisma/zod';

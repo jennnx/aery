@@ -19,7 +19,7 @@ const ideaId = computed(() => route.params.id as string)
 const { data: idea, isLoading, error } = useQuery({
   key: () => ['quizIdea', ideaId.value],
   query: async () => {
-    const response = await client.api['quiz-idea'][':id'].$get({ 
+    const response = await client.api['quiz-idea']['generations'][':id'].$get({ 
       param: { id: ideaId.value } 
     })
     if (!response.ok) throw new Error('Failed to fetch quiz idea')

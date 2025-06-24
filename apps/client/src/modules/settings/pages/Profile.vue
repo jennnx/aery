@@ -13,13 +13,14 @@ import { ref, onMounted } from 'vue'
 
 // Dummy user data
 const user: User = {
-  id: 1,
-  name: 'John Doe',
+  id: '1',
+  firstName: 'John',
+  lastName: 'Doe',
   email: 'john.doe@example.com',
-  email_verified_at: '2024-01-01T00:00:00Z', // Verified email
-  created_at: '2024-01-01T00:00:00Z',
-  updated_at: '2024-01-01T00:00:00Z',
-  avatar: 'https://via.placeholder.com/64x64?text=JD',
+  createdAt: '2024-01-01T00:00:00Z',
+  updatedAt: '2024-01-01T00:00:00Z',
+  workosId: 'user_123',
+  profilePictureUrl: 'https://via.placeholder.com/64x64?text=JD',
 }
 
 // Dummy props
@@ -27,7 +28,7 @@ const mustVerifyEmail = false // Email already verified
 const status = ref<string>('')
 
 const form = ref({
-  name: user.name,
+  name: `${user.firstName || ''} ${user.lastName || ''}`.trim(),
   email: user.email,
   processing: false,
   recentlySuccessful: false,
@@ -67,8 +68,10 @@ const submit = () => {
     form.value.processing = false
     form.value.recentlySuccessful = true
 
-    // Update dummy user data
-    user.name = form.value.name
+    // Update dummy user data (split name into firstName/lastName)
+    const nameParts = form.value.name.split(' ')
+    user.firstName = nameParts[0] || ''
+    user.lastName = nameParts.slice(1).join(' ') || null
     user.email = form.value.email
 
     // Hide success message after 3 seconds
@@ -127,7 +130,7 @@ onMounted(() => {
           <InputError class="mt-2" :message="form.errors.email" />
         </div>
 
-        <div v-if="mustVerifyEmail && !user.email_verified_at">
+        <div v-if="mustVerifyEmail">
           <p class="text-muted-foreground -mt-4 text-sm">
             Your email address is unverified.
             <button

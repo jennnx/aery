@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuth } from '@auth/stores/auth.store'
 import { useRouter } from 'vue-router'
@@ -10,25 +9,13 @@ import PageHeading from '@core/components/common/PageHeading.vue'
 import QuizIdeaInput from '../components/QuizIdeaInput.vue'
 import QuizGenerationsHistory from '../components/QuizGenerationsHistory.vue'
 
-// Store integration
 const auth = useAuth()
 const { activeBusinessProfileId } = storeToRefs(auth)
 const router = useRouter()
 
-// Data fetching
 const { mutateAsync: generateIdeas, asyncStatus: generateStatus } = useGenerateQuizIdeas()
-const {
-  data: generations,
-  isLoading: loadingGenerations,
-  refetch: refetchGenerations,
-} = useQuizGenerations()
+const { data: generations, isLoading: loadingGenerations } = useQuizGenerations()
 
-// Load generations on mount
-onMounted(() => {
-  refetchGenerations()
-})
-
-// Methods
 async function handleGenerateIdeas(userGoal: string) {
   if (!activeBusinessProfileId.value) {
     return
@@ -57,16 +44,20 @@ async function handleGenerateIdeas(userGoal: string) {
       <template #description>Generate AI-powered quiz ideas for your business</template>
     </PageHeading>
 
-    <div class="mt-8 max-w-3xl space-y-12">
-      <QuizIdeaInput 
-        :is-generating="generateStatus === 'loading'"
-        @generate="handleGenerateIdeas"
-      />
+    <div class="mt-8 flex gap-6">
+      <div class="flex-1 max-w-md">
+        <QuizIdeaInput
+          :is-generating="generateStatus === 'loading'"
+          @generate="handleGenerateIdeas"
+        />
+      </div>
 
-      <QuizGenerationsHistory
-        :generations="generations"
-        :is-loading="loadingGenerations"
-      />
+      <div class="w-px self-stretch bg-border" />
+
+      <div class="flex-1">
+        <h3 class="mb-4 text-sm font-medium text-muted-foreground">Previous Generations</h3>
+        <QuizGenerationsHistory :generations="generations" :is-loading="loadingGenerations" />
+      </div>
     </div>
   </PageContainer>
 </template>

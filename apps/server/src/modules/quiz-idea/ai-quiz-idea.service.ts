@@ -5,7 +5,12 @@ import type { GenerateQuizIdeasRequest, QuizIdea } from './quiz-idea.schemas';
 export class AIQuizIdeaService {
   constructor(private logger: Logger) {}
 
-  async generateIdeas(userId: string, data: GenerateQuizIdeasRequest): Promise<Omit<QuizIdea, 'id' | 'createdAt' | 'updatedAt' | 'generationId'>[]> {
+  async generateIdeas(
+    userId: string,
+    data: GenerateQuizIdeasRequest
+  ): Promise<
+    Omit<QuizIdea, 'id' | 'createdAt' | 'updatedAt' | 'generationId'>[]
+  > {
     this.logger.info(
       { userId, data },
       'AIQuizIdeaService.generateIdeas called'

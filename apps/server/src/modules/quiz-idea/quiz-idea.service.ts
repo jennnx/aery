@@ -1,10 +1,10 @@
+import { safe } from '$/core/safe';
 import type { PrismaClient } from '$/generated/prisma/client';
 import type { Logger } from 'pino';
-import { safe } from '$/core/safe';
 import type {
+  GenerateQuizIdeasRequest,
   QuizIdea,
   QuizIdeaGeneration,
-  GenerateQuizIdeasRequest,
 } from './quiz-idea.schemas';
 
 export class QuizIdeaService {

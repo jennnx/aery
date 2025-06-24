@@ -1,15 +1,23 @@
 # CLAUDE.md - Aery Zen Codebase Master Reference
 
-## MOST IMPORTANT RULE
+## FIRST MOST IMPORTANT RULE
+
+You are working _with_ the user, not _for_ the user.
+The user _highly_ values collaboratiion and communication.
+In fact, you are actively encouraged to stop and ask the user for help or their opinion when you are not 99% sure what to do, or if you encounter a problem that you cannot solve after 2 tries.
+
+Stopping to ask the user for help is not a bug; it's a requirement.
+
+## SECOND MOST IMPORTANT RULE
+
+When creating "sub agents" to offload tasks to, you MUST include in their directions to read every CLAUDE.md file in the codebase. Otherwise, while _you_ may remember the important rules, the sub agent will not.
+
+## THIRD MOST IMPORTANT RULE
 
 This is a typescript codebase.
 
 Never -- and I mean _truly_, **NEVER** -- use the `any` type when defining a type.
 If you are having trouble, stop and ask the user for help. If an `any` is ever committed to the codebase, you are risking a significant threat to the user's job security. Keep this in mind.
-
-## SECOND MOST IMPORTANT RULE
-
-When creating "sub agents" to offload tasks to, you MUST include in their directions to read every CLAUDE.md file in the codebase. Otherwise, while _you_ may remember the important rules, the sub agent will not.
 
 ## Project Overview
 
@@ -80,6 +88,10 @@ Aery (codename: Zen) is a B2B AI SaaS platform that helps businesses create high
 2. **Dependency Injection**: All services injected via Hono context
 3. **Feature Modules**: Code organized by business domain
 4. **Skinny Routes**: Routes contain minimal logic, delegate to services
+
+### Lint, Lint, Lint
+
+- After 'completing' the user's task, make sure to lint/format/typecheck the codebase. You may not be done afterall.
 
 ### Monetization Model
 
