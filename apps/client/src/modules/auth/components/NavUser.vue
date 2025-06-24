@@ -1,28 +1,21 @@
 <script setup lang="ts">
 import UserInfo from '@/modules/settings/components/UserInfo.vue'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '@ui/dropdown-menu'
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from '@ui/sidebar'
-import { type User } from '@core/types'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@ui/dropdown-menu'
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@ui/sidebar'
+import { type User } from '@auth/types/auth.types'
 import { ChevronsUpDown } from 'lucide-vue-next'
 import UserMenuContent from './UserMenuContent.vue'
 
 // Use our dummy user data
 const user: User = {
-  id: 1,
-  name: 'John Doe',
+  id: '2',
   email: 'john@example.com',
-  email_verified_at: new Date().toISOString(),
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
+  firstName: 'John',
+  lastName: 'Doe',
+  profilePictureUrl: 'https://via.placeholder.com/150',
+  workosId: '123',
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
 }
 
 const { isMobile, state } = useSidebar()

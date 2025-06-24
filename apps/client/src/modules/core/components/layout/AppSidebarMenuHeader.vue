@@ -1,12 +1,7 @@
 <script setup lang="ts">
-import {
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from '@ui/sidebar'
+import { SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@ui/sidebar'
 import { RouterLink } from 'vue-router'
-import { ArrowLeftRight, CirclePlus } from 'lucide-vue-next'
+import { ArrowLeftRight, CirclePlus, Plus } from 'lucide-vue-next'
 import AppLogoIcon from './AppLogoIcon.vue'
 import BusinessProfileSwitcher from '@/modules/business-profile/components/BusinessProfileSwitcher.vue'
 </script>
@@ -43,10 +38,10 @@ import BusinessProfileSwitcher from '@/modules/business-profile/components/Busin
       </div>
 
       <SidebarMenuItem>
-        <SidebarMenuButton variant="primary" as-child tooltip="New Lead Magnet">
-          <RouterLink to="/lead-magnets/create" class="flex items-center gap-2">
-            <CirclePlus class="w-8" />
-            <span>New Lead Magnet</span>
+        <SidebarMenuButton variant="primary" as-child tooltip="New Quiz">
+          <RouterLink to="/quizzes/new" class="flex items-center gap-2">
+            <Plus class="" />
+            <span class="font-semibold">New Quiz</span>
           </RouterLink>
         </SidebarMenuButton>
       </SidebarMenuItem>

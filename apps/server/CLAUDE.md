@@ -80,15 +80,14 @@ const authRouter = aery();
 
 ## Module Structure
 
-Each feature module contains:
+A typical module for a resource like `BusinessProfile` will have the following structure:
 
-```
-modules/auth/
-├── auth.routes.ts      # Routes with inline handlers
-├── auth.service.ts     # Business logic with direct Prisma usage
-├── auth.schemas.ts     # Zod schemas + TypeScript types
-└── tests/              # Module tests
-```
+- `business-profile.routes.ts`: Defines the API endpoints using Hono. It handles request validation using Zod schemas and calls the appropriate service methods.
+- `business-profile.service.ts`: Contains the core business logic. **Services interact directly with the Prisma client for all database operations.** This keeps the logic co-located and simplifies the architecture.
+- `business-profile.schemas.ts`: Contains Zod schemas for validating request bodies and defining the shapes of data transferred within the application. These schemas often wrap or extend the auto-generated Prisma Zod types.
+- `tests/`: Contains Vitest unit and integration tests for the module.
+
+This "service-oriented" architecture (without a repository layer) is the standard for this project.
 
 ## Request/Response Flow
 
@@ -307,11 +306,11 @@ See [TESTING.md](./docs/testing.md) for complete testing documentation.
 
 ### The Aery CLI
 
-The `aery` CLI tool is a convenient tool built for LLMs.
+The `aery` CLI tool is a convenient tool built for LLMs. It provides up-to-date, copy-and-pasteable instructions for scaffolding new application features.
 
 One of the biggest problems with LLMs is hallucination: they're prone to return patterns that they've seen in training data, not necessarily what's relevant to the user's specific codebase.
 
-When creating a new model, service, etc. the `aery` CLI will give you step-by-step instructions on how to do so the 'aery way'.
+When creating a new model, service, etc. the `aery` CLI will give you step-by-step instructions on how to do so the 'aery way'. **The CLI provides instructions and boilerplate to copy; it does not write files for you.**
 
 Thus, you are REQUIRED to use the CLI when bootstrapping new code.
 
@@ -368,8 +367,8 @@ Models are configured in `core/llms.ts` and available via dependency injection:
 Services receive models via constructor injection:
 
 ```typescript
-import type { LanguageModel } from 'ai';
-import { generateObject, generateText } from 'ai';
+import type { LanguageModel } from "ai";
+import { generateObject, generateText } from "ai";
 
 export class MyAIService {
   constructor(
@@ -406,13 +405,10 @@ Access models via the injected `llms` binding:
 router.post("/analyze", async c => {
   const llms = c.get("llms");
   const logger = c.get("logger");
-  
+
   // Create service with preferred model
-  const service = new MyAIService(
-    llms.claude['claude-4-sonnet'],
-    logger
-  );
-  
+  const service = new MyAIService(llms.claude["claude-4-sonnet"], logger);
+
   const result = await service.analyzeData(c.req.body);
   return c.json({ ok: true, data: result });
 });
@@ -426,12 +422,12 @@ For simple cases, use models directly:
 router.post("/quick-summary", async c => {
   const llms = c.get("llms");
   const { text } = c.req.json();
-  
+
   const { text: summary } = await generateText({
-    model: llms.openai['o4-mini'],
+    model: llms.openai["o4-mini"],
     prompt: `Summarize in one sentence: ${text}`,
   });
-  
+
   return c.json({ ok: true, data: { summary } });
 });
 ```
@@ -441,24 +437,24 @@ router.post("/quick-summary", async c => {
 Mock AI SDK functions in tests:
 
 ```typescript
-import { vi } from 'vitest';
-import { generateObject } from 'ai';
+import { vi } from "vitest";
+import { generateObject } from "ai";
 
 // Mock the AI SDK
-vi.mock('ai', () => ({
+vi.mock("ai", () => ({
   generateObject: vi.fn(),
   generateText: vi.fn(),
 }));
 
 // In your test
-it('should analyze data', async () => {
+it("should analyze data", async () => {
   const mockResponse = { isValid: true, score: 0.9 };
-  
+
   vi.mocked(generateObject).mockResolvedValue({
     object: mockResponse,
   } as any);
-  
-  const result = await service.analyzeData('test input');
+
+  const result = await service.analyzeData("test input");
   expect(result).toEqual(mockResponse);
 });
 ```
@@ -468,105 +464,25 @@ it('should analyze data', async () => {
 For integration tests that make real API calls:
 
 ```typescript
-describe('AI Integration Tests', () => {
+describe("AI Integration Tests", () => {
   let llms: LLMs;
-  
+
   beforeAll(() => {
     const env = {
-      OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
+      OPENAI_API_KEY: process.env.OPENAI_API_KEY || "",
       // ... other keys
     } as any;
-    
+
     llms = createLLMs(env);
   });
-  
-  it('should generate text with OpenAI', async () => {
+
+  it("should generate text with OpenAI", async () => {
     const { text } = await generateText({
-      model: llms.openai['o4-mini'],
-      prompt: 'Say hello',
+      model: llms.openai["o4-mini"],
+      prompt: "Say hello",
     });
-    
+
     expect(text).toBeTruthy();
   }, 30000); // 30s timeout for API calls
 });
 ```
-
-### Best Practices
-
-1. **Model Selection**: Choose models based on task requirements:
-   - `o4-mini`: Fast, cost-effective for simple tasks
-   - `gemini-2.0-flash`: Good balance of speed and capability
-   - `claude-4-sonnet`: High quality for complex reasoning
-   - `claude-4-opus`: Best quality for critical tasks
-
-2. **Error Handling**: Always wrap AI calls in try/catch:
-   ```typescript
-   try {
-     const { object } = await generateObject({ ... });
-     return object;
-   } catch (error) {
-     this.logger.error({ error }, 'AI generation failed');
-     throw new InternalError('AI processing failed');
-   }
-   ```
-
-3. **Structured Output**: Prefer `generateObject()` with Zod schemas for type safety:
-   ```typescript
-   const ResponseSchema = z.object({
-     isValid: z.boolean(),
-     confidence: z.number().min(0).max(1),
-     reasoning: z.string(),
-   });
-   ```
-
-4. **Prompt Engineering**: Keep prompts clear and specific, include examples when needed
-
-5. **Cost Management**: Monitor token usage, especially with expensive models
-
-## Common Patterns
-
-### Service Pattern
-
-```typescript
-export class AuthService {
-  constructor(
-    private prisma: PrismaClient,
-    private logger: Logger
-  ) {}
-
-  async login(data: LoginRequest): Promise<LoginResponse> {
-    // Business logic with direct Prisma usage
-    const user = await this.prisma.user.findUnique({
-      where: { email: data.email },
-    });
-    // ...
-  }
-}
-```
-
-### Skinny Routes
-
-```typescript
-authRouter.post("/login", zValidator("json", LoginRequestSchema), async c => {
-  // 1. Get dependencies
-  const service = new AuthService(c.get("prisma"), c.get("logger"));
-
-  // 2. Call service
-  const result = await service.login(c.req.valid("json"));
-
-  // 3. Return response
-  return c.json({ ok: true, data: result });
-});
-```
-
-## RPC Client
-
-The Hono app exports a typed RPC client for frontend consumption. Run `pnpm build:types` to generate TypeScript types for all routes.
-
-## Quick Tips
-
-- Always use `aery()` to create routers for type safety
-- Only throw `AppError` subclasses
-- Export Zod inferred types for frontend consumption
-- Use `c.get()` to access injected dependencies
-- Use the `safe()` function for error handling instead of try/catch

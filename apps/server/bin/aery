@@ -18,6 +18,10 @@ const toKebabCase = str =>
     .replace(/([A-Z])/g, '-$1')
     .toLowerCase()
     .replace(/^-/, '');
+const toCamelCase = str => {
+  const pascal = toPascalCase(str);
+  return pascal.charAt(0).toLowerCase() + pascal.slice(1);
+};
 
 // Command definitions
 const commands = {
@@ -25,16 +29,21 @@ const commands = {
     description: 'Creates a new feature module',
     usage: 'make:module [name] [-r]',
     flags: {
-      '-r': 'Create full CRUD resource with repository and service methods',
+      '-r': 'Create full CRUD resource with service methods',
     },
     getInstructions: (itemName, flags) => {
       const hasResource = flags.includes('-r');
       const kebab = toKebabCase(itemName);
       const pascal = toPascalCase(itemName);
+      const camel = toCamelCase(itemName);
 
-      let instructions = `*\`make:module ${itemName}${hasResource ? ' -r' : ''}\`*
+      let instructions = `*\`make:module ${itemName}${
+        hasResource ? ' -r' : ''
+      }\`*
 
-Creates a ${hasResource ? 'full CRUD' : 'minimal'} module structure.
+Creates a ${
+        hasResource ? 'full CRUD' : 'minimal'
+      } module structure. **Services should access Prisma Client directly.**
 
 **Files to create:**
 
@@ -49,7 +58,7 @@ import { ${pascal}Service } from './${kebab}.service'
 import { Create${pascal}RequestSchema, Update${pascal}RequestSchema } from './${kebab}.schemas'
 import { NotFoundError } from '$/core/errors'
 
-const ${kebab}Router = aery()
+const ${camel}Router = aery()
   // GET /${kebab} - List all
   .get('/', async (c) => {
     const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
@@ -75,7 +84,8 @@ const ${kebab}Router = aery()
     async (c) => {
       const data = c.req.valid('json')
       const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
-      const item = await service.create(data)
+      const userId = c.get('user').id
+      const item = await service.create(userId, data)
 
       return c.json({ ok: true, data: item }, 201)
     }
@@ -105,13 +115,13 @@ const ${kebab}Router = aery()
     return c.json({ ok: true })
   })
 
-export default ${kebab}Router`
+export default ${camel}Router`
     : `import { aery } from '$/core/factory'
 
-const ${kebab}Router = aery()
+const ${camel}Router = aery()
   // Routes will be defined here
 
-export default ${kebab}Router`
+export default ${camel}Router`
 }
 \`\`\`
 
@@ -122,44 +132,52 @@ ${
   hasResource
     ? `import type { PrismaClient } from '$/generated/prisma/client'
 import type { Logger } from 'pino'
-import { ${pascal}Repository } from './${kebab}.repository'
-import type { Create${pascal}Request, Update${pascal}Request, ${pascal}Response } from './${kebab}.schemas'
+import type { Create${pascal}Request, Update${pascal}Request, ${pascal} } from './${kebab}.schemas'
 
 export class ${pascal}Service {
-  private repository: ${pascal}Repository
-
   constructor(
     private prisma: PrismaClient,
     private logger: Logger
-  ) {
-    this.repository = new ${pascal}Repository(prisma)
+  ) {}
+
+  async findAll(): Promise<${pascal}[]> {
+    this.logger.debug('Fetching all ${kebab}s')
+    return this.prisma.${camel}.findMany()
   }
 
-  async findAll(): Promise<${pascal}Response[]> {
-    this.logger.info('Fetching all ${kebab}s')
-    return this.repository.findAll()
+  async findById(id: string): Promise<${pascal} | null> {
+    this.logger.debug({ id }, 'Fetching ${kebab} by id')
+    return this.prisma.${camel}.findUnique({ where: { id } })
   }
 
-  async findById(id: string): Promise<${pascal}Response | null> {
-    this.logger.info({ id }, 'Fetching ${kebab} by id')
-    return this.repository.findById(id)
-  }
-
-  async create(data: Create${pascal}Request): Promise<${pascal}Response> {
-    this.logger.info({ data }, 'Creating ${kebab}')
-    const item = await this.repository.create(data)
-    this.logger.info({ id: item.id }, '${pascal} created')
+  async create(userId: string, data: Create${pascal}Request): Promise<${pascal}> {
+    this.logger.debug({ data }, 'Creating ${kebab}')
+    const item = await this.prisma.${camel}.create({ 
+      data: {
+        ...data,
+        userId
+      }
+    })
+    this.logger.info({ id: item.id, userId }, '${pascal} created')
     return item
   }
 
-  async update(id: string, data: Update${pascal}Request): Promise<${pascal}Response | null> {
-    this.logger.info({ id, data }, 'Updating ${kebab}')
-    return this.repository.update(id, data)
+  async update(id: string, data: Update${pascal}Request): Promise<${pascal} | null> {
+    this.logger.debug({ id, data }, 'Updating ${kebab}')
+    try {
+      return await this.prisma.${camel}.update({
+        where: { id },
+        data,
+      });
+    } catch (error) {
+      this.logger.warn({ error }, 'Error updating ${kebab}');
+      return null;
+    }
   }
 
   async delete(id: string): Promise<void> {
-    this.logger.info({ id }, 'Deleting ${kebab}')
-    await this.repository.delete(id)
+    this.logger.debug({ id }, 'Deleting ${kebab}')
+    await this.prisma.${camel}.delete({ where: { id } })
   }
 }`
     : `import type { PrismaClient } from '$/generated/prisma/client'
@@ -181,11 +199,11 @@ export class ${pascal}Service {
 \`\`\`typescript
 import type { z } from 'zod'
 // Import generated Zod schemas for Prisma models
-import { ${pascal}Schema, ${pascal}CreateInputSchema, ${pascal}UpdateInputSchema } from '$/generated/prisma/zod'
+import { ${pascal}Schema, ${pascal}UncheckedCreateWithoutUserInputSchema, ${pascal}UncheckedUpdateWithoutUserInputSchema } from '$/generated/prisma/zod'
 
 export { ${pascal}Schema }
-export const Create${pascal}RequestSchema = ${pascal}CreateInputSchema
-export const Update${pascal}RequestSchema = ${pascal}UpdateInputSchema
+export const Create${pascal}RequestSchema = ${pascal}UncheckedCreateWithoutUserInputSchema
+export const Update${pascal}RequestSchema = ${pascal}UncheckedUpdateWithoutUserInputSchema
 
 // Type exports - re-export generated types
 export type ${pascal} = z.infer<typeof ${pascal}Schema>
@@ -210,9 +228,8 @@ describe('${pascal}Service', () => {
     service = new ${pascal}Service(bindings.prisma, bindings.logger)
   })
 
-  it('should create a ${kebab}', async () => {
-    // TODO: Implement test
-    expect(true).toBe(true)
+  it('should be defined', () => {
+    expect(service).toBeDefined()
   })
 })
 \`\`\``;
@@ -220,86 +237,29 @@ describe('${pascal}Service', () => {
       if (hasResource) {
         instructions += `
 
-5. \`src/modules/${kebab}/${kebab}.repository.ts\`:
+5. \`test/factories/${kebab}.factory.ts\`:
 
 \`\`\`typescript
-import type { PrismaClient } from '$/generated/prisma/client'
-import type { Create${pascal}Request, Update${pascal}Request, ${pascal}Response } from './${kebab}.schemas'
+import { prisma } from '$/core/prisma';
+import { type ${pascal} } from '$/generated/prisma/client';
+import { createBusinessProfile } from './business-profile.factory';
 
-export class ${pascal}Repository {
-  constructor(private prisma: PrismaClient) {}
+export const create${pascal} = async (
+  data: Partial<${pascal}> = {},
+): Promise<${pascal}> => {
+  const businessProfile =
+    data.businessProfileId ?? (await createBusinessProfile()).id;
 
-  async findAll(): Promise<${pascal}Response[]> {
-    return this.prisma.${kebab}.findMany()
-  }
-
-  async findById(id: string): Promise<${pascal}Response | null> {
-    return this.prisma.${kebab}.findUnique({
-      where: { id }
-    })
-  }
-
-  async create(data: Create${pascal}Request): Promise<${pascal}Response> {
-    return this.prisma.${kebab}.create({ data })
-  }
-
-  async update(id: string, data: Update${pascal}Request): Promise<${pascal}Response | null> {
-    try {
-      return await this.prisma.${kebab}.update({
-        where: { id },
-        data
-      })
-    } catch (error) {
-      return null
-    }
-  }
-
-  async delete(id: string): Promise<void> {
-    await this.prisma.${kebab}.delete({
-      where: { id }
-    })
-  }
-}
-\`\`\`
-
-6. \`src/modules/${kebab}/tests/${kebab}.repository.test.ts\`:
-
-\`\`\`typescript
-import { describe, it, expect, beforeEach } from 'vitest'
-import { ${pascal}Repository } from '../${kebab}.repository'
-import { prisma } from '$/core/prisma'
-import { create${pascal} } from '$/test/factories/${kebab}.factory'
-
-describe('${pascal}Repository', () => {
-  let repository: ${pascal}Repository
-
-  beforeEach(() => {
-    repository = new ${pascal}Repository(prisma)
-  })
-
-  it('should find all ${kebab}s', async () => {
-    // Arrange
-    await create${pascal}()
-    await create${pascal}()
-
-    // Act
-    const items = await repository.findAll()
-
-    // Assert
-    expect(items).toHaveLength(2)
-  })
-
-  it('should find ${kebab} by id', async () => {
-    // Arrange
-    const item = await create${pascal}()
-
-    // Act
-    const found = await repository.findById(item.id)
-
-    // Assert
-    expect(found?.id).toBe(item.id)
-  })
-})
+  return prisma.${camel}.create({
+    data: {
+      title: 'Test ${pascal}',
+      // TODO: Add other required fields for your model
+      businessProfileId: businessProfile,
+      userId: '00000000-0000-0000-0000-000000000000', // Default test user
+      ...data,
+    },
+  });
+};
 \`\`\``;
       }
 
@@ -310,12 +270,12 @@ describe('${pascal}Repository', () => {
 - Import and mount the router in \`src/app.ts\`:
 
   \`\`\`typescript
-  import ${kebab}Router from './modules/${kebab}/${kebab}.routes'
+  import ${camel}Router from './modules/${kebab}/${kebab}.routes'
 
   // In createApp function, add:
-  .route('/${kebab}', ${kebab}Router)  // For public routes
+  .route('/${kebab}', ${camel}Router)  // For public routes
   // OR
-  .route('/api/${kebab}', ${kebab}Router)  // For protected routes (requires auth)
+  .route('/api/${kebab}', ${camel}Router)  // For protected routes (requires auth)
   \`\`\`
 
 **Important Notes:**
@@ -331,253 +291,144 @@ describe('${pascal}Repository', () => {
 **Naming conventions:**
 
 - \`${kebab}\` = lowercase, kebab-case  
-- \`${pascal}\` = PascalCase`;
+- \`${pascal}\` = PascalCase
+- \`${camel}\` = camelCase`;
 
       return instructions;
     },
   },
-
   'make:model': {
-    description: 'Creates a Prisma model',
-    usage: 'make:model [name] [-f]',
-    flags: {
-      '-f': 'Also create test factory',
-    },
-    getInstructions: (itemName, flags) => {
-      const hasFactory = flags.includes('-f');
-      const pascal = toPascalCase(itemName);
-      const kebab = toKebabCase(itemName);
-
-      let instructions = `*\`make:model ${itemName}${hasFactory ? ' -f' : ''}\`*
-
-Creates or updates a Prisma schema file.
-
-**If** \`prisma/models/${kebab}.prisma\` already exists:
-
-- Add the model to the existing file
-
-**Otherwise** create \`prisma/models/${kebab}.prisma\`:
-
-\`\`\`prisma
-model ${pascal} {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // Add fields here
-}
-\`\`\``;
-
-      if (hasFactory) {
-        instructions += `
-
-**Also create** \`src/test/factories/${kebab}.factory.ts\`:
-
-\`\`\`typescript
-import { faker } from '@faker-js/faker'
-import { prisma } from '$/core/prisma'
-import type { ${pascal} } from '$/generated/prisma/zod'
-
-export async function create${pascal}(overrides?: Partial<${pascal}>): Promise<${pascal}> {
-  return prisma.${kebab}.create({
-    data: {
-      // Add default fields with faker
-      // Example: name: faker.person.fullName(),
-      ...overrides
-    }
-  })
-}
-
-export function build${pascal}(overrides?: Partial<${pascal}>): ${pascal} {
-  return {
-    id: faker.string.uuid(),
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    // Add default fields with faker
-    ...overrides
-  }
-}
-\`\`\``;
-      }
-
-      instructions += `
-
-**After creating the model:**
-
-1. **Run** \`pnpm db:generate\` to generate the Prisma client and Zod schemas
-2. **Check if a module exists** with matching name (e.g., \`${kebab}\` module for \`${pascal}\` model)
-3. **If module exists**, the generated schemas are automatically available at:
-   - \`$/generated/prisma/zod\` for Zod schemas
-   - \`$/generated/prisma/client\` for Prisma client types
-4. **Update module schemas** to use the generated schemas as base
-
-**Naming conventions:**
-
-- Model name = PascalCase singular (e.g., \`${pascal}\`)
-- Table will be auto-pluralized by Prisma
-- Generated types available immediately after \`pnpm db:generate\``;
-
-      return instructions;
-    },
-  },
-
-  'make:factory': {
-    description: 'Creates a test factory for an existing model',
-    usage: 'make:factory [model]',
+    description: 'Creates a new Prisma model and associated files',
+    usage: 'make:model [name]',
     getInstructions: itemName => {
-      const pascal = toPascalCase(itemName);
       const kebab = toKebabCase(itemName);
+      const pascal = toPascalCase(itemName);
+      return `*\`make:model ${pascal}\`*
 
-      return `*\`make:factory ${itemName}\`*
+Creates a new Prisma model and Zod schema.
 
-Creates a test factory for an existing Prisma model.
+**Files to create:**
 
-**Create** \`src/test/factories/${kebab}.factory.ts\`:
+1.  \`prisma/models/${kebab}.prisma\`:
 
-\`\`\`typescript
-import { faker } from '@faker-js/faker'
-import { prisma } from '$/core/prisma'
-import type { ${pascal} } from '$/generated/prisma/zod'
+    \`\`\`prisma
+    model ${pascal} {
+      id        String   @id @default(cuid())
+      createdAt DateTime @default(now())
+      updatedAt DateTime @updatedAt
 
-export async function create${pascal}(overrides?: Partial<${pascal}>): Promise<${pascal}> {
-  return prisma.${kebab}.create({
-    data: {
-      // Add default fields with faker
-      // Example: name: faker.person.fullName(),
-      ...overrides
+      // TODO: Add fields here
     }
-  })
-}
+    \`\`\`
 
-export function build${pascal}(overrides?: Partial<${pascal}>): ${pascal} {
-  return {
-    id: faker.string.uuid(),
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    // Add default fields with faker
-    ...overrides
-  }
-}
-\`\`\`
+2.  \`test/factories/${kebab}.factory.ts\`:
 
-**Notes:**
-- The model must already exist in Prisma schema
-- Types are imported from generated schemas for accuracy
-- Use \`build${pascal}\` for in-memory objects, \`create${pascal}\` for database records`;
+    \`\`\`typescript
+    import { prisma } from '$/core/prisma';
+    import { type ${pascal} } from '$/generated/prisma/client';
+
+    export const create${pascal} = (data: Partial<${pascal}> = {}): Promise<${pascal}> => {
+      return prisma.${toCamelCase(pascal)}.create({
+        data: {
+          // TODO: Add required fields
+          ...data,
+        },
+      });
+    };
+    \`\`\`
+
+
+**Next steps:**
+
+1.  Run \`pnpm db:push\` to apply schema changes.
+2.  Run \`pnpm build:types\` to generate client and Zod types.`;
     },
   },
-
   'make:job': {
-    description: 'Creates a new background job',
+    description: 'Creates a new BullMQ job and test file',
     usage: 'make:job [module] [name]',
     getInstructions: (moduleName, jobName) => {
-      const moduleKebab = toKebabCase(moduleName);
-      const jobKebab = toKebabCase(jobName);
-      const jobPascal = toPascalCase(jobName);
+      if (!moduleName || !jobName) {
+        return 'Error: Module and job names are required.';
+      }
+      const kebabModule = toKebabCase(moduleName);
+      const kebabJob = toKebabCase(jobName);
+      const pascalJob = toPascalCase(jobName);
 
       return `*\`make:job ${moduleName} ${jobName}\`*
 
-Creates a new background job file.
+Creates a new BullMQ job and a test file for it.
 
-**File to create:**
+**Files to create:**
 
-1. \`src/modules/${moduleKebab}/jobs/${jobKebab}.job.ts\`:
+1.  \`src/modules/${kebabModule}/jobs/${kebabJob}.job.ts\`:
 
-\`\`\`typescript
-import { Job, type JobPayload } from '$/core/job';
-import type { Job as BullJob } from 'bullmq';
+    \`\`\`typescript
+    import { Job, type JobPayload } from '$/core/job';
+    import type { Job as BullJob } from 'bullmq';
 
-export type ${jobPascal}Payload = {
-  // Define your payload properties here
-  id: string;
-};
+    export type ${pascalJob}Payload = {
+      // TODO: Define your payload
+    };
 
-export default class ${jobPascal}Job extends Job<${jobPascal}Payload> {
-  constructor() {
-    super('${jobKebab}');
-  }
+    export default class ${pascalJob}Job extends Job<${pascalJob}Payload> {
+      constructor() {
+        super('${kebabJob}');
+      }
 
-  async handle(job: BullJob<JobPayload<${jobPascal}Payload>>): Promise<void> {
-    console.log('Processing job: ', job.id, job.data.payload);
-    // Add your job processing logic here
-  }
-}
-\`\`\`
-`;
-    },
-  },
+      async handle(job: BullJob<JobPayload<${pascalJob}Payload>>): Promise<void> {
+        const { payload } = job.data;
+        this.logger.info({ payload }, 'Handling ${kebabJob} job');
 
-  'make:mail': {
-    description: 'Creates an email template',
-    usage: 'make:mail [name] [-m module]',
-    flags: {
-      '-m': 'Place mail in module folder',
-    },
-    getInstructions: (itemName, flags) => {
-      const moduleIndex = flags.indexOf('-m');
-      const module = moduleIndex !== -1 ? flags[moduleIndex + 1] : null;
-      const pascal = toPascalCase(itemName);
-      const kebab = toKebabCase(itemName);
+        // Your business logic here...
+      }
+    }
+    \`\`\`
 
-      const filepath = module
-        ? `src/modules/${module}/${kebab}.mail.ts`
-        : `src/core/mails/${kebab}.mail.ts`;
+2.  \`src/modules/${kebabModule}/jobs/tests/${kebabJob}.job.test.ts\`:
+    
+    \`\`\`typescript
+    import { describe, it, expect, vi } from 'vitest';
+    import ${pascalJob}Job from '../${kebabJob}.job';
+    import { createMockJob } from '$/test/factories/job.factory';
 
-      return `*\`make:mail ${itemName}${module ? ` -m ${module}` : ''}\`*
+    describe('${pascalJob}Job', () => {
+      it('should handle the job', async () => {
+        const job = new ${pascalJob}Job();
+        const mockJob = createMockJob({
+          // TODO: Provide mock payload
+        });
+        
+        const spy = vi.spyOn(job, 'handle');
 
-Creates an email template${module ? ` in the ${module} module` : ''}.
+        await job.handle(mockJob);
 
-**Create** \`${filepath}\`:
+        expect(spy).toHaveBeenCalled();
+      });
+    });
+    \`\`\`
 
-\`\`\`typescript
-import { mail } from '$/core/mail'
-import { z } from 'zod'
+**Next steps:**
 
-// Define email data schema
-export const ${pascal}EmailDataSchema = z.object({
-  to: z.string().email(),
-  // Add other fields like: name, token, etc.
-})
-
-export type ${pascal}EmailData = z.infer<typeof ${pascal}EmailDataSchema>
-
-export async function send${pascal}Email(data: ${pascal}EmailData) {
-  const html = \`
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <meta charset="utf-8">
-        <title>[Email Title]</title>
-      </head>
-      <body>
-        <h1>Hello!</h1>
-        <p>This is the ${kebab} email template.</p>
-      </body>
-    </html>
-  \`
-
-  return mail.send({
-    to: data.to,
-    subject: '[Email Subject]',
-    html
-  })
-}
-\`\`\``;
+1.  Implement the job's \`handle\` method with your business logic.
+2.  Dispatch the job from a service using \`new ${pascalJob}Job().dispatch(payload)\`.`;
     },
   },
 };
 
-// Main script execution
-if (command && commands[command]) {
-  const arg2 = args[2];
-  console.log(commands[command].getInstructions(itemName, arg2 || flags));
-} else {
-  console.log('Aery CLI - Available Commands:\n');
-  // biome-ignore lint/complexity/noForEach: <explanation>
-  Object.entries(commands).forEach(([name, { description }]) => {
-    console.log(`  ${name.padEnd(20)} ${description}`);
-  });
+// Main function
+const main = () => {
+  if (!command || !commands[command]) {
+    console.log('Available commands:');
+    for (const [name, { description, usage }] of Object.entries(commands)) {
+      console.log(`- ${name}: ${description}`);
+      console.log(`  Usage: ./bin/aery ${usage}`);
+    }
+    return;
+  }
 
-  console.log(`
-For detailed instructions, run any command and it will output the implementation guide.`);
-}
+  const instructions = commands[command].getInstructions(itemName, flags);
+  console.log(instructions);
+};
+
+main();

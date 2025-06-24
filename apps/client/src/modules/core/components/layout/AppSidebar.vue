@@ -5,7 +5,7 @@ import NavHome from './NavHome.vue'
 import NavMagnets from './NavMagnets.vue'
 import NavUser from '@auth/components/NavUser.vue'
 import AppSidebarMenuHeader from './AppSidebarMenuHeader.vue'
-import { type NavItem } from '@core/types'
+import { type NavItem } from '@core/types/components/navigation'
 import { HelpCircle, MessageSquare } from 'lucide-vue-next'
 
 const footerNavItems: NavItem[] = [

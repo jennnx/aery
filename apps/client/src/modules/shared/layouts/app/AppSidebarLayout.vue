@@ -3,13 +3,13 @@ import AppContent from '@core/components/layout/AppContent.vue'
 import AppShell from '@core/components/layout/AppShell.vue'
 import AppSidebar from '@core/components/layout/AppSidebar.vue'
 import PageBreadcrumbMenu from '@core/components/common/PageBreadcrumbMenu.vue'
-import type { BreadcrumbItemType } from '@core/types'
+import type { BreadcrumbItem } from '@core/types/components/navigation'
 import { RouterView, useRoute } from 'vue-router'
 import { computed } from 'vue'
 
 // Read breadcrumbs from current route meta. Fallback to empty array.
 const route = useRoute()
-const breadcrumbs = computed(() => (route.meta?.breadcrumbs as BreadcrumbItemType[]) || [])
+const breadcrumbs = computed(() => (route.meta?.breadcrumbs as BreadcrumbItem[]) || [])
 </script>
 
 <template>

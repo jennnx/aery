@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Avatar, AvatarFallback, AvatarImage } from '@ui/avatar'
 import { useInitials } from '@core/composables/useInitials'
-import type { User } from '@core/types'
+import type { User } from '@auth/types/auth.types'
 import { computed } from 'vue'
 
 interface Props {
@@ -16,19 +16,21 @@ const props = withDefaults(defineProps<Props>(), {
 const { getInitials } = useInitials()
 
 // Compute whether we should show the avatar image
-const showAvatar = computed(() => props.user.avatar && props.user.avatar !== '')
+const showAvatar = computed(
+  () => props.user.profilePictureUrl && props.user.profilePictureUrl !== '',
+)
 </script>
 
 <template>
   <Avatar class="h-8 w-8 overflow-hidden rounded-lg">
-    <AvatarImage v-if="showAvatar" :src="user.avatar!" :alt="user.name" />
+    <AvatarImage v-if="showAvatar" :src="user.profilePictureUrl!" :alt="user.firstName" />
     <AvatarFallback class="rounded-lg text-black dark:text-white">
-      {{ getInitials(user.name) }}
+      {{ getInitials(user.firstName ?? '') }}
     </AvatarFallback>
   </Avatar>
 
   <div class="grid flex-1 text-left text-sm leading-tight">
-    <span class="truncate font-medium">{{ user.name }}</span>
+    <span class="truncate font-medium">{{ user.firstName }} {{ user.lastName }}</span>
     <span v-if="showEmail" class="text-muted-foreground truncate text-xs">{{ user.email }}</span>
   </div>
 </template>

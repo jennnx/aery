@@ -2,7 +2,7 @@
 import Heading from '@core/components/common/Heading.vue'
 import { Button } from '@ui/button'
 import { Separator } from '@ui/separator'
-import { type NavItem } from '@core/types'
+import { type NavItem } from '@core/types/components/navigation'
 import { RouterLink, useRoute } from 'vue-router'
 
 const sidebarNavItems: NavItem[] = [

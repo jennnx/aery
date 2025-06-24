@@ -27,6 +27,9 @@ export function useBusinessProfile(profileId: Ref<string | null>) {
   })
 }
 
+// Unfortunately, our server only exports types, not the zod schemas.
+// Thus, rather taking a schema and inferring the type, we have to 
+// Extract the type with helper functions then manually define the schema afterwards (inverse workflow).
 export type UpdateBusinessProfile = InferRequestType<typeof client.api['business-profile'][':id']['$put']>['json']
 export const updateBusinessProfileSchema: z.ZodType<UpdateBusinessProfile> = z.object({
   name: z.string().min(1).optional(),

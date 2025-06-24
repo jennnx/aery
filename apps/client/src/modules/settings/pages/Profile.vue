@@ -6,7 +6,7 @@ import { Button } from '@ui/button'
 import { Input } from '@ui/input'
 import { Label } from '@ui/label'
 import SettingsLayout from '@/modules/shared/layouts/settings/Layout.vue'
-import type { User } from '@core/types'
+import type { User } from '@auth/types/auth.types'
 import { ref, onMounted } from 'vue'
 
 // Breadcrumbs managed via router meta

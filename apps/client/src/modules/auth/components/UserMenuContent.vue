@@ -6,7 +6,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from '@ui/dropdown-menu'
-import type { User } from '@core/types'
+import type { User } from '@auth/types/auth.types'
 import { RouterLink } from 'vue-router'
 import { LogOut, Settings } from 'lucide-vue-next'
 import { useAuth } from '@auth/stores/auth.store'

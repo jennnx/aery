@@ -2,7 +2,7 @@ model BusinessProfile {
   id         String  @id @default(cuid())
   userId     String  @db.Uuid
   // For now, assume one user per business profile (1 user : n business profiles)
-  user       User    @relation(fields: [userId], references: [id])
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   name       String
   logoUrl    String?
   websiteUrl String?
@@ -23,4 +23,10 @@ model BusinessProfile {
   isProfilingComplete Boolean @default(false)
 
   isDeleted Boolean  @default(false)
+
+  quizIdeas            QuizIdea[]
+  quizIdeaGenerations  QuizIdeaGeneration[]
+  quizzes              Quiz[]
+
+  @@index([userId])
 }

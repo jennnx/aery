@@ -5,26 +5,64 @@ It is part of a Monorepo that includes the backend, as well as other utilities.
 
 ## App Context
 
-Aery is a B2B AI SaaS that helps businesses create high-conversion lead magnets with just a few clicks.
+Aery is a B2B AI SaaS that helps businesses create high-conversion quizzes with just a few clicks.
 
 It offers the following essential features:
 
-- Create lead magnets _automatically_ via AI that understands your business and audience.
-- Edit lead magnets effortlessly with a natural chat-based workflow.
-- Deploy lead magnets to your website with a simple JS embed, or use our hosted website.
+- Create quizzes _automatically_ via AI that understands your business and audience.
+- Edit quizzes effortlessly with a natural chat-based workflow.
+- Deploy quizzes to your website with a simple JS embed, or use our hosted website.
 - Use automatic scoring to prioritize leads and focus on the most qualified ones.
-- View advanced insights on your lead magnets, including conversion rates, top-performing content, and more.
+- View advanced insights on your quizzes, including conversion rates, top-performing content, and more.
 - Sync your leads with your favorite CRM.
 
 ## Tech Stack
 
 - Vue 3 with Pinia and TypeScript
 - Tailwind v4 CSS for styling
-- Vite for building
+- Pinia Colada for data fetching
+- Hono RPC for type-safe API communication
+- RSPack for bundling
 - Vue Router for routing
 
-## Code Guidelines
+## Code Guidelines & Architecture
 
-- We use Tailwind v4. All styles are defined in the main css file and processed as a simple vite preprocessor. Do NOT create a tailwind.config.ts file.
-- Do NOT create tests or documentation files unless explicitly asked.
-- ATTENTION: We use Pinia Colada, NOT TanStack Vue Query. Do not hallucinate options. The APIs are different; you MUST use key/query instead of queryKey/queryFn. For polling, there is NO refetchInterval; you must use the autoRefetch: true option with staleTime (this requires the auto-refetch plugin). If ever in doubt, check the docs at https://pinia-colada.esm.dev/ or ask the user before writing code. Assume that if you don't see a certain pattern being used in the codebase, it's because it's not supported (or has a different signature, in which case you should ask the user).
+- **Modular Structure**: The frontend is organized by feature modules located in `apps/client/src/modules`. Each module should contain its own routes, components, Pinia stores, and API definitions (composables).
+
+- **API Communication**: ALL communication with the backend MUST be done through the global, type-safe Hono RPC client.
+
+  - The client instance is exported from `@/modules/core/lib/client.ts`.
+  - It is fully typed based on the backend's API routes, providing end-to-end type safety. [You MUST use this client instead of manual `fetch` calls. You should also NEVER cast the response to any type, as the client is fully typed.]
+
+    ```ts
+    // WRONG:
+    const response = await fetch('/api/foo')
+    const data = (await response.json()) as FooType // WRONG
+
+    // CORRECT:
+    const data = await client.api.foo.$get() // `data` is typed as `FooType` automatically
+    ```
+
+  - **Type Inference**: To maintain separation and security, **never** import types directly from the server's source code or create path **aliases** to it. Instead, infer types directly from the client instance using Hono's `InferRequestType` helper. For example:
+
+    ```ts
+    // WRONG:
+    import type { FooType } from '../../server/src/modules/foo/foo.types' // importing from server source code
+    import type { MyType } from '$/src/modules/my-module/api/my-module.types' // importing from "$" (server alias)
+
+    // CORRECT:
+    type MyType = InferRequestType<typeof client.api.route.$post>['json']
+    ```
+
+  - **Important**: The client automatically handles session expiry. If a `401 Unauthorized` response is received, it will clear the user's session and redirect to the login page. You do not need to implement this logic yourself.
+
+- **Data Fetching (Pinia Colada)**: [We use Pinia Colada for data fetching, NOT TanStack Vue Query.][memory:4740807079701671999]]
+
+  - API query definitions should be created as Vue composables and live within the `api/` directory of their respective module (e.g., `modules/business-profile/api/useBusinessProfile.ts`).
+  - Remember, the **API for Pinia Colada is different from TanStack Query**. They _look_ similar, but are NOT the same. Thus, it is highly probable that you will hallucinate the API.
+  - If ever in doubt, check the docs at https://pinia-colada.esm.dev/ or inspect existing composables.
+  - NOTE: If you ever try to write Pinia Colada code from scratch (without explicitly using/copying existing code in our project), you will 99.9% of the time get it wrong. In this case, either _study the docs thoroughly_ (explicit web fetch required) or ask the user for help.
+
+- **Styling (Tailwind)**: We use Tailwind v4. All styles are defined in the main `main.css` file. Do NOT create a `tailwind.config.ts` file.
+
+- **Testing & Docs**: Do NOT create tests or documentation files unless explicitly asked.

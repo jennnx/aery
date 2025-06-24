@@ -5,7 +5,7 @@ import type { RouteRecordRaw } from 'vue-router'
 import { authRoutes } from '@/modules/auth/routes'
 import { businessProfileRoutes } from '@/modules/business-profile/routes'
 import { dashboardRoutes } from '@/modules/dashboard/routes'
-import { leadMagnetsRoutes } from '@/modules/lead-magnets/routes'
+import { quizRoutes } from '@/modules/quizzes/routes'
 import { settingsRoutes } from '@/modules/settings/routes'
 
 // Lazy-load the application shell so it's only fetched once
@@ -18,7 +18,7 @@ const routes: RouteRecordRaw[] = [
     children: [
       ...dashboardRoutes,
       ...businessProfileRoutes,
-      ...leadMagnetsRoutes,
+      ...quizRoutes,
       ...settingsRoutes,
     ],
   },

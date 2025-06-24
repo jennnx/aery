@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { BreadcrumbItemType } from '@core/types'
+import type { BreadcrumbItem } from '@core/types/components/navigation'
 
 interface Props {
-  breadcrumbs?: BreadcrumbItemType[]
+  breadcrumbs?: BreadcrumbItem[]
 }
 
 defineProps<Props>()

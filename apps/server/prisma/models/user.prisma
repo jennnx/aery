@@ -7,7 +7,10 @@ model User {
   profilePictureUrl String?
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
-  businessProfiles  BusinessProfile[]
+  businessProfiles     BusinessProfile[]
+  quizIdeas            QuizIdea[]
+  quizIdeaGenerations  QuizIdeaGeneration[]
+  quizzes              Quiz[]
 
   @@index([workosId])
   @@index([email])

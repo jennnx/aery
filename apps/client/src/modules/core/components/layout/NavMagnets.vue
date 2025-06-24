@@ -7,23 +7,13 @@ import {
   SidebarMenuItem,
 } from '@ui/sidebar'
 import { RouterLink, useRoute } from 'vue-router'
-import { ImageDown, PenLine, Wrench } from 'lucide-vue-next'
+import { PenLine } from 'lucide-vue-next'
 
 const items = [
   {
     title: 'Quizzes',
-    href: '/lead-magnets/create',
+    href: '/quizzes',
     icon: PenLine,
-  },
-  {
-    title: 'Downloadables',
-    href: '/lead-magnets/create',
-    icon: ImageDown,
-  },
-  {
-    title: 'Tools & Widgets',
-    href: '/lead-magnets/create',
-    icon: Wrench,
   },
 ] as const
 
@@ -32,7 +22,7 @@ const route = useRoute()
 
 <template>
   <SidebarGroup class="px-2 py-0">
-    <SidebarGroupLabel>Lead Magnets</SidebarGroupLabel>
+    <SidebarGroupLabel>Quizzes</SidebarGroupLabel>
     <SidebarMenu>
       <SidebarMenuItem v-for="item in items" :key="item.title">
         <SidebarMenuButton as-child :is-active="item.href === route.path" :tooltip="item.title">

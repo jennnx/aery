@@ -6,7 +6,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@ui/sidebar'
-import { type NavItem } from '@core/types'
+import { type NavItem } from '@core/types/components/navigation'
 
 interface Props {
   items: NavItem[]

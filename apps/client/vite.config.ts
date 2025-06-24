@@ -17,7 +17,7 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       '@core': fileURLToPath(new URL('./src/modules/core', import.meta.url)),
       '@auth': fileURLToPath(new URL('./src/modules/auth', import.meta.url)),
-      '@ui': fileURLToPath(new URL('./src/modules/core/components/ui', import.meta.url))
+      '@ui': fileURLToPath(new URL('./src/modules/core/components/ui', import.meta.url)),
     },
   },
 })

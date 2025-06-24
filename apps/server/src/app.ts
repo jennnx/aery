@@ -9,6 +9,7 @@ import authRouter from './modules/auth/auth.routes';
 import businessProfileRouter from './modules/business-profile/business-profile.routes';
 import { BusinessProfileService } from './modules/business-profile/business-profile.service';
 import healthRouter from './modules/health/health.routes';
+import quizIdeaRouter from './modules/quiz-idea/quiz-idea.stub.routes';
 
 // Convenience export for creating typed Hono apps
 export function createApp(bindings: AppBindings) {
@@ -70,6 +71,7 @@ export function createApp(bindings: AppBindings) {
     // Mount feature routers here
     .route('/api/health', healthRouter)
     .route('/api/business-profile', businessProfileRouter)
+    .route('/api/quiz-idea', quizIdeaRouter)
     // Catch-all 404
     .notFound(c => {
       const logger = c.get('logger');

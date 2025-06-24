@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import Breadcrumbs from '@core/components/common/Breadcrumbs.vue'
 import { SidebarTrigger } from '@ui/sidebar'
-import type { BreadcrumbItemType } from '@core/types'
+import type { BreadcrumbItem } from '@core/types/components/navigation'
 
 withDefaults(
   defineProps<{
-    breadcrumbs?: BreadcrumbItemType[]
+    breadcrumbs?: BreadcrumbItem[]
   }>(),
   {
     breadcrumbs: () => [],
