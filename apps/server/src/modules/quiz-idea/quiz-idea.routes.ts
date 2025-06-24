@@ -13,6 +13,15 @@ const quizIdeaRouter = aery()
 
     return c.json({ ok: true, data: items });
   })
+  // GET /quiz-idea/generations - List generations
+  // NOTE: This route has to come before the :id route, otherwise the :id route will match this route
+  .get('/generations', async c => {
+    const userId = c.get('user').id;
+    const service = new QuizIdeaService(c.get('prisma'), c.get('logger'));
+    const generations = await service.findGenerations(userId);
+
+    return c.json({ ok: true, data: generations });
+  })
   // GET /quiz-idea/:id - Get one
   .get('/:id', async c => {
     const id = c.req.param('id');
@@ -24,14 +33,6 @@ const quizIdeaRouter = aery()
     }
 
     return c.json({ ok: true, data: item });
-  })
-  // GET /quiz-idea/generations - List generations
-  .get('/generations', async c => {
-    const userId = c.get('user').id;
-    const service = new QuizIdeaService(c.get('prisma'), c.get('logger'));
-    const generations = await service.findGenerations(userId);
-
-    return c.json({ ok: true, data: generations });
   })
   // GET /quiz-idea/generations/:id - Get specific generation
   .get('/generations/:id', async c => {

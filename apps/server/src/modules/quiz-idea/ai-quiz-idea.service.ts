@@ -16,88 +16,88 @@ export class AIQuizIdeaService {
       'AIQuizIdeaService.generateIdeas called'
     );
 
-    // Return mock quiz ideas with realistic data (NO database calls)
+    // Return mock quiz ideas with realistic Portland Rock Gym data (NO database calls)
     const mockIdeas = [
       {
-        title: 'Which Marketing Strategy Best Fits Your Business?',
+        title: '5 Essential Purchases Before Starting Top-Roping',
         userGoal: data.userGoal ?? null,
         archetype: QuizArchetype.RECOMMENDATION_SOLUTION,
-        subtype: QuizSubtype.PLAN_SERVICE_MATCHER,
+        subtype: QuizSubtype.PRODUCT_RECOMMENDER,
         justification:
-          'This quiz helps potential customers understand which of your marketing services would work best for their specific business needs and budget.',
+          'This quiz helps new climbers understand exactly what gear they need to start top-rope climbing, preventing common mistakes and ensuring safety while showcasing your gear selection.',
         targetAudience:
-          'Small to medium business owners looking to improve their marketing but unsure where to start',
+          'Beginning climbers who want to purchase their first climbing gear but feel overwhelmed by options',
         recommendedScore: 0.95,
         businessProfileId: data.businessProfileId,
         userId,
         isArchived: false,
       },
       {
-        title: 'Is Your Business Ready for Digital Transformation?',
+        title: 'Are You Ready to Lead Climb?',
         userGoal: data.userGoal ?? null,
         archetype: QuizArchetype.DIAGNOSTIC_ASSESSMENT,
         subtype: QuizSubtype.READINESS_ASSESSMENT,
         justification:
-          'Qualifies leads by assessing their digital maturity level, helping you identify who needs your services most urgently.',
+          'Assesses climbing skills, mental preparedness, and safety knowledge to determine if someone is ready to progress from top-rope to lead climbing, promoting your lead climbing courses.',
         targetAudience:
-          'Traditional businesses considering modernization of their operations',
+          'Intermediate climbers considering the transition from top-rope to lead climbing',
+        recommendedScore: 0.92,
+        businessProfileId: data.businessProfileId,
+        userId,
+        isArchived: false,
+      },
+      {
+        title: 'What Type of Climber Are You?',
+        userGoal: data.userGoal ?? null,
+        archetype: QuizArchetype.PERSONALITY_ARCHETYPE,
+        subtype: QuizSubtype.CLASSIC_WHAT_X_ARE_YOU,
+        justification:
+          'A fun, shareable quiz that categorizes climbers by their preferred style (boulderer, sport climber, trad climber, etc.), building community engagement and helping match people to appropriate classes.',
+        targetAudience:
+          'All climbers who want to better understand their climbing identity and connect with like-minded community members',
         recommendedScore: 0.88,
         businessProfileId: data.businessProfileId,
         userId,
         isArchived: false,
       },
       {
-        title: 'What Type of Entrepreneur Are You?',
-        userGoal: data.userGoal ?? null,
-        archetype: QuizArchetype.PERSONALITY_ARCHETYPE,
-        subtype: QuizSubtype.CLASSIC_WHAT_X_ARE_YOU,
-        justification:
-          'A viral-friendly quiz that builds brand awareness while segmenting your audience by entrepreneurial style.',
-        targetAudience:
-          'Aspiring and current entrepreneurs in your target market',
-        recommendedScore: 0.82,
-        businessProfileId: data.businessProfileId,
-        userId,
-        isArchived: false,
-      },
-      {
-        title: 'Calculate Your Marketing ROI Potential',
+        title: 'Calculate Your First Year Climbing Costs',
         userGoal: data.userGoal ?? null,
         archetype: QuizArchetype.DIAGNOSTIC_ASSESSMENT,
         subtype: QuizSubtype.CALCULATOR_FORECASTER,
         justification:
-          'Provides immediate value by showing prospects the potential return on investment from improving their marketing.',
+          'Helps potential climbers budget for their first year of climbing by calculating gear, membership, and class costs based on their goals and climbing frequency.',
         targetAudience:
-          'Data-driven business owners who make decisions based on numbers',
-        recommendedScore: 0.79,
+          'People considering taking up climbing who want to understand the financial commitment',
+        recommendedScore: 0.85,
         businessProfileId: data.businessProfileId,
         userId,
         isArchived: false,
       },
       {
-        title: 'Find Your Perfect Service Package',
+        title: 'Find Your Perfect Climbing Class',
         userGoal: data.userGoal ?? null,
         archetype: QuizArchetype.RECOMMENDATION_SOLUTION,
-        subtype: QuizSubtype.PRODUCT_RECOMMENDER,
+        subtype: QuizSubtype.PLAN_SERVICE_MATCHER,
         justification:
-          'Guides visitors through your service offerings to find the perfect match for their needs and budget.',
+          'Matches climbers to the most appropriate class based on their experience level, goals, and schedule preferences, increasing class enrollment and student satisfaction.',
         targetAudience:
-          'Prospects who are interested but overwhelmed by your service options',
-        recommendedScore: 0.75,
+          'New and intermediate climbers looking to improve their skills through structured instruction',
+        recommendedScore: 0.83,
         businessProfileId: data.businessProfileId,
         userId,
         isArchived: false,
       },
       {
-        title: 'How Does Your Marketing Stack Up Against Competitors?',
+        title: 'How Safe is Your Climbing Practice?',
         userGoal: data.userGoal ?? null,
         archetype: QuizArchetype.DIAGNOSTIC_ASSESSMENT,
         subtype: QuizSubtype.COMPETITIVE_BENCHMARK,
         justification:
-          'Creates urgency by showing prospects how they compare to industry standards and competitors.',
+          'Evaluates climbing safety practices against industry standards, highlighting areas for improvement and promoting your safety courses and gear.',
         targetAudience:
-          'Competitive business owners who want to outperform their peers',
-        recommendedScore: 0.72,
+          'Experienced climbers who want to ensure they\'re following best safety practices',
+        recommendedScore: 0.79,
         businessProfileId: data.businessProfileId,
         userId,
         isArchived: false,

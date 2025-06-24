@@ -9,7 +9,7 @@ import authRouter from './modules/auth/auth.routes';
 import businessProfileRouter from './modules/business-profile/business-profile.routes';
 import { BusinessProfileService } from './modules/business-profile/business-profile.service';
 import healthRouter from './modules/health/health.routes';
-import quizIdeaRouter from './modules/quiz-idea/quiz-idea.stub.routes';
+import quizIdeaRouter from './modules/quiz-idea/quiz-idea.routes';
 
 // Convenience export for creating typed Hono apps
 export function createApp(bindings: AppBindings) {

@@ -59,7 +59,7 @@ useEventListener('keydown', (e: KeyboardEvent) => {
     </CardHeader>
 
     <CardContent>
-      <TooltipProvider>
+      <TooltipProvider :delay-duration="300">
         <Tooltip>
           <TooltipTrigger as-child>
             <Button
@@ -85,7 +85,7 @@ useEventListener('keydown', (e: KeyboardEvent) => {
     <Collapsible v-model:open="isExpanded" @update:open="onOpenChange">
       <CardFooter class="flex-col space-y-0 p-0">
         <div class="w-full px-6 py-3">
-          <TooltipProvider>
+          <TooltipProvider :delay-duration="300">
             <Tooltip>
               <TooltipTrigger as-child>
                 <CollapsibleTrigger as-child>
@@ -112,7 +112,7 @@ useEventListener('keydown', (e: KeyboardEvent) => {
         </div>
 
         <CollapsibleContent class="w-full">
-          <div class="px-6 pb-6 space-y-3">
+          <div class="px-6 space-y-3">
             <Textarea
               ref="textareaRef"
               v-model="userGoal"
