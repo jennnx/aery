@@ -1,22 +1,83 @@
 import { QuizArchetype, QuizSubtype } from '$/generated/prisma/client';
+import type { PrismaClient } from '$/generated/prisma/client';
 import type { Logger } from 'pino';
-import type { GenerateQuizIdeasRequest, QuizIdea } from './quiz-idea.schemas';
+import type { GenerateQuizIdeasRequest, QuizIdea, QuizIdeaGeneration } from './quiz-idea.schemas';
+import { randomUUID } from 'node:crypto';
 
 export class AIQuizIdeaService {
-  constructor(private logger: Logger) {}
+  constructor(
+    private prisma: PrismaClient,
+    private logger: Logger
+  ) {}
 
   async generateIdeas(
     userId: string,
     data: GenerateQuizIdeasRequest
-  ): Promise<
-    Omit<QuizIdea, 'id' | 'createdAt' | 'updatedAt' | 'generationId'>[]
-  > {
+  ): Promise<QuizIdeaGeneration> {
     this.logger.info(
       { userId, data },
       'AIQuizIdeaService.generateIdeas called'
     );
 
-    // Return mock quiz ideas with realistic Portland Rock Gym data (NO database calls)
+    // Generate ideas using AI (currently mocked)
+    const generatedIdeas = await this.generateIdeasWithAI(userId, data);
+
+    // Save everything in a transaction
+    const result = await this.prisma.$transaction(async (tx) => {
+      // Create generation record
+      const generation = await tx.quizIdeaGeneration.create({
+        data: {
+          campaignGoal: data.userGoal || null,
+          businessProfileId: data.businessProfileId,
+          userId,
+        },
+      });
+
+      // Save all ideas
+      const savedIdeas = await Promise.all(
+        generatedIdeas.map((idea) =>
+          tx.quizIdea.create({
+            data: {
+              id: randomUUID(),
+              ...idea,
+              generationId: generation.id,
+            },
+          })
+        )
+      );
+
+      // Return generation with ideas
+      return {
+        ...generation,
+        quizIdeas: savedIdeas,
+      } as QuizIdeaGeneration;
+    });
+
+    this.logger.info(
+      { generationId: result.id, ideaCount: result.quizIdeas.length },
+      'Quiz ideas generated and saved successfully'
+    );
+
+    return result;
+  }
+
+  /**
+   * Internal method that handles the actual AI generation logic.
+   * Currently mocked but will be replaced with real AI API calls.
+   */
+  private async generateIdeasWithAI(
+    userId: string,
+    data: GenerateQuizIdeasRequest
+  ): Promise<
+    Omit<QuizIdea, 'id' | 'createdAt' | 'updatedAt' | 'generationId'>[]
+  > {
+    this.logger.debug(
+      { userId, data },
+      'Generating ideas with AI (mocked)'
+    );
+
+    // TODO: Replace with actual AI API call
+    // For now, return mock quiz ideas with realistic Portland Rock Gym data
     const mockIdeas = [
       {
         title: '5 Essential Purchases Before Starting Top-Roping',

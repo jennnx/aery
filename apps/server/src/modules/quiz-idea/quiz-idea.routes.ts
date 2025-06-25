@@ -56,20 +56,10 @@ const quizIdeaRouter = aery()
       const logger = c.get('logger');
       const prisma = c.get('prisma');
 
-      // Create services
-      const quizIdeaService = new QuizIdeaService(prisma, logger);
-      const aiQuizIdeaService = new AIQuizIdeaService(logger);
+      const aiQuizIdeaService = new AIQuizIdeaService(prisma, logger);
+      const generation = await aiQuizIdeaService.generateIdeas(userId, data);
 
-      // Create generation record first
-      const generation = await quizIdeaService.createGeneration(userId, data);
-
-      // Generate ideas via AI
-      const ideas = await aiQuizIdeaService.generateIdeas(userId, data);
-
-      // Save ideas to database
-      const savedIdeas = await quizIdeaService.saveIdeas(generation.id, ideas);
-
-      return c.json({ ok: true, data: { generation, ideas: savedIdeas } });
+      return c.json({ ok: true, data: generation });
     }
   )
   // PUT /quiz-idea/:id - Update
