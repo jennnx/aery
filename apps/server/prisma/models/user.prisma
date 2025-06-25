@@ -1,5 +1,5 @@
 model User {
-  id                String           @id @db.Uuid
+  id                String           @id @default(cuid())
   workosId          String           @unique
   firstName         String?
   lastName          String?

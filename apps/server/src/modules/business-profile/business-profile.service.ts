@@ -136,7 +136,11 @@ export class BusinessProfileService {
   ): Promise<BusinessProfileResponse> {
     this.logger.debug({ userId, data }, 'Creating business-profile');
     const item = await this.prisma.businessProfile.create({
-      data: { ...data, userId },
+      data: {
+        ...data,
+        summary: data.summary ?? {},
+        userId,
+      },
     });
     this.logger.info({ userId, id: item.id }, 'BusinessProfile created');
     return this.enrich(item) as BusinessProfileResponse;
@@ -166,7 +170,10 @@ export class BusinessProfileService {
     const [ok, result] = await safe(
       this.prisma.businessProfile.update({
         where: { id, userId },
-        data,
+        data: {
+          ...data,
+          summary: data.summary ?? {},
+        },
       })
     );
 
@@ -260,7 +267,10 @@ export class BusinessProfileService {
     const [ok, result] = await safe(
       this.prisma.businessProfile.update({
         where: { id },
-        data: data,
+        data: {
+          ...data,
+          summary: data.summary ?? {},
+        },
       })
     );
 

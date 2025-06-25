@@ -40,15 +40,14 @@ const categoryOptions = computed(() => {
 const selectedCategory = computed(() => {
   return categoryOptions.value.find((option) => option.value === props.modelValue)
 })
-
-// Handle value updates
-const handleUpdate = (category: { value: string; label: string } | null) => {
-  emit('update:modelValue', category?.value || '')
-}
 </script>
 
 <template>
-  <Combobox :model-value="selectedCategory" @update:model-value="handleUpdate" by="value">
+  <Combobox 
+    :model-value="modelValue" 
+    @update:model-value="(val) => emit('update:modelValue', typeof val === 'string' ? val : '')" 
+    by="value"
+  >
     <ComboboxAnchor as-child>
       <ComboboxTrigger as-child>
         <Button

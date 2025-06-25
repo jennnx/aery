@@ -35,7 +35,7 @@ ${businessProfile.brandVoiceTone || 'Not defined'}
  * Generates an enhanced default campaign goal using 2025 prompt engineering best practices
  * for businesses that haven't specified their own campaign goal
  */
-export function createDefaultCampaignGoal(businessContext: string): string {
+export function createDefaultCampaignGoal(): string {
   return `**PRIMARY OBJECTIVE**: Generate high-quality leads through strategic quiz engagement that builds trust, demonstrates expertise, and creates genuine value for prospects.
 
 **LEAD GENERATION STRATEGY**: Design quiz experiences that serve as both powerful lead magnets and sophisticated lead qualification tools, transforming anonymous website visitors into known, engaged prospects who are primed for sales conversations.
@@ -100,6 +100,8 @@ export function createQuizIdeationPrompt(
     - How each quiz can advance the lead generation goals
     - Which stage in the customer journey each quiz should be used at
     - If AI can be used to meaningfully enhance the quiz experience
+    - [Tip]: Sometimes, you don't need to reinvent the wheel. If a specific quiz type is known to be extremely effective for a given industry, use it.
+    - [Tip 2]: However, innovation is still valuable. If you believe your innovative solution can outperform existing solutions, use it.
 
  **PHASE 2: IDEATION REQUIREMENTS**
  3. Generate EXACTLY 6 quiz ideas that will be most effective for this business:
@@ -147,9 +149,8 @@ export function createQuizIdeationPrompt(
 
  **CRITICAL SUCCESS FACTORS**:
  - Generate the most effective quiz ideas for this specific business, regardless of archetype diversity
- - Clearly specify whether each quiz uses static or dynamic functionality in the whatIsThis description
  - Make business case compelling in whyThisQuiz explanations
- - Prioritize ideas that feel native to the business's expertise and will generate the best leads
+ - Prioritize ideas that feel native to the business's expertise, fit the campaign goal, and will generate the best leads
  - Focus on effectiveness over variety - if the same archetype/subtype works best multiple times, use it
  </output_requirements>
  
@@ -158,7 +159,6 @@ export function createQuizIdeationPrompt(
  ✓ Each quiz solves a real problem for the target audience
  ✓ Quiz type (static vs dynamic) is clearly specified and optimal for the use case
  ✓ Business alignment is clear and compelling
- ✓ Focus on proven, effective approaches over novelty
  ✓ Titles and descriptions are immediately appealing
  ✓ Scoring reflects genuine lead generation potential
 
@@ -169,6 +169,7 @@ export function createQuizIdeationPrompt(
  ✗ Weak value propositions that don't justify data exchange
  ✗ Misalignment between quiz content and business expertise
  ✗ Including any text outside the JSON response
+ ✗ Using hype jargon or buzzwords like "Revolutionary", "Game-Changing", "Breakthrough", or anything that feels overly cheesy.
  </quality_framework>
  
  <final_validation>
@@ -185,5 +186,5 @@ export function createQuizIdeationPrompt(
  ${JSON.stringify(QUIZ_ARCHETYPE_DEFINITIONS, null, 2)}
  </quiz_archetypes>
  
- Generate exactly 6 effective quiz ideas that will transform anonymous visitors into qualified leads for this business. Focus on what works best, not what's most innovative.`;
+ Generate exactly 6 effective quiz ideas that will transform anonymous visitors into qualified leads for this business.`;
 }

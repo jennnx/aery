@@ -1,14 +1,19 @@
 // Import generated Zod schemas for Prisma models
-import {
-  HealthCreateInputSchema,
-  HealthSchema,
-  HealthUpdateInputSchema,
-} from '$/generated/prisma/zod';
+import { HealthSchema } from '$/generated/prisma/zod';
 import type { z } from 'zod';
 
 export { HealthSchema };
-export const CreateHealthRequestSchema = HealthCreateInputSchema;
-export const UpdateHealthRequestSchema = HealthUpdateInputSchema;
+export const CreateHealthRequestSchema = HealthSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const UpdateHealthRequestSchema = HealthSchema.partial().omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
 // Response schema - use the generated schema directly
 export const HealthResponseSchema = HealthSchema;

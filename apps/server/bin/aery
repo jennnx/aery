@@ -96,8 +96,9 @@ const ${camel}Router = aery()
     async (c) => {
       const id = c.req.param('id')
       const data = c.req.valid('json')
+      const userId = c.get('user').id // TODO: Remove if this model doesn't have user ownership
       const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
-      const item = await service.update(id, data)
+      const item = await service.update(id, data, userId) // TODO: Remove userId param and update method signature if not needed
 
       if (!item) {
         throw new NotFoundError('${pascal}')
@@ -109,8 +110,13 @@ const ${camel}Router = aery()
   // DELETE /${kebab}/:id - Delete
   .delete('/:id', async (c) => {
     const id = c.req.param('id')
+    const userId = c.get('user').id // TODO: Remove if this model doesn't have user ownership  
     const service = new ${pascal}Service(c.get('prisma'), c.get('logger'))
-    await service.delete(id)
+    const deleted = await service.delete(id, userId) // TODO: Remove userId param and update method signature if not needed
+
+    if (!deleted) { // TODO: Change to just 'await service.delete(id)' and remove this check if not returning boolean
+      throw new NotFoundError('${pascal}')
+    }
 
     return c.json({ ok: true })
   })
@@ -155,19 +161,35 @@ export class ${pascal}Service {
     const item = await this.prisma.${camel}.create({ 
       data: {
         ...data,
-        userId
+        // TODO: Handle special field types (e.g., summary: data.summary ?? {} for JSON fields)
+        userId // TODO: Remove userId if this model doesn't have a userId field
       }
     })
     this.logger.info({ id: item.id, userId }, '${pascal} created')
     return item
   }
 
-  async update(id: string, data: Update${pascal}Request): Promise<${pascal} | null> {
-    this.logger.debug({ id, data }, 'Updating ${kebab}')
+  async update(id: string, data: Update${pascal}Request, userId: string): Promise<${pascal} | null> {
+    this.logger.debug({ id, data, userId }, 'Updating ${kebab}')
+    
+    // TODO: If this model has user ownership, validate it:
+    // const existing = await this.prisma.${camel}.findUnique({ where: { id } })
+    // if (!existing) return null
+    // if (existing.userId !== userId) {
+    //   this.logger.warn({ id, userId, ownerId: existing.userId }, 'User attempted to update ${kebab} they do not own')
+    //   return null
+    // }
+    
+    // TODO: If this model doesn't have user ownership, remove the userId parameter entirely and simplify to:
+    // async update(id: string, data: Update${pascal}Request): Promise<${pascal} | null>
+    
     try {
       return await this.prisma.${camel}.update({
         where: { id },
-        data,
+        data: {
+          ...data,
+          // TODO: Handle special field types (e.g., summary: data.summary ?? {} for JSON fields)
+        },
       });
     } catch (error) {
       this.logger.warn({ error }, 'Error updating ${kebab}');
@@ -175,9 +197,22 @@ export class ${pascal}Service {
     }
   }
 
-  async delete(id: string): Promise<void> {
-    this.logger.debug({ id }, 'Deleting ${kebab}')
+  async delete(id: string, userId: string): Promise<boolean> {
+    this.logger.debug({ id, userId }, 'Deleting ${kebab}')
+    
+    // TODO: If this model has user ownership, validate it:
+    // const existing = await this.prisma.${camel}.findUnique({ where: { id } })
+    // if (!existing) return false
+    // if (existing.userId !== userId) {
+    //   this.logger.warn({ id, userId, ownerId: existing.userId }, 'User attempted to delete ${kebab} they do not own')
+    //   return false
+    // }
+    
+    // TODO: If this model doesn't have user ownership, remove the userId parameter entirely and simplify to:
+    // async delete(id: string): Promise<void> { await this.prisma.${camel}.delete({ where: { id } }) }
+    
     await this.prisma.${camel}.delete({ where: { id } })
+    return true
   }
 }`
     : `import type { PrismaClient } from '$/generated/prisma/client'
@@ -199,11 +234,27 @@ export class ${pascal}Service {
 \`\`\`typescript
 import type { z } from 'zod'
 // Import generated Zod schemas for Prisma models
-import { ${pascal}Schema, ${pascal}UncheckedCreateWithoutUserInputSchema, ${pascal}UncheckedUpdateWithoutUserInputSchema } from '$/generated/prisma/zod'
+import { ${pascal}Schema } from '$/generated/prisma/zod'
 
 export { ${pascal}Schema }
-export const Create${pascal}RequestSchema = ${pascal}UncheckedCreateWithoutUserInputSchema
-export const Update${pascal}RequestSchema = ${pascal}UncheckedUpdateWithoutUserInputSchema
+
+// Create schema: Omit protected fields, make all optional, then require only necessary fields
+export const Create${pascal}RequestSchema = ${pascal}Schema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  // TODO: Add other protected fields to omit (e.g., userId if this model has one)
+}).partial().required({
+  // TODO: Specify which fields are required for creation (e.g., name: true)
+})
+
+// Update schema: Omit protected fields, all fields optional for partial updates
+export const Update${pascal}RequestSchema = ${pascal}Schema.partial().omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  // TODO: Add other protected fields to omit (e.g., userId if this model has one)
+})
 
 // Type exports - re-export generated types
 export type ${pascal} = z.infer<typeof ${pascal}Schema>
@@ -216,7 +267,7 @@ export type Update${pascal}Request = z.infer<typeof Update${pascal}RequestSchema
 \`\`\`typescript
 import { describe, it, expect, beforeEach } from 'vitest'
 import { ${pascal}Service } from '../${kebab}.service'
-import { createMockBindings } from '$/../test/helpers'
+import { createMockBindings } from '$/test/helpers'
 import type { AppBindings } from '$/core/types'
 
 describe('${pascal}Service', () => {
@@ -231,6 +282,13 @@ describe('${pascal}Service', () => {
   it('should be defined', () => {
     expect(service).toBeDefined()
   })
+
+  // TODO: Add more tests for your service methods:
+  // it('should create a ${kebab}', async () => {
+  //   const mockData = { /* test data */ }
+  //   const result = await service.create('test-user-id', mockData)
+  //   expect(result).toBeDefined()
+  // })
 })
 \`\`\``;
 
@@ -242,20 +300,21 @@ describe('${pascal}Service', () => {
 \`\`\`typescript
 import { prisma } from '$/core/prisma';
 import { type ${pascal} } from '$/generated/prisma/client';
-import { createBusinessProfile } from './business-profile.factory';
+import { faker } from '@faker-js/faker';
+// TODO: Import other factories as needed (e.g., import { createBusinessProfile } from './business-profile.factory')
 
 export const create${pascal} = async (
   data: Partial<${pascal}> = {},
 ): Promise<${pascal}> => {
-  const businessProfile =
-    data.businessProfileId ?? (await createBusinessProfile()).id;
+  // TODO: If this model has foreign key relationships, handle them:
+  // const businessProfile = data.businessProfileId ?? (await createBusinessProfile()).id;
 
   return prisma.${camel}.create({
     data: {
-      title: 'Test ${pascal}',
+      title: 'Test ${pascal}', // TODO: Update with appropriate test data for your model
       // TODO: Add other required fields for your model
-      businessProfileId: businessProfile,
-      userId: '00000000-0000-0000-0000-000000000000', // Default test user
+      // businessProfileId: businessProfile, // TODO: Uncomment if needed
+      userId: faker.string.alphanumeric(25), // CUID format - TODO: Remove if model doesn't have userId
       ...data,
     },
   });
@@ -313,7 +372,7 @@ Creates a new Prisma model and Zod schema.
 
     \`\`\`prisma
     model ${pascal} {
-      id        String   @id @default(cuid())
+      id        String   @id @default(cuid(2)) @db.VarChar(30)
       createdAt DateTime @default(now())
       updatedAt DateTime @updatedAt
 
@@ -326,11 +385,14 @@ Creates a new Prisma model and Zod schema.
     \`\`\`typescript
     import { prisma } from '$/core/prisma';
     import { type ${pascal} } from '$/generated/prisma/client';
+    import { faker } from '@faker-js/faker';
 
     export const create${pascal} = (data: Partial<${pascal}> = {}): Promise<${pascal}> => {
       return prisma.${toCamelCase(pascal)}.create({
         data: {
-          // TODO: Add required fields
+          // TODO: Add required fields with appropriate test data
+          // Example: name: faker.lorem.words(2),
+          // userId: faker.string.alphanumeric(25), // CUID format - add if model has userId
           ...data,
         },
       });

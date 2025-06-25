@@ -142,29 +142,26 @@ export class AuthService {
     }
 
     // Handle new user creation
-    const newUserId = crypto.randomUUID();
-
-    // Sync user data to WorkOS
-    const [success, result] = await safe(
-      this.workos.userManagement.updateUser({
-        userId: id,
-        externalId: newUserId,
-      })
-    );
-    if (!success) {
-      this.logger.error(result, 'Failed to Create user in WorkOS');
-      throw result;
-    }
-
     const newUser = await this.prisma.user.create({
       data: {
-        id: newUserId,
         workosId: id,
         firstName,
         lastName,
         email,
       },
     });
+
+    // Sync user data to WorkOS with generated ID
+    const [success, result] = await safe(
+      this.workos.userManagement.updateUser({
+        userId: id,
+        externalId: newUser.id,
+      })
+    );
+    if (!success) {
+      this.logger.error(result, 'Failed to Create user in WorkOS');
+      throw result;
+    }
 
     const [ok] = await safe(
       this.businessProfileService.findOrCreateForUser(newUser)

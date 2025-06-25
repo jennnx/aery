@@ -1,11 +1,11 @@
 model Quiz {
-  id                String  @id @default(cuid())
+  id                String  @id @default(cuid(2)) @db.VarChar(30)
   title             String
   slug              String  @unique
   status            QuizStatus @default(DRAFT)
 
-  content           Json?    
-  settings          Json?   
+  content           Json @default("{}")
+  settings          Json @default("{}")
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -13,7 +13,7 @@ model Quiz {
   businessProfileId String
   businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
 
-  userId String @db.Uuid
+  userId String @db.VarChar(30)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Optional link back to the idea that generated this quiz
@@ -25,14 +25,14 @@ model Quiz {
 }
 
 model QuizIdeaGeneration {
-  id                String  @id @default(cuid())
+  id                String  @id @default(cuid(2)) @db.VarChar(30)
   campaignGoal      String?
   generatedAt       DateTime @default(now())
   
   businessProfileId String
   businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
   
-  userId String @db.Uuid
+  userId String @db.VarChar(30)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   // Relation to quiz ideas generated in this session
@@ -44,7 +44,7 @@ model QuizIdeaGeneration {
 }
 
 model QuizIdea {
-  id                String  @id @default(cuid())
+  id                String  @id @default(cuid(2)) @db.VarChar(30)
   title             String
   shortDescription  String
   whatIsThis        String
@@ -64,7 +64,7 @@ model QuizIdea {
   businessProfileId String
   businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
 
-  userId String @db.Uuid
+  userId String @db.VarChar(30)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Link to generation session (CASCADE delete - no orphaned ideas)

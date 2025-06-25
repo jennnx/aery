@@ -60,8 +60,9 @@ const onSubmit = async (values: UpdateBusinessProfile) => {
     id: currentBusinessProfile.value.id,
     payload: {
       ...values,
-      idealCustomerProfile:
-        (values.idealCustomerProfile as string[])?.filter((p) => p.trim()) || [],
+      idealCustomerProfile: Array.isArray(values.idealCustomerProfile)
+        ? values.idealCustomerProfile.filter((p: string) => p.trim())
+        : [],
     },
   })
 }

@@ -1,16 +1,26 @@
-import {
-  BusinessProfileSchema,
-  BusinessProfileUncheckedCreateWithoutUserInputSchema,
-  BusinessProfileUncheckedUpdateWithoutUserInputSchema,
-} from '$/generated/prisma/zod';
+import { BusinessProfileSchema } from '$/generated/prisma/zod';
 import { z } from 'zod';
 import { businessCategories } from './business-profile.constants';
 
 export { BusinessProfileSchema };
-export const CreateBusinessProfileRequestSchema =
-  BusinessProfileUncheckedCreateWithoutUserInputSchema;
+export const CreateBusinessProfileRequestSchema = BusinessProfileSchema.omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+})
+  .partial()
+  .required({
+    name: true, // Only name is required for creation
+  });
+
 export const UpdateBusinessProfileRequestSchema =
-  BusinessProfileUncheckedUpdateWithoutUserInputSchema;
+  BusinessProfileSchema.partial().omit({
+    id: true,
+    userId: true,
+    createdAt: true,
+    updatedAt: true,
+  });
 export const ValidateUrlRequestSchema = z.object({
   url: z.string().url('Must be a valid URL'),
 });

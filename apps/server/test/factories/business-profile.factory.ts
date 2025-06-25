@@ -9,7 +9,7 @@ export async function createBusinessProfile(
 
   const data = {
     name: faker.company.name(),
-    userId: faker.string.uuid(),
+    userId: faker.string.alphanumeric(25), // Mock CUID format for User ID
     logoUrl: faker.image.avatar(),
     websiteUrl: faker.internet.url(),
     category: faker.commerce.department(),
@@ -39,9 +39,9 @@ export function buildBusinessProfile(
   overrides?: Partial<BusinessProfile>
 ): BusinessProfile {
   return {
-    id: faker.string.uuid(),
+    id: faker.string.alphanumeric(25), // Mock CUID format
     name: faker.company.name(),
-    userId: faker.string.uuid(),
+    userId: faker.string.alphanumeric(25), // Mock CUID format for User ID
     logoUrl: faker.image.avatar(),
     websiteUrl: faker.internet.url(),
     category: faker.commerce.department(),

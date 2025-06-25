@@ -16,7 +16,10 @@ import type { QuizIdea } from '../api/useQuizIdeas'
 const route = useRoute()
 const router = useRouter()
 
-const generationId = computed(() => route.params.id as string)
+const generationId = computed(() => {
+  const id = route.params.id
+  return typeof id === 'string' ? id : id[0]
+})
 
 const { data: generation, isLoading, error, refetch } = useQuizGeneration(generationId.value)
 

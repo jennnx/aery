@@ -1,75 +1,20 @@
-import { randomUUID } from 'node:crypto';
 import type { LLMs } from '$/core/llms';
 import { safe } from '$/core/safe';
-import {
-  QuizArchetype,
-  QuizSubtype,
-  QuizType,
-} from '$/generated/prisma/client';
 import type { PrismaClient } from '$/generated/prisma/client';
 import { generateObject } from 'ai';
 import type { Logger } from 'pino';
-import { z } from 'zod';
 import {
   createDefaultCampaignGoal,
   createQuizIdeationPrompt,
   formatBusinessContext,
 } from './ai-quiz-idea.prompts';
-import type {
-  GenerateQuizIdeasRequest,
-  QuizIdea,
-  QuizIdeaGenerationWithIdeas,
+import {
+  type AIGeneratedQuizIdea,
+  type GenerateQuizIdeasRequest,
+  type QuizIdea,
+  type QuizIdeaGenerationWithIdeas,
+  QuizIdeasResponseSchema,
 } from './quiz-idea.schemas';
-
-// Schema for AI-generated quiz idea
-const AIGeneratedQuizIdeaSchema = z.object({
-  title: z
-    .string()
-    .describe('Compelling, benefit-focused quiz title (40-60 characters)'),
-  shortDescription: z
-    .string()
-    .describe(
-      'Clear value proposition explaining what users will learn (100-150 characters)'
-    ),
-  whatIsThis: z
-    .string()
-    .describe(
-      "Comprehensive description of what this quiz does and who it's for"
-    ),
-  whyThisQuiz: z
-    .string()
-    .describe(
-      'Detailed explanation of why this quiz aligns with campaign goals and business value'
-    ),
-  archetype: z
-    .nativeEnum(QuizArchetype)
-    .describe('Quiz archetype from predefined options'),
-  subtype: z
-    .nativeEnum(QuizSubtype)
-    .describe('Quiz subtype from predefined options'),
-  quizType: z
-    .nativeEnum(QuizType)
-    .describe(
-      'Whether this quiz uses static predefined results or dynamic AI-generated results'
-    ),
-  recommendedScore: z
-    .number()
-    .min(0)
-    .max(1)
-    .describe(
-      'Quality score (0-1) based on relevance, uniqueness, and lead potential'
-    ),
-});
-
-// Response schema for 6 quiz ideas
-const QuizIdeasResponseSchema = z.object({
-  ideas: z
-    .array(AIGeneratedQuizIdeaSchema)
-    .length(6)
-    .describe('Exactly 6 diverse quiz ideas'),
-});
-
-type AIGeneratedQuizIdea = z.infer<typeof AIGeneratedQuizIdeaSchema>;
 
 export class AIQuizIdeaService {
   constructor(
@@ -87,12 +32,11 @@ export class AIQuizIdeaService {
       'AIQuizIdeaService.generateIdeas called'
     );
 
-    // Generate ideas using AI (currently mocked)
     const generatedIdeas = await this.generateIdeasWithAI(userId, data);
 
     // Save everything in a transaction
     const result = await this.prisma.$transaction(async tx => {
-      // Create generation record
+      // Parent generation to hold all ideas
       const generation = await tx.quizIdeaGeneration.create({
         data: {
           campaignGoal: data.userGoal || null,
@@ -101,12 +45,10 @@ export class AIQuizIdeaService {
         },
       });
 
-      // Save all ideas
       const savedIdeas = await Promise.all(
         generatedIdeas.map(idea =>
           tx.quizIdea.create({
             data: {
-              id: randomUUID(),
               ...idea,
               generationId: generation.id,
             },
@@ -173,7 +115,7 @@ export class AIQuizIdeaService {
     // Create enhanced campaign goal using 2025 best practices
     const campaignGoal = data.userGoal
       ? data.userGoal
-      : createDefaultCampaignGoal(businessDetails);
+      : createDefaultCampaignGoal();
 
     // Create the prompt using our mega-prompt strategy
     const prompt = createQuizIdeationPrompt(campaignGoal, businessDetails);
