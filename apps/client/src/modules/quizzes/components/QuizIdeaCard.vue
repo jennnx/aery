@@ -82,7 +82,7 @@ const confidenceBadge = computed(() => {
       </CardTitle>
       
       <CardDescription class="text-sm leading-relaxed line-clamp-3 text-muted-foreground">
-        {{ idea.justification }}
+        {{ idea.shortDescription }}
       </CardDescription>
     </CardHeader>
     

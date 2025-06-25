@@ -46,13 +46,13 @@ model QuizIdeaGeneration {
 model QuizIdea {
   id                String  @id @default(cuid())
   title             String
-  userGoal          String?
+  shortDescription  String
+  whatIsThis        String
+  whyThisQuiz       String
   
   archetype         QuizArchetype
   subtype           QuizSubtype
 
-  justification     String?
-  targetAudience    String?
   recommendedScore  Float?
 
   isArchived        Boolean @default(false)

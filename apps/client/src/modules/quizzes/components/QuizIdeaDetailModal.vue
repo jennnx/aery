@@ -1,9 +1,27 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@ui/dialog'
 import { Button } from '@ui/button'
-import { Trophy, Star, Sparkles, Target, Users, Lightbulb, Rocket, CheckCircle } from 'lucide-vue-next'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@ui/tooltip'
+import {
+  Trophy,
+  Star,
+  Sparkles,
+  Target,
+  Users,
+  Lightbulb,
+  Rocket,
+  CheckCircle,
+} from 'lucide-vue-next'
 import type { QuizIdea } from '../api/useQuizIdeas'
+import { TooltipArrow } from 'reka-ui'
 
 interface Props {
   idea: QuizIdea
@@ -23,26 +41,28 @@ const scorePercentage = computed(() => Math.round((props.idea.recommendedScore ?
 
 const recommendationLevel = computed(() => {
   const score = props.idea.recommendedScore ?? 0
-  if (score >= 0.9) return { 
-    text: 'Highly Recommended', 
-    icon: Trophy, 
-    color: 'text-yellow-600 dark:text-yellow-400',
-    bgColor: 'bg-yellow-50 dark:bg-yellow-900/20',
-    borderColor: 'border-yellow-200 dark:border-yellow-800'
-  }
-  if (score >= 0.8) return { 
-    text: 'Recommended', 
-    icon: Star, 
-    color: 'text-blue-600 dark:text-blue-400',
-    bgColor: 'bg-blue-50 dark:bg-blue-900/20',
-    borderColor: 'border-blue-200 dark:border-blue-800'
-  }
-  return { 
-    text: 'Worth Considering', 
-    icon: Sparkles, 
+  if (score >= 0.9)
+    return {
+      text: 'Highly Recommended',
+      icon: Trophy,
+      color: 'text-yellow-600 dark:text-yellow-400',
+      bgColor: 'bg-yellow-50 dark:bg-yellow-900/20',
+      borderColor: 'border-yellow-200 dark:border-yellow-800',
+    }
+  if (score >= 0.8)
+    return {
+      text: 'Recommended',
+      icon: Star,
+      color: 'text-blue-600 dark:text-blue-400',
+      bgColor: 'bg-blue-50 dark:bg-blue-900/20',
+      borderColor: 'border-blue-200 dark:border-blue-800',
+    }
+  return {
+    text: 'Worth Considering',
+    icon: Sparkles,
     color: 'text-muted-foreground',
     bgColor: 'bg-muted/50',
-    borderColor: 'border-muted'
+    borderColor: 'border-muted',
   }
 })
 
@@ -89,17 +109,25 @@ function formatSubtype(subtype: string): string {
 
 <template>
   <Dialog :open="open" @update:open="handleClose">
-    <DialogContent class="max-w-5xl max-h-[90vh] overflow-y-auto">
-      <DialogHeader class="space-y-6">
-        <div class="flex items-start justify-between gap-6">
-          <div class="space-y-4 flex-1">
-            <DialogTitle class="text-3xl leading-tight pr-8">{{ idea.title }}</DialogTitle>
-            <div class="flex items-center gap-3 text-sm text-muted-foreground">
-              <span>{{ formatSubtype(idea.subtype) }}</span>
-              <span>•</span>
-              <span>{{ scorePercentage }}% compatibility</span>
-            </div>
-          </div>
+    <DialogContent class="max-w-5xl max-h-[90vh] overflow-y-auto gap-0">
+      <DialogHeader>
+        <div class="space-y-4 flex-1">
+          <DialogTitle class="text-3xl leading-tight pr-8">{{ idea.title }}</DialogTitle>
+          <DialogDescription>
+            <TooltipProvider :delay-duration="300">
+              <Tooltip>
+                <TooltipTrigger as-child>
+                  <span class="cursor-help">{{ formatSubtype(idea.subtype) }}</span>
+                </TooltipTrigger>
+                <TooltipContent class="bg-sidebar text-sidebar-foreground" side="top">
+                  <div class="p-2 space-y-1">
+                    <p class="font-medium">{{ formatSubtype(idea.subtype) }}</p>
+                    <p class="text-sm">{{ archetypeInfo.description }}</p>
+                  </div>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </DialogDescription>
         </div>
       </DialogHeader>
 
@@ -111,43 +139,23 @@ function formatSubtype(subtype: string): string {
             :class="['h-4 w-4', recommendationLevel.color]"
           />
           <span class="font-medium">{{ recommendationLevel.text }}</span>
-          <span class="text-muted-foreground">
-            ({{ scorePercentage }}% compatibility)
-          </span>
+          <span class="text-muted-foreground"> ({{ scorePercentage }}% compatibility) </span>
         </div>
 
         <div class="space-y-8">
+          <!-- What Is This -->
+          <div v-if="idea.whatIsThis">
+            <h3 class="text-xl font-semibold mb-4">What Is This?</h3>
+            <p class="text-muted-foreground leading-relaxed text-base">
+              {{ idea.whatIsThis }}
+            </p>
+          </div>
+
           <!-- Why This Quiz -->
-          <div v-if="idea.justification">
+          <div v-if="idea.whyThisQuiz">
             <h3 class="text-xl font-semibold mb-4">Why This Quiz?</h3>
             <p class="text-muted-foreground leading-relaxed text-base">
-              {{ idea.justification }}
-            </p>
-          </div>
-
-          <!-- Target Audience -->
-          <div v-if="idea.targetAudience">
-            <h3 class="text-xl font-semibold mb-4">Target Audience</h3>
-            <p class="text-muted-foreground leading-relaxed text-base">
-              {{ idea.targetAudience }}
-            </p>
-          </div>
-
-          <!-- User Goal -->
-          <div v-if="idea.userGoal">
-            <h3 class="text-xl font-semibold mb-4">Your Campaign Goal</h3>
-            <div class="p-4 rounded-lg bg-muted/30 border-l-4 border-primary">
-              <p class="text-muted-foreground leading-relaxed text-base italic">
-                "{{ idea.userGoal }}"
-              </p>
-            </div>
-          </div>
-
-          <!-- Quiz Type Info -->
-          <div>
-            <h3 class="text-xl font-semibold mb-4">About This Quiz Type</h3>
-            <p class="text-muted-foreground leading-relaxed text-base">
-              {{ archetypeInfo.description }}
+              {{ idea.whyThisQuiz }}
             </p>
           </div>
         </div>
@@ -159,12 +167,13 @@ function formatSubtype(subtype: string): string {
             <h3 class="text-lg font-semibold">Ready to Build?</h3>
           </div>
           <p class="text-sm text-muted-foreground leading-relaxed">
-            Deploy this quiz idea to start building your lead generation machine. Our AI will help you create engaging questions and compelling results.
+            Deploy this quiz idea to start building your lead generation machine. Our AI will help
+            you create engaging questions and compelling results.
           </p>
         </div>
       </div>
 
-      <DialogFooter class="flex-col sm:flex-row gap-3 pt-6">
+      <DialogFooter class="flex-col sm:flex-row gap-3 pt-8">
         <Button variant="outline" @click="handleClose" size="lg" class="flex-1 sm:flex-initial">
           Back to Ideas
         </Button>
