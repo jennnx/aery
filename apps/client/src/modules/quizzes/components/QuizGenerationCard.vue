@@ -7,7 +7,7 @@ interface Props {
   generation: QuizGeneration
 }
 
-const props = defineProps<Props>()
+defineProps<Props>()
 
 function formatDate(dateString: string) {
   const date = new Date(dateString)
@@ -34,17 +34,17 @@ function formatDate(dateString: string) {
         {{ generation.quizIdeas?.length || 0 }} ideas
       </Badge>
     </div>
-    
+
     <div v-if="generation.campaignGoal" class="mb-4">
       <div class="flex items-start gap-2">
         <Target class="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
         <p class="text-sm text-muted-foreground line-clamp-2">{{ generation.campaignGoal }}</p>
       </div>
     </div>
-    
+
     <div v-if="generation.quizIdeas && generation.quizIdeas.length > 0" class="space-y-1">
-      <p 
-        v-for="(idea, index) in generation.quizIdeas.slice(0, 2)" 
+      <p
+        v-for="idea in generation.quizIdeas.slice(0, 2)"
         :key="idea.id"
         class="text-sm text-muted-foreground truncate"
       >

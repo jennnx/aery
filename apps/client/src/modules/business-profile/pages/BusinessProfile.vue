@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@ui/dropdown-menu'
-import { ChevronDown, Loader2 } from 'lucide-vue-next'
+import { ChevronDown } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useAuth } from '@auth/stores/auth.store'
 import BusinessProfileForm from '../components/BusinessProfileForm.vue'
@@ -110,11 +110,7 @@ function handleRegenerateSummary() {
         <!-- Edit Form View -->
         <div v-else>
           <div v-if="isEditMode" class="flex justify-between items-center mb-4">
-            <Button
-              variant="outline"
-              @click="isEditMode = false"
-              :disabled="!hasSummary"
-            >
+            <Button variant="outline" @click="isEditMode = false" :disabled="!hasSummary">
               ← Back to Summary
             </Button>
           </div>
@@ -136,7 +132,7 @@ function handleRegenerateSummary() {
           @click="handleDeleteProfile"
         >
           <span v-if="isDeleting">Deleting...</span>
-          <span v-else">Delete Business</span>
+          <span v-else>Delete Business</span>
         </Button>
       </div>
     </div>

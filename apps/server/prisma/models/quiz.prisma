@@ -52,6 +52,7 @@ model QuizIdea {
   
   archetype         QuizArchetype
   subtype           QuizSubtype
+  quizType          QuizType @default(STATIC)
 
   recommendedScore  Float?
 
@@ -110,4 +111,9 @@ enum QuizSubtype {
   CLASSIC_WHAT_X_ARE_YOU
   VALUES_PHILOSOPHY_ALIGNER
   CREATIVE_ABSTRACT_ARCHETYPE
+}
+
+enum QuizType {
+  STATIC
+  DYNAMIC
 } 

@@ -1,13 +1,13 @@
-import type { LucideIcon } from 'lucide-vue-next';
+import type { LucideIcon } from 'lucide-vue-next'
 
 export interface BreadcrumbItem {
-    title: string;
-    href: string;
+  title: string
+  href: string
 }
 
 export interface NavItem {
-    title: string;
-    href: string;
-    icon?: LucideIcon;
-    isActive?: boolean;
-} 
+  title: string
+  href: string
+  icon?: LucideIcon
+  isActive?: boolean
+}

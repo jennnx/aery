@@ -42,7 +42,7 @@ const selectedCategory = computed(() => {
 })
 
 // Handle value updates
-const handleUpdate = (category: any) => {
+const handleUpdate = (category: { value: string; label: string } | null) => {
   emit('update:modelValue', category?.value || '')
 }
 </script>

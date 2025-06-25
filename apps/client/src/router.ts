@@ -15,12 +15,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: AppShellLayout,
-    children: [
-      ...dashboardRoutes,
-      ...businessProfileRoutes,
-      ...quizRoutes,
-      ...settingsRoutes,
-    ],
+    children: [...dashboardRoutes, ...businessProfileRoutes, ...quizRoutes, ...settingsRoutes],
   },
   ...authRoutes,
   // Catch-all 404

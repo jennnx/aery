@@ -1,7 +1,7 @@
-import type { AppType } from "@summon-aery/zen-server";
+import type { AppType } from '@summon-aery/zen-server'
 
-import { hc } from 'hono/client';
-import { env } from '@/env';
+import { hc } from 'hono/client'
+import { env } from '@/env'
 
 /**
  * A custom fetch implementation that intercepts all API requests.
@@ -11,18 +11,18 @@ import { env } from '@/env';
  * way to handle session expiry.
  */
 const customFetch: typeof fetch = async (input, init) => {
-  const response = await fetch(input, init);
+  const response = await fetch(input, init)
 
   if (response.status === 401) {
     // using dynamic import to avoid circular dependency
     // client -> useAuth -> client
-    const { useAuth } = await import('@auth/stores/auth.store');
-    const authStore = useAuth();
-    authStore.clearAuth();
-    authStore.redirectToLogin();
+    const { useAuth } = await import('@auth/stores/auth.store')
+    const authStore = useAuth()
+    authStore.clearAuth()
+    authStore.redirectToLogin()
   }
 
-  return response;
+  return response
 }
 
 export const client = hc<AppType>(env.VITE_API_URL, {
@@ -30,4 +30,4 @@ export const client = hc<AppType>(env.VITE_API_URL, {
     credentials: 'include',
   },
   fetch: customFetch,
-});
+})

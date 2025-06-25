@@ -6,7 +6,8 @@ import { computed, type HTMLAttributes } from 'vue'
 const props = defineProps<LabelProps & { class?: HTMLAttributes['class'] }>()
 
 const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { class: _class, ...delegated } = props
 
   return delegated
 })

@@ -16,12 +16,12 @@ import {
   Sparkles,
   Target,
   Users,
-  Lightbulb,
   Rocket,
   CheckCircle,
+  Zap,
+  Settings,
 } from 'lucide-vue-next'
 import type { QuizIdea } from '../api/useQuizIdeas'
-import { TooltipArrow } from 'reka-ui'
 
 interface Props {
   idea: QuizIdea
@@ -90,6 +90,25 @@ const archetypeInfo = computed(() => {
   return info[props.idea.archetype as keyof typeof info] || info.DIAGNOSTIC_ASSESSMENT
 })
 
+const quizTypeInfo = computed(() => {
+  const type = props.idea.quizType || 'STATIC'
+  const info = {
+    STATIC: {
+      label: 'Static Quiz',
+      description: 'Predefined results based on scoring or branching logic',
+      color: 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-300',
+      icon: Settings,
+    },
+    DYNAMIC: {
+      label: 'Dynamic Quiz',
+      description: 'AI-powered personalized results tailored to each user',
+      color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-300',
+      icon: Zap,
+    },
+  }
+  return info[type as keyof typeof info] || info.STATIC
+})
+
 // Methods
 function handleClose() {
   emit('close')
@@ -114,19 +133,40 @@ function formatSubtype(subtype: string): string {
         <div class="space-y-4 flex-1">
           <DialogTitle class="text-3xl leading-tight pr-8">{{ idea.title }}</DialogTitle>
           <DialogDescription>
-            <TooltipProvider :delay-duration="300">
-              <Tooltip>
-                <TooltipTrigger as-child>
-                  <span class="cursor-help">{{ formatSubtype(idea.subtype) }}</span>
-                </TooltipTrigger>
-                <TooltipContent class="bg-sidebar text-sidebar-foreground" side="top">
-                  <div class="p-2 space-y-1">
-                    <p class="font-medium">{{ formatSubtype(idea.subtype) }}</p>
-                    <p class="text-sm">{{ archetypeInfo.description }}</p>
-                  </div>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <div class="flex items-center gap-3">
+              <TooltipProvider :delay-duration="300">
+                <Tooltip>
+                  <TooltipTrigger as-child>
+                    <span class="cursor-help">{{ formatSubtype(idea.subtype) }}</span>
+                  </TooltipTrigger>
+                  <TooltipContent class="bg-sidebar text-sidebar-foreground" side="top">
+                    <div class="p-2 space-y-1">
+                      <p class="font-medium">{{ formatSubtype(idea.subtype) }}</p>
+                      <p class="text-sm">{{ archetypeInfo.description }}</p>
+                    </div>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+
+              <span class="text-muted-foreground">•</span>
+
+              <TooltipProvider :delay-duration="300">
+                <Tooltip>
+                  <TooltipTrigger as-child>
+                    <div class="flex items-center gap-1.5 cursor-help">
+                      <component :is="quizTypeInfo.icon" class="h-3.5 w-3.5" />
+                      <span class="text-sm">{{ quizTypeInfo.label }}</span>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent class="bg-sidebar text-sidebar-foreground" side="top">
+                    <div class="p-2 space-y-1">
+                      <p class="font-medium">{{ quizTypeInfo.label }}</p>
+                      <p class="text-sm">{{ quizTypeInfo.description }}</p>
+                    </div>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           </DialogDescription>
         </div>
       </DialogHeader>

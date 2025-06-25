@@ -1,10 +1,12 @@
-import { defineStore } from 'pinia';
-import { client } from '@core/lib/client';
-import type { InferResponseType } from 'hono/client';
+import { defineStore } from 'pinia'
+import { client } from '@core/lib/client'
+import type { InferResponseType } from 'hono/client'
 
-export type User = InferResponseType<typeof client.api.me.$get>['user'];
-export type SessionId = InferResponseType<typeof client.api.me.$get>['sessionId'];
-export type BusinessProfile = InferResponseType<typeof client.api.me.$get>['businessProfiles'][number];
+export type User = InferResponseType<typeof client.api.me.$get>['user']
+export type SessionId = InferResponseType<typeof client.api.me.$get>['sessionId']
+export type BusinessProfile = InferResponseType<
+  typeof client.api.me.$get
+>['businessProfiles'][number]
 
 export const useAuth = defineStore('auth', {
   state: () => ({
@@ -18,7 +20,7 @@ export const useAuth = defineStore('auth', {
   getters: {
     isAuthenticated: (state): boolean => state.user !== null,
     activeBusinessProfile: (state): BusinessProfile | null => {
-      return state.businessProfiles.find(bp => bp.id === state.activeBusinessProfileId) ?? null;
+      return state.businessProfiles.find((bp) => bp.id === state.activeBusinessProfileId) ?? null
     },
   },
 
@@ -30,40 +32,45 @@ export const useAuth = defineStore('auth', {
     redirectToLogin(redirectPath?: string) {
       const loginUrl = client.auth.login.$url()
       const url = new URL(loginUrl)
-      
+
       if (redirectPath) {
         url.searchParams.set('redirect_uri', redirectPath)
       }
-      
+
       window.location.href = url.toString()
     },
 
     async initialize() {
       try {
-        const response = await client.api.me.$get();
+        const response = await client.api.me.$get()
         if (!response.ok) {
           // Any 401s are handled by the global fetch hook in `client.ts`,
           // which will trigger a login redirect. For other errors,
           // we just clear auth state and let the app show a logged-out state.
-          this.redirectToLogin();
-          return;
+          this.redirectToLogin()
+          return
         }
 
-        const { user: userData, sessionId: sessionIdData, businessProfiles, activeBusinessProfileId } = await response.json();
-        this.user = userData;
-        this.sessionId = sessionIdData;
-        this.isInitialized = true;
-        this.businessProfiles = businessProfiles;
-        this.activeBusinessProfileId = activeBusinessProfileId;
+        const {
+          user: userData,
+          sessionId: sessionIdData,
+          businessProfiles,
+          activeBusinessProfileId,
+        } = await response.json()
+        this.user = userData
+        this.sessionId = sessionIdData
+        this.isInitialized = true
+        this.businessProfiles = businessProfiles
+        this.activeBusinessProfileId = activeBusinessProfileId
       } catch (error) {
-        console.error(error);
-        this.redirectToLogin();
+        console.error(error)
+        this.redirectToLogin()
       }
     },
 
     clearAuth() {
-      this.user = null;
-      this.sessionId = null;
+      this.user = null
+      this.sessionId = null
     },
 
     /**
@@ -77,7 +84,6 @@ export const useAuth = defineStore('auth', {
        * destroy the Javascript context.
        */
       window.location.href = new URL(client.auth.logout.$url()).toString()
-      
     },
 
     /**
@@ -86,21 +92,21 @@ export const useAuth = defineStore('auth', {
      */
     async setActiveBusinessProfile(profileId: string) {
       if (this.activeBusinessProfileId === profileId) {
-        return;
+        return
       }
 
       try {
         const response = await client.api['business-profile'][':id']['set-active'].$post({
           param: { id: profileId },
-        });
+        })
 
         if (!response.ok) {
-          throw new Error('Failed to set active business profile');
+          throw new Error('Failed to set active business profile')
         }
 
-        this.activeBusinessProfileId = profileId;
+        this.activeBusinessProfileId = profileId
       } catch (error) {
-        console.error(error);
+        console.error(error)
       }
     },
   },

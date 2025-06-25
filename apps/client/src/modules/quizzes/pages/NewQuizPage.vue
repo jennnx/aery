@@ -28,8 +28,8 @@ async function handleGenerateIdeas(userGoal: string) {
     })
 
     // Navigate to the first idea of the new generation
-    if (result?.generation) {
-      router.push(`/quizzes/ideas/${result.generation.id}`)
+    if (result?.id) {
+      router.push(`/quizzes/ideas/${result.id}`)
     }
   } catch (error) {
     console.error('Failed to generate ideas:', error)

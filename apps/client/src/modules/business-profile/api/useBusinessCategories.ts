@@ -14,4 +14,4 @@ export const useBusinessCategories = defineQuery(() => {
       return (await response.json()).data
     },
   })
-} )
+})

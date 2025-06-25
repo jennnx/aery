@@ -1,5 +1,10 @@
 import { useQuery } from '@pinia/colada'
 import { client } from '@core/lib/client'
+import type { InferResponseType } from 'hono/client'
+
+export type QuizGenerationWithIdeas = InferResponseType<
+  (typeof client.api)['quiz-idea']['generations'][':id']['$get']
+>['data']
 
 export function useQuizGeneration(id: string | undefined) {
   return useQuery({
@@ -13,7 +18,7 @@ export function useQuizGeneration(id: string | undefined) {
         throw new Error('Failed to fetch quiz generation')
       }
       const { data } = await response.json()
-      return data 
+      return data
     },
   })
-} 
+}

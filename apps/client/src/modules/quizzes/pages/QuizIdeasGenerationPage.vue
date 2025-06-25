@@ -10,7 +10,8 @@ import { Skeleton } from '@ui/skeleton'
 import { AlertCircle, ArrowLeft, Lightbulb, RefreshCw, Sparkles, Clock } from 'lucide-vue-next'
 import QuizIdeaCard from '../components/QuizIdeaCard.vue'
 import QuizIdeaDetailModal from '../components/QuizIdeaDetailModal.vue'
-import { useQuizGeneration } from '../api/useQuizGeneration'
+import { useQuizGeneration, type QuizGenerationWithIdeas } from '../api/useQuizGeneration'
+import type { QuizIdea } from '../api/useQuizIdeas'
 
 const route = useRoute()
 const router = useRouter()
@@ -20,7 +21,13 @@ const generationId = computed(() => route.params.id as string)
 const { data: generation, isLoading, error, refetch } = useQuizGeneration(generationId.value)
 
 const ideas = computed(() => generation.value?.quizIdeas ?? [])
-const businessProfileName = computed(() => (generation.value as any)?.businessProfile?.name || 'Portland Rock Gym')
+const businessProfileName = computed(() => {
+  const gen = generation.value as QuizGenerationWithIdeas | null
+  return (
+    (gen as unknown as { businessProfile?: { name: string } })?.businessProfile?.name ||
+    'Portland Rock Gym'
+  )
+})
 const generationDate = computed(() => {
   if (!generation.value?.generatedAt) return ''
   return new Date(generation.value.generatedAt).toLocaleDateString('en-US', {
@@ -28,14 +35,14 @@ const generationDate = computed(() => {
     day: 'numeric',
     year: 'numeric',
     hour: 'numeric',
-    minute: '2-digit'
+    minute: '2-digit',
   })
 })
 
 // Modal state
-const selectedIdea = ref<any | null>(null)
+const selectedIdea = ref<QuizIdea | null>(null)
 
-function handleIdeaClick(idea: any) {
+function handleIdeaClick(idea: QuizIdea) {
   selectedIdea.value = idea
 }
 
@@ -43,7 +50,7 @@ function goBack() {
   router.back()
 }
 
-function handleDeploy(idea: any) {
+function handleDeploy(idea: QuizIdea) {
   // TODO: Navigate to quiz builder
   console.log('Deploy quiz:', idea)
   selectedIdea.value = null
@@ -56,9 +63,7 @@ function handleDeploy(idea: any) {
       <template #title>
         <div v-if="isLoading">Loading Quiz Ideas...</div>
         <div v-else-if="error">Error Loading Quiz Ideas</div>
-        <div v-else-if="generation">
-          Quiz Ideas for {{ businessProfileName }}
-        </div>
+        <div v-else-if="generation">Quiz Ideas for {{ businessProfileName }}</div>
         <div v-else>Quiz Ideas</div>
       </template>
       <template #description>
@@ -67,18 +72,16 @@ function handleDeploy(idea: any) {
             <Clock class="h-4 w-4 text-muted-foreground" />
             <span>Generated {{ generationDate }}</span>
           </div>
-          <div v-if="(generation as any)?.campaignGoal" class="flex items-center gap-1">
+          <div v-if="generation?.campaignGoal" class="flex items-center gap-1">
             <Lightbulb class="h-4 w-4 text-muted-foreground" />
-            <span>Goal: {{ (generation as any).campaignGoal }}</span>
+            <span>Goal: {{ generation.campaignGoal }}</span>
           </div>
           <Badge variant="outline" class="flex items-center gap-1">
             <Sparkles class="h-3 w-3" />
             {{ ideas.length }} ideas generated
           </Badge>
         </div>
-        <div v-else>
-          AI-generated quiz concepts for your marketing campaigns
-        </div>
+        <div v-else>AI-generated quiz concepts for your marketing campaigns</div>
       </template>
       <template #action>
         <div class="flex items-center gap-2">
@@ -154,7 +157,7 @@ function handleDeploy(idea: any) {
     <!-- Ideas Grid -->
     <div v-else-if="generation && ideas.length > 0" class="space-y-6">
       <!-- Generation Info -->
-      <Card v-if="(generation as any)?.campaignGoal" class="bg-muted/30">
+      <Card v-if="generation?.campaignGoal" class="bg-muted/30">
         <CardHeader>
           <CardTitle class="flex items-center gap-2 text-base">
             <Lightbulb class="h-5 w-5 text-primary" />
@@ -163,24 +166,22 @@ function handleDeploy(idea: any) {
         </CardHeader>
         <CardContent>
           <CardDescription class="text-sm italic">
-            "{{ (generation as any).campaignGoal }}"
+            "{{ generation.campaignGoal }}"
           </CardDescription>
         </CardContent>
       </Card>
-      
+
       <!-- Ideas Grid -->
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <QuizIdeaCard 
-          v-for="idea in ideas" 
-          :key="idea.id" 
-          :idea="idea" 
-          @click="handleIdeaClick" 
-        />
+        <QuizIdeaCard v-for="idea in ideas" :key="idea.id" :idea="idea" @click="handleIdeaClick" />
       </div>
     </div>
 
     <!-- Empty State -->
-    <div v-else-if="generation && ideas.length === 0" class="flex items-center justify-center py-12">
+    <div
+      v-else-if="generation && ideas.length === 0"
+      class="flex items-center justify-center py-12"
+    >
       <Card class="w-full max-w-md">
         <CardContent class="pt-6">
           <div class="text-center">
@@ -189,7 +190,8 @@ function handleDeploy(idea: any) {
             </div>
             <CardTitle class="mb-2">No Quiz Ideas Yet</CardTitle>
             <CardDescription class="mb-4">
-              This generation doesn't have any quiz ideas. Try generating new ideas or check back later.
+              This generation doesn't have any quiz ideas. Try generating new ideas or check back
+              later.
             </CardDescription>
             <div class="flex gap-2 justify-center">
               <Button variant="outline" @click="refetch">

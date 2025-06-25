@@ -4,7 +4,10 @@ import type { Ref } from 'vue'
 
 export const PROFILING_STATUS_QUERY_KEY = (id: string | null) => ['profilingStatus', id]
 
-export function useProfilingStatus(profileId: Ref<string | null>, options: {enabled: Ref<boolean>}) {
+export function useProfilingStatus(
+  profileId: Ref<string | null>,
+  options: { enabled: Ref<boolean> },
+) {
   return useQuery({
     // Key and Enabled must be passed in as functions to let the query know these are reactive values
     key: () => PROFILING_STATUS_QUERY_KEY(profileId.value),

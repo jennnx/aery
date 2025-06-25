@@ -1,5 +1,5 @@
 // Initialize environment variables before anything else
-import "./env"
+import './env'
 import './assets/main.css'
 
 import { createApp } from 'vue'
@@ -23,6 +23,6 @@ app.use(PiniaColada, {
   ],
 })
 
-useAuth().initialize();
+useAuth().initialize()
 
 app.mount('#app')

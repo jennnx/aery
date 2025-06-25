@@ -88,6 +88,7 @@ Aery (codename: Zen) is a B2B AI SaaS platform that helps businesses create high
 2. **Dependency Injection**: All services injected via Hono context
 3. **Feature Modules**: Code organized by business domain
 4. **Skinny Routes**: Routes contain minimal logic, delegate to services
+5. **No Type Casting**: NEVER use `as` to cast to arbitrary types. TypeScript errors indicate real type mismatches that should be properly resolved through correct schema definitions and proper typing.
 
 ### Lint, Lint, Lint
 

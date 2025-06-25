@@ -1,101 +1,101 @@
 // types.ts
 export interface KPIMetric {
-    id: string;
-    title: string;
-    value: number | null;
-    format: 'number' | 'percentage' | 'score';
-    tooltip: string;
+  id: string
+  title: string
+  value: number | null
+  format: 'number' | 'percentage' | 'score'
+  tooltip: string
 }
 
 export interface DailyLeadCount {
-    date: string;
-    count: number;
+  date: string
+  count: number
 }
 
 export interface Quiz {
-    id: string;
-    title: string;
-    slug: string;
-    starts: number;
-    leads: number;
-    completionRate: number;
-    lastActivity: Date | null;
+  id: string
+  title: string
+  slug: string
+  starts: number
+  leads: number
+  completionRate: number
+  lastActivity: Date | null
 }
 
 export interface AggregateMetrics {
-    liveQuizzes: number;
-    totalStarts: number;
-    totalLeads: number;
-    completionRate: number;
+  liveQuizzes: number
+  totalStarts: number
+  totalLeads: number
+  completionRate: number
 }
 
 export interface UsageData {
-    used: number;
-    limit: number;
+  used: number
+  limit: number
 }
 
 export interface Lead {
-    id: string;
-    name: string | null;
-    email: string;
-    score: number;
-    quizTitle: string;
-    quizSlug: string;
-    quizId: string;
-    createdAt: Date;
+  id: string
+  name: string | null
+  email: string
+  score: number
+  quizTitle: string
+  quizSlug: string
+  quizId: string
+  createdAt: Date
 }
 
 // Component Props Types
 export interface MetricsOverviewProps {
-    metrics: KPIMetric[];
+  metrics: KPIMetric[]
 }
 
 export interface MetricCardProps {
-    title: string;
-    value: number | null;
-    format: 'number' | 'percentage' | 'score';
-    tooltip: string;
+  title: string
+  value: number | null
+  format: 'number' | 'percentage' | 'score'
+  tooltip: string
 }
 
 export interface LeadTrendChartProps {
-    currentMonth: DailyLeadCount[];
-    previousMonth: DailyLeadCount[];
+  currentMonth: DailyLeadCount[]
+  previousMonth: DailyLeadCount[]
 }
 
 export interface QuizPerformanceHubProps {
-    quizzes: Quiz[];
-    aggregateMetrics: AggregateMetrics;
+  quizzes: Quiz[]
+  aggregateMetrics: AggregateMetrics
 }
 
 export interface AggregateMetricsPanelProps {
-    metrics: AggregateMetrics;
+  metrics: AggregateMetrics
 }
 
 export interface QuizListSelectorProps {
-    quizzes: Quiz[];
+  quizzes: Quiz[]
 }
 
 export interface QuizRowProps {
-    quiz: Quiz;
-    selected: boolean;
+  quiz: Quiz
+  selected: boolean
 }
 
 export interface PlanUsageIndicatorsProps {
-    aiCredits: UsageData;
-    leads: UsageData;
+  aiCredits: UsageData
+  leads: UsageData
 }
 
 export interface UsageProgressBarProps {
-    label: string;
-    current: number;
-    limit: number;
-    unit: string;
+  label: string
+  current: number
+  limit: number
+  unit: string
 }
 
 export interface RecentLeadsTableProps {
-    leads: Lead[];
+  leads: Lead[]
 }
 
 export interface LeadRowProps {
-    lead: Lead;
-} 
+  lead: Lead
+}

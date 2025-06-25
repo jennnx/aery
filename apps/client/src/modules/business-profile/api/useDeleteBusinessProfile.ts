@@ -34,4 +34,4 @@ export function useDeleteBusinessProfile() {
       console.error('Failed to delete business profile', error)
     },
   })
-} 
+}

@@ -55,8 +55,9 @@ const quizIdeaRouter = aery()
       const userId = c.get('user').id;
       const logger = c.get('logger');
       const prisma = c.get('prisma');
+      const llms = c.get('llms');
 
-      const aiQuizIdeaService = new AIQuizIdeaService(prisma, logger);
+      const aiQuizIdeaService = new AIQuizIdeaService(prisma, logger, llms);
       const generation = await aiQuizIdeaService.generateIdeas(userId, data);
 
       return c.json({ ok: true, data: generation });

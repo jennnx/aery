@@ -14,7 +14,9 @@ export function useBusinessProfile(profileId: Ref<string | null>) {
     enabled: !!profileId.value,
     query: async () => {
       if (!profileId.value) throw new Error('No profileId')
-      const response = await client.api['business-profile'][':id'].$get({ param: { id: profileId.value } })
+      const response = await client.api['business-profile'][':id'].$get({
+        param: { id: profileId.value },
+      })
       if (!response.ok) {
         throw new Error('Failed to fetch business profile')
       }
@@ -28,9 +30,11 @@ export function useBusinessProfile(profileId: Ref<string | null>) {
 }
 
 // Unfortunately, our server only exports types, not the zod schemas.
-// Thus, rather taking a schema and inferring the type, we have to 
+// Thus, rather taking a schema and inferring the type, we have to
 // Extract the type with helper functions then manually define the schema afterwards (inverse workflow).
-export type UpdateBusinessProfile = InferRequestType<typeof client.api['business-profile'][':id']['$put']>['json']
+export type UpdateBusinessProfile = InferRequestType<
+  (typeof client.api)['business-profile'][':id']['$put']
+>['json']
 export const updateBusinessProfileSchema: z.ZodType<UpdateBusinessProfile> = z.object({
   name: z.string().min(1).optional(),
   logoUrl: z.string().nullable().optional(),
@@ -53,7 +57,7 @@ export function useUpdateBusinessProfile() {
       if (!response.ok) {
         throw new Error('Failed to update business profile')
       }
-      const result = await response.json();
+      const result = await response.json()
       if (!result.ok) {
         throw new Error('Failed to update business profile')
       }

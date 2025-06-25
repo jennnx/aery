@@ -21,8 +21,8 @@ export function useBusinessProfileSummary(profileId: Ref<string | null>) {
       if (!res.ok) throw new Error('Failed to fetch business profile')
       const result = await res.json()
       if (!result.ok) {
-        const errorResult = result; 
-        throw new Error(errorResult.error.message);
+        const errorResult = result
+        throw new Error(errorResult.error.message)
       }
 
       return result.data
@@ -37,7 +37,7 @@ export function useBusinessProfileSummary(profileId: Ref<string | null>) {
       if (!res.ok) throw new Error('Failed to regenerate summary')
       const result = await res.json()
       if (!result.ok) {
-        const errorResult = result as { ok: false; error: { message: string } };
+        const errorResult = result as { ok: false; error: { message: string } }
         throw new Error(errorResult.error.message)
       }
       return result.data
@@ -55,4 +55,4 @@ export function useBusinessProfileSummary(profileId: Ref<string | null>) {
     isRegenerating: computed(() => regenerateMutation.asyncStatus.value === 'loading'),
     regenerateSummary: regenerateMutation.mutate,
   }
-} 
+}

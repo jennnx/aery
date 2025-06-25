@@ -14,4 +14,4 @@ export function useVerifyBusinessUrl() {
       return data
     },
   })
-} 
+}

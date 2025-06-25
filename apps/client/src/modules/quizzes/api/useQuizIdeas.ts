@@ -4,7 +4,7 @@ import type { InferResponseType } from 'hono/client'
 
 export const QUIZ_IDEAS_QUERY_KEY = ['quizIdeas']
 
-export type QuizIdea = InferResponseType<typeof client.api['quiz-idea']['$get']>['data'][number]
+export type QuizIdea = InferResponseType<(typeof client.api)['quiz-idea']['$get']>['data'][number]
 
 export function useQuizIdeas() {
   return useQuery({

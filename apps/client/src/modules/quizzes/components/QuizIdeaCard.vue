@@ -19,49 +19,55 @@ const emit = defineEmits<Emits>()
 function formatSubtype(subtype: string): string {
   return subtype
     .split('_')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ')
 }
 
 const confidenceBadge = computed(() => {
   const score = props.idea.recommendedScore ?? 0
   const percentage = Math.round(score * 100)
-  
+
   // 8 different confidence ranges with appropriate colors
-  if (score >= 0.95) return {
-    text: `${percentage}% match`,
-    class: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300'
-  }
-  if (score >= 0.90) return {
-    text: `${percentage}% match`,
-    class: 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300'
-  }
-  if (score >= 0.85) return {
-    text: `${percentage}% match`,
-    class: 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300'
-  }
-  if (score >= 0.80) return {
-    text: `${percentage}% match`,
-    class: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/20 dark:text-cyan-300'
-  }
-  if (score >= 0.75) return {
-    text: `${percentage}% match`,
-    class: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300'
-  }
-  if (score >= 0.70) return {
-    text: `${percentage}% match`,
-    class: 'bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-300'
-  }
-  if (score >= 0.60) return {
-    text: `${percentage}% match`,
-    class: 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-300'
-  }
+  if (score >= 0.95)
+    return {
+      text: `${percentage}% match`,
+      class: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300',
+    }
+  if (score >= 0.9)
+    return {
+      text: `${percentage}% match`,
+      class: 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300',
+    }
+  if (score >= 0.85)
+    return {
+      text: `${percentage}% match`,
+      class: 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300',
+    }
+  if (score >= 0.8)
+    return {
+      text: `${percentage}% match`,
+      class: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/20 dark:text-cyan-300',
+    }
+  if (score >= 0.75)
+    return {
+      text: `${percentage}% match`,
+      class: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300',
+    }
+  if (score >= 0.7)
+    return {
+      text: `${percentage}% match`,
+      class: 'bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-300',
+    }
+  if (score >= 0.6)
+    return {
+      text: `${percentage}% match`,
+      class: 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-300',
+    }
   return {
     text: `${percentage}% match`,
-    class: 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-300'
+    class: 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-300',
   }
 })
-
 </script>
 
 <template>
@@ -76,25 +82,29 @@ const confidenceBadge = computed(() => {
           {{ formatSubtype(idea.subtype) }}
         </span>
       </div>
-      
-      <CardTitle class="text-lg leading-tight line-clamp-2 group-hover:text-primary transition-colors mb-3">
+
+      <CardTitle
+        class="text-lg leading-tight line-clamp-2 group-hover:text-primary transition-colors mb-3"
+      >
         {{ idea.title }}
       </CardTitle>
-      
+
       <CardDescription class="text-sm leading-relaxed line-clamp-3 text-muted-foreground">
         {{ idea.shortDescription }}
       </CardDescription>
     </CardHeader>
-    
+
     <CardContent class="pt-0 pb-4">
       <div class="flex items-center justify-between">
         <!-- Confidence badge on bottom left -->
         <Badge :class="confidenceBadge.class" variant="secondary">
           {{ confidenceBadge.text }}
         </Badge>
-        
+
         <!-- View action on bottom right -->
-        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-primary">
+        <div
+          class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-primary"
+        >
           <Eye class="h-3 w-3" />
           <span class="text-xs">View</span>
         </div>

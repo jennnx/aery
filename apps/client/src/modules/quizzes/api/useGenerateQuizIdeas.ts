@@ -3,12 +3,12 @@ import { client } from '@core/lib/client'
 import type { InferRequestType } from 'hono/client'
 
 type GenerateQuizIdeasRequest = InferRequestType<
-  typeof client.api['quiz-idea']['generate']['$post']
+  (typeof client.api)['quiz-idea']['generate']['$post']
 >['json']
 
 export function useGenerateQuizIdeas() {
   const cache = useQueryCache()
-  
+
   return useMutation({
     mutation: async (data: GenerateQuizIdeasRequest) => {
       const response = await client.api['quiz-idea'].generate.$post({
@@ -25,4 +25,4 @@ export function useGenerateQuizIdeas() {
       cache.invalidateQueries({ key: ['quizGenerations'] })
     },
   })
-} 
+}
