@@ -16,7 +16,7 @@ export function createApp(bindings: AppBindings) {
   // IMPORTANT: As obnoxious as it is, we need to chain every single middleware and route here for the exported type inference to work
   const app = aery();
   const routes = app
-    // Global error handler (must be first)
+    // Global error handler (MUST be first)
     .onError(errorHandler())
     // CORS middleware
     .use(
@@ -45,10 +45,11 @@ export function createApp(bindings: AppBindings) {
     // Protected API routes (auth required)
     .use('/api/*', authGuard())
     /**
-     * NOTE: All Routes and Paths must come *after* all middleware.
-     * Hono cannot correctly infer any types if they are defined before the middleware.
+     * NOTE: All routes and paths must come *after* all middleware.
+     * Hono cannot correctly infer any types if they are defined before middleware.
      */
     // Auth-related routes (unauthenticated)
+    // * Note: This route does *not* use the authGuard middleware. See comment above.
     .route('/auth', authRouter)
     // One-off endpoint to get the current user. Prefer to use routers below
     .get('/api/me', async c => {
