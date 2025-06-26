@@ -4,19 +4,14 @@ import { useRouter } from 'vue-router'
 import { Skeleton } from '@ui/skeleton'
 import { Lightbulb } from 'lucide-vue-next'
 import QuizGenerationCard from './QuizGenerationCard.vue'
-import type { QuizGeneration } from '../api/useQuizGenerations'
+import { useQuizGenerations, type QuizGeneration } from '../api/useQuizGenerations'
 
-interface Props {
-  generations?: QuizGeneration[]
-  isLoading?: boolean
-}
-
-const props = defineProps<Props>()
 const router = useRouter()
+const { data: generations, isLoading } = useQuizGenerations()
 
 const sortedGenerations = computed(() => {
-  if (!props.generations) return []
-  return [...props.generations].sort(
+  if (!generations.value) return []
+  return [...generations.value].sort(
     (a, b) => new Date(b.generatedAt).getTime() - new Date(a.generatedAt).getTime(),
   )
 })
@@ -29,7 +24,7 @@ function handleGenerationClick(generation: QuizGeneration) {
 <template>
   <div class="space-y-4">
     <!-- Loading State -->
-    <div v-if="props.isLoading" class="space-y-4">
+    <div v-if="isLoading" class="space-y-4">
       <div v-for="i in 3" :key="i" class="p-6 rounded-lg border">
         <div class="flex items-start justify-between mb-3">
           <Skeleton class="h-4 w-16" />

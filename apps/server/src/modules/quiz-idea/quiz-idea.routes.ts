@@ -1,17 +1,35 @@
 import { NotFoundError } from '$/core/errors';
 import { aery } from '$/core/factory';
+import type { AppBindings, AppContext } from '$/core/types';
 import { zValidator } from '@hono/zod-validator';
+import type { Hono } from 'hono';
 import { AIQuizIdeaService } from './ai-quiz-idea.service';
-import {
-  GenerateQuizIdeasRequestSchema,
-  UpdateQuizIdeaRequestSchema,
-} from './quiz-idea.schemas';
+import { GenerateQuizIdeasRequestSchema } from './quiz-idea.schemas';
 import { QuizIdeaService } from './quiz-idea.service';
 
-const quizIdeaRouter = aery()
+type QuizIdeaRouterContext = {
+  Bindings: AppBindings;
+  Variables: AppContext['Variables'] & {
+    service: QuizIdeaService;
+  };
+};
+
+const quizIdeaRouter = (aery() as unknown as Hono<QuizIdeaRouterContext>)
+  .use('*', async (c, next) => {
+    c.set(
+      'service',
+      new QuizIdeaService(
+        c.get('prisma'),
+        c.get('logger'),
+        c.get('user'),
+        c.get('activeBusinessProfileId')
+      )
+    );
+    await next();
+  })
   // GET /quiz-idea - List all
   .get('/', async c => {
-    const service = new QuizIdeaService(c.get('prisma'), c.get('logger'));
+    const service = c.get('service');
     const items = await service.findAll();
 
     return c.json({ ok: true, data: items });
@@ -20,7 +38,7 @@ const quizIdeaRouter = aery()
   // NOTE: This route has to come before the :id route, otherwise the :id route will match this route
   .get('/generations', async c => {
     const userId = c.get('user').id;
-    const service = new QuizIdeaService(c.get('prisma'), c.get('logger'));
+    const service = c.get('service');
     const generations = await service.findGenerations(userId);
 
     return c.json({ ok: true, data: generations });
@@ -28,7 +46,7 @@ const quizIdeaRouter = aery()
   // GET /quiz-idea/:id - Get one
   .get('/:id', async c => {
     const id = c.req.param('id');
-    const service = new QuizIdeaService(c.get('prisma'), c.get('logger'));
+    const service = c.get('service');
     const item = await service.findById(id);
 
     if (!item) {
@@ -40,7 +58,7 @@ const quizIdeaRouter = aery()
   // GET /quiz-idea/generations/:id - Get specific generation
   .get('/generations/:id', async c => {
     const id = c.req.param('id');
-    const service = new QuizIdeaService(c.get('prisma'), c.get('logger'));
+    const service = c.get('service');
     const generation = await service.findGenerationById(id);
 
     if (!generation) {
@@ -66,26 +84,11 @@ const quizIdeaRouter = aery()
       return c.json({ ok: true, data: generation });
     }
   )
-  // PUT /quiz-idea/:id - Update
-  .put('/:id', zValidator('json', UpdateQuizIdeaRequestSchema), async c => {
-    const id = c.req.param('id');
-    const data = c.req.valid('json');
-    const userId = c.get('user').id;
-    const service = new QuizIdeaService(c.get('prisma'), c.get('logger'));
-    const item = await service.update(id, data, userId);
-
-    if (!item) {
-      throw new NotFoundError('QuizIdea');
-    }
-
-    return c.json({ ok: true, data: item });
-  })
   // DELETE /quiz-idea/:id - Delete
   .delete('/:id', async c => {
     const id = c.req.param('id');
-    const userId = c.get('user').id;
-    const service = new QuizIdeaService(c.get('prisma'), c.get('logger'));
-    const deleted = await service.delete(id, userId);
+    const service = c.get('service');
+    const deleted = await service.delete(id);
 
     if (!deleted) {
       throw new NotFoundError('QuizIdea');

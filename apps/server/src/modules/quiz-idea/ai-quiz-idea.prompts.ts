@@ -165,6 +165,7 @@ export function createQuizIdeationPrompt(
  **AVOID THESE PITFALLS**:
  ✗ Generic quiz ideas that could work for any business
  ✗ Forcing innovation or variety over effectiveness
+ ✗ Starting the what is this or why this quiz with phrases like "This quiz is...". (Example: Rather than 'This quiz directly addresses the pain point of not knowing how to evaluate...', lead more naturally with something like 'Not knowing how to evaluate is a common...' or 'Many businesses struggle with...'). Make the language flow more smoothly.
  ✗ Overly complex concepts that confuse rather than clarify
  ✗ Weak value propositions that don't justify data exchange
  ✗ Misalignment between quiz content and business expertise

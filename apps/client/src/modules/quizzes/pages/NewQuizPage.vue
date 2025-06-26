@@ -3,7 +3,6 @@ import { storeToRefs } from 'pinia'
 import { useAuth } from '@auth/stores/auth.store'
 import { useRouter } from 'vue-router'
 import { useGenerateQuizIdeas } from '../api/useGenerateQuizIdeas'
-import { useQuizGenerations } from '../api/useQuizGenerations'
 import PageContainer from '@core/components/common/PageContainer.vue'
 import PageHeading from '@core/components/common/PageHeading.vue'
 import QuizIdeaInput from '../components/QuizIdeaInput.vue'
@@ -14,7 +13,6 @@ const { activeBusinessProfileId } = storeToRefs(auth)
 const router = useRouter()
 
 const { mutateAsync: generateIdeas, asyncStatus: generateStatus } = useGenerateQuizIdeas()
-const { data: generations, isLoading: loadingGenerations } = useQuizGenerations()
 
 async function handleGenerateIdeas(userGoal: string) {
   if (!activeBusinessProfileId.value) {
@@ -56,7 +54,7 @@ async function handleGenerateIdeas(userGoal: string) {
 
       <div class="flex-1">
         <h3 class="mb-4 text-sm font-medium text-muted-foreground">Previous Generations</h3>
-        <QuizGenerationsHistory :generations="generations" :is-loading="loadingGenerations" />
+        <QuizGenerationsHistory />
       </div>
     </div>
   </PageContainer>

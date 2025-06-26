@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@ui/card'
 import { Badge } from '@ui/badge'
-import { Eye } from 'lucide-vue-next'
+import { Eye, Sparkles } from 'lucide-vue-next'
 import type { QuizIdea } from '../api/useQuizIdeas'
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '@ui/tooltip'
 
 interface Props {
   idea: QuizIdea
@@ -75,12 +76,26 @@ const confidenceBadge = computed(() => {
     class="group cursor-pointer transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 border-border hover:border-primary/20"
     @click="emit('click', idea)"
   >
-    <CardHeader class="pb-3">
+    <CardHeader>
       <!-- Small header with quiz type -->
-      <div class="mb-3">
-        <span class="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+      <div class="mb-3 flex justify-between items-center">
+        <span class="text-xs font-medium text-muted-foreground tracking-wide">
           {{ formatSubtype(idea.subtype) }}
         </span>
+        <TooltipProvider v-if="idea.quizType === 'DYNAMIC'">
+          <Tooltip>
+            <TooltipTrigger>
+              <Sparkles class="h-4 w-4 text-muted-foreground" />
+            </TooltipTrigger>
+            <TooltipContent class="bg-background text-foreground border-muted border-1">
+              <h4 class="text-xs font-medium pb-1">Dynamic Quiz</h4>
+              <p class="text-xs">
+                This quiz will use AI to generate a custom deliverable for each user that takes your
+                quiz.
+              </p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
 
       <CardTitle
@@ -94,8 +109,8 @@ const confidenceBadge = computed(() => {
       </CardDescription>
     </CardHeader>
 
-    <CardContent class="pt-0 pb-4">
-      <div class="flex items-center justify-between">
+    <CardFooter class="pb-2 flex flex-grow flex-1">
+      <div class="flex items-end w-full h-full justify-between">
         <!-- Confidence badge on bottom left -->
         <Badge :class="confidenceBadge.class" variant="secondary">
           {{ confidenceBadge.text }}
@@ -109,6 +124,6 @@ const confidenceBadge = computed(() => {
           <span class="text-xs">View</span>
         </div>
       </div>
-    </CardContent>
+    </CardFooter>
   </Card>
 </template>

@@ -12,9 +12,11 @@ import QuizIdeaCard from '../components/QuizIdeaCard.vue'
 import QuizIdeaDetailModal from '../components/QuizIdeaDetailModal.vue'
 import { useQuizGeneration, type QuizGenerationWithIdeas } from '../api/useQuizGeneration'
 import type { QuizIdea } from '../api/useQuizIdeas'
+import { useAuth } from '@/modules/auth/stores/auth.store'
 
 const route = useRoute()
 const router = useRouter()
+const auth = useAuth()
 
 const generationId = computed(() => {
   const id = route.params.id
@@ -24,13 +26,7 @@ const generationId = computed(() => {
 const { data: generation, isLoading, error, refetch } = useQuizGeneration(generationId.value)
 
 const ideas = computed(() => generation.value?.quizIdeas ?? [])
-const businessProfileName = computed(() => {
-  const gen = generation.value as QuizGenerationWithIdeas | null
-  return (
-    (gen as unknown as { businessProfile?: { name: string } })?.businessProfile?.name ||
-    'Portland Rock Gym'
-  )
-})
+
 const generationDate = computed(() => {
   if (!generation.value?.generatedAt) return ''
   return new Date(generation.value.generatedAt).toLocaleDateString('en-US', {
@@ -66,11 +62,11 @@ function handleDeploy(idea: QuizIdea) {
       <template #title>
         <div v-if="isLoading">Loading Quiz Ideas...</div>
         <div v-else-if="error">Error Loading Quiz Ideas</div>
-        <div v-else-if="generation">Quiz Ideas for {{ businessProfileName }}</div>
+        <div v-else-if="generation">Quiz Ideas for {{ auth.activeBusinessProfile?.name }}</div>
         <div v-else>Quiz Ideas</div>
       </template>
       <template #description>
-        <div v-if="!isLoading && !error && generation" class="flex items-center gap-4 text-sm">
+        <div v-if="!isLoading && !error && generation" class="flex items-center gap-4 text-sm my-2">
           <div class="flex items-center gap-1">
             <Clock class="h-4 w-4 text-muted-foreground" />
             <span>Generated {{ generationDate }}</span>
