@@ -1,11 +1,90 @@
 import { AuthError } from '$/core/errors';
+import { safe } from '$/core/safe';
 import type { AppContext } from '$/core/types';
 import { ActiveProfileService } from '$/modules/business-profile/active-profile.service';
 import { BusinessProfileService } from '$/modules/business-profile/business-profile.service';
 import { WorkOS } from '@workos-inc/node';
 import type { Context, MiddlewareHandler } from 'hono';
-import { deleteCookie, getCookie } from 'hono/cookie';
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 
+type AuthenticationResult = {
+  authenticated: true;
+  sessionId: string;
+  user: {
+    id: string;
+  };
+};
+
+/**
+ * Authenticates a session with automatic refresh on expiration
+ * @returns Valid authentication result
+ * @throws AuthError if authentication fails
+ */
+async function authenticateWithRefresh(
+  c: Context<AppContext>,
+  session: ReturnType<WorkOS['userManagement']['loadSealedSession']>
+): Promise<AuthenticationResult> {
+  // Try initial authentication
+  const authResult = await session.authenticate();
+
+  if (authResult.authenticated) {
+    return authResult;
+  }
+
+  // Don't attempt refresh if there's no session cookie
+  if (authResult.reason === 'no_session_cookie_provided') {
+    deleteCookie(c, 'wos-session');
+    throw new AuthError('Authentication required');
+  }
+
+  // Attempt to refresh the expired session
+  const [refreshOk, refreshResult] = await safe(
+    session.refresh({
+      cookiePassword: c.get('env').WORKOS_COOKIE_PASSWORD,
+    })
+  );
+
+  if (!refreshOk) {
+    c.get('logger').error(
+      {
+        requestId: c.get('requestId'),
+        error: refreshResult,
+      },
+      'Failed to refresh session'
+    );
+    deleteCookie(c, 'wos-session');
+    throw new AuthError('Session refresh failed');
+  }
+
+  if (!refreshResult.authenticated || !refreshResult.sealedSession) {
+    deleteCookie(c, 'wos-session');
+    throw new AuthError('Session refresh failed');
+  }
+
+  // Happy path: Update cookie with new sealed session
+  setCookie(c, 'wos-session', refreshResult.sealedSession, {
+    path: '/',
+    httpOnly: true,
+    secure: true,
+    sameSite: 'lax',
+  });
+
+  // Return the refreshed authentication data
+  return refreshResult;
+}
+
+/**
+ * Middleware to authenticate a request with WorkOS.
+ * This middleware sets the following context values:
+ * - user: The authenticated user
+ * - sessionId: The WorkOS session ID
+ * - activeBusinessProfileId: The ID of the active business profile
+ *
+ * If the user is not found, or if the session is invalid, the middleware will throw an AuthError and clear the session cookie.
+ * ! It's critical that this middleware is...
+ *   ! - called before any routes that require authentication
+ *   ! - NOT called on the `/auth` routes, since we want to allow unauthenticated access to these routes
+ */
 export const authGuard = (): MiddlewareHandler<AppContext> => {
   return async (c, next) => {
     const sessionCookie = getCookie(c, 'wos-session');
@@ -22,19 +101,13 @@ export const authGuard = (): MiddlewareHandler<AppContext> => {
       cookiePassword: c.get('env').WORKOS_COOKIE_PASSWORD,
     });
 
-    const result = await session.authenticate();
-    if (!result.authenticated) {
-      deleteCookie(c, 'wos-session');
-      throw new AuthError('Invalid session cookie');
-    }
+    // Attempt authentication. NOTE: If authentication/refresh fails, the cookie will be deleted and an AuthError will be thrown.
+    const authResult = await authenticateWithRefresh(c, session);
 
-    // User must exist here
-    // * NOTE: It's crucial this middleware is NOT applied to the /auth routes.
-    // For certain auth routes, user may not exist yet in the db which leads to unexpected behavior.
-
+    // Find user in our database
     const user = await c.get('prisma').user.findUnique({
       where: {
-        workosId: result.user.id,
+        workosId: authResult.user.id,
       },
     });
 
@@ -42,15 +115,16 @@ export const authGuard = (): MiddlewareHandler<AppContext> => {
       c.get('logger').error(
         {
           requestId: c.get('requestId'),
-          workosId: result.user.id,
+          workosId: authResult.user.id,
         },
         'User not found, but authenticated via WorkOS'
       );
       throw new AuthError('User not found');
     }
 
+    // Set context for downstream handlers
     c.set('user', user);
-    c.set('sessionId', result.sessionId);
+    c.set('sessionId', authResult.sessionId);
     const activeBusinessProfileId = await ensureActiveBusinessProfileId(c);
     c.set('activeBusinessProfileId', activeBusinessProfileId);
 
