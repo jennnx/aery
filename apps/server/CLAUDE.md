@@ -184,6 +184,17 @@ pnpm dev    # Development with tsx watch
 pnpm build  # Build for production
 ```
 
+## Code Quality Scripts
+
+**Development (applies fixes):**
+- `pnpm lint` - Biome lint with fixes
+- `pnpm format` - Biome format with fixes
+- `pnpm check:fix` - Biome check + typecheck
+
+**Validation (no fixes, for CI):**
+- `pnpm typecheck` - TypeScript checking only
+- `pnpm check` - Biome check + typecheck without fixes
+
 ## Environment Variables
 
 Type-safe with Zod (`core/env.ts`):

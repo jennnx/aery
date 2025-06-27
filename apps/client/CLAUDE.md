@@ -69,3 +69,14 @@ It offers the following essential features:
   - **Layout Principles**: Avoid centered text layouts as they're often disruptive (per Refactoring UI principles). Use the established `PageContainer` and `PageHeading` components for consistent layouts across the app.
 
 - **Testing & Docs**: Do NOT create tests or documentation files unless explicitly asked.
+
+## Code Quality Scripts
+
+**Development (applies fixes):**
+- `pnpm lint` - Run oxlint + ESLint with fixes
+- `pnpm format` - Format with Prettier
+- `pnpm check:fix` - Run all checks with fixes
+
+**Validation (no fixes, for CI):**
+- `pnpm typecheck` - Vue TypeScript checking
+- `pnpm check` - All checks without fixes (lint + format + typecheck)

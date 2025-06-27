@@ -127,6 +127,17 @@ pnpm check:fix
 4. **Background jobs**: Create with CLI, dispatch from services
 5. **AI features**: Inject models via context, use AI SDK
 
+### Code Quality Scripts
+
+**Development (applies fixes):**
+- `pnpm lint` - Lint and fix code issues
+- `pnpm format` - Format code
+- `pnpm check:fix` - Run all checks with fixes
+
+**Validation (no fixes, for CI):**
+- `pnpm typecheck` - Type checking only
+- `pnpm check` - All checks without fixes
+
 ### Testing
 
 - Frontend: Vitest for unit tests, Playwright for E2E
