@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@ui/card'
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@ui/card'
 import { Badge } from '@ui/badge'
 import { Eye, Sparkles } from 'lucide-vue-next'
 import type { QuizIdea } from '../api/useQuizIdeas'

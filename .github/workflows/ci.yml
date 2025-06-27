@@ -8,24 +8,24 @@ on:
 
 env:
   # Node/pnpm versions
-  NODE_VERSION: "22"
-  PNPM_VERSION: "10"
-  
+  NODE_VERSION: "22.16.0"
+  PNPM_VERSION: "10.9.0"
+
   # Test environment
   NODE_ENV: test
   CI: true
-  
+
   # Database/Redis
   DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zen_test
   REDIS_HOST: localhost
   REDIS_PORT: 6379
-  
+
   # Server config
   PORT: 8282
   LOG_LEVEL: error
   AERY_CLIENT_URL: http://localhost:5173
   VITE_API_URL: http://localhost:8282
-  
+
   # External services (from GitHub secrets)
   WORKOS_CLIENT_ID: ${{ secrets.WORKOS_CLIENT_ID }}
   WORKOS_API_KEY: ${{ secrets.WORKOS_API_KEY }}
@@ -46,18 +46,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
-      
+
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "pnpm"
-      
+
       - run: pnpm install --frozen-lockfile
-      
+
       - name: Run quality checks
         run: pnpm check
 
@@ -65,7 +65,7 @@ jobs:
     name: Unit Tests
     runs-on: ubuntu-latest
     needs: quality
-    
+
     services:
       postgres:
         image: postgres:16-alpine
@@ -79,7 +79,7 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-      
+
       redis:
         image: redis:7-alpine
         options: >-
@@ -89,27 +89,27 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-    
+
     steps:
       - uses: actions/checkout@v4
-      
+
       - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
-      
+
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "pnpm"
-      
+
       - run: pnpm install --frozen-lockfile
-      
+
       - name: Setup database
         run: |
           cd apps/server
           pnpm db:generate
           pnpm db:push
-      
+
       - name: Run unit tests
         run: pnpm test
 
@@ -117,7 +117,7 @@ jobs:
     name: E2E Tests
     runs-on: ubuntu-latest
     needs: quality
-    
+
     services:
       postgres:
         image: postgres:16-alpine
@@ -131,7 +131,7 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-      
+
       redis:
         image: redis:7-alpine
         options: >-
@@ -141,27 +141,27 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-    
+
     steps:
       - uses: actions/checkout@v4
-      
+
       - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
-      
+
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "pnpm"
-      
+
       - run: pnpm install --frozen-lockfile
-      
+
       - name: Setup database
         run: |
           cd apps/server
           pnpm db:generate
           pnpm db:push
-      
+
       # Cache server build
       - name: Cache server build
         uses: actions/cache@v4
@@ -169,7 +169,7 @@ jobs:
         with:
           path: apps/server/dist
           key: server-build-${{ runner.os }}-${{ hashFiles('apps/server/src/**/*.ts', 'apps/server/package.json', 'apps/server/rspack.config.js') }}
-      
+
       # Cache client build
       - name: Cache client build
         uses: actions/cache@v4
@@ -177,21 +177,21 @@ jobs:
         with:
           path: apps/client/dist
           key: client-build-${{ runner.os }}-${{ hashFiles('apps/client/src/**/*.ts', 'apps/client/src/**/*.vue', 'apps/client/package.json', 'apps/client/vite.config.ts') }}
-      
+
       # Build server if not cached
       - name: Build server
         if: steps.server-cache.outputs.cache-hit != 'true'
         run: |
           cd apps/server
           pnpm build
-      
+
       # Build client if not cached
       - name: Build client
         if: steps.client-cache.outputs.cache-hit != 'true'
         run: |
           cd apps/client
           pnpm build
-      
+
       # Cache Playwright browsers
       - name: Cache Playwright browsers
         uses: actions/cache@v4
@@ -199,18 +199,18 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('apps/client/package.json') }}
-      
+
       - name: Install Playwright browsers
         run: |
           cd apps/client
           pnpm exec playwright install chromium firefox webkit
-      
+
       - name: Install Playwright system dependencies
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: |
           cd apps/client
           pnpm exec playwright install-deps chromium firefox webkit
-      
+
       # Start backend server
       - name: Start backend server
         run: |
@@ -218,9 +218,9 @@ jobs:
           pnpm start &
           echo $! > ../../server.pid
         env:
-          NODE_ENV: production  # Override for production server
-          AERY_CLIENT_URL: http://localhost:4173  # Override for preview
-      
+          NODE_ENV: production # Override for production server
+          AERY_CLIENT_URL: http://localhost:4173 # Override for preview
+
       # Wait for backend to be ready
       - name: Wait for backend
         run: |
@@ -241,13 +241,13 @@ jobs:
             echo "  Attempt $i/30..."
             sleep 2
           done
-      
+
       # Run E2E tests (Playwright will start the frontend preview server)
       - name: Run E2E tests
         run: |
           cd apps/client
           pnpm test:e2e
-      
+
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: failure()
@@ -255,7 +255,7 @@ jobs:
           name: playwright-report
           path: apps/client/playwright-report/
           retention-days: 7
-      
+
       # Cleanup
       - name: Stop backend server
         if: always()

@@ -10,7 +10,7 @@ import { Skeleton } from '@ui/skeleton'
 import { AlertCircle, ArrowLeft, Lightbulb, RefreshCw, Sparkles, Clock } from 'lucide-vue-next'
 import QuizIdeaCard from '../components/QuizIdeaCard.vue'
 import QuizIdeaDetailModal from '../components/QuizIdeaDetailModal.vue'
-import { useQuizGeneration, type QuizGenerationWithIdeas } from '../api/useQuizGeneration'
+import { useQuizGeneration } from '../api/useQuizGeneration'
 import type { QuizIdea } from '../api/useQuizIdeas'
 import { useAuth } from '@/modules/auth/stores/auth.store'
 
