@@ -1,5 +1,5 @@
-import { loadEnv } from '$/core/env';
-import { createLLMs } from '$/core/llms';
+import { loadEnv } from '$/core/infrastructure/env';
+import { createLLMs } from '$/core/services/llms';
 import type { PrismaClient } from '$/generated/prisma/client';
 import type { PerplexityService } from '$/services/perplexity.service';
 import type { GenerateObjectResult, LanguageModel } from 'ai';

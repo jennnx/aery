@@ -2,7 +2,7 @@ import { createAnthropic } from '@ai-sdk/anthropic';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createOpenAI } from '@ai-sdk/openai';
 import type { LanguageModelV1 } from '@ai-sdk/provider';
-import type { loadEnv } from './env';
+import type { loadEnv } from '../infrastructure/env';
 
 /**
  * Unfortunately, we need to type this interface manually.

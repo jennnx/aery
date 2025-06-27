@@ -1,4 +1,4 @@
-import { Job } from '$/core/job';
+import { Job } from '$/core/jobs/job';
 import LogJob from '$/modules/health/jobs/log.job';
 import { Worker } from 'bullmq';
 import {
@@ -10,8 +10,8 @@ import {
 } from 'test/factories/job.factory';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockBindings } from '../../../test/helpers';
-import type { AppBindings } from '../types';
-import { WorkerService } from '../worker';
+import type { AppBindings } from '../app/types';
+import { WorkerService } from '../jobs/worker';
 
 vi.mock('bullmq', () => {
   const Worker = vi.fn();
@@ -23,7 +23,7 @@ vi.mock('bullmq', () => {
 });
 
 // Mock the job registry
-vi.mock('../job-registry', () => {
+vi.mock('../jobs/job-registry', () => {
   return {
     jobClasses: [],
   };
@@ -38,20 +38,20 @@ describe('WorkerService', () => {
     workerService = new WorkerService(bindings.logger, bindings.env);
     vi.clearAllMocks();
     // Clear the job registry before each test
-    const { jobClasses } = await import('../job-registry');
+    const { jobClasses } = await import('../jobs/job-registry');
     jobClasses.length = 0;
   });
 
   afterEach(async () => {
     vi.restoreAllMocks();
     // Clear the job registry after each test
-    const { jobClasses } = await import('../job-registry');
+    const { jobClasses } = await import('../jobs/job-registry');
     jobClasses.length = 0;
   });
 
   it('should discover and start workers', async () => {
     // Arrange - Mock the job registry with LogJob
-    const { jobClasses } = await import('../job-registry');
+    const { jobClasses } = await import('../jobs/job-registry');
     jobClasses.push(LogJob);
 
     // Act
@@ -118,7 +118,7 @@ describe('WorkerService', () => {
 
   it('should validate job classes and handle inheritance correctly', async () => {
     // Arrange - Mock the job registry with LogJob
-    const { jobClasses } = await import('../job-registry');
+    const { jobClasses } = await import('../jobs/job-registry');
     jobClasses.push(LogJob);
 
     // Mock logger to capture debug messages
@@ -252,7 +252,7 @@ describe('WorkerService', () => {
 
   it('should manage worker lifecycle correctly with start/stop operations', async () => {
     // Arrange - Mock the job registry with LogJob
-    const { jobClasses } = await import('../job-registry');
+    const { jobClasses } = await import('../jobs/job-registry');
     jobClasses.push(LogJob);
 
     const loggerInfoSpy = vi.spyOn(bindings.logger, 'info');

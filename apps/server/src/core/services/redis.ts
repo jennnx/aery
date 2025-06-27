@@ -1,7 +1,7 @@
 import Redis from 'ioredis';
 import type { RedisOptions } from 'ioredis';
-import { getRedisUrl } from './env';
-import type { Env } from './env';
+import { getRedisUrl } from '../infrastructure/env';
+import type { Env } from '../infrastructure/env';
 
 export function createRedisClient(
   envOrUrl: Env | string,

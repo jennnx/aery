@@ -1,5 +1,5 @@
-import { Job, type JobPayload } from '$/core/job';
-import type { AppBindings } from '$/core/types';
+import type { AppBindings } from '$/core/app/types';
+import { Job, type JobPayload } from '$/core/jobs/job';
 import { faker } from '@faker-js/faker';
 import type { Job as BullJob } from 'bullmq';
 import { createMockBindings } from '../helpers';

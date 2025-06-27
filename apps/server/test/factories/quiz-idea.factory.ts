@@ -1,4 +1,4 @@
-import { prisma } from '$/core/prisma';
+import { prisma } from '$/core/services/prisma';
 import {
   QuizArchetype,
   type QuizIdea,

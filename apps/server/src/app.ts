@@ -1,6 +1,6 @@
 import { cors } from 'hono/cors';
-import { aery } from './core/factory';
-import type { AppBindings } from './core/types';
+import { aery } from './core/app/factory';
+import type { AppBindings } from './core/app/types';
 import { authGuard } from './middlewares/auth';
 import { contextMiddleware } from './middlewares/context';
 import { errorHandler } from './middlewares/error';

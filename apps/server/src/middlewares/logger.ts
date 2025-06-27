@@ -1,4 +1,4 @@
-import type { AppContext } from '$/core/types';
+import type { AppContext } from '$/core/app/types';
 import type { MiddlewareHandler } from 'hono';
 
 export const loggerMiddleware = (): MiddlewareHandler<AppContext> => {

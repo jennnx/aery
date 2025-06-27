@@ -1,9 +1,9 @@
 import type { Job as BullJob, JobsOptions, Queue } from 'bullmq';
 import type { Redis } from 'ioredis';
-import { loadEnv } from './env';
+import type { AppBindings } from '../app/types';
+import { loadEnv } from '../infrastructure/env';
+import { createRedisClient } from '../services/redis';
 import { createQueue } from './queue';
-import { createRedisClient } from './redis';
-import type { AppBindings } from './types';
 
 // A map to store queue instances
 const queueInstances = new Map<string, Queue>();

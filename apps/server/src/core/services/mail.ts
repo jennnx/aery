@@ -1,5 +1,5 @@
 import { Resend } from 'resend';
-import type { Env } from './env';
+import type { Env } from '../infrastructure/env';
 
 export interface MailOptions {
   to: string | string[];

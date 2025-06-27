@@ -1,7 +1,7 @@
-import { ForbiddenError } from '$/core/errors';
-import type { LLMs } from '$/core/llms';
-import { safe } from '$/core/safe';
-import type { AppBindings } from '$/core/types';
+import type { AppBindings } from '$/core/app/types';
+import { ForbiddenError } from '$/core/infrastructure/errors';
+import { safe } from '$/core/infrastructure/safe';
+import type { LLMs } from '$/core/services/llms';
 import type {
   BusinessProfile,
   PrismaClient,

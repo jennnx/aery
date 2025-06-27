@@ -1,4 +1,4 @@
-import type { AppBindings } from '$/core/types';
+import type { AppBindings } from '$/core/app/types';
 import type { BusinessProfile } from '$/generated/prisma/client';
 import type { Job as BullJob } from 'bullmq';
 import {

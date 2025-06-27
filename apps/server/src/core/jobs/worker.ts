@@ -1,7 +1,7 @@
 import { Worker } from 'bullmq';
 import type { Logger } from 'pino';
-import { createBindings } from './bindings';
-import type { Env } from './env';
+import { createBindings } from '../app/bindings';
+import type { Env } from '../infrastructure/env';
 import { Job } from './job';
 import { jobClasses } from './job-registry';
 

@@ -1,4 +1,4 @@
-import { aery } from '$/core/factory';
+import { aery } from '$/core/app/factory';
 import { HealthService } from './health.service';
 
 const healthRouter = aery().get('/', async c => {

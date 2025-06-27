@@ -1,6 +1,6 @@
-import { AppError } from '$/core/errors';
-import { aery } from '$/core/factory';
-import type { AppBindings, AppContext } from '$/core/types';
+import { aery } from '$/core/app/factory';
+import type { AppBindings, AppContext } from '$/core/app/types';
+import { AppError } from '$/core/infrastructure/errors';
 import type { Context, Hono } from 'hono';
 import { AuthService } from './auth.service';
 

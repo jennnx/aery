@@ -1,5 +1,5 @@
 import cron, { type ScheduledTask } from 'node-cron';
-import type { Logger } from './logger';
+import type { Logger } from '../infrastructure/logger';
 
 export interface CronJob {
   name: string;

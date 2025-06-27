@@ -1,6 +1,6 @@
 import { createMockBindings } from '$/../test/helpers';
-import { safe } from '$/core/safe';
-import type { AppBindings } from '$/core/types';
+import type { AppBindings } from '$/core/app/types';
+import { safe } from '$/core/infrastructure/safe';
 import { WorkOS } from '@workos-inc/node';
 import { assert, afterAll, beforeAll, describe, expect, it } from 'vitest';
 

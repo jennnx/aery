@@ -1,7 +1,7 @@
-import type { CronManager } from '$/core/cron';
-import { loadEnv } from '$/core/env';
-import type { AppBindings } from '$/core/types';
-import type { WorkerService } from '$/core/worker';
+import type { AppBindings } from '$/core/app/types';
+import { loadEnv } from '$/core/infrastructure/env';
+import type { WorkerService } from '$/core/jobs/worker';
+import type { CronManager } from '$/core/scheduling/cron';
 import type { PrismaClient } from '$/generated/prisma/client';
 import type { PerplexityService } from '$/services/perplexity.service';
 import type { Redis } from 'ioredis';

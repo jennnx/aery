@@ -1,12 +1,12 @@
 import { createPerplexityService } from '$/services/perplexity.service';
-import { createCronManager } from './cron';
-import { loadEnv } from './env';
-import { createLLMs } from './llms';
-import { createLogger } from './logger';
-import { prisma } from './prisma';
-import { createRedisClient } from './redis';
+import { loadEnv } from '../infrastructure/env';
+import { createLogger } from '../infrastructure/logger';
+import { WorkerService } from '../jobs/worker';
+import { createCronManager } from '../scheduling/cron';
+import { createLLMs } from '../services/llms';
+import { prisma } from '../services/prisma';
+import { createRedisClient } from '../services/redis';
 import type { AppBindings } from './types';
-import { WorkerService } from './worker';
 
 export function createBindings(overrides?: Partial<AppBindings>): AppBindings {
   const env = loadEnv();

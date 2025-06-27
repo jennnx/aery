@@ -1,4 +1,4 @@
-import type { AppBindings } from '$/core/types';
+import type { AppBindings } from '$/core/app/types';
 import { createMockBindings } from 'test/helpers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PerplexityService } from '../perplexity.service';

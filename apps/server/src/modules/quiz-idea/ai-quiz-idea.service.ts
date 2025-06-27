@@ -1,5 +1,5 @@
-import type { LLMs } from '$/core/llms';
-import { safe } from '$/core/safe';
+import { safe } from '$/core/infrastructure/safe';
+import type { LLMs } from '$/core/services/llms';
 import type { PrismaClient } from '$/generated/prisma/client';
 import { generateObject } from 'ai';
 import type { Logger } from 'pino';

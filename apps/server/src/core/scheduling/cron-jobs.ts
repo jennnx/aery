@@ -1,5 +1,5 @@
 import type { CronManager } from './cron';
-// import type { AppBindings } from './types';
+// import type { AppBindings } from '../app/types';
 
 /**
  * Register all cron jobs for the application.
