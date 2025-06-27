@@ -211,7 +211,7 @@ export const loadEnv = () => EnvSchema.parse(process.env);
 
 ## Background Jobs
 
-Use the CLI to create a new job file inside a module. The `WorkerService` will automatically find and run it.
+Use the CLI to create a new job file inside a module. Jobs must be registered in the job registry to work in production.
 
 **1. Generate the Job**
 
@@ -243,7 +243,22 @@ export default class SyncInventoryJob extends Job<SyncInventoryPayload> {
 }
 ```
 
-**3. Dispatch the Job**
+**3. Register the Job (REQUIRED)**
+
+Add your job to the job registry in `src/core/job-registry.ts`:
+
+```typescript
+import SyncInventoryJob from '$/modules/product/jobs/sync-inventory.job';
+
+export const jobClasses = [
+  // ... existing jobs
+  SyncInventoryJob,
+];
+```
+
+This step is **critical** for production deployments. Without it, your job won't be included in the bundle and will fail at runtime.
+
+**4. Dispatch the Job**
 
 Instantiate your job class and call `.dispatch()` from anywhere in your app (e.g., in a service).
 

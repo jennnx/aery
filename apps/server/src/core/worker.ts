@@ -1,9 +1,9 @@
 import { Worker } from 'bullmq';
-import fg from 'fast-glob';
 import type { Logger } from 'pino';
 import { createBindings } from './bindings';
 import type { Env } from './env';
 import { Job } from './job';
+import { jobClasses } from './job-registry';
 
 export class WorkerService {
   public workers: Worker[] = [];
@@ -15,16 +15,9 @@ export class WorkerService {
 
   async start() {
     this.logger.info('Starting worker service...');
-    const jobFiles = await fg('src/modules/**/*.job.ts', {
-      absolute: true,
-    });
     const bindings = createBindings();
 
-    for (const file of jobFiles) {
-      this.logger.debug(`Found job file: ${file}`);
-      const module = await import(file);
-      const JobClass = module.default;
-
+    for (const JobClass of jobClasses) {
       if (
         JobClass &&
         Object.prototype.isPrototypeOf.call(Job.prototype, JobClass.prototype)

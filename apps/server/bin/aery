@@ -447,6 +447,19 @@ Creates a new BullMQ job and a test file for it.
     }
     \`\`\`
 
+**IMPORTANT: After creating this job, you MUST:**
+1. Add the job to \`src/core/job-registry.ts\`:
+   \`\`\`typescript
+   import ${pascalJob}Job from '$/modules/${kebabModule}/jobs/${kebabJob}.job';
+   
+   export const jobClasses = [
+     // ... existing jobs
+     ${pascalJob}Job,
+   ];
+   \`\`\`
+   
+This ensures the job is included in the production bundle.
+
 2.  \`src/modules/${kebabModule}/jobs/tests/${kebabJob}.job.test.ts\`:
     
     \`\`\`typescript

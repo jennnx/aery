@@ -1,7 +1,6 @@
-import { resolve } from 'node:path';
 import { Job } from '$/core/job';
+import LogJob from '$/modules/health/jobs/log.job';
 import { Worker } from 'bullmq';
-import fg from 'fast-glob';
 import {
   FailingJob,
   InvalidJob,
@@ -14,7 +13,6 @@ import { createMockBindings } from '../../../test/helpers';
 import type { AppBindings } from '../types';
 import { WorkerService } from '../worker';
 
-vi.mock('fast-glob');
 vi.mock('bullmq', () => {
   const Worker = vi.fn();
   Worker.prototype.close = vi.fn();
@@ -24,35 +22,42 @@ vi.mock('bullmq', () => {
   return { Worker, Queue };
 });
 
+// Mock the job registry
+vi.mock('../job-registry', () => {
+  return {
+    jobClasses: [],
+  };
+});
+
 describe('WorkerService', () => {
   let bindings: AppBindings;
   let workerService: WorkerService;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     bindings = createMockBindings();
     workerService = new WorkerService(bindings.logger, bindings.env);
     vi.clearAllMocks();
+    // Clear the job registry before each test
+    const { jobClasses } = await import('../job-registry');
+    jobClasses.length = 0;
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     vi.restoreAllMocks();
+    // Clear the job registry after each test
+    const { jobClasses } = await import('../job-registry');
+    jobClasses.length = 0;
   });
 
   it('should discover and start workers', async () => {
-    // Arrange
-    const jobPath = resolve(
-      process.cwd(),
-      'src/modules/health/jobs/log.job.ts'
-    );
-    vi.mocked(fg).mockResolvedValue([jobPath]);
+    // Arrange - Mock the job registry with LogJob
+    const { jobClasses } = await import('../job-registry');
+    jobClasses.push(LogJob);
 
     // Act
     await workerService.start();
 
     // Assert
-    expect(fg).toHaveBeenCalledWith('src/modules/**/*.job.ts', {
-      absolute: true,
-    });
     expect(Worker).toHaveBeenCalledTimes(1);
     expect(Worker).toHaveBeenCalledWith('log-job', expect.any(Function), {
       connection: {
@@ -112,13 +117,9 @@ describe('WorkerService', () => {
   });
 
   it('should validate job classes and handle inheritance correctly', async () => {
-    // Arrange - Test the inheritance check logic directly
-    const validJobPath = resolve(
-      process.cwd(),
-      'src/modules/health/jobs/log.job.ts'
-    );
-
-    vi.mocked(fg).mockResolvedValue([validJobPath]);
+    // Arrange - Mock the job registry with LogJob
+    const { jobClasses } = await import('../job-registry');
+    jobClasses.push(LogJob);
 
     // Mock logger to capture debug messages
     const loggerDebugSpy = vi.spyOn(bindings.logger, 'debug');
@@ -127,10 +128,6 @@ describe('WorkerService', () => {
     await workerService.start();
 
     // Assert - Valid job should create a worker
-    expect(fg).toHaveBeenCalledWith('src/modules/**/*.job.ts', {
-      absolute: true,
-    });
-
     expect(Worker).toHaveBeenCalledTimes(1);
     expect(Worker).toHaveBeenCalledWith('log-job', expect.any(Function), {
       connection: {
@@ -143,10 +140,7 @@ describe('WorkerService', () => {
 
     expect(workerService.workers).toHaveLength(1);
 
-    // Should log discovery and worker creation
-    expect(loggerDebugSpy).toHaveBeenCalledWith(
-      `Found job file: ${validJobPath}`
-    );
+    // Should log worker creation
     expect(loggerDebugSpy).toHaveBeenCalledWith(
       'Starting worker for job: log-job'
     );
@@ -257,13 +251,9 @@ describe('WorkerService', () => {
   });
 
   it('should manage worker lifecycle correctly with start/stop operations', async () => {
-    // Arrange - Use only the existing job file
-    const jobPath = resolve(
-      process.cwd(),
-      'src/modules/health/jobs/log.job.ts'
-    );
-
-    vi.mocked(fg).mockResolvedValue([jobPath]);
+    // Arrange - Mock the job registry with LogJob
+    const { jobClasses } = await import('../job-registry');
+    jobClasses.push(LogJob);
 
     const loggerInfoSpy = vi.spyOn(bindings.logger, 'info');
 
@@ -287,6 +277,9 @@ describe('WorkerService', () => {
     // Act - Restart workers (testing restart capability)
     vi.clearAllMocks(); // Clear previous calls
     loggerInfoSpy.mockClear();
+    // Clear and re-add job to registry
+    jobClasses.length = 0;
+    jobClasses.push(LogJob);
     await workerService.start();
 
     // Assert - Should start worker again (new instance)
