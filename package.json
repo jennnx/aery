@@ -11,7 +11,8 @@
     "typecheck": "pnpm -r build:types && pnpm -r typecheck",
     "check": "pnpm run typecheck && pnpm -r check",
     "check:fix": "pnpm -r lint && pnpm -r format && pnpm run typecheck",
-    "clean": "pnpm -r clean"
+    "clean": "pnpm -r clean",
+    "test": "pnpm -r test"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
