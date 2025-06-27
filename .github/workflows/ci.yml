@@ -43,7 +43,7 @@ env:
 jobs:
   quality:
     name: Code Quality
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v4
 
@@ -51,7 +51,7 @@ jobs:
         with:
           version: ${{ env.PNPM_VERSION }}
 
-      - uses: actions/setup-node@v4
+      - uses: useblacksmith/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "pnpm"
@@ -68,7 +68,7 @@ jobs:
 
   test:
     name: Unit Tests
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     needs: quality
 
     services:
@@ -102,7 +102,7 @@ jobs:
         with:
           version: ${{ env.PNPM_VERSION }}
 
-      - uses: actions/setup-node@v4
+      - uses: useblacksmith/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "pnpm"
@@ -120,7 +120,7 @@ jobs:
 
   e2e:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     needs: quality
 
     services:
@@ -154,7 +154,7 @@ jobs:
         with:
           version: ${{ env.PNPM_VERSION }}
 
-      - uses: actions/setup-node@v4
+      - uses: useblacksmith/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "pnpm"
@@ -169,7 +169,7 @@ jobs:
 
       # Cache server build
       - name: Cache server build
-        uses: actions/cache@v4
+        uses: useblacksmith/cache@v5
         id: server-cache
         with:
           path: apps/server/dist
@@ -177,7 +177,7 @@ jobs:
 
       # Cache client build
       - name: Cache client build
-        uses: actions/cache@v4
+        uses: useblacksmith/cache@v5
         id: client-cache
         with:
           path: apps/client/dist
@@ -206,7 +206,7 @@ jobs:
 
       # Cache Playwright browsers
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: useblacksmith/cache@v5
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
