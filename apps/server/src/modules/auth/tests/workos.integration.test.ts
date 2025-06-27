@@ -1,7 +1,8 @@
 import { createMockBindings } from '$/../test/helpers';
+import { safe } from '$/core/safe';
 import type { AppBindings } from '$/core/types';
 import { WorkOS } from '@workos-inc/node';
-import { assert, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, assert, beforeAll, describe, expect, it } from 'vitest';
 
 describe.sequential('WorkOS', () => {
   let bindings: AppBindings;
@@ -11,12 +12,21 @@ describe.sequential('WorkOS', () => {
   const testLastName = 'User';
   const testPassword = '178db09727$46dc79';
   let testUserId: string | undefined;
+  const testExternalId = '00000000-0000-0000-0000-000000000000';
 
-  beforeAll(() => {
+  beforeAll(async () => {
     bindings = createMockBindings();
     workos = new WorkOS(bindings.env.WORKOS_API_KEY, {
       clientId: bindings.env.WORKOS_CLIENT_ID,
     });
+
+    // Delete test user if exists for some reason
+    const [userOk, user] = await safe(
+      workos.userManagement.getUserByExternalId(testExternalId)
+    );
+    if (userOk && user) {
+      await safe(workos.userManagement.deleteUser(user.id));
+    }
   });
 
   it('should create a new user', async () => {
@@ -25,6 +35,7 @@ describe.sequential('WorkOS', () => {
       firstName: testFirstName,
       lastName: testLastName,
       password: testPassword,
+      externalId: testExternalId,
     });
 
     expect(user).toBeDefined();
@@ -38,5 +49,20 @@ describe.sequential('WorkOS', () => {
     assert(testUserId);
     const deleted = await workos.userManagement.deleteUser(testUserId);
     expect(deleted).toBeUndefined();
+  });
+
+  afterAll(async () => {
+    if (!testUserId) {
+      const [userOk, user] = await safe(
+        workos.userManagement.getUserByExternalId(testExternalId)
+      );
+      if (userOk && user) {
+        testUserId = user.id;
+      } else {
+        // Already deleted, no further action needed
+        return;
+      }
+    }
+    await safe(workos.userManagement.deleteUser(testUserId));
   });
 });

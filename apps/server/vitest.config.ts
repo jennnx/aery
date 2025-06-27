@@ -8,5 +8,12 @@ export default defineConfig({
       $: path.resolve(__dirname, 'src'),
     },
     setupFiles: ['./test/setup.ts'],
+    // Exclude integration tests by default
+    exclude: [
+      'node_modules',
+      'dist',
+      '**/*.integration.test.ts',
+      '**/*.integration.test.js',
+    ],
   },
 });

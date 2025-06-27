@@ -37,7 +37,11 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset",
-    "test": "vitest --run"
+    "test": "vitest --run",
+    "test:integration": "vitest --run --config vitest.config.integration.ts",
+    "test:all": "pnpm test && pnpm test:integration",
+    "test:watch": "vitest",
+    "test:watch:integration": "vitest --config vitest.config.integration.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^1.2.12",

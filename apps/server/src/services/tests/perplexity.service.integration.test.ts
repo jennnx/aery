@@ -19,7 +19,8 @@ describe('AIBusinessProfilingService', () => {
   describe('performResearch', () => {
     it('should return content with thinking separated', async () => {
       const result = await service.performResearch(
-        'Give me a brief overview on the historic capitols of France.'
+        'Give me a brief overview on the historic capitols of France.',
+        { reasoning_effort: 'low' }
       );
       console.log('Content:', result.content);
       console.log('Thinking length:', result.thinking.length);
