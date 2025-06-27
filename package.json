@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm -r build",
+    "build": "pnpm -r build:types && pnpm -r build",
     "dev": "concurrently -n client,server -c blue,green \"pnpm --filter @summon-aery/zen-client dev\" \"pnpm --filter @summon-aery/zen-server dev\"",
     "lint": "pnpm -r lint",
     "format": "pnpm -r format",

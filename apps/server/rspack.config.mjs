@@ -13,7 +13,9 @@ export default defineConfig({
   output: {
     path: resolve(__dirname, 'dist'),
     filename: '[name].js',
-    clean: true,
+    clean: {
+      keep: /types\.d\.ts$/, // Keep the generated types file
+    },
     module: true,
     library: {
       type: 'module',

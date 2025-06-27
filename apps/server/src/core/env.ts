@@ -6,7 +6,7 @@ const EnvSchema = z.object({
 
   // Redis
   REDIS_HOST: z.string().default('127.0.0.1'),
-  REDIS_PASSWORD: z.string(),
+  REDIS_PASSWORD: z.string().optional(),
   REDIS_PORT: z.string().transform(Number).default('6379'),
 
   // Mail
@@ -48,5 +48,8 @@ export function loadEnv(): Env {
 }
 
 export function getRedisUrl(env: Env): string {
-  return `redis://:${env.REDIS_PASSWORD}@${env.REDIS_HOST}:${env.REDIS_PORT}`;
+  if (env.REDIS_PASSWORD) {
+    return `redis://:${env.REDIS_PASSWORD}@${env.REDIS_HOST}:${env.REDIS_PORT}`;
+  }
+  return `redis://${env.REDIS_HOST}:${env.REDIS_PORT}`;
 }

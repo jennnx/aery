@@ -58,6 +58,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Build server types for client
+        run: |
+          cd apps/server
+          pnpm build:types
+
       - name: Run quality checks
         run: pnpm check
 
@@ -177,6 +182,13 @@ jobs:
         with:
           path: apps/client/dist
           key: client-build-${{ runner.os }}-${{ hashFiles('apps/client/src/**/*.ts', 'apps/client/src/**/*.vue', 'apps/client/package.json', 'apps/client/vite.config.ts') }}
+
+      # Build server types (always needed for client)
+      - name: Build server types
+        run: |
+          cd apps/server
+          pnpm db:generate
+          pnpm build:types
 
       # Build server if not cached
       - name: Build server
