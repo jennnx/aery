@@ -212,16 +212,18 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('apps/client/package.json') }}
 
-      - name: Install Playwright browsers
-        run: |
-          cd apps/client
-          pnpm exec playwright install chromium firefox webkit
-
+      # Always install system dependencies (they're OS-specific)
       - name: Install Playwright system dependencies
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: |
           cd apps/client
           pnpm exec playwright install-deps chromium firefox webkit
+
+      # Install browsers only if not cached
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: |
+          cd apps/client
+          pnpm exec playwright install chromium firefox webkit
 
       # Start backend server
       - name: Start backend server
