@@ -43,9 +43,9 @@ const selectedCategory = computed(() => {
 </script>
 
 <template>
-  <Combobox 
-    :model-value="modelValue" 
-    @update:model-value="(val) => emit('update:modelValue', typeof val === 'string' ? val : '')" 
+  <Combobox
+    :model-value="modelValue"
+    @update:model-value="(val) => emit('update:modelValue', typeof val === 'string' ? val : '')"
     by="value"
   >
     <ComboboxAnchor as-child>

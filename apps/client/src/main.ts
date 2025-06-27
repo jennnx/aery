@@ -18,7 +18,7 @@ app.use(createPinia())
 app.use(router)
 app.use(PiniaColada, {
   plugins: [
-    PiniaColadaRetry({ retry: 0}), // Default retry config
+    PiniaColadaRetry({ retry: 0 }), // Default retry config
     PiniaColadaAutoRefetch({ autoRefetch: false }), // Disabled globally
   ],
 })

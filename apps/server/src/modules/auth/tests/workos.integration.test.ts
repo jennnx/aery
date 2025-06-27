@@ -2,7 +2,7 @@ import { createMockBindings } from '$/../test/helpers';
 import { safe } from '$/core/safe';
 import type { AppBindings } from '$/core/types';
 import { WorkOS } from '@workos-inc/node';
-import { afterAll, assert, beforeAll, describe, expect, it } from 'vitest';
+import { assert, afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 describe.sequential('WorkOS', () => {
   let bindings: AppBindings;

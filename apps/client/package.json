@@ -14,7 +14,12 @@
     "lint:oxlint": "oxlint . --fix -D correctness --ignore-path .gitignore",
     "lint:eslint": "eslint . --fix",
     "lint": "run-s lint:*",
-    "format": "prettier --write src/"
+    "format": "prettier --write src/",
+    "check": "run-s check:*",
+    "check:lint": "oxlint . -D correctness --ignore-path .gitignore && eslint . --max-warnings 0",
+    "check:format": "prettier --check src/",
+    "check:typecheck": "vue-tsc --build --noEmit",
+    "check:fix": "run-s lint format typecheck"
   },
   "dependencies": {
     "@pinia/colada": "^0.17.1",
