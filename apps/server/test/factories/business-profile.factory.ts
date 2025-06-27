@@ -1,4 +1,4 @@
-import { prisma } from '$/core/prisma';
+import { prisma } from '$/core/services/prisma';
 import type { BusinessProfile } from '$/generated/prisma/zod';
 import { faker } from '@faker-js/faker';
 
