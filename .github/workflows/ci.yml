@@ -195,6 +195,7 @@ jobs:
       # Cache Playwright browsers
       - name: Cache Playwright browsers
         uses: actions/cache@v4
+        id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('apps/client/package.json') }}
@@ -202,7 +203,13 @@ jobs:
       - name: Install Playwright browsers
         run: |
           cd apps/client
-          pnpm exec playwright install --with-deps chromium firefox webkit
+          pnpm exec playwright install chromium firefox webkit
+      
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: |
+          cd apps/client
+          pnpm exec playwright install-deps chromium firefox webkit
       
       # Start backend server
       - name: Start backend server
@@ -219,14 +226,19 @@ jobs:
         run: |
           echo "Waiting for backend on port 8282..."
           for i in {1..30}; do
-            if curl -s http://localhost:8282/health > /dev/null 2>&1; then
-              echo "Backend is ready!"
+            if curl -sf http://localhost:8282/health > /dev/null; then
+              echo "✓ Backend is ready!"
               break
             fi
             if [ $i -eq 30 ]; then
-              echo "Backend failed to start"
+              echo "✗ Backend failed to start after 60 seconds"
+              echo "Checking if process is still running..."
+              if [ -f server.pid ] && ! kill -0 $(cat server.pid) 2>/dev/null; then
+                echo "Server process died. Check logs above for errors."
+              fi
               exit 1
             fi
+            echo "  Attempt $i/30..."
             sleep 2
           done
       
