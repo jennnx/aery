@@ -227,6 +227,7 @@ jobs:
       - name: Start backend server
         run: |
           cd apps/server
+          touch .env  # Create empty .env file for --env-file flag
           pnpm start &
           echo $! > ../../server.pid
         env:
