@@ -21,7 +21,7 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env  src/server.ts",
     "build": "rspack build",
-    "build:types": "dts-bundle-generator --config dts-bundle-generator.config.js",
+    "build:types": "pnpm db:generate && dts-bundle-generator --config dts-bundle-generator.config.js",
     "start": "node --env-file=.env dist/server.js",
     "lint": "biome lint --write .",
     "format": "biome format --write .",
@@ -29,7 +29,7 @@
     "check": "biome check . && tsc --noEmit",
     "check:fix": "biome check --write . && tsc --noEmit",
     "clean": "rm -rf dist",
-    "db:generate": "prisma generate",
+    "db:generate": "prisma generate && ./scripts/fix-zod-types.sh",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:push": "prisma db push",
