@@ -1,7 +1,7 @@
 import { generateText } from 'ai';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createLLMs } from '../llms';
-import type { LLMs } from '../llms';
+import { createLLMs } from '../services/llms';
+import type { LLMs } from '../services/llms';
 
 /**
  * Integration tests for LLM providers

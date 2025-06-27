@@ -1,6 +1,6 @@
-import { ForbiddenError, NotFoundError } from '$/core/errors';
-import { createQueue } from '$/core/queue';
-import { safe } from '$/core/safe';
+import { ForbiddenError, NotFoundError } from '$/core/infrastructure/errors';
+import { createQueue } from '$/core/jobs/queue';
+import { safe } from '$/core/infrastructure/safe';
 import type { PrismaClient } from '$/generated/prisma/client';
 import type { BusinessProfile } from '$/generated/prisma/client';
 import type { User } from '$/generated/prisma/client';

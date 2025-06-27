@@ -1,7 +1,7 @@
-import { AppError, NotFoundError } from '$/core/errors';
-import { aery } from '$/core/factory';
-import { safe } from '$/core/safe';
-import type { AppBindings, AppContext } from '$/core/types';
+import { AppError, NotFoundError } from '$/core/infrastructure/errors';
+import { aery } from '$/core/app/factory';
+import { safe } from '$/core/infrastructure/safe';
+import type { AppBindings, AppContext } from '$/core/app/types';
 import { zValidator } from '@hono/zod-validator';
 import type { Hono } from 'hono';
 import { AIBusinessProfilingService } from './ai-business-profiling.service';

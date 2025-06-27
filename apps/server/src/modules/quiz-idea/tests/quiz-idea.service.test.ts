@@ -1,5 +1,5 @@
 import { createMockBindings } from '$/../test/helpers';
-import type { AppBindings } from '$/core/types';
+import type { AppBindings } from '$/core/app/types';
 import { QuizType, type User } from '$/generated/prisma/client';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { QuizIdeaService } from '../quiz-idea.service';

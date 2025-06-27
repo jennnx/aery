@@ -1,6 +1,6 @@
-import type { Env } from '$/core/env';
-import { InternalError } from '$/core/errors';
-import { safe } from '$/core/safe';
+import type { Env } from '$/core/infrastructure/env';
+import { InternalError } from '$/core/infrastructure/errors';
+import { safe } from '$/core/infrastructure/safe';
 import type { Logger } from 'pino';
 
 export interface PerplexityMessage {

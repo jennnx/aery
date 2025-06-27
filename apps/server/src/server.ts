@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 import { createApp } from './app';
-import { createBindings } from './core/bindings';
-import { loadEnv } from './core/env';
+import { createBindings } from './core/app/bindings';
+import { loadEnv } from './core/infrastructure/env';
 // import ProfileBusinessJob from './modules/business-profile/jobs/profile-business.job';
 // import { registerCronJobs } from './core/cron-jobs';
 
