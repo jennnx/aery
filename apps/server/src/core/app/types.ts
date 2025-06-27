@@ -3,10 +3,10 @@ import type { User } from '$/generated/prisma/client';
 import type { PerplexityService } from '$/services/perplexity.service';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
-import type { CronManager } from '../scheduling/cron';
 import type { loadEnv } from '../infrastructure/env';
-import type { LLMs } from '../services/llms';
 import type { WorkerService } from '../jobs/worker';
+import type { CronManager } from '../scheduling/cron';
+import type { LLMs } from '../services/llms';
 
 export type AppBindings = {
   prisma: PrismaClient;

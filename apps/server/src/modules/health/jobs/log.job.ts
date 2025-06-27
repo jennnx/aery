@@ -1,5 +1,5 @@
-import { Job, type JobPayload } from '$/core/jobs/job';
 import type { AppBindings } from '$/core/app/types';
+import { Job, type JobPayload } from '$/core/jobs/job';
 import type { Job as BullJob } from 'bullmq';
 
 export type LogJobPayload = {

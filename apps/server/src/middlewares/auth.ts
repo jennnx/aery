@@ -1,6 +1,6 @@
+import type { AppContext } from '$/core/app/types';
 import { AuthError } from '$/core/infrastructure/errors';
 import { safe } from '$/core/infrastructure/safe';
-import type { AppContext } from '$/core/app/types';
 import { ActiveProfileService } from '$/modules/business-profile/active-profile.service';
 import { BusinessProfileService } from '$/modules/business-profile/business-profile.service';
 import { WorkOS } from '@workos-inc/node';

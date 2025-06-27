@@ -1,5 +1,5 @@
-import { AppError, InternalError } from '$/core/infrastructure/errors';
 import type { AppContext } from '$/core/app/types';
+import { AppError, InternalError } from '$/core/infrastructure/errors';
 import type { ErrorHandler } from 'hono';
 import type { StatusCode } from 'hono/utils/http-status';
 import { ZodError } from 'zod';
