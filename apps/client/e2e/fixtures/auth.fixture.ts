@@ -15,14 +15,12 @@ export type AuthFixtures = {
 // Extend base test with auth fixtures
 export const authTest = base.extend<AuthFixtures>({
   // Use pre-seeded regular test user
-   
-  testUser: async ({}, use) => {
+  testUser: async (_, use) => {
     await use(TEST_USERS.regularUser);
   },
 
   // Use pre-seeded admin test user  
-   
-  adminUser: async ({}, use) => {
+  adminUser: async (_, use) => {
     await use(TEST_USERS.adminUser);
   },
 
