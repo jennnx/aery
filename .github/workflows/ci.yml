@@ -208,6 +208,7 @@ jobs:
       - name: Seed database
         run: |
           cd apps/server
+          touch .env
           pnpm db:seed
 
       # Cache Playwright browsers
