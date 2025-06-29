@@ -97,14 +97,36 @@ export default defineConfig({
   // outputDir: 'test-results/',
 
   /* Run your local dev server before starting the tests */
-  webServer: {
-    /**
-     * Use the dev server by default for faster feedback loop.
-     * Use the preview server on CI for more realistic testing.
-     * Playwright will re-use the local server if there is already a dev-server running.
-     */
-    command: process.env.CI ? 'pnpm run preview' : 'pnpm run dev',
-    port: process.env.CI ? 4173 : 5173,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      /**
+       * Frontend server
+       * Use the dev server by default for faster feedback loop.
+       * Use the preview server on CI for more realistic testing.
+       * Playwright will re-use the local server if there is already a dev-server running.
+       */
+      command: process.env.CI ? 'pnpm run preview' : 'pnpm run dev',
+      port: process.env.CI ? 4173 : 5173,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60 * 1000, // 60 seconds
+    },
+    {
+      /**
+       * Backend server
+       * Required for authentication and API calls
+       */
+      command: process.env.CI
+        ? 'cd ../server && pnpm start'
+        : 'cd ../server && pnpm dev',
+      port: 8282,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60 * 1000, // 60 seconds
+      env: {
+        E2E_TEST_MODE: 'true',
+        NODE_ENV: process.env.CI ? 'production' : process.env.NODE_ENV || 'development',
+        // Pass through all environment variables in CI
+        ...(process.env.CI ? process.env : {}),
+      },
+    },
+  ],
 })

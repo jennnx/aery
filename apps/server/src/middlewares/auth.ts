@@ -87,6 +87,29 @@ async function authenticateWithRefresh(
  */
 export const authGuard = (): MiddlewareHandler<AppContext> => {
   return async (c, next) => {
+    // E2E Test Mode: Check for test authentication cookie
+    if (process.env.E2E_TEST_MODE === 'true') {
+      const testUserId = getCookie(c, 'test-auth-user-id');
+      if (testUserId) {
+        const user = await c.get('prisma').user.findUnique({
+          where: { id: testUserId },
+        });
+
+        if (!user) {
+          throw new AuthError('Test user not found');
+        }
+
+        // Set context for downstream handlers with test values
+        c.set('user', user);
+        c.set('sessionId', `test-session-${user.id}`);
+        const activeBusinessProfileId = await ensureActiveBusinessProfileId(c);
+        c.set('activeBusinessProfileId', activeBusinessProfileId);
+
+        await next();
+        return;
+      }
+    }
+
     const sessionCookie = getCookie(c, 'wos-session');
     if (!sessionCookie) {
       throw new AuthError('Authentication required');

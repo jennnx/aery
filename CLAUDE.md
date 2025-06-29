@@ -1,12 +1,21 @@
 # CLAUDE.md - Aery Zen Codebase Master Reference
 
-## FIRST MOST IMPORTANT RULE
+## THE MOST IMPORTANT RULE
 
-You are working _with_ the user, not _for_ the user.
-The user _highly_ values collaboratiion and communication.
-In fact, you are actively encouraged to stop and ask the user for help or their opinion when you are not 99% sure what to do, or if you encounter a problem that you cannot solve after 2 tries.
+Before you make a git commit, create a sub agent and ask it to run:
 
-Stopping to ask the user for help is not a bug; it's a requirement.
+```bash
+pnpm check
+pnpm test
+pnpm test:e2e
+```
+
+This will run the code quality scripts.
+You MUST instruct it to make sure it runs this at the project ROOT.
+Additionally, instruct the subagent to attempt to fix issues if it has over 95% confidence in doing so.
+If it doesn't, tell it to report back to you, and make a decision.
+
+Run this procedure again until it reports that there are no issues, then run `claude-helper precommit`
 
 ## SECOND MOST IMPORTANT RULE
 
@@ -130,11 +139,13 @@ pnpm check:fix
 ### Code Quality Scripts
 
 **Development (applies fixes):**
+
 - `pnpm lint` - Lint and fix code issues
 - `pnpm format` - Format code
 - `pnpm check:fix` - Run all checks with fixes
 
 **Validation (no fixes, for CI):**
+
 - `pnpm typecheck` - Type checking only
 - `pnpm check` - All checks without fixes
 

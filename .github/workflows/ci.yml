@@ -204,6 +204,13 @@ jobs:
           cd apps/client
           pnpm build
 
+      # Seed database with test users
+      - name: Seed database
+        run: |
+          cd apps/server
+          touch .env
+          pnpm db:seed
+
       # Cache Playwright browsers
       - name: Cache Playwright browsers
         uses: useblacksmith/cache@v5
@@ -225,43 +232,15 @@ jobs:
           cd apps/client
           pnpm exec playwright install chromium firefox webkit
 
-      # Start backend server
-      - name: Start backend server
-        run: |
-          cd apps/server
-          touch .env  # Create empty .env file for --env-file flag
-          pnpm start &
-          echo $! > ../../server.pid
-        env:
-          NODE_ENV: production # Override for production server
-          AERY_CLIENT_URL: http://localhost:4173 # Override for preview
-
-      # Wait for backend to be ready
-      - name: Wait for backend
-        run: |
-          echo "Waiting for backend on port 8282..."
-          for i in {1..30}; do
-            if curl -sf http://localhost:8282/health > /dev/null; then
-              echo "✓ Backend is ready!"
-              break
-            fi
-            if [ $i -eq 30 ]; then
-              echo "✗ Backend failed to start after 60 seconds"
-              echo "Checking if process is still running..."
-              if [ -f server.pid ] && ! kill -0 $(cat server.pid) 2>/dev/null; then
-                echo "Server process died. Check logs above for errors."
-              fi
-              exit 1
-            fi
-            echo "  Attempt $i/30..."
-            sleep 2
-          done
-
-      # Run E2E tests (Playwright will start the frontend preview server)
+      # Run E2E tests (Playwright will start both frontend and backend servers)
       - name: Run E2E tests
         run: |
           cd apps/client
           pnpm test:e2e
+        env:
+          E2E_TEST_MODE: 'true'
+          NODE_ENV: production
+          AERY_CLIENT_URL: http://localhost:4173
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
@@ -270,12 +249,3 @@ jobs:
           name: playwright-report
           path: apps/client/playwright-report/
           retention-days: 7
-
-      # Cleanup
-      - name: Stop backend server
-        if: always()
-        run: |
-          if [ -f server.pid ]; then
-            kill $(cat server.pid) 2>/dev/null || true
-            rm server.pid
-          fi

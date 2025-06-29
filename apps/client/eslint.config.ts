@@ -38,6 +38,9 @@ export default defineConfigWithVueTs(
   {
     ...pluginPlaywright.configs['flat/recommended'],
     files: ['e2e/**/*.{test,spec}.{js,ts,jsx,tsx}'],
+    rules: {
+      'playwright/no-standalone-expect': 'off',
+    },
   },
   ...pluginOxlint.configs['flat/recommended'],
   skipFormatting,
