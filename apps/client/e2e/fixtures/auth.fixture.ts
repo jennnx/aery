@@ -15,12 +15,14 @@ export type AuthFixtures = {
 // Extend base test with auth fixtures
 export const authTest = base.extend<AuthFixtures>({
   // Use pre-seeded regular test user
-  testUser: async (_, use) => {
+  // oxlint-disable-next-line no-empty-pattern
+  testUser: async ({}, use: (value: TestUser) => Promise<void>) => {
     await use(TEST_USERS.regularUser);
   },
 
   // Use pre-seeded admin test user  
-  adminUser: async (_, use) => {
+  // oxlint-disable-next-line no-empty-pattern
+  adminUser: async ({}, use: (value: TestUser) => Promise<void>) => {
     await use(TEST_USERS.adminUser);
   },
 
