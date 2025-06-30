@@ -2,7 +2,7 @@
 
 ## THE MOST IMPORTANT RULE
 
-Before you make a git commit, create a sub agent and ask it to run:
+Before you make a git commit, make sure to run quality checks at the root of the monorepo:
 
 ```bash
 pnpm check
@@ -10,18 +10,10 @@ pnpm test
 pnpm test:e2e
 ```
 
-This will run the code quality scripts.
-You MUST instruct it to make sure it runs this at the project ROOT.
-Additionally, instruct the subagent to attempt to fix issues if it has over 95% confidence in doing so.
-If it doesn't, tell it to report back to you, and make a decision.
-
+If there are any failures -- and I mean ANY -- regardless of whether it's relevant to your work or not, STOP.
 Run this procedure again until it reports that there are no issues, then run `claude-helper precommit`
 
-## SECOND MOST IMPORTANT RULE
-
-When creating "sub agents" to offload tasks to, you MUST include in their directions to read every CLAUDE.md file in the codebase. Otherwise, while _you_ may remember the important rules, the sub agent will not.
-
-## THIRD MOST IMPORTANT RULE
+## NEXT MOST IMPORTANT RULE
 
 This is a typescript codebase.
 
@@ -167,17 +159,6 @@ The application is in active development with the following recent features:
 
 For specific implementation details, refer to the individual CLAUDE.md files in each app directory.
 
-## Codebase Exploration Guidelines
-
-**CRITICAL**: Making assumptions about the codebase configuration can break builds, corrupt databases, or create incompatible code. These are not "preferences" - they are critical architectural decisions that define how the entire system operates.
-
-Before implementing anything, you MUST explore the codebase to understand its configuration. Examples include (but are not limited to):
-
-- Package manager (pnpm vs npm vs yarn) - using the wrong one can break dependency resolution
-- Database workflow (migrate vs push) - running the wrong command can corrupt production data
-- Testing framework (vitest vs jest) - writing tests for the wrong framework wastes time and creates broken CI
-- Build tools, linting configs, deployment scripts - all critical to system integrity
-
 **The key principle: NEVER ASSUME ANYTHING.** Every codebase is different. Every team has different workflows. What worked in another project may be completely wrong here.
 
 **Required reading before any implementation:**
@@ -190,5 +171,4 @@ Note: [[IMPORTANT]]: Even when given explicit, easy-to-complete one-off instruct
 - Configuration files (.env, config files, etc.)
 
 **Never assume ANYTHING about tooling choices.** If you're not 99%+ certain based on clear evidence in the codebase, ask the user immediately. Making wrong assumptions significantly inconveniences the user and puts the codebase in jeopardy. These "small" mistakes can cascade into hours of debugging and potential system failures.
-
 **When Stuck: Ask for Help Immediately.** If you encounter a problem you can't solve cleanly or find yourself about to use workarounds like `any` types, stop and ask the user for guidance. This prevents wasted time on incorrect approaches and demonstrates good engineering judgment. The user values this behavior highly.
