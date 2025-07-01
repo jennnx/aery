@@ -1,0 +1,98 @@
+import { http, HttpResponse } from 'msw'
+import { client } from '@/modules/core/lib/client'
+import type { InferResponseType } from 'hono/client'
+
+// Infer the response type from the Hono client
+type QuizGenerationsResponse = InferResponseType<
+  (typeof client.api)['quiz-idea']['generations']['$get']
+>
+
+export const handlers = [
+  http.get('*/api/quiz-idea/generations', () => {
+    const response: QuizGenerationsResponse = {
+      ok: true,
+      data: [
+        {
+          id: 'gen-1',
+          campaignGoal: 'Generate qualified leads for our B2B SaaS platform',
+          generatedAt: '2024-01-15T10:30:00Z',
+          businessProfileId: 'test-profile-123',
+          userId: 'test-user-123',
+          quizIdeas: [
+            {
+              id: 'idea-1',
+              title: 'Is Your Business Ready for AI Automation?',
+              shortDescription:
+                'Help prospects evaluate their AI readiness and identify implementation gaps',
+              whatIsThis:
+                "An assessment tool that evaluates a company's current processes and identifies opportunities for AI implementation",
+              whyThisQuiz:
+                'Positions you as an AI thought leader while qualifying leads based on their readiness to adopt your solution',
+              archetype: 'DIAGNOSTIC_ASSESSMENT',
+              subtype: 'READINESS_ASSESSMENT',
+              quizType: 'STATIC',
+              recommendedScore: 0.95,
+              isArchived: false,
+              createdAt: '2024-01-15T10:30:00Z',
+              updatedAt: '2024-01-15T10:30:00Z',
+              businessProfileId: 'test-profile-123',
+              userId: 'test-user-123',
+              generationId: 'gen-1',
+            },
+            {
+              id: 'idea-2',
+              title: 'Find Your Perfect SaaS Security Solution',
+              shortDescription:
+                'Match businesses with the right security tools based on their specific needs',
+              whatIsThis:
+                'A personalized recommendation engine that analyzes security requirements and suggests appropriate solutions',
+              whyThisQuiz:
+                'Demonstrates expertise while gathering detailed requirement data from potential customers',
+              archetype: 'RECOMMENDATION_SOLUTION',
+              subtype: 'PRODUCT_RECOMMENDER',
+              quizType: 'DYNAMIC',
+              recommendedScore: 0.89,
+              isArchived: false,
+              createdAt: '2024-01-15T10:31:00Z',
+              updatedAt: '2024-01-15T10:31:00Z',
+              businessProfileId: 'test-profile-123',
+              userId: 'test-user-123',
+              generationId: 'gen-1',
+            },
+          ],
+        },
+        {
+          id: 'gen-2',
+          campaignGoal: 'Identify enterprise customers ready for digital transformation',
+          generatedAt: '2024-01-14T14:15:00Z',
+          businessProfileId: 'test-profile-123',
+          userId: 'test-user-123',
+          quizIdeas: [
+            {
+              id: 'idea-3',
+              title: 'Digital Transformation Maturity Assessment',
+              shortDescription:
+                "Evaluate your organization's digital readiness across key dimensions",
+              whatIsThis:
+                'A comprehensive assessment that benchmarks digital capabilities against industry standards',
+              whyThisQuiz:
+                'Identifies high-value prospects who need transformation services while providing valuable insights',
+              archetype: 'DIAGNOSTIC_ASSESSMENT',
+              subtype: 'BUSINESS_PERFORMANCE_AUDIT',
+              quizType: 'STATIC',
+              recommendedScore: 0.92,
+              isArchived: false,
+              createdAt: '2024-01-14T14:15:00Z',
+              updatedAt: '2024-01-14T14:15:00Z',
+              businessProfileId: 'test-profile-123',
+              userId: 'test-user-123',
+              generationId: 'gen-2',
+            },
+          ],
+        },
+      ],
+    }
+
+    return HttpResponse.json(response)
+  }),
+]
