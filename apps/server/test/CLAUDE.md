@@ -1,64 +1,128 @@
-# The common `test` directory
+# Testing Patterns
 
-In most cases, you should prefer testing app-specific code in the `modules/` directory. We prefer colocating tests with the code they test.
+Tests live in `modules/*/tests/` directories, colocated with the code they test. This directory contains shared test utilities and factories.
 
-This global test directory is used for:
+## Test Categories
 
-- Defining factories (so other tests have one central place to look)
-- Defining shared test utilities and fixtures
-- Testing truly global and shared code (e.g. the `core` modules)
+**Unit Tests** (`*.test.ts`): Run by default with `pnpm test`. Mock all dependencies.
 
-## Test Organization
+**Integration Tests** (`*.integration.test.ts`): Run with `pnpm test:integration`. Make real API calls (LLMs, WorkOS, etc).
 
-Tests are organized into two categories based on their naming convention:
+## Module Test Structure
 
-### Unit Tests (*.test.ts)
-- Fast, isolated tests with mocked dependencies
-- Run by default with `pnpm test`
-- Should complete in milliseconds
-- Mock all external services (databases, APIs, etc.)
-
-### Integration Tests (*.integration.test.ts)
-- Tests that make real API calls or interact with external services
-- Only run with `pnpm test:integration` or `pnpm test:all`
-- May take several seconds and cost money (LLM APIs, etc.)
-- Examples: LLM tests, Perplexity API tests, WorkOS API tests
-
-### Running Tests
-
-```bash
-# Run only unit tests (fast, default)
-pnpm test
-
-# Run only integration tests (slow, uses real APIs)
-pnpm test:integration
-
-# Run all tests (unit + integration)
-pnpm test:all
-
-# Watch mode for unit tests
-pnpm test:watch
-
-# Watch mode for integration tests
-pnpm test:watch:integration
+```
+modules/auth/
+├── auth.service.ts
+├── auth.routes.ts
+└── tests/
+    ├── auth.service.test.ts    # Service unit tests
+    ├── auth.routes.test.ts     # Route integration tests
+    └── auth.test-utils.ts      # Module-specific test helpers
 ```
 
-### Converting to Integration Tests
+## Mocking Patterns
 
-To mark a test as an integration test, simply rename it from `*.test.ts` to `*.integration.test.ts`. The test will automatically be excluded from default test runs.
-
-## Core Utilities
-
-### safe.ts
-
-The `safe()` function is our preferred error handling pattern. Use it instead of try/catch blocks:
+### Module-Level Mocks
 
 ```typescript
-// Sync: parse JSON safely
-const [ok, data] = safe(() => JSON.parse(jsonString));
+// Mock external dependencies at module level
+const mockWorkOS = createMockWorkOS();
+vi.mock('@workos-inc/node', () => ({
+  WorkOS: vi.fn().mockImplementation(() => mockWorkOS),
+}));
 
-// Async: database query safely
-const [ok, user] = await safe(prisma.user.findFirst());
+// Mock other services
+vi.mock('$/modules/business-profile/business-profile.service', () => ({
+  BusinessProfileService: vi.fn().mockImplementation(() => mockBusinessProfileService),
+}));
 ```
 
-See `test/core/safe.test.ts` for comprehensive usage examples.
+### TypeScript-Safe Mocking
+
+```typescript
+// Use vi.mocked() for type-safe assertions
+vi.mocked(bindings.prisma.user).findUnique.mockResolvedValue(mockUser);
+vi.mocked(mockWorkOS.userManagement).authenticateWithCode.mockResolvedValue(result);
+```
+
+### Extending Mock Bindings
+
+```typescript
+// Add Prisma model methods to mock bindings
+const prismaOverrides = {
+  user: {
+    findUnique: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+  },
+} as unknown as Partial<PrismaClient>;
+
+const bindings = createMockBindings({ prisma: prismaOverrides });
+```
+
+## Hono Testing
+
+### Route Testing
+
+```typescript
+// Create app with mock bindings
+const mockBindings = createMockBindings();
+const { app } = createApp(mockBindings);
+
+// Test HTTP endpoints
+const res = await app.request('/auth/login?redirect_uri=/dashboard');
+expect(res.status).toBe(302);
+```
+
+### Context Mocking
+
+```typescript
+// Create minimal Hono context for service methods
+export function createMockContext(options: MockContextOptions = {}): Context<AppContext> {
+  const { query = {} } = options;
+  
+  return {
+    req: {
+      query: vi.fn((key: string) => query[key]),
+    } as unknown as Context<AppContext>['req'],
+  } as unknown as Context<AppContext>;
+}
+```
+
+### Cookie Testing
+
+```typescript
+// Mock Hono cookie functions
+vi.mock('hono/cookie', () => ({
+  getCookie: vi.fn(),
+  setCookie: vi.fn(),
+  deleteCookie: vi.fn(),
+}));
+```
+
+## Error Handling
+
+```typescript
+// Test both success and failure paths
+const [ok, result] = await service.handleCallback(context);
+
+if (!ok) {
+  expect(result).toBeInstanceOf(AppError);
+  expect(result.code).toBe('MISSING_CALLBACK_CODE');
+}
+```
+
+## Reference Implementation
+
+See `modules/auth/tests/` for complete examples of:
+- Service unit testing with mocked dependencies
+- Route integration testing with full app instance
+- Reusable test utilities and mock factories
+- Type-safe mocking patterns
+
+## Coverage
+
+Run coverage for specific modules:
+```bash
+pnpm test src/modules/auth --coverage
+```
