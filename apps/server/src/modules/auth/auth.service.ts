@@ -159,8 +159,12 @@ export class AuthService {
       })
     );
     if (!success) {
-      this.logger.error(result, 'Failed to Create user in WorkOS');
-      throw result;
+      this.logger.error(
+        { error: result, userId: id, externalId: newUser.id },
+        'Failed to sync user external ID to WorkOS - user can still log in'
+      );
+      // Don't throw - this is a non-critical failure
+      // TODO: Consider adding a background job to retry this sync
     }
 
     const [ok] = await safe(
@@ -200,7 +204,16 @@ export class AuthService {
     deleteCookie(context, 'wos-session');
 
     // Also clear the active business profile
-    await this.businessProfileService.clearActive(sessionData.sessionId);
+    const [clearOk] = await safe(
+      this.businessProfileService.clearActive(sessionData.sessionId)
+    );
+
+    if (!clearOk) {
+      this.logger.warn(
+        { sessionId: sessionData.sessionId },
+        'Failed to clear active business profile during logout'
+      );
+    }
 
     return [true, url];
   }
