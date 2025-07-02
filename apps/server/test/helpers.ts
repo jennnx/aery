@@ -128,6 +128,20 @@ export function createMiddlewareTestApp(
   app.use('*', contextMiddleware(bindings));
   // The middleware you wish to test
   app.use(middleware);
+
+  // Test route that exposes context variables for verification
+  app.get('/test', c =>
+    c.json({
+      ok: true,
+      context: {
+        user: c.get('user') || null,
+        sessionId: c.get('sessionId') || null,
+        activeBusinessProfileId: c.get('activeBusinessProfileId') || null,
+        requestId: c.get('requestId') || null,
+      },
+    })
+  );
+
   // Return the app and bindings
   return { app, bindings };
 }

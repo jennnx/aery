@@ -1,17 +1,42 @@
 import { AuthError } from '$/core/infrastructure/errors';
 import type { PrismaClient } from '$/generated/prisma/client';
+import {
+  createMockSession,
+  createMockWorkOS,
+} from '$/modules/auth/tests/auth.test-utils';
+import { getCookie } from 'hono/cookie';
 import { createMiddlewareTestApp, createMockBindings } from 'test/helpers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authGuard } from '../auth';
+
+// Module-level mocks
+const mockWorkOS = createMockWorkOS();
+const mockSession = createMockSession();
+
+vi.mock('@workos-inc/node', () => ({
+  WorkOS: vi.fn().mockImplementation(() => mockWorkOS),
+}));
+
+vi.mock('hono/cookie', () => ({
+  getCookie: vi.fn(),
+  setCookie: vi.fn(),
+  deleteCookie: vi.fn(),
+}));
 
 describe('Auth Middleware - authGuard()', () => {
   beforeEach(() => {
     // Clear all mocks before each test
     vi.clearAllMocks();
+
+    // Set up WorkOS to return mock session by default
+    mockWorkOS.userManagement.loadSealedSession.mockReturnValue(mockSession);
   });
 
   describe('Session Cookie Validation', () => {
     it('should throw AuthError when no session cookie is provided', async () => {
+      // Mock getCookie to return undefined for no cookie
+      vi.mocked(getCookie).mockReturnValue(undefined);
+
       const { app } = createMiddlewareTestApp(
         authGuard(),
         createMockBindings()
@@ -32,6 +57,21 @@ describe('Auth Middleware - authGuard()', () => {
     });
 
     it('should throw AuthError when the session cookie is invalid', async () => {
+      // Mock getCookie to return invalid session
+      vi.mocked(getCookie).mockImplementation((_c, name) => {
+        if (name === 'wos-session') return 'invalid';
+        return undefined;
+      });
+
+      // Mock session authenticate to fail (triggering refresh attempt)
+      mockSession.authenticate.mockResolvedValue({
+        authenticated: false,
+        reason: 'session_expired',
+      });
+
+      // Mock refresh to fail
+      mockSession.refresh.mockRejectedValue(new Error('Refresh failed'));
+
       const { app } = createMiddlewareTestApp(
         authGuard(),
         createMockBindings()
@@ -53,6 +93,9 @@ describe('Auth Middleware - authGuard()', () => {
     });
 
     it('should throw AuthError when the session cookie is empty', async () => {
+      // Mock getCookie to return undefined for empty cookie
+      vi.mocked(getCookie).mockReturnValue(undefined);
+
       const { app } = createMiddlewareTestApp(
         authGuard(),
         createMockBindings()
@@ -76,6 +119,9 @@ describe('Auth Middleware - authGuard()', () => {
 
   describe('E2E Test Mode Authentication Bypass', () => {
     it('should throw AuthError when E2E test mode is enabled but no test-auth-user-id cookie is provided', async () => {
+      // Mock getCookie to return undefined for both cookies
+      vi.mocked(getCookie).mockReturnValue(undefined);
+
       const bindings = createMockBindings({
         env: {
           E2E_TEST_MODE: 'true',
@@ -99,6 +145,12 @@ describe('Auth Middleware - authGuard()', () => {
     });
 
     it('should throw AuthError when E2E test mode is enabled with non-existent user ID', async () => {
+      // Mock getCookie to return test user ID for E2E mode
+      vi.mocked(getCookie).mockImplementation((_c, name) => {
+        if (name === 'test-auth-user-id') return 'non-existent-user';
+        return undefined;
+      });
+
       const prismaOverrides = {
         user: {
           findUnique: vi.fn().mockResolvedValue(null),
@@ -131,6 +183,112 @@ describe('Auth Middleware - authGuard()', () => {
       // Verify prisma was called with the correct user ID
       expect(prismaOverrides.user?.findUnique).toHaveBeenCalledWith({
         where: { id: 'non-existent-user' },
+      });
+    });
+  });
+
+  describe('WorkOS Session Authentication', () => {
+    it('should authenticate successfully with valid session cookie', async () => {
+      // Mock getCookie to return valid session
+      vi.mocked(getCookie).mockImplementation((_c, name) => {
+        if (name === 'wos-session') return 'valid-session-token';
+        return undefined;
+      });
+
+      // Mock session authenticate to succeed
+      mockSession.authenticate.mockResolvedValue({
+        authenticated: true,
+        sessionId: 'session-123',
+        user: {
+          id: 'workos-user-123',
+        },
+      });
+
+      // Create mock user and business profile
+      const mockUser = {
+        id: 'user-123',
+        workosId: 'workos-user-123',
+        email: 'test@example.com',
+        firstName: 'Test',
+        lastName: 'User',
+        profilePictureUrl: null,
+        createdAt: new Date('2024-01-01'),
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const mockBusinessProfile = {
+        id: 'profile-123',
+        name: 'Test Business',
+        userId: 'user-123',
+      };
+
+      // Set up Redis mock to return active profile ID
+      const redisMock = {
+        getex: vi.fn().mockResolvedValue('profile-123'),
+      };
+
+      // Set up Prisma mocks
+      const prismaOverrides = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue(mockUser),
+        },
+        businessProfile: {
+          findUnique: vi.fn().mockResolvedValue(mockBusinessProfile),
+        },
+      } as unknown as Partial<PrismaClient>;
+
+      const bindings = createMockBindings({
+        prisma: prismaOverrides,
+        redis: redisMock,
+      });
+
+      const { app } = createMiddlewareTestApp(authGuard(), bindings);
+      const res = await app.request('/test', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+
+      // Verify response includes context
+      expect(body).toMatchObject({
+        ok: true,
+        context: {
+          user: {
+            ...mockUser,
+            createdAt: mockUser.createdAt.toISOString(),
+            updatedAt: mockUser.updatedAt.toISOString(),
+          },
+          sessionId: 'session-123',
+          activeBusinessProfileId: 'profile-123',
+          requestId: expect.any(String),
+        },
+      });
+
+      // Verify WorkOS was called correctly
+      expect(mockWorkOS.userManagement.loadSealedSession).toHaveBeenCalledWith({
+        sessionData: 'valid-session-token',
+        cookiePassword: bindings.env.WORKOS_COOKIE_PASSWORD,
+      });
+
+      // Verify session authenticate was called
+      expect(mockSession.authenticate).toHaveBeenCalled();
+
+      // Verify user lookup
+      expect(prismaOverrides.user?.findUnique).toHaveBeenCalledWith({
+        where: { workosId: 'workos-user-123' },
+      });
+
+      // Verify Redis was called for active profile
+      expect(redisMock.getex).toHaveBeenCalledWith(
+        'session:session-123:activeProfileId',
+        'EX',
+        7 * 24 * 60 * 60
+      );
+
+      // Verify business profile lookup
+      expect(prismaOverrides.businessProfile?.findUnique).toHaveBeenCalledWith({
+        where: { id: 'profile-123', userId: 'user-123' },
       });
     });
   });

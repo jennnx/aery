@@ -33,6 +33,15 @@ export function createMockWorkOS() {
   };
 }
 
+// Create mock session object for WorkOS
+export function createMockSession() {
+  return {
+    authenticate: vi.fn(),
+    refresh: vi.fn(),
+    getLogoutUrl: vi.fn(),
+  };
+}
+
 // Create BusinessProfileService mock
 export function createMockBusinessProfileService() {
   return {
