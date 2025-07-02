@@ -4,7 +4,7 @@ import {
   createMockSession,
   createMockWorkOS,
 } from '$/modules/auth/tests/auth.test-utils';
-import { getCookie } from 'hono/cookie';
+import { getCookie, setCookie } from 'hono/cookie';
 import { createMiddlewareTestApp, createMockBindings } from 'test/helpers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authGuard } from '../auth';
@@ -290,6 +290,172 @@ describe('Auth Middleware - authGuard()', () => {
       expect(prismaOverrides.businessProfile?.findUnique).toHaveBeenCalledWith({
         where: { id: 'profile-123', userId: 'user-123' },
       });
+    });
+
+    it('should refresh expired session and update cookie', async () => {
+      // Mock getCookie to return valid session
+      vi.mocked(getCookie).mockImplementation((_c, name) => {
+        if (name === 'wos-session') return 'expired-session-token';
+        return undefined;
+      });
+
+      // Mock session authenticate to fail with expired reason
+      mockSession.authenticate.mockResolvedValue({
+        authenticated: false,
+        reason: 'session_expired',
+      });
+
+      // Mock successful refresh
+      mockSession.refresh.mockResolvedValue({
+        authenticated: true,
+        sealedSession: 'new-sealed-session-token',
+        sessionId: 'session-456',
+        user: {
+          id: 'workos-user-123',
+        },
+      });
+
+      // Create mock user and business profile
+      const mockUser = {
+        id: 'user-123',
+        workosId: 'workos-user-123',
+        email: 'test@example.com',
+        firstName: 'Test',
+        lastName: 'User',
+        profilePictureUrl: null,
+        createdAt: new Date('2024-01-01'),
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const mockBusinessProfile = {
+        id: 'profile-123',
+        name: 'Test Business',
+        userId: 'user-123',
+      };
+
+      // Set up Redis mock to return active profile ID
+      const redisMock = {
+        getex: vi.fn().mockResolvedValue('profile-123'),
+      };
+
+      // Set up Prisma mocks
+      const prismaOverrides = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue(mockUser),
+        },
+        businessProfile: {
+          findUnique: vi.fn().mockResolvedValue(mockBusinessProfile),
+        },
+      } as unknown as Partial<PrismaClient>;
+
+      const bindings = createMockBindings({
+        prisma: prismaOverrides,
+        redis: redisMock,
+      });
+
+      const { app } = createMiddlewareTestApp(authGuard(), bindings);
+      const res = await app.request('/test', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+
+      // Verify response includes context with refreshed session
+      expect(body).toMatchObject({
+        ok: true,
+        context: {
+          user: {
+            ...mockUser,
+            createdAt: mockUser.createdAt.toISOString(),
+            updatedAt: mockUser.updatedAt.toISOString(),
+          },
+          sessionId: 'session-456',
+          activeBusinessProfileId: 'profile-123',
+          requestId: expect.any(String),
+        },
+      });
+
+      // Verify refresh was called
+      expect(mockSession.refresh).toHaveBeenCalledWith({
+        cookiePassword: bindings.env.WORKOS_COOKIE_PASSWORD,
+      });
+
+      // Verify setCookie was called with new session
+      expect(vi.mocked(setCookie)).toHaveBeenCalledWith(
+        expect.any(Object),
+        'wos-session',
+        'new-sealed-session-token',
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+        }
+      );
+
+      // Verify user and profile lookups still happened
+      expect(prismaOverrides.user?.findUnique).toHaveBeenCalledWith({
+        where: { workosId: 'workos-user-123' },
+      });
+    });
+
+    it('should throw error when WorkOS user is not found in database', async () => {
+      // Mock getCookie to return valid session
+      vi.mocked(getCookie).mockImplementation((_c, name) => {
+        if (name === 'wos-session') return 'valid-session-token';
+        return undefined;
+      });
+
+      // Mock session authenticate to succeed
+      mockSession.authenticate.mockResolvedValue({
+        authenticated: true,
+        sessionId: 'session-123',
+        user: {
+          id: 'workos-user-not-in-db',
+        },
+      });
+
+      // Mock user lookup to return null (user not found)
+      const prismaOverrides = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue(null),
+        },
+      } as unknown as Partial<PrismaClient>;
+
+      const bindings = createMockBindings({
+        prisma: prismaOverrides,
+      });
+
+      const { app } = createMiddlewareTestApp(authGuard(), bindings);
+      const res = await app.request('/test', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      const err = new AuthError('User not found');
+      expect(body).toMatchObject({
+        ok: false,
+        error: {
+          code: err.code,
+          message: err.message,
+        },
+      });
+
+      // Verify user lookup was attempted
+      expect(prismaOverrides.user?.findUnique).toHaveBeenCalledWith({
+        where: { workosId: 'workos-user-not-in-db' },
+      });
+
+      // Verify logger.error was called
+      expect(bindings.logger.error).toHaveBeenCalledWith(
+        {
+          requestId: expect.any(String),
+          workosId: 'workos-user-not-in-db',
+        },
+        'User not found, but authenticated via WorkOS'
+      );
     });
   });
 });
