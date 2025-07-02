@@ -4,7 +4,7 @@ import {
   createMockSession,
   createMockWorkOS,
 } from '$/modules/auth/tests/auth.test-utils';
-import { getCookie, setCookie } from 'hono/cookie';
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { createMiddlewareTestApp, createMockBindings } from 'test/helpers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authGuard } from '../auth';
@@ -455,6 +455,381 @@ describe('Auth Middleware - authGuard()', () => {
           workosId: 'workos-user-not-in-db',
         },
         'User not found, but authenticated via WorkOS'
+      );
+    });
+  });
+
+  describe('Business Profile Management', () => {
+    it('should create business profile for user with no profiles', async () => {
+      // Mock getCookie to return valid session
+      vi.mocked(getCookie).mockImplementation((_c, name) => {
+        if (name === 'wos-session') return 'valid-session-token';
+        return undefined;
+      });
+
+      // Mock session authenticate to succeed
+      mockSession.authenticate.mockResolvedValue({
+        authenticated: true,
+        sessionId: 'session-123',
+        user: {
+          id: 'workos-user-123',
+        },
+      });
+
+      // Create mock user with no profiles
+      const mockUser = {
+        id: 'user-123',
+        workosId: 'workos-user-123',
+        email: 'newuser@example.com',
+        firstName: 'New',
+        lastName: 'User',
+        profilePictureUrl: null,
+        createdAt: new Date('2024-01-01'),
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const newBusinessProfile = {
+        id: 'new-profile-123',
+        name: "New's Business Profile",
+        userId: 'user-123',
+        businessOverview: null,
+        category: null,
+        idealCustomerProfile: [],
+        productAndPricingSummary: null,
+        brandVoiceTone: null,
+        summary: {},
+        isProfilingComplete: false,
+        createdAt: new Date('2024-01-01'),
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      // Set up Redis mock - no active profile initially
+      const redisMock = {
+        getex: vi.fn().mockResolvedValue(null),
+        set: vi.fn().mockResolvedValue('OK'),
+      };
+
+      // Set up Prisma mocks
+      const prismaOverrides = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue(mockUser),
+        },
+        businessProfile: {
+          findFirst: vi.fn().mockResolvedValue(null), // No existing profiles
+          create: vi.fn().mockResolvedValue(newBusinessProfile),
+        },
+      } as unknown as Partial<PrismaClient>;
+
+      const bindings = createMockBindings({
+        prisma: prismaOverrides,
+        redis: redisMock,
+      });
+
+      const { app } = createMiddlewareTestApp(authGuard(), bindings);
+      const res = await app.request('/test', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+
+      // Verify response includes context with new profile
+      expect(body).toMatchObject({
+        ok: true,
+        context: {
+          user: {
+            ...mockUser,
+            createdAt: mockUser.createdAt.toISOString(),
+            updatedAt: mockUser.updatedAt.toISOString(),
+          },
+          sessionId: 'session-123',
+          activeBusinessProfileId: 'new-profile-123',
+          requestId: expect.any(String),
+        },
+      });
+
+      // Verify business profile was searched for
+      expect(prismaOverrides.businessProfile?.findFirst).toHaveBeenCalledWith({
+        where: { userId: 'user-123' },
+      });
+
+      // Verify new profile was created
+      expect(prismaOverrides.businessProfile?.create).toHaveBeenCalledWith({
+        data: {
+          name: "New's Business Profile",
+          summary: {},
+          userId: 'user-123',
+        },
+      });
+
+      // Verify active profile was set in Redis
+      expect(redisMock.set).toHaveBeenCalledWith(
+        'session:session-123:activeProfileId',
+        'new-profile-123',
+        'EX',
+        7 * 24 * 60 * 60
+      );
+    });
+
+    it('should fallback to existing profile when active profile in Redis does not exist', async () => {
+      // Mock getCookie to return valid session
+      vi.mocked(getCookie).mockImplementation((_c, name) => {
+        if (name === 'wos-session') return 'valid-session-token';
+        return undefined;
+      });
+
+      // Mock session authenticate to succeed
+      mockSession.authenticate.mockResolvedValue({
+        authenticated: true,
+        sessionId: 'session-123',
+        user: {
+          id: 'workos-user-123',
+        },
+      });
+
+      // Create mock user
+      const mockUser = {
+        id: 'user-123',
+        workosId: 'workos-user-123',
+        email: 'test@example.com',
+        firstName: 'Test',
+        lastName: 'User',
+        profilePictureUrl: null,
+        createdAt: new Date('2024-01-01'),
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const existingBusinessProfile = {
+        id: 'existing-profile-456',
+        name: "Test's Business Profile",
+        userId: 'user-123',
+        businessOverview: null,
+        category: null,
+        idealCustomerProfile: [],
+        productAndPricingSummary: null,
+        brandVoiceTone: null,
+        summary: {},
+        isProfilingComplete: false,
+        createdAt: new Date('2024-01-01'),
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      // Set up Redis mock - returns non-existent profile ID
+      const redisMock = {
+        getex: vi.fn().mockResolvedValue('non-existent-profile-id'),
+        set: vi.fn().mockResolvedValue('OK'),
+      };
+
+      // Set up Prisma mocks
+      const prismaOverrides = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue(mockUser),
+        },
+        businessProfile: {
+          findUnique: vi.fn().mockResolvedValue(null), // Profile from Redis doesn't exist
+          findFirst: vi.fn().mockResolvedValue(existingBusinessProfile), // But user has another profile
+        },
+      } as unknown as Partial<PrismaClient>;
+
+      const bindings = createMockBindings({
+        prisma: prismaOverrides,
+        redis: redisMock,
+      });
+
+      const { app } = createMiddlewareTestApp(authGuard(), bindings);
+      const res = await app.request('/test', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+
+      // Verify response includes context with existing profile
+      expect(body).toMatchObject({
+        ok: true,
+        context: {
+          user: {
+            ...mockUser,
+            createdAt: mockUser.createdAt.toISOString(),
+            updatedAt: mockUser.updatedAt.toISOString(),
+          },
+          sessionId: 'session-123',
+          activeBusinessProfileId: 'existing-profile-456',
+          requestId: expect.any(String),
+        },
+      });
+
+      // Verify Redis was checked for active profile
+      expect(redisMock.getex).toHaveBeenCalledWith(
+        'session:session-123:activeProfileId',
+        'EX',
+        7 * 24 * 60 * 60
+      );
+
+      // Verify attempt to find the profile from Redis
+      expect(prismaOverrides.businessProfile?.findUnique).toHaveBeenCalledWith({
+        where: { id: 'non-existent-profile-id', userId: 'user-123' },
+      });
+
+      // Verify fallback to find any profile for user
+      expect(prismaOverrides.businessProfile?.findFirst).toHaveBeenCalledWith({
+        where: { userId: 'user-123' },
+      });
+
+      // Verify active profile was updated in Redis
+      expect(redisMock.set).toHaveBeenCalledWith(
+        'session:session-123:activeProfileId',
+        'existing-profile-456',
+        'EX',
+        7 * 24 * 60 * 60
+      );
+    });
+  });
+
+  describe('Session Refresh Failures', () => {
+    it('should throw error and delete cookie when refresh returns unauthenticated', async () => {
+      // Mock getCookie to return valid session
+      vi.mocked(getCookie).mockImplementation((_c, name) => {
+        if (name === 'wos-session') return 'expired-session-token';
+        return undefined;
+      });
+
+      // Mock session authenticate to fail with expired
+      mockSession.authenticate.mockResolvedValue({
+        authenticated: false,
+        reason: 'session_expired',
+      });
+
+      // Mock refresh to return unauthenticated
+      mockSession.refresh.mockResolvedValue({
+        authenticated: false,
+      });
+
+      const bindings = createMockBindings();
+
+      const { app } = createMiddlewareTestApp(authGuard(), bindings);
+      const res = await app.request('/test', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      const err = new AuthError('Session refresh failed');
+      expect(body).toMatchObject({
+        ok: false,
+        error: {
+          code: err.code,
+          message: err.message,
+        },
+      });
+
+      // Verify refresh was attempted
+      expect(mockSession.refresh).toHaveBeenCalledWith({
+        cookiePassword: bindings.env.WORKOS_COOKIE_PASSWORD,
+      });
+
+      // Verify cookie was deleted
+      expect(vi.mocked(deleteCookie)).toHaveBeenCalledWith(
+        expect.any(Object),
+        'wos-session'
+      );
+    });
+
+    it('should throw error and delete cookie when refresh returns no sealed session', async () => {
+      // Mock getCookie to return valid session
+      vi.mocked(getCookie).mockImplementation((_c, name) => {
+        if (name === 'wos-session') return 'expired-session-token';
+        return undefined;
+      });
+
+      // Mock session authenticate to fail with expired
+      mockSession.authenticate.mockResolvedValue({
+        authenticated: false,
+        reason: 'session_expired',
+      });
+
+      // Mock refresh to return authenticated but no sealed session
+      mockSession.refresh.mockResolvedValue({
+        authenticated: true,
+        sealedSession: undefined,
+        sessionId: 'session-456',
+        user: {
+          id: 'workos-user-123',
+        },
+      });
+
+      const bindings = createMockBindings();
+
+      const { app } = createMiddlewareTestApp(authGuard(), bindings);
+      const res = await app.request('/test', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      const err = new AuthError('Session refresh failed');
+      expect(body).toMatchObject({
+        ok: false,
+        error: {
+          code: err.code,
+          message: err.message,
+        },
+      });
+
+      // Verify cookie was deleted
+      expect(vi.mocked(deleteCookie)).toHaveBeenCalledWith(
+        expect.any(Object),
+        'wos-session'
+      );
+    });
+
+    it('should throw error and delete cookie when refresh throws error', async () => {
+      // Mock getCookie to return valid session
+      vi.mocked(getCookie).mockImplementation((_c, name) => {
+        if (name === 'wos-session') return 'expired-session-token';
+        return undefined;
+      });
+
+      // Mock session authenticate to fail with expired
+      mockSession.authenticate.mockResolvedValue({
+        authenticated: false,
+        reason: 'session_expired',
+      });
+
+      // Mock refresh to throw error
+      mockSession.refresh.mockRejectedValue(new Error('Network error'));
+
+      const bindings = createMockBindings();
+
+      const { app } = createMiddlewareTestApp(authGuard(), bindings);
+      const res = await app.request('/test', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      const err = new AuthError('Session refresh failed');
+      expect(body).toMatchObject({
+        ok: false,
+        error: {
+          code: err.code,
+          message: err.message,
+        },
+      });
+
+      // Verify logger.error was called
+      expect(bindings.logger.error).toHaveBeenCalledWith(
+        {
+          requestId: expect.any(String),
+          error: expect.any(Error),
+        },
+        'Failed to refresh session'
+      );
+
+      // Verify cookie was deleted
+      expect(vi.mocked(deleteCookie)).toHaveBeenCalledWith(
+        expect.any(Object),
+        'wos-session'
       );
     });
   });
