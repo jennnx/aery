@@ -37,8 +37,10 @@
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset",
     "test": "vitest --run",
+    "test:verbose": "VERBOSE_LOGS=true vitest --run",
     "test:integration": "vitest --run --config vitest.config.integration.ts",
     "test:all": "pnpm test && pnpm test:integration",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:watch:integration": "vitest --config vitest.config.integration.ts"
   },
@@ -72,6 +74,7 @@
     "@types/node-cron": "^3.0.11",
     "dotenv": "^16.5.0",
     "dts-bundle-generator": "^9.5.1",
+    "fishery": "^2.3.1",
     "pino-pretty": "^13.0.0",
     "prisma": "^6.9.0",
     "tsx": "^4.7.1",
