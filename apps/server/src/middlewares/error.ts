@@ -23,20 +23,28 @@ export const errorHandler = (): ErrorHandler<AppContext> => {
       query: c.req.query(),
     };
 
+    // We use console.error here instead of logger because config issues. If you can fix it please do
+    if (process.env.VERBOSE_LOGS === 'true') {
+      console.error(errorContext, 'Error');
+    }
+
     if (err instanceof AppError) {
       if (err instanceof InternalError) {
         // For 500 errors, we don't want to leak the error message to the client
         // Instead, we should log the detailed error message
         logger.error(errorContext, 'Internal error');
 
-        return c.json({
-          ok: false,
-          error: {
-            code: 'INTERNAL_ERROR',
-            message: 'An unexpected error occurred',
-            requestId,
+        return c.json(
+          {
+            ok: false,
+            error: {
+              code: 'INTERNAL_ERROR',
+              message: 'An unexpected error occurred',
+              requestId,
+            },
           },
-        });
+          500
+        );
       }
 
       logger.warn(errorContext, 'App error');
@@ -67,8 +75,6 @@ export const errorHandler = (): ErrorHandler<AppContext> => {
         400
       );
     }
-
-    // Unknown errors
     logger.error(errorContext, 'Unhandled error');
     return c.json(
       {

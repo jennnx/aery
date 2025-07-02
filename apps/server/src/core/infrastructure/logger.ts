@@ -125,7 +125,6 @@ export function createLogger(options?: LoggerOptions): Logger {
     // Allow explicit override via environment variable
     logLevel = process.env.LOG_LEVEL;
   } else if (isTest) {
-    // Silent during tests to avoid noise
     logLevel = 'silent';
   } else if (isProduction) {
     // Info and above in production

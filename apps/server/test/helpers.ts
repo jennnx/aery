@@ -3,9 +3,10 @@ import type { AppBindings, AppContext } from '$/core/app/types';
 import { loadEnv } from '$/core/infrastructure/env';
 import type { WorkerService } from '$/core/jobs/worker';
 import type { CronManager } from '$/core/scheduling/cron';
-import type { PrismaClient } from '$/generated/prisma/client';
+import type { PrismaClient, User } from '$/generated/prisma/client';
 import { contextMiddleware } from '$/middlewares/context';
 import { errorHandler } from '$/middlewares/error';
+import { loggerMiddleware } from '$/middlewares/logger';
 import type { PerplexityService } from '$/services/perplexity.service';
 import type { MiddlewareHandler } from 'hono';
 import type { Redis } from 'ioredis';
@@ -143,5 +144,76 @@ export function createMiddlewareTestApp(
   );
 
   // Return the app and bindings
+  return { app, bindings };
+}
+
+/**
+ * Create an authenticated test app for testing protected routes
+ * This bypasses the real authGuard and sets auth context directly
+ *
+ * IMPORTANT: If authGuard adds new fields, update this function!
+ *
+ * @param user - The authenticated user
+ * @param activeBusinessProfileId - The active business profile ID
+ * @param options - Optional session and request IDs
+ * @returns App instance and bindings, ready for route mounting
+ *
+ * @example
+ * ```typescript
+ * import { createAuthenticatedTestApp } from 'test/helpers';
+ * import quizIdeaRouter from '../quiz-idea.routes';
+ *
+ * const user = createTestUser();
+ * const { app, bindings } = createAuthenticatedTestApp(user, 'profile-123');
+ *
+ * // Mount the routes you want to test
+ * app.route('/api/quiz-idea', quizIdeaRouter);
+ *
+ * // Make requests
+ * const res = await app.request('/api/quiz-idea');
+ * ```
+ */
+export function createAuthenticatedTestApp(
+  user: User,
+  activeBusinessProfileId: string,
+  options: {
+    sessionId?: string;
+    requestId?: string;
+  } = {}
+) {
+  const bindings = createMockBindings();
+  const { sessionId = 'test-session-123', requestId = 'test-request-123' } =
+    options;
+
+  const app = aery()
+    // Global error handler (MUST be first)
+    .onError(errorHandler())
+    // Core middleware
+    .use('*', contextMiddleware(bindings))
+    .use('*', loggerMiddleware())
+    // Mock auth middleware - sets the same context as authGuard
+    .use('*', async (c, next) => {
+      c.set('user', user);
+      c.set('activeBusinessProfileId', activeBusinessProfileId);
+      c.set('sessionId', sessionId);
+      // requestId is already set by contextMiddleware, but allow override
+      if (options.requestId) {
+        c.set('requestId', requestId);
+      }
+      await next();
+    })
+    // Test route that exposes context for verification
+    .get('/test', c =>
+      c.json({
+        ok: true,
+        context: {
+          user: c.get('user'),
+          sessionId: c.get('sessionId'),
+          activeBusinessProfileId: c.get('activeBusinessProfileId'),
+          requestId: c.get('requestId'),
+        },
+      })
+    );
+
   return { app, bindings };
 }

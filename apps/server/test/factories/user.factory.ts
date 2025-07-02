@@ -1,5 +1,27 @@
 import type { User } from '$/generated/prisma';
 import { faker } from '@faker-js/faker';
+import { Factory } from 'fishery';
+
+/**
+ * User factory using Fishery
+ */
+const userFactory = Factory.define<User>(({ onCreate }) => {
+  onCreate(user => user);
+
+  const firstName = faker.person.firstName();
+  const lastName = faker.person.lastName();
+
+  return {
+    id: faker.string.uuid(),
+    workosId: `test_workos_${faker.string.alphanumeric(16)}`,
+    email: faker.internet.email({ firstName, lastName }),
+    firstName,
+    lastName,
+    profilePictureUrl: faker.image.avatar(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+});
 
 /**
  * Create a test user object with realistic fake data
@@ -7,22 +29,7 @@ import { faker } from '@faker-js/faker';
  * @returns A complete User object
  */
 export function createTestUser(overrides: Partial<User> = {}): User {
-  const firstName = overrides.firstName ?? faker.person.firstName();
-  const lastName = overrides.lastName ?? faker.person.lastName();
-  const email =
-    overrides.email ?? faker.internet.email({ firstName, lastName });
-
-  return {
-    id: faker.string.uuid(),
-    workosId: `test_workos_${faker.string.alphanumeric(16)}`,
-    email,
-    firstName,
-    lastName,
-    profilePictureUrl: faker.image.avatar(),
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    ...overrides,
-  };
+  return userFactory.build(overrides);
 }
 
 /**
@@ -35,7 +42,7 @@ export function createTestUsers(
   count: number,
   overrides: Partial<User> = {}
 ): User[] {
-  return Array.from({ length: count }, () => createTestUser(overrides));
+  return userFactory.buildList(count, overrides);
 }
 
 /**
@@ -43,15 +50,15 @@ export function createTestUsers(
  * Useful for testing authorization scenarios
  */
 export function createAdminUser(overrides: Partial<User> = {}): User {
-  return createTestUser({
+  return userFactory.build({
+    email: 'admin@test.aery.io',
     ...overrides,
-    email: overrides.email ?? 'admin@test.aery.io',
   });
 }
 
 export function createRegularUser(overrides: Partial<User> = {}): User {
-  return createTestUser({
+  return userFactory.build({
+    email: 'user@test.aery.io',
     ...overrides,
-    email: overrides.email ?? 'user@test.aery.io',
   });
 }

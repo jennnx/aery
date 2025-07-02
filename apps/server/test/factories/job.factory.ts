@@ -2,6 +2,7 @@ import type { AppBindings } from '$/core/app/types';
 import { Job, type JobPayload } from '$/core/jobs/job';
 import { faker } from '@faker-js/faker';
 import type { Job as BullJob } from 'bullmq';
+import { Factory } from 'fishery';
 import { createMockBindings } from '../helpers';
 
 export type TestJobPayload = {
@@ -61,23 +62,31 @@ export class InvalidJob {
   }
 }
 
+/**
+ * Test job payload factory
+ */
+const testJobPayloadFactory = Factory.define<TestJobPayload>(() => ({
+  message: faker.lorem.sentence(),
+  userId: faker.string.uuid(),
+  delay: faker.number.int({ min: 0, max: 100 }),
+}));
+
+/**
+ * Failing job payload factory
+ */
+const failingJobPayloadFactory = Factory.define<FailingJobPayload>(() => ({
+  shouldFail: faker.datatype.boolean(),
+  errorMessage: faker.lorem.sentence(),
+}));
+
 export function buildTestJobPayload(
   overrides?: Partial<TestJobPayload>
 ): TestJobPayload {
-  return {
-    message: faker.lorem.sentence(),
-    userId: faker.string.uuid(),
-    delay: faker.number.int({ min: 0, max: 100 }),
-    ...overrides,
-  };
+  return testJobPayloadFactory.build(overrides);
 }
 
 export function buildFailingJobPayload(
   overrides?: Partial<FailingJobPayload>
 ): FailingJobPayload {
-  return {
-    shouldFail: faker.datatype.boolean(),
-    errorMessage: faker.lorem.sentence(),
-    ...overrides,
-  };
+  return failingJobPayloadFactory.build(overrides);
 }
