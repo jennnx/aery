@@ -1,4 +1,5 @@
 import {
+  buildQuizIdea,
   buildQuizIdeaBundle,
   buildQuizIdeaGeneration,
 } from '$/../test/factories/quiz-idea.factory';
@@ -10,23 +11,25 @@ import { AIQuizIdeaService } from '../ai-quiz-idea.service';
 import quizIdeaRouter from '../quiz-idea.routes';
 import { QuizIdeaService } from '../quiz-idea.service';
 
-// Mock services at module level
-vi.mock('../quiz-idea.service');
-vi.mock('../ai-quiz-idea.service');
+// Mock services using Vitest's recommended class mocking pattern
+vi.mock('../quiz-idea.service', () => {
+  const Service = vi.fn();
+  Service.prototype.findAll = vi.fn();
+  Service.prototype.findGenerations = vi.fn();
+  Service.prototype.findById = vi.fn();
+  Service.prototype.findGenerationById = vi.fn();
+  Service.prototype.delete = vi.fn();
+  return { QuizIdeaService: Service };
+});
+vi.mock('../ai-quiz-idea.service', () => {
+  const Service = vi.fn();
+  Service.prototype.generateIdeas = vi.fn();
+  return { AIQuizIdeaService: Service };
+});
 
 describe('Quiz Idea Routes', () => {
   let app: ReturnType<typeof createAuthenticatedTestApp>['app'];
   let mockUser: User;
-  let mockQuizIdeaService: {
-    findAll: ReturnType<typeof vi.fn>;
-    findGenerations: ReturnType<typeof vi.fn>;
-    findById: ReturnType<typeof vi.fn>;
-    findGenerationById: ReturnType<typeof vi.fn>;
-    delete: ReturnType<typeof vi.fn>;
-  };
-  let mockAIQuizIdeaService: {
-    generateIdeas: ReturnType<typeof vi.fn>;
-  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -40,37 +43,17 @@ describe('Quiz Idea Routes', () => {
 
     // Mount the quiz idea routes
     app.route('/api/quiz-idea', quizIdeaRouter);
-
-    // Set up QuizIdeaService mock
-    mockQuizIdeaService = {
-      findAll: vi.fn(),
-      findGenerations: vi.fn(),
-      findById: vi.fn(),
-      findGenerationById: vi.fn(),
-      delete: vi.fn(),
-    };
-
-    vi.mocked(QuizIdeaService).mockImplementation(
-      () => mockQuizIdeaService as unknown as QuizIdeaService
-    );
-
-    // Set up AIQuizIdeaService mock
-    mockAIQuizIdeaService = {
-      generateIdeas: vi.fn(),
-    };
-
-    vi.mocked(AIQuizIdeaService).mockImplementation(
-      () => mockAIQuizIdeaService as unknown as AIQuizIdeaService
-    );
   });
 
   describe('GET /api/quiz-idea', () => {
     it('should return all quiz ideas', async () => {
       const mockQuizIdeas = [
-        { id: 'idea-1', title: 'Quiz 1' },
-        { id: 'idea-2', title: 'Quiz 2' },
+        buildQuizIdea({ id: 'idea-1', title: 'Quiz 1' }),
+        buildQuizIdea({ id: 'idea-2', title: 'Quiz 2' }),
       ];
-      mockQuizIdeaService.findAll.mockResolvedValue(mockQuizIdeas);
+      vi.mocked(QuizIdeaService.prototype.findAll).mockResolvedValue(
+        mockQuizIdeas
+      );
 
       const res = await app.request('/api/quiz-idea', {
         method: 'GET',
@@ -80,28 +63,40 @@ describe('Quiz Idea Routes', () => {
       const body = await res.json();
       expect(body).toEqual({
         ok: true,
-        data: mockQuizIdeas,
+        data: mockQuizIdeas.map(idea => ({
+          ...idea,
+          createdAt: idea.createdAt.toISOString(),
+          updatedAt: idea.updatedAt.toISOString(),
+        })),
       });
 
-      expect(mockQuizIdeaService.findAll).toHaveBeenCalled();
+      expect(QuizIdeaService.prototype.findAll).toHaveBeenCalled();
     });
   });
 
   describe('GET /api/quiz-idea/generations', () => {
     it('should return all generations for the user', async () => {
       const mockGenerations = [
-        buildQuizIdeaGeneration({
-          id: 'gen-1',
-          userId: mockUser.id,
-          businessProfileId: 'test-profile-123',
-        }),
-        buildQuizIdeaGeneration({
-          id: 'gen-2',
-          userId: mockUser.id,
-          businessProfileId: 'test-profile-123',
-        }),
+        {
+          ...buildQuizIdeaGeneration({
+            id: 'gen-1',
+            userId: mockUser.id,
+            businessProfileId: 'test-profile-123',
+          }),
+          quizIdeas: [buildQuizIdea()],
+        },
+        {
+          ...buildQuizIdeaGeneration({
+            id: 'gen-2',
+            userId: mockUser.id,
+            businessProfileId: 'test-profile-123',
+          }),
+          quizIdeas: [buildQuizIdea()],
+        },
       ];
-      mockQuizIdeaService.findGenerations.mockResolvedValue(mockGenerations);
+      vi.mocked(QuizIdeaService.prototype.findGenerations).mockResolvedValue(
+        mockGenerations
+      );
 
       const res = await app.request('/api/quiz-idea/generations', {
         method: 'GET',
@@ -118,7 +113,7 @@ describe('Quiz Idea Routes', () => {
       expect(body.data[0].userId).toBe(mockUser.id);
       expect(body.data[1].userId).toBe(mockUser.id);
 
-      expect(mockQuizIdeaService.findGenerations).toHaveBeenCalledWith(
+      expect(QuizIdeaService.prototype.findGenerations).toHaveBeenCalledWith(
         mockUser.id
       );
     });
@@ -126,12 +121,13 @@ describe('Quiz Idea Routes', () => {
 
   describe('GET /api/quiz-idea/:id', () => {
     it('should return a single quiz idea', async () => {
-      const mockQuizIdea = {
+      const mockQuizIdea = buildQuizIdea({
         id: 'idea-1',
         title: 'Quiz 1',
-        content: 'Test content',
-      };
-      mockQuizIdeaService.findById.mockResolvedValue(mockQuizIdea);
+      });
+      vi.mocked(QuizIdeaService.prototype.findById).mockResolvedValue(
+        mockQuizIdea
+      );
 
       const res = await app.request('/api/quiz-idea/idea-1', {
         method: 'GET',
@@ -141,14 +137,18 @@ describe('Quiz Idea Routes', () => {
       const body = await res.json();
       expect(body).toEqual({
         ok: true,
-        data: mockQuizIdea,
+        data: {
+          ...mockQuizIdea,
+          createdAt: mockQuizIdea.createdAt.toISOString(),
+          updatedAt: mockQuizIdea.updatedAt.toISOString(),
+        },
       });
 
-      expect(mockQuizIdeaService.findById).toHaveBeenCalledWith('idea-1');
+      expect(QuizIdeaService.prototype.findById).toHaveBeenCalledWith('idea-1');
     });
 
     it('should return 404 when quiz idea not found', async () => {
-      mockQuizIdeaService.findById.mockResolvedValue(null);
+      vi.mocked(QuizIdeaService.prototype.findById).mockResolvedValue(null);
 
       const res = await app.request('/api/quiz-idea/non-existent', {
         method: 'GET',
@@ -181,7 +181,7 @@ describe('Quiz Idea Routes', () => {
         quizIdeas: mockBundle.quizIdeas,
       };
 
-      mockAIQuizIdeaService.generateIdeas.mockResolvedValue(
+      vi.mocked(AIQuizIdeaService.prototype.generateIdeas).mockResolvedValue(
         mockGenerationWithIdeas
       );
 
@@ -202,7 +202,7 @@ describe('Quiz Idea Routes', () => {
       expect(body.data).toHaveProperty('id');
       expect(body.data.quizIdeas).toHaveLength(3);
 
-      expect(mockAIQuizIdeaService.generateIdeas).toHaveBeenCalledWith(
+      expect(AIQuizIdeaService.prototype.generateIdeas).toHaveBeenCalledWith(
         mockUser.id,
         {
           businessProfileId: 'test-profile-123',

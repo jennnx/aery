@@ -326,46 +326,7 @@ Key differences:
 
 ## Testing
 
-See [TESTING.md](./docs/testing.md) for complete testing documentation.
-
-### Test Organization
-
-Tests are separated into two categories:
-
-1. **Unit Tests** (default, fast):
-   - Run with `pnpm test`
-   - Mock external dependencies
-   - Quick feedback during development
-   - Files named `*.test.ts`
-
-2. **Integration Tests** (slow, expensive):
-   - Run with `pnpm test:integration`
-   - Make real API calls (LLMs, Perplexity, WorkOS, etc.)
-   - Files named `*.integration.test.ts`
-   - Excluded from default test runs to save time and money
-
-### Test Commands
-
-```bash
-# Run only unit tests (fast, default)
-pnpm test
-
-# Run only integration tests (slow, uses real APIs)
-pnpm test:integration
-
-# Run all tests (unit + integration)
-pnpm test:all
-
-# Watch mode for unit tests
-pnpm test:watch
-
-# Watch mode for integration tests
-pnpm test:watch:integration
-```
-
-### Converting Tests to Integration Tests
-
-To mark a test as an integration test, simply rename the file from `*.test.ts` to `*.integration.test.ts`. The test will automatically be excluded from default runs and only run with `pnpm test:integration`.
+Testing is required for all new features and bug fixes. See [test/CLAUDE.md](./test/CLAUDE.md) for patterns and guidelines.
 
 ## Creating new models, services, modules, jobs, factories, and mails
 

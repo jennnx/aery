@@ -1,37 +1,28 @@
 import { createMockBindings } from '$/../test/helpers';
 import { createApp } from '$/app';
 import type { AppBindings } from '$/core/app/types';
+import { AppError, ForbiddenError } from '$/core/infrastructure/errors';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../auth.service';
 
-// Mock AuthService at module level
-vi.mock('../auth.service');
+// Mock AuthService using Vitest's recommended class mocking pattern
+vi.mock('../auth.service', () => {
+  const AuthService = vi.fn();
+  AuthService.prototype.getLoginUrl = vi.fn();
+  AuthService.prototype.handleCallback = vi.fn();
+  AuthService.prototype.logOut = vi.fn();
+  return { AuthService };
+});
 
 describe('Auth Routes', () => {
   let app: ReturnType<typeof createApp>['app'];
   let mockBindings: AppBindings;
-  let mockAuthService: {
-    getLoginUrl: ReturnType<typeof vi.fn>;
-    handleCallback: ReturnType<typeof vi.fn>;
-    logOut: ReturnType<typeof vi.fn>;
-  };
 
   beforeEach(() => {
     vi.clearAllMocks();
 
     // Create mock bindings
     mockBindings = createMockBindings();
-
-    // Set up AuthService mock
-    mockAuthService = {
-      getLoginUrl: vi.fn(),
-      handleCallback: vi.fn(),
-      logOut: vi.fn(),
-    };
-
-    vi.mocked(AuthService).mockImplementation(
-      () => mockAuthService as unknown as AuthService
-    );
 
     // Create app with mock bindings
     const { app: testApp } = createApp(mockBindings);
@@ -41,7 +32,9 @@ describe('Auth Routes', () => {
   describe('GET /auth/login', () => {
     it('should redirect to login URL with empty redirectTo when no query param', async () => {
       const mockLoginUrl = 'https://auth.workos.com/login?client_id=test';
-      mockAuthService.getLoginUrl.mockReturnValue(mockLoginUrl);
+      vi.mocked(AuthService.prototype.getLoginUrl).mockReturnValue(
+        mockLoginUrl
+      );
 
       const res = await app.request('/auth/login', {
         method: 'GET',
@@ -49,7 +42,7 @@ describe('Auth Routes', () => {
 
       expect(res.status).toBe(302);
       expect(res.headers.get('Location')).toBe(mockLoginUrl);
-      expect(mockAuthService.getLoginUrl).toHaveBeenCalledWith('');
+      expect(AuthService.prototype.getLoginUrl).toHaveBeenCalledWith('');
     });
 
     it('should redirect to login URL with provided redirect_uri', async () => {
@@ -57,7 +50,9 @@ describe('Auth Routes', () => {
         'https://auth.workos.com/login?redirect_to=dashboard';
       const redirectPath = '/dashboard';
       const fullRedirectUri = `${mockBindings.env.AERY_CLIENT_URL}${redirectPath}`;
-      mockAuthService.getLoginUrl.mockReturnValue(mockLoginUrl);
+      vi.mocked(AuthService.prototype.getLoginUrl).mockReturnValue(
+        mockLoginUrl
+      );
 
       const res = await app.request(
         `/auth/login?redirect_uri=${encodeURIComponent(redirectPath)}`,
@@ -68,11 +63,13 @@ describe('Auth Routes', () => {
 
       expect(res.status).toBe(302);
       expect(res.headers.get('Location')).toBe(mockLoginUrl);
-      expect(mockAuthService.getLoginUrl).toHaveBeenCalledWith(fullRedirectUri);
+      expect(AuthService.prototype.getLoginUrl).toHaveBeenCalledWith(
+        fullRedirectUri
+      );
     });
 
     it('should handle service errors gracefully', async () => {
-      mockAuthService.getLoginUrl.mockImplementation(() => {
+      vi.mocked(AuthService.prototype.getLoginUrl).mockImplementation(() => {
         throw new Error('Service error');
       });
 
@@ -95,7 +92,10 @@ describe('Auth Routes', () => {
   describe('GET /auth/callback', () => {
     it('should redirect to returned URL on successful callback', async () => {
       const redirectUrl = 'https://app.example.com/dashboard';
-      mockAuthService.handleCallback.mockResolvedValue([true, redirectUrl]);
+      vi.mocked(AuthService.prototype.handleCallback).mockResolvedValue([
+        true,
+        redirectUrl,
+      ]);
 
       const res = await app.request(
         '/auth/callback?code=test-code&state=test-state',
@@ -106,7 +106,7 @@ describe('Auth Routes', () => {
 
       expect(res.status).toBe(302);
       expect(res.headers.get('Location')).toBe(redirectUrl);
-      expect(mockAuthService.handleCallback).toHaveBeenCalledWith(
+      expect(AuthService.prototype.handleCallback).toHaveBeenCalledWith(
         expect.objectContaining({
           req: expect.any(Object),
         })
@@ -114,9 +114,9 @@ describe('Auth Routes', () => {
     });
 
     it('should return error response when callback fails', async () => {
-      mockAuthService.handleCallback.mockResolvedValue([
+      vi.mocked(AuthService.prototype.handleCallback).mockResolvedValue([
         false,
-        { code: 'AUTH_ERROR', message: 'Invalid callback', statusCode: 400 },
+        new AppError('AUTH_ERROR', 'Invalid callback', 400),
       ]);
 
       const res = await app.request('/auth/callback?code=test-code', {
@@ -135,13 +135,9 @@ describe('Auth Routes', () => {
     });
 
     it('should handle missing code parameter', async () => {
-      mockAuthService.handleCallback.mockResolvedValue([
+      vi.mocked(AuthService.prototype.handleCallback).mockResolvedValue([
         false,
-        {
-          code: 'MISSING_CALLBACK_CODE',
-          message: 'Missing callback code',
-          statusCode: 400,
-        },
+        new AppError('MISSING_CALLBACK_CODE', 'Missing callback code', 400),
       ]);
 
       const res = await app.request('/auth/callback', {
@@ -163,7 +159,10 @@ describe('Auth Routes', () => {
   describe('GET /auth/logout', () => {
     it('should redirect to logout URL on successful logout', async () => {
       const logoutUrl = 'https://auth.workos.com/logout?return_to=app';
-      mockAuthService.logOut.mockResolvedValue([true, logoutUrl]);
+      vi.mocked(AuthService.prototype.logOut).mockResolvedValue([
+        true,
+        logoutUrl,
+      ]);
 
       const res = await app.request('/auth/logout', {
         method: 'GET',
@@ -174,7 +173,7 @@ describe('Auth Routes', () => {
 
       expect(res.status).toBe(302);
       expect(res.headers.get('Location')).toBe(logoutUrl);
-      expect(mockAuthService.logOut).toHaveBeenCalledWith(
+      expect(AuthService.prototype.logOut).toHaveBeenCalledWith(
         expect.objectContaining({
           req: expect.any(Object),
         })
@@ -182,9 +181,9 @@ describe('Auth Routes', () => {
     });
 
     it('should return error when logout fails with ForbiddenError', async () => {
-      mockAuthService.logOut.mockResolvedValue([
+      vi.mocked(AuthService.prototype.logOut).mockResolvedValue([
         false,
-        { code: 'FORBIDDEN', message: 'Access denied', statusCode: 403 },
+        new ForbiddenError('Access denied'),
       ]);
 
       const res = await app.request('/auth/logout', {
@@ -203,7 +202,7 @@ describe('Auth Routes', () => {
     });
 
     it('should handle service errors during logout', async () => {
-      mockAuthService.logOut.mockImplementation(() => {
+      vi.mocked(AuthService.prototype.logOut).mockImplementation(() => {
         throw new Error('Logout service error');
       });
 
