@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { useQueryCache } from '@pinia/colada'
 import { client } from '@core/lib/client'
 import type { InferResponseType } from 'hono/client'
 
@@ -105,6 +106,10 @@ export const useAuth = defineStore('auth', {
         }
 
         this.activeBusinessProfileId = profileId
+
+        // Invalidate all queries when switching business profiles
+        const queryCache = useQueryCache()
+        queryCache.invalidateQueries({ active: null })
       } catch (error) {
         console.error(error)
       }
