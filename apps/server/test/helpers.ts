@@ -1,9 +1,13 @@
-import type { AppBindings } from '$/core/app/types';
+import { aery } from '$/core/app/factory';
+import type { AppBindings, AppContext } from '$/core/app/types';
 import { loadEnv } from '$/core/infrastructure/env';
 import type { WorkerService } from '$/core/jobs/worker';
 import type { CronManager } from '$/core/scheduling/cron';
 import type { PrismaClient } from '$/generated/prisma/client';
+import { contextMiddleware } from '$/middlewares/context';
+import { errorHandler } from '$/middlewares/error';
 import type { PerplexityService } from '$/services/perplexity.service';
+import type { MiddlewareHandler } from 'hono';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import { vi } from 'vitest';
@@ -109,4 +113,21 @@ export function createMockBindings(
     llms: mockLLMs,
     perplexity: mockPerplexity,
   };
+}
+
+export function createMiddlewareTestApp(
+  middleware: MiddlewareHandler<AppContext>,
+  bindings: AppBindings
+) {
+  // Typed Hono app with our context
+  const app = aery();
+  // Global error handler (MUST be first)
+  app.onError(errorHandler());
+  // This step is necessary to get the context middleware to work. Virtually all middleware depends on some sort of context binding.
+  // Be sure to mock and bindings you wish to test against.
+  app.use('*', contextMiddleware(bindings));
+  // The middleware you wish to test
+  app.use(middleware);
+  // Return the app and bindings
+  return { app, bindings };
 }

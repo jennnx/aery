@@ -32,6 +32,7 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']),
   PORT: z.string().transform(Number).default('8282'),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']),
+  E2E_TEST_MODE: z.string().optional().default('false'),
 
   AERY_CLIENT_URL: z.string().url(),
 });

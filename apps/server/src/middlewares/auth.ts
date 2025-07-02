@@ -88,7 +88,7 @@ async function authenticateWithRefresh(
 export const authGuard = (): MiddlewareHandler<AppContext> => {
   return async (c, next) => {
     // E2E Test Mode: Check for test authentication cookie
-    if (process.env.E2E_TEST_MODE === 'true') {
+    if (c.get('env').E2E_TEST_MODE === 'true') {
       const testUserId = getCookie(c, 'test-auth-user-id');
       if (testUserId) {
         const user = await c.get('prisma').user.findUnique({
