@@ -5,4 +5,5 @@ export * from './user.factory';
 export * from './session.factory';
 export * from './business-profile.factory';
 export * from './quiz-idea.factory';
+export * from './quiz.factory';
 export * from './job.factory';
