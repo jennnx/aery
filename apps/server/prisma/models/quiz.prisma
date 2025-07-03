@@ -1,11 +1,18 @@
 model Quiz {
   id                String  @id @default(cuid(2)) @db.VarChar(30)
   title             String
-  slug              String  @unique
+  slug              String?  @unique
   status            QuizStatus @default(DRAFT)
 
-  content           Json @default("{}")
-  settings          Json @default("{}")
+  // Quiz Content: To Type more Thoroughly later
+  questions Json @default("[]")
+  
+  // Result Configuration
+  resultType ResultType @default(STATIC)
+  deliveryMethod DeliveryMethod @default(IMMEDIATE)
+  captureFields String[] @default(["EMAIL"])
+  captureRequired String[] @default(["EMAIL"])
+  captureWhen CaptureWhen @default(BEFORE_RESULTS)
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -117,3 +124,20 @@ enum QuizType {
   STATIC
   DYNAMIC
 } 
+
+enum ResultType {
+  STATIC
+  DYNAMIC
+}
+
+enum CaptureWhen {
+  BEFORE_QUIZ
+  BEFORE_RESULTS
+  AFTER_RESULTS
+}
+
+enum DeliveryMethod {
+  IMMEDIATE
+  EMAIL_GATE
+  EMAIL_SEND
+}
