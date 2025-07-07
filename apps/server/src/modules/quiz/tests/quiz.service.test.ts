@@ -1,0 +1,188 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import type { User } from '$/generated/prisma/client';
+import { createMockBindings } from '$/../test/helpers';
+import type { AppBindings } from '$/core/app/types';
+import { createTestUser } from '$/../test/factories/user.factory';
+import { QuizService } from '../quiz.service';
+import {
+  buildQuiz,
+  buildQuizzes,
+  buildQuizBundle,
+} from '$/../test/factories/quiz.factory';
+import {
+  QuizStatus,
+  ResultType,
+  DeliveryMethod,
+  CaptureWhen,
+} from '$/generated/prisma/client';
+import { NotFoundError } from '$/core/infrastructure/errors';
+
+describe('QuizService', () => {
+  let service: QuizService;
+  let bindings: AppBindings;
+  let user: User;
+  let businessProfileId: string;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    bindings = createMockBindings({
+      prisma: {
+        quiz: {
+          findMany: vi.fn(),
+          findUnique: vi.fn(),
+          create: vi.fn(),
+        },
+        quizIdea: {
+          findUnique: vi.fn(),
+        },
+      } as unknown as AppBindings['prisma'],
+    });
+    user = createTestUser();
+    businessProfileId = 'business-profile-id';
+    service = new QuizService(
+      bindings.prisma,
+      bindings.logger,
+      user,
+      businessProfileId
+    );
+  });
+
+  describe('list', () => {
+    it('should return empty array when no quizzes exist', async () => {
+      vi.mocked(bindings.prisma.quiz.findMany).mockResolvedValue([]);
+
+      const result = await service.list();
+
+      expect(result).toEqual([]);
+      expect(bindings.prisma.quiz.findMany).toHaveBeenCalledWith({
+        where: {
+          userId: user.id,
+          businessProfileId: businessProfileId,
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+    });
+
+    it('should return quizzes', async () => {
+      const mockQuizzes = buildQuizzes(3, {
+        user,
+        businessProfile: { id: businessProfileId },
+      });
+      vi.mocked(bindings.prisma.quiz.findMany).mockResolvedValue(
+        mockQuizzes.quizzes
+      );
+
+      const result = await service.list();
+
+      expect(result).toEqual(mockQuizzes.quizzes);
+      expect(bindings.prisma.quiz.findMany).toHaveBeenCalledWith({
+        where: {
+          userId: user.id,
+          businessProfileId: businessProfileId,
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+    });
+  });
+
+  describe('findById', () => {
+    it('should return quiz', async () => {
+      const mockQuiz = buildQuiz({
+        userId: user.id,
+        businessProfileId: businessProfileId,
+      });
+      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(mockQuiz);
+
+      const result = await service.findById(mockQuiz.id);
+
+      expect(result).toEqual(mockQuiz);
+      expect(bindings.prisma.quiz.findUnique).toHaveBeenCalledWith({
+        where: {
+          id: mockQuiz.id,
+          businessProfileId: businessProfileId,
+        },
+      });
+    });
+
+    it('should throw NotFoundError if quiz does not exist', async () => {
+      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(null);
+
+      await expect(service.findById('non-existent-id')).rejects.toThrow(
+        NotFoundError
+      );
+
+      expect(bindings.prisma.quiz.findUnique).toHaveBeenCalledWith({
+        where: {
+          id: 'non-existent-id',
+          businessProfileId: businessProfileId,
+        },
+      });
+    });
+  });
+
+  describe('create', () => {
+    it('should create a quiz from a quiz idea with smart defaults', async () => {
+      const { quizIdea, businessProfile } = buildQuizBundle({
+        includeQuizIdea: true,
+        overrides: {
+          businessProfile: {
+            id: businessProfileId,
+          },
+        },
+      });
+      if (!quizIdea) {
+        throw new Error('Test setup failed: quizIdea not generated');
+      }
+
+      vi.mocked(bindings.prisma.quizIdea.findUnique).mockResolvedValue(
+        quizIdea
+      );
+
+      const createdQuiz = {
+        ...buildQuiz(),
+        id: 'new-quiz-id',
+        title: quizIdea.title,
+        quizIdeaId: quizIdea.id,
+      };
+      vi.mocked(bindings.prisma.quiz.create).mockResolvedValue(createdQuiz);
+
+      const result = await service.create(quizIdea.id);
+
+      expect(result).toEqual(createdQuiz);
+      expect(bindings.prisma.quizIdea.findUnique).toHaveBeenCalledWith({
+        where: { id: quizIdea.id, businessProfileId },
+      });
+      expect(bindings.prisma.quiz.create).toHaveBeenCalledWith({
+        data: {
+          title: quizIdea.title,
+          slug: expect.any(String),
+          status: QuizStatus.DRAFT,
+          questions: [],
+          resultType: ResultType.STATIC,
+          deliveryMethod: DeliveryMethod.EMAIL_GATE,
+          captureFields: ['EMAIL'],
+          captureRequired: ['EMAIL'],
+          captureWhen: CaptureWhen.BEFORE_RESULTS,
+          userId: user.id,
+          businessProfileId: businessProfile.id,
+          quizIdeaId: quizIdea.id,
+        },
+      });
+    });
+
+    it('should throw NotFoundError if quiz idea does not exist', async () => {
+      vi.mocked(bindings.prisma.quizIdea.findUnique).mockResolvedValue(null);
+
+      await expect(service.create('non-existent-idea-id')).rejects.toThrow(
+        NotFoundError
+      );
+
+      expect(bindings.prisma.quizIdea.findUnique).toHaveBeenCalledWith({
+        where: {
+          id: 'non-existent-idea-id',
+          businessProfileId: businessProfileId,
+        },
+      });
+    });
+  });
+});

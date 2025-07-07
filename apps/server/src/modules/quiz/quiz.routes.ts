@@ -1,0 +1,52 @@
+import { aery } from '$/core/app/factory';
+import type { AppBindings, AppContext } from '$/core/app/types';
+import { zValidator } from '@hono/zod-validator';
+import type { Hono } from 'hono';
+import { CreateQuizFromIdeaRequestSchema } from './quiz.schemas';
+import { QuizService } from './quiz.service';
+
+type QuizRouterContext = {
+  Bindings: AppBindings;
+  Variables: AppContext['Variables'] & {
+    service: QuizService;
+  };
+};
+
+const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
+  .use('*', async (c, next) => {
+    c.set(
+      'service',
+      new QuizService(
+        c.get('prisma'),
+        c.get('logger'),
+        c.get('user'),
+        c.get('activeBusinessProfileId')
+      )
+    );
+    await next();
+  })
+  // GET /quiz - List all quizzes
+  .get('/', async c => {
+    const service = c.get('service');
+    const quizzes = await service.list();
+
+    return c.json({ ok: true, data: quizzes });
+  })
+  // GET /quiz/:id - Get one quiz
+  .get('/:id', async c => {
+    const id = c.req.param('id');
+    const service = c.get('service');
+    const quiz = await service.findById(id);
+
+    return c.json({ ok: true, data: quiz });
+  })
+  // POST /quiz - Create a quiz from a quiz idea
+  .post('/', zValidator('json', CreateQuizFromIdeaRequestSchema), async c => {
+    const data = c.req.valid('json');
+    const service = c.get('service');
+    const quiz = await service.create(data.quizIdeaId);
+
+    return c.json({ ok: true, data: quiz });
+  });
+
+export default quizRouter;
