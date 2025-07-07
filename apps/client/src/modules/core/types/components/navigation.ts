@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-vue-next'
 
 export interface BreadcrumbItem {
   title: string
-  href: string
+  href?: string
 }
 
 export interface NavItem {

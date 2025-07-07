@@ -121,3 +121,57 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Rainbow border utility */
+.rainbow-border {
+  position: relative;
+  z-index: 0;
+}
+
+.rainbow-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px; /* Border thickness */
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #ff0000,
+    #ff7d00,
+    #ffee00,
+    #00ff00,
+    #00ffff,
+    #0000ff,
+    #8b00ff,
+    #ff0000
+  );
+  background-size: 300% 300%;
+  animation: rainbow-border-gradient 8s linear infinite;
+  filter: brightness(0.7); /* Dim by default */
+  transition: filter 0.3s ease;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Brighten the border on hover / focus */
+.rainbow-border:hover::before,
+.rainbow-border:focus-visible::before {
+  filter: brightness(1);
+}
+
+@keyframes rainbow-border-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}

@@ -2,7 +2,7 @@ import { useQuery } from '@pinia/colada'
 import { client } from '@core/lib/client'
 import type { InferResponseType } from 'hono/client'
 
-export const QUIZ_IDEAS_QUERY_KEY = ['quizIdeas']
+export const QUIZ_IDEAS_QUERY_KEY = ['quizIdeas'] as const
 
 export type QuizIdea = InferResponseType<(typeof client.api)['quiz-idea']['$get']>['data'][number]
 

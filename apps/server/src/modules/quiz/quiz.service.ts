@@ -77,7 +77,7 @@ export class QuizService {
     const randomSuffix = Math.random().toString(36).substring(2, 8);
     const slug = `${baseSlug}-${randomSuffix}`;
 
-    return this.prisma.quiz.create({
+    const result = await this.prisma.quiz.create({
       data: {
         title: quizIdea.title,
         slug,
@@ -93,5 +93,7 @@ export class QuizService {
         quizIdeaId,
       },
     });
+
+    return result.id;
   }
 }

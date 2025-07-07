@@ -2,7 +2,6 @@ import type { ComputedRef, Ref } from 'vue'
 import { createContext } from 'reka-ui'
 
 // Key used for storing sidebar state in localStorage
-export const SIDEBAR_STORAGE_KEY = 'sidebar_state'
 export const SIDEBAR_WIDTH = '16rem'
 export const SIDEBAR_WIDTH_MOBILE = '18rem'
 export const SIDEBAR_WIDTH_ICON = '3rem'

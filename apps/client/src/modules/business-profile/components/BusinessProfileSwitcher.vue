@@ -9,7 +9,7 @@ import {
 } from '@ui/dropdown-menu'
 import { SidebarMenuButton } from '@ui/sidebar'
 import { cn } from '@core/lib/utils'
-import { Check, ChevronsUpDown } from 'lucide-vue-next'
+import { ArrowLeftRight, Check, ChevronsUpDown } from 'lucide-vue-next'
 import { computed } from 'vue'
 import TextLink from '@core/components/common/TextLink.vue'
 import { useAuth } from '@auth/stores/auth.store'
@@ -36,14 +36,14 @@ const switchToProfile = async (profileId: string) => {
     <DropdownMenuTrigger as-child>
       <SidebarMenuButton
         size="sm"
-        :class="
-          cn(
-            'hover:bg-sidebar-accent/50 h-full w-full min-w-0 cursor-pointer group-data-[collapsible=icon]:hidden',
-          )
-        "
+        :class="cn('hover:bg-sidebar-accent/50 h-full w-full min-w-0 cursor-pointer')"
+        tooltip="Switch Profiles"
       >
         <span class="w-full min-w-0 truncate text-sm">{{ selectedOrg.name }}</span>
-        <ChevronsUpDown class="text-muted-foreground h-4 w-4 flex-shrink-0" />
+        <ChevronsUpDown
+          class="text-muted-foreground h-4 w-4 flex-shrink-0 group-data-[collapsible=icon]:hidden"
+        />
+        <ArrowLeftRight class="h-4 w-4 hidden group-data-[collapsible=icon]:block" />
       </SidebarMenuButton>
     </DropdownMenuTrigger>
     <DropdownMenuContent class="w-56" align="start">

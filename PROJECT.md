@@ -1,13 +1,12 @@
 # Aery Road to MVP
 
-[ ] Quiz Features Done
-[ ] Quiz Creation
-[ ] Quiz Editing
-[ ] Quiz Publishing
-[ ] Publishing
-[ ] Snippets
-[ ] Hosted
-[ ] Pricing & Meters & Subscriptions
-[ ] Analytics
-[ ] Security & Rate Limiting
-[ ] Landing Page
+- [ ] Quiz Creation
+- [ ] Quiz Editing
+- [ ] Quiz Publishing
+  - [ ] Snippets
+  - [ ] Hosted
+- [ ] CRM Sync
+- [ ] Pricing & Meters & Subscriptions
+- [ ] Analytics
+- [ ] Security & Rate Limiting
+- [ ] Landing Page

@@ -26,14 +26,9 @@ import BusinessProfileSwitcher from '@/modules/business-profile/components/Busin
         </SidebarMenuItem>
         <!-- Business Profile Switcher: Full-width / icon -->
         <SidebarMenuItem
-          class="flex h-full min-w-0 flex-1 items-center group-data-[collapsible=icon]:hidden"
+          class="flex h-full min-w-0 flex-1 items-center group-data-[collapsible=icon]:w-full"
         >
           <BusinessProfileSwitcher />
-        </SidebarMenuItem>
-        <SidebarMenuItem class="hidden group-data-[collapsible=icon]:flex">
-          <SidebarMenuButton tooltip="Switch Profiles">
-            <ArrowLeftRight class="h-4 w-4" />
-          </SidebarMenuButton>
         </SidebarMenuItem>
       </div>
 
