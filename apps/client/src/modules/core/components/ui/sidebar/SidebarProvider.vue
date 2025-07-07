@@ -13,7 +13,6 @@ import {
 const props = defineProps<{
   defaultOpen: boolean
   storageKey: string
-  open?: boolean
   class?: HTMLAttributes['class']
 }>()
 

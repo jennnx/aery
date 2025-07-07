@@ -1,21 +1,21 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { User } from '$/generated/prisma/client';
-import { createMockBindings } from '$/../test/helpers';
-import type { AppBindings } from '$/core/app/types';
-import { createTestUser } from '$/../test/factories/user.factory';
-import { QuizService } from '../quiz.service';
 import {
   buildQuiz,
-  buildQuizzes,
   buildQuizBundle,
+  buildQuizzes,
 } from '$/../test/factories/quiz.factory';
+import { createTestUser } from '$/../test/factories/user.factory';
+import { createMockBindings } from '$/../test/helpers';
+import type { AppBindings } from '$/core/app/types';
+import { NotFoundError } from '$/core/infrastructure/errors';
+import type { User } from '$/generated/prisma/client';
 import {
+  CaptureWhen,
+  DeliveryMethod,
   QuizStatus,
   ResultType,
-  DeliveryMethod,
-  CaptureWhen,
 } from '$/generated/prisma/client';
-import { NotFoundError } from '$/core/infrastructure/errors';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { QuizService } from '../quiz.service';
 
 describe('QuizService', () => {
   let service: QuizService;
@@ -148,7 +148,7 @@ describe('QuizService', () => {
 
       const result = await service.create(quizIdea.id);
 
-      expect(result).toEqual(createdQuiz);
+      expect(result).toEqual('new-quiz-id');
       expect(bindings.prisma.quizIdea.findUnique).toHaveBeenCalledWith({
         where: { id: quizIdea.id, businessProfileId },
       });

@@ -1,11 +1,11 @@
 import { NotFoundError } from '$/core/infrastructure/errors';
 import type { Logger } from '$/core/infrastructure/logger';
 import {
-  type PrismaClient,
-  type User,
-  QuizStatus,
-  DeliveryMethod,
   CaptureWhen,
+  DeliveryMethod,
+  type PrismaClient,
+  QuizStatus,
+  type User,
 } from '$/generated/prisma/client';
 
 export class QuizService {

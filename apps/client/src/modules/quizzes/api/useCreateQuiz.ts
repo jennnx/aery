@@ -3,9 +3,7 @@ import { client } from '@core/lib/client'
 import type { InferRequestType } from 'hono/client'
 import { QUIZ_GENERATIONS_QUERY_KEY } from './useQuizGenerations'
 
-type CreateQuizRequest = InferRequestType<
-  (typeof client.api.quiz.$post)
->['json']
+type CreateQuizRequest = InferRequestType<typeof client.api.quiz.$post>['json']
 
 export function useCreateQuiz() {
   const cache = useQueryCache()
@@ -17,7 +15,7 @@ export function useCreateQuiz() {
   return useMutation({
     mutation: async (data: CreateQuizRequest) => {
       const response = await client.api.quiz.$post({
-        json: data
+        json: data,
       })
       if (!response.ok) {
         throw new Error('Failed to generate quiz')

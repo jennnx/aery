@@ -9,9 +9,7 @@ export const useQuizQueryKey = (id: MaybeRef<string | undefined>) => {
   return unwrappedId ? ['quizzes', unwrappedId] : ['quizzes']
 }
 
-export type QuizDetail = InferResponseType<
-  (typeof client.api.quiz)[':id']['$get']
->['data']
+export type QuizDetail = InferResponseType<(typeof client.api.quiz)[':id']['$get']>['data']
 
 export function useQuiz(id: MaybeRef<string | undefined>) {
   const enabled = computed(() => !!toValue(id))
@@ -34,4 +32,4 @@ export function useQuiz(id: MaybeRef<string | undefined>) {
     },
     enabled,
   })
-} 
+}

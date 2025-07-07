@@ -1,11 +1,11 @@
 import { buildQuiz, buildQuizBundle } from '$/../test/factories/quiz.factory';
 import { createTestUser } from '$/../test/factories/user.factory';
 import { createAuthenticatedTestApp } from '$/../test/helpers';
+import { NotFoundError } from '$/core/infrastructure/errors';
 import type { User } from '$/generated/prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import quizRouter from '../quiz.routes';
 import { QuizService } from '../quiz.service';
-import { NotFoundError } from '$/core/infrastructure/errors';
 
 // Mock services using Vitest's recommended class mocking pattern
 vi.mock('../quiz.service', () => {
@@ -120,10 +120,10 @@ describe('Quiz Routes', () => {
         },
       });
 
-      const mockCreatedQuiz = mockBundle.quiz;
+      const mockCreatedQuizId = mockBundle.quiz.id;
 
       vi.mocked(QuizService.prototype.create).mockResolvedValue(
-        mockCreatedQuiz
+        mockCreatedQuizId
       );
 
       const res = await app.request('/api/quiz', {
@@ -140,11 +140,7 @@ describe('Quiz Routes', () => {
       const body = await res.json();
       expect(body).toEqual({
         ok: true,
-        data: {
-          ...mockCreatedQuiz,
-          createdAt: mockCreatedQuiz.createdAt.toISOString(),
-          updatedAt: mockCreatedQuiz.updatedAt.toISOString(),
-        },
+        data: mockCreatedQuizId,
       });
 
       expect(QuizService.prototype.create).toHaveBeenCalledWith(

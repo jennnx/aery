@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@ui/sidebar'
 import { RouterLink } from 'vue-router'
-import { ArrowLeftRight, Plus } from 'lucide-vue-next'
+import { Plus } from 'lucide-vue-next'
 import AppLogoIcon from './AppLogoIcon.vue'
 import BusinessProfileSwitcher from '@/modules/business-profile/components/BusinessProfileSwitcher.vue'
 </script>
