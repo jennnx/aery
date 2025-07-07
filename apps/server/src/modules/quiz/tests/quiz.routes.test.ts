@@ -103,8 +103,7 @@ describe('Quiz Routes', () => {
         ok: false,
         error: {
           code: 'NOT_FOUND',
-          // TODO: Figure out why this shit duplicates not found
-          message: 'Quiz not found not found',
+          message: 'Quiz not found',
         },
       });
     });
@@ -158,7 +157,6 @@ describe('Quiz Routes', () => {
 
       expect(res.status).toBe(400);
       const body = await res.json();
-      console.log(body);
       expect(body).toMatchObject({
         success: false,
         error: {

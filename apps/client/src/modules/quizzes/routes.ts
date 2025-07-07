@@ -3,7 +3,7 @@ import type { RouteRecordRaw } from 'vue-router'
 export const quizRoutes: RouteRecordRaw[] = [
   {
     path: '/quizzes',
-    name: 'quizzes.create',
+    name: 'quizzes.list',
     component: () => import('./pages/QuizList.vue'),
     meta: {
       breadcrumbs: [
@@ -12,7 +12,7 @@ export const quizRoutes: RouteRecordRaw[] = [
           href: '/quizzes',
         },
         {
-          title: 'Create',
+          title: 'List',
           href: '/quizzes',
         },
       ],

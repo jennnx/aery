@@ -24,7 +24,10 @@ export class QuizService {
     const quizzes = await this.prisma.quiz.findMany({
       where: {
         userId: this.user.id,
+        userId: this.user.id,
         businessProfileId: this.activeBusinessProfileId,
+        userId: this.user.id,
+        userId: this.user.id,
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -40,7 +43,10 @@ export class QuizService {
     const quiz = await this.prisma.quiz.findUnique({
       where: {
         id,
+        userId: this.user.id,
         businessProfileId: this.activeBusinessProfileId,
+        userId: this.user.id,
+        userId: this.user.id,
       },
     });
 
@@ -61,6 +67,8 @@ export class QuizService {
       where: {
         id: quizIdeaId,
         businessProfileId: this.activeBusinessProfileId,
+        userId: this.user.id,
+        userId: this.user.id,
       },
     });
 
