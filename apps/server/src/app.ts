@@ -11,6 +11,7 @@ import { BusinessProfileService } from './modules/business-profile/business-prof
 import healthRouter from './modules/health/health.routes';
 import quizIdeaRouter from './modules/quiz-idea/quiz-idea.routes';
 import quizRouter from './modules/quiz/quiz.routes';
+import testRouter from './modules/test/test.routes';
 
 // Convenience export for creating typed Hono apps
 export function createApp(bindings: AppBindings) {
@@ -43,6 +44,8 @@ export function createApp(bindings: AppBindings) {
         uptime: process.uptime(),
       });
     })
+    // Test routes (must be before auth guard)
+    .route('/test', testRouter)
     // Protected API routes (auth required)
     .use('/api/*', authGuard())
     /**
@@ -99,6 +102,10 @@ export function createApp(bindings: AppBindings) {
         404
       );
     });
+
+  if (bindings.env.E2E_TEST_MODE === 'true') {
+    console.log('🧪 E2E Test Mode enabled. Test routes are available.');
+  }
 
   return { app, routes };
 }

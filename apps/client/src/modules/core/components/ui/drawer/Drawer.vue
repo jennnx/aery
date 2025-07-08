@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-// @ts-nocheck `forwarded` has a type error from reka-ui
 import type { DrawerRootEmits, DrawerRootProps } from 'vaul-vue'
 import { useForwardPropsEmits } from 'reka-ui'
 import { DrawerRoot } from 'vaul-vue'
@@ -10,7 +9,9 @@ const props = withDefaults(defineProps<DrawerRootProps>(), {
 
 const emits = defineEmits<DrawerRootEmits>()
 
-const forwarded = useForwardPropsEmits(props, emits)
+// Since we can't ts-expect-error in the template, we unforunately have to use any here.
+// eslint-disable-next-line
+const forwarded = useForwardPropsEmits(props, emits) as any
 </script>
 
 <template>

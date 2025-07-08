@@ -10,10 +10,14 @@
     "format": "pnpm -r format",
     "typecheck": "pnpm -r build:types && pnpm -r typecheck",
     "check": "pnpm -r build:types && pnpm -r check",
-    "check:fix": "pnpm -r lint && pnpm -r format && pnpm run typecheck",
+    "check:fix": "pnpm -r check:fix",
     "clean": "pnpm -r clean",
     "test": "pnpm -r test",
-    "test:e2e": "pnpm -r test:e2e"
+    "test:e2e": "pnpm -r test:e2e",
+    "playwright:server": "cd apps/server && E2E_TEST_MODE=true tsx --env-file=.env src/server.ts",
+    "playwright:client": "cd apps/client && pnpm dev",
+    "playwright:setup": "concurrently -n server,client -c blue,green --kill-others-on-fail \"pnpm playwright:server\" \"pnpm playwright:client\"",
+    "playwright:kill-server": "lsof -ti:8282 | xargs kill -9 || echo 'No server running on port 8282'"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
