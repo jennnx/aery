@@ -19,10 +19,6 @@ export function createRedisClient(
     console.error('Redis Client Error:', err);
   });
 
-  redis.on('connect', () => {
-    console.log('> Redis Client Connected');
-  });
-
   return redis;
 }
 

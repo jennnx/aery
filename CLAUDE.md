@@ -38,6 +38,20 @@ Aery (codename: Zen) is a B2B AI SaaS platform that helps businesses create high
 
 - Always run `pnpm check` or `pnpm check:fix` after you finish editing a file
 
+### Testing with Playwright MCP
+
+To test authenticated pages with Playwright MCP:
+```bash
+# 1. Start test servers
+pnpm playwright:setup &
+
+# 2. Navigate to: http://localhost:8282/test/login/e2e-test-user-regular
+# 3. Test the app (you're now authenticated)
+
+# 4. Clean up
+pkill -f "pnpm playwright:setup"
+```
+
 ### Common Tasks
 
 1. **Creating new features**: Use the Aery CLI
