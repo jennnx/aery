@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@ui/sidebar'
 import { RouterLink } from 'vue-router'
-import { ArrowLeftRight, Plus } from 'lucide-vue-next'
+import { Plus } from 'lucide-vue-next'
 import AppLogoIcon from './AppLogoIcon.vue'
 import BusinessProfileSwitcher from '@/modules/business-profile/components/BusinessProfileSwitcher.vue'
 </script>
@@ -26,14 +26,9 @@ import BusinessProfileSwitcher from '@/modules/business-profile/components/Busin
         </SidebarMenuItem>
         <!-- Business Profile Switcher: Full-width / icon -->
         <SidebarMenuItem
-          class="flex h-full min-w-0 flex-1 items-center group-data-[collapsible=icon]:hidden"
+          class="flex h-full min-w-0 flex-1 items-center group-data-[collapsible=icon]:w-full"
         >
           <BusinessProfileSwitcher />
-        </SidebarMenuItem>
-        <SidebarMenuItem class="hidden group-data-[collapsible=icon]:flex">
-          <SidebarMenuButton tooltip="Switch Profiles">
-            <ArrowLeftRight class="h-4 w-4" />
-          </SidebarMenuButton>
         </SidebarMenuItem>
       </div>
 

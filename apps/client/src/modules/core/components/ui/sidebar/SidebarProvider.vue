@@ -1,46 +1,27 @@
 <script setup lang="ts">
-import { useEventListener, useMediaQuery, useVModel, useLocalStorage } from '@vueuse/core'
+import { useEventListener, useMediaQuery, useLocalStorage } from '@vueuse/core'
 import { TooltipProvider } from 'reka-ui'
-import { computed, type HTMLAttributes, type Ref, ref, watch } from 'vue'
+import { computed, type HTMLAttributes, ref, watch } from 'vue'
 import { cn } from '@core/lib/utils'
 import {
   provideSidebarContext,
-  SIDEBAR_STORAGE_KEY,
   SIDEBAR_KEYBOARD_SHORTCUT,
   SIDEBAR_WIDTH,
   SIDEBAR_WIDTH_ICON,
 } from './utils'
 
-const props = withDefaults(
-  defineProps<{
-    defaultOpen?: boolean
-    open?: boolean
-    class?: HTMLAttributes['class']
-  }>(),
-  {
-    defaultOpen: true,
-    open: undefined,
-  },
-)
-
-const emits = defineEmits<{
-  'update:open': [open: boolean]
+const props = defineProps<{
+  defaultOpen: boolean
+  storageKey: string
+  class?: HTMLAttributes['class']
 }>()
 
 const isMobile = useMediaQuery('(max-width: 768px)')
 const openMobile = ref(false)
 
-// Persistent state stored in localStorage. Falls back to prop default.
-const persistedOpen = useLocalStorage<boolean>(SIDEBAR_STORAGE_KEY, props.defaultOpen ?? true, {
-  listenToStorageChanges: false, // we'll manually sync for perf
-})
+const persistedOpen = useLocalStorage<boolean>(props.storageKey, props.defaultOpen)
+const open = ref(persistedOpen.value)
 
-const open = useVModel(props, 'open', emits, {
-  defaultValue: persistedOpen.value,
-  passive: (props.open === undefined) as false,
-}) as Ref<boolean>
-
-// Keep localStorage in sync with reactive value
 watch(open, (val) => {
   persistedOpen.value = val
 })

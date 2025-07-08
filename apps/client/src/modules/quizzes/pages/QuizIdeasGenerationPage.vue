@@ -48,12 +48,6 @@ function handleIdeaClick(idea: QuizIdea) {
 function goBack() {
   router.back()
 }
-
-function handleDeploy(idea: QuizIdea) {
-  // TODO: Navigate to quiz builder
-  console.log('Deploy quiz:', idea)
-  selectedIdea.value = null
-}
 </script>
 
 <template>
@@ -150,7 +144,6 @@ function handleDeploy(idea: QuizIdea) {
       :open="Boolean(selectedIdea)"
       :idea="selectedIdea"
       @close="selectedIdea = null"
-      @deploy="handleDeploy"
     />
 
     <!-- Ideas Grid -->

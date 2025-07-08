@@ -15,6 +15,7 @@ const items = [
     href: '/dashboard',
     icon: LayoutGrid,
   },
+  // TODO: Figure out why the collapsed icon never works for this specific route.
   {
     title: 'Business Profile',
     href: '/business-profile',

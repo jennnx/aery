@@ -7,9 +7,25 @@ import type { BreadcrumbItem } from '@core/types/components/navigation'
 import { RouterView, useRoute } from 'vue-router'
 import { computed } from 'vue'
 
-// Read breadcrumbs from current route meta. Fallback to empty array.
 const route = useRoute()
-const breadcrumbs = computed(() => (route.meta?.breadcrumbs as BreadcrumbItem[]) || [])
+
+// Read breadcrumbs from current route meta and dynamically replace
+// any route parameters (e.g., :id) with their actual values.
+const breadcrumbs = computed(() => {
+  const items = (route.meta?.breadcrumbs as BreadcrumbItem[]) || []
+  return items.map((item) => {
+    let href = item.href
+    if (href) {
+      for (const key in route.params) {
+        href = href.replace(`:${key}`, route.params[key] as string)
+      }
+    }
+    return {
+      ...item,
+      href,
+    }
+  })
+})
 </script>
 
 <template>

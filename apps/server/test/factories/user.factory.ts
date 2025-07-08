@@ -1,4 +1,4 @@
-import type { User } from '$/generated/prisma';
+import type { User } from '$/generated/prisma/client';
 import { faker } from '@faker-js/faker';
 import { Factory } from 'fishery';
 

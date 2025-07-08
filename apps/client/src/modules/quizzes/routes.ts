@@ -3,16 +3,12 @@ import type { RouteRecordRaw } from 'vue-router'
 export const quizRoutes: RouteRecordRaw[] = [
   {
     path: '/quizzes',
-    name: 'quizzes.create',
-    component: () => import('./pages/CreateQuiz.vue'),
+    name: 'quizzes.list',
+    component: () => import('./pages/QuizList.vue'),
     meta: {
       breadcrumbs: [
         {
           title: 'Quizzes',
-          href: '/quizzes',
-        },
-        {
-          title: 'Create',
           href: '/quizzes',
         },
       ],
@@ -36,6 +32,23 @@ export const quizRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/quizzes/:id',
+    name: 'quizzes.detail',
+    component: () => import('./pages/QuizDetail.vue'),
+    meta: {
+      breadcrumbs: [
+        {
+          title: 'Quizzes',
+          href: '/quizzes',
+        },
+        {
+          title: 'Details',
+          href: '/quizzes/:id',
+        },
+      ],
+    },
+  },
+  {
     path: '/quizzes/ideas/:id',
     name: 'quizzes.ideas.generation',
     component: () => import('./pages/QuizIdeasGenerationPage.vue'),
@@ -43,6 +56,27 @@ export const quizRoutes: RouteRecordRaw[] = [
       breadcrumbs: [
         { title: 'Quizzes', href: '/quizzes' },
         { title: 'Quiz Ideas', href: '/quizzes/ideas/:id' },
+      ],
+    },
+  },
+  {
+    path: '/quizzes/:id/edit',
+    name: 'quizzes.edit',
+    component: () => import('./pages/EditQuiz.vue'),
+    meta: {
+      breadcrumbs: [
+        {
+          title: 'Quizzes',
+          href: '/quizzes',
+        },
+        {
+          title: 'Details',
+          href: '/quizzes/:id',
+        },
+        {
+          title: 'Edit',
+          href: '/quizzes/:id/edit',
+        },
       ],
     },
   },

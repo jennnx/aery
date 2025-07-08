@@ -1,6 +1,7 @@
 import { useMutation, useQueryCache } from '@pinia/colada'
 import { client } from '@core/lib/client'
 import type { InferRequestType } from 'hono/client'
+import { QUIZ_GENERATIONS_QUERY_KEY } from './useQuizGenerations'
 
 type GenerateQuizIdeasRequest = InferRequestType<
   (typeof client.api)['quiz-idea']['generate']['$post']
@@ -22,7 +23,7 @@ export function useGenerateQuizIdeas() {
     },
     onSettled: () => {
       // Invalidate generations cache after generating new ideas
-      cache.invalidateQueries({ key: ['quizGenerations'] })
+      cache.invalidateQueries({ key: QUIZ_GENERATIONS_QUERY_KEY })
     },
   })
 }

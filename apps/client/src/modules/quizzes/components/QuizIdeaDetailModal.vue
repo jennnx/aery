@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@ui/dialog'
 import { Button } from '@ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@ui/tooltip'
 import {
@@ -20,8 +13,11 @@ import {
   CheckCircle,
   Zap,
   Settings,
+  LoaderCircle,
 } from 'lucide-vue-next'
 import type { QuizIdea } from '../api/useQuizIdeas'
+import { useCreateQuiz } from '../api/useCreateQuiz'
+import { useRouter } from 'vue-router'
 
 interface Props {
   idea: QuizIdea
@@ -30,11 +26,12 @@ interface Props {
 
 interface Emits {
   (e: 'close'): void
-  (e: 'deploy', idea: QuizIdea): void
 }
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
+
+const router = useRouter()
 
 // Computed
 const scorePercentage = computed(() => Math.round((props.idea.recommendedScore ?? 0) * 100))
@@ -114,8 +111,11 @@ function handleClose() {
   emit('close')
 }
 
-function handleDeploy() {
-  emit('deploy', props.idea)
+const { mutateAsync, isLoading } = useCreateQuiz()
+
+async function handleDeploy() {
+  const quizId = await mutateAsync({ quizIdeaId: props.idea.id })
+  router.push({ name: 'quizzes.edit', params: { id: quizId } })
 }
 
 function formatSubtype(subtype: string): string {
@@ -128,46 +128,48 @@ function formatSubtype(subtype: string): string {
 
 <template>
   <Dialog :open="open" @update:open="handleClose">
-    <DialogContent class="max-w-5xl max-h-[90vh] overflow-y-auto gap-0">
+    <DialogContent class="max-w-2xl! max-h-[90vh] overflow-y-auto gap-0">
       <DialogHeader>
-        <div class="space-y-4 flex-1">
-          <DialogTitle class="text-3xl leading-tight pr-8">{{ idea.title }}</DialogTitle>
-          <DialogDescription>
-            <div class="flex items-center gap-3">
-              <TooltipProvider :delay-duration="300">
-                <Tooltip>
-                  <TooltipTrigger as-child>
-                    <span class="cursor-help">{{ formatSubtype(idea.subtype) }}</span>
-                  </TooltipTrigger>
-                  <TooltipContent class="bg-sidebar text-sidebar-foreground" side="top">
-                    <div class="p-2 space-y-1">
-                      <p class="font-medium">{{ formatSubtype(idea.subtype) }}</p>
-                      <p class="text-sm">{{ archetypeInfo.description }}</p>
-                    </div>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+        <div class="flex items-start justify-between">
+          <div class="space-y-4 flex-1">
+            <DialogTitle class="text-3xl leading-tight pr-8">{{ idea.title }}</DialogTitle>
+            <DialogDescription>
+              <div class="flex items-center gap-3">
+                <TooltipProvider :delay-duration="300">
+                  <Tooltip>
+                    <TooltipTrigger as-child>
+                      <span class="cursor-help">{{ formatSubtype(idea.subtype) }}</span>
+                    </TooltipTrigger>
+                    <TooltipContent class="bg-sidebar text-sidebar-foreground" side="top">
+                      <div class="p-2 space-y-1">
+                        <p class="font-medium">{{ formatSubtype(idea.subtype) }}</p>
+                        <p class="text-sm">{{ archetypeInfo.description }}</p>
+                      </div>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
 
-              <span class="text-muted-foreground">•</span>
+                <span class="text-muted-foreground">•</span>
 
-              <TooltipProvider :delay-duration="300">
-                <Tooltip>
-                  <TooltipTrigger as-child>
-                    <div class="flex items-center gap-1.5 cursor-help">
-                      <component :is="quizTypeInfo.icon" class="h-3.5 w-3.5" />
-                      <span class="text-sm">{{ quizTypeInfo.label }}</span>
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent class="bg-sidebar text-sidebar-foreground" side="top">
-                    <div class="p-2 space-y-1">
-                      <p class="font-medium">{{ quizTypeInfo.label }}</p>
-                      <p class="text-sm">{{ quizTypeInfo.description }}</p>
-                    </div>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-          </DialogDescription>
+                <TooltipProvider :delay-duration="300">
+                  <Tooltip>
+                    <TooltipTrigger as-child>
+                      <div class="flex items-center gap-1.5 cursor-help">
+                        <component :is="quizTypeInfo.icon" class="h-3.5 w-3.5" />
+                        <span class="text-sm">{{ quizTypeInfo.label }}</span>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent class="bg-sidebar text-sidebar-foreground" side="top">
+                      <div class="p-2 space-y-1">
+                        <p class="font-medium">{{ quizTypeInfo.label }}</p>
+                        <p class="text-sm">{{ quizTypeInfo.description }}</p>
+                      </div>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </div>
+            </DialogDescription>
+          </div>
         </div>
       </DialogHeader>
 
@@ -199,29 +201,19 @@ function formatSubtype(subtype: string): string {
             </p>
           </div>
         </div>
-
-        <!-- Call to Action - Subtle -->
-        <div class="pt-4 border-t">
-          <div class="flex items-center gap-3 mb-3">
-            <Rocket class="h-4 w-4 text-primary" />
-            <h3 class="text-lg font-semibold">Ready to Build?</h3>
-          </div>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            Deploy this quiz idea to start building your lead generation machine. Our AI will help
-            you create engaging questions and compelling results.
-          </p>
-        </div>
       </div>
-
-      <DialogFooter class="flex-col sm:flex-row gap-3 pt-8">
-        <Button variant="outline" @click="handleClose" size="lg" class="flex-1 sm:flex-initial">
-          Back to Ideas
-        </Button>
-        <Button @click="handleDeploy" size="lg" class="flex-1 sm:flex-initial px-8">
-          <Rocket class="mr-2 h-4 w-4" />
+      <div class="mt-4 ml-auto flex-shrink-0">
+        <Button
+          @click="handleDeploy"
+          size="lg"
+          class="flex-1 sm:flex-initial px-8 cursor-pointer rainbow-border"
+          :disabled="isLoading"
+        >
+          <Rocket v-if="!isLoading" class="mr-2 h-4 w-4" />
+          <LoaderCircle v-else class="mr-2 h-4 w-4 animate-spin" />
           Deploy This Quiz
         </Button>
-      </DialogFooter>
+      </div>
     </DialogContent>
   </Dialog>
 </template>

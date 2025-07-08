@@ -1,7 +1,7 @@
 import type { Env } from '$/core/infrastructure/env';
 import { AppError, ForbiddenError } from '$/core/infrastructure/errors';
 import { type Safe, safe } from '$/core/infrastructure/safe';
-import type { PrismaClient } from '$/generated/prisma';
+import type { PrismaClient } from '$/generated/prisma/client';
 import { WorkOS, type User as WorkOSUser } from '@workos-inc/node';
 import type { Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
