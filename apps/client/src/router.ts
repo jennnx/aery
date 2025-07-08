@@ -10,12 +10,36 @@ import { settingsRoutes } from '@/modules/settings/routes'
 
 // Lazy-load the application shell so it's only fetched once
 const AppShellLayout = () => import('@/modules/shared/layouts/app/AppSidebarLayout.vue')
+const MinimalLayout = () => import('@/modules/shared/layouts/app/MinimalLayout.vue')
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: AppShellLayout,
-    children: [...dashboardRoutes, ...businessProfileRoutes, ...quizRoutes, ...settingsRoutes],
+    children: [
+      ...dashboardRoutes,
+      ...businessProfileRoutes,
+      ...quizRoutes.filter((route) => route.name !== 'quizzes.edit'),
+      ...settingsRoutes,
+    ],
+  },
+  {
+    path: '/quizzes/:id/edit',
+    component: MinimalLayout,
+    children: [
+      {
+        path: '',
+        name: 'quizzes.edit',
+        component: () => import('@/modules/quizzes/pages/EditQuiz.vue'),
+        meta: {
+          breadcrumbs: [
+            { title: 'Quizzes', href: '/quizzes' },
+            { title: 'Details', href: '/quizzes/:id' },
+            { title: 'Edit', href: '/quizzes/:id/edit' },
+          ],
+        },
+      },
+    ],
   },
   ...authRoutes,
   // Catch-all 404

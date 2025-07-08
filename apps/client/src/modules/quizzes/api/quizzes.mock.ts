@@ -7,7 +7,61 @@ type QuizGenerationsResponse = InferResponseType<
   (typeof client.api)['quiz-idea']['generations']['$get']
 >
 
+type QuizListResponse = InferResponseType<(typeof client.api)['quiz']['$get']>
+
 export const handlers = [
+  // GET /api/quiz - List all quizzes
+  http.get('*/api/quiz', () => {
+    const response: QuizListResponse = {
+      ok: true,
+      data: [
+        {
+          id: 'quiz-1',
+          title: 'Test Quiz Title',
+          slug: 'test-quiz-title-abc123',
+          status: 'DRAFT',
+          questions: [],
+          resultType: 'STATIC',
+          deliveryMethod: 'EMAIL_GATE',
+          captureFields: ['EMAIL'],
+          captureRequired: ['EMAIL'],
+          captureWhen: 'BEFORE_RESULTS',
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-01T00:00:00Z',
+          businessProfileId: 'test-profile-123',
+          userId: 'test-user-123',
+          quizIdeaId: 'idea-1',
+        },
+        {
+          id: 'quiz-2',
+          title: 'Another Test Quiz',
+          slug: 'another-test-quiz-xyz789',
+          status: 'PUBLISHED',
+          questions: [
+            {
+              id: 'q1',
+              text: 'What is your favorite color?',
+              type: 'multiple_choice',
+              options: ['Red', 'Blue', 'Green'],
+            },
+          ],
+          resultType: 'DYNAMIC',
+          deliveryMethod: 'IMMEDIATE',
+          captureFields: ['EMAIL', 'NAME'],
+          captureRequired: ['EMAIL'],
+          captureWhen: 'AFTER_RESULTS',
+          createdAt: '2024-01-02T00:00:00Z',
+          updatedAt: '2024-01-02T00:00:00Z',
+          businessProfileId: 'test-profile-123',
+          userId: 'test-user-123',
+          quizIdeaId: 'idea-2',
+        },
+      ],
+    }
+
+    return HttpResponse.json(response)
+  }),
+
   http.get('*/api/quiz-idea/generations', () => {
     const response: QuizGenerationsResponse = {
       ok: true,
