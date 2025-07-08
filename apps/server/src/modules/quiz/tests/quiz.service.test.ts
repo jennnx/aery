@@ -100,6 +100,7 @@ describe('QuizService', () => {
         where: {
           id: mockQuiz.id,
           businessProfileId: businessProfileId,
+          userId: user.id,
         },
       });
     });
@@ -115,6 +116,7 @@ describe('QuizService', () => {
         where: {
           id: 'non-existent-id',
           businessProfileId: businessProfileId,
+          userId: user.id,
         },
       });
     });
@@ -150,7 +152,7 @@ describe('QuizService', () => {
 
       expect(result).toEqual('new-quiz-id');
       expect(bindings.prisma.quizIdea.findUnique).toHaveBeenCalledWith({
-        where: { id: quizIdea.id, businessProfileId },
+        where: { id: quizIdea.id, businessProfileId, userId: user.id },
       });
       expect(bindings.prisma.quiz.create).toHaveBeenCalledWith({
         data: {
@@ -181,6 +183,7 @@ describe('QuizService', () => {
         where: {
           id: 'non-existent-idea-id',
           businessProfileId: businessProfileId,
+          userId: user.id,
         },
       });
     });
