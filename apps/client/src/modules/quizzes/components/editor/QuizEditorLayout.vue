@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import type { QuizDetail } from '../../api/useQuiz'
 import QuizEditorTopBar from './QuizEditorTopBar.vue'
 import QuizChatPanel from './QuizChatPanel.vue'
-import { Drawer, DrawerContent } from '@ui/drawer'
+import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from '@ui/drawer'
 
 interface Props {
   quiz: QuizDetail
@@ -38,8 +38,13 @@ const isDrawerOpen = ref(false)
       <Drawer v-model:open="isDrawerOpen" direction="right">
         <DrawerContent class="w-96">
           <div class="p-4">
-            <h3 class="mb-4 text-lg font-semibold">Quiz Settings</h3>
-            <p class="text-muted-foreground">Right panel content placeholder</p>
+            <DrawerTitle class="mb-2 text-lg font-semibold">Quiz Settings</DrawerTitle>
+            <DrawerDescription class="text-muted-foreground">
+              Configure your quiz preferences and options
+            </DrawerDescription>
+            <div class="mt-4">
+              <p class="text-muted-foreground">Right panel content placeholder</p>
+            </div>
           </div>
         </DrawerContent>
       </Drawer>
