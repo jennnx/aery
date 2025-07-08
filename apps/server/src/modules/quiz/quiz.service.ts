@@ -45,7 +45,6 @@ export class QuizService {
         id,
         userId: this.user.id,
         businessProfileId: this.activeBusinessProfileId,
-        userId: this.user.id,
       },
     });
 
@@ -66,7 +65,6 @@ export class QuizService {
       where: {
         id: quizIdeaId,
         businessProfileId: this.activeBusinessProfileId,
-        userId: this.user.id,
         userId: this.user.id,
       },
     });
