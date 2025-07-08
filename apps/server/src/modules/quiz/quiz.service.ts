@@ -23,10 +23,7 @@ export class QuizService {
     );
     const quizzes = await this.prisma.quiz.findMany({
       where: {
-        userId: this.user.id,
-        userId: this.user.id,
         businessProfileId: this.activeBusinessProfileId,
-        userId: this.user.id,
         userId: this.user.id,
       },
       orderBy: { createdAt: 'desc' },
