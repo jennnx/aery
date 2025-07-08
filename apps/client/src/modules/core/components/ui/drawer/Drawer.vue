@@ -9,9 +9,8 @@ const props = withDefaults(defineProps<DrawerRootProps>(), {
 
 const emits = defineEmits<DrawerRootEmits>()
 
-// Since we can't ts-expect-error in the template, we unforunately have to use any here.
-// eslint-disable-next-line
-const forwarded = useForwardPropsEmits(props, emits) as any
+// Since we can't ts-expect-error in the template, we unforunately have to cast to object manually here.
+const forwarded = useForwardPropsEmits(props, emits) as object
 </script>
 
 <template>
