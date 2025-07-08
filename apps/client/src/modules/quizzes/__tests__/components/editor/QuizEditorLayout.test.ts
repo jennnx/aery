@@ -80,8 +80,11 @@ describe('QuizEditorLayout', () => {
     const topBar = wrapper.findComponent({ name: 'QuizEditorTopBar' })
     await topBar.vm.$emit('open-settings')
 
-    // Check that drawer state would be updated (drawer is controlled by v-model)
+    // Check that drawer state would be updated
     await wrapper.vm.$nextTick()
+
+    const drawer = wrapper.findComponent({ name: 'Drawer' })
+    expect(drawer.props('open')).toBe(true)
   })
 
   it('renders drawer component', () => {
