@@ -29,6 +29,7 @@ model Quiz {
 
   @@index([businessProfileId])
   @@index([userId])
+  @@index([userId, businessProfileId])
 }
 
 model QuizIdeaGeneration {

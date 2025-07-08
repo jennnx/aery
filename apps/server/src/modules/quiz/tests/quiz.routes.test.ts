@@ -88,7 +88,7 @@ describe('Quiz Routes', () => {
 
     it('should return 404 when quiz not found', async () => {
       // Rather than mocking the service, we can use the bindings to set the error handler to return a 404
-      const notFoundError = new NotFoundError('Quiz not found');
+      const notFoundError = new NotFoundError('Quiz');
       vi.mocked(QuizService.prototype.findById).mockRejectedValue(
         notFoundError
       );

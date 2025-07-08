@@ -46,12 +46,11 @@ export class QuizService {
         userId: this.user.id,
         businessProfileId: this.activeBusinessProfileId,
         userId: this.user.id,
-        userId: this.user.id,
       },
     });
 
     if (!quiz) {
-      throw new NotFoundError('Quiz not found');
+      throw new NotFoundError('Quiz');
     }
 
     return quiz;

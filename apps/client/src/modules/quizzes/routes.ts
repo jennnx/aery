@@ -11,10 +11,6 @@ export const quizRoutes: RouteRecordRaw[] = [
           title: 'Quizzes',
           href: '/quizzes',
         },
-        {
-          title: 'List',
-          href: '/quizzes',
-        },
       ],
     },
   },
