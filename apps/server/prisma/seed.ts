@@ -1,8 +1,8 @@
 import {
   PrismaClient,
   QuizArchetype,
-  QuizSubtype,
   QuizStatus,
+  QuizSubtype,
 } from '../src/generated/prisma/client.js';
 
 const prisma = new PrismaClient();
