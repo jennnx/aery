@@ -15,14 +15,14 @@ const isDrawerOpen = ref(false)
 </script>
 
 <template>
-  <div class="flex h-full flex-col">
+  <div class="flex h-full w-full flex-col">
     <!-- Floating Top Bar -->
     <QuizEditorTopBar :quiz="quiz" @open-settings="isDrawerOpen = true" />
 
     <!-- Main Content Area -->
-    <div class="flex flex-1 overflow-hidden">
+    <div class="flex flex-1 h-full overflow-hidden">
       <!-- Chat Panel - Hidden on mobile, visible on md+ -->
-      <div class="hidden w-80 border-r md:block">
+      <div class="hidden w-96 border-r md:block h-full">
         <QuizChatPanel />
       </div>
 

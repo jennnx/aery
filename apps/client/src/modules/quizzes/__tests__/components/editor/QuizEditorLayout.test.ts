@@ -3,10 +3,9 @@ import { renderComponent } from '@/test/utils/render'
 import QuizEditorLayout from '../../../components/editor/QuizEditorLayout.vue'
 import type { QuizDetail } from '../../../api/useQuiz'
 
-const mockQuiz: QuizDetail = {
+const mockQuiz: Partial<QuizDetail> = {
   id: 'test-quiz-1',
   title: 'Test Quiz Title',
-  description: 'Test quiz description',
   status: 'DRAFT',
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',
@@ -63,7 +62,7 @@ describe('QuizEditorLayout', () => {
     })
 
     // Chat panel should exist but be hidden on mobile
-    const chatPanel = wrapper.find('.hidden.w-80.border-r.md\\:block')
+    const chatPanel = wrapper.find('.hidden.w-96.border-r.md\\:block')
     expect(chatPanel.exists()).toBe(true)
 
     const chatPanelComponent = wrapper.findComponent({ name: 'QuizChatPanel' })

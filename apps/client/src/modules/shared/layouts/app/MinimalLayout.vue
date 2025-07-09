@@ -8,6 +8,7 @@ import { RouterView } from 'vue-router'
 <template>
   <AppShell variant="sidebar">
     <AppSidebar />
+    <!-- h-screen and w-full applied here, deep inside the SidebarInset component. -->
     <AppContent variant="sidebar">
       <!-- No breadcrumb header - pages provide their own -->
       <RouterView />

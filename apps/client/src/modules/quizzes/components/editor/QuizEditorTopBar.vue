@@ -19,7 +19,7 @@ const router = useRouter()
 </script>
 
 <template>
-  <header class="flex h-16 items-center border-b bg-background px-4">
+  <header class="flex h-16 items-center border-b rounded-t-xl bg-background px-4">
     <!-- Left side - Back button -->
     <div class="flex items-center gap-2">
       <Button variant="ghost" size="icon" @click="router.push(`/quizzes/${quiz.id}`)">
