@@ -7,6 +7,7 @@ import {
   QuizStatus,
   type User,
 } from '$/generated/prisma/client';
+import type { QuizSettings, UpdateQuizRequest } from './quiz.schemas';
 
 export class QuizService {
   constructor(
@@ -97,5 +98,33 @@ export class QuizService {
     });
 
     return result.id;
+  }
+
+  async update(id: string, data: UpdateQuizRequest) {
+    const quiz = await this.findById(id);
+    if (!quiz) {
+      throw new NotFoundError('Quiz');
+    }
+
+    return this.prisma.quiz.update({
+      where: {
+        id,
+        userId: this.user.id,
+        businessProfileId: this.activeBusinessProfileId,
+      },
+      data: {
+        ...data,
+        questions: data.questions ?? [],
+      },
+    });
+  }
+
+  async isSettingsComplete(quiz: QuizSettings) {
+    return (
+      quiz.title &&
+      quiz.campaignObjective &&
+      quiz.targetAudience &&
+      quiz.quizObjective
+    );
   }
 }

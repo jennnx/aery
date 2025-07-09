@@ -2,7 +2,10 @@ import { aery } from '$/core/app/factory';
 import type { AppBindings, AppContext } from '$/core/app/types';
 import { zValidator } from '@hono/zod-validator';
 import type { Hono } from 'hono';
-import { CreateQuizFromIdeaRequestSchema } from './quiz.schemas';
+import {
+  CreateQuizFromIdeaRequestSchema,
+  UpdateQuizRequestSchema,
+} from './quiz.schemas';
 import { QuizService } from './quiz.service';
 
 type QuizRouterContext = {
@@ -46,6 +49,12 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     const service = c.get('service');
     const quiz = await service.create(data.quizIdeaId);
 
+    return c.json({ ok: true, data: quiz });
+  })
+  .put('/:id', zValidator('json', UpdateQuizRequestSchema), async c => {
+    const data = c.req.valid('json');
+    const service = c.get('service');
+    const quiz = await service.update(c.req.param('id'), data);
     return c.json({ ok: true, data: quiz });
   });
 

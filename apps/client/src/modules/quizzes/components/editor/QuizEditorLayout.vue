@@ -3,51 +3,42 @@ import { ref } from 'vue'
 import type { QuizDetail } from '../../api/useQuiz'
 import QuizEditorTopBar from './QuizEditorTopBar.vue'
 import QuizChatPanel from './QuizChatPanel.vue'
-import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from '@ui/drawer'
+import QuizSettingsSheet from './QuizSettingsSheet.vue'
+import { Sheet } from '@ui/sheet'
 
 interface Props {
   quiz: QuizDetail
 }
 
 defineProps<Props>()
-
-const isDrawerOpen = ref(false)
+const isSheetOpen = ref(false)
 </script>
 
 <template>
-  <div class="flex h-full w-full flex-col">
-    <!-- Floating Top Bar -->
-    <QuizEditorTopBar :quiz="quiz" @open-settings="isDrawerOpen = true" />
+  <!-- Sheet provider for injection -->
+  <Sheet :open="isSheetOpen" @update:open="isSheetOpen = $event">
+    <div class="flex h-full w-full flex-col">
+      <!-- Floating Top Bar -->
+      <QuizEditorTopBar :quiz="quiz" @open-settings="isSheetOpen = true" />
 
-    <!-- Main Content Area -->
-    <div class="flex flex-1 h-full overflow-hidden">
-      <!-- Chat Panel - Hidden on mobile, visible on md+ -->
-      <div class="hidden w-96 border-r md:block h-full">
-        <QuizChatPanel />
-      </div>
-
-      <!-- Preview Panel - Main content area -->
-      <div class="flex flex-1 items-center justify-center bg-muted/30">
-        <div class="text-center">
-          <div class="text-muted-foreground mb-2 text-lg">Quiz Preview</div>
-          <div class="text-muted-foreground text-sm">{{ quiz.title }}</div>
+      <!-- Main Content Area -->
+      <div class="flex flex-1 h-full overflow-hidden">
+        <!-- Chat Panel - Hidden on mobile, visible on md+ -->
+        <div class="hidden w-96 border-r md:block h-full">
+          <QuizChatPanel />
         </div>
-      </div>
 
-      <!-- Settings Drawer -->
-      <Drawer v-model:open="isDrawerOpen" direction="right">
-        <DrawerContent class="w-96">
-          <div class="p-4">
-            <DrawerTitle class="mb-2 text-lg font-semibold">Quiz Settings</DrawerTitle>
-            <DrawerDescription class="text-muted-foreground">
-              Configure your quiz preferences and options
-            </DrawerDescription>
-            <div class="mt-4">
-              <p class="text-muted-foreground">Right panel content placeholder</p>
-            </div>
+        <!-- Preview Panel - Main content area -->
+        <div class="flex flex-1 items-center justify-center bg-muted/30">
+          <div class="text-center">
+            <div class="text-muted-foreground mb-2 text-lg">Quiz Preview</div>
+            <div class="text-muted-foreground text-sm">{{ quiz.title }}</div>
           </div>
-        </DrawerContent>
-      </Drawer>
+        </div>
+
+        <!-- Settings Drawer -->
+        <QuizSettingsSheet :quiz="quiz" />
+      </div>
     </div>
-  </div>
+  </Sheet>
 </template>

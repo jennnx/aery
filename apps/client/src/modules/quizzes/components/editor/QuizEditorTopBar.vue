@@ -29,7 +29,11 @@ const router = useRouter()
 
     <!-- Center - Quiz name -->
     <div class="flex-1 text-center">
-      <span class="text-sm font-medium text-foreground">{{ quiz.title }}</span>
+      <span
+        class="text-sm font-medium text-foreground cursor-pointer"
+        @click="$emit('open-settings')"
+        >{{ quiz.title }}</span
+      >
     </div>
 
     <!-- Right side - Action buttons -->
