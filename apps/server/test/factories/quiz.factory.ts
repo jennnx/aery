@@ -56,6 +56,9 @@ const quizFactory = Factory.define<Quiz>(({ associations }) => {
     captureFields: ['EMAIL'], // Default as per Prisma schema
     captureRequired: ['EMAIL'], // Default as per Prisma schema
     captureWhen: faker.helpers.arrayElement(Object.values(CaptureWhen)),
+    campaignObjective: faker.lorem.paragraph({ min: 1, max: 3 }),
+    quizObjective: faker.lorem.paragraph({ min: 1, max: 3 }),
+    targetAudience: faker.lorem.paragraph({ min: 1, max: 2 }),
     createdAt: new Date(),
     updatedAt: new Date(),
     businessProfileId:
@@ -205,6 +208,30 @@ export const QuizVariants = {
   minimal: (overrides?: Partial<Quiz>) =>
     buildQuiz({
       questions: generateQuizQuestions(1),
+      ...overrides,
+    }),
+
+  withSettings: (overrides?: Partial<Quiz>) =>
+    buildQuiz({
+      campaignObjective: faker.lorem.sentence({ min: 5, max: 10 }),
+      quizObjective: faker.lorem.sentence({ min: 5, max: 10 }),
+      targetAudience: faker.lorem.sentence({ min: 3, max: 7 }),
+      ...overrides,
+    }),
+
+  withEmptySettings: (overrides?: Partial<Quiz>) =>
+    buildQuiz({
+      campaignObjective: '',
+      quizObjective: '',
+      targetAudience: '',
+      ...overrides,
+    }),
+
+  withPartialSettings: (overrides?: Partial<Quiz>) =>
+    buildQuiz({
+      campaignObjective: faker.lorem.sentence({ min: 5, max: 10 }),
+      quizObjective: '',
+      targetAudience: faker.lorem.sentence({ min: 3, max: 7 }),
       ...overrides,
     }),
 };

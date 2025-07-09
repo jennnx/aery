@@ -120,11 +120,11 @@ export class QuizService {
   }
 
   async isSettingsComplete(quiz: QuizSettings) {
-    return (
-      quiz.title &&
-      quiz.campaignObjective &&
-      quiz.targetAudience &&
-      quiz.quizObjective
+    return Boolean(
+      quiz.title?.trim() &&
+        quiz.campaignObjective?.trim() &&
+        quiz.targetAudience?.trim() &&
+        quiz.quizObjective?.trim()
     );
   }
 }

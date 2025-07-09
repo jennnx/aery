@@ -4,8 +4,8 @@ import QuizEditorLayout from '../../../components/editor/QuizEditorLayout.vue'
 import type { QuizDetail } from '../../../api/useQuiz'
 import QuizEditorTopBar from '@/modules/quizzes/components/editor/QuizEditorTopBar.vue'
 import QuizChatPanel from '@/modules/quizzes/components/editor/QuizChatPanel.vue'
-import { Drawer } from '@/modules/core/components/ui/drawer'
-import { DrawerContent } from '@/modules/core/components/ui/drawer'
+import { Sheet } from '@/modules/core/components/ui/sheet'
+import QuizSettingsSheet from '@/modules/quizzes/components/editor/QuizSettingsSheet.vue'
 
 const mockQuiz: Partial<QuizDetail> = {
   id: 'test-quiz-1',
@@ -73,7 +73,7 @@ describe('QuizEditorLayout', () => {
     expect(chatPanelComponent.exists()).toBe(true)
   })
 
-  it('emits open-settings event when top bar triggers it', async () => {
+  it('opens sheet when top bar triggers open-settings event', async () => {
     const wrapper = renderComponent(QuizEditorLayout, {
       props: {
         quiz: mockQuiz,
@@ -83,26 +83,27 @@ describe('QuizEditorLayout', () => {
     const topBar = wrapper.findComponent(QuizEditorTopBar)
     await topBar.vm.$emit('open-settings')
 
-    // Check that drawer state would be updated
+    // Check that sheet state would be updated
     await wrapper.vm.$nextTick()
 
-    const drawer = wrapper.findComponent(Drawer)
-    expect(drawer.props('open')).toBe(true)
+    const sheet = wrapper.findComponent(Sheet)
+    expect(sheet.props('open')).toBe(true)
   })
 
-  it('renders drawer component', () => {
+  it('renders sheet and settings components', () => {
     const wrapper = renderComponent(QuizEditorLayout, {
       props: {
         quiz: mockQuiz,
       },
     })
 
-    // Check drawer exists
-    const drawer = wrapper.findComponent(Drawer)
-    expect(drawer.exists()).toBe(true)
+    // Check sheet exists
+    const sheet = wrapper.findComponent(Sheet)
+    expect(sheet.exists()).toBe(true)
 
-    // Check drawer content component exists
-    const drawerContent = wrapper.findComponent(DrawerContent)
-    expect(drawerContent.exists()).toBe(true)
+    // Check settings sheet component exists
+    const settingsSheet = wrapper.findComponent(QuizSettingsSheet)
+    expect(settingsSheet.exists()).toBe(true)
+    expect(settingsSheet.props('quiz')).toEqual(mockQuiz)
   })
 })

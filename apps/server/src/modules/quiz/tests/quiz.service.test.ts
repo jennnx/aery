@@ -31,6 +31,7 @@ describe('QuizService', () => {
           findMany: vi.fn(),
           findUnique: vi.fn(),
           create: vi.fn(),
+          update: vi.fn(),
         },
         quizIdea: {
           findUnique: vi.fn(),
@@ -186,6 +187,234 @@ describe('QuizService', () => {
           userId: user.id,
         },
       });
+    });
+  });
+
+  describe('isSettingsComplete', () => {
+    it('should return true when all settings fields are filled', async () => {
+      const quiz = buildQuiz({
+        title: 'My Quiz',
+        campaignObjective: 'Generate leads',
+        quizObjective: 'Qualify prospects',
+        targetAudience: 'B2B SaaS companies',
+      });
+
+      const result = await service.isSettingsComplete(quiz);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when campaignObjective is empty', async () => {
+      const quiz = buildQuiz({
+        title: 'My Quiz',
+        campaignObjective: '',
+        quizObjective: 'Qualify prospects',
+        targetAudience: 'B2B SaaS companies',
+      });
+
+      const result = await service.isSettingsComplete(quiz);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when quizObjective is empty', async () => {
+      const quiz = buildQuiz({
+        title: 'My Quiz',
+        campaignObjective: 'Generate leads',
+        quizObjective: '',
+        targetAudience: 'B2B SaaS companies',
+      });
+
+      const result = await service.isSettingsComplete(quiz);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when targetAudience is empty', async () => {
+      const quiz = buildQuiz({
+        title: 'My Quiz',
+        campaignObjective: 'Generate leads',
+        quizObjective: 'Qualify prospects',
+        targetAudience: '',
+      });
+
+      const result = await service.isSettingsComplete(quiz);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when title is empty', async () => {
+      const quiz = buildQuiz({
+        title: '',
+        campaignObjective: 'Generate leads',
+        quizObjective: 'Qualify prospects',
+        targetAudience: 'B2B SaaS companies',
+      });
+
+      const result = await service.isSettingsComplete(quiz);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when all settings fields are empty', async () => {
+      const quiz = buildQuiz({
+        title: '',
+        campaignObjective: '',
+        quizObjective: '',
+        targetAudience: '',
+      });
+
+      const result = await service.isSettingsComplete(quiz);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('update', () => {
+    it('should update quiz settings fields', async () => {
+      const existingQuiz = buildQuiz({
+        id: 'quiz-123',
+        userId: user.id,
+        businessProfileId: businessProfileId,
+        campaignObjective: 'Old objective',
+        quizObjective: 'Old quiz objective',
+        targetAudience: 'Old audience',
+      });
+
+      const updateData = {
+        campaignObjective: 'New campaign objective',
+        quizObjective: 'New quiz objective',
+        targetAudience: 'New target audience',
+      };
+
+      const updatedQuiz = {
+        ...existingQuiz,
+        ...updateData,
+      };
+
+      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(
+        existingQuiz
+      );
+      vi.mocked(bindings.prisma.quiz.update).mockResolvedValue(updatedQuiz);
+
+      const result = await service.update(existingQuiz.id, updateData);
+
+      expect(result).toEqual(updatedQuiz);
+      expect(bindings.prisma.quiz.findUnique).toHaveBeenCalledWith({
+        where: {
+          id: existingQuiz.id,
+          businessProfileId: businessProfileId,
+          userId: user.id,
+        },
+      });
+      expect(bindings.prisma.quiz.update).toHaveBeenCalledWith({
+        where: {
+          id: existingQuiz.id,
+          userId: user.id,
+          businessProfileId: businessProfileId,
+        },
+        data: {
+          ...updateData,
+          questions: [],
+        },
+      });
+    });
+
+    it('should update only provided settings fields', async () => {
+      const existingQuiz = buildQuiz({
+        id: 'quiz-123',
+        userId: user.id,
+        businessProfileId: businessProfileId,
+        campaignObjective: 'Existing objective',
+        quizObjective: 'Existing quiz objective',
+        targetAudience: 'Existing audience',
+      });
+
+      const updateData = {
+        campaignObjective: 'Updated campaign objective',
+        // Only updating one field
+      };
+
+      const updatedQuiz = {
+        ...existingQuiz,
+        campaignObjective: 'Updated campaign objective',
+      };
+
+      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(
+        existingQuiz
+      );
+      vi.mocked(bindings.prisma.quiz.update).mockResolvedValue(updatedQuiz);
+
+      const result = await service.update(existingQuiz.id, updateData);
+
+      expect(result).toEqual(updatedQuiz);
+      expect(bindings.prisma.quiz.update).toHaveBeenCalledWith({
+        where: {
+          id: existingQuiz.id,
+          userId: user.id,
+          businessProfileId: businessProfileId,
+        },
+        data: {
+          ...updateData,
+          questions: [],
+        },
+      });
+    });
+
+    it('should update quiz title along with settings', async () => {
+      const existingQuiz = buildQuiz({
+        id: 'quiz-123',
+        userId: user.id,
+        businessProfileId: businessProfileId,
+        title: 'Old Title',
+      });
+
+      const updateData = {
+        title: 'New Title',
+        campaignObjective: 'New objective',
+      };
+
+      const updatedQuiz = {
+        ...existingQuiz,
+        ...updateData,
+      };
+
+      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(
+        existingQuiz
+      );
+      vi.mocked(bindings.prisma.quiz.update).mockResolvedValue(updatedQuiz);
+
+      const result = await service.update(existingQuiz.id, updateData);
+
+      expect(result).toEqual(updatedQuiz);
+      expect(bindings.prisma.quiz.update).toHaveBeenCalledWith({
+        where: {
+          id: existingQuiz.id,
+          userId: user.id,
+          businessProfileId: businessProfileId,
+        },
+        data: {
+          ...updateData,
+          questions: [],
+        },
+      });
+    });
+
+    it('should throw NotFoundError if quiz does not exist', async () => {
+      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(null);
+
+      await expect(
+        service.update('non-existent-id', { title: 'New Title' })
+      ).rejects.toThrow(NotFoundError);
+
+      expect(bindings.prisma.quiz.findUnique).toHaveBeenCalledWith({
+        where: {
+          id: 'non-existent-id',
+          businessProfileId: businessProfileId,
+          userId: user.id,
+        },
+      });
+      expect(bindings.prisma.quiz.update).not.toHaveBeenCalled();
     });
   });
 });

@@ -13,6 +13,7 @@ vi.mock('../quiz.service', () => {
   Service.prototype.list = vi.fn();
   Service.prototype.findById = vi.fn();
   Service.prototype.create = vi.fn();
+  Service.prototype.update = vi.fn();
   return { QuizService: Service };
 });
 
@@ -169,6 +170,140 @@ describe('Quiz Routes', () => {
               received: 'undefined',
             }),
           ]),
+        },
+      });
+    });
+  });
+
+  describe('PUT /api/quiz/:id', () => {
+    it('should update quiz settings', async () => {
+      const existingQuiz = buildQuiz({
+        id: 'quiz-123',
+        title: 'Old Title',
+        campaignObjective: 'Old objective',
+        quizObjective: 'Old quiz objective',
+        targetAudience: 'Old audience',
+      });
+
+      const updateData = {
+        title: 'New Title',
+        campaignObjective: 'New campaign objective',
+        quizObjective: 'New quiz objective',
+        targetAudience: 'New target audience',
+      };
+
+      const updatedQuiz = {
+        ...existingQuiz,
+        ...updateData,
+      };
+
+      vi.mocked(QuizService.prototype.update).mockResolvedValue(updatedQuiz);
+
+      const res = await app.request('/api/quiz/quiz-123', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updateData),
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toEqual({
+        ok: true,
+        data: {
+          ...updatedQuiz,
+          createdAt: updatedQuiz.createdAt.toISOString(),
+          updatedAt: updatedQuiz.updatedAt.toISOString(),
+        },
+      });
+
+      expect(QuizService.prototype.update).toHaveBeenCalledWith(
+        'quiz-123',
+        updateData
+      );
+    });
+
+    it('should update only provided fields', async () => {
+      const existingQuiz = buildQuiz({
+        id: 'quiz-123',
+        title: 'Original Title',
+        campaignObjective: 'Original objective',
+      });
+
+      const updateData = {
+        campaignObjective: 'Updated objective only',
+      };
+
+      const updatedQuiz = {
+        ...existingQuiz,
+        campaignObjective: 'Updated objective only',
+      };
+
+      vi.mocked(QuizService.prototype.update).mockResolvedValue(updatedQuiz);
+
+      const res = await app.request('/api/quiz/quiz-123', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updateData),
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.ok).toBe(true);
+
+      expect(QuizService.prototype.update).toHaveBeenCalledWith(
+        'quiz-123',
+        updateData
+      );
+    });
+
+    it('should return 400 for invalid data', async () => {
+      const res = await app.request('/api/quiz/quiz-123', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: 123, // Invalid type
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body.success).toBe(false);
+      expect(body.error.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'invalid_type',
+          expected: 'string',
+          path: ['title'],
+        })
+      );
+    });
+
+    it('should return 404 when quiz not found', async () => {
+      const notFoundError = new NotFoundError('Quiz');
+      vi.mocked(QuizService.prototype.update).mockRejectedValue(notFoundError);
+
+      const res = await app.request('/api/quiz/non-existent', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: 'New Title',
+        }),
+      });
+
+      expect(res.status).toBe(404);
+      const body = await res.json();
+      expect(body).toMatchObject({
+        ok: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found',
         },
       });
     });

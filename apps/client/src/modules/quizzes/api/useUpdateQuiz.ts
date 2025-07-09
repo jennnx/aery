@@ -4,9 +4,7 @@ import type { InferRequestType } from 'hono/client'
 import { QUIZ_QUERY_KEY } from './useQuiz'
 import { z } from 'zod'
 
-type UpdateQuizRequest = InferRequestType<
-  (typeof client.api)['quiz'][':id']['$put']
->['json']
+type UpdateQuizRequest = InferRequestType<(typeof client.api)['quiz'][':id']['$put']>['json']
 
 export function useUpdateQuiz(id: string) {
   const cache = useQueryCache()
