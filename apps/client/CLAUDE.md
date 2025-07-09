@@ -70,6 +70,44 @@ It offers the following essential features:
 
 - **Testing & Docs**: Do NOT create tests or documentation files unless explicitly asked.
 
+## Testing Patterns
+
+### TypeScript and Component Instance Types
+
+When testing Vue components with TypeScript, **NEVER use the `any` type**. Instead, use proper TypeScript patterns:
+
+#### Accessing Component Instance Properties
+
+When you need to access properties returned from a component's setup function in tests:
+
+```ts
+// WRONG - Never use any:
+const vm = wrapper.vm as any
+
+// CORRECT - Use InstanceType:
+const vm = wrapper.vm as InstanceType<typeof TestComponent>
+```
+
+Example for testing composables that return mutations or other properties:
+
+```ts
+const TestComponent = defineComponent({
+  setup() {
+    const mutation = useCreateQuiz()
+    return { mutation }
+  },
+  template: '<div>Test</div>',
+})
+
+const wrapper = renderComponent(TestComponent)
+const vm = wrapper.vm as InstanceType<typeof TestComponent>
+
+// Now TypeScript knows about vm.mutation
+expect(vm.mutation).toHaveProperty('mutate')
+```
+
+This pattern ensures type safety while avoiding the forbidden `any` type.
+
 ## Code Quality Scripts
 
 **Development (applies fixes):**

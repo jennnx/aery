@@ -16,5 +16,7 @@ const { data: quiz, isPending: isLoading, error } = useQuiz(quizId)
   <div v-else-if="error" class="flex h-full items-center justify-center">
     <div class="text-destructive">Error: {{ error.message }}</div>
   </div>
-  <QuizEditorLayout v-else-if="quiz" :quiz="quiz" />
+  <div v-else-if="quiz" class="h-full">
+    <QuizEditorLayout :quiz="quiz" />
+  </div>
 </template>

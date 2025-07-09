@@ -15,7 +15,7 @@ describe('useCreateQuiz', () => {
     })
 
     const wrapper = renderComponent(TestComponent)
-    const vm = wrapper.vm
+    const vm = wrapper.vm as InstanceType<typeof TestComponent>
 
     // Check that the composable returns a mutation object with Pinia Colada properties
     expect(vm.mutation).toHaveProperty('mutate')

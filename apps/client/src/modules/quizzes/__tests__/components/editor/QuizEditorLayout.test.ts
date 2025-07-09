@@ -2,11 +2,14 @@ import { describe, it, expect } from 'vitest'
 import { renderComponent } from '@/test/utils/render'
 import QuizEditorLayout from '../../../components/editor/QuizEditorLayout.vue'
 import type { QuizDetail } from '../../../api/useQuiz'
+import QuizEditorTopBar from '@/modules/quizzes/components/editor/QuizEditorTopBar.vue'
+import QuizChatPanel from '@/modules/quizzes/components/editor/QuizChatPanel.vue'
+import { Drawer } from '@/modules/core/components/ui/drawer'
+import { DrawerContent } from '@/modules/core/components/ui/drawer'
 
-const mockQuiz: QuizDetail = {
+const mockQuiz: Partial<QuizDetail> = {
   id: 'test-quiz-1',
   title: 'Test Quiz Title',
-  description: 'Test quiz description',
   status: 'DRAFT',
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',
@@ -50,7 +53,7 @@ describe('QuizEditorLayout', () => {
       },
     })
 
-    const topBar = wrapper.findComponent({ name: 'QuizEditorTopBar' })
+    const topBar = wrapper.findComponent(QuizEditorTopBar)
     expect(topBar.exists()).toBe(true)
     expect(topBar.props('quiz')).toEqual(mockQuiz)
   })
@@ -63,10 +66,10 @@ describe('QuizEditorLayout', () => {
     })
 
     // Chat panel should exist but be hidden on mobile
-    const chatPanel = wrapper.find('.hidden.w-80.border-r.md\\:block')
+    const chatPanel = wrapper.find('.hidden.w-96.border-r.md\\:block')
     expect(chatPanel.exists()).toBe(true)
 
-    const chatPanelComponent = wrapper.findComponent({ name: 'QuizChatPanel' })
+    const chatPanelComponent = wrapper.findComponent(QuizChatPanel)
     expect(chatPanelComponent.exists()).toBe(true)
   })
 
@@ -77,13 +80,13 @@ describe('QuizEditorLayout', () => {
       },
     })
 
-    const topBar = wrapper.findComponent({ name: 'QuizEditorTopBar' })
+    const topBar = wrapper.findComponent(QuizEditorTopBar)
     await topBar.vm.$emit('open-settings')
 
     // Check that drawer state would be updated
     await wrapper.vm.$nextTick()
 
-    const drawer = wrapper.findComponent({ name: 'Drawer' })
+    const drawer = wrapper.findComponent(Drawer)
     expect(drawer.props('open')).toBe(true)
   })
 
@@ -95,11 +98,11 @@ describe('QuizEditorLayout', () => {
     })
 
     // Check drawer exists
-    const drawer = wrapper.findComponent({ name: 'Drawer' })
+    const drawer = wrapper.findComponent(Drawer)
     expect(drawer.exists()).toBe(true)
 
     // Check drawer content component exists
-    const drawerContent = wrapper.findComponent({ name: 'DrawerContent' })
+    const drawerContent = wrapper.findComponent(DrawerContent)
     expect(drawerContent.exists()).toBe(true)
   })
 })

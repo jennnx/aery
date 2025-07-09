@@ -3,10 +3,9 @@ import { renderComponent } from '@/test/utils/render'
 import QuizEditorTopBar from '../../../components/editor/QuizEditorTopBar.vue'
 import type { QuizDetail } from '../../../api/useQuiz'
 
-const mockQuiz: QuizDetail = {
+const mockQuiz: Partial<QuizDetail> = {
   id: 'test-quiz-1',
   title: 'Test Quiz Title',
-  description: 'Test quiz description',
   status: 'DRAFT',
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',

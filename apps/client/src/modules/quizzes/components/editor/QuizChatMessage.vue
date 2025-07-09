@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { cn } from '@/modules/core/lib/utils'
+import TypingIndicator from './TypingIndicator.vue'
 
 interface Message {
   id: string
   role: 'user' | 'assistant'
   content: string
   timestamp: string
+  isTyping?: boolean
 }
 
 interface Props {
@@ -24,7 +26,14 @@ const messageTime = computed(() => {
 </script>
 
 <template>
-  <div :class="cn('flex gap-3', isUser && 'flex-row-reverse')">
+  <div
+    :class="
+      cn(
+        'flex gap-3 animate-in fade-in-0 slide-in-from-bottom-2 duration-300',
+        isUser && 'flex-row-reverse',
+      )
+    "
+  >
     <!-- Avatar -->
     <div
       :class="
@@ -46,10 +55,15 @@ const messageTime = computed(() => {
         )
       "
     >
-      <p class="text-sm">{{ message.content }}</p>
+      <!-- Typing indicator or message content -->
+      <TypingIndicator v-if="message.isTyping" />
+      <p v-else class="text-sm whitespace-pre-wrap">{{ message.content }}</p>
 
-      <!-- Timestamp -->
-      <span :class="cn('mt-1 block text-xs opacity-70', isUser && 'text-right')">
+      <!-- Timestamp (only show if not typing) -->
+      <span
+        v-if="!message.isTyping"
+        :class="cn('mt-1 block text-xs opacity-70', isUser && 'text-right')"
+      >
         {{ messageTime }}
       </span>
     </div>

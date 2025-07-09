@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { renderComponent } from '@/test/utils/render'
 import QuizChatPanel from '../../../components/editor/QuizChatPanel.vue'
+import QuizChatInput from '@/modules/quizzes/components/editor/QuizChatInput.vue'
+import QuizChatMessage from '@/modules/quizzes/components/editor/QuizChatMessage.vue'
 
 describe('QuizChatPanel', () => {
   it('renders the chat panel structure', () => {
@@ -14,33 +16,44 @@ describe('QuizChatPanel', () => {
     const messageList = wrapper.find('.flex-1.overflow-y-auto')
     expect(messageList.exists()).toBe(true)
 
-    // Check for input area placeholder
+    // Check for input area with QuizChatInput component
     const inputArea = wrapper.find('.border-t')
     expect(inputArea.exists()).toBe(true)
-    expect(wrapper.text()).toContain('Input area placeholder')
+
+    // Check that QuizChatInput component exists
+    const chatInput = wrapper.findComponent(QuizChatInput)
+    expect(chatInput.exists()).toBe(true)
   })
 
-  it('displays all mock messages', () => {
+  it('displays the initial welcome message', () => {
     const wrapper = renderComponent(QuizChatPanel)
 
-    // Should display all three mock messages
+    // Should display the initial welcome message
     expect(wrapper.text()).toContain("Welcome! I'm here to help you create an engaging quiz")
-    expect(wrapper.text()).toContain('I want to create a quiz about sustainable living practices')
-    expect(wrapper.text()).toContain('Great choice! A quiz about sustainable living practices')
   })
 
-  it('renders the correct number of message components', () => {
+  it('renders the correct number of initial message components', () => {
     const wrapper = renderComponent(QuizChatPanel)
 
-    // Find all QuizChatMessage components
-    const messages = wrapper.findAllComponents({ name: 'QuizChatMessage' })
-    expect(messages).toHaveLength(3)
+    // Find all QuizChatMessage components - should have 1 initial message
+    const messages = wrapper.findAllComponents(QuizChatMessage)
+    expect(messages).toHaveLength(1)
   })
 
-  it('displays the HARD STOP warning in input area', () => {
+  it('has a functional chat input with send button', () => {
     const wrapper = renderComponent(QuizChatPanel)
 
-    // Check for the warning message
-    expect(wrapper.text()).toContain('HARD STOP before implementing')
+    // Check for the QuizChatInput component
+    const chatInput = wrapper.findComponent(QuizChatInput)
+    expect(chatInput.exists()).toBe(true)
+
+    // Check for textarea placeholder
+    const textarea = wrapper.find('textarea')
+    expect(textarea.attributes('placeholder')).toBe('Type a message...')
+
+    // Check for send button by looking for button with sr-only text
+    const buttons = wrapper.findAll('button')
+    const sendButton = buttons.find((button) => button.text().includes('Send message'))
+    expect(sendButton).toBeDefined()
   })
 })
