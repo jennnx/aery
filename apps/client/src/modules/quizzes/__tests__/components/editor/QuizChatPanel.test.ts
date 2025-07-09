@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { renderComponent } from '@/test/utils/render'
 import QuizChatPanel from '../../../components/editor/QuizChatPanel.vue'
+import QuizChatInput from '@/modules/quizzes/components/editor/QuizChatInput.vue'
+import QuizChatMessage from '@/modules/quizzes/components/editor/QuizChatMessage.vue'
 
 describe('QuizChatPanel', () => {
   it('renders the chat panel structure', () => {
@@ -19,7 +21,7 @@ describe('QuizChatPanel', () => {
     expect(inputArea.exists()).toBe(true)
 
     // Check that QuizChatInput component exists
-    const chatInput = wrapper.findComponent({ name: 'QuizChatInput' })
+    const chatInput = wrapper.findComponent(QuizChatInput)
     expect(chatInput.exists()).toBe(true)
   })
 
@@ -34,7 +36,7 @@ describe('QuizChatPanel', () => {
     const wrapper = renderComponent(QuizChatPanel)
 
     // Find all QuizChatMessage components - should have 1 initial message
-    const messages = wrapper.findAllComponents({ name: 'QuizChatMessage' })
+    const messages = wrapper.findAllComponents(QuizChatMessage)
     expect(messages).toHaveLength(1)
   })
 
@@ -42,7 +44,7 @@ describe('QuizChatPanel', () => {
     const wrapper = renderComponent(QuizChatPanel)
 
     // Check for the QuizChatInput component
-    const chatInput = wrapper.findComponent({ name: 'QuizChatInput' })
+    const chatInput = wrapper.findComponent(QuizChatInput)
     expect(chatInput.exists()).toBe(true)
 
     // Check for textarea placeholder

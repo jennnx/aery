@@ -4,6 +4,7 @@ import { renderComponent } from '@/test/utils/render'
 import QuizGenerationsHistory from '../../components/QuizGenerationsHistory.vue'
 import { http, HttpResponse, delay } from 'msw'
 import { server } from '@/test/mocks/server'
+import QuizGenerationCard from '../../components/QuizGenerationCard.vue'
 
 describe('QuizGenerationsHistory', () => {
   it('displays loading state when data is pending', async () => {
@@ -43,7 +44,7 @@ describe('QuizGenerationsHistory', () => {
     await flushPromises()
 
     // Should display 2 generations from our mock
-    const generationCards = wrapper.findAllComponents({ name: 'QuizGenerationCard' })
+    const generationCards = wrapper.findAllComponents(QuizGenerationCard)
     expect(generationCards).toHaveLength(2)
 
     // Verify they're sorted by date (newest first)
@@ -92,7 +93,7 @@ describe('QuizGenerationsHistory', () => {
     wrapper.vm.$router.push = mockPush
 
     // Click the first generation card
-    const firstCard = wrapper.findComponent({ name: 'QuizGenerationCard' })
+    const firstCard = wrapper.findComponent(QuizGenerationCard)
     await firstCard.trigger('click')
 
     // Should navigate to the generation detail page
