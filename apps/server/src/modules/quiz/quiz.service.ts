@@ -101,10 +101,8 @@ export class QuizService {
   }
 
   async update(id: string, data: UpdateQuizRequest) {
-    const quiz = await this.findById(id);
-    if (!quiz) {
-      throw new NotFoundError('Quiz');
-    }
+    // veryify quiz exists. will throw if not found
+    await this.findById(id);
 
     return this.prisma.quiz.update({
       where: {
