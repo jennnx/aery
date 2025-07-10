@@ -4,7 +4,7 @@ import type { InferResponseType } from 'hono/client'
 import { computed, toValue } from 'vue'
 import type { MaybeRef } from 'vue'
 
-export const useQuizQueryKey = (id: MaybeRef<string | undefined>) => {
+export const QUIZ_QUERY_KEY = (id: MaybeRef<string | undefined>) => {
   const unwrappedId = toValue(id)
   return unwrappedId ? ['quizzes', unwrappedId] : ['quizzes']
 }
@@ -14,7 +14,7 @@ export type QuizDetail = InferResponseType<(typeof client.api.quiz)[':id']['$get
 export function useQuiz(id: MaybeRef<string | undefined>) {
   const enabled = computed(() => !!toValue(id))
   return useQuery({
-    key: () => useQuizQueryKey(id),
+    key: () => QUIZ_QUERY_KEY(id),
     query: async () => {
       const unwrappedId = toValue(id)
       if (!unwrappedId) {
