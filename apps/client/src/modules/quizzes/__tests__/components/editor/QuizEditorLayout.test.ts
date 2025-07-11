@@ -4,8 +4,13 @@ import QuizEditorLayout from '../../../components/editor/QuizEditorLayout.vue'
 import type { QuizDetail } from '../../../api/useQuiz'
 import QuizEditorTopBar from '@/modules/quizzes/components/editor/QuizEditorTopBar.vue'
 import QuizChatPanel from '@/modules/quizzes/components/editor/QuizChatPanel.vue'
-import { Sheet } from '@/modules/core/components/ui/sheet'
+import { Sheet } from '@ui/sheet'
 import QuizSettingsSheet from '@/modules/quizzes/components/editor/QuizSettingsSheet.vue'
+import UniversalCanvas from '@/modules/quizzes/components/editor/UniversalCanvas.vue'
+import BuildView from '@/modules/quizzes/components/editor/views/BuildView.vue'
+import LogicView from '@/modules/quizzes/components/editor/views/LogicView.vue'
+import ConfigurationView from '@/modules/quizzes/components/editor/views/ConfigurationView.vue'
+import { TabsTrigger } from '@ui/tabs'
 
 const mockQuiz: Partial<QuizDetail> = {
   id: 'test-quiz-1',
@@ -34,16 +39,59 @@ describe('QuizEditorLayout', () => {
     expect(contentArea.exists()).toBe(true)
   })
 
-  it('displays the quiz title in preview area', () => {
+  it('renders tabs and default BuildView', () => {
     const wrapper = renderComponent(QuizEditorLayout, {
       props: {
         quiz: mockQuiz,
       },
     })
 
-    // Check preview area shows quiz title
-    expect(wrapper.text()).toContain('Quiz Preview')
-    expect(wrapper.text()).toContain('Test Quiz Title')
+    // Check UniversalCanvas exists
+    const universalCanvas = wrapper.findComponent(UniversalCanvas)
+    expect(universalCanvas.exists()).toBe(true)
+    expect(universalCanvas.props('quiz')).toEqual(mockQuiz)
+
+    // Check tabs exist
+    expect(wrapper.text()).toContain('Build')
+    expect(wrapper.text()).toContain('Logic')
+    expect(wrapper.text()).toContain('Configuration')
+
+    // Default view is Build
+    const buildView = wrapper.findComponent(BuildView)
+    expect(buildView.exists()).toBe(true)
+    expect(buildView.props('quiz')).toEqual(mockQuiz)
+    expect(wrapper.text()).toContain('Build Your Quiz')
+  })
+
+  it('switches tabs and renders corresponding views', async () => {
+    const wrapper = renderComponent(QuizEditorLayout, {
+      props: {
+        quiz: mockQuiz,
+      },
+    })
+
+    // Switch to Logic
+    const logicTrigger = wrapper.findAllComponents(TabsTrigger).find((t) => t.text() === 'Logic')
+    expect(logicTrigger?.exists()).toBe(true)
+    // Reka-UI TabTriggers are disabled by default. They are activated by focusing on them.
+    // In a browser this is not a problem since the focus is automatically set when the user clicks on the trigger.
+    // In a test environment, we need to manually set the focus.
+    await logicTrigger?.trigger('focus')
+    await logicTrigger?.trigger('click')
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findComponent(LogicView).exists()).toBe(true)
+    expect(wrapper.text()).toContain('Quiz Logic')
+
+    // Switch to Configuration
+    const configTrigger = wrapper
+      .findAllComponents(TabsTrigger)
+      .find((t) => t.text() === 'Configuration')
+    await configTrigger?.trigger('focus')
+    await configTrigger?.trigger('click')
+    await wrapper.vm.$nextTick()
+    const configView = wrapper.findComponent(ConfigurationView)
+    expect(configView.exists()).toBe(true)
+    expect(wrapper.text()).toContain('Quiz Configuration')
   })
 
   it('renders QuizEditorTopBar with correct props', () => {
