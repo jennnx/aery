@@ -19,10 +19,3 @@ export const handlers: HttpHandler[] = Object.entries(mockModules).flatMap(([pat
   }
   return module.handlers
 })
-
-// Log discovered handlers in development
-if (import.meta.env.DEV) {
-  console.log(
-    `[MSW] Loaded ${handlers.length} handlers from ${Object.keys(mockModules).length} mock files`,
-  )
-}

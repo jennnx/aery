@@ -4,6 +4,7 @@ import type { QuizDetail } from '../../api/useQuiz'
 import QuizEditorTopBar from './QuizEditorTopBar.vue'
 import QuizChatPanel from './QuizChatPanel.vue'
 import QuizSettingsSheet from './QuizSettingsSheet.vue'
+import UniversalCanvas from './UniversalCanvas.vue'
 import { Sheet } from '@ui/sheet'
 
 interface Props {
@@ -28,13 +29,8 @@ const isSheetOpen = ref(false)
           <QuizChatPanel />
         </div>
 
-        <!-- Preview Panel - Main content area -->
-        <div class="flex flex-1 items-center justify-center bg-muted/30">
-          <div class="text-center">
-            <div class="text-muted-foreground mb-2 text-lg">Quiz Preview</div>
-            <div class="text-muted-foreground text-sm">{{ quiz.title }}</div>
-          </div>
-        </div>
+        <!-- Canvas Area -->
+        <UniversalCanvas :quiz="quiz" />
 
         <!-- Settings Drawer -->
         <QuizSettingsSheet :quiz="quiz" />
