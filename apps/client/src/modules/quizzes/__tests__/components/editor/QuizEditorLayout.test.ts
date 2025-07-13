@@ -32,8 +32,11 @@ const WrappedLayout = defineComponent({
     },
   },
   setup(props) {
-    return () => h(SidebarProvider, {defaultOpen: false, storageKey: 'test-sidebar-state'}, () => h(QuizEditorLayout, { quiz: props.quiz as QuizDetail }))
-  }
+    return () =>
+      h(SidebarProvider, { defaultOpen: false, storageKey: 'test-sidebar-state' }, () =>
+        h(QuizEditorLayout, { quiz: props.quiz as QuizDetail }),
+      )
+  },
 })
 
 const renderLayout = () => {

@@ -20,20 +20,23 @@ const WrappedTopBar = defineComponent({
   props: {
     quiz: {
       type: Object as () => Partial<QuizDetail>,
-      required: true
-    }
+      required: true,
+    },
   },
   setup(props) {
-    return () => h(SidebarProvider, {defaultOpen: false, storageKey: 'test-sidebar-state'}, () => h(QuizEditorTopBar, { quiz: props.quiz as QuizDetail }))
-  }
+    return () =>
+      h(SidebarProvider, { defaultOpen: false, storageKey: 'test-sidebar-state' }, () =>
+        h(QuizEditorTopBar, { quiz: props.quiz as QuizDetail }),
+      )
+  },
 })
 
 // Utility to render the wrapped component consistently
 const renderTopBar = () => {
   return renderComponent(WrappedTopBar, {
     props: {
-      quiz: mockQuiz
-    }
+      quiz: mockQuiz,
+    },
   })
 }
 
