@@ -2,9 +2,9 @@
 import type { ChatMessage, Quiz, QuizChat } from '$/generated/prisma/client';
 import { faker } from '@faker-js/faker';
 import { Factory } from 'fishery';
-import { buildQuizBundle } from './quiz.factory'; // Reuse for base Quiz dependencies
 import type { buildBusinessProfile } from './business-profile.factory';
 import type { buildQuizIdea } from './quiz-idea.factory';
+import { buildQuizBundle } from './quiz.factory'; // Reuse for base Quiz dependencies
 import type { createTestUser } from './user.factory';
 
 /**

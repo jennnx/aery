@@ -1,6 +1,5 @@
-// src/modules/quiz/tests/chat-models.integration.test.ts
-import { expect, describe, it } from 'vitest';
 import { prisma } from '$/core/services/prisma'; // Real Prisma client for integration testing
+import { describe, expect, it } from 'vitest';
 
 import { buildQuizChatBundle } from '$/../test/factories/quiz-chat.factory'; // New factory for chat bundle
 import type { InputJsonValue } from '$/generated/prisma/internal/prismaNamespace';
