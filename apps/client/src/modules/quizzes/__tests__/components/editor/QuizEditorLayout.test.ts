@@ -11,6 +11,8 @@ import BuildView from '@/modules/quizzes/components/editor/views/BuildView.vue'
 import LogicView from '@/modules/quizzes/components/editor/views/LogicView.vue'
 import ConfigurationView from '@/modules/quizzes/components/editor/views/ConfigurationView.vue'
 import { TabsTrigger } from '@ui/tabs'
+import { defineComponent, h } from 'vue'
+import { SidebarProvider } from '@/modules/core/components/ui/sidebar'
 
 const mockQuiz: Partial<QuizDetail> = {
   id: 'test-quiz-1',
@@ -22,13 +24,32 @@ const mockQuiz: Partial<QuizDetail> = {
   businessProfileId: 'business-1',
 }
 
+const WrappedLayout = defineComponent({
+  props: {
+    quiz: {
+      type: Object as () => Partial<QuizDetail>,
+      required: true,
+    },
+  },
+  setup(props) {
+    return () =>
+      h(SidebarProvider, { defaultOpen: false, storageKey: 'test-sidebar-state' }, () =>
+        h(QuizEditorLayout, { quiz: props.quiz as QuizDetail }),
+      )
+  },
+})
+
+const renderLayout = () => {
+  return renderComponent(WrappedLayout, {
+    props: {
+      quiz: mockQuiz,
+    },
+  })
+}
+
 describe('QuizEditorLayout', () => {
   it('renders the main layout structure', () => {
-    const wrapper = renderComponent(QuizEditorLayout, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderLayout()
 
     // Check main container
     const mainContainer = wrapper.find('.flex.h-full.flex-col')
@@ -40,11 +61,7 @@ describe('QuizEditorLayout', () => {
   })
 
   it('renders tabs and default BuildView', () => {
-    const wrapper = renderComponent(QuizEditorLayout, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderLayout()
 
     // Check UniversalCanvas exists
     const universalCanvas = wrapper.findComponent(UniversalCanvas)
@@ -64,11 +81,7 @@ describe('QuizEditorLayout', () => {
   })
 
   it('switches tabs and renders corresponding views', async () => {
-    const wrapper = renderComponent(QuizEditorLayout, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderLayout()
 
     // Switch to Logic
     const logicTrigger = wrapper.findAllComponents(TabsTrigger).find((t) => t.text() === 'Logic')
@@ -95,11 +108,7 @@ describe('QuizEditorLayout', () => {
   })
 
   it('renders QuizEditorTopBar with correct props', () => {
-    const wrapper = renderComponent(QuizEditorLayout, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderLayout()
 
     const topBar = wrapper.findComponent(QuizEditorTopBar)
     expect(topBar.exists()).toBe(true)
@@ -107,11 +116,7 @@ describe('QuizEditorLayout', () => {
   })
 
   it('renders QuizChatPanel on desktop', () => {
-    const wrapper = renderComponent(QuizEditorLayout, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderLayout()
 
     // Chat panel should exist but be hidden on mobile
     const chatPanel = wrapper.find('.hidden.w-96.border-r.md\\:block')
@@ -122,11 +127,7 @@ describe('QuizEditorLayout', () => {
   })
 
   it('opens sheet when top bar triggers open-settings event', async () => {
-    const wrapper = renderComponent(QuizEditorLayout, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderLayout()
 
     const topBar = wrapper.findComponent(QuizEditorTopBar)
     await topBar.vm.$emit('open-settings')
@@ -139,11 +140,7 @@ describe('QuizEditorLayout', () => {
   })
 
   it('renders sheet and settings components', () => {
-    const wrapper = renderComponent(QuizEditorLayout, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderLayout()
 
     // Check sheet exists
     const sheet = wrapper.findComponent(Sheet)
