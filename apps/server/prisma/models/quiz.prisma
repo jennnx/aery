@@ -1,25 +1,25 @@
 model Quiz {
-  id                String  @id @default(cuid(2)) @db.VarChar(30)
+  id                String @id @default(cuid(2)) @db.VarChar(30)
   title             String
   campaignObjective String @default("")
   quizObjective     String @default("")
   targetAudience    String @default("")
 
-  slug              String?  @unique
-  status            QuizStatus @default(DRAFT)
+  slug   String?    @unique
+  status QuizStatus @default(DRAFT)
 
   // Quiz Content: To Type more Thoroughly later
   questions Json @default("[]")
-  
-  // Result Configuration
-  resultType ResultType @default(STATIC)
-  deliveryMethod DeliveryMethod @default(IMMEDIATE)
-  captureFields String[] @default(["EMAIL"])
-  captureRequired String[] @default(["EMAIL"])
-  captureWhen CaptureWhen @default(BEFORE_RESULTS)
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  // Result Configuration
+  resultType      ResultType     @default(STATIC)
+  deliveryMethod  DeliveryMethod @default(IMMEDIATE)
+  captureFields   String[]       @default(["EMAIL"])
+  captureRequired String[]       @default(["EMAIL"])
+  captureWhen     CaptureWhen    @default(BEFORE_RESULTS)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   businessProfileId String
   businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
@@ -28,8 +28,9 @@ model Quiz {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Optional link back to the idea that generated this quiz
-  quizIdeaId        String? @unique
-  quizIdea          QuizIdea? @relation(fields: [quizIdeaId], references: [id], onDelete: SetNull)
+  quizIdeaId String?    @unique
+  quizIdea   QuizIdea?  @relation(fields: [quizIdeaId], references: [id], onDelete: SetNull)
+  quizChat   QuizChat[]
 
   @@index([businessProfileId])
   @@index([userId])
@@ -37,41 +38,41 @@ model Quiz {
 }
 
 model QuizIdeaGeneration {
-  id                String  @id @default(cuid(2)) @db.VarChar(30)
-  campaignGoal      String?
-  generatedAt       DateTime @default(now())
-  
+  id           String   @id @default(cuid(2)) @db.VarChar(30)
+  campaignGoal String?
+  generatedAt  DateTime @default(now())
+
   businessProfileId String
   businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
-  
+
   userId String @db.VarChar(30)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+
   // Relation to quiz ideas generated in this session
-  quizIdeas         QuizIdea[]
-  
+  quizIdeas QuizIdea[]
+
   @@index([businessProfileId])
   @@index([userId])
   @@index([generatedAt])
 }
 
 model QuizIdea {
-  id                String  @id @default(cuid(2)) @db.VarChar(30)
-  title             String
-  shortDescription  String
-  whatIsThis        String
-  whyThisQuiz       String
-  
-  archetype         QuizArchetype
-  subtype           QuizSubtype
-  quizType          QuizType @default(STATIC)
+  id               String @id @default(cuid(2)) @db.VarChar(30)
+  title            String
+  shortDescription String
+  whatIsThis       String
+  whyThisQuiz      String
 
-  recommendedScore  Float?
+  archetype QuizArchetype
+  subtype   QuizSubtype
+  quizType  QuizType      @default(STATIC)
 
-  isArchived        Boolean @default(false)
+  recommendedScore Float?
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  isArchived Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   businessProfileId String
   businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
@@ -80,11 +81,11 @@ model QuizIdea {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Link to generation session (CASCADE delete - no orphaned ideas)
-  generationId      String
-  generation        QuizIdeaGeneration @relation(fields: [generationId], references: [id], onDelete: Cascade)
+  generationId String
+  generation   QuizIdeaGeneration @relation(fields: [generationId], references: [id], onDelete: Cascade)
 
   // The quiz that was created from this idea
-  quiz              Quiz?
+  quiz Quiz?
 
   @@index([businessProfileId])
   @@index([userId])
@@ -128,7 +129,7 @@ enum QuizSubtype {
 enum QuizType {
   STATIC
   DYNAMIC
-} 
+}
 
 enum ResultType {
   STATIC

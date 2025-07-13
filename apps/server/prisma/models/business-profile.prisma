@@ -22,11 +22,11 @@ model BusinessProfile {
 
   isProfilingComplete Boolean @default(false)
 
-  isDeleted Boolean  @default(false)
+  isDeleted Boolean @default(false)
 
-  quizIdeas            QuizIdea[]
-  quizIdeaGenerations  QuizIdeaGeneration[]
-  quizzes              Quiz[]
+  quizIdeas           QuizIdea[]
+  quizIdeaGenerations QuizIdeaGeneration[]
+  quizzes             Quiz[]
 
   @@index([userId])
 }

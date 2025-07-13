@@ -1,0 +1,25 @@
+model QuizChat {
+  id        String        @id @default(cuid(2)) @db.VarChar(30)
+  quizId    String // No @unique – allows multiple chats per quiz
+  isActive  Boolean       @default(true) // For marking the current chat; app logic manages uniqueness
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  quiz      Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  messages  ChatMessage[]
+
+  @@index([quizId]) // Improves lookups for all chats per quiz
+  @@index([isActive]) // Quick filter for active chats (simple, low-cost)
+}
+
+model ChatMessage {
+  id         String   @id @default(cuid(2)) @db.VarChar(30)
+  role       String // Flexible string: 'user', 'assistant', 'system', 'tool' – matches Vercel AI SDK roles
+  content    Json // Aligns with SDK: Can be string or array of parts (e.g., [{"type": "text", "text": "..."}])
+  metadata   Json? // Optional for SDK extras (e.g., tool calls results, errors) without data loss
+  createdAt  DateTime @default(now()) // For ordering history; no updatedAt since messages are immutable
+  quizChatId String
+  quizChat   QuizChat @relation(fields: [quizChatId], references: [id], onDelete: Cascade)
+
+  @@index([quizChatId]) // Standard for relation performance
+  @@index([createdAt]) // Efficient sorting for loading chat history (simple addition, no overhead in prototyping)
+}
