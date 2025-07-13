@@ -93,7 +93,7 @@ describe('QuizEditorTopBar', () => {
     const pushSpy = vi.spyOn(router, 'push')
 
     // Find and click the back button (first button with ArrowLeft icon)
-    const backButton = wrapper.findAll('button')[1]
+    const backButton = wrapper.find('[data-testid="editor-back-button"]')
     await backButton.trigger('click')
 
     expect(pushSpy).toHaveBeenCalledWith('/quizzes/test-quiz-1')

@@ -24,7 +24,12 @@ const router = useRouter()
     <!-- Left side - Back button -->
     <div class="flex items-center gap-2">
       <SidebarTrigger class="-ml-1" />
-      <Button variant="ghost" size="icon" @click="router.push(`/quizzes/${quiz.id}`)">
+      <Button
+        variant="ghost"
+        size="icon"
+        data-testid="editor-back-button"
+        @click="router.push(`/quizzes/${quiz.id}`)"
+      >
         <ArrowLeft class="h-4 w-4" />
       </Button>
     </div>
