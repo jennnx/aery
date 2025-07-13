@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderComponent } from '@/test/utils/render'
+import { defineComponent, h } from 'vue'
 import QuizEditorTopBar from '../../../components/editor/QuizEditorTopBar.vue'
+import { SidebarProvider } from '@ui/sidebar'
 import type { QuizDetail } from '../../../api/useQuiz'
 
 const mockQuiz: Partial<QuizDetail> = {
@@ -11,6 +13,28 @@ const mockQuiz: Partial<QuizDetail> = {
   updatedAt: '2024-01-01T00:00:00Z',
   userId: 'user-1',
   businessProfileId: 'business-1',
+}
+
+// Define a wrapper component to provide the Sidebar context
+const WrappedTopBar = defineComponent({
+  props: {
+    quiz: {
+      type: Object as () => Partial<QuizDetail>,
+      required: true
+    }
+  },
+  setup(props) {
+    return () => h(SidebarProvider, {defaultOpen: false, storageKey: 'test-sidebar-state'}, () => h(QuizEditorTopBar, { quiz: props.quiz as QuizDetail }))
+  }
+})
+
+// Utility to render the wrapped component consistently
+const renderTopBar = () => {
+  return renderComponent(WrappedTopBar, {
+    props: {
+      quiz: mockQuiz
+    }
+  })
 }
 
 describe('QuizEditorTopBar', () => {
@@ -28,11 +52,7 @@ describe('QuizEditorTopBar', () => {
   })
 
   it('renders the header structure', () => {
-    const wrapper = renderComponent(QuizEditorTopBar, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderTopBar()
 
     // Check header exists
     const header = wrapper.find('header')
@@ -42,21 +62,13 @@ describe('QuizEditorTopBar', () => {
   })
 
   it('displays the quiz title', () => {
-    const wrapper = renderComponent(QuizEditorTopBar, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderTopBar()
 
     expect(wrapper.text()).toContain('Test Quiz Title')
   })
 
   it('renders all action buttons', () => {
-    const wrapper = renderComponent(QuizEditorTopBar, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderTopBar()
 
     // Check for all buttons
     const buttons = wrapper.findAll('button')
@@ -71,37 +83,29 @@ describe('QuizEditorTopBar', () => {
   })
 
   it('navigates back when back button is clicked', async () => {
-    const wrapper = renderComponent(QuizEditorTopBar, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderTopBar()
 
     // Spy on the router push method
     const router = wrapper.vm.$router
     const pushSpy = vi.spyOn(router, 'push')
 
     // Find and click the back button (first button with ArrowLeft icon)
-    const backButton = wrapper.findAll('button')[0]
+    const backButton = wrapper.findAll('button')[1]
     await backButton.trigger('click')
 
     expect(pushSpy).toHaveBeenCalledWith('/quizzes/test-quiz-1')
   })
 
   it('emits open-settings event when settings button is clicked', async () => {
-    const wrapper = renderComponent(QuizEditorTopBar, {
-      props: {
-        quiz: mockQuiz,
-      },
-    })
+    const wrapper = renderTopBar()
+    const topBarWrapper = wrapper.findComponent(QuizEditorTopBar)
 
-    // Find settings button (last button)
-    const buttons = wrapper.findAll('button')
-    const settingsButton = buttons[buttons.length - 1]
-
+    // Find settings button
+    const settingsButton = topBarWrapper.find('[data-testid="editor-settings-button"]')
+    expect(settingsButton.exists()).toBe(true)
     await settingsButton.trigger('click')
 
-    expect(wrapper.emitted('open-settings')).toBeTruthy()
-    expect(wrapper.emitted('open-settings')?.[0]).toEqual([])
+    expect(topBarWrapper.emitted('open-settings')).toBeDefined()
+    expect(topBarWrapper.emitted('open-settings')?.[0]).toEqual([])
   })
 })

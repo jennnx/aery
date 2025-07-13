@@ -42,7 +42,12 @@ const router = useRouter()
     <div class="flex items-center gap-2">
       <Button variant="outline" size="sm"> Preview </Button>
       <Button variant="default" size="sm"> Deploy </Button>
-      <Button variant="ghost" size="icon" @click="$emit('open-settings')">
+      <Button
+        variant="ghost"
+        size="icon"
+        data-testid="editor-settings-button"
+        @click="$emit('open-settings')"
+      >
         <Settings class="h-4 w-4" />
       </Button>
     </div>

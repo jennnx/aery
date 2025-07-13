@@ -1,10 +1,18 @@
 import { prisma } from '$/core/services/prisma'; // Real Prisma client for integration testing
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
 import { buildQuizChatBundle } from '$/../test/factories/quiz-chat.factory'; // New factory for chat bundle
 import type { InputJsonValue } from '$/generated/prisma/internal/prismaNamespace';
 
 describe('QuizChat Model Relations (Integration)', () => {
+  let userId: string | undefined;
+
+  afterAll(async () => {
+    if (userId) {
+      await prisma.user.delete({ where: { id: userId } });
+    }
+  });
+
   it('should create multiple chats per quiz with messages and cascade delete', async () => {
     const bundle = buildQuizChatBundle({
       chatCount: 2,
@@ -48,6 +56,8 @@ describe('QuizChat Model Relations (Integration)', () => {
         businessProfiles: true,
       },
     });
+
+    userId = createdUser.id;
 
     const createdBusinessProfile = createdUser.businessProfiles[0];
     const createdQuiz = await prisma.quiz.create({
