@@ -84,6 +84,15 @@ describe('LLMs Integration Tests', () => {
       expect(text.trim().toLowerCase()).toBe(expectedAnswer);
     }, 30000);
 
+    it('should work with gemini-2.5-flash-lite-preview-06-17', async () => {
+      const { text } = await generateText({
+        model: llms.google['gemini-2.5-flash-lite-preview-06-17'],
+        prompt: testPrompt,
+      });
+
+      expect(text.trim().toLowerCase()).toBe(expectedAnswer);
+    }, 30000);
+
     it.skip('should work with gemini-2.5-pro-preview-06-05 (requires paid tier)', async () => {
       const { text } = await generateText({
         model: llms.google['gemini-2.5-pro-preview-06-05'],

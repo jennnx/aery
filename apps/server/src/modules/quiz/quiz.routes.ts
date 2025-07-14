@@ -7,6 +7,7 @@ import {
   UpdateQuizRequestSchema,
 } from './quiz.schemas';
 import { QuizService } from './quiz.service';
+import { ChatService } from './chat.service';
 
 type QuizRouterContext = {
   Bindings: AppBindings;
@@ -17,13 +18,21 @@ type QuizRouterContext = {
 
 const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
   .use('*', async (c, next) => {
+    const chatService = new ChatService(
+      c.get('prisma'),
+      c.get('logger'),
+      c.get('llms'),
+      c.get('user'),
+      c.get('activeBusinessProfileId')
+    );
     c.set(
       'service',
       new QuizService(
         c.get('prisma'),
         c.get('logger'),
         c.get('user'),
-        c.get('activeBusinessProfileId')
+        c.get('activeBusinessProfileId'),
+        chatService
       )
     );
     await next();
@@ -55,6 +64,11 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     const data = c.req.valid('json');
     const service = c.get('service');
     const quiz = await service.update(c.req.param('id'), data);
+    /**
+     * If there is a change in quiz settings, we need to add a new system message
+     * to the chat history.
+     */
+    await service.computeAndPersistChatDeltas(c.req.param('id'), data);
     return c.json({ ok: true, data: quiz });
   });
 

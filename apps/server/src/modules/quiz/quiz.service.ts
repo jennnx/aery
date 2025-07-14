@@ -7,14 +7,16 @@ import {
   QuizStatus,
   type User,
 } from '$/generated/prisma/client';
-import type { QuizSettings, UpdateQuizRequest } from './quiz.schemas';
+import type { ChatService } from './chat.service';
+import type { Quiz, QuizSettings, UpdateQuizRequest } from './quiz.schemas';
 
 export class QuizService {
   constructor(
     private prisma: PrismaClient,
     private logger: Logger,
     private user: User,
-    private activeBusinessProfileId: string
+    private activeBusinessProfileId: string,
+    private chatService: ChatService
   ) {}
 
   async list() {
@@ -124,5 +126,33 @@ export class QuizService {
         quiz.targetAudience?.trim() &&
         quiz.quizObjective?.trim()
     );
+  }
+
+  // Compute the difference in Quiz Settings between the current Quiz and incoming Update request
+  private computeDeltas(current: Quiz, newData: UpdateQuizRequest) {
+    const deltas: Partial<QuizSettings> = {};
+    const fields = [
+      'title',
+      'campaignObjective',
+      'quizObjective',
+      'targetAudience',
+    ] as const;
+
+    for (const field of fields) {
+      if (current[field] && current[field] !== newData[field]) {
+        deltas[field] = newData[field];
+      }
+    }
+    return deltas;
+  }
+
+  async computeAndPersistChatDeltas(
+    quizId: string,
+    newData: UpdateQuizRequest
+  ) {
+    const quiz = await this.findById(quizId);
+    const deltas = this.computeDeltas(quiz, newData);
+    if (Object.keys(deltas).length === 0) return;
+    await this.chatService.addDeltaMessage(quizId, deltas);
   }
 }
