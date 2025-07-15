@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
-  SendChatMessageRequestSchema,
+  DeltaContentSchema,
   GuardResponseSchema,
   PersistMessageInputSchema,
-  DeltaContentSchema,
+  SendChatMessageRequestSchema,
 } from '../chat.schemas';
 
 describe('Chat Schemas', () => {

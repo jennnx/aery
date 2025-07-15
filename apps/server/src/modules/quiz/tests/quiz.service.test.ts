@@ -51,7 +51,7 @@ describe('QuizService', () => {
       bindings.logger,
       user,
       businessProfileId,
-      mockChatService as unknown as ChatService
+      mockChatService
     );
   });
 

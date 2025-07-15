@@ -2,12 +2,12 @@ import { aery } from '$/core/app/factory';
 import type { AppBindings, AppContext } from '$/core/app/types';
 import { zValidator } from '@hono/zod-validator';
 import type { Hono } from 'hono';
+import { ChatService } from './chat.service';
 import {
   CreateQuizFromIdeaRequestSchema,
   UpdateQuizRequestSchema,
 } from './quiz.schemas';
 import { QuizService } from './quiz.service';
-import { ChatService } from './chat.service';
 
 type QuizRouterContext = {
   Bindings: AppBindings;

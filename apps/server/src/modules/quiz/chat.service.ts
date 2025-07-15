@@ -1,4 +1,3 @@
-import type { LanguageModelV1 } from '@ai-sdk/provider';
 import {
   AppError,
   NotFoundError,
@@ -9,14 +8,15 @@ import { safe } from '$/core/infrastructure/safe';
 import type { LLMs } from '$/core/services/llms';
 import type { PrismaClient, User } from '$/generated/prisma/client';
 import type { ChatMessage, QuizChat } from '$/generated/prisma/zod'; // Generated Zod/Types for models
-import {
-  GuardResponseSchema,
-  type GuardResponse,
-  type PersistMessageInput,
-} from './chat.schemas';
+import type { LanguageModelV1 } from '@ai-sdk/provider';
 import { generateObject } from 'ai';
 import type { CoreMessage } from 'ai';
-import type { QuizSettings } from './quiz.schemas';
+import {
+  type GuardResponse,
+  GuardResponseSchema,
+  type PersistMessageInput,
+} from './chat.schemas';
+import type { Quiz, QuizSettings } from './quiz.schemas';
 
 export class ChatService {
   private model: LanguageModelV1;
@@ -223,20 +223,9 @@ export class ChatService {
   }
 
   /**
-   * Build full prompt for SDK: System first, then history, then latest user.
-   * Deltas are assumed already in history as prefixed user messages.
+   * Given a user message, build an array of messages for the LLM's argument
    */
-  buildFullPrompt(
-    history: ChatMessage[],
-    settings: QuizSettings,
-    userContent?: string
-  ): CoreMessage[] {
-    const systemPrompt = this.buildSystemPrompt(settings);
-    const systemMessage: CoreMessage = {
-      role: 'system',
-      content: systemPrompt,
-    };
-
+  buildFullPrompt(history: ChatMessage[], userContent?: string): CoreMessage[] {
     const fullHistory: CoreMessage[] = history.map(
       msg =>
         ({
@@ -245,7 +234,7 @@ export class ChatService {
         }) as CoreMessage
     );
 
-    const messages: CoreMessage[] = [systemMessage, ...fullHistory];
+    const messages: CoreMessage[] = [...fullHistory];
 
     if (userContent) {
       messages.push({ role: 'user', content: userContent });
@@ -291,5 +280,99 @@ export class ChatService {
     };
 
     return this.persistMessage(input);
+  }
+
+  /**
+   * Fetch latest quiz for chat settings snapshot.
+   */
+  async getQuizForChat(quizId: string): Promise<Quiz> {
+    this.logger.debug({ quizId }, 'Fetching quiz for chat settings');
+
+    const [ok, quizResult] = await safe(
+      this.prisma.quiz.findUnique({
+        where: {
+          id: quizId,
+          userId: this.user.id,
+          businessProfileId: this.activeBusinessProfileId,
+        },
+      })
+    );
+
+    if (!ok) {
+      throw new AppError('Failed to fetch quiz for chat', quizResult.message);
+    }
+    if (!quizResult) {
+      throw new NotFoundError('Quiz for chat');
+    }
+
+    return quizResult;
+  }
+
+  /**
+   * Given a user input string, stream a response from the LLM back to the user.
+   * Ensuring persistence of the iniital system message (if needed) and the user message.
+   * @param quizId - The ID of the quiz to stream a response for.
+   * @param userContent - The user's content to stream a response for.
+   * @returns A readable stream of the response from the LLM.
+   */
+  async streamResponse(quizId: string, userContent: string): Promise<void> {
+    this.logger.debug({ quizId }, 'Starting chat response');
+
+    // short circuit if user content is inappropriate
+    await this.checkInput(userContent);
+
+    const chat = await this.getActiveChat(quizId);
+    let history = await this.loadHistory(chat.id);
+    const quiz = await this.getQuizForChat(quizId);
+    const settings: QuizSettings = {
+      title: quiz.title,
+      campaignObjective: quiz.campaignObjective,
+      quizObjective: quiz.quizObjective,
+      targetAudience: quiz.targetAudience,
+    };
+
+    const toPersist: PersistMessageInput[] = [];
+
+    if (history.length === 0) {
+      const initialContent = `*Initial System: ${this.buildSystemPrompt(settings)}*`;
+      toPersist.push({
+        quizChatId: chat.id,
+        role: 'user', // Note: Gemini suggests just using user role for initial system message
+        content: initialContent,
+        metadata: { type: 'initial_system' },
+      });
+    }
+
+    toPersist.push({
+      quizChatId: chat.id,
+      role: 'user',
+      content: userContent,
+    });
+
+    for (const input of toPersist) {
+      await this.persistMessage(input);
+    }
+
+    // Append in-memory (no reload; we know what we persisted)
+    history = [
+      ...history,
+      ...toPersist.map(input => ({
+        id: '', // Temp, not needed for prompt
+        role: input.role,
+        content: input.content,
+        metadata: input.metadata ?? {},
+        createdAt: new Date(),
+        quizChatId: chat.id,
+      })),
+    ];
+
+    // biome-ignore lint/correctness/noUnusedVariables: TODO: Finish implementation in next diff
+    const prompt = this.buildFullPrompt(history);
+
+    // TODO: Implement streaming response
+    // const { textStream } = await streamText({
+    //   model: this.model,
+    //   messages: prompt,
+    // });
   }
 }
