@@ -19,7 +19,9 @@ import {
 import type { Quiz, QuizSettings } from './quiz.schemas';
 
 export class ChatService {
-  private model: LanguageModelV1;
+  private smallModel: LanguageModelV1;
+  private mediumModel: LanguageModelV1;
+  private largeModel: LanguageModelV1;
 
   constructor(
     private prisma: PrismaClient,
@@ -28,7 +30,13 @@ export class ChatService {
     private user: User,
     private activeBusinessProfileId: string
   ) {
-    this.model = this.llms.google['gemini-2.5-flash-lite-preview-06-17'];
+    this.smallModel =
+      this.llms.google['gemini-2.5-flash-lite-preview-06-17'] ??
+      this.llms.openai['gpt-4.1-mini'];
+    this.mediumModel =
+      this.llms.google['gemini-2.5-flash-preview-05-20'] ??
+      this.llms.openai['gpt-4.1-mini'];
+    this.largeModel = this.llms.openai['o4-mini'];
   }
 
   /**
@@ -102,10 +110,6 @@ export class ChatService {
       throw new AppError('Failed to create new chat', newChatResult.message);
     }
 
-    if (!newChatResult) {
-      throw new AppError('Failed to create new chat', 'No new chat created');
-    }
-
     return newChatResult;
   }
 
@@ -168,7 +172,7 @@ export class ChatService {
 
     const [ok, result] = await safe(
       generateObject({
-        model: this.model,
+        model: this.smallModel,
         prompt,
         temperature: 0.1,
         schema: GuardResponseSchema,

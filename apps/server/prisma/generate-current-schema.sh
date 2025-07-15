@@ -16,6 +16,18 @@ MODELS_DIR="$SCRIPT_DIR/models"
   echo ""
 } > "$OUTPUT_FILE"
 
+# Check if the models directory exists
+if [ ! -d "$MODELS_DIR" ]; then
+  echo "❌ Error: Models directory '$MODELS_DIR' does not exist" >&2
+  exit 1
+fi
+
+# Check if there are any .prisma files in the models directory
+if ! ls "$MODELS_DIR"/*.prisma >/dev/null 2>&1; then
+  echo "❌ Error: No .prisma files found in '$MODELS_DIR'" >&2
+  exit 1
+fi
+
 # Find all .prisma files in the models directory and append them to the output file
 for f in "$MODELS_DIR"/*.prisma; do
   if [ -f "$f" ]; then

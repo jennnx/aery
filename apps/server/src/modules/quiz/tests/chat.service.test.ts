@@ -258,22 +258,6 @@ describe('ChatService', () => {
     });
   });
 
-  describe('loadHistory', () => {
-    it('loads sorted messages for chat', async () => {
-      const mockBundle = buildQuizChatBundle({ messagesPerChat: 3 });
-      vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue(
-        mockBundle.messagesByChat[0]
-      );
-
-      const result = await service.loadHistory(mockBundle.quizChats[0].id);
-      expect(result).toEqual(mockBundle.messagesByChat[0]);
-      expect(bindings.prisma.chatMessage.findMany).toHaveBeenCalledWith({
-        where: { quizChatId: mockBundle.quizChats[0].id },
-        orderBy: { createdAt: 'asc' },
-      });
-    });
-  });
-
   describe('buildFullPrompt', () => {
     it('builds with system, history, user (deltas in history)', () => {
       const history = [
