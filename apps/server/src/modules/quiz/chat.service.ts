@@ -12,17 +12,17 @@ import type { LanguageModelV1 } from '@ai-sdk/provider';
 import { generateObject, streamText } from 'ai';
 import type { CoreMessage } from 'ai';
 import {
+  deltaMessage,
+  guardPrompt,
+  initialUserMessage,
+  systemMessage,
+} from './chat.prompts';
+import {
   type GuardResponse,
   GuardResponseSchema,
   type PersistMessageInput,
 } from './chat.schemas';
 import type { Quiz, QuizSettings } from './quiz.schemas';
-import {
-  guardPrompt,
-  initialUserMessage,
-  deltaMessage,
-  systemMessage,
-} from './chat.prompts';
 
 export class ChatService {
   private smallModel: LanguageModelV1;

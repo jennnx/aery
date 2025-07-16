@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ChatService } from '../chat.service';
 import { createBindings } from '$/core/app/bindings';
 import { buildQuizBundle } from 'test/factories';
 import { createMockBindings } from 'test/helpers';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ChatService } from '../chat.service';
 
 describe('Chat streaming integration tests with real LLM calls', () => {
   const bundle = buildQuizBundle();

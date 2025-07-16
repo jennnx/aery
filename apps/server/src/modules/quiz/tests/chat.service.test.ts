@@ -18,9 +18,9 @@ import {
   streamText,
 } from 'ai';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { initialUserMessage } from '../chat.prompts';
 import type { PersistMessageInput } from '../chat.schemas';
 import { ChatService } from '../chat.service';
-import { initialUserMessage } from '../chat.prompts';
 import type { QuizSettings } from '../quiz.schemas';
 
 type QuizChatWithQuiz = Prisma.QuizChatGetPayload<{
