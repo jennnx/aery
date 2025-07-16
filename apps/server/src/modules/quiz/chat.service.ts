@@ -9,7 +9,7 @@ import type { LLMs } from '$/core/services/llms';
 import type { PrismaClient, User } from '$/generated/prisma/client';
 import type { ChatMessage, QuizChat } from '$/generated/prisma/zod'; // Generated Zod/Types for models
 import type { LanguageModelV1 } from '@ai-sdk/provider';
-import { generateObject } from 'ai';
+import { generateObject, streamText } from 'ai';
 import type { CoreMessage } from 'ai';
 import {
   type GuardResponse,
@@ -17,6 +17,12 @@ import {
   type PersistMessageInput,
 } from './chat.schemas';
 import type { Quiz, QuizSettings } from './quiz.schemas';
+import {
+  guardPrompt,
+  initialUserMessage,
+  deltaMessage,
+  systemMessage,
+} from './chat.prompts';
 
 export class ChatService {
   private smallModel: LanguageModelV1;
@@ -36,6 +42,7 @@ export class ChatService {
     this.mediumModel =
       this.llms.google['gemini-2.5-flash-preview-05-20'] ??
       this.llms.openai['gpt-4.1-mini'];
+    // User large model in future diff where deep-thinking is required
     this.largeModel = this.llms.openai['o4-mini'];
   }
 
@@ -114,6 +121,32 @@ export class ChatService {
   }
 
   /**
+   * Fetch latest quiz for chat settings snapshot.
+   */
+  async getQuizForChat(quizId: string): Promise<Quiz> {
+    this.logger.debug({ quizId }, 'Fetching quiz for chat settings');
+
+    const [ok, quizResult] = await safe(
+      this.prisma.quiz.findUnique({
+        where: {
+          id: quizId,
+          userId: this.user.id,
+          businessProfileId: this.activeBusinessProfileId,
+        },
+      })
+    );
+
+    if (!ok) {
+      throw new AppError('Failed to fetch quiz for chat', quizResult.message);
+    }
+    if (!quizResult) {
+      throw new NotFoundError('Quiz for chat');
+    }
+
+    return quizResult;
+  }
+
+  /**
    * Persist a message to the chat (user/assistant/system).
    */
   async persistMessage(input: PersistMessageInput): Promise<ChatMessage> {
@@ -165,10 +198,30 @@ export class ChatService {
     return msgResult;
   }
 
+  /**
+   * Load sorted history for a chat (source of truth).
+   */
+  async loadHistory(quizChatId: string): Promise<ChatMessage[]> {
+    this.logger.debug({ quizChatId }, 'Loading chat history');
+
+    const [ok, result] = await safe(
+      this.prisma.chatMessage.findMany({
+        where: { quizChatId },
+        orderBy: { createdAt: 'asc' },
+      })
+    );
+
+    if (!ok) {
+      throw new AppError('Failed to load chat history', result.message);
+    }
+
+    return result;
+  }
+
   async checkInput(content: string): Promise<GuardResponse> {
     this.logger.debug('Running guard check on input');
 
-    const prompt = `<guard>Ensure <input>${content}</input> is appropriate for business quiz editing: no offensive, irrelevant, or harmful content.</guard>`;
+    const prompt = guardPrompt(content);
 
     const [ok, result] = await safe(
       generateObject({
@@ -195,41 +248,12 @@ export class ChatService {
   }
 
   /**
-   * Load sorted history for a chat (source of truth).
-   */
-  async loadHistory(quizChatId: string): Promise<ChatMessage[]> {
-    this.logger.debug({ quizChatId }, 'Loading chat history');
-
-    const [ok, result] = await safe(
-      this.prisma.chatMessage.findMany({
-        where: { quizChatId },
-        orderBy: { createdAt: 'asc' },
-      })
-    );
-
-    if (!ok) {
-      throw new AppError('Failed to load chat history', result.message);
-    }
-
-    return result;
-  }
-
-  /**
-   * Build initial system prompt from quiz settings (placeholder).
-   */
-  buildSystemPrompt(settings: QuizSettings): string {
-    return `<system>
-      <title>${settings.title?.trim().length > 0 ? settings.title : 'Untitled Quiz'}</title>
-      <campaignObjective>${settings.campaignObjective?.trim().length > 0 ? settings.campaignObjective : 'No objective set'}</campaignObjective>
-      <quizObjective>${settings.quizObjective?.trim().length > 0 ? settings.quizObjective : 'No quiz objective set'}</quizObjective>
-      <targetAudience>${settings.targetAudience?.trim().length > 0 ? settings.targetAudience : 'General audience'}</targetAudience>
-    </system>`;
-  }
-
-  /**
    * Given a user message, build an array of messages for the LLM's argument
    */
-  buildFullPrompt(history: ChatMessage[], userContent?: string): CoreMessage[] {
+  buildFullMessagesArray(
+    history: ChatMessage[],
+    userContent?: string
+  ): CoreMessage[] {
     const fullHistory: CoreMessage[] = history.map(
       msg =>
         ({
@@ -269,12 +293,7 @@ export class ChatService {
       return null;
     }
 
-    let deltaContent = '*System Message: User updated quiz settings: ';
-    const changes = [];
-    for (const [key, value] of Object.entries(deltas)) {
-      changes.push(`changed ${key} to '${value}'`);
-    }
-    deltaContent += `${changes.join(' and ')}*`;
+    const deltaContent = deltaMessage(deltas);
 
     const input: PersistMessageInput = {
       quizChatId: chat.id,
@@ -287,39 +306,16 @@ export class ChatService {
   }
 
   /**
-   * Fetch latest quiz for chat settings snapshot.
-   */
-  async getQuizForChat(quizId: string): Promise<Quiz> {
-    this.logger.debug({ quizId }, 'Fetching quiz for chat settings');
-
-    const [ok, quizResult] = await safe(
-      this.prisma.quiz.findUnique({
-        where: {
-          id: quizId,
-          userId: this.user.id,
-          businessProfileId: this.activeBusinessProfileId,
-        },
-      })
-    );
-
-    if (!ok) {
-      throw new AppError('Failed to fetch quiz for chat', quizResult.message);
-    }
-    if (!quizResult) {
-      throw new NotFoundError('Quiz for chat');
-    }
-
-    return quizResult;
-  }
-
-  /**
    * Given a user input string, stream a response from the LLM back to the user.
    * Ensuring persistence of the iniital system message (if needed) and the user message.
    * @param quizId - The ID of the quiz to stream a response for.
    * @param userContent - The user's content to stream a response for.
    * @returns A readable stream of the response from the LLM.
    */
-  async streamResponse(quizId: string, userContent: string): Promise<void> {
+  async streamResponse(
+    quizId: string,
+    userContent: string
+  ): Promise<AsyncIterable<string>> {
     this.logger.debug({ quizId }, 'Starting chat response');
 
     // short circuit if user content is inappropriate
@@ -328,22 +324,21 @@ export class ChatService {
     const chat = await this.getActiveChat(quizId);
     let history = await this.loadHistory(chat.id);
     const quiz = await this.getQuizForChat(quizId);
-    const settings: QuizSettings = {
-      title: quiz.title,
-      campaignObjective: quiz.campaignObjective,
-      quizObjective: quiz.quizObjective,
-      targetAudience: quiz.targetAudience,
-    };
 
     const toPersist: PersistMessageInput[] = [];
 
     if (history.length === 0) {
-      const initialContent = `*Initial System: ${this.buildSystemPrompt(settings)}*`;
+      const initialContent = `*Initial System: ${initialUserMessage({
+        title: quiz.title,
+        campaignObjective: quiz.campaignObjective,
+        quizObjective: quiz.quizObjective,
+        targetAudience: quiz.targetAudience,
+      })}*`;
       toPersist.push({
         quizChatId: chat.id,
-        role: 'user', // Note: Gemini suggests just using user role for initial system message
+        role: 'user',
         content: initialContent,
-        metadata: { type: 'initial_system' },
+        metadata: { type: 'initial_user_message' },
       });
     }
 
@@ -370,13 +365,28 @@ export class ChatService {
       })),
     ];
 
-    // biome-ignore lint/correctness/noUnusedVariables: TODO: Finish implementation in next diff
-    const prompt = this.buildFullPrompt(history);
+    const messages = this.buildFullMessagesArray(history);
+    return this._streamResponse(chat.id, messages);
+  }
 
-    // TODO: Implement streaming response
-    // const { textStream } = await streamText({
-    //   model: this.model,
-    //   messages: prompt,
-    // });
+  async _streamResponse(chatId: string, messages: CoreMessage[]) {
+    // ! Typescript/Linter is wrong below; streamText *does* return a promise
+    const { textStream } = await streamText({
+      model: this.mediumModel,
+      messages,
+      system: systemMessage,
+      onFinish: ({ text }) => {
+        this.persistMessage({
+          quizChatId: chatId,
+          role: 'assistant',
+          content: text,
+        });
+      },
+      onError: error =>
+        // TODO: Issue #41 do proper error handling
+        this.logger.error({ error }, 'Streaming response error'),
+    });
+
+    return textStream;
   }
 }

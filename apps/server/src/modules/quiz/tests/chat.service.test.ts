@@ -20,6 +20,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PersistMessageInput } from '../chat.schemas';
 import { ChatService } from '../chat.service';
+import { initialUserMessage } from '../chat.prompts';
 import type { QuizSettings } from '../quiz.schemas';
 
 type QuizChatWithQuiz = Prisma.QuizChatGetPayload<{
@@ -226,13 +227,13 @@ describe('ChatService', () => {
         quizObjective: 'Engage',
         targetAudience: 'Prospects',
       };
-      const result = service.buildSystemPrompt(settings);
+      const result = initialUserMessage(settings);
       expect(result).toContain('<title>Test</title>');
       // etc for others
     });
 
     it('handles missing with defaults', () => {
-      const result = service.buildSystemPrompt({
+      const result = initialUserMessage({
         title: '',
         campaignObjective: '',
         quizObjective: '',
@@ -266,7 +267,7 @@ describe('ChatService', () => {
       ];
       const userContent = 'Msg';
 
-      const result = service.buildFullPrompt(history, userContent);
+      const result = service.buildFullMessagesArray(history, userContent);
       expect(result.length).toBe(3); // 2 history + user
       expect(result[0].role).toBe('user');
       expect(result[0].content).toContain('*System Message: Delta*');
@@ -418,7 +419,7 @@ describe('ChatService', () => {
     });
   });
 
-  describe.skip('streamResponse', () => {
+  describe('streamResponse', () => {
     it('streams response with persist user', async () => {
       const mockBundle = buildQuizChatBundle();
       vi.mocked(bindings.prisma.quizChat.findFirst).mockResolvedValue(
@@ -459,7 +460,6 @@ describe('ChatService', () => {
       expect(stream).toBeInstanceOf(ReadableStream);
 
       const arr: string[] = [];
-      // @ts-expect-error -  implement in next diff
       for await (const chunk of stream) {
         arr.push(chunk);
       }
