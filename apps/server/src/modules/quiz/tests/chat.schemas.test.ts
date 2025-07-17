@@ -34,14 +34,14 @@ describe('Chat Schemas', () => {
 
   it('validates PersistMessageInput', () => {
     const validString = {
-      quizChatId: 'cuid123',
+      quizChatId: 'clh3sa0fl0000qzrm5qwqe4mq',
       role: 'user',
       content: 'Test',
     };
     expect(() => PersistMessageInputSchema.parse(validString)).not.toThrow();
 
     const validArray = {
-      quizChatId: 'cuid123',
+      quizChatId: 'clh3sa0fl0000qzrm5qwqe4mq',
       role: 'assistant',
       content: [{ type: 'text', text: 'Response' }],
       metadata: { partial: true },

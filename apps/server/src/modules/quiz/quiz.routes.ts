@@ -1,5 +1,6 @@
 import { aery } from '$/core/app/factory';
 import type { AppBindings, AppContext } from '$/core/app/types';
+import { safe } from '$/core/infrastructure/safe';
 import { zValidator } from '@hono/zod-validator';
 import type { Hono } from 'hono';
 import { ChatService } from './chat.service';
@@ -66,9 +67,14 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     const quiz = await service.update(c.req.param('id'), data);
     /**
      * If there is a change in quiz settings, we need to add a new system message
-     * to the chat history.
+     * to the chat history. Delta computation failures should not affect the quiz update response.
      */
-    await service.computeAndPersistChatDeltas(c.req.param('id'), data);
+    const [deltaOk, deltaError] = await safe(
+      service.computeAndPersistChatDeltas(c.req.param('id'), data)
+    );
+    if (!deltaOk) {
+      c.get('logger').error('Failed to compute chat deltas', deltaError);
+    }
     return c.json({ ok: true, data: quiz });
   });
 

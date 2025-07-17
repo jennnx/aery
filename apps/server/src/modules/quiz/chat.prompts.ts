@@ -19,7 +19,7 @@ export function guardPrompt(content: string): string {
   Input: "Hey"
   Output: {
     "isAppropriate": true,
-    "reason" null
+    "reason": null
   }
 
   // Again, user might just be frustrated with their work, and not mean to be harmful

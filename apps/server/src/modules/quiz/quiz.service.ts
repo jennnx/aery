@@ -1,5 +1,6 @@
-import { NotFoundError } from '$/core/infrastructure/errors';
+import { AppError, NotFoundError } from '$/core/infrastructure/errors';
 import type { Logger } from '$/core/infrastructure/logger';
+import { safe } from '$/core/infrastructure/safe';
 import {
   CaptureWhen,
   DeliveryMethod,
@@ -139,7 +140,8 @@ export class QuizService {
     ] as const;
 
     for (const field of fields) {
-      if (current[field] && current[field] !== newData[field]) {
+      // Only check fields that were explicitly provided in the update request by the client
+      if (field in newData && current[field] !== newData[field]) {
         deltas[field] = newData[field];
       }
     }
@@ -150,9 +152,22 @@ export class QuizService {
     quizId: string,
     newData: UpdateQuizRequest
   ) {
-    const quiz = await this.findById(quizId);
+    const [findOk, quiz] = await safe(this.findById(quizId));
+    if (!findOk) {
+      throw new AppError(
+        'Failed to fetch quiz for delta computation',
+        quiz.message
+      );
+    }
+
     const deltas = this.computeDeltas(quiz, newData);
     if (Object.keys(deltas).length === 0) return;
-    await this.chatService.addDeltaMessage(quizId, deltas);
+
+    const [deltaOk, deltaResult] = await safe(
+      this.chatService.addDeltaMessage(quizId, deltas)
+    );
+    if (!deltaOk) {
+      throw new AppError('Failed to persist chat deltas', deltaResult.message);
+    }
   }
 }

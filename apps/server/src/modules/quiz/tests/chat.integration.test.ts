@@ -66,11 +66,12 @@ describe('Chat streaming integration tests with real LLM calls', () => {
         text += chunk;
       }
       expect(text).toBeTypeOf('string');
+      // Ensure we get a meaningful response from the LLM
       expect(text.length).toBeGreaterThan(15);
       // If you wish to see the full response, uncomment the line below
       // console.log(text);
 
-      // One save for system (under role: user), one for user, one for assistant
+      // Verify messages are persisted: system message, user message, and assistant response
       expect(service.persistMessage).toHaveBeenCalledTimes(3);
     });
   });

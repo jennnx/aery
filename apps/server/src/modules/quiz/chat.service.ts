@@ -47,6 +47,30 @@ export class ChatService {
   }
 
   /**
+   * Verify quiz exists and belongs to current user/business profile.
+   */
+  private async verifyQuizOwnership(quizId: string): Promise<Quiz> {
+    const [ok, quiz] = await safe(
+      this.prisma.quiz.findUnique({
+        where: {
+          id: quizId,
+          userId: this.user.id,
+          businessProfileId: this.activeBusinessProfileId,
+        },
+      })
+    );
+
+    if (!ok) {
+      throw new AppError('Failed to verify quiz', quiz.message);
+    }
+    if (!quiz) {
+      throw new NotFoundError('Quiz');
+    }
+
+    return quiz;
+  }
+
+  /**
    * Get the active chat for a quiz, or create a new one if none exists.
    */
   async getActiveChat(quizId: string): Promise<QuizChat> {
@@ -87,22 +111,7 @@ export class ChatService {
     this.logger.debug({ quizId }, 'Creating new chat for quiz');
 
     // Verify quiz exists and belongs to user/profile
-    const [quizOk, quizResult] = await safe(
-      this.prisma.quiz.findUnique({
-        where: {
-          id: quizId,
-          userId: this.user.id,
-          businessProfileId: this.activeBusinessProfileId,
-        },
-      })
-    );
-
-    if (!quizOk) {
-      throw new AppError('Failed to create new chat', quizResult.message);
-    }
-    if (!quizResult) {
-      throw new NotFoundError('Quiz');
-    }
+    await this.verifyQuizOwnership(quizId);
 
     const [createOk, newChatResult] = await safe(
       this.prisma.quizChat.create({
@@ -125,25 +134,7 @@ export class ChatService {
    */
   async getQuizForChat(quizId: string): Promise<Quiz> {
     this.logger.debug({ quizId }, 'Fetching quiz for chat settings');
-
-    const [ok, quizResult] = await safe(
-      this.prisma.quiz.findUnique({
-        where: {
-          id: quizId,
-          userId: this.user.id,
-          businessProfileId: this.activeBusinessProfileId,
-        },
-      })
-    );
-
-    if (!ok) {
-      throw new AppError('Failed to fetch quiz for chat', quizResult.message);
-    }
-    if (!quizResult) {
-      throw new NotFoundError('Quiz for chat');
-    }
-
-    return quizResult;
+    return this.verifyQuizOwnership(quizId);
   }
 
   /**
@@ -168,16 +159,14 @@ export class ChatService {
     );
 
     if (!chatOk) {
-      throw chatResult;
+      throw new AppError('Failed to verify chat ownership', chatResult.message);
     }
     if (
       !chatResult ||
       chatResult.quiz.userId !== this.user.id ||
       chatResult.quiz.businessProfileId !== this.activeBusinessProfileId
     ) {
-      throw new NotFoundError(
-        `QuizChat with id ${input.quizChatId} not found for user ${this.user.id} and business profile ${this.activeBusinessProfileId}`
-      );
+      throw new NotFoundError('QuizChat');
     }
 
     const [msgOk, msgResult] = await safe(
@@ -192,7 +181,7 @@ export class ChatService {
     );
 
     if (!msgOk) {
-      throw msgResult;
+      throw new AppError('Failed to persist message', msgResult.message);
     }
 
     return msgResult;
@@ -278,7 +267,6 @@ export class ChatService {
     quizId: string,
     deltas: Partial<QuizSettings>
   ): Promise<ChatMessage | null> {
-    // Return null if skipped
     if (Object.keys(deltas).length === 0) {
       throw new ValidationError('No deltas provided');
     }
