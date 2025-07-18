@@ -1,5 +1,6 @@
-import { NotFoundError } from '$/core/infrastructure/errors';
+import { AppError, NotFoundError } from '$/core/infrastructure/errors';
 import type { Logger } from '$/core/infrastructure/logger';
+import { safe } from '$/core/infrastructure/safe';
 import {
   CaptureWhen,
   DeliveryMethod,
@@ -7,14 +8,16 @@ import {
   QuizStatus,
   type User,
 } from '$/generated/prisma/client';
-import type { QuizSettings, UpdateQuizRequest } from './quiz.schemas';
+import type { ChatService } from './chat.service';
+import type { Quiz, QuizSettings, UpdateQuizRequest } from './quiz.schemas';
 
 export class QuizService {
   constructor(
     private prisma: PrismaClient,
     private logger: Logger,
     private user: User,
-    private activeBusinessProfileId: string
+    private activeBusinessProfileId: string,
+    private chatService: ChatService
   ) {}
 
   async list() {
@@ -124,5 +127,47 @@ export class QuizService {
         quiz.targetAudience?.trim() &&
         quiz.quizObjective?.trim()
     );
+  }
+
+  // Compute the difference in Quiz Settings between the current Quiz and incoming Update request
+  private computeDeltas(current: Quiz, newData: UpdateQuizRequest) {
+    const deltas: Partial<QuizSettings> = {};
+    const fields = [
+      'title',
+      'campaignObjective',
+      'quizObjective',
+      'targetAudience',
+    ] as const;
+
+    for (const field of fields) {
+      // Only check fields that were explicitly provided in the update request by the client
+      if (field in newData && current[field] !== newData[field]) {
+        deltas[field] = newData[field];
+      }
+    }
+    return deltas;
+  }
+
+  async computeAndPersistChatDeltas(
+    quizId: string,
+    newData: UpdateQuizRequest
+  ) {
+    const [findOk, quiz] = await safe(this.findById(quizId));
+    if (!findOk) {
+      throw new AppError(
+        'Failed to fetch quiz for delta computation',
+        quiz.message
+      );
+    }
+
+    const deltas = this.computeDeltas(quiz, newData);
+    if (Object.keys(deltas).length === 0) return;
+
+    const [deltaOk, deltaResult] = await safe(
+      this.chatService.addDeltaMessage(quizId, deltas)
+    );
+    if (!deltaOk) {
+      throw new AppError('Failed to persist chat deltas', deltaResult.message);
+    }
   }
 }

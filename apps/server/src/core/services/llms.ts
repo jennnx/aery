@@ -21,6 +21,7 @@ interface LLMCollection {
     'gemini-2.0-flash': LanguageModelV1;
     'gemini-2.5-flash-preview-05-20': LanguageModelV1;
     'gemini-2.5-pro-preview-06-05': LanguageModelV1;
+    'gemini-2.5-flash-lite-preview-06-17': LanguageModelV1;
   };
   claude: {
     'claude-4-opus': LanguageModelV1;
@@ -56,6 +57,9 @@ export function createLLMs(env: ReturnType<typeof loadEnv>): LLMCollection {
       ),
       'gemini-2.5-pro-preview-06-05': googleProvider(
         'gemini-2.5-pro-preview-06-05'
+      ),
+      'gemini-2.5-flash-lite-preview-06-17': googleProvider(
+        'gemini-2.5-flash-lite-preview-06-17'
       ),
     },
     claude: {

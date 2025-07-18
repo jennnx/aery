@@ -14,6 +14,7 @@ vi.mock('../quiz.service', () => {
   Service.prototype.findById = vi.fn();
   Service.prototype.create = vi.fn();
   Service.prototype.update = vi.fn();
+  Service.prototype.computeAndPersistChatDeltas = vi.fn();
   return { QuizService: Service };
 });
 
@@ -198,6 +199,9 @@ describe('Quiz Routes', () => {
       };
 
       vi.mocked(QuizService.prototype.update).mockResolvedValue(updatedQuiz);
+      vi.mocked(
+        QuizService.prototype.computeAndPersistChatDeltas
+      ).mockResolvedValue(undefined);
 
       const res = await app.request('/api/quiz/quiz-123', {
         method: 'PUT',
@@ -222,6 +226,10 @@ describe('Quiz Routes', () => {
         'quiz-123',
         updateData
       );
+
+      expect(
+        QuizService.prototype.computeAndPersistChatDeltas
+      ).toHaveBeenCalledWith('quiz-123', updateData);
     });
 
     it('should update only provided fields', async () => {

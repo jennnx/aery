@@ -1,7 +1,9 @@
 import { aery } from '$/core/app/factory';
 import type { AppBindings, AppContext } from '$/core/app/types';
+import { safe } from '$/core/infrastructure/safe';
 import { zValidator } from '@hono/zod-validator';
 import type { Hono } from 'hono';
+import { ChatService } from './chat.service';
 import {
   CreateQuizFromIdeaRequestSchema,
   UpdateQuizRequestSchema,
@@ -17,13 +19,21 @@ type QuizRouterContext = {
 
 const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
   .use('*', async (c, next) => {
+    const chatService = new ChatService(
+      c.get('prisma'),
+      c.get('logger'),
+      c.get('llms'),
+      c.get('user'),
+      c.get('activeBusinessProfileId')
+    );
     c.set(
       'service',
       new QuizService(
         c.get('prisma'),
         c.get('logger'),
         c.get('user'),
-        c.get('activeBusinessProfileId')
+        c.get('activeBusinessProfileId'),
+        chatService
       )
     );
     await next();
@@ -55,6 +65,16 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     const data = c.req.valid('json');
     const service = c.get('service');
     const quiz = await service.update(c.req.param('id'), data);
+    /**
+     * If there is a change in quiz settings, we need to add a new system message
+     * to the chat history. Delta computation failures should not affect the quiz update response.
+     */
+    const [deltaOk, deltaError] = await safe(
+      service.computeAndPersistChatDeltas(c.req.param('id'), data)
+    );
+    if (!deltaOk) {
+      c.get('logger').error('Failed to compute chat deltas', deltaError);
+    }
     return c.json({ ok: true, data: quiz });
   });
 

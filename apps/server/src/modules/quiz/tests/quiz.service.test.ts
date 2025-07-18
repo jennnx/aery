@@ -15,6 +15,7 @@ import {
   ResultType,
 } from '$/generated/prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ChatService } from '../chat.service';
 import { QuizService } from '../quiz.service';
 
 describe('QuizService', () => {
@@ -22,6 +23,7 @@ describe('QuizService', () => {
   let bindings: AppBindings;
   let user: User;
   let businessProfileId: string;
+  let mockChatService: ChatService;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -40,11 +42,16 @@ describe('QuizService', () => {
     });
     user = createTestUser();
     businessProfileId = 'business-profile-id';
+    mockChatService = {
+      addDeltaMessage: vi.fn().mockResolvedValue({}),
+    } as unknown as ChatService;
+
     service = new QuizService(
       bindings.prisma,
       bindings.logger,
       user,
-      businessProfileId
+      businessProfileId,
+      mockChatService
     );
   });
 
@@ -415,6 +422,19 @@ describe('QuizService', () => {
         },
       });
       expect(bindings.prisma.quiz.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('computeAndPersistDeltas', () => {
+    it('computes and persists deltas if chat started', async () => {
+      const mockQuiz = buildQuiz({ title: 'Old' });
+      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(mockQuiz);
+      const newData = { title: 'New' };
+
+      await service.computeAndPersistChatDeltas('id', newData);
+      expect(mockChatService.addDeltaMessage).toHaveBeenCalledWith('id', {
+        title: 'New',
+      });
     });
   });
 });
