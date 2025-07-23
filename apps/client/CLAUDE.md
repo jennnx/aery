@@ -1,5 +1,7 @@
 # Context & Information on the Aery Zen codebase
 
+> Last updated: January 29, 2025
+
 This is the frontend of Aery's codebase (codename Zen).
 It is part of a Monorepo that includes the backend, as well as other utilities.
 
@@ -64,7 +66,7 @@ It offers the following essential features:
   - NOTE: If you ever try to write Pinia Colada code from scratch (without explicitly using/copying existing code in our project), you will 99.9% of the time get it wrong. In this case, either _study the docs thoroughly_ (explicit web fetch required) or ask the user for help.
 
 - **Styling (Tailwind)**: We use Tailwind v4. All styles are defined in the main `main.css` file. Do NOT create a `tailwind.config.ts` file.
-  
+
   - **IMPORTANT - Dark Mode Support**: Never use manual color classes like `text-gray-900` or `text-gray-600`. These don't respect dark mode and will make text unreadable. Instead, use the CSS variables defined in `main.css` such as `text-foreground`, `text-muted-foreground`, etc. Always check existing components for proper color usage patterns.
   - **Layout Principles**: Avoid centered text layouts as they're often disruptive (per Refactoring UI principles). Use the established `PageContainer` and `PageHeading` components for consistent layouts across the app.
 
@@ -111,10 +113,12 @@ This pattern ensures type safety while avoiding the forbidden `any` type.
 ## Code Quality Scripts
 
 **Development (applies fixes):**
+
 - `pnpm lint` - Run oxlint + ESLint with fixes
 - `pnpm format` - Format with Prettier
 - `pnpm check:fix` - Run all checks with fixes
 
 **Validation (no fixes, for CI):**
+
 - `pnpm typecheck` - Vue TypeScript checking
 - `pnpm check` - All checks without fixes (lint + format + typecheck)

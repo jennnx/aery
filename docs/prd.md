@@ -1,158 +1,87 @@
-# Aery - MVP Product Requirements Document
+# Aery PRD
 
-**Version:** 1.0
-**Date:** May 21, 2025
-**Author:** Gemini (AI Assistant) & Aery Team
+## Purpose & Motivation
 
----
+- **Problem**: SMB marketing teams need more qualified leads but lack time, budget, and technical talent to build high‑converting interactive content.
+- **Insight**: Quizzes capture 3–5× more opt‑ins than PDFs/webinars yet are painful to ideate, write, and code.
+- **Solution**: **Aery** turns a company URL into a fully‑functioning, personalized quiz funnel in <60 seconds, eliminating “blank‑page syndrome” and dev overhead.
 
-## 1. Introduction
-Aery is an AI-powered platform designed to help businesses collect more engaged leads with less effort. We achieve this by enabling users to quickly create and deploy intelligent lead magnets, starting with quizzes. This document outlines the requirements for Aery's Minimum Viable Product (MVP). The primary goal of this MVP is to rapidly acquire users, demonstrate traction for potential VC funding, and validate the core value proposition.
+## Target Customer
 
----
+- **Primary ICP**: In‑house marketing managers / growth leads at U.S. SMBs (10–200 employees) who own lead‑gen KPIs, are non‑technical, and are measured on lead volume & quality.
 
-## 2. Goals & Objectives for MVP
+## Product Summary
 
-* **Primary Goal:** Achieve significant user acquisition (signups) to demonstrate market traction.
-* **Secondary Goals:**
-    * Validate the ease of use and speed of the AI-powered quiz creation process.
-    * Gather initial user feedback on the "intelligent" features (dynamic results, AI scoring).
-    * Begin testing the funnel for future monetization.
-* **Business Objective:** Position Aery for successful VC funding by showcasing user growth and engagement.
+Aery is an AI‑first SaaS that profiles a business, auto‑creates an interactive quiz, allows chat‑based edits, and syncs captured leads to the user’s CRM.
 
----
+### MVP Feature List (MVP only)
 
-## 3. Target Audience (MVP)
+1. **Business Profiling**
 
-* **Primary:** In-house marketing teams at small-to-medium businesses (SMBs) who need to generate qualified leads efficiently but may lack time, technical skills, or budget for complex solutions.
-* **Secondary:** E-commerce brands looking to engage website visitors and guide them to relevant products through interactive experiences.
+   - Auto‑generate a business profile from the company URL via Perplexity.
+   - Store a detailed version in the database; surface a concise summary in‑app.
+   - Users may rerun profiling or manually edit at any time.
+   - Accept optional PDF/Doc uploads to enrich context.
 
----
+2. **AI Quiz Ideation**
 
-## 4. Problem Statement
-Businesses constantly strive for more high-quality leads. However, creating engaging lead magnets that effectively capture and qualify leads is often time-consuming, technically challenging, and resource-intensive. Generic templates often result in low engagement and poor lead quality. Marketing teams need a way to quickly develop personalized, interactive lead magnets without requiring design, coding, or extensive brainstorming, and efficiently qualify the leads generated. Aery aims to save businesses significant time and effort in lead generation and qualification.
+   - Produce 3‑5 quiz concepts aligned with business profile and campaign goal.
+   - Rank each idea by expected conversion potential.
+   - Allow title, description, and CTA edits before generation.
 
----
+3. **AI Question & Branching Generation**
 
-## 5. Proposed Solution - Aery MVP
+   - One‑click creation of full question sets for a selected idea.
+   - Auto‑build branching logic, scoring weights, and result templates.
+   - Supports all MVP archetypes (diagnostic, recommendation, personality).
 
-Aery offers an AI-driven platform to create, deploy, and manage intelligent quizzes.
+4. **Chat‑Based Visual Editor**
 
-* **Core Value Proposition:** Aery helps users collect more engaged leads with less effort through AI-generated intelligent quizzes.
-* **User "Aha!" Moment:** The user enters their website URL during onboarding and immediately sees a list of relevant, AI-generated quiz ideas, realizing the speed and simplicity of Aery. *"Wow, even I can do this. That was so quick. All I have to do is click?"*
+   - Natural‑language edits (e.g., “Tone softer,” “Remove Q7”).
+   - Visual logic grid for manual branching tweaks.
+   - Version history with undo.
 
-### Key MVP Features:
+5. **Onboarding Flow (60‑Second Quick Start)**
 
-1.  **Business Understanding Input:**
-    * Users can input their website URL for Aery to scrape and understand their business.
-    * Users can upload PDF documents.
-    * Users can manually input text describing their business, products, or services.
-    * *(Internal structured data format for AI consumption is a critical backend consideration).*
+   - URL → profile → auto‑generate & preview a deploy‑ready quiz.
+   - Uses "One‑Click Generation" internally; appears only during first‑run onboarding.
 
-2.  **AI-Powered Quiz Generation & Editing:**
-    * Upon clicking "New Lead Magnet," users select from available quiz types.
-    * MVP supports "Conversational Quiz" and "Multiple Choice Quiz." Other types will be greyed out.
-    * Option to "Autogenerate" quiz ideas (3-5 AI-recommended titles based on business data). This process will consume **AI Credits**.
-    * AI auto-researches (based on ingested data) and auto-generates a "ready-to-go" quiz draft upon idea selection. This initial generation and significant AI-driven edits (e.g., "rewrite this quiz to be more formal") will consume **AI Credits**.
-    * Manual editing: Modify questions, answers, and structure via typing and drag-and-drop (does not consume credits).
-    * Conversational editing: Users can instruct the AI to make changes (e.g., "Make question 3 more casual"). These AI-assisted edits will consume **AI Credits**.
+6. **Lead Capture & AI Lead Scoring**
 
-3.  **Intelligent Quiz Experience (for the End-User):**
-    * **Dynamic Results:** End-user quiz results are custom-generated by an LLM rather than being selected from predefined options. The AI processing for these results for an end-user is covered by the Aery user's plan's "Leads per month" allowance.
-    * **Personalized In-Quiz Messages:** For select questions, the AI streams a live-generated message based on previous answers. The AI processing for these messages for an end-user is covered by the Aery user's plan's "Leads per month" allowance.
-    * **UX Note:** Clear, staged loading indicators are crucial during LLM processing to manage user expectations.
+   - Customizable capture fields (email, phone, etc.).
+   - Configure gating logic: front, mid, or post‑quiz.
+   - Attach AI‑derived lead score to each submission.
+   - Sync to HubSpot, CSV export, and generic webhook.
 
-4.  **Automated Lead Scoring & Dashboard (for the Aery User):**
-    * AI automatically scores leads based on the Aery user's pre-defined criteria. The AI processing for scoring a lead is covered by the Aery user's plan's "Leads per month" allowance.
-    * Users can view and analyze scored leads in their dashboard.
-    * Dashboard to display: Lead score, notes column, and individual question answers.
+7. **Deployment Options**
 
-5.  **Lead Export & Integration:**
-    * Download leads as a CSV file.
-    * Direct integration with Hubspot.
+   - JavaScript snippet/iFrame embed for any site.
+   - Hosted stand‑alone landing page.
 
-6.  **Publishing:**
-    * Generate a JavaScript snippet to embed the quiz on the user's website.
-    * Generate a public URL for quizzes hosted on Aery's platform.
+8. **Dashboard (Home)**
 
-### Key MVP User Stories (Examples):
-* *As a Marketing Manager,* I want to input my company's website URL so that Aery can automatically suggest relevant quiz ideas for lead generation, understanding this may use some of my AI Credits.
-* *As a Marketing Manager,* I want to select an AI-generated quiz idea and have Aery create a near-complete quiz draft using AI Credits, so I can save time on content creation.
-* *As a Marketing Manager,* I want to easily edit the AI-generated quiz questions and answers, and use AI Credits for conversational edits to quickly match my brand voice.
-* *As an E-commerce Owner,* I want my website visitors to receive personalized product recommendations based on their quiz answers, knowing the AI for this is covered within my monthly lead allowance.
-* *As a Marketing Manager,* I want to see AI-generated scores for each lead (covered by my monthly lead allowance) so I can quickly identify and prioritize high-quality prospects.
-* *As a Marketing Manager,* I want to easily export my leads to Hubspot or a CSV file so I can integrate them into my existing sales workflow.
+   - High‑level KPIs: total leads, conversion rate, lead quality, drop‑off points.
+   - Quick health alerts (e.g., sudden CTR drop).
 
----
+9. **Advanced Analytics (via PostHog)**
 
-## 6. Monetization Approach (MVP)
-Aery will adopt a Hybrid Model: Freemium + Tiered Subscriptions with AI Credits for creation/editing, and "Leads per Month" allowances for end-user AI interactions.
+   - Drill‑down at `/quizzes/:id`: question‑level drop‑offs, completion time, device/source breakdowns.
+   - Date‑range filters and export.
 
-* **Freemium Tier:** Designed for maximum user acquisition. Offers limited active quizzes, very low "Leads per Month" allowance, a small initial pool of **AI Credits** (for trying quiz creation/AI editing), and "Built with Aery" branding.
-* **Paid Tiers (e.g., Launch, Pro, Teams):** Each tier will offer:
-    * Increased number of active quizzes.
-    * Higher "Leads per Month" allowances (covering AI for end-user dynamic responses & lead scoring for that volume).
-    * A monthly allowance of **AI Credits** (for quiz creation & AI-assisted conversational editing).
-    * Options for more users, advanced features, removal of branding, and more integrations.
-* **AI Credits:** Consumed only during quiz creation and AI-assisted conversational editing. Top-up packs for AI Credits will be available for purchase if users exhaust their monthly allowance.
-* **Leads per Month:** This allowance on each plan covers the AI processing for dynamic results and lead scoring for the end-users taking the quizzes, up to the specified limit.
+10. **Usage & Billing**
+    - Tiered limits ($29/$99/$249) + token meter.
+    - In‑app upgrade & billing portal.
 
----
+### Out‑of‑Scope (non‑exhaustive)
 
-## 7. Success Metrics (MVP)
+- Non‑quiz content types (calculators, ebooks, etc.)
+- Shopify storefront app & checkout integration
+- Automated email drips / full marketing automation suite
+- Advanced A/B self‑optimizing variants
+- Native mobile app
+- Multi‑language quiz generation
+- White‑label/agency multi‑client dashboards
 
-* Number of Signups.
-* Weekly Active Users (WAU - logs in at least once).
-* Activation Rate: % of new users publishing their first quiz within 7 days.
-* Number of quizzes published per active user.
-* Average **AI Credits** consumed per active user (to monitor costs and plan limits).
-* Average leads generated per published quiz (within "Leads per Month" limits).
-* Conversion rate of visitors to Aery's landing page to signup.
-* Ease of quiz creation (target: average time in minutes from start to publish).
-* (Future metric post-MVP pricing implementation: Free trial to paid conversion rate, Monthly Recurring Revenue - MRR).
+## Current Goal
 
----
-
-## 8. Key Non-Functional Requirements (MVP)
-
-* **Performance:** Fast initial page loads; optimized LLM interactions with clear, staged loading states.
-* **Security:** Email verification; rate limiting (Aery users & end-users); CAPTCHA (end-users); basic prompt injection protection.
-* **Analytics (via PostHog):** Track user journey (Signup > Data Input > Quiz Idea > Generation > Edit > Publish), feature usage, activation rates, lead gen effectiveness.
-* **Organization Structure:** Default org per account; users can create up to 5 orgs; basic teammate invites & permissions (tied to future plans).
-* **Basic UI Customization (for generated quizzes):** Logo, primary color.
-
----
-
-## 9. Assumptions & Risks
-
-* **Assumptions:** Users will find value in AI-generated content and understand the AI Credit system for creation/editing; "intelligent" features covered by lead allowances are a compelling differentiator.
-* **Risks:** Technology (quiz creation difficulty, content quality); Abuse (LLM costs, lead allowance exploitation); Market Adoption.
-
----
-
-## 10. Out of Scope for MVP
-
-* Advanced compliance (HIPAA, SOC2, GDPR).
-* Hyper-customizable quiz UIs beyond logo and primary color.
-* Other lead magnet formats (beyond the two specified quiz types).
-* Advanced analytics dashboards within Aery.
-* Complex team management features beyond basic invites.
-* Direct integrations beyond Hubspot and CSV.
-
----
-
-## 11. Open Questions & Future Considerations
-
-* **Finalize Pricing Tiers & Exact Values:**
-    * Specific price points for Launch, Pro, Teams tiers.
-    * Exact number of active quizzes, "Leads per Month" allowances, and monthly **AI Credit** allowances for each tier.
-    * Cost and size of AI Credit top-up packs.
-    * Precise definition of what actions consume how many AI Credits (e.g., 1 quiz idea generation = X credits).
-* **Technical Implementation Details:**
-    * Optimal internal structured data format for ingested business data.
-    * Specific triggers and content guardrails for personalized AI streaming messages.
-* Scalability of infrastructure.
-* Detailed user onboarding flow.
-* Strategy for "Built with Aery" branding removal on paid plans.
-
----
+Ship MVP, achieve: user publishes first quiz and collects ≥10 leads during 30‑day free trial → validates conversion uplift & willingness to pay. Target beta launch: **Q4 2025**.

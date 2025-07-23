@@ -1,5 +1,7 @@
 # CLAUDE.md - Aery Codebase Quick Reference
 
+> Last updated: January 29, 2025
+
 ## Overview
 
 Aery is a modern TypeScript Hono server with first-class type safety, dependency injection, and a feature-based module structure.
@@ -29,19 +31,22 @@ test/               # Test utilities & configuration
 
 ## Dependency Injection Pattern
 
-### 1. Define Bindings (`core/types.ts`)
+### 1. Define Bindings (`core/app/types.ts`)
 
 ```typescript
 export type AppBindings = {
   prisma: PrismaClient;
   redis: Redis;
-  queue: Queue;
   logger: Logger;
   env: ReturnType<typeof loadEnv>;
+  cron: CronManager;
+  worker: WorkerService;
+  llms: LLMs;
+  perplexity: PerplexityService;
 };
 ```
 
-### 2. Create Bindings (`core/bindings.ts`)
+### 2. Create Bindings (`core/app/bindings.ts`)
 
 ```typescript
 export function createBindings(overrides?: Partial<AppBindings>): AppBindings {
@@ -71,10 +76,11 @@ authRouter.post("/login", async c => {
 ### The `aery()` Function
 
 ```typescript
-// app.ts exports our typed factory
-export const aery = () => factory.createApp<AppContext>();
+// factory.ts exports our typed factory
+export const aery = () => factory.createApp();
 
 // Use it everywhere for type safety
+// This is a drop-in replacement for using `new Hono()`
 const authRouter = aery();
 ```
 
@@ -87,7 +93,7 @@ A typical module for a resource like `BusinessProfile` will have the following s
 - `business-profile.schemas.ts`: Contains Zod schemas for validating request bodies and defining the shapes of data transferred within the application. These schemas often wrap or extend the auto-generated Prisma Zod types.
 - `tests/`: Contains Vitest unit and integration tests for the module.
 
-This "service-oriented" architecture (without a repository layer) is the standard for this project.
+This "service-oriented" architecture is the standard for this project.
 
 ## Request/Response Flow
 
@@ -128,7 +134,8 @@ throw new ValidationError("Invalid input");
 
 ### Global Error Handler
 
-Automatically converts errors to consistent JSON:
+Automatically converts errors to consistent JSON.
+See `core/errors.ts` for all error classes, or `middlewares/error.ts` for the error handler.
 
 ```json
 {
@@ -142,23 +149,20 @@ Automatically converts errors to consistent JSON:
 
 ## Validation Pattern
 
-### Define Schema (`auth.schemas.ts`)
+### Define Schema (e.g. `auth.schemas.ts`)
 
 ```typescript
 export const LoginRequestSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
 });
-
-// Export type for frontend
-export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 ```
 
 ### Use in Route
 
 ```typescript
 authRouter.post("/login", zValidator("json", LoginRequestSchema), async c => {
-  const data = c.req.valid("json"); // Fully typed!
+  const data = c.req.valid("json"); // Fully typed and validated
 });
 ```
 
@@ -184,16 +188,9 @@ pnpm dev    # Development with tsx watch
 pnpm build  # Build for production
 ```
 
-## Code Quality Scripts
+## Code Quality
 
-**Development (applies fixes):**
-- `pnpm lint` - Biome lint with fixes
-- `pnpm format` - Biome format with fixes
-- `pnpm check:fix` - Biome check + typecheck
-
-**Validation (no fixes, for CI):**
-- `pnpm typecheck` - TypeScript checking only
-- `pnpm check` - Biome check + typecheck without fixes
+Use `pnpm lint`, `pnpm format`, `pnpm typecheck`, and `pnpm check` scripts as needed.
 
 ## Environment Variables
 
@@ -209,306 +206,25 @@ const EnvSchema = z.object({
 export const loadEnv = () => EnvSchema.parse(process.env);
 ```
 
-## Background Jobs
+## Background Jobs & Scheduling
 
-Use the CLI to create a new job file inside a module. Jobs must be registered in the job registry to work in production.
+See [docs/jobs-guide.md](./docs/jobs-guide.md) for creating background jobs, cron jobs, and email integration.
 
-**1. Generate the Job**
+## Prisma
 
-```bash
-# Creates a job named 'SyncInventory' in the 'product' module
-cd apps/server && ./bin/aery make:job product SyncInventory
-```
-
-**2. Implement the Job Handler**
-
-The CLI generates `src/modules/product/jobs/sync-inventory.job.ts`. Fill in your job's logic in the `handle` method.
+Multi-file schema structure in `prisma/models/`. Client and Zod schemas generate to `src/generated/prisma/`.
 
 ```typescript
-// src/modules/product/jobs/sync-inventory.job.ts
-import { Job, type JobPayload } from "$/core/job";
-import type { Job as BullJob } from "bullmq";
-
-export type SyncInventoryPayload = { productId: string };
-
-export default class SyncInventoryJob extends Job<SyncInventoryPayload> {
-  constructor() {
-    super("sync-inventory");
-  }
-
-  async handle(job: BullJob<JobPayload<SyncInventoryPayload>>): Promise<void> {
-    const { productId } = job.data.payload;
-    // Your business logic here...
-  }
-}
-```
-
-**3. Register the Job (REQUIRED)**
-
-Add your job to the job registry in `src/core/job-registry.ts`:
-
-```typescript
-import SyncInventoryJob from '$/modules/product/jobs/sync-inventory.job';
-
-export const jobClasses = [
-  // ... existing jobs
-  SyncInventoryJob,
-];
-```
-
-This step is **critical** for production deployments. Without it, your job won't be included in the bundle and will fail at runtime.
-
-**4. Dispatch the Job**
-
-Instantiate your job class and call `.dispatch()` from anywhere in your app (e.g., in a service).
-
-```typescript
-// e.g., in product.service.ts
-import SyncInventoryJob from "../jobs/sync-inventory.job";
-
-const job = new SyncInventoryJob();
-await job.dispatch({ productId: "some-product-id" });
-```
-
-## Cron Jobs
-
-Cron infrastructure exists but no jobs registered yet. To add cron jobs, use the CronManager in `core/cron-jobs.ts`.
-
-## Email System
-
-Email infrastructure configured in `core/mail.ts`. To send emails, use the mail client directly in services.
-
-## Prisma Multi-Schema
-
-```
-prisma/
-├── schema.prisma   # Generator & datasource config
-└── models/
-    ├── auth.prisma # User, Session models
-    └── quiz.prisma # Quiz, Question models
-```
-
-**Important**: We use `pnpm db:push` for development, not `prisma migrate`.
-
-## Prisma Client (Early Access)
-
-We use the new `prisma-client` generator for better control and visibility:
-
-```typescript
-// PrismaClient comes from generated directory
 import { PrismaClient } from "$/generated/prisma/client";
-
-// Types and Zod schemas come from zod-prisma-types generator
-import {
-  User,
-  UserSchema,
-  UserCreateInputSchema,
-} from "$/generated/prisma/zod";
-
-// Usage remains the same
-const prisma = new PrismaClient();
-
-// IMPORTANT: Schemas are real Zod schemas with runtime validation!
-const result = UserSchema.safeParse(data); // Runtime type checking
-if (result.success) {
-  // result.data is fully typed as User
-}
+import { UserSchema } from "$/generated/prisma/zod";
 ```
 
-Key differences:
-
-- Client generates into `src/generated/prisma/client/`
-- Types/Zod schemas in `src/generated/prisma/zod/`
-- Schemas provide both TypeScript types AND runtime validation
-- Full TypeScript source visibility
-- Excluded from version control via `.gitignore`
-- Will become default in Prisma v7
+**Important**: Use `pnpm db:push` for development, not `prisma migrate`.
 
 ## Testing
 
-Testing is required for all new features and bug fixes. See [test/CLAUDE.md](./test/CLAUDE.md) for patterns and guidelines.
-
-## Creating new models, services, modules, jobs, factories, and mails
-
-### The Aery CLI
-
-The `aery` CLI tool is a convenient tool built for LLMs. It provides up-to-date, copy-and-pasteable instructions for scaffolding new application features.
-
-One of the biggest problems with LLMs is hallucination: they're prone to return patterns that they've seen in training data, not necessarily what's relevant to the user's specific codebase.
-
-When creating a new model, service, etc. the `aery` CLI will give you step-by-step instructions on how to do so the 'aery way'. **The CLI provides instructions and boilerplate to copy; it does not write files for you.**
-
-Thus, you are REQUIRED to use the CLI when bootstrapping new code.
-
-### Usage
-
-```bash
-./bin/aery make:model User
-```
-
-This will give you step-by-step instructions on how to create a new model called User.
-
-```bash
-./bin/aery make:module Post -r
-```
-
-This will give you step-by-step instructions on how to create a new module called Post with "full resources" like Laravel (routes, controllers, services, repositories, etc.).
-
-Run `./bin/aery` to see all available commands.
-
-### Improving the CLI
-
-If you find yourself needing to add a new command, **very eagerly suggest it to the user**.
-This is one place where being proactive and going above-and-beyond is very much appreciated.
-For example, if you see yourself needing to manually write new classes but don't see a command for it, suggest it to the user.
+See [test/CLAUDE.md](./test/CLAUDE.md) for testing patterns and guidelines.
 
 ## AI SDK Integration
 
-The Vercel AI SDK is integrated for multi-provider LLM support with a clean dependency injection pattern.
-
-### Available Models
-
-Models are configured in `core/llms.ts` and available via dependency injection:
-
-```typescript
-{
-  openai: {
-    'o4-mini': openaiProvider('o4-mini')
-  },
-  google: {
-    'gemini-2.0-flash-lite': googleProvider('gemini-2.0-flash-lite'),
-    'gemini-2.0-flash': googleProvider('gemini-2.0-flash'),
-    'gemini-2.5-flash-preview-05-20': googleProvider('gemini-2.5-flash-preview-05-20'),
-    'gemini-2.5-pro-preview-06-05': googleProvider('gemini-2.5-pro-preview-06-05')
-  },
-  claude: {
-    'claude-4-opus': anthropicProvider('claude-4-opus-20250514'),
-    'claude-4-sonnet': anthropicProvider('claude-4-sonnet-20250514')
-  }
-}
-```
-
-### Using AI Models in Services
-
-Services receive models via constructor injection:
-
-```typescript
-import type { LanguageModel } from "ai";
-import { generateObject, generateText } from "ai";
-
-export class MyAIService {
-  constructor(
-    private model: LanguageModel,
-    private logger: Logger
-  ) {}
-
-  // Structured output with Zod schema
-  async analyzeData(input: string) {
-    const { object } = await generateObject({
-      model: this.model,
-      schema: MyResponseSchema, // Zod schema
-      prompt: `Analyze: ${input}`,
-    });
-    return object;
-  }
-
-  // Simple text generation
-  async generateDescription(item: string) {
-    const { text } = await generateText({
-      model: this.model,
-      prompt: `Describe ${item} concisely`,
-    });
-    return text;
-  }
-}
-```
-
-### Using AI Models in Routes
-
-Access models via the injected `llms` binding:
-
-```typescript
-router.post("/analyze", async c => {
-  const llms = c.get("llms");
-  const logger = c.get("logger");
-
-  // Create service with preferred model
-  const service = new MyAIService(llms.claude["claude-4-sonnet"], logger);
-
-  const result = await service.analyzeData(c.req.body);
-  return c.json({ ok: true, data: result });
-});
-```
-
-### Direct Model Usage in Routes
-
-For simple cases, use models directly:
-
-```typescript
-router.post("/quick-summary", async c => {
-  const llms = c.get("llms");
-  const { text } = c.req.json();
-
-  const { text: summary } = await generateText({
-    model: llms.openai["o4-mini"],
-    prompt: `Summarize in one sentence: ${text}`,
-  });
-
-  return c.json({ ok: true, data: { summary } });
-});
-```
-
-### Testing AI-Powered Code
-
-Mock AI SDK functions in tests:
-
-```typescript
-import { vi } from "vitest";
-import { generateObject } from "ai";
-
-// Mock the AI SDK
-vi.mock("ai", () => ({
-  generateObject: vi.fn(),
-  generateText: vi.fn(),
-}));
-
-// In your test
-it("should analyze data", async () => {
-  const mockResponse = { isValid: true, score: 0.9 };
-
-  vi.mocked(generateObject).mockResolvedValue({
-    object: mockResponse,
-  } as any);
-
-  const result = await service.analyzeData("test input");
-  expect(result).toEqual(mockResponse);
-});
-```
-
-### Integration Tests with Real APIs
-
-For integration tests that make real API calls:
-
-```typescript
-describe("AI Integration Tests", () => {
-  let llms: LLMs;
-
-  beforeAll(() => {
-    const env = {
-      OPENAI_API_KEY: process.env.OPENAI_API_KEY || "",
-      // ... other keys
-    } as any;
-
-    llms = createLLMs(env);
-  });
-
-  it("should generate text with OpenAI", async () => {
-    const { text } = await generateText({
-      model: llms.openai["o4-mini"],
-      prompt: "Say hello",
-    });
-
-    expect(text).toBeTruthy();
-  }, 30000); // 30s timeout for API calls
-});
-```
+See [docs/ai-sdk-patterns.md](./docs/ai-sdk-patterns.md) for multi-provider LLM usage patterns.

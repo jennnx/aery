@@ -1,5 +1,7 @@
 # Testing Guide
 
+> Last updated: January 29, 2025
+
 ## Quick Start
 
 ```bash
