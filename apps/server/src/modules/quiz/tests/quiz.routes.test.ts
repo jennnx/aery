@@ -1,9 +1,10 @@
 import { buildQuiz, buildQuizBundle } from '$/../test/factories/quiz.factory';
 import { createTestUser } from '$/../test/factories/user.factory';
 import { createAuthenticatedTestApp } from '$/../test/helpers';
-import { NotFoundError } from '$/core/infrastructure/errors';
+import { NotFoundError, ValidationError } from '$/core/infrastructure/errors';
 import type { User } from '$/generated/prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ChatService } from '../chat.service';
 import quizRouter from '../quiz.routes';
 import { QuizService } from '../quiz.service';
 
@@ -16,6 +17,12 @@ vi.mock('../quiz.service', () => {
   Service.prototype.update = vi.fn();
   Service.prototype.computeAndPersistChatDeltas = vi.fn();
   return { QuizService: Service };
+});
+
+vi.mock('../chat.service', () => {
+  const Service = vi.fn();
+  Service.prototype.streamResponse = vi.fn();
+  return { ChatService: Service };
 });
 
 describe('Quiz Routes', () => {
@@ -312,6 +319,171 @@ describe('Quiz Routes', () => {
         error: {
           code: 'NOT_FOUND',
           message: 'Quiz not found',
+        },
+      });
+    });
+  });
+
+  describe('POST /api/quiz/:id/chat', () => {
+    it('should stream chat response', async () => {
+      // Create a mock ReadableStream that matches what AI SDK returns
+      const encoder = new TextEncoder();
+      const mockTextStream = new ReadableStream({
+        async start(controller) {
+          controller.enqueue(encoder.encode('Hello '));
+          controller.enqueue(encoder.encode('from '));
+          controller.enqueue(encoder.encode('AI!'));
+          controller.close();
+        },
+      });
+
+      vi.mocked(ChatService.prototype.streamResponse).mockResolvedValue(
+        mockTextStream
+      );
+
+      const res = await app.request('/api/quiz/quiz-123/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: 'Hello AI assistant!',
+        }),
+      });
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get('x-vercel-ai-data-stream')).toBe('v1');
+
+      // Read the streamed response
+      const reader = res.body?.getReader();
+      const chunks: string[] = [];
+
+      if (reader) {
+        const decoder = new TextDecoder();
+        let done = false;
+
+        while (!done) {
+          const { value, done: streamDone } = await reader.read();
+          done = streamDone;
+          if (value) {
+            chunks.push(decoder.decode(value, { stream: !done }));
+          }
+        }
+      }
+
+      const fullResponse = chunks.join('');
+      expect(fullResponse).toBe('Hello from AI!');
+
+      expect(ChatService.prototype.streamResponse).toHaveBeenCalledWith(
+        'quiz-123',
+        'Hello AI assistant!'
+      );
+    });
+
+    it('should return 400 when message is missing', async () => {
+      const res = await app.request('/api/quiz/quiz-123/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+      });
+
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body).toMatchObject({
+        success: false,
+        error: {
+          issues: expect.arrayContaining([
+            expect.objectContaining({
+              code: 'invalid_type',
+              expected: 'string',
+              message: 'Required',
+              path: ['message'],
+              received: 'undefined',
+            }),
+          ]),
+        },
+      });
+    });
+
+    it('should return 400 when message is empty', async () => {
+      const res = await app.request('/api/quiz/quiz-123/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: '' }),
+      });
+
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body).toMatchObject({
+        success: false,
+        error: {
+          issues: expect.arrayContaining([
+            expect.objectContaining({
+              code: 'too_small',
+              message: 'Message content is required',
+              path: ['message'],
+            }),
+          ]),
+        },
+      });
+    });
+
+    it('should return 404 when quiz not found', async () => {
+      const notFoundError = new NotFoundError('Quiz');
+      vi.mocked(ChatService.prototype.streamResponse).mockRejectedValue(
+        notFoundError
+      );
+
+      const res = await app.request('/api/quiz/non-existent/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: 'Hello AI!',
+        }),
+      });
+
+      expect(res.status).toBe(404);
+      const body = await res.json();
+      expect(body).toMatchObject({
+        ok: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found',
+        },
+      });
+    });
+
+    it('should return 400 when content is inappropriate', async () => {
+      const validationError = new ValidationError(
+        'Input rejected: Inappropriate content'
+      );
+      vi.mocked(ChatService.prototype.streamResponse).mockRejectedValue(
+        validationError
+      );
+
+      const res = await app.request('/api/quiz/quiz-123/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: 'Some inappropriate content',
+        }),
+      });
+
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body).toMatchObject({
+        ok: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Input rejected: Inappropriate content',
         },
       });
     });

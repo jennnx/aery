@@ -4,23 +4,9 @@ import {
   DeltaContentSchema,
   GuardResponseSchema,
   PersistMessageInputSchema,
-  SendChatMessageRequestSchema,
 } from '../chat.schemas';
 
 describe('Chat Schemas', () => {
-  it('validates SendChatMessageRequest', () => {
-    const valid = { quizId: 'w8u5pavjlgbmv5e1rwmzk3gj', content: 'Hello' };
-    expect(() => SendChatMessageRequestSchema.parse(valid)).not.toThrow();
-
-    const invalid = { quizId: 'invalid', content: '' };
-    expect(() => SendChatMessageRequestSchema.parse(invalid)).toThrow(
-      z.ZodError
-    );
-
-    const withDeltas = { ...valid, deltas: { title: 'New Title' } };
-    expect(() => SendChatMessageRequestSchema.parse(withDeltas)).not.toThrow();
-  });
-
   it('validates GuardResponse', () => {
     const validAccept = { isAppropriate: true };
     expect(() => GuardResponseSchema.parse(validAccept)).not.toThrow();

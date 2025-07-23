@@ -3,6 +3,8 @@ import type { AppBindings, AppContext } from '$/core/app/types';
 import { safe } from '$/core/infrastructure/safe';
 import { zValidator } from '@hono/zod-validator';
 import type { Hono } from 'hono';
+import { stream } from 'hono/streaming';
+import { ChatStreamRequestSchema } from './chat.schemas';
 import { ChatService } from './chat.service';
 import {
   CreateQuizFromIdeaRequestSchema,
@@ -76,6 +78,30 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
       c.get('logger').error('Failed to compute chat deltas', deltaError);
     }
     return c.json({ ok: true, data: quiz });
+  })
+  // POST /quiz/:id/chat - Stream chat response
+  .post('/:id/chat', zValidator('json', ChatStreamRequestSchema), async c => {
+    const quizId = c.req.param('id');
+    const { message } = c.req.valid('json');
+
+    // Get ChatService instance
+    const chatService = new ChatService(
+      c.get('prisma'),
+      c.get('logger'),
+      c.get('llms'),
+      c.get('user'),
+      c.get('activeBusinessProfileId')
+    );
+
+    // Get the text stream from ChatService
+    const textStream = await chatService.streamResponse(quizId, message);
+
+    // Set header for AI SDK compatibility
+    c.header('X-Vercel-AI-Data-Stream', 'v1');
+    c.header('Content-Type', 'text/plain; charset=utf-8');
+
+    // Stream the response using Hono's stream helper - exact pattern from AI SDK docs
+    return stream(c, stream => stream.pipe(textStream));
   });
 
 export default quizRouter;
