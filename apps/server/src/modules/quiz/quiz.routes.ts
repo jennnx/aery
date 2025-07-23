@@ -16,6 +16,7 @@ type QuizRouterContext = {
   Bindings: AppBindings;
   Variables: AppContext['Variables'] & {
     service: QuizService;
+    chatService: ChatService;
   };
 };
 
@@ -28,6 +29,7 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
       c.get('user'),
       c.get('activeBusinessProfileId')
     );
+    c.set('chatService', chatService);
     c.set(
       'service',
       new QuizService(
@@ -84,14 +86,8 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     const quizId = c.req.param('id');
     const { message } = c.req.valid('json');
 
-    // Get ChatService instance
-    const chatService = new ChatService(
-      c.get('prisma'),
-      c.get('logger'),
-      c.get('llms'),
-      c.get('user'),
-      c.get('activeBusinessProfileId')
-    );
+    // Get ChatService instance from context
+    const chatService = c.get('chatService');
 
     // Get the text stream from ChatService
     const textStream = await chatService.streamResponse(quizId, message);
