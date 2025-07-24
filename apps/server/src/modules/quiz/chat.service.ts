@@ -300,10 +300,7 @@ export class ChatService {
    * @param userContent - The user's content to stream a response for.
    * @returns A readable stream of the response from the LLM.
    */
-  async streamResponse(
-    quizId: string,
-    userContent: string
-  ): Promise<AsyncIterable<string>> {
+  async streamResponse(quizId: string, userContent: string) {
     this.logger.debug({ quizId }, 'Starting chat response');
 
     // short circuit if user content is inappropriate
