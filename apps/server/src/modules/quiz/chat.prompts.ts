@@ -92,12 +92,12 @@ export function initialUserMessage(settings: QuizSettings): string {
  * Returns the delta message for updated quiz settings.
  */
 export function deltaMessage(deltas: Partial<QuizSettings>): string {
-  let deltaContent = '*System Message: User updated quiz settings: ';
+  let deltaContent = '*System Message: User updated quiz settings:\n\n';
   const changes = [];
   for (const [key, value] of Object.entries(deltas)) {
-    changes.push(`changed ${key} to '${value}'`);
+    changes.push(`[changed ${key} to '${value}']`);
   }
-  deltaContent += `${changes.join(' and ')}*`;
+  deltaContent += `${changes.join('\n')}*`;
   return deltaContent;
 }
 

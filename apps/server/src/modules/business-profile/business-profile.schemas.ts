@@ -33,7 +33,7 @@ export const ValidateUrlResponseSchema = z.object({
 export const AISanityCheckResponseSchema = z.object({
   isLegitimateEntity: z.boolean(),
   isWellKnown: z.boolean(),
-  reasoning: z.string(),
+  reasoningText: z.string(),
 });
 
 // Business profiling strategy types

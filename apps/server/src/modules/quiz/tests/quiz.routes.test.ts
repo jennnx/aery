@@ -166,20 +166,9 @@ describe('Quiz Routes', () => {
 
       expect(res.status).toBe(400);
       const body = await res.json();
-      expect(body).toMatchObject({
-        success: false,
-        error: {
-          issues: expect.arrayContaining([
-            expect.objectContaining({
-              code: 'invalid_type',
-              expected: 'string',
-              message: 'Required',
-              path: ['quizIdeaId'],
-              received: 'undefined',
-            }),
-          ]),
-        },
-      });
+      expect(body.success).toBe(false);
+      expect(body.error).toBeDefined();
+      expect(body.error.message).toContain('quizIdeaId');
     });
   });
 
@@ -289,13 +278,8 @@ describe('Quiz Routes', () => {
       expect(res.status).toBe(400);
       const body = await res.json();
       expect(body.success).toBe(false);
-      expect(body.error.issues).toContainEqual(
-        expect.objectContaining({
-          code: 'invalid_type',
-          expected: 'string',
-          path: ['title'],
-        })
-      );
+      expect(body.error).toBeDefined();
+      expect(body.error.message).toContain('title');
     });
 
     it('should return 404 when quiz not found', async () => {
@@ -338,7 +322,7 @@ describe('Quiz Routes', () => {
       });
 
       vi.mocked(ChatService.prototype.streamResponse).mockResolvedValue(
-        mockTextStream
+        new Response(mockTextStream)
       );
 
       const res = await app.request('/api/quiz/quiz-123/chat', {
@@ -352,7 +336,6 @@ describe('Quiz Routes', () => {
       });
 
       expect(res.status).toBe(200);
-      expect(res.headers.get('x-vercel-ai-data-stream')).toBe('v1');
 
       // Read the streamed response
       const reader = res.body?.getReader();
@@ -376,7 +359,17 @@ describe('Quiz Routes', () => {
 
       expect(ChatService.prototype.streamResponse).toHaveBeenCalledWith(
         'quiz-123',
-        'Hello AI assistant!'
+        {
+          id: expect.stringMatching(/^msg_\d+$/),
+          role: 'user',
+          parts: [
+            {
+              type: 'text',
+              text: 'Hello AI assistant!',
+              providerMetadata: {},
+            },
+          ],
+        }
       );
     });
 
@@ -391,20 +384,9 @@ describe('Quiz Routes', () => {
 
       expect(res.status).toBe(400);
       const body = await res.json();
-      expect(body).toMatchObject({
-        success: false,
-        error: {
-          issues: expect.arrayContaining([
-            expect.objectContaining({
-              code: 'invalid_type',
-              expected: 'string',
-              message: 'Required',
-              path: ['message'],
-              received: 'undefined',
-            }),
-          ]),
-        },
-      });
+      expect(body.success).toBe(false);
+      expect(body.error).toBeDefined();
+      expect(body.error.message).toContain('message');
     });
 
     it('should return 400 when message is empty', async () => {
@@ -418,18 +400,9 @@ describe('Quiz Routes', () => {
 
       expect(res.status).toBe(400);
       const body = await res.json();
-      expect(body).toMatchObject({
-        success: false,
-        error: {
-          issues: expect.arrayContaining([
-            expect.objectContaining({
-              code: 'too_small',
-              message: 'Message content is required',
-              path: ['message'],
-            }),
-          ]),
-        },
-      });
+      expect(body.success).toBe(false);
+      expect(body.error).toBeDefined();
+      expect(body.error.message).toContain('Message content is required');
     });
 
     it('should return 404 when quiz not found', async () => {

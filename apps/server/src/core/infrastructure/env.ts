@@ -7,7 +7,7 @@ const EnvSchema = z.object({
   // Redis
   REDIS_HOST: z.string().default('127.0.0.1'),
   REDIS_PASSWORD: z.string().optional(),
-  REDIS_PORT: z.string().transform(Number).default('6379'),
+  REDIS_PORT: z.string().transform(Number).default(6379),
 
   // Mail
   MAIL_MAILER: z.string().default('resend'),
@@ -30,7 +30,7 @@ const EnvSchema = z.object({
 
   // App
   NODE_ENV: z.enum(['development', 'production', 'test']),
-  PORT: z.string().transform(Number).default('8282'),
+  PORT: z.string().transform(Number).default(8282),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']),
   E2E_TEST_MODE: z.string().optional().default('false'),
 

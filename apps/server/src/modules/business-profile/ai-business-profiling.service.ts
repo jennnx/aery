@@ -80,7 +80,7 @@ export class AIBusinessProfilingService {
     // If not a legitimate entity, abort the profiling process
     if (!aiResponse.isLegitimateEntity) {
       this.logger.warn(
-        { url, reasoning: aiResponse.reasoning },
+        { url, reasoningText: aiResponse.reasoningText },
         'Aborting profiling - not a legitimate entity'
       );
       return 'ABORT';
@@ -89,7 +89,7 @@ export class AIBusinessProfilingService {
     // If legitimate entity and well-known, we can analyze without web research
     if (aiResponse.isLegitimateEntity && aiResponse.isWellKnown) {
       this.logger.debug(
-        { url, reasoning: aiResponse.reasoning },
+        { url, reasoningText: aiResponse.reasoningText },
         'Well-known entity detected - will analyze without web research'
       );
       return 'ANALYZE_WITHOUT_RESEARCH';
@@ -98,7 +98,7 @@ export class AIBusinessProfilingService {
     // If legitimate entity but not well-known, we need to research first
     if (aiResponse.isLegitimateEntity && !aiResponse.isWellKnown) {
       this.logger.debug(
-        { url, reasoning: aiResponse.reasoning },
+        { url, reasoningText: aiResponse.reasoningText },
         'Unknown entity detected - will perform web research before analysis'
       );
       return 'RESEARCH';

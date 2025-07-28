@@ -100,54 +100,47 @@ describe('Error Middleware - errorHandler()', () => {
       .onError(errorHandler())
       .use('*', contextMiddleware(bindings))
       .get('/test', () => {
-        const zodError = new ZodError([
-          {
-            code: 'invalid_type',
-            expected: 'string',
-            received: 'number',
-            path: ['email'],
-            message: 'Expected string, received number',
-          },
-          {
-            code: 'too_small',
-            minimum: 8,
-            type: 'string',
-            inclusive: true,
-            path: ['password'],
-            message: 'String must contain at least 8 character(s)',
-          },
-        ]);
-        throw zodError;
+        // Create a real ZodError by parsing invalid data
+        const { z } = require('zod');
+        const schema = z.object({
+          email: z.string(),
+          password: z.string().min(8),
+        });
+
+        // This will throw a ZodError
+        schema.parse({ email: 123, password: 'short' });
+        return new Response('Should not reach here');
       });
 
     const res = await app.request('/test');
 
     expect(res.status).toBe(400);
     const body = await res.json();
-    expect(body).toMatchObject({
-      ok: false,
-      error: {
-        code: 'VALIDATION_ERROR',
-        message: 'Invalid request data',
-        details: [
-          {
-            code: 'invalid_type',
-            expected: 'string',
-            received: 'number',
-            path: ['email'],
-            message: 'Expected string, received number',
-          },
-          {
-            code: 'too_small',
-            minimum: 8,
-            type: 'string',
-            inclusive: true,
-            path: ['password'],
-            message: 'String must contain at least 8 character(s)',
-          },
-        ],
-        requestId: expect.any(String),
-      },
+
+    // Check basic structure first
+    expect(body.ok).toBe(false);
+    expect(body.error.code).toBe('VALIDATION_ERROR');
+    expect(body.error.message).toBe('Invalid request data');
+    expect(body.error.requestId).toBeDefined();
+    expect(Array.isArray(body.error.details)).toBe(true);
+    expect(body.error.details).toHaveLength(2);
+
+    // Check first error detail (Zod v4 format)
+    expect(body.error.details[0]).toMatchObject({
+      code: 'invalid_type',
+      expected: 'string',
+      path: ['email'],
+      message: 'Invalid input: expected string, received number',
+    });
+
+    // Check second error detail (Zod v4 format)
+    expect(body.error.details[1]).toMatchObject({
+      code: 'too_small',
+      minimum: 8,
+      origin: 'string',
+      inclusive: true,
+      path: ['password'],
+      message: 'Too small: expected string to have >=8 characters',
     });
 
     // Verify warn-level logging for validation errors
@@ -234,7 +227,13 @@ describe('Error Middleware - errorHandler()', () => {
     });
 
     app.get('/zod-error', () => {
-      throw new ZodError([]);
+      // Create a real ZodError by parsing invalid data
+      const { z } = require('zod');
+      const schema = z.object({ field: z.string() });
+
+      // This will throw a ZodError
+      schema.parse({ field: 123 });
+      return new Response('Should not reach here');
     });
 
     app.get('/unknown-error', () => {

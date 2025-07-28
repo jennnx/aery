@@ -73,13 +73,12 @@ export function createMockBindings(
 
   // Create a mock LanguageModel that satisfies the interface
   const createMockLanguageModel = () => ({
-    specificationVersion: 'v1' as const,
-    provider: 'mock',
-    modelId: 'mock-model',
-    defaultObjectGenerationMode: 'json' as const,
-    supportsStructuredOutputs: true,
     doGenerate: vi.fn(),
     doStream: vi.fn(),
+    provider: 'mock',
+    modelId: 'mock-model',
+    supportedUrls: {},
+    specificationVersion: 'v2' as const,
   });
 
   const mockLLMs = {
