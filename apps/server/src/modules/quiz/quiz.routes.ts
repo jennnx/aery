@@ -81,6 +81,7 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     return c.json({ ok: true, data: quiz });
   })
   // POST /quiz/:id/chat - Stream chat response
+  // TODO: Eventually, we'll add support for files + images
   .post('/:id/chat', zValidator('json', ChatStreamRequestSchema), async c => {
     const quizId = c.req.param('id');
     const { message } = c.req.valid('json');
@@ -88,21 +89,13 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     // Get ChatService instance from context
     const chatService = c.get('chatService');
 
-    // Convert string message to UIMessage format for AI SDK v5
-    const uiMessage = {
-      id: `msg_${Date.now()}`,
-      role: 'user' as const,
-      parts: [
-        {
-          type: 'text' as const,
-          text: message,
-          providerMetadata: {},
-        },
-      ],
-    };
+    const input = await chatService.stringToPersistMessageInput(
+      message,
+      quizId
+    );
 
     // Get the text stream from ChatService
-    return await chatService.streamResponse(quizId, uiMessage);
+    return await chatService.streamResponse(quizId, input);
   });
 
 export default quizRouter;

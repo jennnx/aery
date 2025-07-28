@@ -1,8 +1,8 @@
 import {
   buildChatMessage,
+  buildPersistMessageInput,
   buildQuizChat,
   buildQuizChatBundle,
-  buildUIMessage,
 } from '$/../test/factories/quiz-chat.factory';
 import { createTestUser } from '$/../test/factories/user.factory';
 import { createMockBindings } from '$/../test/helpers';
@@ -172,23 +172,24 @@ describe('ChatService', () => {
   });
 
   describe('validateUserMessage', () => {
-    it('validates and guards UIMessage', async () => {
-      const mockUIMessage = buildUIMessage();
+    it('validates and guards PersistMessageInput', async () => {
+      const mockInput = buildPersistMessageInput();
       vi.mocked(generateObject).mockResolvedValue({
         object: { isAppropriate: true },
       } as unknown as GenerateObjectResult<JSONValue>);
 
-      const result = await service.validateUserMessage(mockUIMessage);
-      expect(result).toEqual(mockUIMessage);
+      await expect(
+        service.validateUserMessage(mockInput)
+      ).resolves.not.toThrow();
     });
 
     it('throws ValidationError on inappropriate content', async () => {
-      const mockUIMessage = buildUIMessage();
+      const mockInput = buildPersistMessageInput();
       vi.mocked(generateObject).mockResolvedValue({
         object: { isAppropriate: false, reason: 'Offensive' },
       } as unknown as GenerateObjectResult<JSONValue>);
 
-      await expect(service.validateUserMessage(mockUIMessage)).rejects.toThrow(
+      await expect(service.validateUserMessage(mockInput)).rejects.toThrow(
         ValidationError
       );
     });
@@ -378,17 +379,7 @@ describe('ChatService', () => {
       const mockBundle = buildQuizChatBundle();
       // Use proper CUID2 for mock chat ID
       mockBundle.quizChats[0].id = 'nc6bzmkmd014706rfda898to';
-      const mockUIMessage = buildUIMessage({
-        id: 'test-msg-id',
-        role: 'user',
-        parts: [
-          {
-            type: 'text',
-            text: 'Hello world',
-            providerMetadata: {},
-          },
-        ],
-      });
+      const mockInput = buildPersistMessageInput();
 
       // Mock all dependencies
       vi.mocked(generateObject).mockResolvedValue({
@@ -404,7 +395,7 @@ describe('ChatService', () => {
       service.saveMessage = vi.fn().mockResolvedValue({
         id: 'saved-msg-id',
         role: 'user',
-        parts: mockUIMessage.parts,
+        parts: mockInput.parts,
         metadata: {},
       } as ValidatedUIMessage);
 
@@ -426,7 +417,7 @@ describe('ChatService', () => {
 
       const result = await service.streamResponse(
         mockBundle.quiz.id,
-        mockUIMessage
+        mockInput
       );
       expect(result).toBeInstanceOf(ReadableStream);
       expect(service.saveMessage).toHaveBeenCalled();

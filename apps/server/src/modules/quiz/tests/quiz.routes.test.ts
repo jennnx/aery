@@ -22,6 +22,7 @@ vi.mock('../quiz.service', () => {
 vi.mock('../chat.service', () => {
   const Service = vi.fn();
   Service.prototype.streamResponse = vi.fn();
+  Service.prototype.stringToPersistMessageInput = vi.fn();
   return { ChatService: Service };
 });
 
@@ -321,6 +322,14 @@ describe('Quiz Routes', () => {
         },
       });
 
+      vi.mocked(
+        ChatService.prototype.stringToPersistMessageInput
+      ).mockResolvedValue({
+        quizChatId: 'quiz-123',
+        role: 'user',
+        parts: [{ type: 'text', text: 'Hello AI assistant!' }],
+      });
+
       vi.mocked(ChatService.prototype.streamResponse).mockResolvedValue(
         new Response(mockTextStream)
       );
@@ -360,13 +369,12 @@ describe('Quiz Routes', () => {
       expect(ChatService.prototype.streamResponse).toHaveBeenCalledWith(
         'quiz-123',
         {
-          id: expect.stringMatching(/^msg_\d+$/),
+          quizChatId: 'quiz-123',
           role: 'user',
           parts: [
             {
               type: 'text',
               text: 'Hello AI assistant!',
-              providerMetadata: {},
             },
           ],
         }

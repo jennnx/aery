@@ -1,6 +1,8 @@
 // src/test/factories/quiz-chat.factory.ts
 import type { ChatMessage, Quiz, QuizChat } from '$/generated/prisma/client';
+import type { PersistMessageInput } from '$/modules/quiz/message.schemas';
 import { faker } from '@faker-js/faker';
+import { createId } from '@paralleldrive/cuid2';
 import type { UIMessage } from 'ai';
 import { Factory } from 'fishery';
 import type { buildBusinessProfile } from './business-profile.factory';
@@ -30,7 +32,7 @@ const chatMessageFactory = Factory.define<ChatMessage>(({ associations }) => {
     : {};
 
   return {
-    id: faker.string.alphanumeric(25), // Mock CUID
+    id: createId(),
     role,
     parts, // AI SDK v5 parts array structure
     metadata,
@@ -43,7 +45,7 @@ const chatMessageFactory = Factory.define<ChatMessage>(({ associations }) => {
  * QuizChat factory
  */
 const quizChatFactory = Factory.define<QuizChat>(({ associations }) => ({
-  id: faker.string.alphanumeric(25), // Mock CUID
+  id: createId(),
   quizId: associations.quizId || faker.string.alphanumeric(25),
   isActive: faker.datatype.boolean(),
   createdAt: new Date(),
@@ -71,6 +73,22 @@ export function buildUIMessage(overrides?: Partial<UIMessage>): UIMessage {
         type: 'text',
         text: faker.lorem.sentence(),
         providerMetadata: {},
+      },
+    ],
+    ...overrides,
+  };
+}
+
+export function buildPersistMessageInput(
+  overrides?: Partial<PersistMessageInput>
+): PersistMessageInput {
+  return {
+    quizChatId: createId(),
+    role: 'user',
+    parts: [
+      {
+        type: 'text',
+        text: faker.lorem.sentence(),
       },
     ],
     ...overrides,

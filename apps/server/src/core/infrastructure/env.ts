@@ -2,16 +2,17 @@ import { z } from 'zod';
 
 const EnvSchema = z.object({
   // Database
-  DATABASE_URL: z.string().url(),
+  DATABASE_URL: z.url(),
 
   // Redis
   REDIS_HOST: z.string().default('127.0.0.1'),
   REDIS_PASSWORD: z.string().optional(),
-  REDIS_PORT: z.string().transform(Number).default(6379),
+  // Note -- we use prefault here since zod 4 updates have diff. default behavior
+  REDIS_PORT: z.string().transform(Number).prefault('6379'),
 
   // Mail
   MAIL_MAILER: z.string().default('resend'),
-  MAIL_FROM_ADDRESS: z.string().email(),
+  MAIL_FROM_ADDRESS: z.email(),
   MAIL_FROM_NAME: z.string().optional(),
   RESEND_API_KEY: z.string(),
 
@@ -30,11 +31,11 @@ const EnvSchema = z.object({
 
   // App
   NODE_ENV: z.enum(['development', 'production', 'test']),
-  PORT: z.string().transform(Number).default(8282),
+  PORT: z.string().transform(Number).prefault('8282'),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']),
   E2E_TEST_MODE: z.string().optional().default('false'),
 
-  AERY_CLIENT_URL: z.string().url(),
+  AERY_CLIENT_URL: z.url(),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

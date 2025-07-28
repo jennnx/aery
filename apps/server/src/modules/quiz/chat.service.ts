@@ -25,7 +25,6 @@ import {
   type PersistMessageInput,
   type ValidatedUIMessage,
   persistMessageInputSchema,
-  validatedUiMessageSchema,
 } from './message.schemas';
 import type { Quiz, QuizSettings } from './quiz.schemas';
 
@@ -78,8 +77,8 @@ export class ChatService {
     );
 
     // Validate input using Zod schema
-    const [parseOk, validatedInput] = await safe(async () =>
-      persistMessageInputSchema.parse(input)
+    const [parseOk, validatedInput] = await safe(
+      persistMessageInputSchema.parseAsync(input)
     );
 
     if (!parseOk) {
@@ -237,14 +236,11 @@ export class ChatService {
 
   /**
    * Validate UIMessage structure and content using Zod schemas and AI guard
+   * @throws ValidationError if message is invalid
    */
-  async validateUserMessage(
-    userMessage: UIMessage
-  ): Promise<ValidatedUIMessage> {
-    this.logger.debug({ messageId: userMessage.id }, 'Validating user message');
-
+  async validateUserMessage(userMessage: PersistMessageInput): Promise<void> {
     // Use Zod schema validation instead of manual checks
-    const parseResult = validatedUiMessageSchema.safeParse(userMessage);
+    const parseResult = persistMessageInputSchema.safeParse(userMessage);
     if (!parseResult.success) {
       throw new ValidationError(
         `Invalid message structure: ${parseResult.error.message}`
@@ -262,7 +258,7 @@ export class ChatService {
       await this.validateTextContent(textParts);
     }
 
-    return parseResult.data;
+    return;
   }
 
   /**
@@ -361,10 +357,8 @@ export class ChatService {
    */
   async prepareMessages(
     context: StreamingContext,
-    userMessage: ValidatedUIMessage
-  ): Promise<{
-    messagesToPersist: PersistMessageInput[];
-  }> {
+    userMessage: PersistMessageInput
+  ): Promise<PersistMessageInput[]> {
     this.logger.debug(
       { chatId: context.chatId },
       'Preparing messages for stream'
@@ -389,28 +383,9 @@ export class ChatService {
       });
     }
 
-    // Add user message (convert UIMessage to PersistMessageInput)
-    // Validate the input before adding to persist queue
-    const userPersistInput: PersistMessageInput = {
-      quizChatId: context.chatId,
-      role: userMessage.role,
-      parts: userMessage.parts,
-    };
+    messagesToPersist.push(userMessage);
 
-    // Validate with schema before persisting
-    const [parseOk, parsedInput] = await safe(
-      persistMessageInputSchema.parseAsync(userPersistInput)
-    );
-
-    if (!parseOk) {
-      throw new ValidationError(
-        `Invalid message format for persistence: ${parsedInput.message}`
-      );
-    }
-
-    messagesToPersist.push(parsedInput);
-
-    return { messagesToPersist };
+    return messagesToPersist;
   }
 
   /**
@@ -509,15 +484,29 @@ export class ChatService {
     return result.toUIMessageStreamResponse();
   }
 
+  // Eventually, we'll add support for files + images
+  async stringToPersistMessageInput(
+    message: string,
+    quizChatId: string
+  ): Promise<PersistMessageInput> {
+    return {
+      quizChatId,
+      role: 'user',
+      parts: [
+        {
+          type: 'text',
+          text: message,
+        },
+      ],
+    };
+  }
+
   /**
    * Main streaming entry point - handles full UIMessage from client
    * Phase-based architecture for maintainability
    */
-  async streamResponse(quizId: string, userMessage: UIMessage) {
-    this.logger.debug(
-      { quizId, messageId: userMessage.id },
-      'Starting chat response stream'
-    );
+  async streamResponse(quizId: string, userMessage: PersistMessageInput) {
+    this.logger.debug({ quizId }, 'Starting chat response stream');
 
     /**
      * This is a case where we should use try/catch rather than safe().
@@ -526,29 +515,26 @@ export class ChatService {
      * */
     try {
       // Phase 1: Input validation
-      const validatedUserMessage = await this.validateUserMessage(userMessage);
+      await this.validateUserMessage(userMessage);
 
-      // Phase 2: Context preparation
+      // Phase 2: Context preparation. This object contains history
       const context = await this.prepareStreamingContext(quizId);
 
       // Phase 3: Message preparation
-      const { messagesToPersist } = await this.prepareMessages(
+      const messagesToPersist = await this.prepareMessages(
         context,
-        validatedUserMessage
+        userMessage
       );
 
       // Phase 4: Message persistence
       // This step is required to come before the LLM streaming, so that our database can generate the id for the message, as well as timestamps.
-      const persistedAndValidatedUserMessages =
+      const persistedUserMessages =
         await this.persistMessages(messagesToPersist);
 
-      // Phase 5: LLM streaming with response persistence
-      return this.streamFromLLM(context, persistedAndValidatedUserMessages);
+      // Phase 5: LLM streaming with response persistence. Feed it history + newly saved messages.
+      return this.streamFromLLM(context, persistedUserMessages);
     } catch (error) {
-      this.logger.error(
-        { error, quizId, messageId: userMessage.id },
-        'Stream response error'
-      );
+      this.logger.error({ error, quizId }, 'Stream response error');
       throw error;
     }
   }

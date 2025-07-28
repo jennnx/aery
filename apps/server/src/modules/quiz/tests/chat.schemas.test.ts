@@ -1,3 +1,4 @@
+import { createId } from '@paralleldrive/cuid2';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { DeltaContentSchema, GuardResponseSchema } from '../chat.schemas';
@@ -20,7 +21,7 @@ describe('Chat Schemas', () => {
 
   it('validates PersistMessageInput', () => {
     const validInput = {
-      quizChatId: 'nc6bzmkmd014706rfda898to', // Mock CUID2
+      quizChatId: createId(),
       role: 'user',
       parts: [
         {
@@ -32,7 +33,7 @@ describe('Chat Schemas', () => {
     expect(() => persistMessageInputSchema.parse(validInput)).not.toThrow();
 
     const validAssistant = {
-      quizChatId: 'nc6bzmkmd014706rfda898to',
+      quizChatId: createId(),
       role: 'assistant' as const,
       parts: [
         {
