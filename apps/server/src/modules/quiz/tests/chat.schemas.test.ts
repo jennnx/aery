@@ -53,7 +53,7 @@ describe('Chat Schemas', () => {
 
   it('validates ValidatedUIMessage', () => {
     const validMessage = {
-      id: 'msg_123',
+      id: createId(),
       role: 'user',
       parts: [
         {

@@ -8,6 +8,7 @@ import { safe } from '$/core/infrastructure/safe';
 import type { LLMs } from '$/core/services/llms';
 import type { PrismaClient, User } from '$/generated/prisma/client';
 import type { LanguageModelV2 } from '@ai-sdk/provider';
+import { createId } from '@paralleldrive/cuid2';
 import { convertToModelMessages, generateObject, streamText } from 'ai';
 import {
   deltaMessage,
@@ -88,9 +89,15 @@ export class ChatService {
       );
     }
 
+    // Use provided ID or generate a new one
+    const messageId = validatedInput.id ?? createId();
+
     const [saveOk, savedMessage] = await safe(
       this.prisma.chatMessage.create({
-        data: validatedInput,
+        data: {
+          ...validatedInput,
+          id: messageId,
+        },
       })
     );
 
@@ -366,6 +373,7 @@ export class ChatService {
     // Create delta message using existing prompt function
     const deltaContent = deltaMessage(deltas);
     const deltaInput: PersistMessageInput = {
+      id: createId(),
       quizChatId: chat.id,
       role: 'user',
       parts: [
@@ -421,6 +429,7 @@ export class ChatService {
       const initialContent = `*System Message: ${this.buildInitialSystemMessage(context.quiz)}*`;
 
       messagesToPersist.push({
+        id: createId(),
         quizChatId: context.chatId,
         role: 'user',
         parts: [
@@ -514,15 +523,6 @@ export class ChatService {
       model: this.mediumModel,
       messages,
       system: systemMessage,
-      onFinish: () => {
-        // TODO
-        // this.saveMessage(assistantInput).catch(error => {
-        //   this.logger.error(
-        //     { error, chatId },
-        //     'Failed to save assistant message'
-        //   );
-        // });
-      },
       onError: error => {
         this.logger.error(
           { error, chatId: context.chatId },
@@ -531,7 +531,23 @@ export class ChatService {
       },
     });
 
-    return result.toUIMessageStreamResponse();
+    return result.toUIMessageStreamResponse<ValidatedUIMessage>({
+      generateMessageId: () => createId(),
+      onFinish: async ({ responseMessage }) => {
+        const [ok, savedMessage] = await safe(
+          this.saveMessage({
+            id: responseMessage.id,
+            quizChatId: context.chatId,
+            role: responseMessage.role,
+            parts: responseMessage.parts,
+          })
+        );
+
+        if (!ok) {
+          this.logger.error(savedMessage, 'Failed to save assistant message');
+        }
+      },
+    });
   }
 
   // Eventually, we'll add support for files + images
@@ -540,6 +556,7 @@ export class ChatService {
     quizChatId: string
   ): Promise<PersistMessageInput> {
     return {
+      id: createId(),
       quizChatId,
       role: 'user',
       parts: [

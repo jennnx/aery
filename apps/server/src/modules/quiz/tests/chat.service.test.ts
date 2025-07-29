@@ -156,6 +156,7 @@ describe('ChatService', () => {
     it('saves a valid message and returns ValidatedUIMessage', async () => {
       const mockChatId = createId();
       const input: PersistMessageInput = {
+        id: createId(),
         quizChatId: mockChatId,
         role: 'user',
         parts: [
@@ -192,12 +193,56 @@ describe('ChatService', () => {
       });
 
       expect(bindings.prisma.chatMessage.create).toHaveBeenCalledWith({
-        data: input,
+        data: {
+          ...input,
+          id: input.id,
+        },
+      });
+    });
+
+    it('generates a new ID when not provided', async () => {
+      const mockChatId = createId();
+      // Use a type that omits the id to test the optional behavior
+      const input = {
+        // No id provided
+        quizChatId: mockChatId,
+        role: 'user' as const,
+        parts: [
+          {
+            type: 'text' as const,
+            text: 'Hello world',
+          },
+        ],
+      };
+
+      const mockSavedMessage = {
+        id: createId(), // This would be the generated ID
+        role: 'user',
+        parts: input.parts,
+        createdAt: new Date(),
+        quizChatId: mockChatId,
+      };
+
+      vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
+        mockSavedMessage
+      );
+
+      const result = await service.saveMessage(input);
+
+      expect(result.id).toBeDefined();
+      expect(bindings.prisma.chatMessage.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          id: expect.any(String), // Should have generated an ID
+          quizChatId: mockChatId,
+          role: 'user',
+          parts: input.parts,
+        }),
       });
     });
 
     it('validates input and throws ValidationError for invalid data', async () => {
       const input: PersistMessageInput = {
+        id: 'invalid-cuid', // Invalid CUID2
         quizChatId: 'invalid-cuid', // Invalid CUID2
         role: 'user',
         parts: [
@@ -215,6 +260,7 @@ describe('ChatService', () => {
     it('throws AppError when database save fails', async () => {
       const mockChatId = createId();
       const input: PersistMessageInput = {
+        id: createId(),
         quizChatId: mockChatId,
         role: 'user',
         parts: [
@@ -237,6 +283,7 @@ describe('ChatService', () => {
     it('handles multiple message parts correctly', async () => {
       const mockChatId = createId();
       const input: PersistMessageInput = {
+        id: createId(),
         quizChatId: mockChatId,
         role: 'assistant',
         parts: [
@@ -282,6 +329,7 @@ describe('ChatService', () => {
     it('handles system role messages', async () => {
       const mockChatId = createId();
       const input: PersistMessageInput = {
+        id: createId(),
         quizChatId: mockChatId,
         role: 'system',
         parts: [

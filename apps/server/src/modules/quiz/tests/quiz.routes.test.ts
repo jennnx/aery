@@ -7,6 +7,7 @@ import { createTestUser } from '$/../test/factories/user.factory';
 import { createAuthenticatedTestApp } from '$/../test/helpers';
 import { NotFoundError, ValidationError } from '$/core/infrastructure/errors';
 import type { User } from '$/generated/prisma/client';
+import { createId } from '@paralleldrive/cuid2';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatService } from '../chat.service';
 import type { ValidatedUIMessage } from '../message.schemas';
@@ -449,6 +450,7 @@ describe('Quiz Routes', () => {
       vi.mocked(
         ChatService.prototype.stringToPersistMessageInput
       ).mockResolvedValue({
+        id: createId(),
         quizChatId: 'quiz-123',
         role: 'user',
         parts: [{ type: 'text', text: 'Hello AI assistant!' }],
@@ -492,7 +494,8 @@ describe('Quiz Routes', () => {
 
       expect(ChatService.prototype.streamResponse).toHaveBeenCalledWith(
         'quiz-123',
-        {
+        expect.objectContaining({
+          id: expect.any(String),
           quizChatId: 'quiz-123',
           role: 'user',
           parts: [
@@ -501,7 +504,7 @@ describe('Quiz Routes', () => {
               text: 'Hello AI assistant!',
             },
           ],
-        }
+        })
       );
     });
 

@@ -91,6 +91,7 @@ export function buildPersistMessageInput(
   overrides?: Partial<PersistMessageInput>
 ): PersistMessageInput {
   return {
+    id: createId(),
     quizChatId: createId(),
     role: 'user',
     parts: [
