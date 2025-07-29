@@ -8,12 +8,7 @@ import { safe } from '$/core/infrastructure/safe';
 import type { LLMs } from '$/core/services/llms';
 import type { PrismaClient, User } from '$/generated/prisma/client';
 import type { LanguageModelV2 } from '@ai-sdk/provider';
-import {
-  type UIMessage,
-  convertToModelMessages,
-  generateObject,
-  streamText,
-} from 'ai';
+import { convertToModelMessages, generateObject, streamText } from 'ai';
 import {
   deltaMessage,
   guardPrompt,
@@ -24,6 +19,7 @@ import { GuardResponseSchema } from './chat.schemas';
 import {
   type PersistMessageInput,
   type ValidatedUIMessage,
+  type ValidatedUIMessagePart,
   persistMessageInputSchema,
 } from './message.schemas';
 import type { Quiz, QuizSettings } from './quiz.schemas';
@@ -31,7 +27,7 @@ import type { Quiz, QuizSettings } from './quiz.schemas';
 interface StreamingContext {
   chatId: string;
   quiz: Quiz;
-  history: UIMessage[];
+  history: ValidatedUIMessage[];
 }
 
 /**
@@ -67,8 +63,8 @@ export class ChatService {
   // =====================================================================
 
   /**
-   * Save a message to the database using PersistMessageInput
-   * TODO: Implement proper JSON field handling and type casting
+   * Saves a message to the database
+   * @returns ValidatedUIMessage
    */
   async saveMessage(input: PersistMessageInput): Promise<ValidatedUIMessage> {
     this.logger.debug(
@@ -87,25 +83,63 @@ export class ChatService {
       );
     }
 
-    // TODO: Handle Prisma JSON field casting properly (parts field)
-    // TODO: Generate proper ID and add createdAt during save
+    const [saveOk, savedMessage] = await safe(
+      this.prisma.chatMessage.create({
+        data: validatedInput,
+      })
+    );
 
-    throw new Error('saveMessage not implemented yet');
+    if (!saveOk) {
+      this.logger.error(savedMessage, 'Failed to save message');
+      // this is already of type AppError
+      throw new AppError('MESSAGE_SAVE_FAILED', 'Failed to save message');
+    }
+
+    return {
+      id: savedMessage.id,
+      role: savedMessage.role as 'system' | 'user' | 'assistant',
+      metadata: {
+        createdAt: savedMessage.createdAt,
+        quizChatId: savedMessage.quizChatId,
+      },
+      parts: savedMessage.parts as ValidatedUIMessagePart[],
+    };
   }
 
   /**
-   * Load chat history from database and convert to UIMessage array
-   * TODO: Implement proper type casting from Prisma JSON to UIMessage
+   * Load chat history from database and convert to ValidatedUIMessage array
+   * @returns ValidatedUIMessage[]
    */
-  async loadHistory(quizChatId: string): Promise<UIMessage[]> {
+  async loadHistory(quizChatId: string): Promise<ValidatedUIMessage[]> {
     this.logger.debug({ quizChatId }, 'Loading chat history from database');
 
-    // TODO: Query ChatMessage records ordered by createdAt
-    // TODO: Parse JSON fields using schema validation
-    // TODO: Cast to UIMessage array with proper type safety
-    // TODO: Add database fields (createdAt, etc.) to message.metadata
+    const [ok, messages] = await safe(
+      this.prisma.chatMessage.findMany({
+        where: {
+          quizChatId,
+        },
+        orderBy: {
+          createdAt: 'asc',
+        },
+      })
+    );
 
-    throw new Error('loadHistory not implemented yet');
+    if (!ok) {
+      this.logger.error(messages, 'Failed to load history');
+      throw new AppError('FAILED_TO_LOAD_HISTORY', 'Failed to load history');
+    }
+
+    const transformed = messages.map(message => ({
+      id: message.id,
+      role: message.role as 'system' | 'user' | 'assistant',
+      metadata: {
+        createdAt: message.createdAt,
+        quizChatId: message.quizChatId,
+      },
+      parts: message.parts as ValidatedUIMessagePart[],
+    }));
+
+    return transformed;
   }
 
   // =====================================================================

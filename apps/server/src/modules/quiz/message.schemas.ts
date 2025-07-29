@@ -26,6 +26,12 @@ const aiSdkJsonValue: z.ZodType<JSONValue> = z.lazy(() =>
   ])
 );
 
+const messageMetadataSchema = z.object({
+  createdAt: z.date(),
+  quizChatId: z.string(),
+});
+type MessageMetadata = z.infer<typeof messageMetadataSchema>;
+
 // Helper schema for ProviderMetadata (treated as unknown since not defined in provided code)
 const providerMetadataSchema = z.record(
   z.string(),
@@ -157,12 +163,16 @@ const uiMessagePartSchema = z.union([
 export const _uiMessageSchema = z.object({
   id: z.string(),
   role: z.enum(['system', 'user', 'assistant']),
-  metadata: z.unknown().optional(),
+  metadata: messageMetadataSchema,
   parts: z.array(uiMessagePartSchema),
-}) satisfies z.ZodType<UIMessage>;
+}) satisfies z.ZodType<
+  // no tools or data parts yet
+  UIMessage<MessageMetadata, Record<never, never>, Record<never, never>>
+>;
 
 const validatedUiMessageSchema = _uiMessageSchema.strict();
 type ValidatedUIMessage = z.infer<typeof validatedUiMessageSchema>;
+type ValidatedUIMessagePart = z.infer<typeof uiMessagePartSchema>;
 
 const persistMessageInputSchema = _uiMessageSchema
   .omit({
@@ -186,11 +196,13 @@ export {
   persistMessageInputSchema,
 };
 export type {
+  MessageMetadata,
   SystemModelMessage,
   UserModelMessage,
   AssistantModelMessage,
   ToolModelMessage,
   ModelMessage,
   ValidatedUIMessage,
+  ValidatedUIMessagePart,
   PersistMessageInput,
 };

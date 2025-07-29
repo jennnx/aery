@@ -9,6 +9,7 @@ import { createMockBindings } from '$/../test/helpers';
 import type { AppBindings } from '$/core/app/types';
 import { NotFoundError, ValidationError } from '$/core/infrastructure/errors';
 import type { User } from '$/generated/prisma/client';
+import { createId } from '@paralleldrive/cuid2';
 import {
   type GenerateObjectResult,
   type JSONValue,
@@ -152,22 +153,161 @@ describe('ChatService', () => {
   });
 
   describe('saveMessage', () => {
-    it('throws not implemented error', async () => {
+    it('saves a valid message and returns ValidatedUIMessage', async () => {
+      const mockChatId = createId();
       const input: PersistMessageInput = {
-        quizChatId: 'chat123',
+        quizChatId: mockChatId,
         role: 'user',
         parts: [
           {
             type: 'text',
-            text: 'Hello',
+            text: 'Hello world',
             providerMetadata: {},
           },
         ],
       };
 
-      await expect(service.saveMessage(input)).rejects.toThrow(
-        'saveMessage not implemented yet'
+      const mockSavedMessage = {
+        id: createId(),
+        role: 'user',
+        parts: input.parts,
+        createdAt: new Date(),
+        quizChatId: mockChatId,
+      };
+
+      vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
+        mockSavedMessage
       );
+
+      const result = await service.saveMessage(input);
+
+      expect(result).toEqual({
+        id: mockSavedMessage.id,
+        role: 'user',
+        metadata: {
+          createdAt: mockSavedMessage.createdAt,
+          quizChatId: mockSavedMessage.quizChatId,
+        },
+        parts: input.parts,
+      });
+
+      expect(bindings.prisma.chatMessage.create).toHaveBeenCalledWith({
+        data: input,
+      });
+    });
+
+    it('validates input and throws ValidationError for invalid data', async () => {
+      const input: PersistMessageInput = {
+        quizChatId: 'invalid-cuid', // Invalid CUID2
+        role: 'user',
+        parts: [
+          {
+            type: 'text',
+            text: 'Hello',
+          },
+        ],
+      };
+
+      await expect(service.saveMessage(input)).rejects.toThrow(ValidationError);
+      expect(bindings.prisma.chatMessage.create).not.toHaveBeenCalled();
+    });
+
+    it('throws AppError when database save fails', async () => {
+      const mockChatId = createId();
+      const input: PersistMessageInput = {
+        quizChatId: mockChatId,
+        role: 'user',
+        parts: [
+          {
+            type: 'text',
+            text: 'Hello',
+          },
+        ],
+      };
+
+      vi.mocked(bindings.prisma.chatMessage.create).mockRejectedValue(
+        new Error('Database error')
+      );
+
+      await expect(service.saveMessage(input)).rejects.toThrow(
+        'Failed to save message'
+      );
+    });
+
+    it('handles multiple message parts correctly', async () => {
+      const mockChatId = createId();
+      const input: PersistMessageInput = {
+        quizChatId: mockChatId,
+        role: 'assistant',
+        parts: [
+          {
+            type: 'text',
+            text: 'Here is some information:',
+          },
+          {
+            type: 'source-url',
+            sourceId: 'src-1',
+            url: 'https://example.com',
+            title: 'Example Source',
+          },
+          {
+            type: 'text',
+            text: 'Based on this source.',
+          },
+        ],
+      };
+
+      const mockSavedMessage = {
+        id: createId(),
+        role: 'assistant',
+        parts: input.parts,
+        createdAt: new Date(),
+        quizChatId: mockChatId,
+      };
+
+      vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
+        mockSavedMessage
+      );
+
+      const result = await service.saveMessage(input);
+
+      expect(result.parts).toHaveLength(3);
+      expect(result.parts[1]).toMatchObject({
+        type: 'source-url',
+        sourceId: 'src-1',
+        url: 'https://example.com',
+      });
+    });
+
+    it('handles system role messages', async () => {
+      const mockChatId = createId();
+      const input: PersistMessageInput = {
+        quizChatId: mockChatId,
+        role: 'system',
+        parts: [
+          {
+            type: 'text',
+            text: 'System message content',
+          },
+        ],
+      };
+
+      const mockSavedMessage = {
+        id: createId(),
+        role: 'system',
+        parts: input.parts,
+        createdAt: new Date(),
+        quizChatId: mockChatId,
+      };
+
+      vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
+        mockSavedMessage
+      );
+
+      const result = await service.saveMessage(input);
+
+      expect(result.role).toBe('system');
+      expect(result.metadata.quizChatId).toBe(mockChatId);
     });
   });
 
@@ -220,10 +360,195 @@ describe('ChatService', () => {
   });
 
   describe('loadHistory', () => {
-    it('throws not implemented error', async () => {
-      await expect(service.loadHistory('chat123')).rejects.toThrow(
-        'loadHistory not implemented yet'
+    it('loads and transforms chat messages to ValidatedUIMessage array', async () => {
+      const mockChatId = createId();
+      const mockMessages = [
+        {
+          id: createId(),
+          role: 'user',
+          parts: [
+            {
+              type: 'text',
+              text: 'First message',
+            },
+          ],
+          createdAt: new Date('2025-01-01T10:00:00Z'),
+          quizChatId: mockChatId,
+        },
+        {
+          id: createId(),
+          role: 'assistant',
+          parts: [
+            {
+              type: 'text',
+              text: 'Response message',
+            },
+          ],
+          createdAt: new Date('2025-01-01T10:01:00Z'),
+          quizChatId: mockChatId,
+        },
+      ];
+
+      vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue(
+        mockMessages
       );
+
+      const result = await service.loadHistory(mockChatId);
+
+      expect(result).toHaveLength(2);
+      expect(result[0]).toEqual({
+        id: mockMessages[0].id,
+        role: 'user',
+        metadata: {
+          createdAt: mockMessages[0].createdAt,
+          quizChatId: mockChatId,
+        },
+        parts: mockMessages[0].parts,
+      });
+      expect(result[1]).toEqual({
+        id: mockMessages[1].id,
+        role: 'assistant',
+        metadata: {
+          createdAt: mockMessages[1].createdAt,
+          quizChatId: mockChatId,
+        },
+        parts: mockMessages[1].parts,
+      });
+
+      expect(bindings.prisma.chatMessage.findMany).toHaveBeenCalledWith({
+        where: {
+          quizChatId: mockChatId,
+        },
+        orderBy: {
+          createdAt: 'asc',
+        },
+      });
+    });
+
+    it('returns empty array when no messages exist', async () => {
+      const mockChatId = createId();
+
+      vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue([]);
+
+      const result = await service.loadHistory(mockChatId);
+
+      expect(result).toEqual([]);
+      expect(bindings.prisma.chatMessage.findMany).toHaveBeenCalledWith({
+        where: {
+          quizChatId: mockChatId,
+        },
+        orderBy: {
+          createdAt: 'asc',
+        },
+      });
+    });
+
+    it('throws AppError when database query fails', async () => {
+      const mockChatId = createId();
+
+      vi.mocked(bindings.prisma.chatMessage.findMany).mockRejectedValue(
+        new Error('Database connection error')
+      );
+
+      await expect(service.loadHistory(mockChatId)).rejects.toThrow(
+        'Failed to load history'
+      );
+    });
+
+    it('preserves message order by createdAt', async () => {
+      const mockChatId = createId();
+      const mockMessages = [
+        {
+          id: createId(),
+          role: 'user',
+          parts: [{ type: 'text', text: 'First' }],
+          createdAt: new Date('2025-01-01T10:00:00Z'),
+          quizChatId: mockChatId,
+        },
+        {
+          id: createId(),
+          role: 'assistant',
+          parts: [{ type: 'text', text: 'Second' }],
+          createdAt: new Date('2025-01-01T10:01:00Z'),
+          quizChatId: mockChatId,
+        },
+        {
+          id: createId(),
+          role: 'user',
+          parts: [{ type: 'text', text: 'Third' }],
+          createdAt: new Date('2025-01-01T10:02:00Z'),
+          quizChatId: mockChatId,
+        },
+      ];
+
+      vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue(
+        mockMessages
+      );
+
+      const result = await service.loadHistory(mockChatId);
+
+      expect(result).toHaveLength(3);
+      expect(result[0].parts[0]).toMatchObject({
+        type: 'text',
+        text: 'First',
+      });
+      expect(result[1].parts[0]).toMatchObject({
+        type: 'text',
+        text: 'Second',
+      });
+      expect(result[2].parts[0]).toMatchObject({
+        type: 'text',
+        text: 'Third',
+      });
+    });
+
+    it('handles complex message parts correctly', async () => {
+      const mockChatId = createId();
+      const mockMessages = [
+        {
+          id: createId(),
+          role: 'assistant',
+          parts: [
+            {
+              type: 'text',
+              text: 'Here is information from:',
+            },
+            {
+              type: 'source-document',
+              sourceId: 'doc-1',
+              mediaType: 'application/pdf',
+              title: 'Research Paper',
+              filename: 'paper.pdf',
+            },
+            {
+              type: 'file',
+              mediaType: 'image/png',
+              filename: 'chart.png',
+              url: 'https://example.com/chart.png',
+            },
+          ],
+          createdAt: new Date(),
+          quizChatId: mockChatId,
+        },
+      ];
+
+      vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue(
+        mockMessages
+      );
+
+      const result = await service.loadHistory(mockChatId);
+
+      expect(result[0].parts).toHaveLength(3);
+      expect(result[0].parts[1]).toMatchObject({
+        type: 'source-document',
+        sourceId: 'doc-1',
+        mediaType: 'application/pdf',
+      });
+      expect(result[0].parts[2]).toMatchObject({
+        type: 'file',
+        mediaType: 'image/png',
+        url: 'https://example.com/chart.png',
+      });
     });
   });
 
@@ -377,8 +702,6 @@ describe('ChatService', () => {
   describe('streamResponse', () => {
     it('streams response with UIMessage validation and persistence', async () => {
       const mockBundle = buildQuizChatBundle();
-      // Use proper CUID2 for mock chat ID
-      mockBundle.quizChats[0].id = 'nc6bzmkmd014706rfda898to';
       const mockInput = buildPersistMessageInput();
 
       // Mock all dependencies
