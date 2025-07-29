@@ -72,7 +72,12 @@ export class ChatService {
       'Saving message to database'
     );
 
-    // Validate input using Zod schema
+    /**
+     * A lot of magic happens on this line.
+     * The `persistMessageInputSchema` is a Zod schema validates everything, including the deeply
+     * nested and complicated 'parts' array.
+     * If anything like the `role` or parts array is in an invalid state, the parse will fail.
+     */
     const [parseOk, validatedInput] = await safe(
       persistMessageInputSchema.parseAsync(input)
     );
@@ -94,6 +99,7 @@ export class ChatService {
       throw new AppError('MESSAGE_SAVE_FAILED', 'Failed to save message');
     }
 
+    // Since we did a thorough safeParse above, we can confidently cast the message to the correct type.
     return {
       id: savedMessage.id,
       role: savedMessage.role as 'system' | 'user' | 'assistant',
@@ -128,6 +134,8 @@ export class ChatService {
       throw new AppError('FAILED_TO_LOAD_HISTORY', 'Failed to load history');
     }
 
+    // When we persist messages using the `saveMessage` method, we ensure at runtime that all fields
+    // are in the correct shape. Thus, we can confidently cast the message to the correct type.
     const transformed = messages.map(message => ({
       id: message.id,
       role: message.role as 'system' | 'user' | 'assistant',
@@ -201,7 +209,7 @@ export class ChatService {
     );
 
     if (!findOk) {
-      throw new AppError('Failed to find active chat', existingChat.message);
+      throw new AppError('ACTIVE_CHAT_NOT_FOUND', 'Failed to find active chat');
     }
 
     if (existingChat) {
@@ -232,7 +240,10 @@ export class ChatService {
     );
 
     if (!createOk) {
-      throw new AppError('Failed to create new active chat', newChat.message);
+      throw new AppError(
+        'CHAT_CREATION_FAILED',
+        'Failed to create new active chat'
+      );
     }
 
     return newChat;
@@ -255,7 +266,10 @@ export class ChatService {
     );
 
     if (!ok) {
-      throw new AppError('Failed to deactivate previous chats', result.message);
+      throw new AppError(
+        'PREVIOUS_CHATS_DEACTIVATION_FAILED',
+        'Failed to deactivate previous chats'
+      );
     }
 
     if (result.count > 0) {
