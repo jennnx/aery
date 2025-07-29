@@ -62,7 +62,7 @@ describe('Chat Schemas', () => {
           providerMetadata: {},
         },
       ],
-      metadata: { source: 'test' },
+      metadata: { createdAt: new Date(), quizChatId: createId() },
     };
     expect(() => validatedUiMessageSchema.parse(validMessage)).not.toThrow();
 
