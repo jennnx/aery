@@ -48,6 +48,21 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
 
     return c.json({ ok: true, data: quizzes });
   })
+  .get('/:id/chat', async c => {
+    const id = c.req.param('id');
+    const chatService = c.get('chatService');
+
+    const chat = await chatService.getActiveChat(id);
+    const history = await chatService.loadHistory(chat.id);
+
+    return c.json({
+      ok: true,
+      data: {
+        chat,
+        messages: history,
+      },
+    });
+  })
   // GET /quiz/:id - Get one quiz
   .get('/:id', async c => {
     const id = c.req.param('id');

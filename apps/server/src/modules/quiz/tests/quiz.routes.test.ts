@@ -1,3 +1,7 @@
+import {
+  buildQuizChatBundle,
+  buildUIMessage,
+} from '$/../test/factories/quiz-chat.factory';
 import { buildQuiz, buildQuizBundle } from '$/../test/factories/quiz.factory';
 import { createTestUser } from '$/../test/factories/user.factory';
 import { createAuthenticatedTestApp } from '$/../test/helpers';
@@ -5,6 +9,7 @@ import { NotFoundError, ValidationError } from '$/core/infrastructure/errors';
 import type { User } from '$/generated/prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatService } from '../chat.service';
+import type { ValidatedUIMessage } from '../message.schemas';
 import quizRouter from '../quiz.routes';
 import { QuizService } from '../quiz.service';
 
@@ -23,6 +28,8 @@ vi.mock('../chat.service', () => {
   const Service = vi.fn();
   Service.prototype.streamResponse = vi.fn();
   Service.prototype.stringToPersistMessageInput = vi.fn();
+  Service.prototype.getActiveChat = vi.fn();
+  Service.prototype.loadHistory = vi.fn();
   return { ChatService: Service };
 });
 
@@ -295,6 +302,123 @@ describe('Quiz Routes', () => {
         body: JSON.stringify({
           title: 'New Title',
         }),
+      });
+
+      expect(res.status).toBe(404);
+      const body = await res.json();
+      expect(body).toMatchObject({
+        ok: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found',
+        },
+      });
+    });
+  });
+
+  describe('GET /api/quiz/:id/chat', () => {
+    it('should return active chat with message history', async () => {
+      const mockBundle = buildQuizChatBundle({
+        chatCount: 1,
+        messagesPerChat: 2,
+        overrides: {
+          quiz: { userId: mockUser.id },
+        },
+      });
+      const mockChat = mockBundle.quizChats[0];
+
+      // Create proper ValidatedUIMessage objects
+      const mockValidatedMessages: ValidatedUIMessage[] = Array.from({
+        length: 2,
+      }).map(() =>
+        buildUIMessage({
+          metadata: {
+            createdAt: new Date(),
+            quizChatId: mockChat.id,
+          },
+        })
+      );
+
+      vi.mocked(ChatService.prototype.getActiveChat).mockResolvedValue(
+        mockChat
+      );
+      vi.mocked(ChatService.prototype.loadHistory).mockResolvedValue(
+        mockValidatedMessages
+      );
+
+      const res = await app.request('/api/quiz/quiz-123/chat', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toEqual({
+        ok: true,
+        data: {
+          chat: {
+            ...mockChat,
+            createdAt: mockChat.createdAt.toISOString(),
+            updatedAt: mockChat.updatedAt.toISOString(),
+          },
+          messages: mockValidatedMessages.map(msg => ({
+            ...msg,
+            metadata: {
+              ...msg.metadata,
+              createdAt: msg.metadata.createdAt.toISOString(),
+            },
+          })),
+        },
+      });
+
+      expect(ChatService.prototype.getActiveChat).toHaveBeenCalledWith(
+        'quiz-123'
+      );
+      expect(ChatService.prototype.loadHistory).toHaveBeenCalledWith(
+        mockChat.id
+      );
+    });
+
+    it('should handle quiz with no existing chat', async () => {
+      const mockChat = buildQuizChatBundle({
+        chatCount: 1,
+        messagesPerChat: 0,
+        overrides: {
+          quiz: { userId: mockUser.id },
+        },
+      }).quizChats[0];
+
+      vi.mocked(ChatService.prototype.getActiveChat).mockResolvedValue(
+        mockChat
+      );
+      vi.mocked(ChatService.prototype.loadHistory).mockResolvedValue([]);
+
+      const res = await app.request('/api/quiz/quiz-456/chat', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toEqual({
+        ok: true,
+        data: {
+          chat: {
+            ...mockChat,
+            createdAt: mockChat.createdAt.toISOString(),
+            updatedAt: mockChat.updatedAt.toISOString(),
+          },
+          messages: [],
+        },
+      });
+    });
+
+    it('should return 404 when quiz not found', async () => {
+      const notFoundError = new NotFoundError('Quiz');
+      vi.mocked(ChatService.prototype.getActiveChat).mockRejectedValue(
+        notFoundError
+      );
+
+      const res = await app.request('/api/quiz/non-existent/chat', {
+        method: 'GET',
       });
 
       expect(res.status).toBe(404);
