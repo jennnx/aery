@@ -62,9 +62,8 @@ const quizFactory = Factory.define<Quiz>(({ associations }) => {
     targetAudience: faker.lorem.paragraph({ min: 1, max: 2 }),
     createdAt: new Date(),
     updatedAt: new Date(),
-    businessProfileId:
-      associations.businessProfileId || faker.string.alphanumeric(25),
-    userId: associations.userId || faker.string.alphanumeric(25),
+    businessProfileId: associations.businessProfileId || createId(),
+    userId: associations.userId || createId(),
     quizIdeaId: associations.quizIdeaId || null,
   };
 });

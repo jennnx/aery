@@ -91,7 +91,6 @@ export class ChatService {
 
     if (!saveOk) {
       this.logger.error(savedMessage, 'Failed to save message');
-      // this is already of type AppError
       throw new AppError('MESSAGE_SAVE_FAILED', 'Failed to save message');
     }
 
@@ -161,7 +160,10 @@ export class ChatService {
     );
 
     if (!ok) {
-      throw new AppError('Failed to verify quiz ownership', quiz.message);
+      throw new AppError(
+        'QUIZ_VERIFICATION_FAILED',
+        'Failed to verify quiz ownership'
+      );
     }
     if (!quiz) {
       throw new NotFoundError('Quiz');
