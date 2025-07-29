@@ -96,10 +96,11 @@ describe('QuizChat Model Relations (Integration)', () => {
         chatMessages.map(msg =>
           prisma.chatMessage.create({
             data: {
-              ...msg,
+              id: msg.id,
+              role: msg.role,
+              parts: msg.parts as InputJsonValue,
               quizChatId: createdChats[chatIndex].id,
-              content: msg.content as InputJsonValue,
-              metadata: msg.metadata as InputJsonValue,
+              createdAt: msg.createdAt,
             },
           })
         )

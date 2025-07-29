@@ -1,7 +1,7 @@
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createOpenAI } from '@ai-sdk/openai';
-import type { LanguageModelV1 } from '@ai-sdk/provider';
+import type { LanguageModelV2 } from '@ai-sdk/provider';
 import type { loadEnv } from '../infrastructure/env';
 
 /**
@@ -12,20 +12,20 @@ import type { loadEnv } from '../infrastructure/env';
  */
 interface LLMCollection {
   openai: {
-    'o4-mini': LanguageModelV1;
-    o3: LanguageModelV1;
-    'gpt-4.1-mini': LanguageModelV1;
+    'o4-mini': LanguageModelV2;
+    o3: LanguageModelV2;
+    'gpt-4.1-mini': LanguageModelV2;
   };
   google: {
-    'gemini-2.0-flash-lite': LanguageModelV1;
-    'gemini-2.0-flash': LanguageModelV1;
-    'gemini-2.5-flash-preview-05-20': LanguageModelV1;
-    'gemini-2.5-pro-preview-06-05': LanguageModelV1;
-    'gemini-2.5-flash-lite-preview-06-17': LanguageModelV1;
+    'gemini-2.0-flash-lite': LanguageModelV2;
+    'gemini-2.0-flash': LanguageModelV2;
+    'gemini-2.5-flash-preview-05-20': LanguageModelV2;
+    'gemini-2.5-pro-preview-06-05': LanguageModelV2;
+    'gemini-2.5-flash-lite-preview-06-17': LanguageModelV2;
   };
   claude: {
-    'claude-4-opus': LanguageModelV1;
-    'claude-4-sonnet': LanguageModelV1;
+    'claude-4-opus': LanguageModelV2;
+    'claude-4-sonnet': LanguageModelV2;
   };
 }
 
@@ -45,8 +45,8 @@ export function createLLMs(env: ReturnType<typeof loadEnv>): LLMCollection {
 
   return {
     openai: {
-      'o4-mini': openaiProvider('o4-mini', { reasoningEffort: 'high' }),
-      o3: openaiProvider('o3', { reasoningEffort: 'high' }),
+      'o4-mini': openaiProvider('o4-mini'),
+      o3: openaiProvider('o3'),
       'gpt-4.1-mini': openaiProvider('gpt-4.1-mini'),
     },
     google: {

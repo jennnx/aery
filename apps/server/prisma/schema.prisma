@@ -10,9 +10,10 @@ generator client {
 }
 
 generator zod {
-  provider         = "pnpx zod-prisma-types"
-  output           = "../src/generated/prisma/zod"
-  prismaClientPath = "$/generated/prisma/client"
+  provider          = "pnpx zod-prisma-types"
+  output            = "../src/generated/prisma/zod"
+  prismaClientPath  = "$/generated/prisma/client"
+  useTypeAssertions = true
 }
 
 datasource db {

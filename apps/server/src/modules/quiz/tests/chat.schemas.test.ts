@@ -1,10 +1,11 @@
+import { createId } from '@paralleldrive/cuid2';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { DeltaContentSchema, GuardResponseSchema } from '../chat.schemas';
 import {
-  DeltaContentSchema,
-  GuardResponseSchema,
-  PersistMessageInputSchema,
-} from '../chat.schemas';
+  persistMessageInputSchema,
+  validatedUiMessageSchema,
+} from '../message.schemas';
 
 describe('Chat Schemas', () => {
   it('validates GuardResponse', () => {
@@ -19,23 +20,54 @@ describe('Chat Schemas', () => {
   });
 
   it('validates PersistMessageInput', () => {
-    const validString = {
-      quizChatId: 'clh3sa0fl0000qzrm5qwqe4mq',
+    const validInput = {
+      quizChatId: createId(),
       role: 'user',
-      content: 'Test',
+      parts: [
+        {
+          type: 'text',
+          text: 'Test message',
+        },
+      ],
     };
-    expect(() => PersistMessageInputSchema.parse(validString)).not.toThrow();
+    expect(() => persistMessageInputSchema.parse(validInput)).not.toThrow();
 
-    const validArray = {
-      quizChatId: 'clh3sa0fl0000qzrm5qwqe4mq',
-      role: 'assistant',
-      content: [{ type: 'text', text: 'Response' }],
-      metadata: { partial: true },
+    const validAssistant = {
+      quizChatId: createId(),
+      role: 'assistant' as const,
+      parts: [
+        {
+          type: 'text' as const,
+          text: 'Response message',
+          providerMetadata: {},
+        },
+      ],
     };
-    expect(() => PersistMessageInputSchema.parse(validArray)).not.toThrow();
+    expect(() => persistMessageInputSchema.parse(validAssistant)).not.toThrow();
 
-    const invalidRole = { ...validString, role: 'invalid' };
-    expect(() => PersistMessageInputSchema.parse(invalidRole)).toThrow(
+    const invalidRole = { ...validInput, role: 'invalid' };
+    expect(() => persistMessageInputSchema.parse(invalidRole)).toThrow(
+      z.ZodError
+    );
+  });
+
+  it('validates ValidatedUIMessage', () => {
+    const validMessage = {
+      id: 'msg_123',
+      role: 'user',
+      parts: [
+        {
+          type: 'text',
+          text: 'Hello world',
+          providerMetadata: {},
+        },
+      ],
+      metadata: { createdAt: new Date(), quizChatId: createId() },
+    };
+    expect(() => validatedUiMessageSchema.parse(validMessage)).not.toThrow();
+
+    const invalidRole = { ...validMessage, role: 'invalid' };
+    expect(() => validatedUiMessageSchema.parse(invalidRole)).toThrow(
       z.ZodError
     );
   });

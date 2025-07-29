@@ -61,14 +61,14 @@ export const errorHandler = (): ErrorHandler<AppContext> => {
     }
 
     if (err instanceof ZodError) {
-      logger.warn({ ...errorContext, errors: err.errors }, 'Validation error');
+      logger.warn({ ...errorContext, errors: err.issues }, 'Validation error');
       return c.json(
         {
           ok: false,
           error: {
             code: 'VALIDATION_ERROR',
             message: 'Invalid request data',
-            details: err.errors,
+            details: err.issues,
             requestId,
           },
         },

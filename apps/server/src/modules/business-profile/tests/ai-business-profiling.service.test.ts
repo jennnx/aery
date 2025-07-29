@@ -71,7 +71,7 @@ describe('AIBusinessProfilingService', () => {
       vi.mocked(generateObject).mockResolvedValueOnce({
         object: mockBusinessProfileData,
         finishReason: 'stop',
-        usage: { promptTokens: 100, completionTokens: 50, totalTokens: 150 },
+        usage: { inputTokens: 100, outputTokens: 50, totalTokens: 150 },
       } as unknown as GenerateObjectResult<BusinessProfileData>);
 
       const result = await service.translateToBusinessProfileData(
@@ -100,7 +100,7 @@ describe('AIBusinessProfilingService', () => {
       vi.mocked(generateObject).mockResolvedValueOnce({
         object: mockBusinessProfileData,
         finishReason: 'stop',
-        usage: { promptTokens: 100, completionTokens: 50, totalTokens: 150 },
+        usage: { inputTokens: 100, outputTokens: 50, totalTokens: 150 },
       } as unknown as GenerateObjectResult<BusinessProfileData>);
 
       const result = await service.translateToBusinessProfileData(
@@ -188,7 +188,7 @@ describe('AIBusinessProfilingService', () => {
       vi.mocked(generateObject).mockResolvedValueOnce({
         object: mockBusinessProfileData,
         finishReason: 'stop',
-        usage: { promptTokens: 100, completionTokens: 50, totalTokens: 150 },
+        usage: { inputTokens: 100, outputTokens: 50, totalTokens: 150 },
       } as unknown as GenerateObjectResult<BusinessProfileData>);
 
       await service.translateToBusinessProfileData(

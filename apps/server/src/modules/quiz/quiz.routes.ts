@@ -3,7 +3,6 @@ import type { AppBindings, AppContext } from '$/core/app/types';
 import { safe } from '$/core/infrastructure/safe';
 import { zValidator } from '@hono/zod-validator';
 import type { Hono } from 'hono';
-import { stream } from 'hono/streaming';
 import { ChatStreamRequestSchema } from './chat.schemas';
 import { ChatService } from './chat.service';
 import {
@@ -82,6 +81,7 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     return c.json({ ok: true, data: quiz });
   })
   // POST /quiz/:id/chat - Stream chat response
+  // TODO: Eventually, we'll add support for files + images
   .post('/:id/chat', zValidator('json', ChatStreamRequestSchema), async c => {
     const quizId = c.req.param('id');
     const { message } = c.req.valid('json');
@@ -89,15 +89,13 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     // Get ChatService instance from context
     const chatService = c.get('chatService');
 
+    const input = await chatService.stringToPersistMessageInput(
+      message,
+      quizId
+    );
+
     // Get the text stream from ChatService
-    const textStream = await chatService.streamResponse(quizId, message);
-
-    // Set header for AI SDK compatibility
-    c.header('X-Vercel-AI-Data-Stream', 'v1');
-    c.header('Content-Type', 'text/plain; charset=utf-8');
-
-    // Stream the response using Hono's stream helper - exact pattern from AI SDK docs
-    return stream(c, stream => stream.pipe(textStream));
+    return await chatService.streamResponse(quizId, input);
   });
 
 export default quizRouter;

@@ -1,6 +1,9 @@
 // src/test/factories/quiz-chat.factory.ts
 import type { ChatMessage, Quiz, QuizChat } from '$/generated/prisma/client';
+import type { PersistMessageInput } from '$/modules/quiz/message.schemas';
 import { faker } from '@faker-js/faker';
+import { createId } from '@paralleldrive/cuid2';
+import type { UIMessage } from 'ai';
 import { Factory } from 'fishery';
 import type { buildBusinessProfile } from './business-profile.factory';
 import type { buildQuizIdea } from './quiz-idea.factory';
@@ -8,45 +11,30 @@ import { buildQuizBundle } from './quiz.factory'; // Reuse for base Quiz depende
 import type { createTestUser } from './user.factory';
 
 /**
- * ChatMessage factory
+ * ChatMessage factory - creates AI SDK v5 compatible messages with parts arrays
  */
 const chatMessageFactory = Factory.define<ChatMessage>(({ associations }) => {
-  // Realistic SDK-like roles
-  const role = faker.helpers.arrayElement([
-    'user',
-    'assistant',
-    'system',
-    'tool',
-  ]);
+  // AI SDK v5 roles
+  const role = faker.helpers.arrayElement(['user', 'assistant', 'system']);
 
-  // Realistic content: 70% chance simple string, 30% array of Parts (e.g., text + tool_call)
-  const content = faker.datatype.boolean(0.7)
-    ? faker.lorem.sentence() // Simple string
-    : [
-        // Array of Parts
-        { type: 'text', text: faker.lorem.sentence() },
-        faker.datatype.boolean()
-          ? {
-              type: 'tool_call',
-              id: faker.string.alphanumeric(8),
-              function: { name: 'example_tool', arguments: '{}' },
-            }
-          : {},
-      ].filter(Boolean); // Filter undefined for optional tool
+  // Create parts array following AI SDK v5 structure
+  const parts = [
+    {
+      type: 'text',
+      text: faker.lorem.sentence(),
+      providerMetadata: {},
+    },
+  ];
 
-  // Optional metadata: 50% chance, with SDK-like extras (e.g., error or tool_results)
-  const metadata = faker.datatype.boolean(0.5)
-    ? faker.helpers.arrayElement([
-        { error: 'Timeout' },
-        { tool_results: [{ id: faker.string.alphanumeric(8), result: '{}' }] },
-        null, // Or empty
-      ])
+  // Optional metadata
+  const metadata = faker.datatype.boolean(0.3)
+    ? { source: 'test', timestamp: new Date().toISOString() }
     : {};
 
   return {
-    id: faker.string.alphanumeric(25), // Mock CUID
+    id: createId(),
     role,
-    content,
+    parts, // AI SDK v5 parts array structure
     metadata,
     createdAt: new Date(),
     quizChatId: associations.quizChatId || faker.string.alphanumeric(25),
@@ -57,7 +45,7 @@ const chatMessageFactory = Factory.define<ChatMessage>(({ associations }) => {
  * QuizChat factory
  */
 const quizChatFactory = Factory.define<QuizChat>(({ associations }) => ({
-  id: faker.string.alphanumeric(25), // Mock CUID
+  id: createId(),
   quizId: associations.quizId || faker.string.alphanumeric(25),
   isActive: faker.datatype.boolean(),
   createdAt: new Date(),
@@ -65,12 +53,46 @@ const quizChatFactory = Factory.define<QuizChat>(({ associations }) => ({
 }));
 
 /**
- * Build a ChatMessage in-memory
+ * Build a ChatMessage in-memory with AI SDK v5 structure
  */
 export function buildChatMessage(
   overrides?: Partial<ChatMessage>
 ): ChatMessage {
   return chatMessageFactory.build(overrides);
+}
+
+/**
+ * Build a UIMessage for testing (AI SDK v5 format)
+ */
+export function buildUIMessage(overrides?: Partial<UIMessage>): UIMessage {
+  return {
+    id: faker.string.alphanumeric(10),
+    role: 'user',
+    parts: [
+      {
+        type: 'text',
+        text: faker.lorem.sentence(),
+        providerMetadata: {},
+      },
+    ],
+    ...overrides,
+  };
+}
+
+export function buildPersistMessageInput(
+  overrides?: Partial<PersistMessageInput>
+): PersistMessageInput {
+  return {
+    quizChatId: createId(),
+    role: 'user',
+    parts: [
+      {
+        type: 'text',
+        text: faker.lorem.sentence(),
+      },
+    ],
+    ...overrides,
+  };
 }
 
 /**

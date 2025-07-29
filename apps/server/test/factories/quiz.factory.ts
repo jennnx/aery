@@ -6,6 +6,7 @@ import {
   ResultType,
 } from '$/generated/prisma/client';
 import { faker } from '@faker-js/faker';
+import { createId } from '@paralleldrive/cuid2';
 import { Factory } from 'fishery';
 import { buildBusinessProfile } from './business-profile.factory';
 import { buildQuizIdea } from './quiz-idea.factory';
@@ -46,7 +47,7 @@ const quizFactory = Factory.define<Quiz>(({ associations }) => {
   const slug = `${faker.helpers.slugify(title).toLowerCase()}-${faker.string.alphanumeric(6).toLowerCase()}`;
 
   return {
-    id: faker.string.alphanumeric(25), // Mock CUID format
+    id: createId(),
     title,
     slug,
     status: faker.helpers.arrayElement(Object.values(QuizStatus)),
@@ -61,9 +62,8 @@ const quizFactory = Factory.define<Quiz>(({ associations }) => {
     targetAudience: faker.lorem.paragraph({ min: 1, max: 2 }),
     createdAt: new Date(),
     updatedAt: new Date(),
-    businessProfileId:
-      associations.businessProfileId || faker.string.alphanumeric(25),
-    userId: associations.userId || faker.string.alphanumeric(25),
+    businessProfileId: associations.businessProfileId || createId(),
+    userId: associations.userId || createId(),
     quizIdeaId: associations.quizIdeaId || null,
   };
 });

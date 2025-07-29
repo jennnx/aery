@@ -7,27 +7,40 @@ import type { Logger } from '$/core/infrastructure/logger';
 import { safe } from '$/core/infrastructure/safe';
 import type { LLMs } from '$/core/services/llms';
 import type { PrismaClient, User } from '$/generated/prisma/client';
-import type { ChatMessage, QuizChat } from '$/generated/prisma/zod'; // Generated Zod/Types for models
-import type { LanguageModelV1 } from '@ai-sdk/provider';
-import { generateObject, streamText } from 'ai';
-import type { CoreMessage } from 'ai';
+import type { LanguageModelV2 } from '@ai-sdk/provider';
+import { convertToModelMessages, generateObject, streamText } from 'ai';
 import {
   deltaMessage,
   guardPrompt,
   initialUserMessage,
   systemMessage,
 } from './chat.prompts';
+import { GuardResponseSchema } from './chat.schemas';
 import {
-  type GuardResponse,
-  GuardResponseSchema,
   type PersistMessageInput,
-} from './chat.schemas';
+  type ValidatedUIMessage,
+  type ValidatedUIMessagePart,
+  persistMessageInputSchema,
+} from './message.schemas';
 import type { Quiz, QuizSettings } from './quiz.schemas';
 
+interface StreamingContext {
+  chatId: string;
+  quiz: Quiz;
+  history: ValidatedUIMessage[];
+}
+
+/**
+ * Chat Service for AI SDK v5
+ *
+ * Handles chat operations with clear separation between:
+ * - Quiz logic (ownership, settings)
+ * - Chat logic (messages, streaming)
+ * - Database operations (save/load with proper typing)
+ */
 export class ChatService {
-  private smallModel: LanguageModelV1;
-  private mediumModel: LanguageModelV1;
-  private largeModel: LanguageModelV1;
+  private smallModel: LanguageModelV2;
+  private mediumModel: LanguageModelV2;
 
   constructor(
     private prisma: PrismaClient,
@@ -36,18 +49,112 @@ export class ChatService {
     private user: User,
     private activeBusinessProfileId: string
   ) {
+    // Initialize AI models
     this.smallModel =
       this.llms.google['gemini-2.5-flash-lite-preview-06-17'] ??
       this.llms.openai['gpt-4.1-mini'];
     this.mediumModel =
       this.llms.google['gemini-2.5-flash-preview-05-20'] ??
       this.llms.openai['gpt-4.1-mini'];
-    // User large model in future diff where deep-thinking is required
-    this.largeModel = this.llms.openai['o4-mini'];
+  }
+
+  // =====================================================================
+  // PLACEHOLDER METHODS (TO BE IMPLEMENTED LAST)
+  // =====================================================================
+
+  /**
+   * Saves a message to the database
+   * @returns ValidatedUIMessage
+   */
+  async saveMessage(input: PersistMessageInput): Promise<ValidatedUIMessage> {
+    this.logger.debug(
+      { quizChatId: input.quizChatId },
+      'Saving message to database'
+    );
+
+    /**
+     * A lot of magic happens on this line.
+     * The `persistMessageInputSchema` is a Zod schema validates everything, including the deeply
+     * nested and complicated 'parts' array.
+     * If anything like the `role` or parts array is in an invalid state, the parse will fail.
+     */
+    const [parseOk, validatedInput] = await safe(
+      persistMessageInputSchema.parseAsync(input)
+    );
+
+    if (!parseOk) {
+      throw new ValidationError(
+        `Invalid message input: ${validatedInput.message}`
+      );
+    }
+
+    const [saveOk, savedMessage] = await safe(
+      this.prisma.chatMessage.create({
+        data: validatedInput,
+      })
+    );
+
+    if (!saveOk) {
+      this.logger.error(savedMessage, 'Failed to save message');
+      throw new AppError('MESSAGE_SAVE_FAILED', 'Failed to save message');
+    }
+
+    // Since we did a thorough safeParse above, we can confidently cast the message to the correct type.
+    return {
+      id: savedMessage.id,
+      role: savedMessage.role as 'system' | 'user' | 'assistant',
+      metadata: {
+        createdAt: savedMessage.createdAt,
+        quizChatId: savedMessage.quizChatId,
+      },
+      parts: savedMessage.parts as ValidatedUIMessagePart[],
+    };
   }
 
   /**
-   * Verify quiz exists and belongs to current user/business profile.
+   * Load chat history from database and convert to ValidatedUIMessage array
+   * @returns ValidatedUIMessage[]
+   */
+  async loadHistory(quizChatId: string): Promise<ValidatedUIMessage[]> {
+    this.logger.debug({ quizChatId }, 'Loading chat history from database');
+
+    const [ok, messages] = await safe(
+      this.prisma.chatMessage.findMany({
+        where: {
+          quizChatId,
+        },
+        orderBy: {
+          createdAt: 'asc',
+        },
+      })
+    );
+
+    if (!ok) {
+      this.logger.error(messages, 'Failed to load history');
+      throw new AppError('FAILED_TO_LOAD_HISTORY', 'Failed to load history');
+    }
+
+    // When we persist messages using the `saveMessage` method, we ensure at runtime that all fields
+    // are in the correct shape. Thus, we can confidently cast the message to the correct type.
+    const transformed = messages.map(message => ({
+      id: message.id,
+      role: message.role as 'system' | 'user' | 'assistant',
+      metadata: {
+        createdAt: message.createdAt,
+        quizChatId: message.quizChatId,
+      },
+      parts: message.parts as ValidatedUIMessagePart[],
+    }));
+
+    return transformed;
+  }
+
+  // =====================================================================
+  // QUIZ OWNERSHIP & VERIFICATION UTILITIES
+  // =====================================================================
+
+  /**
+   * Verify quiz exists and belongs to current user/business profile
    */
   private async verifyQuizOwnership(quizId: string): Promise<Quiz> {
     const [ok, quiz] = await safe(
@@ -61,7 +168,10 @@ export class ChatService {
     );
 
     if (!ok) {
-      throw new AppError('Failed to verify quiz', quiz.message);
+      throw new AppError(
+        'QUIZ_VERIFICATION_FAILED',
+        'Failed to verify quiz ownership'
+      );
     }
     if (!quiz) {
       throw new NotFoundError('Quiz');
@@ -70,13 +180,22 @@ export class ChatService {
     return quiz;
   }
 
-  /**
-   * Get the active chat for a quiz, or create a new one if none exists.
-   */
-  async getActiveChat(quizId: string): Promise<QuizChat> {
-    this.logger.debug({ quizId }, 'Fetching active chat for quiz');
+  // =====================================================================
+  // ACTIVE CHAT MANAGEMENT
+  // =====================================================================
 
-    const [ok, existingChatResult] = await safe(
+  /**
+   * Ensure only one active chat exists for a quiz
+   * Get existing active chat or create a new one
+   */
+  async ensureActiveChat(quizId: string) {
+    this.logger.debug({ quizId }, 'Ensuring active chat for quiz');
+
+    // First verify quiz ownership
+    await this.verifyQuizOwnership(quizId);
+
+    // Look for existing active chat
+    const [findOk, existingChat] = await safe(
       this.prisma.quizChat.findFirst({
         where: {
           quizId,
@@ -89,31 +208,29 @@ export class ChatService {
       })
     );
 
-    if (!ok) {
-      throw new AppError(
-        'Failed to get active chat',
-        existingChatResult.message
-      );
+    if (!findOk) {
+      throw new AppError('ACTIVE_CHAT_NOT_FOUND', 'Failed to find active chat');
     }
 
-    if (existingChatResult) {
-      return existingChatResult;
+    if (existingChat) {
+      return existingChat;
     }
 
-    // No active chat; create new
-    return this.createNewChat(quizId);
+    // No active chat found, create a new one
+    return this.createNewActiveChat(quizId);
   }
 
   /**
-   * Create a new active chat for the quiz.
+   * Create a new active chat, ensuring previous chats are deactivated
    */
-  async createNewChat(quizId: string): Promise<QuizChat> {
-    this.logger.debug({ quizId }, 'Creating new chat for quiz');
+  private async createNewActiveChat(quizId: string) {
+    this.logger.debug({ quizId }, 'Creating new active chat');
 
-    // Verify quiz exists and belongs to user/profile
-    await this.verifyQuizOwnership(quizId);
+    // Deactivate any existing chats first
+    await this.deactivatePreviousChats(quizId);
 
-    const [createOk, newChatResult] = await safe(
+    // Create new active chat
+    const [createOk, newChat] = await safe(
       this.prisma.quizChat.create({
         data: {
           quizId,
@@ -123,93 +240,81 @@ export class ChatService {
     );
 
     if (!createOk) {
-      throw new AppError('Failed to create new chat', newChatResult.message);
+      throw new AppError(
+        'CHAT_CREATION_FAILED',
+        'Failed to create new active chat'
+      );
     }
 
-    return newChatResult;
+    return newChat;
   }
 
   /**
-   * Fetch latest quiz for chat settings snapshot.
+   * Deactivate all previous chats for a quiz to maintain single active chat constraint
    */
-  async getQuizForChat(quizId: string): Promise<Quiz> {
-    this.logger.debug({ quizId }, 'Fetching quiz for chat settings');
-    return this.verifyQuizOwnership(quizId);
-  }
-
-  /**
-   * Persist a message to the chat (user/assistant/system).
-   */
-  async persistMessage(input: PersistMessageInput): Promise<ChatMessage> {
-    this.logger.debug({ quizChatId: input.quizChatId }, 'Persisting message');
-
-    // Verify chat exists and belongs to quiz/user
-    const [chatOk, chatResult] = await safe(
-      this.prisma.quizChat.findUnique({
-        where: { id: input.quizChatId },
-        include: {
-          quiz: {
-            select: {
-              userId: true,
-              businessProfileId: true,
-            },
-          },
-        },
-      })
-    );
-
-    if (!chatOk) {
-      throw new AppError('Failed to verify chat ownership', chatResult.message);
-    }
-    if (
-      !chatResult ||
-      chatResult.quiz.userId !== this.user.id ||
-      chatResult.quiz.businessProfileId !== this.activeBusinessProfileId
-    ) {
-      throw new NotFoundError('QuizChat');
-    }
-
-    const [msgOk, msgResult] = await safe(
-      this.prisma.chatMessage.create({
-        data: {
-          quizChatId: input.quizChatId,
-          role: input.role,
-          content: input.content ?? {},
-          metadata: input.metadata ?? {},
-        },
-      })
-    );
-
-    if (!msgOk) {
-      throw new AppError('Failed to persist message', msgResult.message);
-    }
-
-    return msgResult;
-  }
-
-  /**
-   * Load sorted history for a chat (source of truth).
-   */
-  async loadHistory(quizChatId: string): Promise<ChatMessage[]> {
-    this.logger.debug({ quizChatId }, 'Loading chat history');
-
+  private async deactivatePreviousChats(quizId: string): Promise<void> {
     const [ok, result] = await safe(
-      this.prisma.chatMessage.findMany({
-        where: { quizChatId },
-        orderBy: { createdAt: 'asc' },
+      this.prisma.quizChat.updateMany({
+        where: {
+          quizId,
+          isActive: true,
+        },
+        data: {
+          isActive: false,
+        },
       })
     );
 
     if (!ok) {
-      throw new AppError('Failed to load chat history', result.message);
+      throw new AppError(
+        'PREVIOUS_CHATS_DEACTIVATION_FAILED',
+        'Failed to deactivate previous chats'
+      );
     }
 
-    return result;
+    if (result.count > 0) {
+      this.logger.debug(
+        { quizId, deactivatedCount: result.count },
+        'Deactivated previous chats'
+      );
+    }
   }
 
-  async checkInput(content: string): Promise<GuardResponse> {
-    this.logger.debug('Running guard check on input');
+  // =====================================================================
+  // INPUT VALIDATION & DELTA HANDLING
+  // =====================================================================
 
+  /**
+   * Validate UIMessage structure and content using Zod schemas and AI guard
+   * @throws ValidationError if message is invalid
+   */
+  async validateUserMessage(userMessage: PersistMessageInput): Promise<void> {
+    // Use Zod schema validation instead of manual checks
+    const parseResult = persistMessageInputSchema.safeParse(userMessage);
+    if (!parseResult.success) {
+      throw new ValidationError(
+        `Invalid message structure: ${parseResult.error.message}`
+      );
+    }
+
+    // Extract text content for guard validation
+    const textParts = userMessage.parts
+      .filter(part => part.type === 'text')
+      .map(part => part.text)
+      .filter(text => text.trim())
+      .join('\n\n');
+
+    if (textParts.trim()) {
+      await this.validateTextContent(textParts);
+    }
+
+    return;
+  }
+
+  /**
+   * Validate text content using AI guard model
+   */
+  private async validateTextContent(content: string): Promise<void> {
     const prompt = guardPrompt(content);
 
     const [ok, result] = await safe(
@@ -232,146 +337,255 @@ export class ChatService {
         `Input rejected: ${guard.reason ?? 'Inappropriate content'}`
       );
     }
-
-    return guard;
   }
 
   /**
-   * Given a user message, build an array of messages for the LLM's argument
-   */
-  buildFullMessagesArray(
-    history: ChatMessage[],
-    userContent?: string
-  ): CoreMessage[] {
-    const fullHistory: CoreMessage[] = history.map(
-      msg =>
-        ({
-          role: msg.role,
-          content: msg.content,
-        }) as CoreMessage
-    );
-
-    const messages: CoreMessage[] = [...fullHistory];
-
-    if (userContent) {
-      messages.push({ role: 'user', content: userContent });
-    }
-
-    return messages;
-  }
-
-  /**
-   * Add and persist a delta as prefixed 'user' message to active chat.
+   * Add delta message when user manually edits quiz settings
+   * Only persists if chat has started (has history)
    */
   async addDeltaMessage(
     quizId: string,
     deltas: Partial<QuizSettings>
-  ): Promise<ChatMessage | null> {
+  ): Promise<void> {
     if (Object.keys(deltas).length === 0) {
       throw new ValidationError('No deltas provided');
     }
 
-    const chat = await this.getActiveChat(quizId);
+    const chat = await this.ensureActiveChat(quizId);
     const history = await this.loadHistory(chat.id);
+
+    // Skip delta if chat hasn't started yet (no history)
     if (history.length === 0) {
       this.logger.debug(
         { quizId },
         'Skipping delta persist; no chat started, using snapshot'
       );
-      return null;
+      return;
     }
 
+    // Create delta message using existing prompt function
     const deltaContent = deltaMessage(deltas);
-
-    const input: PersistMessageInput = {
+    const deltaInput: PersistMessageInput = {
       quizChatId: chat.id,
       role: 'user',
-      content: deltaContent,
-      metadata: { type: 'delta' },
+      parts: [
+        {
+          type: 'text',
+          text: deltaContent,
+          providerMetadata: {},
+        },
+      ],
     };
 
-    return this.persistMessage(input);
+    await this.saveMessage(deltaInput);
+  }
+
+  // =====================================================================
+  // STREAMING ARCHITECTURE
+  // =====================================================================
+
+  /**
+   * Prepare streaming context with chat, quiz, and history
+   */
+  async prepareStreamingContext(quizId: string): Promise<StreamingContext> {
+    this.logger.debug({ quizId }, 'Preparing streaming context');
+
+    // Get quiz and active chat
+    const quiz = await this.verifyQuizOwnership(quizId);
+    const chat = await this.ensureActiveChat(quizId);
+    const history = await this.loadHistory(chat.id);
+
+    return {
+      chatId: chat.id,
+      quiz,
+      history,
+    };
   }
 
   /**
-   * Given a user input string, stream a response from the LLM back to the user.
-   * Ensuring persistence of the iniital system message (if needed) and the user message.
-   * @param quizId - The ID of the quiz to stream a response for.
-   * @param userContent - The user's content to stream a response for.
-   * @returns A readable stream of the response from the LLM.
+   * Prepare messages for persistence and LLM call
    */
-  async streamResponse(quizId: string, userContent: string) {
-    this.logger.debug({ quizId }, 'Starting chat response');
+  async prepareMessages(
+    context: StreamingContext,
+    userMessage: PersistMessageInput
+  ): Promise<PersistMessageInput[]> {
+    this.logger.debug(
+      { chatId: context.chatId },
+      'Preparing messages for stream'
+    );
 
-    // short circuit if user content is inappropriate
-    await this.checkInput(userContent);
+    const messagesToPersist: PersistMessageInput[] = [];
 
-    const chat = await this.getActiveChat(quizId);
-    let history = await this.loadHistory(chat.id);
-    const quiz = await this.getQuizForChat(quizId);
+    // Add initial system message if this is the first interaction
+    if (context.history.length === 0) {
+      const initialContent = `*System Message: ${this.buildInitialSystemMessage(context.quiz)}*`;
 
-    const toPersist: PersistMessageInput[] = [];
-
-    if (history.length === 0) {
-      const initialContent = `*Initial System: ${initialUserMessage({
-        title: quiz.title,
-        campaignObjective: quiz.campaignObjective,
-        quizObjective: quiz.quizObjective,
-        targetAudience: quiz.targetAudience,
-      })}*`;
-      toPersist.push({
-        quizChatId: chat.id,
+      messagesToPersist.push({
+        quizChatId: context.chatId,
         role: 'user',
-        content: initialContent,
-        metadata: { type: 'initial_user_message' },
+        parts: [
+          {
+            type: 'text',
+            text: initialContent,
+            providerMetadata: {},
+          },
+        ],
       });
     }
 
-    toPersist.push({
-      quizChatId: chat.id,
-      role: 'user',
-      content: userContent,
-    });
+    messagesToPersist.push(userMessage);
 
-    for (const input of toPersist) {
-      await this.persistMessage(input);
-    }
-
-    // Append in-memory (no reload; we know what we persisted)
-    history = [
-      ...history,
-      ...toPersist.map(input => ({
-        id: '', // Temp, not needed for prompt
-        role: input.role,
-        content: input.content,
-        metadata: input.metadata ?? {},
-        createdAt: new Date(),
-        quizChatId: chat.id,
-      })),
-    ];
-
-    const messages = this.buildFullMessagesArray(history);
-    return this._streamResponse(chat.id, messages);
+    return messagesToPersist;
   }
 
-  async _streamResponse(chatId: string, messages: CoreMessage[]) {
-    // ! Typescript/Linter is wrong below; streamText *does* return a promise
-    const { textStream } = await streamText({
+  /**
+   * Build initial system message for quiz context
+   */
+  private buildInitialSystemMessage(quiz: Quiz): string {
+    return initialUserMessage({
+      title: quiz.title,
+      campaignObjective: quiz.campaignObjective,
+      quizObjective: quiz.quizObjective,
+      targetAudience: quiz.targetAudience,
+    });
+  }
+
+  /**
+   * Persist multiple messages to database
+   */
+  async persistMessages(
+    messages: PersistMessageInput[]
+  ): Promise<ValidatedUIMessage[]> {
+    this.logger.debug(
+      { count: messages.length },
+      'Persisting messages to database'
+    );
+
+    const persistedMessages = await Promise.all(
+      messages.map(message => this.saveMessage(message))
+    );
+
+    return persistedMessages;
+  }
+
+  // =====================================================================
+  // PUBLIC API METHODS
+  // =====================================================================
+
+  /**
+   * Get quiz information for chat context
+   */
+  async getQuizForChat(quizId: string): Promise<Quiz> {
+    return this.verifyQuizOwnership(quizId);
+  }
+
+  /**
+   * Get active chat for a quiz (creates one if none exists)
+   */
+  async getActiveChat(quizId: string) {
+    return this.ensureActiveChat(quizId);
+  }
+
+  /**
+   * Create a new chat for the quiz
+   */
+  async createNewChat(quizId: string) {
+    this.logger.debug({ quizId }, 'Creating new chat for quiz');
+    await this.verifyQuizOwnership(quizId);
+    return this.createNewActiveChat(quizId);
+  }
+
+  /**
+   * Stream response from LLM with proper error handling
+   */
+  async streamFromLLM(
+    context: StreamingContext,
+    validatedUserMessages: ValidatedUIMessage[]
+  ) {
+    this.logger.debug({ chatId: context.chatId }, 'Starting LLM stream');
+
+    const messages = convertToModelMessages([
+      ...context.history,
+      ...validatedUserMessages,
+    ]);
+
+    // Import systemMessage from prompts
+    const result = streamText({
       model: this.mediumModel,
       messages,
       system: systemMessage,
-      onFinish: ({ text }) => {
-        this.persistMessage({
-          quizChatId: chatId,
-          role: 'assistant',
-          content: text,
-        });
+      onFinish: () => {
+        // TODO
+        // this.saveMessage(assistantInput).catch(error => {
+        //   this.logger.error(
+        //     { error, chatId },
+        //     'Failed to save assistant message'
+        //   );
+        // });
       },
-      onError: error =>
-        // TODO: Issue #41 do proper error handling
-        this.logger.error({ error }, 'Streaming response error'),
+      onError: error => {
+        this.logger.error(
+          { error, chatId: context.chatId },
+          'LLM streaming error'
+        );
+      },
     });
 
-    return textStream;
+    return result.toUIMessageStreamResponse();
+  }
+
+  // Eventually, we'll add support for files + images
+  async stringToPersistMessageInput(
+    message: string,
+    quizChatId: string
+  ): Promise<PersistMessageInput> {
+    return {
+      quizChatId,
+      role: 'user',
+      parts: [
+        {
+          type: 'text',
+          text: message,
+        },
+      ],
+    };
+  }
+
+  /**
+   * Main streaming entry point - handles full UIMessage from client
+   * Phase-based architecture for maintainability
+   */
+  async streamResponse(quizId: string, userMessage: PersistMessageInput) {
+    this.logger.debug({ quizId }, 'Starting chat response stream');
+
+    /**
+     * This is a case where we should use try/catch rather than safe().
+     * The streaming process is complex, and we want to be able to handle errors gracefully at once rather than
+     * branching into multiple error cases.
+     * */
+    try {
+      // Phase 1: Input validation
+      await this.validateUserMessage(userMessage);
+
+      // Phase 2: Context preparation. This object contains history
+      const context = await this.prepareStreamingContext(quizId);
+
+      // Phase 3: Message preparation
+      const messagesToPersist = await this.prepareMessages(
+        context,
+        userMessage
+      );
+
+      // Phase 4: Message persistence
+      // This step is required to come before the LLM streaming, so that our database can generate the id for the message, as well as timestamps.
+      const persistedUserMessages =
+        await this.persistMessages(messagesToPersist);
+
+      // Phase 5: LLM streaming with response persistence. Feed it history + newly saved messages.
+      return this.streamFromLLM(context, persistedUserMessages);
+    } catch (error) {
+      this.logger.error({ error, quizId }, 'Stream response error');
+      throw error;
+    }
   }
 }

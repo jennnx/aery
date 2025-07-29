@@ -12,10 +12,12 @@ model QuizChat {
 }
 
 model ChatMessage {
-  id         String   @id @default(cuid(2)) @db.VarChar(30)
-  role       String // Flexible string: 'user', 'assistant', 'system', 'tool' – matches Vercel AI SDK roles
-  content    Json // Aligns with SDK: Can be string or array of parts (e.g., [{"type": "text", "text": "..."}])
-  metadata   Json? // Optional for SDK extras (e.g., tool calls results, errors) without data loss
+  // UIMessage fields - direct mapping from AI SDK v5
+  id       String @id @default(cuid(2)) @db.VarChar(30)
+  role     String // 'user', 'assistant', 'system' - matches UIMessage.role
+  parts    Json   // Array of message parts (text, tool calls, etc) - matches UIMessage.parts
+  
+  // Additional database fields for querying/indexing
   createdAt  DateTime @default(now()) // For ordering history; no updatedAt since messages are immutable
   quizChatId String
   quizChat   QuizChat @relation(fields: [quizChatId], references: [id], onDelete: Cascade)
