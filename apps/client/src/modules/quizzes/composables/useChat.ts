@@ -1,15 +1,17 @@
 import { Chat } from '@ai-sdk/vue'
 import { DefaultChatTransport } from 'ai'
-import { computed, ref, type Ref } from 'vue'
+import { computed, ref, useTemplateRef, type Ref } from 'vue'
 import type { ValidatedUIMessage } from '@summon-aery/zen-server'
 import { env } from '@/env'
 import { createId } from '@paralleldrive/cuid2'
 import type { PersistMessageInput } from '@summon-aery/zen-server'
 import { useMessages } from '../api/useMessages'
 import { toast } from 'vue-sonner'
+import type QuizChatInput from '../components/editor/QuizChatInput.vue'
 
 export function useChat(quizId: Ref<string>) {
   const input = ref('')
+  const inputRef = useTemplateRef<typeof QuizChatInput>('inputRef')
   const result = useMessages(quizId)
 
   const transport = computed(
@@ -63,6 +65,7 @@ export function useChat(quizId: Ref<string>) {
         quizChatId: result.data.value.chat.id,
       },
     })
+    inputRef.value?.focus()
     return message
   }
 
@@ -76,12 +79,20 @@ export function useChat(quizId: Ref<string>) {
 
   const status = computed(() => chat.value.status)
 
+  const stop = () => {
+    if (status.value === 'streaming') {
+      chat.value.stop()
+      inputRef.value?.focus()
+    }
+  }
+
   return {
     error: computed(() => chat.value.error),
-    stop: computed(() => chat.value.stop),
+    stop,
     messages,
     status,
     handleSubmit,
     input,
+    inputRef,
   }
 }

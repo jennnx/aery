@@ -9,7 +9,7 @@ import { useAnchorToBottom } from '../../composables/useAnchorToBottom'
 const router = useRouter()
 const quizId = computed(() => router.currentRoute.value.params.id as string)
 
-const { messages, input, status, handleSubmit, stop } = useChat(quizId)
+const { messages, input, status, handleSubmit, stop, inputRef } = useChat(quizId)
 
 const { containerRef } = useAnchorToBottom()
 </script>
@@ -35,6 +35,7 @@ const { containerRef } = useAnchorToBottom()
 
     <div class="border-t px-4 py-4 flex-shrink-0">
       <QuizChatInput
+        ref="inputRef"
         v-model="input"
         :generating="status === 'streaming'"
         @send="handleSubmit"

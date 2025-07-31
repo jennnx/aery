@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useEventListener } from '@vueuse/core'
+import { templateRef, useEventListener } from '@vueuse/core'
 import { Button } from '@core/components/ui/button'
 import { Textarea } from '@core/components/ui/textarea'
 import { Send, Square } from 'lucide-vue-next'
@@ -20,7 +19,7 @@ interface Emits {
 defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-const textareaRef = ref<InstanceType<typeof Textarea>>()
+const textareaRef = templateRef<HTMLTextAreaElement>('textarea')
 
 // Sync with parent
 const updateValue = (value: string | number) => {
@@ -29,7 +28,7 @@ const updateValue = (value: string | number) => {
 
 // Keyboard shortcuts
 useEventListener(
-  () => textareaRef.value?.$el,
+  () => textareaRef.value,
   'keydown',
   (e: KeyboardEvent) => {
     // Enter to send (without shift)
@@ -42,7 +41,7 @@ useEventListener(
 
 // Expose focus method for parent
 const focus = () => {
-  textareaRef.value?.$el?.focus()
+  textareaRef.value?.focus()
 }
 
 defineExpose({ focus })
@@ -51,7 +50,7 @@ defineExpose({ focus })
 <template>
   <div class="flex gap-2">
     <Textarea
-      ref="textareaRef"
+      ref="textarea"
       :model-value="modelValue"
       @update:model-value="updateValue"
       placeholder="Type a message..."
