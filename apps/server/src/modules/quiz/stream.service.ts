@@ -119,11 +119,12 @@ export class StreamService {
   }
 
   /**
-   * Stream response from LLM with proper error handling
+   * Stream response from LLM with proper error handling and partial result capture
    */
   async streamFromLLM(
     context: StreamingContext,
-    validatedUserMessages: ValidatedUIMessage[]
+    validatedUserMessages: ValidatedUIMessage[],
+    abortSignal?: AbortSignal // Optional AbortSignal from the request
   ) {
     this.deps.logger.debug({ chatId: context.chatId }, 'Starting LLM stream');
 
@@ -134,11 +135,23 @@ export class StreamService {
     const transformedMessages = this.transformMessagesForLLM(allMessages);
     const messages = convertToModelMessages(transformedMessages);
 
-    // Import systemMessage from prompts
+    // Generate message ID upfront for partial saves
+    const messageId = createId();
+
+    // Collect partial text from chunks (for abort handling)
+    let partialText = '';
+
     const result = streamText({
       model: this.mediumModel,
       messages,
       system: systemMessage,
+      onChunk: ({ chunk }) => {
+        if (chunk.type === 'text-delta') {
+          partialText += chunk.text;
+        }
+        // ! TODO Make sure this is implemented before launch
+        // Extend for other chunk types (e.g., reasoning-delta) if needed
+      },
       onError: error => {
         this.deps.logger.error(
           { error, chatId: context.chatId },
@@ -147,8 +160,8 @@ export class StreamService {
       },
     });
 
-    return result.toUIMessageStreamResponse<ValidatedUIMessage>({
-      generateMessageId: () => createId(),
+    const uiStream = result.toUIMessageStreamResponse<ValidatedUIMessage>({
+      generateMessageId: () => messageId,
       messageMetadata: ({ part }) => {
         if (part.type === 'start') {
           return {
@@ -175,6 +188,46 @@ export class StreamService {
         }
       },
     });
+
+    // Handle client abort: Save partial message if chunks were received
+    // Note that when the client aborts, the `onFinish` callback above is NOT called, so we must save the partial message here
+    if (abortSignal) {
+      abortSignal.addEventListener(
+        'abort',
+        async () => {
+          this.deps.logger.debug(
+            { chatId: context.chatId },
+            'Stream aborted by client, saving partial message'
+          );
+          if (partialText.trim()) {
+            const [ok, saved] = await safe(
+              this.deps.saveMessage({
+                id: messageId,
+                quizChatId: context.chatId,
+                role: 'assistant',
+                parts: [
+                  {
+                    type: 'text',
+                    text: partialText,
+                    providerMetadata: {},
+                  },
+                ],
+                partialMessage: true,
+              })
+            );
+            if (!ok) {
+              this.deps.logger.error(
+                saved,
+                'Failed to save partial message on abort'
+              );
+            }
+          }
+        },
+        { once: true }
+      );
+    }
+
+    return uiStream;
   }
 
   /**

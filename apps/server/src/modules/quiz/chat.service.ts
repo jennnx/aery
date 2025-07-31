@@ -93,6 +93,7 @@ export class ChatService {
           ...validatedInput,
           id: messageId,
           isSystemMessage: validatedInput.isSystemMessage || false,
+          partialMessage: validatedInput.partialMessage || false,
         },
       })
     );
@@ -110,6 +111,7 @@ export class ChatService {
         createdAt: savedMessage.createdAt,
         quizChatId: savedMessage.quizChatId,
         isSystemMessage: savedMessage.isSystemMessage,
+        partialMessage: savedMessage.partialMessage,
       },
       parts: savedMessage.parts as ValidatedUIMessagePart[],
     };
@@ -147,6 +149,7 @@ export class ChatService {
         createdAt: message.createdAt,
         quizChatId: message.quizChatId,
         isSystemMessage: message.isSystemMessage,
+        partialMessage: message.partialMessage,
       },
       parts: message.parts as ValidatedUIMessagePart[],
     }));
@@ -454,7 +457,11 @@ export class ChatService {
    * Main streaming entry point - handles full UIMessage from client
    * Phase-based architecture for maintainability
    */
-  async streamResponse(quizId: string, userMessage: PersistMessageInput) {
+  async streamResponse(
+    quizId: string,
+    userMessage: PersistMessageInput,
+    abortSignal?: AbortSignal
+  ) {
     this.logger.debug({ quizId }, 'Starting chat response stream');
 
     /**
@@ -481,7 +488,11 @@ export class ChatService {
         await this.persistMessages(messagesToPersist);
 
       // Phase 5: LLM streaming with response persistence. Feed it history + newly saved messages.
-      return this.streamService.streamFromLLM(context, persistedUserMessages);
+      return this.streamService.streamFromLLM(
+        context,
+        persistedUserMessages,
+        abortSignal
+      );
     } catch (error) {
       this.logger.error({ error, quizId }, 'Stream response error');
       throw error;

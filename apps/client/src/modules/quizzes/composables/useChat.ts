@@ -1,6 +1,6 @@
 import { Chat } from '@ai-sdk/vue'
 import { DefaultChatTransport } from 'ai'
-import { computed, ref, watch, type Ref } from 'vue'
+import { computed, ref, type Ref } from 'vue'
 import type { ValidatedUIMessage } from '@summon-aery/zen-server'
 import { env } from '@/env'
 import { createId } from '@paralleldrive/cuid2'
@@ -19,8 +19,10 @@ export function useChat(quizId: Ref<string>) {
         credentials: 'include',
         prepareSendMessagesRequest: ({ messages }) => {
           const latestMessage = messages.filter((m) => m.role === 'user').at(-1)
-          if (!result.data.value?.chat.id) throw new Error('Chat ID not found but attempted to send message')
-          if (!latestMessage) throw new Error('Latest message not found but attempted to send message')
+          if (!result.data.value?.chat.id)
+            throw new Error('Chat ID not found but attempted to send message')
+          if (!latestMessage)
+            throw new Error('Latest message not found but attempted to send message')
           return {
             body: {
               id: latestMessage.id,
@@ -47,7 +49,8 @@ export function useChat(quizId: Ref<string>) {
   )
 
   const handleSubmit = async () => {
-    if (!result.data.value?.chat.id) throw new Error('Chat ID not found but attempted to send message')
+    if (!result.data.value?.chat.id)
+      throw new Error('Chat ID not found but attempted to send message')
     const messageInput = input.value.trim()
     if (!messageInput) return
     // Clear input for better UX

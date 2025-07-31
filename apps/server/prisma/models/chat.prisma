@@ -20,6 +20,7 @@ model ChatMessage {
   // Additional database fields for querying/indexing
   createdAt      DateTime @default(now()) // For ordering history; no updatedAt since messages are immutable
   isSystemMessage Boolean  @default(false) // Track initial system messages and deltas
+  partialMessage Boolean  @default(false) // Track messages that were saved due to client abort/partial completion
   quizChatId     String
   quizChat       QuizChat @relation(fields: [quizChatId], references: [id], onDelete: Cascade)
 

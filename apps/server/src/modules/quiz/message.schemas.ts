@@ -30,6 +30,7 @@ const messageMetadataSchema = z.object({
   createdAt: z.date(),
   quizChatId: z.cuid2(),
   isSystemMessage: z.boolean().optional(),
+  partialMessage: z.boolean().optional(),
 });
 type MessageMetadata = z.infer<typeof messageMetadataSchema>;
 
@@ -190,6 +191,7 @@ const persistMessageInputSchema = validatedUiMessageSchema
     id: z.cuid2().optional(),
     quizChatId: z.cuid2(),
     isSystemMessage: z.boolean().optional(),
+    partialMessage: z.boolean().optional(),
   });
 type PersistMessageInput = z.infer<typeof persistMessageInputSchema>;
 

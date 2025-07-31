@@ -101,11 +101,9 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     const quizId = c.req.param('id');
     const message = c.req.valid('json');
 
-    // Get ChatService instance from context
     const chatService = c.get('chatService');
 
-    // Get the text stream from ChatService
-    return await chatService.streamResponse(quizId, message);
+    return await chatService.streamResponse(quizId, message, c.req.raw.signal);
   });
 
 export default quizRouter;

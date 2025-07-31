@@ -186,6 +186,7 @@ describe('ChatService', () => {
         parts: input.parts,
         quizChatId: mockChatId,
         isSystemMessage: false,
+        partialMessage: false,
       });
 
       vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
@@ -201,6 +202,7 @@ describe('ChatService', () => {
           createdAt: mockSavedMessage.createdAt,
           quizChatId: mockSavedMessage.quizChatId,
           isSystemMessage: false,
+          partialMessage: false,
         },
         parts: input.parts,
       });
@@ -210,6 +212,7 @@ describe('ChatService', () => {
           ...input,
           id: input.id,
           isSystemMessage: false,
+          partialMessage: false,
         },
       });
     });
@@ -236,6 +239,7 @@ describe('ChatService', () => {
         createdAt: new Date(),
         quizChatId: mockChatId,
         isSystemMessage: false,
+        partialMessage: false,
       };
 
       vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
@@ -326,6 +330,7 @@ describe('ChatService', () => {
         createdAt: new Date(),
         quizChatId: mockChatId,
         isSystemMessage: false,
+        partialMessage: false,
       };
 
       vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
@@ -363,6 +368,7 @@ describe('ChatService', () => {
         createdAt: new Date(),
         quizChatId: mockChatId,
         isSystemMessage: true,
+        partialMessage: false,
       };
 
       vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
@@ -404,8 +410,7 @@ describe('ChatService', () => {
     it('loads and transforms chat messages to ValidatedUIMessage array', async () => {
       const mockChatId = createId();
       const mockMessages = [
-        {
-          id: createId(),
+        buildChatMessage({
           role: 'user',
           parts: [
             {
@@ -416,9 +421,9 @@ describe('ChatService', () => {
           createdAt: new Date('2025-01-01T10:00:00Z'),
           quizChatId: mockChatId,
           isSystemMessage: false,
-        },
-        {
-          id: createId(),
+          partialMessage: false,
+        }),
+        buildChatMessage({
           role: 'assistant',
           parts: [
             {
@@ -429,7 +434,8 @@ describe('ChatService', () => {
           createdAt: new Date('2025-01-01T10:01:00Z'),
           quizChatId: mockChatId,
           isSystemMessage: false,
-        },
+          partialMessage: false,
+        }),
       ];
 
       vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue(
@@ -446,6 +452,7 @@ describe('ChatService', () => {
           createdAt: mockMessages[0].createdAt,
           quizChatId: mockChatId,
           isSystemMessage: false,
+          partialMessage: false,
         },
         parts: mockMessages[0].parts,
       });
@@ -456,6 +463,7 @@ describe('ChatService', () => {
           createdAt: mockMessages[1].createdAt,
           quizChatId: mockChatId,
           isSystemMessage: false,
+          partialMessage: false,
         },
         parts: mockMessages[1].parts,
       });
@@ -503,30 +511,30 @@ describe('ChatService', () => {
     it('preserves message order by createdAt', async () => {
       const mockChatId = createId();
       const mockMessages = [
-        {
-          id: createId(),
+        buildChatMessage({
           role: 'user',
           parts: [{ type: 'text', text: 'First' }],
           createdAt: new Date('2025-01-01T10:00:00Z'),
           quizChatId: mockChatId,
           isSystemMessage: false,
-        },
-        {
-          id: createId(),
+          partialMessage: false,
+        }),
+        buildChatMessage({
           role: 'assistant',
           parts: [{ type: 'text', text: 'Second' }],
           createdAt: new Date('2025-01-01T10:01:00Z'),
           quizChatId: mockChatId,
           isSystemMessage: false,
-        },
-        {
-          id: createId(),
+          partialMessage: false,
+        }),
+        buildChatMessage({
           role: 'user',
           parts: [{ type: 'text', text: 'Third' }],
           createdAt: new Date('2025-01-01T10:02:00Z'),
           quizChatId: mockChatId,
           isSystemMessage: false,
-        },
+          partialMessage: false,
+        }),
       ];
 
       vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue(
@@ -553,8 +561,7 @@ describe('ChatService', () => {
     it('handles complex message parts correctly', async () => {
       const mockChatId = createId();
       const mockMessages = [
-        {
-          id: createId(),
+        buildChatMessage({
           role: 'assistant',
           parts: [
             {
@@ -578,7 +585,8 @@ describe('ChatService', () => {
           createdAt: new Date(),
           quizChatId: mockChatId,
           isSystemMessage: false,
-        },
+          partialMessage: false,
+        }),
       ];
 
       vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue(
@@ -779,6 +787,7 @@ describe('ChatService', () => {
             createdAt: new Date(),
             quizChatId: mockBundle.quizChats[0].id,
             isSystemMessage: false,
+            partialMessage: false,
           },
         },
       ];
@@ -801,6 +810,7 @@ describe('ChatService', () => {
         createdAt: new Date(),
         quizChatId: mockBundle.quizChats[0].id,
         isSystemMessage: false,
+        partialMessage: false,
       });
 
       mockStreamService.createStreamingContext.mockReturnValue(mockContext);
@@ -819,7 +829,8 @@ describe('ChatService', () => {
       );
       expect(mockStreamService.streamFromLLM).toHaveBeenCalledWith(
         mockContext,
-        mockPersistedMessages
+        mockPersistedMessages,
+        undefined
       );
     });
 

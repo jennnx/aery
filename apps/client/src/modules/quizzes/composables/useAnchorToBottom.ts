@@ -25,24 +25,28 @@ export function useAnchorToBottom(threshold: number = 50) {
 
   const handleScroll = () => {
     const el = containerRef.value
-    if (!el) return;
+    if (!el) return
 
     const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - threshold
     isAnchored.value = atBottom
   }
-  
-  useMutationObserver(containerRef, (mutations) => {
-    if (mutations[0] && isAnchored.value) {
-      const el = containerRef.value
-      if (el) {
+
+  useMutationObserver(
+    containerRef,
+    (mutations) => {
+      if (mutations[0] && isAnchored.value) {
+        const el = containerRef.value
+        if (el) {
           scrollToBottom('smooth')
+        }
       }
-    }
-  }, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-  })
+    },
+    {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    },
+  )
 
   onMounted(() => {
     const el = containerRef.value

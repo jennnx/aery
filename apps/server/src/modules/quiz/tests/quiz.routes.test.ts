@@ -502,7 +502,9 @@ describe('Quiz Routes', () => {
             },
           ],
           isSystemMessage: false,
-        })
+          partialMessage: false,
+        }),
+        expect.any(Object) // AbortSignal
       );
     });
 

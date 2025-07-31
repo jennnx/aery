@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed } from 'vue'
 import QuizChatMessage from './QuizChatMessage.vue'
 import QuizChatInput from './QuizChatInput.vue'
 import { useRouter } from 'vue-router'
