@@ -29,6 +29,7 @@ const aiSdkJsonValue: z.ZodType<JSONValue> = z.lazy(() =>
 const messageMetadataSchema = z.object({
   createdAt: z.date(),
   quizChatId: z.cuid2(),
+  isSystemMessage: z.boolean().optional(),
 });
 type MessageMetadata = z.infer<typeof messageMetadataSchema>;
 
@@ -174,6 +175,13 @@ const validatedUiMessageSchema = _uiMessageSchema.strict();
 type ValidatedUIMessage = z.infer<typeof validatedUiMessageSchema>;
 type ValidatedUIMessagePart = z.infer<typeof uiMessagePartSchema>;
 
+// Serialized version for API responses where Date becomes string
+type SerializedValidatedUIMessage = Omit<ValidatedUIMessage, 'metadata'> & {
+  metadata: Omit<MessageMetadata, 'createdAt'> & {
+    createdAt: string; // ISO string over JSON
+  };
+};
+
 const persistMessageInputSchema = validatedUiMessageSchema
   .omit({
     metadata: true,
@@ -181,6 +189,7 @@ const persistMessageInputSchema = validatedUiMessageSchema
   .extend({
     id: z.cuid2().optional(),
     quizChatId: z.cuid2(),
+    isSystemMessage: z.boolean().optional(),
   });
 type PersistMessageInput = z.infer<typeof persistMessageInputSchema>;
 
@@ -202,5 +211,6 @@ export type {
   ModelMessage,
   ValidatedUIMessage,
   ValidatedUIMessagePart,
+  SerializedValidatedUIMessage,
   PersistMessageInput,
 };

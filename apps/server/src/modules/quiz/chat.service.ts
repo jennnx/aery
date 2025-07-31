@@ -9,13 +9,8 @@ import type { LLMs } from '$/core/services/llms';
 import type { PrismaClient, User } from '$/generated/prisma/client';
 import type { LanguageModelV2 } from '@ai-sdk/provider';
 import { createId } from '@paralleldrive/cuid2';
-import { convertToModelMessages, generateObject, streamText } from 'ai';
-import {
-  deltaMessage,
-  guardPrompt,
-  initialUserMessage,
-  systemMessage,
-} from './chat.prompts';
+import { generateObject } from 'ai';
+import { deltaMessage, guardPrompt } from './chat.prompts';
 import { GuardResponseSchema } from './chat.schemas';
 import {
   type PersistMessageInput,
@@ -24,12 +19,7 @@ import {
   persistMessageInputSchema,
 } from './message.schemas';
 import type { Quiz, QuizSettings } from './quiz.schemas';
-
-interface StreamingContext {
-  chatId: string;
-  quiz: Quiz;
-  history: ValidatedUIMessage[];
-}
+import { StreamService, type StreamingContext } from './stream.service';
 
 /**
  * Chat Service for AI SDK v5
@@ -41,7 +31,7 @@ interface StreamingContext {
  */
 export class ChatService {
   private smallModel: LanguageModelV2;
-  private mediumModel: LanguageModelV2;
+  private streamService: StreamService;
 
   constructor(
     private prisma: PrismaClient,
@@ -54,9 +44,14 @@ export class ChatService {
     this.smallModel =
       this.llms.google['gemini-2.5-flash-lite-preview-06-17'] ??
       this.llms.openai['gpt-4.1-mini'];
-    this.mediumModel =
-      this.llms.google['gemini-2.5-flash-preview-05-20'] ??
-      this.llms.openai['gpt-4.1-mini'];
+
+    // Initialize stream service with dependencies
+    this.streamService = new StreamService({
+      logger: this.logger,
+      llms: this.llms,
+      loadHistory: this.loadHistory.bind(this),
+      saveMessage: this.saveMessage.bind(this),
+    });
   }
 
   // =====================================================================
@@ -97,6 +92,7 @@ export class ChatService {
         data: {
           ...validatedInput,
           id: messageId,
+          isSystemMessage: validatedInput.isSystemMessage || false,
         },
       })
     );
@@ -113,6 +109,7 @@ export class ChatService {
       metadata: {
         createdAt: savedMessage.createdAt,
         quizChatId: savedMessage.quizChatId,
+        isSystemMessage: savedMessage.isSystemMessage,
       },
       parts: savedMessage.parts as ValidatedUIMessagePart[],
     };
@@ -149,6 +146,7 @@ export class ChatService {
       metadata: {
         createdAt: message.createdAt,
         quizChatId: message.quizChatId,
+        isSystemMessage: message.isSystemMessage,
       },
       parts: message.parts as ValidatedUIMessagePart[],
     }));
@@ -383,6 +381,7 @@ export class ChatService {
           providerMetadata: {},
         },
       ],
+      isSystemMessage: true,
     };
 
     await this.saveMessage(deltaInput);
@@ -403,60 +402,7 @@ export class ChatService {
     const chat = await this.ensureActiveChat(quizId);
     const history = await this.loadHistory(chat.id);
 
-    return {
-      chatId: chat.id,
-      quiz,
-      history,
-    };
-  }
-
-  /**
-   * Prepare messages for persistence and LLM call
-   */
-  async prepareMessages(
-    context: StreamingContext,
-    userMessage: PersistMessageInput
-  ): Promise<PersistMessageInput[]> {
-    this.logger.debug(
-      { chatId: context.chatId },
-      'Preparing messages for stream'
-    );
-
-    const messagesToPersist: PersistMessageInput[] = [];
-
-    // Add initial system message if this is the first interaction
-    if (context.history.length === 0) {
-      const initialContent = `*System Message: ${this.buildInitialSystemMessage(context.quiz)}*`;
-
-      messagesToPersist.push({
-        id: createId(),
-        quizChatId: context.chatId,
-        role: 'user',
-        parts: [
-          {
-            type: 'text',
-            text: initialContent,
-            providerMetadata: {},
-          },
-        ],
-      });
-    }
-
-    messagesToPersist.push(userMessage);
-
-    return messagesToPersist;
-  }
-
-  /**
-   * Build initial system message for quiz context
-   */
-  private buildInitialSystemMessage(quiz: Quiz): string {
-    return initialUserMessage({
-      title: quiz.title,
-      campaignObjective: quiz.campaignObjective,
-      quizObjective: quiz.quizObjective,
-      targetAudience: quiz.targetAudience,
-    });
+    return this.streamService.createStreamingContext(chat.id, quiz, history);
   }
 
   /**
@@ -505,70 +451,6 @@ export class ChatService {
   }
 
   /**
-   * Stream response from LLM with proper error handling
-   */
-  async streamFromLLM(
-    context: StreamingContext,
-    validatedUserMessages: ValidatedUIMessage[]
-  ) {
-    this.logger.debug({ chatId: context.chatId }, 'Starting LLM stream');
-
-    const messages = convertToModelMessages([
-      ...context.history,
-      ...validatedUserMessages,
-    ]);
-
-    // Import systemMessage from prompts
-    const result = streamText({
-      model: this.mediumModel,
-      messages,
-      system: systemMessage,
-      onError: error => {
-        this.logger.error(
-          { error, chatId: context.chatId },
-          'LLM streaming error'
-        );
-      },
-    });
-
-    return result.toUIMessageStreamResponse<ValidatedUIMessage>({
-      generateMessageId: () => createId(),
-      onFinish: async ({ responseMessage }) => {
-        const [ok, savedMessage] = await safe(
-          this.saveMessage({
-            id: responseMessage.id,
-            quizChatId: context.chatId,
-            role: responseMessage.role,
-            parts: responseMessage.parts,
-          })
-        );
-
-        if (!ok) {
-          this.logger.error(savedMessage, 'Failed to save assistant message');
-        }
-      },
-    });
-  }
-
-  // Eventually, we'll add support for files + images
-  async stringToPersistMessageInput(
-    message: string,
-    quizChatId: string
-  ): Promise<PersistMessageInput> {
-    return {
-      id: createId(),
-      quizChatId,
-      role: 'user',
-      parts: [
-        {
-          type: 'text',
-          text: message,
-        },
-      ],
-    };
-  }
-
-  /**
    * Main streaming entry point - handles full UIMessage from client
    * Phase-based architecture for maintainability
    */
@@ -588,7 +470,7 @@ export class ChatService {
       const context = await this.prepareStreamingContext(quizId);
 
       // Phase 3: Message preparation
-      const messagesToPersist = await this.prepareMessages(
+      const messagesToPersist = await this.streamService.prepareMessages(
         context,
         userMessage
       );
@@ -599,7 +481,7 @@ export class ChatService {
         await this.persistMessages(messagesToPersist);
 
       // Phase 5: LLM streaming with response persistence. Feed it history + newly saved messages.
-      return this.streamFromLLM(context, persistedUserMessages);
+      return this.streamService.streamFromLLM(context, persistedUserMessages);
     } catch (error) {
       this.logger.error({ error, quizId }, 'Stream response error');
       throw error;

@@ -74,7 +74,7 @@
     "dts-bundle-generator": "^9.5.1",
     "fishery": "^2.3.1",
     "pino-pretty": "^13.0.0",
-    "prisma": "^6.11.1",
+    "prisma": "^6.13.0",
     "tsx": "^4.7.1",
     "typescript": "^5.8.3"
   }

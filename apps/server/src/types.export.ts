@@ -1,6 +1,10 @@
 // This file will be used to define and export types that the client can import and use
 
-import type { ValidatedUIMessage } from '$/modules/quiz/message.schemas';
+import type {
+  PersistMessageInput,
+  SerializedValidatedUIMessage,
+  ValidatedUIMessage,
+} from '$/modules/quiz/message.schemas';
 import type { AppType } from '$/server';
 
 export type { AppType };
@@ -12,4 +16,8 @@ export {
   type BusinessProfileSummary,
 } from '$/modules/business-profile/business-profile.schemas';
 
-export type { ValidatedUIMessage };
+export type {
+  ValidatedUIMessage,
+  SerializedValidatedUIMessage,
+  PersistMessageInput,
+};

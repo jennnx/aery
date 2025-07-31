@@ -7,7 +7,7 @@ import { Send, Square } from 'lucide-vue-next'
 
 interface Props {
   modelValue: string
-  isTyping: boolean
+  generating: boolean
   disabled?: boolean
 }
 
@@ -58,7 +58,7 @@ defineExpose({ focus })
       class="flex-1 min-h-[44px] max-h-[120px] resize-none"
     />
     <Button
-      v-if="!isTyping"
+      v-if="!generating"
       @click="$emit('send')"
       :disabled="!modelValue.trim() || disabled"
       size="icon"

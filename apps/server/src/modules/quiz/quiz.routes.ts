@@ -3,8 +3,8 @@ import type { AppBindings, AppContext } from '$/core/app/types';
 import { safe } from '$/core/infrastructure/safe';
 import { zValidator } from '@hono/zod-validator';
 import type { Hono } from 'hono';
-import { ChatStreamRequestSchema } from './chat.schemas';
 import { ChatService } from './chat.service';
+import { persistMessageInputSchema } from './message.schemas';
 import {
   CreateQuizFromIdeaRequestSchema,
   UpdateQuizRequestSchema,
@@ -97,20 +97,15 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
   })
   // POST /quiz/:id/chat - Stream chat response
   // TODO: Eventually, we'll add support for files + images
-  .post('/:id/chat', zValidator('json', ChatStreamRequestSchema), async c => {
+  .post('/:id/chat', zValidator('json', persistMessageInputSchema), async c => {
     const quizId = c.req.param('id');
-    const { message } = c.req.valid('json');
+    const message = c.req.valid('json');
 
     // Get ChatService instance from context
     const chatService = c.get('chatService');
 
-    const input = await chatService.stringToPersistMessageInput(
-      message,
-      quizId
-    );
-
     // Get the text stream from ChatService
-    return await chatService.streamResponse(quizId, input);
+    return await chatService.streamResponse(quizId, message);
   });
 
 export default quizRouter;

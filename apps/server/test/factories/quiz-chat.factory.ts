@@ -39,6 +39,7 @@ const chatMessageFactory = Factory.define<ChatMessage>(({ associations }) => {
     parts,
     metadata,
     createdAt: new Date(),
+    isSystemMessage: faker.datatype.boolean(0.2), // 20% chance of being a system message
     quizChatId: associations.quizChatId || faker.string.alphanumeric(25),
   };
 });
@@ -70,7 +71,7 @@ export function buildUIMessage(
   overrides?: Partial<ValidatedUIMessage>
 ): ValidatedUIMessage {
   return {
-    id: faker.string.alphanumeric(10),
+    id: createId(),
     role: 'user',
     parts: [
       {
@@ -81,7 +82,8 @@ export function buildUIMessage(
     ],
     metadata: {
       createdAt: new Date(),
-      quizChatId: faker.string.alphanumeric(10),
+      quizChatId: createId(),
+      isSystemMessage: false,
     },
     ...overrides,
   };
@@ -100,6 +102,7 @@ export function buildPersistMessageInput(
         text: faker.lorem.sentence(),
       },
     ],
+    isSystemMessage: false,
     ...overrides,
   };
 }

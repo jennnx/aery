@@ -24,6 +24,8 @@
     "check:fix": "run-s lint format typecheck"
   },
   "dependencies": {
+    "@ai-sdk/vue": "2.0.0-beta.30",
+    "@paralleldrive/cuid2": "^2.2.2",
     "@pinia/colada": "^0.17.1",
     "@pinia/colada-plugin-auto-refetch": "^0.2.0",
     "@pinia/colada-plugin-retry": "^0.1.0",
@@ -31,6 +33,7 @@
     "@tanstack/vue-table": "^8.21.3",
     "@vee-validate/zod": "^4.15.1",
     "@vueuse/core": "^13.3.0",
+    "ai": "5.0.0-beta.29",
     "chart.js": "^4.4.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -47,7 +50,7 @@
     "vue-chartjs": "^5.3.2",
     "vue-router": "^4.5.0",
     "vue-sonner": "^2.0.2",
-    "zod": "^3.25.55"
+    "zod": "^4.0.11"
   },
   "devDependencies": {
     "@pinia/testing": "^1.0.2",
