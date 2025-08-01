@@ -351,10 +351,7 @@ export class ChatService {
    * Add delta message when user manually edits quiz settings
    * Only persists if chat has started (has history)
    */
-  async addDeltaMessage(
-    quizId: string,
-    deltas: Partial<QuizSettings>
-  ): Promise<void> {
+  async addDeltaMessage(quizId: string, deltas: Partial<QuizSettings>) {
     if (Object.keys(deltas).length === 0) {
       throw new ValidationError('No deltas provided');
     }
@@ -387,7 +384,7 @@ export class ChatService {
       isSystemMessage: true,
     };
 
-    await this.saveMessage(deltaInput);
+    return await this.saveMessage(deltaInput);
   }
 
   // =====================================================================

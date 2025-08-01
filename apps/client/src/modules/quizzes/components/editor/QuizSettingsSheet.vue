@@ -8,6 +8,7 @@ import { Button } from '@ui/button'
 import { toTypedSchema } from '@vee-validate/zod'
 import type { QuizDetail } from '../../api/useQuiz'
 import { Textarea } from '@ui/textarea'
+import { computed } from 'vue'
 
 interface Emits {
   (e: 'update:open', value: boolean): void
@@ -19,7 +20,7 @@ const props = defineProps<{
   quiz: QuizDetail
 }>()
 
-const updateMutation = useUpdateQuiz(props.quiz.id)
+const updateMutation = useUpdateQuiz(computed(() => props.quiz.id))
 </script>
 
 <template>

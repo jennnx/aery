@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { defineComponent, ref } from 'vue'
 import { renderComponent } from '@/test/utils/render'
-import { useMessages, type ChatData } from '../../api/useMessages'
+import { useChatMessages, type ChatData } from '../../api/useMessages'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
 import { flushPromises } from '@vue/test-utils'
@@ -64,7 +64,7 @@ describe('useMessages', () => {
     const TestComponent = defineComponent({
       setup() {
         const quizId = ref('quiz-1')
-        const result = useMessages(quizId)
+        const result = useChatMessages(quizId)
         return { result }
       },
       template: '<div>Test</div>',
@@ -88,7 +88,7 @@ describe('useMessages', () => {
         ...message,
         metadata: {
           ...message.metadata,
-          createdAt: new Date(message.metadata.createdAt), // Convert to Date objects
+          createdAt: message.metadata.createdAt, // Convert to Date objects
         },
       })),
     }
@@ -107,7 +107,7 @@ describe('useMessages', () => {
     const TestComponent = defineComponent({
       setup() {
         const quizId = ref('nonexistent-quiz')
-        const result = useMessages(quizId)
+        const result = useChatMessages(quizId)
         return { result }
       },
       template: '<div>Test</div>',
@@ -128,7 +128,7 @@ describe('useMessages', () => {
     const TestComponent = defineComponent({
       setup() {
         const quizId = ref('test-quiz-123')
-        const result = useMessages(quizId)
+        const result = useChatMessages(quizId)
         return { result }
       },
       template: '<div>Test</div>',
@@ -215,12 +215,12 @@ describe('useMessages', () => {
     )
 
     let quizIdRef: ReturnType<typeof ref<string>> = ref('')
-    let resultRef: ReturnType<typeof useMessages> = useMessages(ref(''))
+    let resultRef: ReturnType<typeof useChatMessages> = useChatMessages(ref(''))
 
     const TestComponent = defineComponent({
       setup() {
         const quizId = ref('quiz-1')
-        const result = useMessages(quizId)
+        const result = useChatMessages(quizId)
 
         // Expose refs for test access
         quizIdRef = quizId
@@ -231,7 +231,14 @@ describe('useMessages', () => {
       template: '<div>Test</div>',
     })
 
-    renderComponent(TestComponent)
+    // Provide proper context for Pinia Colada composables
+    renderComponent(TestComponent, {
+      global: {
+        provide: {
+          // Add any required injection keys if needed
+        },
+      },
+    })
 
     // Wait for initial load
     await flushPromises()

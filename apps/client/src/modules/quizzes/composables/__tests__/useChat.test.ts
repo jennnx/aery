@@ -88,12 +88,12 @@ describe('useChat', () => {
 
   it('provides reactive chat functionality', async () => {
     const TestComponent = defineComponent({
+      template: '<div ref="inputRef">Test</div>',
       setup() {
         const quizId = ref('quiz-1')
         const chatComposable = useChat(quizId)
         return { chatComposable, quizId }
       },
-      template: '<div>Test</div>',
     })
 
     const wrapper = renderComponent(TestComponent)
@@ -121,6 +121,7 @@ describe('useChat', () => {
     let chatRef: ReturnType<typeof useChat> = useChat(ref(''))
 
     const TestComponent = defineComponent({
+      template: '<div ref="inputRef">Test</div>',
       setup() {
         const quizId = ref('quiz-1')
         const chatComposable = useChat(quizId)
@@ -131,7 +132,6 @@ describe('useChat', () => {
 
         return { chatComposable, quizId }
       },
-      template: '<div>Test</div>',
     })
 
     renderComponent(TestComponent)

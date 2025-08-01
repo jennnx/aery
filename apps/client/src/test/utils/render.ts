@@ -7,6 +7,8 @@ import type { ComponentMountingOptions } from '@vue/test-utils'
 
 interface RenderOptions<T> extends ComponentMountingOptions<T> {
   initialState?: Record<string, unknown>
+  routeParams?: Record<string, string>
+  routePath?: string
 }
 
 /**
@@ -14,6 +16,14 @@ interface RenderOptions<T> extends ComponentMountingOptions<T> {
  * This includes Pinia store and Vue Router
  */
 export function renderComponent<T>(component: Component<T>, options: RenderOptions<T> = {}) {
+  const { routeParams = {}, routePath = '/', ...mountOptions } = options
+
+  // If route params are provided, start with the target route
+  const initialPath =
+    Object.keys(routeParams).length > 0
+      ? routePath.replace(/:(\w+)/g, (match, key) => routeParams[key] || match)
+      : '/'
+
   // Create a minimal router for testing
   const router = createRouter({
     history: createMemoryHistory(),
@@ -23,23 +33,46 @@ export function renderComponent<T>(component: Component<T>, options: RenderOptio
         name: 'home',
         component: { template: '<div>Home</div>' },
       },
+      {
+        path: '/quiz/:id/edit',
+        name: 'editQuiz',
+        component: { template: '<div>Edit Quiz</div>' },
+      },
     ],
   })
 
+  // Set initial route if params are provided
+  if (Object.keys(routeParams).length > 0) {
+    router.replace(initialPath)
+  }
+
   return mount(component, {
-    ...options,
+    ...mountOptions,
     global: {
-      ...options.global,
+      ...mountOptions.global,
       plugins: [
         // Create testing pinia with stubActions: false to allow real API calls
         createTestingPinia({
           createSpy: vi.fn,
           stubActions: false,
-          initialState: options.initialState,
+          initialState: mountOptions.initialState,
         }),
         router,
-        ...(options.global?.plugins || []),
+        ...(mountOptions.global?.plugins || []),
       ],
+      mocks: {
+        // Provide additional router mocking if route params are specified
+        ...(Object.keys(routeParams).length > 0 && {
+          $route: {
+            params: routeParams,
+            path: routePath.replace(/:(\w+)/g, (match, key) => routeParams[key] || match),
+            fullPath: routePath.replace(/:(\w+)/g, (match, key) => routeParams[key] || match),
+            query: {},
+            hash: '',
+          },
+        }),
+        ...mountOptions.global?.mocks,
+      },
     },
   })
 }

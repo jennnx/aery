@@ -12,7 +12,7 @@ const user: User = {
   email: 'john@example.com',
   firstName: 'John',
   lastName: 'Doe',
-  profilePictureUrl: 'https://via.placeholder.com/150',
+  profilePictureUrl: 'https://placehold.co/150x150',
   workosId: '123',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),

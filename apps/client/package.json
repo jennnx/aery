@@ -24,7 +24,7 @@
     "check:fix": "run-s lint format typecheck"
   },
   "dependencies": {
-    "@ai-sdk/vue": "2.0.0-beta.30",
+    "@ai-sdk/vue": "2.0.0-beta.35",
     "@paralleldrive/cuid2": "^2.2.2",
     "@pinia/colada": "^0.17.1",
     "@pinia/colada-plugin-auto-refetch": "^0.2.0",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
+import { ref, type HTMLAttributes } from 'vue'
 import { useVModel } from '@vueuse/core'
 import { cn } from '@core/lib/utils'
 
@@ -9,6 +9,8 @@ const props = defineProps<{
   modelValue?: string | number
 }>()
 
+const el = ref<HTMLTextAreaElement | null>(null)
+
 const emits = defineEmits<{
   (e: 'update:modelValue', payload: string | number): void
 }>()
@@ -17,10 +19,15 @@ const modelValue = useVModel(props, 'modelValue', emits, {
   passive: true,
   defaultValue: props.defaultValue,
 })
+
+defineExpose({
+  el,
+})
 </script>
 
 <template>
   <textarea
+    ref="el"
     v-model="modelValue"
     data-slot="textarea"
     :class="

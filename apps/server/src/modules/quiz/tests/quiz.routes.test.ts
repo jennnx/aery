@@ -202,10 +202,28 @@ describe('Quiz Routes', () => {
         ...updateData,
       };
 
+      const mockDeltaMessage = buildUIMessage({
+        id: 'delta-msg-123',
+        role: 'user',
+        parts: [
+          {
+            type: 'text',
+            text: 'Settings updated: title, campaignObjective, quizObjective, targetAudience',
+          },
+        ],
+        metadata: {
+          createdAt: new Date(),
+          quizChatId: 'chat-123',
+          isSystemMessage: true,
+        },
+      });
+
+      // Mock findById for getting original quiz
+      vi.mocked(QuizService.prototype.findById).mockResolvedValue(existingQuiz);
       vi.mocked(QuizService.prototype.update).mockResolvedValue(updatedQuiz);
       vi.mocked(
         QuizService.prototype.computeAndPersistChatDeltas
-      ).mockResolvedValue(undefined);
+      ).mockResolvedValue(mockDeltaMessage);
 
       const res = await app.request('/api/quiz/quiz-123', {
         method: 'PUT',
@@ -220,12 +238,22 @@ describe('Quiz Routes', () => {
       expect(body).toEqual({
         ok: true,
         data: {
-          ...updatedQuiz,
-          createdAt: updatedQuiz.createdAt.toISOString(),
-          updatedAt: updatedQuiz.updatedAt.toISOString(),
+          quiz: {
+            ...updatedQuiz,
+            createdAt: updatedQuiz.createdAt.toISOString(),
+            updatedAt: updatedQuiz.updatedAt.toISOString(),
+          },
+          deltaMessage: {
+            ...mockDeltaMessage,
+            metadata: {
+              ...mockDeltaMessage.metadata,
+              createdAt: mockDeltaMessage.metadata.createdAt.toISOString(),
+            },
+          },
         },
       });
 
+      expect(QuizService.prototype.findById).toHaveBeenCalledWith('quiz-123');
       expect(QuizService.prototype.update).toHaveBeenCalledWith(
         'quiz-123',
         updateData
@@ -233,7 +261,7 @@ describe('Quiz Routes', () => {
 
       expect(
         QuizService.prototype.computeAndPersistChatDeltas
-      ).toHaveBeenCalledWith('quiz-123', updateData);
+      ).toHaveBeenCalledWith(existingQuiz, updateData);
     });
 
     it('should update only provided fields', async () => {
@@ -252,7 +280,28 @@ describe('Quiz Routes', () => {
         campaignObjective: 'Updated objective only',
       };
 
+      const mockDeltaMessage = buildUIMessage({
+        id: 'delta-msg-456',
+        role: 'user',
+        parts: [
+          {
+            type: 'text',
+            text: 'Settings updated: campaignObjective',
+          },
+        ],
+        metadata: {
+          createdAt: new Date(),
+          quizChatId: 'chat-456',
+          isSystemMessage: true,
+        },
+      });
+
+      // Mock findById for getting original quiz
+      vi.mocked(QuizService.prototype.findById).mockResolvedValue(existingQuiz);
       vi.mocked(QuizService.prototype.update).mockResolvedValue(updatedQuiz);
+      vi.mocked(
+        QuizService.prototype.computeAndPersistChatDeltas
+      ).mockResolvedValue(mockDeltaMessage);
 
       const res = await app.request('/api/quiz/quiz-123', {
         method: 'PUT',
@@ -265,11 +314,24 @@ describe('Quiz Routes', () => {
       expect(res.status).toBe(200);
       const body = await res.json();
       expect(body.ok).toBe(true);
+      expect(body.data).toHaveProperty('quiz');
+      expect(body.data).toHaveProperty('deltaMessage');
+      expect(body.data.deltaMessage).toEqual({
+        ...mockDeltaMessage,
+        metadata: {
+          ...mockDeltaMessage.metadata,
+          createdAt: mockDeltaMessage.metadata.createdAt.toISOString(),
+        },
+      });
 
+      expect(QuizService.prototype.findById).toHaveBeenCalledWith('quiz-123');
       expect(QuizService.prototype.update).toHaveBeenCalledWith(
         'quiz-123',
         updateData
       );
+      expect(
+        QuizService.prototype.computeAndPersistChatDeltas
+      ).toHaveBeenCalledWith(existingQuiz, updateData);
     });
 
     it('should return 400 for invalid data', async () => {

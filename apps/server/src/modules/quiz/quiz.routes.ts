@@ -82,18 +82,28 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
   .put('/:id', zValidator('json', UpdateQuizRequestSchema), async c => {
     const data = c.req.valid('json');
     const service = c.get('service');
+    const originalQuiz = await service.findById(c.req.param('id'));
     const quiz = await service.update(c.req.param('id'), data);
     /**
      * If there is a change in quiz settings, we need to add a new system message
      * to the chat history. Delta computation failures should not affect the quiz update response.
      */
-    const [deltaOk, deltaError] = await safe(
-      service.computeAndPersistChatDeltas(c.req.param('id'), data)
+    const [deltaOk, deltaResult] = await safe(
+      service.computeAndPersistChatDeltas(originalQuiz, data)
     );
     if (!deltaOk) {
-      c.get('logger').error('Failed to compute chat deltas', deltaError);
+      c.get('logger').error(
+        'Failed to compute chat deltas',
+        deltaResult.message
+      );
     }
-    return c.json({ ok: true, data: quiz });
+    return c.json({
+      ok: true,
+      data: {
+        quiz,
+        deltaMessage: deltaOk ? deltaResult : null,
+      },
+    });
   })
   // POST /quiz/:id/chat - Stream chat response
   // TODO: Eventually, we'll add support for files + images

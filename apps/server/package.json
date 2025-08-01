@@ -51,7 +51,7 @@
     "@hono/zod-validator": "^0.7.2",
     "@prisma/client": "^6.11.1",
     "@workos-inc/node": "^7.54.0",
-    "ai": "5.0.0-beta.28",
+    "ai": "5.0.0-beta.34",
     "bullmq": "^5.53.2",
     "fast-glob": "^3.3.3",
     "hono": "^4.7.11",

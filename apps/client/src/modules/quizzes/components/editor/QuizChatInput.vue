@@ -19,7 +19,7 @@ interface Emits {
 defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-const textareaRef = templateRef<HTMLTextAreaElement>('textarea')
+const textareaRef = templateRef<typeof Textarea>('textarea')
 
 // Sync with parent
 const updateValue = (value: string | number) => {
@@ -28,7 +28,7 @@ const updateValue = (value: string | number) => {
 
 // Keyboard shortcuts
 useEventListener(
-  () => textareaRef.value,
+  () => textareaRef.value?.el,
   'keydown',
   (e: KeyboardEvent) => {
     // Enter to send (without shift)
@@ -41,7 +41,7 @@ useEventListener(
 
 // Expose focus method for parent
 const focus = () => {
-  textareaRef.value?.focus()
+  textareaRef.value?.el?.focus()
 }
 
 defineExpose({ focus })

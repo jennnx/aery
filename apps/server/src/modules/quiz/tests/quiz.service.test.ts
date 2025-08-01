@@ -431,10 +431,13 @@ describe('QuizService', () => {
       vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(mockQuiz);
       const newData = { title: 'New' };
 
-      await service.computeAndPersistChatDeltas('id', newData);
-      expect(mockChatService.addDeltaMessage).toHaveBeenCalledWith('id', {
-        title: 'New',
-      });
+      await service.computeAndPersistChatDeltas(mockQuiz, newData);
+      expect(mockChatService.addDeltaMessage).toHaveBeenCalledWith(
+        mockQuiz.id,
+        {
+          title: 'New',
+        }
+      );
     });
   });
 });

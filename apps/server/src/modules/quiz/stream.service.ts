@@ -1,7 +1,6 @@
 import type { Logger } from '$/core/infrastructure/logger';
 import { safe } from '$/core/infrastructure/safe';
 import type { LLMs } from '$/core/services/llms';
-import type { Quiz } from '$/generated/prisma/client';
 import type { LanguageModelV2 } from '@ai-sdk/provider';
 import { createId } from '@paralleldrive/cuid2';
 import { convertToModelMessages, streamText } from 'ai';
@@ -10,6 +9,7 @@ import type {
   PersistMessageInput,
   ValidatedUIMessage,
 } from './message.schemas';
+import type { Quiz } from './quiz.schemas';
 
 export interface StreamingContext {
   chatId: string;

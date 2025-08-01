@@ -1,6 +1,7 @@
 import { useMutation } from '@pinia/colada'
 import { client } from '@core/lib/client'
 import { type BusinessProfile, useAuth } from '@auth/stores/auth.store'
+import { toast } from 'vue-sonner'
 
 export function useDeleteBusinessProfile() {
   const auth = useAuth()
@@ -30,8 +31,11 @@ export function useDeleteBusinessProfile() {
       }
     },
     onError: (error) => {
-      // TODO: show a toast notification
-      console.error('Failed to delete business profile', error)
+      console.error(error)
+      toast.error('Failed to delete business profile', {
+        description:
+          'There was an error deleting your business profile. Please try again or refresh the page.',
+      })
     },
   })
 }

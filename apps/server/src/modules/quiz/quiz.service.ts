@@ -148,26 +148,17 @@ export class QuizService {
     return deltas;
   }
 
-  async computeAndPersistChatDeltas(
-    quizId: string,
-    newData: UpdateQuizRequest
-  ) {
-    const [findOk, quiz] = await safe(this.findById(quizId));
-    if (!findOk) {
-      throw new AppError(
-        'Failed to fetch quiz for delta computation',
-        quiz.message
-      );
-    }
-
+  async computeAndPersistChatDeltas(quiz: Quiz, newData: UpdateQuizRequest) {
     const deltas = this.computeDeltas(quiz, newData);
     if (Object.keys(deltas).length === 0) return;
 
     const [deltaOk, deltaResult] = await safe(
-      this.chatService.addDeltaMessage(quizId, deltas)
+      this.chatService.addDeltaMessage(quiz.id, deltas)
     );
     if (!deltaOk) {
       throw new AppError('Failed to persist chat deltas', deltaResult.message);
     }
+
+    return deltaResult;
   }
 }
