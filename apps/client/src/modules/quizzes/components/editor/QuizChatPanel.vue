@@ -7,7 +7,15 @@ import { useChat } from '../../composables/useChat'
 import { useAnchorToBottom } from '../../composables/useAnchorToBottom'
 
 const router = useRouter()
-const quizId = computed(() => router.currentRoute.value.params.id as string)
+const quizId = computed(() => {
+  const id = router.currentRoute.value.params.id
+  if (Array.isArray(id)) {
+    // Take the first ID if it's an array, or handle gracefully
+    console.warn('Multiple quiz IDs detected in route params, using the first one:', id)
+    return id[0] || ''
+  }
+  return id || ''
+})
 
 const { messages, input, status, handleSubmit, stop, inputRef } = useChat(quizId)
 

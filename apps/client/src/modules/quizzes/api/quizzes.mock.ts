@@ -220,39 +220,4 @@ export const handlers = [
 
     return HttpResponse.json(response)
   }),
-
-  // Handle malformed requests when quiz ID is not provided (testing fallback)
-  http.get('*/api/quiz/chat', () => {
-    const response = {
-      ok: true,
-      data: {
-        chat: {
-          id: 'chat-fallback',
-          quizId: 'fallback-quiz',
-          isActive: true,
-          createdAt: '2024-01-01T00:00:00Z',
-          updatedAt: '2024-01-01T00:00:00Z',
-        },
-        messages: [
-          {
-            id: 'msg-fallback',
-            role: 'assistant',
-            metadata: {
-              createdAt: '2024-01-01T00:00:00Z',
-              quizChatId: 'chat-fallback',
-            },
-            parts: [
-              {
-                type: 'text',
-                text: 'Fallback response for missing quiz ID',
-                state: 'done',
-              },
-            ],
-          },
-        ],
-      },
-    }
-
-    return HttpResponse.json(response)
-  }),
 ]

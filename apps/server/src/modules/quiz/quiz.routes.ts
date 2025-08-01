@@ -82,8 +82,10 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
   .put('/:id', zValidator('json', UpdateQuizRequestSchema), async c => {
     const data = c.req.valid('json');
     const service = c.get('service');
-    const originalQuiz = await service.findById(c.req.param('id'));
-    const quiz = await service.update(c.req.param('id'), data);
+    const { originalQuiz, updatedQuiz } = await service.update(
+      c.req.param('id'),
+      data
+    );
     /**
      * If there is a change in quiz settings, we need to add a new system message
      * to the chat history. Delta computation failures should not affect the quiz update response.
@@ -100,7 +102,7 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
     return c.json({
       ok: true,
       data: {
-        quiz,
+        quiz: updatedQuiz,
         deltaMessage: deltaOk ? deltaResult : null,
       },
     });

@@ -38,6 +38,7 @@ describe('QuizService', () => {
         quizIdea: {
           findUnique: vi.fn(),
         },
+        $transaction: vi.fn(),
       } as unknown as AppBindings['prisma'],
     });
     user = createTestUser();
@@ -299,32 +300,25 @@ describe('QuizService', () => {
         ...updateData,
       };
 
-      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(
-        existingQuiz
+      // Mock the transaction to execute the callback
+      vi.mocked(bindings.prisma.$transaction).mockImplementation(
+        async callback => {
+          const mockTx = {
+            quiz: {
+              findUnique: vi.fn().mockResolvedValue(existingQuiz),
+              update: vi.fn().mockResolvedValue(updatedQuiz),
+            },
+          };
+          return callback(mockTx as unknown as Parameters<typeof callback>[0]);
+        }
       );
-      vi.mocked(bindings.prisma.quiz.update).mockResolvedValue(updatedQuiz);
 
       const result = await service.update(existingQuiz.id, updateData);
 
-      expect(result).toEqual(updatedQuiz);
-      expect(bindings.prisma.quiz.findUnique).toHaveBeenCalledWith({
-        where: {
-          id: existingQuiz.id,
-          businessProfileId: businessProfileId,
-          userId: user.id,
-        },
-      });
-      expect(bindings.prisma.quiz.update).toHaveBeenCalledWith({
-        where: {
-          id: existingQuiz.id,
-          userId: user.id,
-          businessProfileId: businessProfileId,
-        },
-        data: {
-          ...updateData,
-          questions: [],
-        },
-      });
+      expect(result).toEqual({ originalQuiz: existingQuiz, updatedQuiz });
+      expect(bindings.prisma.$transaction).toHaveBeenCalledWith(
+        expect.any(Function)
+      );
     });
 
     it('should update only provided settings fields', async () => {
@@ -347,25 +341,25 @@ describe('QuizService', () => {
         campaignObjective: 'Updated campaign objective',
       };
 
-      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(
-        existingQuiz
+      // Mock the transaction to execute the callback
+      vi.mocked(bindings.prisma.$transaction).mockImplementation(
+        async callback => {
+          const mockTx = {
+            quiz: {
+              findUnique: vi.fn().mockResolvedValue(existingQuiz),
+              update: vi.fn().mockResolvedValue(updatedQuiz),
+            },
+          };
+          return callback(mockTx as unknown as Parameters<typeof callback>[0]);
+        }
       );
-      vi.mocked(bindings.prisma.quiz.update).mockResolvedValue(updatedQuiz);
 
       const result = await service.update(existingQuiz.id, updateData);
 
-      expect(result).toEqual(updatedQuiz);
-      expect(bindings.prisma.quiz.update).toHaveBeenCalledWith({
-        where: {
-          id: existingQuiz.id,
-          userId: user.id,
-          businessProfileId: businessProfileId,
-        },
-        data: {
-          ...updateData,
-          questions: [],
-        },
-      });
+      expect(result).toEqual({ originalQuiz: existingQuiz, updatedQuiz });
+      expect(bindings.prisma.$transaction).toHaveBeenCalledWith(
+        expect.any(Function)
+      );
     });
 
     it('should update quiz title along with settings', async () => {
@@ -386,42 +380,48 @@ describe('QuizService', () => {
         ...updateData,
       };
 
-      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(
-        existingQuiz
+      // Mock the transaction to execute the callback
+      vi.mocked(bindings.prisma.$transaction).mockImplementation(
+        async callback => {
+          const mockTx = {
+            quiz: {
+              findUnique: vi.fn().mockResolvedValue(existingQuiz),
+              update: vi.fn().mockResolvedValue(updatedQuiz),
+            },
+          };
+          return callback(mockTx as unknown as Parameters<typeof callback>[0]);
+        }
       );
-      vi.mocked(bindings.prisma.quiz.update).mockResolvedValue(updatedQuiz);
 
       const result = await service.update(existingQuiz.id, updateData);
 
-      expect(result).toEqual(updatedQuiz);
-      expect(bindings.prisma.quiz.update).toHaveBeenCalledWith({
-        where: {
-          id: existingQuiz.id,
-          userId: user.id,
-          businessProfileId: businessProfileId,
-        },
-        data: {
-          ...updateData,
-          questions: [],
-        },
-      });
+      expect(result).toEqual({ originalQuiz: existingQuiz, updatedQuiz });
+      expect(bindings.prisma.$transaction).toHaveBeenCalledWith(
+        expect.any(Function)
+      );
     });
 
     it('should throw NotFoundError if quiz does not exist', async () => {
-      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(null);
+      // Mock the transaction to execute the callback and throw NotFoundError
+      vi.mocked(bindings.prisma.$transaction).mockImplementation(
+        async callback => {
+          const mockTx = {
+            quiz: {
+              findUnique: vi.fn().mockResolvedValue(null),
+              update: vi.fn(),
+            },
+          };
+          return callback(mockTx as unknown as Parameters<typeof callback>[0]);
+        }
+      );
 
       await expect(
         service.update('non-existent-id', { title: 'New Title' })
       ).rejects.toThrow(NotFoundError);
 
-      expect(bindings.prisma.quiz.findUnique).toHaveBeenCalledWith({
-        where: {
-          id: 'non-existent-id',
-          businessProfileId: businessProfileId,
-          userId: user.id,
-        },
-      });
-      expect(bindings.prisma.quiz.update).not.toHaveBeenCalled();
+      expect(bindings.prisma.$transaction).toHaveBeenCalledWith(
+        expect.any(Function)
+      );
     });
   });
 

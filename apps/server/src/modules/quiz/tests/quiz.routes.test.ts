@@ -218,9 +218,11 @@ describe('Quiz Routes', () => {
         },
       });
 
-      // Mock findById for getting original quiz
-      vi.mocked(QuizService.prototype.findById).mockResolvedValue(existingQuiz);
-      vi.mocked(QuizService.prototype.update).mockResolvedValue(updatedQuiz);
+      // Mock update to return both original and updated quiz
+      vi.mocked(QuizService.prototype.update).mockResolvedValue({
+        originalQuiz: existingQuiz,
+        updatedQuiz: updatedQuiz,
+      });
       vi.mocked(
         QuizService.prototype.computeAndPersistChatDeltas
       ).mockResolvedValue(mockDeltaMessage);
@@ -253,7 +255,6 @@ describe('Quiz Routes', () => {
         },
       });
 
-      expect(QuizService.prototype.findById).toHaveBeenCalledWith('quiz-123');
       expect(QuizService.prototype.update).toHaveBeenCalledWith(
         'quiz-123',
         updateData
@@ -296,9 +297,11 @@ describe('Quiz Routes', () => {
         },
       });
 
-      // Mock findById for getting original quiz
-      vi.mocked(QuizService.prototype.findById).mockResolvedValue(existingQuiz);
-      vi.mocked(QuizService.prototype.update).mockResolvedValue(updatedQuiz);
+      // Mock update to return both original and updated quiz
+      vi.mocked(QuizService.prototype.update).mockResolvedValue({
+        originalQuiz: existingQuiz,
+        updatedQuiz: updatedQuiz,
+      });
       vi.mocked(
         QuizService.prototype.computeAndPersistChatDeltas
       ).mockResolvedValue(mockDeltaMessage);
@@ -324,7 +327,6 @@ describe('Quiz Routes', () => {
         },
       });
 
-      expect(QuizService.prototype.findById).toHaveBeenCalledWith('quiz-123');
       expect(QuizService.prototype.update).toHaveBeenCalledWith(
         'quiz-123',
         updateData

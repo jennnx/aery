@@ -214,8 +214,8 @@ importers:
         specifier: ^0.7.2
         version: 0.7.2(hono@4.7.11)(zod@4.0.11)
       '@prisma/client':
-        specifier: ^6.11.1
-        version: 6.11.1(prisma@6.13.0(typescript@5.8.3))(typescript@5.8.3)
+        specifier: ^6.13.0
+        version: 6.13.0(prisma@6.13.0(typescript@5.8.3))(typescript@5.8.3)
       '@workos-inc/node':
         specifier: ^7.54.0
         version: 7.54.0(express@4.21.2)
@@ -254,7 +254,7 @@ importers:
         version: 4.0.11
       zod-prisma-types:
         specifier: ^3.2.4
-        version: 3.2.4(@prisma/client@6.11.1(prisma@6.13.0(typescript@5.8.3))(typescript@5.8.3))(prisma@6.13.0(typescript@5.8.3))
+        version: 3.2.4(@prisma/client@6.13.0(prisma@6.13.0(typescript@5.8.3))(typescript@5.8.3))(prisma@6.13.0(typescript@5.8.3))
     devDependencies:
       '@paralleldrive/cuid2':
         specifier: github:paralleldrive/cuid2
@@ -1104,8 +1104,8 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@prisma/client@6.11.1':
-    resolution: {integrity: sha512-5CLFh8QP6KxRm83pJ84jaVCeSVPQr8k0L2SEtOJHwdkS57/VQDcI/wQpGmdyOZi+D9gdNabdo8tj1Uk+w+upsQ==}
+  '@prisma/client@6.13.0':
+    resolution: {integrity: sha512-8m2+I3dQovkV8CkDMluiwEV1TxV9EXdT6xaCz39O6jYw7mkf5gwfmi+cL4LJsEPwz5tG7sreBwkRpEMJedGYUQ==}
     engines: {node: '>=18.18'}
     peerDependencies:
       prisma: '*'
@@ -5281,7 +5281,7 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@prisma/client@6.11.1(prisma@6.13.0(typescript@5.8.3))(typescript@5.8.3)':
+  '@prisma/client@6.13.0(prisma@6.13.0(typescript@5.8.3))(typescript@5.8.3)':
     optionalDependencies:
       prisma: 6.13.0(typescript@5.8.3)
       typescript: 5.8.3
@@ -8918,9 +8918,9 @@ snapshots:
 
   yoctocolors@2.1.1: {}
 
-  zod-prisma-types@3.2.4(@prisma/client@6.11.1(prisma@6.13.0(typescript@5.8.3))(typescript@5.8.3))(prisma@6.13.0(typescript@5.8.3)):
+  zod-prisma-types@3.2.4(@prisma/client@6.13.0(prisma@6.13.0(typescript@5.8.3))(typescript@5.8.3))(prisma@6.13.0(typescript@5.8.3)):
     dependencies:
-      '@prisma/client': 6.11.1(prisma@6.13.0(typescript@5.8.3))(typescript@5.8.3)
+      '@prisma/client': 6.13.0(prisma@6.13.0(typescript@5.8.3))(typescript@5.8.3)
       '@prisma/generator-helper': 6.9.0
       code-block-writer: 12.0.0
       lodash: 4.17.21

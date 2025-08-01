@@ -12,6 +12,13 @@ interface RenderOptions<T> extends ComponentMountingOptions<T> {
 }
 
 /**
+ * Replace route parameters in a path with actual values
+ */
+function replaceRouteParams(path: string, params: Record<string, string>): string {
+  return path.replace(/:(\w+)/g, (match, key) => params[key] || match)
+}
+
+/**
  * Render a Vue component with all necessary providers for testing
  * This includes Pinia store and Vue Router
  */
@@ -20,9 +27,7 @@ export function renderComponent<T>(component: Component<T>, options: RenderOptio
 
   // If route params are provided, start with the target route
   const initialPath =
-    Object.keys(routeParams).length > 0
-      ? routePath.replace(/:(\w+)/g, (match, key) => routeParams[key] || match)
-      : '/'
+    Object.keys(routeParams).length > 0 ? replaceRouteParams(routePath, routeParams) : '/'
 
   // Create a minimal router for testing
   const router = createRouter({
@@ -65,8 +70,8 @@ export function renderComponent<T>(component: Component<T>, options: RenderOptio
         ...(Object.keys(routeParams).length > 0 && {
           $route: {
             params: routeParams,
-            path: routePath.replace(/:(\w+)/g, (match, key) => routeParams[key] || match),
-            fullPath: routePath.replace(/:(\w+)/g, (match, key) => routeParams[key] || match),
+            path: replaceRouteParams(routePath, routeParams),
+            fullPath: replaceRouteParams(routePath, routeParams),
             query: {},
             hash: '',
           },

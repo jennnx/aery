@@ -61,7 +61,8 @@ const isTextEmpty = computed(() =>
           <TypingIndicator />
         </template>
         <template v-else v-for="part in message?.parts" :key="part.type">
-          <span v-if="part.type === 'text'" v-html="part.text" />
+          <!-- TODO: Eventually, we should use a markdown renderer here -->
+          <span v-if="part.type === 'text'">{{ part.text }}</span>
         </template>
       </p>
 
