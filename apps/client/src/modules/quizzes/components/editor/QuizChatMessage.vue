@@ -2,38 +2,38 @@
 import { computed } from 'vue'
 import { cn } from '@/modules/core/lib/utils'
 import TypingIndicator from './TypingIndicator.vue'
+import type { ValidatedUIMessage } from '@summon-aery/zen-server'
 
-interface Message {
-  id: string
-  role: 'user' | 'assistant'
-  content: string
-  timestamp: string
-  isTyping?: boolean
-}
-
-interface Props {
-  message: Message
-}
+type Props =
+  | {
+      isPlaceholder: false
+      message: ValidatedUIMessage
+      isCurrentlyStreaming: boolean
+    }
+  | {
+      isPlaceholder: true
+      message: undefined
+      isCurrentlyStreaming: undefined
+    }
 
 const props = defineProps<Props>()
 
-const isUser = computed(() => props.message.role === 'user')
+const isUser = computed(() => props.message?.role === 'user')
 
 const messageTime = computed(() => {
-  const date = new Date(props.message.timestamp)
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return props.message?.metadata?.createdAt?.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 })
+
+const isTextEmpty = computed(() =>
+  props.message?.parts.every((part) => part.type === 'text' && part.text === ''),
+)
 </script>
 
 <template>
-  <div
-    :class="
-      cn(
-        'flex gap-3 animate-in fade-in-0 slide-in-from-bottom-2 duration-300',
-        isUser && 'flex-row-reverse',
-      )
-    "
-  >
+  <div :class="cn('flex gap-3 ', isUser && 'flex-row-reverse')">
     <!-- Avatar -->
     <div
       :class="
@@ -56,12 +56,19 @@ const messageTime = computed(() => {
       "
     >
       <!-- Typing indicator or message content -->
-      <TypingIndicator v-if="message.isTyping" />
-      <p v-else class="text-sm whitespace-pre-wrap">{{ message.content }}</p>
+      <p class="text-sm whitespace-pre-wrap">
+        <template v-if="isCurrentlyStreaming && isTextEmpty">
+          <TypingIndicator />
+        </template>
+        <template v-else v-for="part in message?.parts" :key="part.type">
+          <!-- TODO: Eventually, we should use a markdown renderer here -->
+          <span v-if="part.type === 'text'">{{ part.text }}</span>
+        </template>
+      </p>
 
-      <!-- Timestamp (only show if not typing) -->
+      <!-- Only show timestamp when completely finished streaming -->
       <span
-        v-if="!message.isTyping"
+        v-if="!isCurrentlyStreaming && !isPlaceholder"
         :class="cn('mt-1 block text-xs opacity-70', isUser && 'text-right')"
       >
         {{ messageTime }}

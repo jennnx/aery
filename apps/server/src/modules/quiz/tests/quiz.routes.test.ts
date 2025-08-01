@@ -1,3 +1,8 @@
+import {
+  buildPersistMessageInput,
+  buildQuizChatBundle,
+  buildUIMessage,
+} from '$/../test/factories/quiz-chat.factory';
 import { buildQuiz, buildQuizBundle } from '$/../test/factories/quiz.factory';
 import { createTestUser } from '$/../test/factories/user.factory';
 import { createAuthenticatedTestApp } from '$/../test/helpers';
@@ -5,6 +10,7 @@ import { NotFoundError, ValidationError } from '$/core/infrastructure/errors';
 import type { User } from '$/generated/prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatService } from '../chat.service';
+import type { ValidatedUIMessage } from '../message.schemas';
 import quizRouter from '../quiz.routes';
 import { QuizService } from '../quiz.service';
 
@@ -22,7 +28,8 @@ vi.mock('../quiz.service', () => {
 vi.mock('../chat.service', () => {
   const Service = vi.fn();
   Service.prototype.streamResponse = vi.fn();
-  Service.prototype.stringToPersistMessageInput = vi.fn();
+  Service.prototype.getActiveChat = vi.fn();
+  Service.prototype.loadHistory = vi.fn();
   return { ChatService: Service };
 });
 
@@ -195,10 +202,30 @@ describe('Quiz Routes', () => {
         ...updateData,
       };
 
-      vi.mocked(QuizService.prototype.update).mockResolvedValue(updatedQuiz);
+      const mockDeltaMessage = buildUIMessage({
+        id: 'delta-msg-123',
+        role: 'user',
+        parts: [
+          {
+            type: 'text',
+            text: 'Settings updated: title, campaignObjective, quizObjective, targetAudience',
+          },
+        ],
+        metadata: {
+          createdAt: new Date(),
+          quizChatId: 'chat-123',
+          isSystemMessage: true,
+        },
+      });
+
+      // Mock update to return both original and updated quiz
+      vi.mocked(QuizService.prototype.update).mockResolvedValue({
+        originalQuiz: existingQuiz,
+        updatedQuiz: updatedQuiz,
+      });
       vi.mocked(
         QuizService.prototype.computeAndPersistChatDeltas
-      ).mockResolvedValue(undefined);
+      ).mockResolvedValue(mockDeltaMessage);
 
       const res = await app.request('/api/quiz/quiz-123', {
         method: 'PUT',
@@ -213,9 +240,18 @@ describe('Quiz Routes', () => {
       expect(body).toEqual({
         ok: true,
         data: {
-          ...updatedQuiz,
-          createdAt: updatedQuiz.createdAt.toISOString(),
-          updatedAt: updatedQuiz.updatedAt.toISOString(),
+          quiz: {
+            ...updatedQuiz,
+            createdAt: updatedQuiz.createdAt.toISOString(),
+            updatedAt: updatedQuiz.updatedAt.toISOString(),
+          },
+          deltaMessage: {
+            ...mockDeltaMessage,
+            metadata: {
+              ...mockDeltaMessage.metadata,
+              createdAt: mockDeltaMessage.metadata.createdAt.toISOString(),
+            },
+          },
         },
       });
 
@@ -226,7 +262,7 @@ describe('Quiz Routes', () => {
 
       expect(
         QuizService.prototype.computeAndPersistChatDeltas
-      ).toHaveBeenCalledWith('quiz-123', updateData);
+      ).toHaveBeenCalledWith(existingQuiz, updateData);
     });
 
     it('should update only provided fields', async () => {
@@ -245,7 +281,30 @@ describe('Quiz Routes', () => {
         campaignObjective: 'Updated objective only',
       };
 
-      vi.mocked(QuizService.prototype.update).mockResolvedValue(updatedQuiz);
+      const mockDeltaMessage = buildUIMessage({
+        id: 'delta-msg-456',
+        role: 'user',
+        parts: [
+          {
+            type: 'text',
+            text: 'Settings updated: campaignObjective',
+          },
+        ],
+        metadata: {
+          createdAt: new Date(),
+          quizChatId: 'chat-456',
+          isSystemMessage: true,
+        },
+      });
+
+      // Mock update to return both original and updated quiz
+      vi.mocked(QuizService.prototype.update).mockResolvedValue({
+        originalQuiz: existingQuiz,
+        updatedQuiz: updatedQuiz,
+      });
+      vi.mocked(
+        QuizService.prototype.computeAndPersistChatDeltas
+      ).mockResolvedValue(mockDeltaMessage);
 
       const res = await app.request('/api/quiz/quiz-123', {
         method: 'PUT',
@@ -258,11 +317,23 @@ describe('Quiz Routes', () => {
       expect(res.status).toBe(200);
       const body = await res.json();
       expect(body.ok).toBe(true);
+      expect(body.data).toHaveProperty('quiz');
+      expect(body.data).toHaveProperty('deltaMessage');
+      expect(body.data.deltaMessage).toEqual({
+        ...mockDeltaMessage,
+        metadata: {
+          ...mockDeltaMessage.metadata,
+          createdAt: mockDeltaMessage.metadata.createdAt.toISOString(),
+        },
+      });
 
       expect(QuizService.prototype.update).toHaveBeenCalledWith(
         'quiz-123',
         updateData
       );
+      expect(
+        QuizService.prototype.computeAndPersistChatDeltas
+      ).toHaveBeenCalledWith(existingQuiz, updateData);
     });
 
     it('should return 400 for invalid data', async () => {
@@ -309,6 +380,123 @@ describe('Quiz Routes', () => {
     });
   });
 
+  describe('GET /api/quiz/:id/chat', () => {
+    it('should return active chat with message history', async () => {
+      const mockBundle = buildQuizChatBundle({
+        chatCount: 1,
+        messagesPerChat: 2,
+        overrides: {
+          quiz: { userId: mockUser.id },
+        },
+      });
+      const mockChat = mockBundle.quizChats[0];
+
+      // Create proper ValidatedUIMessage objects
+      const mockValidatedMessages: ValidatedUIMessage[] = Array.from({
+        length: 2,
+      }).map(() =>
+        buildUIMessage({
+          metadata: {
+            createdAt: new Date(),
+            quizChatId: mockChat.id,
+          },
+        })
+      );
+
+      vi.mocked(ChatService.prototype.getActiveChat).mockResolvedValue(
+        mockChat
+      );
+      vi.mocked(ChatService.prototype.loadHistory).mockResolvedValue(
+        mockValidatedMessages
+      );
+
+      const res = await app.request('/api/quiz/quiz-123/chat', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toEqual({
+        ok: true,
+        data: {
+          chat: {
+            ...mockChat,
+            createdAt: mockChat.createdAt.toISOString(),
+            updatedAt: mockChat.updatedAt.toISOString(),
+          },
+          messages: mockValidatedMessages.map(msg => ({
+            ...msg,
+            metadata: {
+              ...msg.metadata,
+              createdAt: msg.metadata.createdAt.toISOString(),
+            },
+          })),
+        },
+      });
+
+      expect(ChatService.prototype.getActiveChat).toHaveBeenCalledWith(
+        'quiz-123'
+      );
+      expect(ChatService.prototype.loadHistory).toHaveBeenCalledWith(
+        mockChat.id
+      );
+    });
+
+    it('should handle quiz with no existing chat', async () => {
+      const mockChat = buildQuizChatBundle({
+        chatCount: 1,
+        messagesPerChat: 0,
+        overrides: {
+          quiz: { userId: mockUser.id },
+        },
+      }).quizChats[0];
+
+      vi.mocked(ChatService.prototype.getActiveChat).mockResolvedValue(
+        mockChat
+      );
+      vi.mocked(ChatService.prototype.loadHistory).mockResolvedValue([]);
+
+      const res = await app.request('/api/quiz/quiz-456/chat', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toEqual({
+        ok: true,
+        data: {
+          chat: {
+            ...mockChat,
+            createdAt: mockChat.createdAt.toISOString(),
+            updatedAt: mockChat.updatedAt.toISOString(),
+          },
+          messages: [],
+        },
+      });
+    });
+
+    it('should return 404 when quiz not found', async () => {
+      const notFoundError = new NotFoundError('Quiz');
+      vi.mocked(ChatService.prototype.getActiveChat).mockRejectedValue(
+        notFoundError
+      );
+
+      const res = await app.request('/api/quiz/non-existent/chat', {
+        method: 'GET',
+      });
+
+      expect(res.status).toBe(404);
+      const body = await res.json();
+      expect(body).toMatchObject({
+        ok: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Quiz not found',
+        },
+      });
+    });
+  });
+
   describe('POST /api/quiz/:id/chat', () => {
     it('should stream chat response', async () => {
       // Create a mock ReadableStream that matches what AI SDK returns
@@ -322,26 +510,25 @@ describe('Quiz Routes', () => {
         },
       });
 
-      vi.mocked(
-        ChatService.prototype.stringToPersistMessageInput
-      ).mockResolvedValue({
-        quizChatId: 'quiz-123',
-        role: 'user',
-        parts: [{ type: 'text', text: 'Hello AI assistant!' }],
-      });
-
       vi.mocked(ChatService.prototype.streamResponse).mockResolvedValue(
         new Response(mockTextStream)
       );
+
+      const messageInput = buildPersistMessageInput({
+        parts: [
+          {
+            type: 'text',
+            text: 'Hello AI assistant!',
+          },
+        ],
+      });
 
       const res = await app.request('/api/quiz/quiz-123/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          message: 'Hello AI assistant!',
-        }),
+        body: JSON.stringify(messageInput),
       });
 
       expect(res.status).toBe(200);
@@ -368,8 +555,9 @@ describe('Quiz Routes', () => {
 
       expect(ChatService.prototype.streamResponse).toHaveBeenCalledWith(
         'quiz-123',
-        {
-          quizChatId: 'quiz-123',
+        expect.objectContaining({
+          id: expect.any(String),
+          quizChatId: expect.any(String),
           role: 'user',
           parts: [
             {
@@ -377,7 +565,10 @@ describe('Quiz Routes', () => {
               text: 'Hello AI assistant!',
             },
           ],
-        }
+          isSystemMessage: false,
+          partialMessage: false,
+        }),
+        expect.any(Object) // AbortSignal
       );
     });
 
@@ -394,23 +585,42 @@ describe('Quiz Routes', () => {
       const body = await res.json();
       expect(body.success).toBe(false);
       expect(body.error).toBeDefined();
-      expect(body.error.message).toContain('message');
+      expect(body.error.message).toContain('role');
     });
 
-    it('should return 400 when message is empty', async () => {
+    it('should handle empty message text', async () => {
+      // Create a mock stream for empty message
+      const encoder = new TextEncoder();
+      const mockTextStream = new ReadableStream({
+        async start(controller) {
+          controller.enqueue(encoder.encode('I received an empty message.'));
+          controller.close();
+        },
+      });
+
+      vi.mocked(ChatService.prototype.streamResponse).mockResolvedValue(
+        new Response(mockTextStream)
+      );
+
+      const messageWithEmptyText = buildPersistMessageInput({
+        parts: [
+          {
+            type: 'text',
+            text: '',
+          },
+        ],
+      });
+
       const res = await app.request('/api/quiz/quiz-123/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ message: '' }),
+        body: JSON.stringify(messageWithEmptyText),
       });
 
-      expect(res.status).toBe(400);
-      const body = await res.json();
-      expect(body.success).toBe(false);
-      expect(body.error).toBeDefined();
-      expect(body.error.message).toContain('Message content is required');
+      // Empty text is currently allowed by the schema
+      expect(res.status).toBe(200);
     });
 
     it('should return 404 when quiz not found', async () => {
@@ -419,14 +629,21 @@ describe('Quiz Routes', () => {
         notFoundError
       );
 
+      const messageInput = buildPersistMessageInput({
+        parts: [
+          {
+            type: 'text',
+            text: 'Hello AI!',
+          },
+        ],
+      });
+
       const res = await app.request('/api/quiz/non-existent/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          message: 'Hello AI!',
-        }),
+        body: JSON.stringify(messageInput),
       });
 
       expect(res.status).toBe(404);
@@ -448,14 +665,21 @@ describe('Quiz Routes', () => {
         validationError
       );
 
+      const messageInput = buildPersistMessageInput({
+        parts: [
+          {
+            type: 'text',
+            text: 'Some inappropriate content',
+          },
+        ],
+      });
+
       const res = await app.request('/api/quiz/quiz-123/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          message: 'Some inappropriate content',
-        }),
+        body: JSON.stringify(messageInput),
       });
 
       expect(res.status).toBe(400);

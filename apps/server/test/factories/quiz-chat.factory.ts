@@ -1,9 +1,11 @@
 // src/test/factories/quiz-chat.factory.ts
 import type { ChatMessage, Quiz, QuizChat } from '$/generated/prisma/client';
-import type { PersistMessageInput } from '$/modules/quiz/message.schemas';
+import type {
+  PersistMessageInput,
+  ValidatedUIMessage,
+} from '$/modules/quiz/message.schemas';
 import { faker } from '@faker-js/faker';
 import { createId } from '@paralleldrive/cuid2';
-import type { UIMessage } from 'ai';
 import { Factory } from 'fishery';
 import type { buildBusinessProfile } from './business-profile.factory';
 import type { buildQuizIdea } from './quiz-idea.factory';
@@ -34,9 +36,11 @@ const chatMessageFactory = Factory.define<ChatMessage>(({ associations }) => {
   return {
     id: createId(),
     role,
-    parts, // AI SDK v5 parts array structure
+    parts,
     metadata,
     createdAt: new Date(),
+    isSystemMessage: faker.datatype.boolean(0.2), // 20% chance of being a system message
+    partialMessage: faker.datatype.boolean(0.1), // 10% chance of being a partial message
     quizChatId: associations.quizChatId || faker.string.alphanumeric(25),
   };
 });
@@ -64,9 +68,11 @@ export function buildChatMessage(
 /**
  * Build a UIMessage for testing (AI SDK v5 format)
  */
-export function buildUIMessage(overrides?: Partial<UIMessage>): UIMessage {
+export function buildUIMessage(
+  overrides?: Partial<ValidatedUIMessage>
+): ValidatedUIMessage {
   return {
-    id: faker.string.alphanumeric(10),
+    id: createId(),
     role: 'user',
     parts: [
       {
@@ -75,6 +81,12 @@ export function buildUIMessage(overrides?: Partial<UIMessage>): UIMessage {
         providerMetadata: {},
       },
     ],
+    metadata: {
+      createdAt: new Date(),
+      quizChatId: createId(),
+      isSystemMessage: false,
+      partialMessage: false,
+    },
     ...overrides,
   };
 }
@@ -83,6 +95,7 @@ export function buildPersistMessageInput(
   overrides?: Partial<PersistMessageInput>
 ): PersistMessageInput {
   return {
+    id: createId(),
     quizChatId: createId(),
     role: 'user',
     parts: [
@@ -91,6 +104,8 @@ export function buildPersistMessageInput(
         text: faker.lorem.sentence(),
       },
     ],
+    isSystemMessage: false,
+    partialMessage: false,
     ...overrides,
   };
 }

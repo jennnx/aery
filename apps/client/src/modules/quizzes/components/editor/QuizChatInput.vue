@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useEventListener } from '@vueuse/core'
+import { templateRef, useEventListener } from '@vueuse/core'
 import { Button } from '@core/components/ui/button'
 import { Textarea } from '@core/components/ui/textarea'
 import { Send, Square } from 'lucide-vue-next'
 
 interface Props {
   modelValue: string
-  isTyping: boolean
+  generating: boolean
   disabled?: boolean
 }
 
@@ -20,7 +19,7 @@ interface Emits {
 defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-const textareaRef = ref<InstanceType<typeof Textarea>>()
+const textareaRef = templateRef<typeof Textarea>('textarea')
 
 // Sync with parent
 const updateValue = (value: string | number) => {
@@ -29,7 +28,7 @@ const updateValue = (value: string | number) => {
 
 // Keyboard shortcuts
 useEventListener(
-  () => textareaRef.value?.$el,
+  () => textareaRef.value?.el,
   'keydown',
   (e: KeyboardEvent) => {
     // Enter to send (without shift)
@@ -42,7 +41,7 @@ useEventListener(
 
 // Expose focus method for parent
 const focus = () => {
-  textareaRef.value?.$el?.focus()
+  textareaRef.value?.el?.focus()
 }
 
 defineExpose({ focus })
@@ -51,14 +50,14 @@ defineExpose({ focus })
 <template>
   <div class="flex gap-2">
     <Textarea
-      ref="textareaRef"
+      ref="textarea"
       :model-value="modelValue"
       @update:model-value="updateValue"
       placeholder="Type a message..."
       class="flex-1 min-h-[44px] max-h-[120px] resize-none"
     />
     <Button
-      v-if="!isTyping"
+      v-if="!generating"
       @click="$emit('send')"
       :disabled="!modelValue.trim() || disabled"
       size="icon"

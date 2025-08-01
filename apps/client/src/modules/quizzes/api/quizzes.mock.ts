@@ -155,4 +155,69 @@ export const handlers = [
 
     return HttpResponse.json(response)
   }),
+
+  // GET /api/quiz/:id/chat - Get chat messages for a quiz
+  http.get('*/api/quiz/:id/chat', () => {
+    const response = {
+      ok: true,
+      data: {
+        chat: {
+          id: 'chat-1',
+          quizId: 'quiz-1',
+          isActive: true,
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-01T00:00:00Z',
+        },
+        messages: [
+          {
+            id: 'msg-1',
+            role: 'assistant',
+            metadata: {
+              createdAt: '2024-01-01T00:00:00Z',
+              quizChatId: 'chat-1',
+            },
+            parts: [
+              {
+                type: 'text',
+                text: "Welcome! I'm here to help you create an engaging quiz. What would you like to create a quiz about?",
+                state: 'done',
+              },
+            ],
+          },
+          {
+            id: 'msg-2',
+            role: 'user',
+            metadata: {
+              createdAt: '2024-01-01T00:05:00Z',
+              quizChatId: 'chat-1',
+            },
+            parts: [
+              {
+                type: 'text',
+                text: 'I want to create a quiz about digital marketing skills.',
+                state: 'done',
+              },
+            ],
+          },
+          {
+            id: 'msg-3',
+            role: 'assistant',
+            metadata: {
+              createdAt: '2024-01-01T00:05:30Z',
+              quizChatId: 'chat-1',
+            },
+            parts: [
+              {
+                type: 'text',
+                text: "That's a great topic! I'll help you create a digital marketing skills quiz. Let me start by understanding your audience and goals.",
+                state: 'done',
+              },
+            ],
+          },
+        ],
+      },
+    }
+
+    return HttpResponse.json(response)
+  }),
 ]

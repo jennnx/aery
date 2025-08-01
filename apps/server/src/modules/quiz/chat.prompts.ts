@@ -58,8 +58,8 @@ export function guardPrompt(content: string): string {
 }
 
 /**
- * Returns the system prompt for quiz settings.
- * Although verbose, formatted for max readability.
+ * Returns the initial message with quiz settings.
+ * Clean, readable format without prefix (prefix added when sending to LLM).
  */
 export function initialUserMessage(settings: QuizSettings): string {
   const title =
@@ -90,15 +90,14 @@ export function initialUserMessage(settings: QuizSettings): string {
 
 /**
  * Returns the delta message for updated quiz settings.
+ * Clean, readable format without prefix (prefix added when sending to LLM).
  */
 export function deltaMessage(deltas: Partial<QuizSettings>): string {
-  let deltaContent = '*System Message: User updated quiz settings:\n\n';
   const changes = [];
   for (const [key, value] of Object.entries(deltas)) {
-    changes.push(`[changed ${key} to '${value}']`);
+    changes.push(`Changed ${key} to '${value}'`);
   }
-  deltaContent += `${changes.join('\n')}*`;
-  return deltaContent;
+  return `User updated quiz settings:\n${changes.join('\n')}`;
 }
 
 export const systemMessage = `

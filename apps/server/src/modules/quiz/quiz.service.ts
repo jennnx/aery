@@ -104,20 +104,38 @@ export class QuizService {
   }
 
   async update(id: string, data: UpdateQuizRequest) {
-    // veryify quiz exists. will throw if not found
-    await this.findById(id);
+    // Use a transaction to atomically fetch original and update, preventing race conditions
+    const result = await this.prisma.$transaction(async tx => {
+      // First, get the original quiz (will throw NotFoundError if not found)
+      const originalQuiz = await tx.quiz.findUnique({
+        where: {
+          id,
+          userId: this.user.id,
+          businessProfileId: this.activeBusinessProfileId,
+        },
+      });
 
-    return this.prisma.quiz.update({
-      where: {
-        id,
-        userId: this.user.id,
-        businessProfileId: this.activeBusinessProfileId,
-      },
-      data: {
-        ...data,
-        questions: data.questions ?? [],
-      },
+      if (!originalQuiz) {
+        throw new NotFoundError('Quiz');
+      }
+
+      // Then update the quiz
+      const updatedQuiz = await tx.quiz.update({
+        where: {
+          id,
+          userId: this.user.id,
+          businessProfileId: this.activeBusinessProfileId,
+        },
+        data: {
+          ...data,
+          questions: data.questions ?? [],
+        },
+      });
+
+      return { originalQuiz, updatedQuiz };
     });
+
+    return result;
   }
 
   async isSettingsComplete(quiz: QuizSettings) {
@@ -148,26 +166,17 @@ export class QuizService {
     return deltas;
   }
 
-  async computeAndPersistChatDeltas(
-    quizId: string,
-    newData: UpdateQuizRequest
-  ) {
-    const [findOk, quiz] = await safe(this.findById(quizId));
-    if (!findOk) {
-      throw new AppError(
-        'Failed to fetch quiz for delta computation',
-        quiz.message
-      );
-    }
-
+  async computeAndPersistChatDeltas(quiz: Quiz, newData: UpdateQuizRequest) {
     const deltas = this.computeDeltas(quiz, newData);
     if (Object.keys(deltas).length === 0) return;
 
     const [deltaOk, deltaResult] = await safe(
-      this.chatService.addDeltaMessage(quizId, deltas)
+      this.chatService.addDeltaMessage(quiz.id, deltas)
     );
     if (!deltaOk) {
       throw new AppError('Failed to persist chat deltas', deltaResult.message);
     }
+
+    return deltaResult;
   }
 }

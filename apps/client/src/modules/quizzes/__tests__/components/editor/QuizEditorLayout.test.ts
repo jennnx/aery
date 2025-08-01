@@ -44,6 +44,8 @@ const renderLayout = () => {
     props: {
       quiz: mockQuiz,
     },
+    routeParams: { id: 'test-quiz-1' },
+    routePath: '/quiz/:id/edit',
   })
 }
 

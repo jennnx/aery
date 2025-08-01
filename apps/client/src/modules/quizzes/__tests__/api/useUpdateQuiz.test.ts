@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { defineComponent, nextTick } from 'vue'
+import { defineComponent, nextTick, ref } from 'vue'
 import { renderComponent } from '@/test/utils/render'
 import { useUpdateQuiz, updateQuizSettingsSchema } from '../../api/useUpdateQuiz'
 import { http, HttpResponse } from 'msw'
@@ -13,7 +13,7 @@ describe('useUpdateQuiz', () => {
   it('returns a properly typed mutation object', () => {
     const TestComponent = defineComponent({
       setup() {
-        const mutation = useUpdateQuiz('quiz-123')
+        const mutation = useUpdateQuiz(ref('quiz-123'))
         return { mutation }
       },
       template: '<div>Test</div>',
@@ -54,7 +54,7 @@ describe('useUpdateQuiz', () => {
 
     const TestComponent = defineComponent({
       setup() {
-        const mutation = useUpdateQuiz('quiz-123')
+        const mutation = useUpdateQuiz(ref('quiz-123'))
         return { mutation }
       },
       template: '<div>Test</div>',
@@ -109,7 +109,7 @@ describe('useUpdateQuiz', () => {
 
     const TestComponent = defineComponent({
       setup() {
-        const mutation = useUpdateQuiz('quiz-123')
+        const mutation = useUpdateQuiz(ref('quiz-123'))
         return { mutation }
       },
       template: '<div>Test</div>',
@@ -144,7 +144,7 @@ describe('useUpdateQuiz', () => {
 
     const TestComponent = defineComponent({
       setup() {
-        const mutation = useUpdateQuiz('quiz-123')
+        const mutation = useUpdateQuiz(ref('quiz-123'))
         return { mutation }
       },
       template: '<div>Test</div>',
@@ -178,7 +178,7 @@ describe('useUpdateQuiz', () => {
 
     const TestComponent = defineComponent({
       setup() {
-        const mutation = useUpdateQuiz('quiz-123')
+        const mutation = useUpdateQuiz(ref('quiz-123'))
         return { mutation }
       },
       template: '<div>Test</div>',
@@ -246,7 +246,7 @@ describe('useUpdateQuiz', () => {
 
     const TestComponent = defineComponent({
       setup() {
-        const mutation = useUpdateQuiz('quiz-123')
+        const mutation = useUpdateQuiz(ref('quiz-123'))
         return { mutation }
       },
       template: '<div>Test</div>',

@@ -20,7 +20,7 @@ const user: User = {
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',
   workosId: 'user_123',
-  profilePictureUrl: 'https://via.placeholder.com/64x64?text=JD',
+  profilePictureUrl: 'https://placehold.co/150x150',
 }
 
 // Dummy props

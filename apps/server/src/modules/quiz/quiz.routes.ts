@@ -3,8 +3,8 @@ import type { AppBindings, AppContext } from '$/core/app/types';
 import { safe } from '$/core/infrastructure/safe';
 import { zValidator } from '@hono/zod-validator';
 import type { Hono } from 'hono';
-import { ChatStreamRequestSchema } from './chat.schemas';
 import { ChatService } from './chat.service';
+import { persistMessageInputSchema } from './message.schemas';
 import {
   CreateQuizFromIdeaRequestSchema,
   UpdateQuizRequestSchema,
@@ -48,6 +48,21 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
 
     return c.json({ ok: true, data: quizzes });
   })
+  .get('/:id/chat', async c => {
+    const id = c.req.param('id');
+    const chatService = c.get('chatService');
+
+    const chat = await chatService.getActiveChat(id);
+    const history = await chatService.loadHistory(chat.id);
+
+    return c.json({
+      ok: true,
+      data: {
+        chat,
+        messages: history,
+      },
+    });
+  })
   // GET /quiz/:id - Get one quiz
   .get('/:id', async c => {
     const id = c.req.param('id');
@@ -67,35 +82,40 @@ const quizRouter = (aery() as unknown as Hono<QuizRouterContext>)
   .put('/:id', zValidator('json', UpdateQuizRequestSchema), async c => {
     const data = c.req.valid('json');
     const service = c.get('service');
-    const quiz = await service.update(c.req.param('id'), data);
+    const { originalQuiz, updatedQuiz } = await service.update(
+      c.req.param('id'),
+      data
+    );
     /**
      * If there is a change in quiz settings, we need to add a new system message
      * to the chat history. Delta computation failures should not affect the quiz update response.
      */
-    const [deltaOk, deltaError] = await safe(
-      service.computeAndPersistChatDeltas(c.req.param('id'), data)
+    const [deltaOk, deltaResult] = await safe(
+      service.computeAndPersistChatDeltas(originalQuiz, data)
     );
     if (!deltaOk) {
-      c.get('logger').error('Failed to compute chat deltas', deltaError);
+      c.get('logger').error(
+        'Failed to compute chat deltas',
+        deltaResult.message
+      );
     }
-    return c.json({ ok: true, data: quiz });
+    return c.json({
+      ok: true,
+      data: {
+        quiz: updatedQuiz,
+        deltaMessage: deltaOk ? deltaResult : null,
+      },
+    });
   })
   // POST /quiz/:id/chat - Stream chat response
   // TODO: Eventually, we'll add support for files + images
-  .post('/:id/chat', zValidator('json', ChatStreamRequestSchema), async c => {
+  .post('/:id/chat', zValidator('json', persistMessageInputSchema), async c => {
     const quizId = c.req.param('id');
-    const { message } = c.req.valid('json');
+    const message = c.req.valid('json');
 
-    // Get ChatService instance from context
     const chatService = c.get('chatService');
 
-    const input = await chatService.stringToPersistMessageInput(
-      message,
-      quizId
-    );
-
-    // Get the text stream from ChatService
-    return await chatService.streamResponse(quizId, input);
+    return await chatService.streamResponse(quizId, message, c.req.raw.signal);
   });
 
 export default quizRouter;

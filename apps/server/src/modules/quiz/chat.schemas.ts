@@ -1,11 +1,6 @@
 import { z } from 'zod';
 import { QuizSettingsSchema } from './quiz.schemas'; // For delas (partial settings)
 
-// Request for chat streaming endpoint (POST /quiz/:id/chat)
-export const ChatStreamRequestSchema = z.object({
-  message: z.string().min(1, 'Message content is required'),
-});
-
 // Guard response from LLM (structured output)
 export const GuardResponseSchema = z.object({
   isAppropriate: z.boolean(),

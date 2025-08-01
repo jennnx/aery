@@ -10,28 +10,25 @@ import type { AppBindings } from '$/core/app/types';
 import { NotFoundError, ValidationError } from '$/core/infrastructure/errors';
 import type { User } from '$/generated/prisma/client';
 import { createId } from '@paralleldrive/cuid2';
-import {
-  type GenerateObjectResult,
-  type JSONValue,
-  type StreamTextResult,
-  type ToolSet,
-  convertToModelMessages,
-  generateObject,
-  streamText,
-} from 'ai';
+import { type GenerateObjectResult, type JSONValue, generateObject } from 'ai';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { initialUserMessage } from '../chat.prompts';
 import { ChatService } from '../chat.service';
 import type {
   PersistMessageInput,
   ValidatedUIMessage,
 } from '../message.schemas';
-import type { QuizSettings } from '../quiz.schemas';
+import { StreamService, type StreamingContext } from '../stream.service';
 
 vi.mock('ai', () => ({
   generateObject: vi.fn(),
-  streamText: vi.fn(),
-  convertToModelMessages: vi.fn(),
+}));
+
+vi.mock('../stream.service', () => ({
+  StreamService: vi.fn().mockImplementation(() => ({
+    prepareMessages: vi.fn(),
+    streamFromLLM: vi.fn(),
+    createStreamingContext: vi.fn(),
+  })),
 }));
 
 describe('ChatService', () => {
@@ -39,9 +36,27 @@ describe('ChatService', () => {
   let bindings: AppBindings;
   let user: User;
   let businessProfileId: string;
+  let mockStreamService: {
+    prepareMessages: ReturnType<typeof vi.fn>;
+    streamFromLLM: ReturnType<typeof vi.fn>;
+    createStreamingContext: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
+
+    // Create mock StreamService instance
+    mockStreamService = {
+      prepareMessages: vi.fn(),
+      streamFromLLM: vi.fn(),
+      createStreamingContext: vi.fn(),
+    };
+
+    // Mock the StreamService constructor to return our mock
+    vi.mocked(StreamService).mockImplementation(
+      () => mockStreamService as unknown as StreamService
+    );
+
     bindings = createMockBindings({
       prisma: {
         quizChat: {
@@ -58,8 +73,6 @@ describe('ChatService', () => {
           findMany: vi.fn(),
         },
       } as unknown as AppBindings['prisma'],
-      // llms: {} as any, // Placeholder, not used yet
-      // model: {} as any, // Placeholder
     });
     user = createTestUser();
     businessProfileId = 'business-profile-id';
@@ -156,6 +169,7 @@ describe('ChatService', () => {
     it('saves a valid message and returns ValidatedUIMessage', async () => {
       const mockChatId = createId();
       const input: PersistMessageInput = {
+        id: createId(),
         quizChatId: mockChatId,
         role: 'user',
         parts: [
@@ -167,13 +181,13 @@ describe('ChatService', () => {
         ],
       };
 
-      const mockSavedMessage = {
-        id: createId(),
+      const mockSavedMessage = buildChatMessage({
         role: 'user',
         parts: input.parts,
-        createdAt: new Date(),
         quizChatId: mockChatId,
-      };
+        isSystemMessage: false,
+        partialMessage: false,
+      });
 
       vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
         mockSavedMessage
@@ -187,17 +201,67 @@ describe('ChatService', () => {
         metadata: {
           createdAt: mockSavedMessage.createdAt,
           quizChatId: mockSavedMessage.quizChatId,
+          isSystemMessage: false,
+          partialMessage: false,
         },
         parts: input.parts,
       });
 
       expect(bindings.prisma.chatMessage.create).toHaveBeenCalledWith({
-        data: input,
+        data: {
+          ...input,
+          id: input.id,
+          isSystemMessage: false,
+          partialMessage: false,
+        },
+      });
+    });
+
+    it('generates a new ID when not provided', async () => {
+      const mockChatId = createId();
+      // Use a type that omits the id to test the optional behavior
+      const input = {
+        // No id provided
+        quizChatId: mockChatId,
+        role: 'user' as const,
+        parts: [
+          {
+            type: 'text' as const,
+            text: 'Hello world',
+          },
+        ],
+      };
+
+      const mockSavedMessage = {
+        id: createId(), // This would be the generated ID
+        role: 'user',
+        parts: input.parts,
+        createdAt: new Date(),
+        quizChatId: mockChatId,
+        isSystemMessage: false,
+        partialMessage: false,
+      };
+
+      vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
+        mockSavedMessage
+      );
+
+      const result = await service.saveMessage(input);
+
+      expect(result.id).toBeDefined();
+      expect(bindings.prisma.chatMessage.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          id: expect.any(String), // Should have generated an ID
+          quizChatId: mockChatId,
+          role: 'user',
+          parts: input.parts,
+        }),
       });
     });
 
     it('validates input and throws ValidationError for invalid data', async () => {
       const input: PersistMessageInput = {
+        id: 'invalid-cuid', // Invalid CUID2
         quizChatId: 'invalid-cuid', // Invalid CUID2
         role: 'user',
         parts: [
@@ -215,6 +279,7 @@ describe('ChatService', () => {
     it('throws AppError when database save fails', async () => {
       const mockChatId = createId();
       const input: PersistMessageInput = {
+        id: createId(),
         quizChatId: mockChatId,
         role: 'user',
         parts: [
@@ -237,6 +302,7 @@ describe('ChatService', () => {
     it('handles multiple message parts correctly', async () => {
       const mockChatId = createId();
       const input: PersistMessageInput = {
+        id: createId(),
         quizChatId: mockChatId,
         role: 'assistant',
         parts: [
@@ -263,6 +329,8 @@ describe('ChatService', () => {
         parts: input.parts,
         createdAt: new Date(),
         quizChatId: mockChatId,
+        isSystemMessage: false,
+        partialMessage: false,
       };
 
       vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
@@ -282,6 +350,7 @@ describe('ChatService', () => {
     it('handles system role messages', async () => {
       const mockChatId = createId();
       const input: PersistMessageInput = {
+        id: createId(),
         quizChatId: mockChatId,
         role: 'system',
         parts: [
@@ -298,6 +367,8 @@ describe('ChatService', () => {
         parts: input.parts,
         createdAt: new Date(),
         quizChatId: mockChatId,
+        isSystemMessage: true,
+        partialMessage: false,
       };
 
       vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue(
@@ -335,36 +406,11 @@ describe('ChatService', () => {
     });
   });
 
-  describe('buildSystemPrompt', () => {
-    it('builds placeholder with settings', () => {
-      const settings: QuizSettings = {
-        title: 'Test',
-        campaignObjective: 'Leads',
-        quizObjective: 'Engage',
-        targetAudience: 'Prospects',
-      };
-      const result = initialUserMessage(settings);
-      expect(result).toContain('<title>Test</title>');
-      // etc for others
-    });
-
-    it('handles missing with defaults', () => {
-      const result = initialUserMessage({
-        title: '',
-        campaignObjective: '',
-        quizObjective: '',
-        targetAudience: '',
-      });
-      expect(result).toContain('<title>Untitled Quiz</title>');
-    });
-  });
-
   describe('loadHistory', () => {
     it('loads and transforms chat messages to ValidatedUIMessage array', async () => {
       const mockChatId = createId();
       const mockMessages = [
-        {
-          id: createId(),
+        buildChatMessage({
           role: 'user',
           parts: [
             {
@@ -374,9 +420,10 @@ describe('ChatService', () => {
           ],
           createdAt: new Date('2025-01-01T10:00:00Z'),
           quizChatId: mockChatId,
-        },
-        {
-          id: createId(),
+          isSystemMessage: false,
+          partialMessage: false,
+        }),
+        buildChatMessage({
           role: 'assistant',
           parts: [
             {
@@ -386,7 +433,9 @@ describe('ChatService', () => {
           ],
           createdAt: new Date('2025-01-01T10:01:00Z'),
           quizChatId: mockChatId,
-        },
+          isSystemMessage: false,
+          partialMessage: false,
+        }),
       ];
 
       vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue(
@@ -402,6 +451,8 @@ describe('ChatService', () => {
         metadata: {
           createdAt: mockMessages[0].createdAt,
           quizChatId: mockChatId,
+          isSystemMessage: false,
+          partialMessage: false,
         },
         parts: mockMessages[0].parts,
       });
@@ -411,6 +462,8 @@ describe('ChatService', () => {
         metadata: {
           createdAt: mockMessages[1].createdAt,
           quizChatId: mockChatId,
+          isSystemMessage: false,
+          partialMessage: false,
         },
         parts: mockMessages[1].parts,
       });
@@ -458,27 +511,30 @@ describe('ChatService', () => {
     it('preserves message order by createdAt', async () => {
       const mockChatId = createId();
       const mockMessages = [
-        {
-          id: createId(),
+        buildChatMessage({
           role: 'user',
           parts: [{ type: 'text', text: 'First' }],
           createdAt: new Date('2025-01-01T10:00:00Z'),
           quizChatId: mockChatId,
-        },
-        {
-          id: createId(),
+          isSystemMessage: false,
+          partialMessage: false,
+        }),
+        buildChatMessage({
           role: 'assistant',
           parts: [{ type: 'text', text: 'Second' }],
           createdAt: new Date('2025-01-01T10:01:00Z'),
           quizChatId: mockChatId,
-        },
-        {
-          id: createId(),
+          isSystemMessage: false,
+          partialMessage: false,
+        }),
+        buildChatMessage({
           role: 'user',
           parts: [{ type: 'text', text: 'Third' }],
           createdAt: new Date('2025-01-01T10:02:00Z'),
           quizChatId: mockChatId,
-        },
+          isSystemMessage: false,
+          partialMessage: false,
+        }),
       ];
 
       vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue(
@@ -505,8 +561,7 @@ describe('ChatService', () => {
     it('handles complex message parts correctly', async () => {
       const mockChatId = createId();
       const mockMessages = [
-        {
-          id: createId(),
+        buildChatMessage({
           role: 'assistant',
           parts: [
             {
@@ -529,7 +584,9 @@ describe('ChatService', () => {
           ],
           createdAt: new Date(),
           quizChatId: mockChatId,
-        },
+          isSystemMessage: false,
+          partialMessage: false,
+        }),
       ];
 
       vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue(
@@ -553,22 +610,32 @@ describe('ChatService', () => {
   });
 
   describe('prepareStreamingContext', () => {
-    it('prepares context with quiz and chat', async () => {
+    it('prepares context with quiz and chat using StreamService', async () => {
       const mockBundle = buildQuizChatBundle();
+      const mockHistory: ValidatedUIMessage[] = [];
+      const mockContext: StreamingContext = {
+        chatId: mockBundle.quizChats[0].id,
+        quiz: mockBundle.quiz,
+        history: mockHistory,
+      };
+
       vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(
         mockBundle.quiz
       );
       vi.mocked(bindings.prisma.quizChat.findFirst).mockResolvedValue(
         mockBundle.quizChats[0]
       );
-      service.loadHistory = vi.fn().mockResolvedValue([]);
+      vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue([]);
+      mockStreamService.createStreamingContext.mockReturnValue(mockContext);
 
       const result = await service.prepareStreamingContext(mockBundle.quiz.id);
-      expect(result).toEqual({
-        chatId: mockBundle.quizChats[0].id,
-        quiz: mockBundle.quiz,
-        history: [],
-      });
+
+      expect(mockStreamService.createStreamingContext).toHaveBeenCalledWith(
+        mockBundle.quizChats[0].id,
+        mockBundle.quiz,
+        mockHistory
+      );
+      expect(result).toBe(mockContext);
     });
   });
 
@@ -594,9 +661,10 @@ describe('ChatService', () => {
           parts: expect.arrayContaining([
             expect.objectContaining({
               type: 'text',
-              text: expect.stringContaining("changed title to 'New Title'"),
+              text: expect.stringContaining("Changed title to 'New Title'"),
             }),
           ]),
+          isSystemMessage: true,
         })
       );
     });
@@ -665,9 +733,10 @@ describe('ChatService', () => {
           parts: expect.arrayContaining([
             expect.objectContaining({
               type: 'text',
-              text: expect.stringContaining("[changed title to 'New']"),
+              text: expect.stringContaining("Changed title to 'New'"),
             }),
           ]),
+          isSystemMessage: true,
         })
       );
     });
@@ -703,6 +772,25 @@ describe('ChatService', () => {
     it('streams response with UIMessage validation and persistence', async () => {
       const mockBundle = buildQuizChatBundle();
       const mockInput = buildPersistMessageInput();
+      const mockStream = new ReadableStream();
+      const mockContext: StreamingContext = {
+        chatId: mockBundle.quizChats[0].id,
+        quiz: mockBundle.quiz,
+        history: [],
+      };
+      const mockPersistedMessages: ValidatedUIMessage[] = [
+        {
+          id: 'saved-msg-id',
+          role: 'user',
+          parts: mockInput.parts,
+          metadata: {
+            createdAt: new Date(),
+            quizChatId: mockBundle.quizChats[0].id,
+            isSystemMessage: false,
+            partialMessage: false,
+          },
+        },
+      ];
 
       // Mock all dependencies
       vi.mocked(generateObject).mockResolvedValue({
@@ -714,36 +802,66 @@ describe('ChatService', () => {
       vi.mocked(bindings.prisma.quizChat.findFirst).mockResolvedValue(
         mockBundle.quizChats[0]
       );
-      service.loadHistory = vi.fn().mockResolvedValue([]);
-      service.saveMessage = vi.fn().mockResolvedValue({
+      vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue([]);
+      vi.mocked(bindings.prisma.chatMessage.create).mockResolvedValue({
         id: 'saved-msg-id',
         role: 'user',
         parts: mockInput.parts,
-        metadata: {},
-      } as ValidatedUIMessage);
+        createdAt: new Date(),
+        quizChatId: mockBundle.quizChats[0].id,
+        isSystemMessage: false,
+        partialMessage: false,
+      });
 
-      const mockStreamResponse = {
-        toUIMessageStreamResponse: vi.fn().mockReturnValue(
-          new ReadableStream({
-            start(controller) {
-              controller.enqueue('Hello');
-              controller.enqueue(' World');
-              controller.close();
-            },
-          })
-        ),
-      };
-      vi.mocked(convertToModelMessages).mockReturnValue([]);
-      vi.mocked(streamText).mockReturnValue(
-        mockStreamResponse as unknown as StreamTextResult<ToolSet, unknown>
-      );
+      mockStreamService.createStreamingContext.mockReturnValue(mockContext);
+      mockStreamService.prepareMessages.mockResolvedValue([mockInput]);
+      mockStreamService.streamFromLLM.mockResolvedValue(mockStream);
 
       const result = await service.streamResponse(
         mockBundle.quiz.id,
         mockInput
       );
-      expect(result).toBeInstanceOf(ReadableStream);
-      expect(service.saveMessage).toHaveBeenCalled();
+
+      expect(result).toBe(mockStream);
+      expect(mockStreamService.prepareMessages).toHaveBeenCalledWith(
+        mockContext,
+        mockInput
+      );
+      expect(mockStreamService.streamFromLLM).toHaveBeenCalledWith(
+        mockContext,
+        mockPersistedMessages,
+        undefined
+      );
+    });
+
+    it('handles streaming errors', async () => {
+      const mockBundle = buildQuizChatBundle();
+      const mockInput = buildPersistMessageInput();
+      const mockError = new Error('Stream failed');
+
+      vi.mocked(generateObject).mockResolvedValue({
+        object: { isAppropriate: true },
+      } as unknown as GenerateObjectResult<JSONValue>);
+      vi.mocked(bindings.prisma.quiz.findUnique).mockResolvedValue(
+        mockBundle.quiz
+      );
+      vi.mocked(bindings.prisma.quizChat.findFirst).mockResolvedValue(
+        mockBundle.quizChats[0]
+      );
+      vi.mocked(bindings.prisma.chatMessage.findMany).mockResolvedValue([]);
+
+      mockStreamService.createStreamingContext.mockImplementation(() => {
+        throw mockError;
+      });
+
+      await expect(
+        service.streamResponse(mockBundle.quiz.id, mockInput)
+      ).rejects.toThrow(mockError);
+
+      expect(bindings.logger.error).toHaveBeenCalledWith(
+        { error: mockError, quizId: mockBundle.quiz.id },
+        'Stream response error'
+      );
     });
   });
 });

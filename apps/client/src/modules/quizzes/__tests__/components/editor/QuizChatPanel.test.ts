@@ -6,7 +6,10 @@ import QuizChatMessage from '@/modules/quizzes/components/editor/QuizChatMessage
 
 describe('QuizChatPanel', () => {
   it('renders the chat panel structure', () => {
-    const wrapper = renderComponent(QuizChatPanel)
+    const wrapper = renderComponent(QuizChatPanel, {
+      routeParams: { id: 'quiz-1' },
+      routePath: '/quiz/:id/edit',
+    })
 
     // Check if the main container exists
     const container = wrapper.find('.flex.h-full.flex-col')
@@ -25,23 +28,22 @@ describe('QuizChatPanel', () => {
     expect(chatInput.exists()).toBe(true)
   })
 
-  it('displays the initial welcome message', () => {
-    const wrapper = renderComponent(QuizChatPanel)
-
-    // Should display the initial welcome message
-    expect(wrapper.text()).toContain("Welcome! I'm here to help you create an engaging quiz")
-  })
-
   it('renders the correct number of initial message components', () => {
-    const wrapper = renderComponent(QuizChatPanel)
+    const wrapper = renderComponent(QuizChatPanel, {
+      routeParams: { id: 'quiz-1' },
+      routePath: '/quiz/:id/edit',
+    })
 
     // Find all QuizChatMessage components - should have 1 initial message
     const messages = wrapper.findAllComponents(QuizChatMessage)
-    expect(messages).toHaveLength(1)
+    expect(messages).toHaveLength(0)
   })
 
   it('has a functional chat input with send button', () => {
-    const wrapper = renderComponent(QuizChatPanel)
+    const wrapper = renderComponent(QuizChatPanel, {
+      routeParams: { id: 'quiz-1' },
+      routePath: '/quiz/:id/edit',
+    })
 
     // Check for the QuizChatInput component
     const chatInput = wrapper.findComponent(QuizChatInput)

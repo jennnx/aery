@@ -18,9 +18,11 @@ model ChatMessage {
   parts    Json   // Array of message parts (text, tool calls, etc) - matches UIMessage.parts
   
   // Additional database fields for querying/indexing
-  createdAt  DateTime @default(now()) // For ordering history; no updatedAt since messages are immutable
-  quizChatId String
-  quizChat   QuizChat @relation(fields: [quizChatId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now()) // For ordering history; no updatedAt since messages are immutable
+  isSystemMessage Boolean  @default(false) // Track initial system messages and deltas
+  partialMessage Boolean  @default(false) // Track messages that were saved due to client abort/partial completion
+  quizChatId     String
+  quizChat       QuizChat @relation(fields: [quizChatId], references: [id], onDelete: Cascade)
 
   @@index([quizChatId]) // Standard for relation performance
   @@index([createdAt]) // Efficient sorting for loading chat history (simple addition, no overhead in prototyping)

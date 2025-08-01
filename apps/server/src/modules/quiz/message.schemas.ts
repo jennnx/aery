@@ -28,7 +28,9 @@ const aiSdkJsonValue: z.ZodType<JSONValue> = z.lazy(() =>
 
 const messageMetadataSchema = z.object({
   createdAt: z.date(),
-  quizChatId: z.string(),
+  quizChatId: z.cuid2(),
+  isSystemMessage: z.boolean().optional(),
+  partialMessage: z.boolean().optional(),
 });
 type MessageMetadata = z.infer<typeof messageMetadataSchema>;
 
@@ -161,7 +163,7 @@ const uiMessagePartSchema = z.union([
 
 // Top-level UIMessage schema
 export const _uiMessageSchema = z.object({
-  id: z.string(),
+  id: z.cuid2(),
   role: z.enum(['system', 'user', 'assistant']),
   metadata: messageMetadataSchema,
   parts: z.array(uiMessagePartSchema),
@@ -174,16 +176,23 @@ const validatedUiMessageSchema = _uiMessageSchema.strict();
 type ValidatedUIMessage = z.infer<typeof validatedUiMessageSchema>;
 type ValidatedUIMessagePart = z.infer<typeof uiMessagePartSchema>;
 
-const persistMessageInputSchema = _uiMessageSchema
+// Serialized version for API responses where Date becomes string
+type SerializedValidatedUIMessage = Omit<ValidatedUIMessage, 'metadata'> & {
+  metadata: Omit<MessageMetadata, 'createdAt'> & {
+    createdAt: string; // ISO string over JSON
+  };
+};
+
+const persistMessageInputSchema = validatedUiMessageSchema
   .omit({
-    id: true,
     metadata: true,
   })
-  .and(
-    z.object({
-      quizChatId: z.cuid2(),
-    })
-  );
+  .extend({
+    id: z.cuid2().optional(),
+    quizChatId: z.cuid2(),
+    isSystemMessage: z.boolean().optional(),
+    partialMessage: z.boolean().optional(),
+  });
 type PersistMessageInput = z.infer<typeof persistMessageInputSchema>;
 
 export {
@@ -204,5 +213,6 @@ export type {
   ModelMessage,
   ValidatedUIMessage,
   ValidatedUIMessagePart,
+  SerializedValidatedUIMessage,
   PersistMessageInput,
 };
