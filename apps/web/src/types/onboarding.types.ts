@@ -1,9 +1,15 @@
+export type QuizGoal =
+  | "generate-leads"
+  | "match-product"
+  | "generate-buzz"
+  | "determine-eligibility";
+
 export type StepData = {
   businessName?: string;
   websiteUrl?: string;
   businessProfileId?: string;
   quizIdea?: string;
-  primaryGoal?: string;
+  primaryGoal?: QuizGoal;
   extraDetails?: string[];
   // Match (Recommendation)
   matchMode?: "auto" | "custom";

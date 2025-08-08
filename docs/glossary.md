@@ -1,80 +1,93 @@
-Love the formalism. Here’s the **clear-English glossary** for your variables, plus a clean taxonomy to un-muddy “results mode.” This is short enough to drop into `glossary.txt` later.
+# Glossary (v0)
 
-# Core objects
-
-**Q — Question Set**
-The ordered list of questions in a quiz: `Q = {q₁, q₂, …, qₙ}`.
-Each `qᵢ` includes the **prompt** (question text), the **answer model** (e.g., single-select, multi-select, likert, short-text), and—for select types—its **options**. In short: it’s the UI + allowed answers + validation for the *i*th step.
-
-**A — Answers (per respondent)**
-The ordered list of a single respondent’s answers: `A = {a₁, a₂, …, aₙ}` where each `aᵢ` matches the type of `qᵢ` (e.g., an option id, an array of ids, a number 1–5, or a string). *(We can index by respondent `j` later if needed.)*
-
-**L — Logic Layer**
-All rules and prompts used to turn answers into a result. This includes:
-
-* **Scoring rules** (e.g., majority vs points), tie-break policy
-* **Eligibility rules** (hard lines; optional AI check on free-text)
-* **Selection policy** (how we pick a result when outcomes are predefined)
-* **Generation prompt(s)** for the LLM when producing or elaborating content
-
-**O — Output (Result)**
-What the respondent sees at the end. It’s the rendered result document (usually Markdown), optionally with structured bits (e.g., CTAs). Formally: `O = f(A, L)`.
-
-**C — Configuration (Presentation)**
-Non-logic settings for the experience: brand color/theme, title/welcome content, lead-capture fields/consent/privacy link, and other runtime display preferences.
-
-**R — Renderer (Runtime)**
-The interactive web app that executes a quiz. Given `{Q, L, C}` from a specific release, it collects `A`, applies `L`, and renders `O`. In shorthand:
-`R(Q, L, C) + A ⇒ O`.
-
-**V — Release (Version Snapshot)**
-An immutable snapshot of the quiz at a point in time: `V = {Q, L, C, metadata}`. Each embed/render uses a specific `Vᵢ`.
-
-* **Publish** (verb) creates a new **Release** (noun).
-* Exactly one **Active Release** per quiz in v0; older releases remain for rollback.
-
-*(Operationally we also have a **Draft**: the mutable, auto-saved working copy that you Publish into a Release.)*
+This glossary defines the core concepts we use across the editor, backend, and runtime.
 
 ---
 
-# Result strategies (disambiguating “static vs dynamic”)
+## Q — Question Set
 
-Think of results along **two orthogonal axes**:
+The ordered list of all quiz steps: `Q = {q₁, q₂, …, qₙ}`.  
+Each `qᵢ` includes the **prompt**, optional `hintText`, **answer model** (single | multi | likert | shortText), **options** (for select types), `required: boolean`, and a **required** type-specific `validation` object.
 
-1. **Selection method** — how we *choose* a result:
+## A — Answers (per respondent)
 
-* **Deterministic**: pure rules/points (no AI)
-* **AI routing**: a model chooses among predefined outcomes
-* **None**: no choosing step (we’ll generate free-form directly)
+The ordered list of a single respondent’s answers: `A = {a₁, a₂, …, aₙ}`, aligned to `Q`.  
+Each `aᵢ` matches the type of `qᵢ` (option id / id[] / number / string / `null` if optional & skipped).
 
-2. **Output form** — what we *show*:
+## L — Logic Layer
 
-* **Predefined**: choose one of a fixed set of **Outcomes** (templates)
-* **Generated**: produce a free-form document (Markdown), optionally using context like answers and business profile
+All rules and prompts used to turn answers into a result. Includes:
 
-This yields four clear modes (we can store them as a pair or a single enum if you want):
+- **Scoring** (majority | points) + tie-break policy
+- **Eligibility** rules:
+  - **Programmatic ops** (`=`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `contains`) for deterministic checks (e.g., age)
+  - **AI evaluation** for short-text questions (e.g., "describe your situation") — returns `eligible`, `ineligible` (with a user-friendly reason), or `null` (inconclusive)
+- **Selection policy** (how we pick/produce a result)
+- **LLM prompts** (for AI-generated or AI-predefined routing)
+- **Products** (optional inline list used for product-match logic/presentation)
+- **Sources** (optional citations/rationale available to logic/presentation)
 
-1. **Static-Predefined** *(Deterministic × Predefined)*
-   Rules/points pick one of N outcomes; show its template.
+Notes:
 
-2. **AI-Predefined (aka Dynamic-Predefined)** *(AI routing × Predefined)*
-   A model assigns the respondent to one of N outcomes (e.g., “Plan A/B/C”).
+- If any eligibility is configured (programmatic and/or AI), an explicit `ineligible` result must be defined in `results`.
 
-3. **Templated-Generated** *(Deterministic × Generated)*
-   No LLM; we assemble a generated doc from deterministic templates/partials (future nice-to-have).
+## O — Output (Result)
 
-4. **AI-Generated (aka Dynamic-Free-Form)** *(None/AI × Generated)*
-   No preset outcomes; the LLM produces a tailored report from prompts + answers.
+What the respondent sees at the end (usually Markdown). Formally: `O = f(A, L)`.
 
-In our v0, we support **Static-Predefined** and **AI-Generated**, and we’ve agreed **AI-Predefined** is desirable (cheap router to pick 1 of N). “Templated-Generated” can come later.
+## C — Configuration (Presentation)
+
+Non-logic presentation settings: brand color, welcome/title copy, **lead gate** config (fields, consent, privacy link), and dynamic loading screen copy. (No logo theming in v0.)
+
+## R — Renderer (Runtime)
+
+The interactive web app that executes a specific release.  
+Given `{Q, L, C}`, it collects `A`, applies `L`, and renders `O`.  
+**Shorthand:** `R(Q, L, C) + A ⇒ O`. The runtime reads the **Active Release** only.
+
+## V — Release (Version Snapshot)
+
+An **immutable snapshot**: `V = {Q, L, C, results?, products?, sources?, metadata}`.  
+Exactly one **Active Release** is served in v0.
+
+Release metadata includes a quiz goal, one of:
+
+- `generate-leads` — capture contact info before/after result
+- `match-product` — route to a best-fit product or plan
+- `generate-buzz` — create shareable, viral experiences
+- `determine-eligibility` — qualify respondents against hard lines and AI checks
+
+## Draft (mutable)
+
+The auto-saved working copy a user edits. Drafts are stored and updated frequently.
+
+## Publish (verb)
+
+The action that snapshots the current Draft into an **immutable** Release.
+
+## Activate (verb)
+
+Marks which Release is **live** for the runtime (one active release in v0). Activating one release implicitly deactivates all others.
+
+See also: [Quiz Data Model](./quiz-data-model.md)
 
 ---
 
-# Relationships at runtime (end-to-end)
+## Result Strategies (v0)
 
-1. Editor auto-saves **Draft** → you **Publish** → new **Release Vᵢ**.
-2. **R** loads **Vᵢ** `{Q, L, C}`, collects **A**, applies **L** to compute **O**.
-3. Lead gate (if enabled) runs just before **O** is shown.
-4. We persist the submission (answers, eligibility decision, chosen outcome or generated body, basic metrics).
+Two axes: **how we choose** and **what we show**.
 
-If this reads clean, I’ll mirror these definitions in the model names and comments when I draft the interfaces next.
+- **Static-Predefined** — deterministic rules/points select one of N predefined outcomes; render its Markdown.
+- **AI-Predefined** — a cheap model **routes** to one of N predefined outcomes; render its Markdown (fallback: first outcome).
+- **AI-Generated** — no preset outcomes; LLM produces a tailored Markdown report from `{answers, businessProfile, goal, …}`.
+
+---
+
+## Runtime Flow (end-user)
+
+**Welcome** → **Q₁…Qₙ** → (**Lead Gate?**) → **Result**  
+Notes:
+
+- Linear only (no branching) for v0
+- **Back** button allowed; **no** “x of n” progress label
+- AI modes show a **fun loading screen** before results

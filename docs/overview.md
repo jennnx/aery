@@ -68,3 +68,7 @@ Scalability: Background jobs, queueing, Redis caching
 - Advanced analytics dashboard
 - Additional integrations (Salesforce, Marketo)
 - Team permissions & collaboration features
+
+---
+
+See also: [Glossary](./glossary.md), [Quiz Data Model](./quiz-data-model.md)
