@@ -1,33 +1,35 @@
 {
-  "name": "@summon-aery/zen",
-  "version": "0.0.0",
+  "name": "zen",
+  "version": "0.0.1",
   "private": true,
-  "type": "module",
   "scripts": {
-    "build": "pnpm -r build:types && pnpm -r build",
-    "dev": "concurrently -n client,server -c blue,green \"pnpm --filter @summon-aery/zen-client dev\" \"pnpm --filter @summon-aery/zen-server dev\"",
-    "lint": "pnpm -r lint",
-    "format": "pnpm -r format",
-    "typecheck": "pnpm -r build:types && pnpm -r typecheck",
-    "check": "pnpm -r build:types && pnpm -r check",
-    "check:fix": "pnpm -r check:fix",
-    "clean": "pnpm -r clean",
-    "test": "pnpm -r test",
-    "test:e2e": "pnpm -r test:e2e",
-    "playwright:server": "cd apps/server && E2E_TEST_MODE=true tsx --env-file=.env src/server.ts",
-    "playwright:client": "cd apps/client && pnpm dev",
-    "playwright:setup": "concurrently -n server,client -c blue,green --kill-others-on-fail \"pnpm playwright:server\" \"pnpm playwright:client\"",
-    "playwright:kill-server": "lsof -ti:8282 | xargs kill -9 || echo 'No server running on port 8282'"
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "lint": "turbo lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "types": "turbo run check-types",
+    "check-fix": "turbo run lint -- --fix && pnpm -w format && pnpm -w types"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.4",
-    "concurrently": "^9.1.2",
-    "tsx": "^4.19.4",
-    "typescript": "^5.8.3"
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/typescript-config": "workspace:*",
+    "prettier": "^3.5.1",
+    "turbo": "^2.5.5",
+    "typescript": "5.7.3"
   },
-  "packageManager": "pnpm@10.9.0",
+  "packageManager": "pnpm@10.4.1",
   "engines": {
-    "node": ">=22.16.0",
-    "pnpm": ">=10.9.0"
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@types/node": "^22.16.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.1.0",
+      "react-dom": "19.1.0",
+      "@types/react": "19.1.8",
+      "@types/react-dom": "19.1.6"
+    }
   }
 }

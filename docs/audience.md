@@ -1,46 +1,67 @@
-# Aery – Audience Brief (audience.md)
+# audience.md — High-ROI Quiz Targeting (US)
 
-## 1. Audience Snapshot
-- **Primary ICP**: In‑house marketing managers, growth leads, or founder‑marketers at U.S. small‑to‑mid sized businesses (10‑200 employees).
-- **Typical Titles**: Marketing Manager, Demand Gen Lead, Head of Growth, Founder (wearing marketing hat).
-- **Industries**: B2B SaaS, professional services, niche B2C brands – all reliant on a healthy inbound lead funnel.
-- **Budget Reality**: $500–$5 k/mo discretionary “growth stack” budget; accustomed to $29–$299 SaaS subscriptions.
+## TL;DR
 
-## 2. Core Pain Points & Triggers
-| Pain Point | Why It Hurts | Trigger Event |
-|------------|-------------|---------------|
-| Stagnant lead volume | Sales pipeline dries up; revenue at risk | New revenue goal, ad ROI falling |
-| “Blank‑page” paralysis | No time/skill to ideate & build interactive content | Quarterly campaign planning |
-| Limited technical talent | Dev team is busy; marketers can’t code quizzes | Hiring freeze, tight timelines |
-| Lead quality mystery | Need richer data to segment & nurture | CRM full of unqualified contacts |
+- **Highest ROI:** DTC **beauty/skincare**, **health & wellness**, **fashion/apparel**; also **creators/coaches**, **B2B SaaS/services**, and **high‑ticket local** (real estate/medical) deliver strong returns.
+- **Why it works:** Quizzes turn choice paralysis + identity needs into **30–50% lead capture**, **10–25% result→purchase** (ecom), cheaper CPL, higher AOV/LTV via segmentation + tailored follow‑ups.
+- **When it pops:** Sufficient traffic/paid social, **SKU breadth/decision complexity**, healthy **LTV/margins**, fast email/SMS follow‑up, clear value promise, and simple 5–7 question flows.
 
-## 3. Psychographic & Behavioral Traits
-- **Outcome‑driven**: Measure success in leads & SQLs, not vanity traffic.
-- **Tool‑savvy but code‑averse**: Comfortable with HubSpot, Mailchimp, Canva; avoid JS/CSS.
-- **Data‑curious**: Love dashboards that tie activity → revenue.
-- **Time‑starved**: Prefer “10‑minute win” tools over heavy implementations.
+## Priority Segments (ranked) & Rationale
 
-## 4. Why They’re a Great Fit for Aery
-1. **High ROI Delta** – Switching from static PDFs (3‑10 % opt‑in) to quizzes (30–50 %) can 5× pipeline instantly.
-2. **Resource Gap** – They *want* interactive content but lack writers/devs → Aery fills both gaps with AI.
-3. **Low Churn Probability** – Once a quiz reliably delivers leads, the cost–benefit is obvious; cancelling risks pipeline.
-4. **Easy to Reach** – Found on LinkedIn, subscribe to growth blogs, hang out in marketing Slack groups.
+1. **Beauty/Skincare (DTC e‑com)** — Huge SKU variety & regimen complexity → product‑match quizzes lift conversion & AOV; repeat‑purchase LTV.
+2. **Health & Wellness (supplements/fitness)** — Assessment + plan reduces uncertainty; many subs; low CPL from paid social.
+3. **Fashion/Apparel** — Style/fit uncertainty; identity‑driven; quizzes segment by vibe/fit and reduce returns.
+4. **Creators/Coaches/Info** — Personality/diagnostic quizzes pre‑sell expertise; low COGS, high ticket → outsized ROI.
+5. **B2B SaaS/Agencies/Consulting** — “Maturity/Readiness” assessments qualify ICP, shorten cycles, raise meeting quality.
+6. **High‑Ticket Local Services** (real estate, elective medical, legal) — Readiness/candidacy filters; one close covers spend.
+7. **Media/Publishers** — Viral engagement + zero/first‑party data growth; indirect monetization (ads, subs, sponsors).
 
-## 5. Engineering Implications
-| Product Area | Keep in Mind |
-|--------------|--------------|
-| **Onboarding Speed** | User should see a preview quiz <60 s; progress bar & minimal form fields. |
-| **Zero‑Code Flexibility** | Defaults must *just work* (mobile‑friendly, brand colors auto‑picked); expose advanced CSS only later. |
-| **Editable AI Outputs** | Provide quick in‑place edits; no AI “black box.” |
-| **Clear ROI Metrics** | Surface conversion%, leads, and value ($) prominently on Dashboard. |
-| **CRM Sync Reliability** | HubSpot integration must be one‑click and fault‑tolerant; failed sync = lost trust. |
-| **Usage Transparency** | Token/lead limits visible; no surprise overages. |
-| **Performance** | Embed snippets lightweight (<50 KB) to avoid slowing sites. |
+## KPI Ranges (directional)
 
-## 6. Secondary & Future Segments (FYI)
-- **E‑commerce merchants (Shopify)** – need product‑match quizzes. Target once Shopify embed shipped.
-- **Marketing agencies** – multiply value across clients; consider “agency seat” after MVP traction.
+- **Lead capture (email gate):** 30–50% of quiz takers.
+- **Result→purchase (e‑com):** 10–25% (top performers higher).
+- **AOV uplift:** +10–50% via bundles/“add all” from results.
+- **CPL reduction:** 25–75% vs. static forms/LPs.
+- **B2B:** Higher qualification → ↑ demo rate/close rate; shorter cycles.
+- **Creators:** High revenue/lead due to premium offers; a few sales repay funnel.
 
----
-**TL;DR**: Build fast, no‑code, results‑oriented experiences; speak the language of lead generation ROI; design dashboards and integrations that prove value instantly and keep engineers focused on reliability and speed.
+## Payback & “Make It Big” Conditions
 
+- **DTC one‑off:** Often **immediate to ≤4 weeks** (self‑liquidating offers/discounts).
+- **Subscriptions:** **1–2 billing cycles** payback; compounding LTV.
+- **B2B / High‑ticket:** **1 close = payback**; cycles of weeks–quarters.  
+  **Outsized ROI when:** consistent traffic (organic + paid social), strong LTV/margin, **catalog depth/decision complexity**, incentive on results page, segmented email/SMS within 24–48h.
+
+## Best‑Fit Quiz Types & CTAs
+
+- **Beauty/Skincare:** _Product Matcher_ → “**Build my routine**” / “**Find my shade**”.
+- **Health/Wellness:** _Assessment + Plan_ (+ matcher) → “**Get my plan**”.
+- **Fashion/Apparel:** _Style/Personality + Matcher_ → “**Shop my picks**”.
+- **Creators/Coaches:** _Personality/Diagnostic_ → “**Get my roadmap** / **Join the challenge**”.
+- **B2B SaaS/Services:** _Readiness/Maturity Assessment_ → “**Get your report** / **Book consult**”.
+- **Local High‑Ticket:** _Candidacy/Readiness_ → “**Check if you qualify** / **Schedule free eval**”.
+- **Media:** _Personality/Trivia_ → “**See your type** / **Subscribe**”.
+
+## Unit Economics (quick math)
+
+- **Skincare DTC:** $5k spend → 10k visits (CPC $0.50) → 40% emails (4k) → **10% buy** × $50 AOV = **$50k** revenue (10× ROAS) + future LTV.
+- **Coach/Info:** $1k spend → 2k visits → 50% emails (1k) → **5% buy $300** = **$15k** + **1% buy $5k** = **$50k** ⇒ **$65k** on $1k.
+- **Real Estate:** $200 spend → 400 clicks → 70% emails (280) → 2 closings @ $300k × 3% = **$18k** commission ⇒ **90×**.
+
+## “Should _We_ Use a Quiz?” (decision checklist)
+
+- **Traffic:** ≥10k/mo or paid budget to drive volume.
+- **SKU breadth / decision complexity:** medium–high.
+- **Economics:** Healthy LTV/margins; subs/high‑ticket favorable.
+- **Sales motion:** Needs qualification/education; consultative.
+- **Compliance:** Manageable (avoid PHI/financial advice in results).
+- **Seasonality:** Can prime leads pre‑peak (e.g., gift finder).  
+  **If ≥4 boxes are “yes,” expect strong ROI.**
+
+## Risks & Guardrails
+
+- **Mis‑segmentation:** Validate logic; reference answers in results.
+- **Over‑long (drop‑off):** Keep **5–7 Qs**; avoid over‑branching.
+- **Misaligned promise:** Deliver real value before the pitch.
+- **Privacy/compliance:** Clear consent; avoid sensitive data; disclaimers.
+- **Weak follow‑up:** Segment emails/SMS by outcome within 24–48h; align sales scripts.

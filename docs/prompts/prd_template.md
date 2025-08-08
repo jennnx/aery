@@ -41,9 +41,7 @@
 <!-- PM: What we're explicitly NOT doing (helps prevent scope creep) -->
 
 -
--
-
----
+- ***
 
 ## Technical Considerations
 

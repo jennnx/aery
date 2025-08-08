@@ -1,7 +1,0 @@
-model Health {
-  id        Int      @id @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  count Int @default(0)
-}

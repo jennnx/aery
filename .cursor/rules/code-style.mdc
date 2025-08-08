@@ -1,0 +1,37 @@
+---
+description: Code style rules for the project
+globs: **/*.ts,**/*.tsx,**/*.js,**/*.jsx
+alwaysApply: false
+---
+
+## Code style rules
+
+- Do not use `any` types
+- Prefer kebab-case for all `.ts` and `.tsx` files
+
+## Workspace commands
+
+- **Build**: compile all packages
+
+  - `pnpm -w build`
+
+- **Dev**: start all dev processes (e.g., Vite, Convex)
+
+  - `pnpm -w dev`
+
+- **Lint**: run ESLint across the repo
+
+  - `pnpm -w lint`
+
+- **Format**: run Prettier (ts, tsx, md)
+
+  - `pnpm -w format`
+
+- **Types**: typecheck via Turborepo (calls each package's `check-types`)
+
+  - `pnpm -w types`
+
+- **Check-fix**: lint with auto-fix, format, then typecheck
+  - `pnpm -w check-fix`
+
+Run these from the repo root.
