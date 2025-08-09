@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import StepTitle from "@/components/onboarding/common/step-title";
 import KeyboardTip from "@/components/onboarding/common/keyboard-tip";
-import { Textarea } from "@workspace/ui/components/textarea";
+import { Textarea } from "@aery/ui/components/textarea";
 import type { StepData } from "@/types/onboarding.types";
 import { useStepState } from "@/hooks/use-step-state";
 import { useKeyboardNavigation } from "@/hooks/use-keyboard-navigation";
@@ -20,12 +20,12 @@ export default function Step3MatchProduct({
   const [matchMode, setMatchMode] = useStepState(
     "matchMode",
     data.matchMode ?? "auto",
-    updateData,
+    updateData
   );
   const [matchItems, setMatchItems] = useStepState(
     "matchItems",
     data.matchItems ?? [],
-    updateData,
+    updateData
   );
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -34,8 +34,8 @@ export default function Step3MatchProduct({
       string | { name?: string; url?: string }
     >;
     return list
-      .map((item) =>
-        typeof item === "string" ? item : (item.url ?? item.name ?? ""),
+      .map(item =>
+        typeof item === "string" ? item : (item.url ?? item.name ?? "")
       )
       .filter(Boolean)
       .join("\n");
@@ -48,11 +48,11 @@ export default function Step3MatchProduct({
       .replace(/\\n/g, "\n")
       .replace(/\\r/g, "")
       .split(/\n+/)
-      .map((s) => s.trim())
+      .map(s => s.trim())
       .filter(Boolean)
       .slice(0, 10);
     return lines
-      .map((line) => {
+      .map(line => {
         const looksLikeUrl = /^(https?:\/\/|www\.)/i.test(line);
         if (looksLikeUrl) {
           return { name: "", url: line } as { name: string; url?: string };
@@ -63,9 +63,9 @@ export default function Step3MatchProduct({
         return { name: "" } as { name: string; url?: string };
       })
       .filter(
-        (it) =>
+        it =>
           (it.url && it.url.length >= 2) ||
-          (it.name && it.name.trim().length >= 2),
+          (it.name && it.name.trim().length >= 2)
       );
   }, [matchInput]);
 
@@ -134,15 +134,15 @@ export default function Step3MatchProduct({
             ref={textareaRef}
             className="text-sm"
             value={matchInput}
-            onChange={(e) => setMatchInput(e.target.value)}
+            onChange={e => setMatchInput(e.target.value)}
             onBlur={() => setCustomTouched(true)}
             rows={3}
           />
           {customTouched &&
             parsedCustomItems.filter(
-              (it) =>
+              it =>
                 (it.url && it.url.length >= 2) ||
-                (it.name && it.name.trim().length >= 2),
+                (it.name && it.name.trim().length >= 2)
             ).length === 0 && (
               <div className="text-xs text-red-600">
                 Enter at least one item or URL.

@@ -213,7 +213,7 @@ pnpm dev
 
 # Or run individually:
 pnpm --filter web dev
-pnpm --filter @workspace/backend dev
+pnpm --filter @aery/backend dev
 ```
 
 ### Testing Migration

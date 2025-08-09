@@ -63,17 +63,17 @@ If you run `npx shadcn@canary add login-01`, the CLI will install the `button`, 
 
 ### Importing components
 
-You can import components from the `@workspace/ui` package as follows:
+You can import components from the `@aery/ui` package as follows:
 
 ```tsx
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@aery/ui/components/button";
 ```
 
-You can also import hooks and utilities from the `@workspace/ui` package.
+You can also import hooks and utilities from the `@aery/ui` package.
 
 ```tsx
-import { useTheme } from "@workspace/ui/hooks/use-theme";
-import { cn } from "@workspace/ui/lib/utils";
+import { useTheme } from "@aery/ui/hooks/use-theme";
+import { cn } from "@aery/ui/lib/utils";
 ```
 
 </Steps>
@@ -130,8 +130,8 @@ turbo.json
     "components": "@/components",
     "hooks": "@/hooks",
     "lib": "@/lib",
-    "utils": "@workspace/ui/lib/utils",
-    "ui": "@workspace/ui/components"
+    "utils": "@aery/ui/lib/utils",
+    "ui": "@aery/ui/components"
   }
 }
 ```
@@ -150,11 +150,11 @@ turbo.json
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@workspace/ui/components",
-    "utils": "@workspace/ui/lib/utils",
-    "hooks": "@workspace/ui/hooks",
-    "lib": "@workspace/ui/lib",
-    "ui": "@workspace/ui/components"
+    "components": "@aery/ui/components",
+    "utils": "@aery/ui/lib/utils",
+    "hooks": "@aery/ui/hooks",
+    "lib": "@aery/ui/lib",
+    "ui": "@aery/ui/components"
   }
 }
 ```

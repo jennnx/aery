@@ -1,6 +1,6 @@
 import StepTitle from "@/components/onboarding/common/step-title";
-import { Input } from "@workspace/ui/components/input";
-import { Button } from "@workspace/ui/components/button";
+import { Input } from "@aery/ui/components/input";
+import { Button } from "@aery/ui/components/button";
 
 type Props = {
   businessName: string;
@@ -26,13 +26,13 @@ export default function Step0BeforeStart({
         <Input
           placeholder="Business name"
           value={businessName}
-          onChange={(e) => setBusinessName(e.target.value)}
+          onChange={e => setBusinessName(e.target.value)}
           className="text-sm"
         />
         <Input
           placeholder="Website URL (e.g., example.com)"
           value={websiteUrl}
-          onChange={(e) => setWebsiteUrl(e.target.value)}
+          onChange={e => setWebsiteUrl(e.target.value)}
           className="text-sm"
         />
         <div className="text-xs text-gray-500">

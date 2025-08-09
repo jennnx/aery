@@ -1,13 +1,15 @@
 {
-  "extends": "@workspace/typescript-config/react-library.json",
+  "extends": "@aery/typescript-config/react-library.json",
   "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@workspace/ui/lib/*": ["./src/lib/*"],
-      "@workspace/ui/hooks/*": ["./src/hooks/*"],
-      "@workspace/ui/components/*": ["./src/components/*"],
-      "@workspace/ui/*": ["./src/components/*", "./src/*"]
+      "@aery/ui/lib/*": ["./src/lib/*"],
+      "@aery/ui/hooks/*": ["./src/hooks/*"],
+      "@aery/ui/components/*": ["./src/components/*"],
+      "@aery/ui/*": ["./src/components/*", "./src/*"]
     }
   },
   "include": ["."],

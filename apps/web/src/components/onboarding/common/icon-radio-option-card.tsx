@@ -1,5 +1,5 @@
 import React from "react";
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@aery/ui/components/button";
 import type { LucideIcon } from "lucide-react";
 
 export type IconOption = {

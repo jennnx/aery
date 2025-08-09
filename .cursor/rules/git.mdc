@@ -1,6 +1,5 @@
 ---
 description: How to interact with git using the `gh` cli. Gives specific instructions on how to view issues, PRs, and other git-related tasks.
-globs: []
 alwaysApply: false
 ---
 

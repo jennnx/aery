@@ -4,7 +4,7 @@ import { useAuthState } from "./hooks/use-auth-state";
 import "./index.css";
 import { useAuth } from "@workos-inc/authkit-react";
 import { useEffect } from "react";
-import { Toaster } from "@workspace/ui/components/sonner";
+import { Toaster } from "@aery/ui/components/sonner";
 
 function App() {
   const { isLoading, isAuthenticated } = useAuthState();

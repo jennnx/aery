@@ -1,11 +1,11 @@
 {
-  "extends": "@workspace/typescript-config/base.json",
+  "extends": "@aery/typescript-config/base.json",
   "compilerOptions": {
     "baseUrl": ".",
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
-      "@workspace/backend/*": ["./convex/*"]
+      "@aery/backend/*": ["./convex/*"]
     }
   },
   "include": ["."],

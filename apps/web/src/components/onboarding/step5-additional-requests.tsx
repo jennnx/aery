@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { Textarea } from "@workspace/ui/components/textarea";
+import { Textarea } from "@aery/ui/components/textarea";
 import StepTitle from "@/components/onboarding/common/step-title";
 import { useStepState } from "@/hooks/use-step-state";
 import type { StepData } from "@/types/onboarding.types";
@@ -18,7 +18,7 @@ export default function Step5AdditionalRequests({
   const [textInput, setTextInput] = useStepState(
     "additionalRequests",
     data.additionalRequests ?? "",
-    updateData,
+    updateData
   );
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function Step5AdditionalRequests({
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       setTextInput(e.target.value);
     },
-    [setTextInput],
+    [setTextInput]
   );
 
   return (

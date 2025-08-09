@@ -1,11 +1,11 @@
 {
-  "extends": "@workspace/typescript-config/react.json",
+  "extends": "@aery/typescript-config/react.json",
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@workspace/ui/*": ["../../packages/ui/src/*"],
-      "@workspace/backend/*": ["../../packages/backend/convex/*"]
+      "@aery/ui/*": ["../../packages/ui/src/*"],
+      "@aery/backend/*": ["../../packages/backend/convex/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"],

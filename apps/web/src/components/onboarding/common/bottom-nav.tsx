@@ -1,4 +1,4 @@
-import { Button } from "@workspace/ui/components/button";
+import { Button } from "@aery/ui/components/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type Props = {

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Step0BeforeStart from "@/components/onboarding/step0-before-start";
 import Step0AfterStart from "@/components/onboarding/step0-after-start";
-import { toast } from "@workspace/ui/components/sonner";
+import { toast } from "@aery/ui/components/sonner";
 import type { StepData } from "@/types/onboarding.types";
 import { useStepState } from "@/hooks/use-step-state";
 import { useMutation, useQuery } from "convex/react";
-import { api } from "@workspace/backend/_generated/api";
+import { api } from "@aery/backend/_generated/api";
 
 type Props = {
   data: StepData;
@@ -41,25 +41,25 @@ export default function Step0BusinessInfo({
   const [businessName, setBusinessName] = useStepState(
     "businessName",
     data.businessName ?? "",
-    updateData,
+    updateData
   );
   const [websiteUrl, setWebsiteUrl] = useStepState(
     "websiteUrl",
     data.websiteUrl ?? "",
-    updateData,
+    updateData
   );
   const [optimisticStarted, setOptimisticStarted] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
 
   const createBusinessProfile = useMutation(
-    api.businessProfiles.mutations.createBusinessProfile,
+    api.businessProfiles.mutations.createBusinessProfile
   );
   const abortProfiling = useMutation(
-    api.businessProfiles.mutations.abortProfiling,
+    api.businessProfiles.mutations.abortProfiling
   );
   const profiling = useQuery(
     api.businessProfiles.queries.getProfilingStatus,
-    {},
+    {}
   );
   const profilingState = profiling?.profilingState;
   const profilingStep = profiling?.profilingStep ?? null;

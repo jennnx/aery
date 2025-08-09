@@ -1,0 +1,434 @@
+/**
+ * Aery Quiz Types (v0)
+ *
+ * For concepts and full data model, please see:
+ * - docs/quiz-data-model.md
+ * - docs/glossary.md
+ * - docs/prd.md
+ *
+ * Quick glossary:
+ * - Q (Questions): ordered list of question objects the respondent answers
+ * - L (Logic): rules and prompts that turn answers into a result
+ * - C (Config): presentation settings (brand color, welcome, lead gate, etc.)
+ */
+import { z } from "zod";
+
+// Enums / literals
+export const ResultsModeSchema = z.enum([
+  "static-predefined",
+  "ai-predefined",
+  "ai-generated",
+]);
+export type ResultsMode = z.infer<typeof ResultsModeSchema>;
+
+export const ScoringModeSchema = z.enum(["majority", "points"]);
+export type ScoringMode = z.infer<typeof ScoringModeSchema>;
+
+// Placeholder allowlist for prompts in docs/quiz-data-model.md
+const AllowedPlaceholderSchema = z.enum([
+  "answers",
+  "businessProfile",
+  "goal",
+  "products",
+  "eligibilityRules",
+]);
+
+// Utility: validate placeholders in a template string like "Using {answers} ..."
+export const UserTemplateSchema = z
+  .string()
+  .max(20000)
+  .refine((s: string) => {
+    const matches: Array<string> = [...s.matchAll(/\{([^}]+)\}/g)].map(
+      m => m[1] ?? ""
+    );
+    return matches.every(m =>
+      (AllowedPlaceholderSchema.options as ReadonlyArray<string>).includes(m)
+    );
+  }, "Unsupported placeholder detected in userTemplate");
+
+// Questions
+const QuestionBaseSchema = z.object({
+  id: z.string(),
+  type: z.enum(["single", "multi", "likert", "shortText"]),
+  prompt: z.string(),
+  hintText: z.string().optional(),
+  required: z.boolean(),
+});
+
+const SingleQuestionSchema = QuestionBaseSchema.extend({
+  type: z.literal("single"),
+  validation: z.object({ allowNullIfOptional: z.boolean() }),
+  options: z
+    .array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        outcomeId: z.string().optional(),
+        points: z.record(z.number()).optional(),
+      })
+    )
+    .min(1),
+});
+
+const MultiQuestionSchema = QuestionBaseSchema.extend({
+  type: z.literal("multi"),
+  validation: z
+    .object({
+      minSelections: z.number().min(0),
+      maxSelections: z.number().min(0),
+    })
+    .refine(
+      (v: { minSelections: number; maxSelections: number }) =>
+        v.maxSelections >= v.minSelections,
+      { message: "maxSelections must be >= minSelections" }
+    ),
+  options: z
+    .array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        outcomeId: z.string().optional(),
+        points: z.record(z.number()).optional(),
+      })
+    )
+    .min(1),
+});
+
+const LikertQuestionSchema = QuestionBaseSchema.extend({
+  type: z.literal("likert"),
+  validation: z
+    .object({ min: z.number().int(), max: z.number().int() })
+    .refine(
+      (v: { min: number; max: number }) =>
+        v.min >= 1 && v.max <= 5 && v.min <= v.max,
+      { message: "Likert min/max must be within [1,5] and min <= max" }
+    ),
+});
+
+const ShortTextQuestionSchema = QuestionBaseSchema.extend({
+  type: z.literal("shortText"),
+  validation: z
+    .object({
+      minLength: z.number().int().min(0),
+      maxLength: z.number().int().min(0),
+      pattern: z.string(),
+    })
+    .refine(
+      (v: { minLength: number; maxLength: number }) =>
+        v.maxLength >= v.minLength,
+      { message: "maxLength must be >= minLength" }
+    ),
+  placeholder: z.string().optional(),
+});
+
+export const QuestionSchema = z.discriminatedUnion("type", [
+  SingleQuestionSchema,
+  MultiQuestionSchema,
+  LikertQuestionSchema,
+  ShortTextQuestionSchema,
+]);
+export type Question = z.infer<typeof QuestionSchema>;
+
+// Logic layer (L)
+export const EligibilityRuleOpSchema = z.enum([
+  "=",
+  "!=",
+  ">",
+  ">=",
+  "<",
+  "<=",
+  "in",
+  "contains",
+]);
+
+export const EligibilityRuleSchema = z.object({
+  questionId: z.string(),
+  op: EligibilityRuleOpSchema,
+  value: z.union([z.string(), z.number(), z.array(z.string())]),
+});
+
+export const AICheckSchema = z.object({
+  questionId: z.string(),
+  prompt: z.string(),
+  model: z.string(),
+});
+
+export const EligibilitySchema = z.object({
+  logic: z.enum(["AND", "OR"]),
+  rules: z.array(EligibilityRuleSchema).default([]),
+  aiChecks: z.array(AICheckSchema).default([]),
+});
+
+export const ScoringSchema = z.object({ mode: ScoringModeSchema });
+
+export const ResultsConfigSchema = z.object({
+  outcomes: z
+    .array(
+      z.object({ id: z.string(), title: z.string(), markdownBody: z.string() })
+    )
+    .optional(),
+  ineligible: z
+    .object({ title: z.string(), markdownBody: z.string() })
+    .optional(),
+  aiPredefined: z.object({ routerPrompt: z.string() }).optional(),
+  aiGenerated: z
+    .object({
+      prompt: z.object({
+        system: z.string(),
+        userTemplate: UserTemplateSchema,
+      }),
+    })
+    .optional(),
+});
+
+export const LogicSchema = z.object({
+  results: z.object({ mode: ResultsModeSchema }),
+  scoring: ScoringSchema.optional(),
+  eligibility: EligibilitySchema.optional(),
+});
+
+// Config (C)
+export const LeadGateSchema = z.object({
+  enabled: z.boolean(),
+  required: z.boolean(),
+  fields: z.array(z.enum(["email", "name", "phone"])),
+  marketingConsent: z
+    .object({ label: z.string(), required: z.boolean() })
+    .optional(),
+  privacyLink: z.string().url().optional(),
+});
+
+export const LoadingSchema = z.object({ aiCopy: z.string() });
+
+export const LeadScoringSchema = z.object({
+  enabled: z.boolean(),
+  scale: z.object({ min: z.number().int(), max: z.number().int() }),
+  prompt: z.object({ system: z.string(), userTemplate: UserTemplateSchema }),
+  model: z.string(),
+});
+
+export const ConfigSchema = z.object({
+  brandColor: z.string(),
+  welcome: z.object({ title: z.string(), bodyMarkdown: z.string() }),
+  leadGate: LeadGateSchema.optional(),
+  loading: LoadingSchema.optional(),
+  leadScoring: LeadScoringSchema.optional(),
+});
+
+// Shared content blocks
+const BaseProductSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  shortDescription: z.string().optional(),
+  imageUrl: z.string().url().optional(),
+  tags: z.array(z.string()).optional(),
+});
+
+const ItemProductSchema = BaseProductSchema.extend({
+  type: z.literal("item"),
+  price: z.number().nonnegative(),
+  currency: z.string(),
+  url: z.string().url().optional(),
+});
+
+const SubscriptionProductSchema = BaseProductSchema.extend({
+  type: z.literal("subscription"),
+  currency: z.string(),
+  monthlyPrice: z.number().nonnegative().optional(),
+  annualPrice: z.number().nonnegative().optional(),
+}).refine(v => v.monthlyPrice !== undefined || v.annualPrice !== undefined, {
+  message: "subscription requires at least one of monthlyPrice or annualPrice",
+});
+
+export const ProductSchema = z.union([
+  ItemProductSchema,
+  SubscriptionProductSchema,
+]);
+export type Product = z.infer<typeof ProductSchema>;
+
+export const SourceSchema = z.object({
+  url: z.string().url(),
+  why: z.string(),
+  title: z.string().optional(),
+  snippet: z.string().optional(),
+});
+export type Source = z.infer<typeof SourceSchema>;
+
+// Draft/Release payloads
+// Q — Question set (ordered). See `QuestionSchema` for shape.
+// L — Logic layer that maps answers to a result (modes, scoring, eligibility, prompts).
+// C — Configuration for presentation (branding, welcome copy, optional lead gate & lead scoring).
+//
+// Draft vs Release:
+// - Draft: working copy while authoring; allows partial config (C is partial, results optional) and looser invariants.
+// - Release: immutable snapshot used at runtime; enforces publish-time invariants (e.g., outcomes/prompt presence per mode).
+export const QuizDraftPayloadSchema = z.object({
+  Q: z.array(QuestionSchema),
+  L: LogicSchema.extend({
+    // Looser in draft: allow omissions; enforcement happens at publish using release schema
+  }),
+  C: ConfigSchema.partial(),
+  results: ResultsConfigSchema.optional(),
+  products: z.array(ProductSchema).optional(),
+  sources: z.array(SourceSchema).optional(),
+  // Metadata is strictly-typed in the release schema, left intentionally loose in draft.
+  metadata: z.object({}).passthrough().optional(),
+});
+
+export type QuizDraftPayload = z.infer<typeof QuizDraftPayloadSchema>;
+
+export const QuizReleasePayloadSchema = z
+  .object({
+    // Q — ordered questions; must be non-empty for a Release
+    Q: z.array(QuestionSchema).min(1),
+    L: LogicSchema.superRefine(
+      (
+        val: { results: { mode: ResultsMode }; scoring?: unknown },
+        ctx: z.RefinementCtx
+      ) => {
+        const mode: ResultsMode = val.results.mode;
+        if (mode === "static-predefined") {
+          if (!val.scoring)
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "scoring is required for static-predefined",
+            });
+        } else {
+          if (val.scoring)
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "scoring must not be present for AI modes",
+            });
+        }
+      }
+    ),
+    C: ConfigSchema.refine(
+      (c: {
+        leadGate?: {
+          marketingConsent?: { required: boolean };
+          privacyLink?: string;
+        };
+      }) => {
+        if (!c.leadGate?.marketingConsent?.required) return true;
+        return Boolean(c.leadGate?.privacyLink);
+      },
+      {
+        message:
+          "leadGate.privacyLink required when marketingConsent.required is true",
+      }
+    ),
+    results: ResultsConfigSchema,
+    products: z.array(ProductSchema).optional(),
+    sources: z.array(SourceSchema).optional(),
+    metadata: z.object({
+      version: z.number().int(),
+      publishedAt: z.number().int(),
+      publishedBy: z.string(),
+      goal: z.enum([
+        "generate-leads",
+        "match-product",
+        "generate-buzz",
+        "determine-eligibility",
+      ]),
+    }),
+  })
+  .superRefine(
+    (
+      val: {
+        L: { results: { mode: ResultsMode } };
+        results: {
+          outcomes?: Array<unknown> | undefined;
+          aiPredefined?: unknown;
+          aiGenerated?: unknown;
+        };
+      },
+      ctx: z.RefinementCtx
+    ) => {
+      const mode: ResultsMode = val.L.results.mode;
+      const outcomes = val.results.outcomes;
+      const aiPre = val.results.aiPredefined;
+      const aiGen = val.results.aiGenerated;
+      if (mode === "static-predefined") {
+        if (!outcomes || outcomes.length === 0)
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "outcomes required for static-predefined",
+          });
+        if (aiPre || aiGen)
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "AI prompt fields not allowed for static-predefined",
+          });
+      }
+      if (mode === "ai-predefined") {
+        if (!outcomes || outcomes.length === 0)
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "outcomes required for ai-predefined",
+          });
+        if (!aiPre)
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "aiPredefined.routerPrompt required for ai-predefined",
+          });
+      }
+      if (mode === "ai-generated") {
+        if (outcomes)
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "outcomes must not be defined for ai-generated",
+          });
+        if (!aiGen)
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "aiGenerated.prompt required for ai-generated",
+          });
+      }
+    }
+  );
+
+export type QuizReleasePayload = z.infer<typeof QuizReleasePayloadSchema>;
+
+// Submissions & results (runtime)
+export const SubmissionResultBaseSchema = z.object({
+  renderedMarkdown: z.string(),
+  cacheHit: z.boolean().optional(),
+});
+
+export const StaticPredefinedResultSchema = SubmissionResultBaseSchema.extend({
+  mode: z.literal("static-predefined"),
+  outcomeId: z.string(),
+  outcomeTitle: z.string(),
+  scoringDetails: z
+    .object({ mode: ScoringModeSchema, scores: z.record(z.number()) })
+    .optional(),
+});
+
+export const AIPredefinedResultSchema = SubmissionResultBaseSchema.extend({
+  mode: z.literal("ai-predefined"),
+  outcomeId: z.string(),
+  outcomeTitle: z.string(),
+  routerModel: z.string(),
+  routerLatencyMs: z.number(),
+  promptHash: z.string(),
+  routerTokenUsage: z.object({
+    inputTokens: z.number(),
+    outputTokens: z.number(),
+  }),
+});
+
+export const AIGeneratedResultSchema = SubmissionResultBaseSchema.extend({
+  mode: z.literal("ai-generated"),
+  genModel: z.string(),
+  genLatencyMs: z.number(),
+  promptHash: z.string(),
+  tokenUsage: z.object({ inputTokens: z.number(), outputTokens: z.number() }),
+  productPick: z.object({ productId: z.string(), why: z.string() }).optional(),
+});
+
+export const SubmissionResultSchema = z.discriminatedUnion("mode", [
+  StaticPredefinedResultSchema,
+  AIPredefinedResultSchema,
+  AIGeneratedResultSchema,
+]);
+export type SubmissionResult = z.infer<typeof SubmissionResultSchema>;
