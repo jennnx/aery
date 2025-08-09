@@ -37,13 +37,15 @@ What the respondent sees at the end (usually Markdown). Formally: `O = f(A, L)`.
 
 ## C — Configuration (Presentation)
 
-Non-logic presentation settings: brand color, welcome/title copy, **lead gate** config (fields, consent, privacy link), and dynamic loading screen copy. (No logo theming in v0.)
+Non-logic presentation settings: brand color, welcome/title copy, **lead gate** config (fields, consent, privacy link), dynamic loading screen copy, and optional **lead scoring** configuration used post-submission to produce a lead score.
 
 ## R — Renderer (Runtime)
 
 The interactive web app that executes a specific release.  
 Given `{Q, L, C}`, it collects `A`, applies `L`, and renders `O`.  
 **Shorthand:** `R(Q, L, C) + A ⇒ O`. The runtime reads the **Active Release** only.
+
+Lead scoring (optional): When configured in `C.leadScoring`, the runtime can compute a score (e.g., 1–10) and store it alongside the lead/submission for analytics and prioritization.
 
 ## V — Release (Version Snapshot)
 

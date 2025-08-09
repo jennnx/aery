@@ -232,7 +232,16 @@ If any eligibility (programmatic or AI) is configured, `results.ineligible` must
     },
     "privacyLink": "https://example.com/privacy"
   },
-  "loading": { "aiCopy": "Generating your personalized result…" }
+  "loading": { "aiCopy": "Generating your personalized result…" },
+  "leadScoring": {
+    "enabled": true,
+    "scale": { "min": 1, "max": 10 },
+    "prompt": {
+      "system": "You are an expert SDR who scores purchase intent succinctly.",
+      "userTemplate": "Given {answers}, {goal}, and {result}, return an integer score {min}-{max} and a short reason."
+    },
+    "model": "gpt-4o-mini"
+  }
 }
 ```
 
@@ -240,6 +249,7 @@ Notes:
 
 - Lead gate appears **before results**. If optional, show **Skip** and proceed.
 - Minimal theming (brand color only) in v0.
+- Lead scoring configuration lives in the immutable Release payload (`V.C.leadScoring`). The runtime may compute and persist a score after a submission is finalized; schema storage is out of scope for v0 and may be added later.
 
 ---
 
@@ -529,6 +539,10 @@ Stored separately from the Release.
 - **AI-Predefined**: must include `mode: "ai-predefined"`, `outcomeId`, `outcomeTitle`, `renderedMarkdown` plus router metadata (`routerModel`, `routerLatencyMs`, `promptHash`, `routerTokenUsage`).
 - **AI-Generated**: must include `mode: "ai-generated"`, `renderedMarkdown` plus generation metadata (`genModel`, `genLatencyMs`, `promptHash`, `tokenUsage`); no `outcomeId`.
 
+Notes:
+
+- `result.mode` is a required discriminator on every submission; other fields are populated per mode.
+
 ### Cache-Key Computation
 
 To ensure consistent cache lookups, compute `answersHash` and the cache key using canonical JSON and stable concatenation:
@@ -568,6 +582,7 @@ Stored separately from the Submission.
 Notes:
 
 - Allowed fields are limited to `{ email, name, phone }` in v0.
+- `name` is free-form in v0; if structured names are needed later, optional `firstName`/`lastName`/`fullName` fields can be added without breaking changes.
 - `marketingConsent` is required boolean; `privacyLink` optional.
 - `consentAt` is an epoch ms timestamp when consent was given.
 - Every Lead must reference a `submissionId`.

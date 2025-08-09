@@ -23,13 +23,13 @@ export default defineSchema({
       v.literal("idle"),
       v.literal("running"),
       v.literal("success"),
-      v.literal("error"),
+      v.literal("error")
     ),
     profilingStep: v.union(
       v.literal("classifying"),
       v.literal("researching"),
       v.literal("summarizing"),
-      v.null(),
+      v.null()
     ),
     profilingWorkflowId: v.union(v.string(), v.null()),
 
@@ -59,60 +59,6 @@ export default defineSchema({
     isDeleted: v.boolean(),
   }).index("by_user_id", ["userId"]),
 
-  // Quiz idea generation sessions
-  quizIdeaGenerations: defineTable({
-    campaignGoal: v.optional(v.string()),
-    businessProfileId: v.id("businessProfiles"),
-    userId: v.string(),
-  })
-    .index("by_business_profile", ["businessProfileId"])
-    .index("by_user", ["userId"]),
-
-  // AI-generated quiz ideas
-  quizIdeas: defineTable({
-    title: v.string(),
-    shortDescription: v.string(),
-    whatIsThis: v.string(),
-    whyThisQuiz: v.string(),
-
-    archetype: v.union(
-      v.literal("DIAGNOSTIC_ASSESSMENT"),
-      v.literal("RECOMMENDATION_SOLUTION"),
-      v.literal("PERSONALITY_ARCHETYPE"),
-    ),
-    subtype: v.union(
-      // Diagnostic & Assessment Subtypes
-      v.literal("KNOWLEDGE_TEST"),
-      v.literal("READINESS_ASSESSMENT"),
-      v.literal("HEALTH_WELLNESS_DIAGNOSTIC"),
-      v.literal("BUSINESS_PERFORMANCE_AUDIT"),
-      v.literal("COMPETITIVE_BENCHMARK"),
-      v.literal("CALCULATOR_FORECASTER"),
-      // Recommendation & Solution-Finder Subtypes
-      v.literal("PRODUCT_RECOMMENDER"),
-      v.literal("STYLE_SHADE_FINDER"),
-      v.literal("GIFT_FINDER"),
-      v.literal("PLAN_SERVICE_MATCHER"),
-      v.literal("SOLUTION_BUILDER"),
-      // Personality & Archetype Subtypes
-      v.literal("CLASSIC_WHAT_X_ARE_YOU"),
-      v.literal("VALUES_PHILOSOPHY_ALIGNER"),
-      v.literal("CREATIVE_ABSTRACT_ARCHETYPE"),
-    ),
-    quizType: v.union(v.literal("STATIC"), v.literal("DYNAMIC")),
-
-    recommendedScore: v.optional(v.number()),
-    isArchived: v.boolean(),
-
-    businessProfileId: v.id("businessProfiles"),
-    userId: v.string(),
-    generationId: v.id("quizIdeaGenerations"),
-  })
-    .index("by_business_profile", ["businessProfileId"])
-    .index("by_user", ["userId"])
-    .index("by_generation", ["generationId"])
-    .index("by_archived", ["isArchived"]),
-
   // Main quiz table
   quizzes: defineTable({
     title: v.string(),
@@ -124,7 +70,7 @@ export default defineSchema({
     status: v.union(
       v.literal("DRAFT"),
       v.literal("PUBLISHED"),
-      v.literal("ARCHIVED"),
+      v.literal("ARCHIVED")
     ),
 
     // Quiz content - to be typed more thoroughly later
@@ -135,29 +81,108 @@ export default defineSchema({
     deliveryMethod: v.union(
       v.literal("IMMEDIATE"),
       v.literal("EMAIL_GATE"),
-      v.literal("EMAIL_SEND"),
+      v.literal("EMAIL_SEND")
     ),
     captureFields: v.array(v.string()),
     captureRequired: v.array(v.string()),
     captureWhen: v.union(
       v.literal("BEFORE_QUIZ"),
       v.literal("BEFORE_RESULTS"),
-      v.literal("AFTER_RESULTS"),
+      v.literal("AFTER_RESULTS")
     ),
 
     businessProfileId: v.id("businessProfiles"),
     userId: v.string(),
 
-    // Optional link back to the idea that generated this quiz
-    quizIdeaId: v.optional(v.id("quizIdeas")),
+    // Active immutable release used by the runtime (null if none activated)
+    activeReleaseId: v.union(v.id("quizReleases"), v.null()),
   })
     .index("by_business_profile", ["businessProfileId"])
     .index("by_user", ["userId"])
     .index("by_user_and_profile", ["userId", "businessProfileId"])
     .index("by_slug", ["slug"])
-    .index("by_quiz_idea", ["quizIdeaId"]),
+    .index("by_active_release", ["activeReleaseId"]),
 
-  // Chat sessions for quiz editing
+  // Editor Drafts (mutable, autosaved). Stores the working payload.
+  quizDrafts: defineTable({
+    quizId: v.id("quizzes"),
+    updatedAt: v.number(),
+    updatedBy: v.string(),
+    payload: v.any(),
+  }).index("by_quiz", ["quizId"]),
+
+  // Immutable Releases (published snapshots). Runtime reads these only.
+  quizReleases: defineTable({
+    quizId: v.id("quizzes"),
+    version: v.number(),
+    publishedAt: v.number(),
+    publishedBy: v.string(),
+    payload: v.any(),
+  })
+    .index("by_quiz", ["quizId"])
+    .index("by_quiz_version", ["quizId", "version"]),
+
+  // Runtime submissions (persisted per respondent)
+  submissions: defineTable({
+    quizId: v.id("quizzes"),
+    releaseId: v.id("quizReleases"),
+    createdAt: v.number(),
+    clientSessionId: v.optional(v.string()),
+    answers: v.array(v.any()),
+    answersHash: v.string(),
+    eligibility: v.object({
+      pass: v.boolean(),
+      reasons: v.optional(v.array(v.string())),
+    }),
+    // Discriminated union by `mode` (see docs/quiz-data-model.md). Fields other than `mode`
+    // are optional and populated according to the selected mode.
+    result: v.object({
+      mode: v.union(
+        v.literal("static-predefined"),
+        v.literal("ai-predefined"),
+        v.literal("ai-generated")
+      ),
+      outcomeId: v.optional(v.string()),
+      outcomeTitle: v.optional(v.string()),
+      renderedMarkdown: v.optional(v.string()),
+      model: v.optional(v.string()),
+      latencyMs: v.optional(v.number()),
+      cacheHit: v.optional(v.boolean()),
+      promptHash: v.optional(v.string()),
+    }),
+    productPick: v.optional(
+      v.object({ productId: v.string(), why: v.optional(v.string()) })
+    ),
+    metrics: v.object({
+      startedAt: v.number(),
+      completedAt: v.number(),
+      durationMs: v.number(),
+      nQuestionsAnswered: v.number(),
+    }),
+  })
+    .index("by_quiz", ["quizId"])
+    .index("by_release", ["releaseId"])
+    .index("by_created_at", ["createdAt"])
+    .index("by_quiz_and_created_at", ["quizId", "createdAt"])
+    .index("by_release_and_created_at", ["releaseId", "createdAt"]),
+
+  // Leads (PII/consent) stored separately; references submission
+  leads: defineTable({
+    quizId: v.id("quizzes"),
+    releaseId: v.id("quizReleases"),
+    submissionId: v.id("submissions"),
+    createdAt: v.number(),
+    email: v.optional(v.string()),
+    name: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    marketingConsent: v.boolean(),
+    privacyLink: v.optional(v.string()),
+    consentAt: v.optional(v.number()),
+  })
+    .index("by_quiz_and_created_at", ["quizId", "createdAt"])
+    .index("by_submission_and_created_at", ["submissionId", "createdAt"])
+    .index("by_submission", ["submissionId"]),
+
   quizChats: defineTable({
     quizId: v.id("quizzes"),
     isActive: v.boolean(),
