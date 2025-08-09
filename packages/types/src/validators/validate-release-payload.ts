@@ -3,6 +3,7 @@ import {
   EligibilityRuleSchema,
   QuizReleasePayloadSchema,
 } from "../index";
+import { formatJsonPath } from "./format-json-path";
 
 export type ReleaseValidationResult =
   | { ok: true }
@@ -24,6 +25,7 @@ export type ReleaseValidationResult =
  *   - `$.L.eligibility.rules[1]: 'in' is only allowed for single/multi questions`
  *   - `$.results.ineligible: required when any eligibility rules or aiChecks are configured`
  * - Paths use a simplified JSONPath: `$` is the root, `.` separates object fields, `[n]` indexes into arrays
+ * - Non-identifier object keys are quoted and escaped, e.g., $['foo-bar'] or $['a.b']
  *
  * UI surfacing (example)
  * - The UI can parse these paths to map errors directly to form controls, highlight fields, and focus scroll.
@@ -65,7 +67,7 @@ export type ReleaseValidationResult =
  * - validateSubmissionResult — per-mode submission result validator
  */
 export function validateReleasePayload(
-  payload: unknown
+  payload: unknown,
 ): ReleaseValidationResult {
   const errors: Array<string> = [];
 
@@ -73,12 +75,7 @@ export function validateReleasePayload(
   const parsed = QuizReleasePayloadSchema.safeParse(payload);
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
-      const path =
-        issue.path.length === 0
-          ? "$"
-          : issue.path.reduce<string>((acc, seg) => {
-              return acc + (typeof seg === "number" ? `[${seg}]` : `.${seg}`);
-            }, "$");
+      const path = formatJsonPath(issue.path as Array<string | number>);
       errors.push(`${path}: ${issue.message}`);
     }
     // Continue to try to extract more errors from partial data where possible
@@ -113,7 +110,7 @@ export function validateReleasePayload(
             if (!opt || typeof opt.id !== "string") continue;
             if (seenOptionIds.has(opt.id)) {
               errors.push(
-                `$.Q[${i}].options[${j}].id: duplicate option id '${opt.id}'`
+                `$.Q[${i}].options[${j}].id: duplicate option id '${opt.id}'`,
               );
             } else {
               seenOptionIds.add(opt.id);
@@ -138,7 +135,7 @@ export function validateReleasePayload(
         !val?.results?.ineligible
       ) {
         errors.push(
-          "$.results.ineligible: required when any eligibility rules or aiChecks are configured"
+          "$.results.ineligible: required when any eligibility rules or aiChecks are configured",
         );
       }
 
@@ -159,14 +156,14 @@ export function validateReleasePayload(
           const q = questionById[parsedCheck.data.questionId];
           if (!q) {
             errors.push(
-              `$.L.eligibility.aiChecks[${k}].questionId: '${parsedCheck.data.questionId}' does not exist in Q`
+              `$.L.eligibility.aiChecks[${k}].questionId: '${parsedCheck.data.questionId}' does not exist in Q`,
             );
             continue;
           }
           const qType = (q as { type?: string }).type;
           if (qType !== "shortText") {
             errors.push(
-              `$.L.eligibility.aiChecks[${k}].questionId: must reference a shortText question`
+              `$.L.eligibility.aiChecks[${k}].questionId: must reference a shortText question`,
             );
           }
         }
@@ -183,7 +180,7 @@ export function validateReleasePayload(
             | undefined;
           if (!q) {
             errors.push(
-              `$.L.eligibility.rules[${rIdx}].questionId: '${r.questionId}' does not exist in Q`
+              `$.L.eligibility.rules[${rIdx}].questionId: '${r.questionId}' does not exist in Q`,
             );
             continue;
           }
@@ -193,7 +190,7 @@ export function validateReleasePayload(
           // 'in' only for select questions
           if (r.op === "in" && !(qType === "single" || qType === "multi")) {
             errors.push(
-              `$.L.eligibility.rules[${rIdx}]: 'in' is only allowed for single/multi questions`
+              `$.L.eligibility.rules[${rIdx}]: 'in' is only allowed for single/multi questions`,
             );
           }
 
@@ -201,7 +198,7 @@ export function validateReleasePayload(
           if (r.op === "contains") {
             if (!(qType === "shortText" && qSubtype === "text")) {
               errors.push(
-                `$.L.eligibility.rules[${rIdx}]: 'contains' is only allowed for shortText(text) questions`
+                `$.L.eligibility.rules[${rIdx}]: 'contains' is only allowed for shortText(text) questions`,
               );
             }
           }
@@ -213,13 +210,13 @@ export function validateReleasePayload(
               qType === "shortText" && qSubtype === "number";
             if (!(isLikert || isNumericShort)) {
               errors.push(
-                `$.L.eligibility.rules[${rIdx}]: numeric operator '${r.op}' requires likert or shortText(number) question`
+                `$.L.eligibility.rules[${rIdx}]: numeric operator '${r.op}' requires likert or shortText(number) question`,
               );
             }
             // Also ensure the rule value is a number for numeric ops
             if (typeof r.value !== "number") {
               errors.push(
-                `$.L.eligibility.rules[${rIdx}].value: must be a number for operator '${r.op}'`
+                `$.L.eligibility.rules[${rIdx}].value: must be a number for operator '${r.op}'`,
               );
             }
           }

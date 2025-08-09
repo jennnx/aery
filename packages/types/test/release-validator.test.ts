@@ -319,7 +319,7 @@ describe("validateReleasePayload", () => {
     expect(res.ok).toBe(false);
     if (!res.ok)
       expect(res.errors.join("\n")).toMatch(
-        /must reference a shortText question/
+        /must reference a shortText question/,
       );
   });
 

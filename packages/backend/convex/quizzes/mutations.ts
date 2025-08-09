@@ -19,7 +19,7 @@ export const publishRelease = mutation({
     const validation = validateReleasePayload(args.payload);
     if (!validation.ok) {
       throw new Error(
-        `Release payload failed validation:\n` + validation.errors.join("\n")
+        `Release payload failed validation:\n` + validation.errors.join("\n"),
       );
     }
 

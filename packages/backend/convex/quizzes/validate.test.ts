@@ -92,7 +92,7 @@ describe("backend/convex/quizzes/validate", () => {
     expect(res.ok).toBe(false);
     if (!res.ok) {
       expect(res.errors.join("\n")).toMatch(
-        /outcomes required|scoring is required/
+        /outcomes required|scoring is required/,
       );
     }
   });

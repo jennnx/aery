@@ -51,6 +51,8 @@ describe("validateSubmissionResult", () => {
     expect(res.ok).toBe(false);
   });
 
+  // Path formatting specifics are validated in format-json-path.test.ts.
+
   it("rejects ai-generated missing gen fields", () => {
     const result = {
       mode: "ai-generated",
