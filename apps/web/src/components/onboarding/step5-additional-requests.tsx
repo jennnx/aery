@@ -18,7 +18,7 @@ export default function Step5AdditionalRequests({
   const [textInput, setTextInput] = useStepState(
     "additionalRequests",
     data.additionalRequests ?? "",
-    updateData
+    updateData,
   );
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function Step5AdditionalRequests({
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       setTextInput(e.target.value);
     },
-    [setTextInput]
+    [setTextInput],
   );
 
   return (

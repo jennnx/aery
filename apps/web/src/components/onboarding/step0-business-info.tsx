@@ -41,25 +41,25 @@ export default function Step0BusinessInfo({
   const [businessName, setBusinessName] = useStepState(
     "businessName",
     data.businessName ?? "",
-    updateData
+    updateData,
   );
   const [websiteUrl, setWebsiteUrl] = useStepState(
     "websiteUrl",
     data.websiteUrl ?? "",
-    updateData
+    updateData,
   );
   const [optimisticStarted, setOptimisticStarted] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
 
   const createBusinessProfile = useMutation(
-    api.businessProfiles.mutations.createBusinessProfile
+    api.businessProfiles.mutations.createBusinessProfile,
   );
   const abortProfiling = useMutation(
-    api.businessProfiles.mutations.abortProfiling
+    api.businessProfiles.mutations.abortProfiling,
   );
   const profiling = useQuery(
     api.businessProfiles.queries.getProfilingStatus,
-    {}
+    {},
   );
   const profilingState = profiling?.profilingState;
   const profilingStep = profiling?.profilingStep ?? null;

@@ -20,12 +20,12 @@ export default function Step3Eligibility({
   const [eligibilityTarget, setEligibilityTarget] = useStepState(
     "eligibilityTarget",
     data.eligibilityTarget,
-    updateData
+    updateData,
   );
   const [eligibilityRules, setEligibilityRules] = useStepState(
     "eligibilityRules",
     data.eligibilityRules,
-    updateData
+    updateData,
   );
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export default function Step3Eligibility({
       <div className="space-y-2 mb-6">
         <Input
           value={eligibilityTarget ?? ""}
-          onChange={e => setEligibilityTarget(e.target.value)}
+          onChange={(e) => setEligibilityTarget(e.target.value)}
           className="text-sm mb-2"
         />
         <div className="text-xs text-gray-500 text-left">
@@ -63,7 +63,7 @@ export default function Step3Eligibility({
             className="text-sm"
             rows={6}
             value={eligibilityRules ?? ""}
-            onChange={e => setEligibilityRules(e.target.value)}
+            onChange={(e) => setEligibilityRules(e.target.value)}
           />
         </div>
       )}

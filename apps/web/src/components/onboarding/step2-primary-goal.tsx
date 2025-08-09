@@ -27,7 +27,7 @@ export default function Step2PrimaryGoal({
   const [selectedOption, setSelectedOption] = useStepState(
     "primaryGoal",
     data.primaryGoal,
-    updateData
+    updateData,
   );
 
   useEffect(() => {
@@ -75,18 +75,18 @@ export default function Step2PrimaryGoal({
         icon: BadgeCheck,
       },
     ],
-    []
+    [],
   );
 
   const handleSelect = useCallback(
     (id: string) => {
       setSelectedOption(id as QuizGoal);
     },
-    [setSelectedOption]
+    [setSelectedOption],
   );
 
   useKeyboardNavigation<QuizGoal>({
-    options: options.map(o => o.id as QuizGoal),
+    options: options.map((o) => o.id as QuizGoal),
     selected: selectedOption as QuizGoal | undefined,
     setSelected: (val: QuizGoal) => setSelectedOption(val),
     onEnter: () => {},
@@ -96,7 +96,7 @@ export default function Step2PrimaryGoal({
     <>
       <StepTitle html="What's your <strong>primary goal</strong>?" />
       <div className="space-y-2 mb-8">
-        {options.map(option => (
+        {options.map((option) => (
           <IconRadioOptionCard
             key={option.id}
             option={{

@@ -1,3 +1,56 @@
+# Backend Notes: Publish-Time Validation
+
+We enforce publish-time checks against the shared `@aery/types` validators before writing any immutable Release to the `quizReleases` table.
+
+- Import from `@aery/types`:
+  - `validateReleasePayload(payload)` returns `{ ok: true } | { ok: false; errors: string[] }`.
+  - `validateSubmissionResult(result)` for runtime submission result validation.
+
+Recommended usage inside mutations:
+
+```ts
+import { mutation } from "./_generated/server";
+import { v } from "convex/values";
+import { validateReleasePayload } from "@aery/types";
+
+export const publishRelease = mutation({
+  args: {
+    quizId: v.id("quizzes"),
+    payload: v.any(),
+    version: v.number(),
+    publishedAt: v.number(),
+    publishedBy: v.id("users"),
+  },
+  returns: v.id("quizReleases"),
+  handler: async (ctx, args) => {
+    const validation = validateReleasePayload(args.payload);
+    if (!validation.ok) {
+      throw new Error(
+        `Release payload failed validation:\n` + validation.errors.join("\n")
+      );
+    }
+
+    // Only insert when validation passes
+    const id = await ctx.db.insert("quizReleases", {
+      quizId: args.quizId,
+      version: args.version,
+      publishedAt: args.publishedAt,
+      publishedBy: args.publishedBy,
+      payload: args.payload,
+    });
+    return id;
+  },
+});
+```
+
+Runtime submissions can also be validated (optional) using:
+
+```ts
+import { validateSubmissionResult } from "@aery/types";
+```
+
+The shared package `@aery/types` is the single source of truth for data shape and business rules. Keep Convex-side schemas permissive on `payload` (use `v.any()`) while relying on the TS validator to block invalid data.
+
 # Welcome to your Convex functions directory!
 
 Write your Convex functions here.
@@ -79,8 +132,8 @@ function handleButtonPress() {
   mutation({ first: "Hello!", second: "me" });
   // OR
   // use the result once the mutation has completed
-  mutation({ first: "Hello!", second: "me" }).then((result) =>
-    console.log(result),
+  mutation({ first: "Hello!", second: "me" }).then(result =>
+    console.log(result)
   );
 }
 ```

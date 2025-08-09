@@ -1,6 +1,8 @@
 ---
-description: How to interact with git using the `gh` cli. Gives specific instructions on how to view issues, PRs, and other git-related tasks.
+description: How to interact with git using the `gh` cli. Gives specific instructions on how to view issues, PRs, and other git-related tasks. Use when the user requests something like "Take a look at issue 58" or "Please work on issue# 72".
 alwaysApply: false
 ---
 
-When the user asks a generic task like "Read issue #56", you can safely assume they want you to use the `gh` cli in the terminal tool to remotely read the issue. Note: When pulling remote issues, make sure you also query for comments; there may have been updates to the task since it was created.
+- Use the `gh` cli in the terminal tool to remotely read any github issues.
+- When pulling remote issues, make sure you also query for comments; there may have been updates to the task since it was created.
+- Do not use the built-in git/pr tools. Only use the `gh` cli using the terminal tool

@@ -8,7 +8,8 @@
     "lint": "turbo lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "types": "turbo run check-types",
-    "check-fix": "turbo run lint -- --fix && pnpm -w format && pnpm -w types"
+    "check-fix": "turbo run lint -- --fix && pnpm -w format && pnpm -w types",
+    "test": "turbo run test"
   },
   "devDependencies": {
     "@aery/eslint-config": "workspace:*",

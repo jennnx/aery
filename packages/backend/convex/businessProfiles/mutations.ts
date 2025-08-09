@@ -71,6 +71,9 @@ export const setActiveBusinessProfile = mutation({
   },
 });
 
+// Example publish mutation wiring the shared validator. Replace path/name as needed.
+// (publishRelease lives under `quizzes/mutations.ts`)
+
 /**
  * Creates a new business profile for the user.
  */
