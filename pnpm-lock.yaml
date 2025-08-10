@@ -146,6 +146,9 @@ importers:
       convex:
         specifier: ^1.25.4
         version: 1.25.4(react@19.1.0)
+      fast-json-stable-stringify:
+        specifier: ^2.1.0
+        version: 2.1.0
       google^1:
         specifier: link:@ai-sdk/google^1
         version: link:@ai-sdk/google^1

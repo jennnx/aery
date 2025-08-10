@@ -44,6 +44,7 @@ Aery is an AI‑first SaaS that profiles a business, auto‑creates an interacti
 5. **Onboarding Flow (60‑Second Quick Start)**
 
    - URL → profile → auto‑generate & preview a deploy‑ready quiz.
+   - Drafts are handled in backend docs; omitting implementation detail here.
    - Uses "One‑Click Generation" internally; appears only during first‑run onboarding.
 
 6. **Lead Capture & AI Lead Scoring**

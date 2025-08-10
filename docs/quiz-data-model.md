@@ -11,6 +11,11 @@ Source of truth for payloads, validation, and runtime behavior. Linear quizzes o
 - **Activate** (verb): set the quiz’s `activeReleaseId` that the runtime serves.
 - **Runtime** reads the **Active Release** only.
 
+Notes (v0):
+
+- A single Draft exists per quiz (one-to-one). Draft is created automatically when a quiz is created.
+- Default Draft result mode is `ai-predefined`.
+
 ---
 
 ## Release Payload Shape

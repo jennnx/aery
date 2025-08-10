@@ -23,13 +23,13 @@ export default defineSchema({
       v.literal("idle"),
       v.literal("running"),
       v.literal("success"),
-      v.literal("error"),
+      v.literal("error")
     ),
     profilingStep: v.union(
       v.literal("classifying"),
       v.literal("researching"),
       v.literal("summarizing"),
-      v.null(),
+      v.null()
     ),
     profilingWorkflowId: v.union(v.string(), v.null()),
 
@@ -70,7 +70,7 @@ export default defineSchema({
     status: v.union(
       v.literal("DRAFT"),
       v.literal("PUBLISHED"),
-      v.literal("ARCHIVED"),
+      v.literal("ARCHIVED")
     ),
 
     // Quiz content - to be typed more thoroughly later
@@ -81,14 +81,14 @@ export default defineSchema({
     deliveryMethod: v.union(
       v.literal("IMMEDIATE"),
       v.literal("EMAIL_GATE"),
-      v.literal("EMAIL_SEND"),
+      v.literal("EMAIL_SEND")
     ),
     captureFields: v.array(v.string()),
     captureRequired: v.array(v.string()),
     captureWhen: v.union(
       v.literal("BEFORE_QUIZ"),
       v.literal("BEFORE_RESULTS"),
-      v.literal("AFTER_RESULTS"),
+      v.literal("AFTER_RESULTS")
     ),
 
     businessProfileId: v.id("businessProfiles"),
@@ -140,7 +140,7 @@ export default defineSchema({
       mode: v.union(
         v.literal("static-predefined"),
         v.literal("ai-predefined"),
-        v.literal("ai-generated"),
+        v.literal("ai-generated")
       ),
       outcomeId: v.optional(v.string()),
       outcomeTitle: v.optional(v.string()),
@@ -151,7 +151,7 @@ export default defineSchema({
       promptHash: v.optional(v.string()),
     }),
     productPick: v.optional(
-      v.object({ productId: v.string(), why: v.optional(v.string()) }),
+      v.object({ productId: v.string(), why: v.optional(v.string()) })
     ),
     metrics: v.object({
       startedAt: v.number(),

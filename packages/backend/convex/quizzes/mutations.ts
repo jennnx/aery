@@ -1,35 +1,217 @@
 import { mutation } from "../_generated/server";
 import { v } from "convex/values";
-import { validateReleasePayload } from "@aery/types";
+import { QuizDraftPayloadSchema, validateReleasePayload } from "@aery/types";
 import { requireAuth } from "../users/utils";
+import stringify from "fast-json-stable-stringify";
 
-// Publish an immutable Release after validating payload with @aery/types
-export const publishRelease = mutation({
+// Upsert the single draft for a quiz (autosave target)
+export const upsertDraft = mutation({
   args: {
     quizId: v.id("quizzes"),
     payload: v.any(),
-    version: v.number(),
   },
-  returns: v.id("quizReleases"),
+  returns: v.union(
+    v.object({
+      ok: v.literal(true),
+      draftId: v.id("quizDrafts"),
+      updatedAt: v.number(),
+    }),
+    v.object({
+      ok: v.literal(false),
+      code: v.string(),
+      message: v.optional(v.string()),
+      errors: v.optional(v.array(v.string())),
+      issues: v.optional(
+        v.array(v.object({ path: v.string(), message: v.string() }))
+      ),
+    })
+  ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    const publishedBy = user.userId;
-    const publishedAt = Date.now();
-
-    const validation = validateReleasePayload(args.payload);
-    if (!validation.ok) {
-      throw new Error(
-        `Release payload failed validation:\n` + validation.errors.join("\n"),
-      );
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== user.userId) {
+      return { ok: false as const, code: "UNAUTHORIZED", message: "Not found" };
     }
 
-    const id = await ctx.db.insert("quizReleases", {
+    const parsed = QuizDraftPayloadSchema.safeParse(args.payload);
+    if (!parsed.success) {
+      const errors = parsed.error.issues.map(
+        i => `${i.path.join(".")}: ${i.message}`
+      );
+      const issues = parsed.error.issues.map(i => ({
+        path: i.path.join("."),
+        message: i.message,
+      }));
+      return { ok: false as const, code: "VALIDATION_ERROR", errors, issues };
+    }
+
+    const updatedAt = Date.now();
+
+    // Enforce one-draft-per-quiz policy via index + unique() guard
+    const existing = await ctx.db
+      .query("quizDrafts")
+      .withIndex("by_quiz", q => q.eq("quizId", args.quizId))
+      .unique();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        payload: parsed.data,
+        updatedAt,
+        updatedBy: user.userId,
+      });
+      return { ok: true as const, draftId: existing._id, updatedAt };
+    }
+
+    const draftId = await ctx.db.insert("quizDrafts", {
       quizId: args.quizId,
-      version: args.version,
-      publishedAt,
-      publishedBy,
-      payload: args.payload,
+      updatedAt,
+      updatedBy: user.userId,
+      payload: parsed.data,
     });
-    return id;
+    return { ok: true as const, draftId, updatedAt };
+  },
+});
+
+// Publish Draft -> Release, validate strictly, reject if identical to previous release
+export const publishDraft = mutation({
+  args: {
+    quizId: v.id("quizzes"),
+    expectedUpdatedAt: v.optional(v.number()),
+  },
+  returns: v.union(
+    v.object({
+      ok: v.literal(true),
+      releaseId: v.id("quizReleases"),
+      version: v.number(),
+    }),
+    v.object({
+      ok: v.literal(false),
+      code: v.string(),
+      message: v.optional(v.string()),
+      errors: v.optional(v.array(v.string())),
+      issues: v.optional(
+        v.array(v.object({ path: v.string(), message: v.string() }))
+      ),
+    })
+  ),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== user.userId) {
+      return { ok: false as const, code: "UNAUTHORIZED", message: "Not found" };
+    }
+
+    // Determine the payload to publish from the persisted draft
+    const draft = await ctx.db
+      .query("quizDrafts")
+      .withIndex("by_quiz", q => q.eq("quizId", args.quizId))
+      .unique();
+    if (!draft) {
+      return {
+        ok: false as const,
+        code: "NOT_FOUND",
+        message: "No draft to publish",
+      };
+    }
+    /**
+     * * Note: This check prevents race conditions.
+     * * The frontend should ensure before publishing that:
+     * *   1. They manually save a draft via `upsertDraft + getDraft`
+     * *   2. They get the draft's `updatedAt` timestamp
+     * *   3. They pass this timestamp to `publishDraft`
+     */
+    if (
+      args.expectedUpdatedAt !== undefined &&
+      draft.updatedAt !== args.expectedUpdatedAt
+    ) {
+      return {
+        ok: false as const,
+        code: "STALE_DRAFT",
+        message: "Draft timestamp mismatch; please save/reload before publishing",
+      };
+    }
+    const payloadToPublish = draft.payload;
+
+    // Strict validation for Release
+    const validation = validateReleasePayload(payloadToPublish);
+    if (!validation.ok) {
+      return {
+        ok: false as const,
+        code: "VALIDATION_ERROR",
+        errors: validation.errors,
+      };
+    }
+
+    // Determine next version and detect identical content
+    const latest = await ctx.db
+      .query("quizReleases")
+      .withIndex("by_quiz_version", q => q.eq("quizId", args.quizId))
+      .order("desc")
+      .take(1);
+
+    const latestRelease = latest[0] ?? null;
+    const nextVersion = latestRelease ? latestRelease.version + 1 : 1;
+
+    if (latestRelease) {
+      const prevCanonical = stringify(latestRelease.payload);
+      const nextCanonical = stringify(payloadToPublish);
+      if (prevCanonical === nextCanonical) {
+        return {
+          ok: false as const,
+          code: "NO_CHANGES",
+          message: "Draft payload is identical to the previous release",
+        };
+      }
+    }
+
+    // Insert release
+    const releaseId = await ctx.db.insert("quizReleases", {
+      quizId: args.quizId,
+      version: nextVersion,
+      publishedAt: Date.now(),
+      publishedBy: user.userId,
+      payload: payloadToPublish,
+    });
+
+    // Activate newly published release
+    await ctx.db.patch(args.quizId, { activeReleaseId: releaseId });
+
+    return { ok: true as const, releaseId, version: nextVersion };
+  },
+});
+
+// Activate a specific release for a quiz
+export const activateRelease = mutation({
+  args: {
+    quizId: v.id("quizzes"),
+    releaseId: v.id("quizReleases"),
+  },
+  returns: v.union(
+    v.object({ ok: v.literal(true) }),
+    v.object({
+      ok: v.literal(false),
+      code: v.string(),
+      message: v.optional(v.string()),
+    })
+  ),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== user.userId) {
+      return { ok: false as const, code: "UNAUTHORIZED", message: "Not found" };
+    }
+
+    const release = await ctx.db.get(args.releaseId);
+    if (!release || release.quizId !== args.quizId) {
+      return {
+        ok: false as const,
+        code: "NOT_FOUND",
+        message: "Release not found",
+      };
+    }
+
+    await ctx.db.patch(args.quizId, { activeReleaseId: args.releaseId });
+    return { ok: true as const };
   },
 });

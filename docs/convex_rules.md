@@ -716,3 +716,18 @@ export default function App() {
   return <div>Hello World</div>;
 }
 ```
+
+## Quiz Draft/Release lifecycle (recommended APIs)
+
+- getDraft: args `{ quizId: v.id("quizzes") }` → returns `{ draftId, payload, updatedAt } | null`
+- upsertDraft: args `{ quizId: v.id("quizzes"), payload: v.any() }` → returns `{ ok: true, draftId, updatedAt } | { ok: false, code, message?, errors? }`
+- publishDraft: args `{ quizId: v.id("quizzes") }` → returns `{ ok: true, releaseId, version } | { ok: false, code, message?, errors? }`
+- activateRelease: args `{ quizId: v.id("quizzes"), releaseId: v.id("quizReleases") }` → returns `{ ok: true } | { ok: false, code, message? }`
+
+Notes:
+
+- One draft per quiz enforced in code by querying `quizDrafts` with `.unique()` on the `by_quiz` index and always using upserts. Convex indexes do not provide DB-level uniqueness.
+- Concurrency: clients should save via `upsertDraft`, read back via `getDraft`, then pass that exact `updatedAt` as `expectedUpdatedAt` to `publishDraft`. The server compares for equality and rejects on mismatch.
+- Default Draft `L.results.mode = "ai-predefined"`.
+- `publishDraft` strictly validates via `validateReleasePayload` and rejects if payload is identical to the latest release.
+- `publishDraft` also activates the newly created release.

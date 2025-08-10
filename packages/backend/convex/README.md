@@ -6,41 +6,38 @@ We enforce publish-time checks against the shared `@aery/types` validators befor
   - `validateReleasePayload(payload)` returns `{ ok: true } | { ok: false; errors: string[] }`.
   - `validateSubmissionResult(result)` for runtime submission result validation.
 
-Recommended usage inside mutations:
+Recommended usage:
+
+Use the Draft lifecycle + publish/activate APIs under `quizzes/`:
 
 ```ts
-import { mutation } from "./_generated/server";
-import { v } from "convex/values";
-import { validateReleasePayload } from "@aery/types";
+import { api } from "./_generated/api";
 
-export const publishRelease = mutation({
-  args: {
-    quizId: v.id("quizzes"),
-    payload: v.any(),
-    version: v.number(),
-    publishedAt: v.number(),
-    publishedBy: v.id("users"),
-  },
-  returns: v.id("quizReleases"),
-  handler: async (ctx, args) => {
-    const validation = validateReleasePayload(args.payload);
-    if (!validation.ok) {
-      throw new Error(
-        `Release payload failed validation:\n` + validation.errors.join("\n"),
-      );
-    }
+// Queries
+const draft = await ctx.runQuery(api.quizzes.queries.getDraft, { quizId });
 
-    // Only insert when validation passes
-    const id = await ctx.db.insert("quizReleases", {
-      quizId: args.quizId,
-      version: args.version,
-      publishedAt: args.publishedAt,
-      publishedBy: args.publishedBy,
-      payload: args.payload,
-    });
-    return id;
-  },
+// Mutations
+// 1) Save draft via upsert
+const upsertRes = await ctx.runMutation(api.quizzes.mutations.upsertDraft, {
+  quizId,
+  payload,
 });
+// 2) Read back the canonical server value
+const latestDraft = await ctx.runQuery(api.quizzes.queries.getDraft, { quizId });
+
+// 3) Publish using exact timestamp equality to prevent races
+const publishRes = await ctx.runMutation(api.quizzes.mutations.publishDraft, {
+  quizId,
+  expectedUpdatedAt: latestDraft?.updatedAt,
+});
+
+const activateRes = await ctx.runMutation(
+  api.quizzes.mutations.activateRelease,
+  {
+    quizId,
+    releaseId,
+  }
+);
 ```
 
 Runtime submissions can also be validated (optional) using:
@@ -49,7 +46,7 @@ Runtime submissions can also be validated (optional) using:
 import { validateSubmissionResult } from "@aery/types";
 ```
 
-The shared package `@aery/types` is the single source of truth for data shape and business rules. Keep Convex-side schemas permissive on `payload` (use `v.any()`) while relying on the TS validator to block invalid data.
+The shared package `@aery/types` is the single source of truth for data shape and business rules. Keep Convex-side schemas permissive on `payload` (use `v.any()`) while relying on the TS validator to block invalid data. `publishDraft` performs strict validation via `validateReleasePayload` before inserting a Release.
 
 # Welcome to your Convex functions directory!
 
@@ -132,8 +129,8 @@ function handleButtonPress() {
   mutation({ first: "Hello!", second: "me" });
   // OR
   // use the result once the mutation has completed
-  mutation({ first: "Hello!", second: "me" }).then((result) =>
-    console.log(result),
+  mutation({ first: "Hello!", second: "me" }).then(result =>
+    console.log(result)
   );
 }
 ```

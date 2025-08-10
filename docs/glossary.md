@@ -62,6 +62,7 @@ Release metadata includes a quiz goal, one of:
 ## Draft (mutable)
 
 The auto-saved working copy a user edits. Drafts are stored and updated frequently.
+Exactly one Draft exists per quiz (created automatically with the quiz). Default result mode in Drafts is `ai-predefined`.
 
 ## Publish (verb)
 

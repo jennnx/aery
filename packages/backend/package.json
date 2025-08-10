@@ -27,6 +27,7 @@
     "@convex-dev/workflow": "^0.2.5",
     "ai": "^5.0.5",
     "convex": "^1.25.4",
+    "fast-json-stable-stringify": "^2.1.0",
     "google^1": "link:@ai-sdk/google^1",
     "perplexity^1": "link:@ai-sdk/perplexity^1",
     "zod": "^3.25.76"
