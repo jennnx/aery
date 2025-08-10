@@ -22,9 +22,9 @@ export const upsertDraft = mutation({
       message: v.optional(v.string()),
       errors: v.optional(v.array(v.string())),
       issues: v.optional(
-        v.array(v.object({ path: v.string(), message: v.string() }))
+        v.array(v.object({ path: v.string(), message: v.string() })),
       ),
-    })
+    }),
   ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -36,9 +36,9 @@ export const upsertDraft = mutation({
     const parsed = QuizDraftPayloadSchema.safeParse(args.payload);
     if (!parsed.success) {
       const errors = parsed.error.issues.map(
-        i => `${i.path.join(".")}: ${i.message}`
+        (i) => `${i.path.join(".")}: ${i.message}`,
       );
-      const issues = parsed.error.issues.map(i => ({
+      const issues = parsed.error.issues.map((i) => ({
         path: i.path.join("."),
         message: i.message,
       }));
@@ -50,7 +50,7 @@ export const upsertDraft = mutation({
     // Enforce one-draft-per-quiz policy via index + unique() guard
     const existing = await ctx.db
       .query("quizDrafts")
-      .withIndex("by_quiz", q => q.eq("quizId", args.quizId))
+      .withIndex("by_quiz", (q) => q.eq("quizId", args.quizId))
       .unique();
 
     if (existing) {
@@ -90,9 +90,9 @@ export const publishDraft = mutation({
       message: v.optional(v.string()),
       errors: v.optional(v.array(v.string())),
       issues: v.optional(
-        v.array(v.object({ path: v.string(), message: v.string() }))
+        v.array(v.object({ path: v.string(), message: v.string() })),
       ),
-    })
+    }),
   ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -104,7 +104,7 @@ export const publishDraft = mutation({
     // Determine the payload to publish from the persisted draft
     const draft = await ctx.db
       .query("quizDrafts")
-      .withIndex("by_quiz", q => q.eq("quizId", args.quizId))
+      .withIndex("by_quiz", (q) => q.eq("quizId", args.quizId))
       .unique();
     if (!draft) {
       return {
@@ -127,7 +127,8 @@ export const publishDraft = mutation({
       return {
         ok: false as const,
         code: "STALE_DRAFT",
-        message: "Draft timestamp mismatch; please save/reload before publishing",
+        message:
+          "Draft timestamp mismatch; please save/reload before publishing",
       };
     }
     const payloadToPublish = draft.payload;
@@ -145,7 +146,7 @@ export const publishDraft = mutation({
     // Determine next version and detect identical content
     const latest = await ctx.db
       .query("quizReleases")
-      .withIndex("by_quiz_version", q => q.eq("quizId", args.quizId))
+      .withIndex("by_quiz_version", (q) => q.eq("quizId", args.quizId))
       .order("desc")
       .take(1);
 
@@ -192,7 +193,7 @@ export const activateRelease = mutation({
       ok: v.literal(false),
       code: v.string(),
       message: v.optional(v.string()),
-    })
+    }),
   ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);

@@ -1,69 +1,65 @@
-# React + TypeScript + Vite
+# Web App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Testing
 
-Currently, two official plugins are available:
+We use Vitest + Testing Library for unit/integration tests.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### Installed
 
-## Expanding the ESLint configuration
+Already added in this repo:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- `vitest`
+- `@testing-library/react`
+- `@testing-library/user-event`
+- `@testing-library/jest-dom`
+- `jsdom`
 
-```js
-export default tseslint.config([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
+```ts
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+      "@aery/ui": path.resolve(__dirname, "../../packages/ui/src"),
     },
   },
-]);
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
-
-export default tseslint.config([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: ["./vitest.setup.ts"],
   },
-]);
+});
 ```
+
+### Scripts
+
+- Run all tests:
+  - `pnpm --filter web test`
+- Watch mode:
+  - `pnpm --filter web test:watch`
+- UI mode:
+  - `pnpm --filter web test:ui`
+
+### Testing the `useQuizDraft` hook
+
+Recommended plan:
+
+1. Render a test component that calls `useQuizDraft(quizId)` and exposes state and status.
+2. Mock Convex hooks (`useQuery`, `useMutation`) to control `getDraft` and `upsertDraft` responses.
+3. Assertions:
+   - Hydrates initial state from server (or localStorage when newer).
+   - After local edits, a debounced local snapshot is written (~10s) without server calls.
+   - Server autosave runs on the 30s tick, sets status to `saving` then `saved`, updates `lastSavedAt`, and clears `dirty`.
+   - Validation errors from `upsertDraft` set `status = "error"` and preserve `dirty`.
+   - Transient errors trigger retries with backoff without blocking typing.
+   - `forceSave()` triggers an immediate save and sets `saved` on success.
+
+Use Vitest timers (`vi.useFakeTimers()` / `vi.advanceTimersByTime`) to assert debounce/autosave, and `vi.spyOn` to intercept Convex calls.

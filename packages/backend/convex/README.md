@@ -23,7 +23,9 @@ const upsertRes = await ctx.runMutation(api.quizzes.mutations.upsertDraft, {
   payload,
 });
 // 2) Read back the canonical server value
-const latestDraft = await ctx.runQuery(api.quizzes.queries.getDraft, { quizId });
+const latestDraft = await ctx.runQuery(api.quizzes.queries.getDraft, {
+  quizId,
+});
 
 // 3) Publish using exact timestamp equality to prevent races
 const publishRes = await ctx.runMutation(api.quizzes.mutations.publishDraft, {
@@ -36,7 +38,7 @@ const activateRes = await ctx.runMutation(
   {
     quizId,
     releaseId,
-  }
+  },
 );
 ```
 
@@ -47,6 +49,35 @@ import { validateSubmissionResult } from "@aery/types";
 ```
 
 The shared package `@aery/types` is the single source of truth for data shape and business rules. Keep Convex-side schemas permissive on `payload` (use `v.any()`) while relying on the TS validator to block invalid data. `publishDraft` performs strict validation via `validateReleasePayload` before inserting a Release.
+
+## Auth model (WorkOS + Convex)
+
+- Identity comes from WorkOS and is read server‑side via `ctx.auth.getUserIdentity()`.
+- Use `requireAuth(ctx)` from `users/utils` at the top of any query/mutation that requires a user. It returns our rich `User` type (with `convexId`, `userId`, `isOnboarded`, etc.) or throws.
+- For optional auth, use `auth(ctx)` which returns `User | null`.
+- Never trust client‑provided IDs; fetch the resource and verify ownership (e.g., `doc.userId === user.userId`).
+- Keep authorization checks in the same server function as the data access.
+
+Example:
+
+```ts
+import { query } from "../_generated/server";
+import { v } from "convex/values";
+import { requireAuth } from "../users/utils";
+
+export const getDraft = query({
+  args: { quizId: v.id("quizzes") },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== user.userId) throw new Error("Not found");
+    return await ctx.db
+      .query("quizDrafts")
+      .withIndex("by_quiz_id", (q) => q.eq("quizId", args.quizId))
+      .first();
+  },
+});
+```
 
 # Welcome to your Convex functions directory!
 
@@ -129,12 +160,8 @@ function handleButtonPress() {
   mutation({ first: "Hello!", second: "me" });
   // OR
   // use the result once the mutation has completed
-  mutation({ first: "Hello!", second: "me" }).then(result =>
-    console.log(result)
+  mutation({ first: "Hello!", second: "me" }).then((result) =>
+    console.log(result),
   );
 }
 ```
-
-Use the Convex CLI to push your functions to a deployment. See everything
-the Convex CLI can do by running `npx convex -h` in your project root
-directory. To learn more, launch the docs with `npx convex docs`.

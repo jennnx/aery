@@ -8,6 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "check-types": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --environment jsdom --globals",
+    "test:ui": "vitest --ui --environment jsdom --globals",
+    "test:watch": "vitest --watch --environment jsdom --globals",
     "preview": "vite preview"
   },
   "dependencies": {
