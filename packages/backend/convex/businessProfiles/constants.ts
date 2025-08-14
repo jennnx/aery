@@ -3,7 +3,10 @@ import { z } from "zod";
 
 export const CATEGORIES = [
   { slug: "saas", label: "SaaS" },
-  { slug: "e-commerce_physical-goods", label: "E-commerce (Physical Goods)" },
+  {
+    slug: "e-commerce_or_physical-goods",
+    label: "E-commerce or Physical Goods",
+  },
   { slug: "professional-services", label: "Professional Services" },
   {
     slug: "content-creator_infoproduct",
@@ -18,7 +21,7 @@ export const CATEGORIES = [
 
 export const businessCategorySlugValidator = v.union(
   v.literal("saas"),
-  v.literal("e-commerce_physical-goods"),
+  v.literal("e-commerce_or_physical-goods"),
   v.literal("professional-services"),
   v.literal("content-creator_infoproduct"),
   v.literal("platform_marketplace"),
@@ -28,7 +31,7 @@ export const businessCategorySlugValidator = v.union(
 export const businessCategorySchema = z.object({
   slug: z.enum([
     "saas",
-    "e-commerce_physical-goods",
+    "e-commerce_or_physical-goods",
     "professional-services",
     "content-creator_infoproduct",
     "platform_marketplace",

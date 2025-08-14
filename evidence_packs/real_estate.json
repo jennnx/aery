@@ -1,0 +1,145 @@
+{
+  "vertical": "Real Estate (Residential)",
+  "business-model": "Local High Ticket Services",
+  "compiledAt": "2025-08-13",
+  "sources": [
+    {
+      "id": "SC-01",
+      "title": "The Psychology of High-Ticket Buyers: Beyond the Transaction, Into Transformation",
+      "url": "https://www.yermikurkus.com/blog/psychology-of-high-ticket-buyers"
+    },
+    {
+      "id": "SC-02",
+      "title": "Navigating Challenges in the Homebuying Process 2024",
+      "url": "https://www.anbfc.bank/navigating-challenges-in-the-homebuying-process-2024/"
+    },
+    {
+      "id": "SC-03",
+      "title": "Housing Market Predictions For 2025 - Forbes Advisor",
+      "url": "https://www.forbes.com/advisor/mortgages/real-estate/housing-market-predictions/"
+    },
+    {
+      "id": "SC-04",
+      "title": "Harnessing The Power of Interactive Quizzes for Real Estate Lead Generation - Woobox",
+      "url": "https://blog.woobox.com/2019/08/harnessing-the-power-of-interactive-quizzes-for-real-estate-lead-generation/"
+    },
+    {
+      "id": "SC-05",
+      "title": "How to Rock Real Estate Lead Generation with Quizzes - LeadQuizzes",
+      "url": "https://www.leadquizzes.com/blog/real-estate-lead-generation-with-quizzes/"
+    },
+    {
+      "id": "SC-06",
+      "title": "Home Value Estimator: How Much Is My House Worth? - Chase Bank",
+      "url": "https://www.chase.com/personal/mortgage/calculators-resources/home-value-estimator"
+    },
+    {
+      "id": "SC-07",
+      "title": "How Much is My House Worth? Free Home Value Estimator - Zillow",
+      "url": "https://www.zillow.com/how-much-is-my-home-worth/"
+    },
+    {
+      "id": "SC-08",
+      "title": "How Much Is My House Worth? | Home Value Estimator - Redfin",
+      "url": "https://www.redfin.com/what-is-my-home-worth"
+    },
+    {
+      "id": "SC-09",
+      "title": "How Much Is My Home Worth? Figure Out Your Home's Value - Realtor.com",
+      "url": "https://www.realtor.com/sell/seller-guides/how-much-is-my-home-worth"
+    },
+    {
+      "id": "SC-10",
+      "title": "Am I Ready to Buy or Sell a House Quiz - Ramsey Solutions",
+      "url": "https://www.ramseysolutions.com/real-estate/am-i-ready-to-buy-or-sell"
+    },
+    {
+      "id": "SC-11",
+      "title": "Are you ready to buy a house? - Interact",
+      "url": "https://www.tryinteract.com/quiz/are-you-ready-to-buy-a-house/"
+    },
+    {
+      "id": "SC-12",
+      "title": "Neighborhood Quiz - AgentFire",
+      "url": "https://agentfire.com/marketplace/neighborhood-quiz/"
+    },
+    {
+      "id": "SC-13",
+      "title": "Steps to Suburbia | Neighborhood Discovery Made Simple",
+      "url": "https://www.stepstosuburbia.com/"
+    },
+    {
+      "id": "SC-14",
+      "title": "List It With Liza - Liza Realtor",
+      "url": "https://listitwithliza.com/"
+    },
+    {
+      "id": "SC-15",
+      "title": "SHOULD I SELL MY HOUSE? Take The Honest Readiness Quiz - Lance Mulu",
+      "url": "https://lancemulu.co.nz/should-i-sell-my-house-7959-8162"
+    },
+    {
+      "id": "SC-16",
+      "title": "How Ed Morales Generated 45 Qualified Leads in 2 Weeks at $1.17 per lead - LeadQuizzes",
+      "url": "https://www.leadquizzes.com/case-studies/real-estate/"
+    },
+    {
+      "id": "SC-17",
+      "title": "Quiz vs. Calculator for Lead Generation: Which One Converts Better? - Outgrow",
+      "url": "https://outgrow.co/blog/quiz-vs-calculator-lead-generation/"
+    },
+    {
+      "id": "SC-18",
+      "title": "5 secrets to using quizzes for lead generation - ActiveCampaign",
+      "url": "https://www.activecampaign.com/blog/5-secrets-to-using-quizzes-lead-generation"
+    },
+    {
+      "id": "SC-19",
+      "title": "2024 NAR Profile of Home Buyers and Sellers",
+      "url": "https://store.realtor/2024-nar-profile-of-home-buyers-and-sellers/"
+    }
+  ],
+  "statistics": [
+    {
+      "id": "STAT-01",
+      "text": "A well-designed quiz can generate lead opt-in rates of over 50%.",
+      "source": "SC-04"
+    },
+    {
+      "id": "STAT-02",
+      "text": "Quizzes exhibit an average start-to-lead conversion rate of 40.1%.",
+      "source": "SC-17"
+    },
+    {
+      "id": "STAT-03",
+      "text": "Adding a lead form to a quiz can produce opt-in rates up to 55%, 25x better than standard pop-up forms (1.95%).",
+      "source": "SC-18"
+    },
+    {
+      "id": "STAT-04",
+      "text": "Average lead-to-sale conversion rate in real estate is 2.4%.",
+      "source": "SC-19"
+    },
+    {
+      "id": "STAT-05",
+      "text": "A quiz funnel generated 45 qualified leads in two weeks at $1.17 CPL, with LTV per lead $180,000.",
+      "source": "SC-16"
+    },
+    {
+      "id": "STAT-06",
+      "text": "Quizzes with images convert 43% more leads than text-only versions.",
+      "source": "SC-18"
+    },
+    {
+      "id": "STAT-07",
+      "text": "In 2024, 71% of younger millennials (26-34) and 36% of older millennials (35-44) were first-time home buyers.",
+      "source": "SC-19"
+    },
+    {
+      "id": "STAT-08",
+      "text": "The most difficult task for home buyers is finding the right home.",
+      "source": "SC-19"
+    }
+  ],
+  "report": "## Landscape Overview\n- Residential real estate is a high-ticket, high-stakes purchase with significant emotional drivers (aspiration, identity, fear) (SC-01)\n- Current market: high mortgage rates, low inventory, strong buyer competition create FOMO and rushed decisions (SC-02, SC-03)\n- Consumers demand transparency and genuine guidance; wary of high-pressure tactics (SC-01)\n- Buyers and sellers face decision paralysis due to overwhelming information (SC-01)\n- Lead magnet quizzes shift first contact from transactional to consultative, reducing cognitive load, qualifying leads, and building trust (SC-04, SC-05)\n\n## Top Quiz Patterns\n### 1. Home Valuation Estimator\n- Targets seller's top question: \"What is my home worth?\" (SC-06, SC-07, SC-08, SC-09)\n- Works well in PPC campaigns for top-of-funnel leads; best with CRM nurturing\n- Weakness: many leads are just curious; price expectations may conflict with CMA\n- Shape: 1–3 steps; main input is address; optional details like beds/baths, condition; transactional tone\n- Lead gate after address submission, before valuation\n\n### 2. Readiness Assessor\n- Assesses psychological and financial readiness to buy or sell (SC-10, SC-11)\n- Buyer version: covers debt, savings, job stability, market timing\n- Seller version: covers equity, motivation, attachment\n- Medium length (7–15 questions), empathetic tone, lead gate before results\n- Best for mid-funnel; less effective for cold traffic\n- Questions mix MCQ, yes/no, sliders; results include readiness score and action plan\n\n### 3. Neighborhood Matchmaker\n- Matches buyer's lifestyle, personality, and needs to neighborhoods (SC-12)\n- Ideal for relocation or unfamiliar markets; builds hyperlocal authority\n- Medium length (5–12 questions), often image-based\n- Flexible lead gate placement; can deliver match first with follow-up CTA\n- Questions focus on vibe, commute, amenities, housing style, budget\n\n## Competitor Snapshots\n### Steps to Suburbia\n- Pattern: Neighborhood Matchmaker (SC-13)\n- Focus: NYC-to-suburb movers; quiz central to homepage\n- Positions brand as hyperlocal authority; leads into paid guides and curated listings\n\n### Warren Low\n- Pattern: Readiness Assessor – Seller (SC-15)\n- 15 questions; readiness score with actionable steps\n- Personal branding builds trust; pre-qualifies motivated sellers\n\n### Liza Realtor\n- Pattern: Neighborhood Matchmaker (SC-14)\n- Covers Raleigh, Cary, Apex markets\n- Engages early in buyer journey; builds trust via local expertise\n\n### Edward Morales\n- Pattern: Readiness Assessor – Buyer (SC-16)\n- $0 down offer; Facebook ads → quiz → automated SMS/email follow-up\n- 45 qualified leads in 2 weeks; CPL $1.17; LTV $180k\n\n## Audience Language & Hooks\n- Effective hooks avoid sales tone; use guidance, discovery, diagnosis\n- Common frames:\n  - Personalized answers: \"Which NYC Suburb Best Fits Your Personality?\" (SC-13)\n  - Readiness checks: \"Are You Ready to Buy Your First Home?\" (SC-10)\n  - Fast, value-driven CTAs: \"Take this two-minute quiz to find out!\"\n  - Trust-building phrases: \"No pressure — just a clear, honest check-in\" (SC-15)\n\n## Strategic Insights\n- Quizzes outperform standard lead forms in opt-in rates and engagement\n- Patterns map to different funnel stages: Valuation (top), Readiness (mid), Neighborhood (top/mid)\n- Success depends on relevant targeting, valuable results, and nurturing sequences"
+}

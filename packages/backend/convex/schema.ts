@@ -59,48 +59,42 @@ export default defineSchema({
     isDeleted: v.boolean(),
   }).index("by_user_id", ["userId"]),
 
+  researchPacks: defineTable({
+    vertical: v.string(),
+    businessModel: v.string(),
+    compiledAt: v.string(),
+    sources: v.array(
+      v.object({
+        id: v.string(),
+        title: v.string(),
+        url: v.string(),
+      }),
+    ),
+    statistics: v.array(
+      v.object({
+        id: v.string(),
+        text: v.string(),
+        source: v.string(),
+      }),
+    ),
+    report: v.string(),
+  }).index("by_compiled_at", ["compiledAt"]),
+
   // Main quiz table
   quizzes: defineTable({
     title: v.string(),
-    campaignObjective: v.string(),
-    quizObjective: v.string(),
-    targetAudience: v.string(),
-
-    slug: v.optional(v.string()),
-    status: v.union(
-      v.literal("DRAFT"),
-      v.literal("PUBLISHED"),
-      v.literal("ARCHIVED"),
-    ),
-
-    // Quiz content - to be typed more thoroughly later
-    questions: v.any(), // JSON array
-
-    // Result configuration
-    resultType: v.union(v.literal("STATIC"), v.literal("DYNAMIC")),
-    deliveryMethod: v.union(
-      v.literal("IMMEDIATE"),
-      v.literal("EMAIL_GATE"),
-      v.literal("EMAIL_SEND"),
-    ),
-    captureFields: v.array(v.string()),
-    captureRequired: v.array(v.string()),
-    captureWhen: v.union(
-      v.literal("BEFORE_QUIZ"),
-      v.literal("BEFORE_RESULTS"),
-      v.literal("AFTER_RESULTS"),
-    ),
 
     businessProfileId: v.id("businessProfiles"),
     userId: v.string(),
+    draftId: v.id("quizDrafts"), // Note 1-to-1 btwn. quiz and draft
 
     // Active immutable release used by the runtime (null if none activated)
+    // Quiz-Release is 1-to-N but there exists at most one active release per quiz.
     activeReleaseId: v.union(v.id("quizReleases"), v.null()),
   })
     .index("by_business_profile", ["businessProfileId"])
     .index("by_user", ["userId"])
     .index("by_user_and_profile", ["userId", "businessProfileId"])
-    .index("by_slug", ["slug"])
     .index("by_active_release", ["activeReleaseId"]),
 
   // Editor Drafts (mutable, autosaved). Stores the working payload.

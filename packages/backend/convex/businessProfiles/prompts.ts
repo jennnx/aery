@@ -179,7 +179,7 @@ Style & Output:
 
 const CATEGORY_QUESTION_MAP: Record<BusinessCategory["slug"], string> = {
   saas: SAAS_QUESTIONS,
-  "e-commerce_physical-goods": ECOM_PHYSICAL_QUESTIONS,
+  "e-commerce_or_physical-goods": ECOM_PHYSICAL_QUESTIONS,
   "professional-services": PROSERV_QUESTIONS,
   "content-creator_infoproduct": CREATOR_QUESTIONS,
   platform_marketplace: PLATFORM_QUESTIONS,

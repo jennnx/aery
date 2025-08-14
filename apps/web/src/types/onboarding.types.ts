@@ -10,7 +10,6 @@ export type StepData = {
   businessProfileId?: string;
   quizIdea?: string;
   primaryGoal?: QuizGoal;
-  extraDetails?: string[];
   // Match (Recommendation)
   matchMode?: "auto" | "custom";
   matchItems?: Array<{ name: string; url?: string }>;

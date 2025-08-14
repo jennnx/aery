@@ -6,7 +6,8 @@
     "setup": "convex dev --until-success",
     "lint": "eslint .",
     "check-types": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "update:research": "node ./scripts/update-research-packs.mjs"
   },
   "exports": {
     "./convex": "./convex/*.ts",

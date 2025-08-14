@@ -1,0 +1,165 @@
+{
+  "vertical": "Education (Bootcamps and Online Schools)",
+  "business-model": "B2C Enrollments, Education",
+  "compiledAt": "2025-08-13",
+  "sources": [
+    {
+      "id": "SC-03",
+      "title": "Best Online Digital Marketing Bootcamps Of 2025",
+      "url": "https://www.forbes.com/advisor/education/bootcamps/best-online-digital-marketing-bootcamps/"
+    },
+    {
+      "id": "SC-08",
+      "title": "Reducing Friction",
+      "url": "https://sites.google.com/berkeley.edu/olt/pedagogy/reducing-friction"
+    },
+    {
+      "id": "SC-11",
+      "title": "Possibilities, Uncertainties, and Career Success",
+      "url": "https://www.herkimer.edu/about/marketing-and-communications/herkimer-college-blog/possibilities-uncertainties-and-career-success/"
+    },
+    {
+      "id": "SC-14",
+      "title": "How to Handle Career Uncertainty",
+      "url": "https://www.admissionpanel.com/blogs/how-to-handle-career-uncertainty"
+    },
+    {
+      "id": "SC-19",
+      "title": "The Relationship Between Online Learning Anxiety and Academic Self-Efficacy",
+      "url": "https://files.eric.ed.gov/fulltext/EJ1428277.pdf"
+    },
+    {
+      "id": "SC-24",
+      "title": "Case Studies Archive - LeadQuizzes",
+      "url": "https://www.leadquizzes.com/case-studies/"
+    },
+    {
+      "id": "SC-28",
+      "title": "Beyond BuzzFeed: How I Used Quizzes to Generate 10,000+ Qualified Leads",
+      "url": "https://copyhackers.com/2018/02/beyond-buzzfeed-used-quizzes-generate-10000-qualified-leads/"
+    },
+    {
+      "id": "SC-29",
+      "title": "What Is a Coding Bootcamp? A Guide to Launching Your Tech Career",
+      "url": "https://www.fullstackacademy.com/blog/what-is-a-coding-bootcamp"
+    },
+    {
+      "id": "SC-30",
+      "title": "How to Choose the Best Coding Bootcamp?",
+      "url": "https://www.synergisticit.com/how-to-choose-the-best-coding-bootcamp/"
+    },
+    {
+      "id": "SC-31",
+      "title": "Career Quiz - The Princeton Review",
+      "url": "https://www.princetonreview.com/quiz/career-quiz"
+    },
+    {
+      "id": "SC-33",
+      "title": "Career Quiz to Find Job in Tech - TripleTen",
+      "url": "https://tripleten.com/quiz/career-quiz/"
+    },
+    {
+      "id": "SC-34",
+      "title": "10 Best AI Courses for Beginners in 2025 (Get a Job)",
+      "url": "https://logicmojo.com/best-ai-courses-for-beginners"
+    },
+    {
+      "id": "SC-37",
+      "title": "What should I major in? - Anderson University",
+      "url": "https://anderson.edu/start-quiz/"
+    },
+    {
+      "id": "SC-38",
+      "title": "Career Test: What Career is Right for Me Quiz?",
+      "url": "https://www.coursera.org/resources/career-quiz"
+    },
+    {
+      "id": "SC-39",
+      "title": "Free Career Interests Quiz | What Career Is Right For Me?",
+      "url": "https://www.learnhowtobecome.org/career-quiz/"
+    },
+    {
+      "id": "SC-45",
+      "title": "Questions for students from Flatiron School - Reddit",
+      "url": "https://www.reddit.com/r/codingbootcamp/comments/1jkr2i1/questions_for_students_from_flatiron_school/"
+    },
+    {
+      "id": "SC-46",
+      "title": "Quiz: What's Your Path into Programming?",
+      "url": "https://blog.flatironschool.com/quiz-whats-your-path-into-programming/"
+    },
+    {
+      "id": "SC-51",
+      "title": "Tech Career Quiz: Which Tech Job Is Right For You? - CareerFoundry",
+      "url": "https://careerfoundry.com/en/blog/career-change/tech-career-quiz/"
+    },
+    {
+      "id": "SC-52",
+      "title": "What Kind of Data Analyst Are You? The Data Careers Quiz - CareerFoundry",
+      "url": "https://careerfoundry.com/en/blog/data-analytics/what-kind-of-data-analyst-are-you/"
+    },
+    {
+      "id": "SC-59",
+      "title": "How to create a riveting online quiz lead magnet in 10 simple steps",
+      "url": "https://kit.com/resources/blog/how-to-create-online-quiz"
+    },
+    {
+      "id": "SC-60",
+      "title": "Quiz lead magnet creation guide: 5 steps to more leads & sales",
+      "url": "https://kajabi.com/blog/quiz-lead-magnet-creation-guide"
+    },
+    {
+      "id": "SC-61",
+      "title": "Lead Generation Quiz - Drive More Leads & Sales",
+      "url": "https://www.opinionstage.com/quiz/lead-quizzes/"
+    },
+    {
+      "id": "SC-62",
+      "title": "How to use an AI quiz generator to boost student engagement",
+      "url": "https://teachable.com/blog/ai-quiz-generator"
+    }
+  ],
+  "statistics": [
+    {
+      "id": "STAT-01",
+      "text": "Average quiz conversion rate is 40.1% across all industries",
+      "source": "SC-62"
+    },
+    {
+      "id": "STAT-02",
+      "text": "Average lead magnet conversion rate for static assets is 20-25%",
+      "source": "SC-62"
+    },
+    {
+      "id": "STAT-03",
+      "text": "Average quiz lead capture rate is 33.6%",
+      "source": "SC-28"
+    },
+    {
+      "id": "STAT-04",
+      "text": "Up to 80% of people who see a quiz in their social media feed will click it",
+      "source": "SC-61"
+    },
+    {
+      "id": "STAT-05",
+      "text": "Average quiz gets shared 1,900 times",
+      "source": "SC-28"
+    },
+    {
+      "id": "STAT-06",
+      "text": "A quiz funnel generated over $100,000 in online course revenue for Kaye Putnam",
+      "source": "SC-62"
+    },
+    {
+      "id": "STAT-07",
+      "text": "A quiz helped Goth Rider generate 75,813 leads from Facebook ads",
+      "source": "SC-24"
+    },
+    {
+      "id": "STAT-08",
+      "text": "TripleTen reports 82% of graduates find a tech job within 6 months",
+      "source": "SC-33"
+    }
+  ],
+  "report": "## Landscape Overview\n- Online bootcamp enrollment: high-stakes, high-cost ($4k–$16k) with market saturation (SC-03, SC-91)\n- Consumer anxieties: career uncertainty, skill-gap anxiety, decision paralysis (SC-11, SC-14, SC-19)\n- Credibility gap: fears of mismatch between marketing claims and actual outcomes (SC-08, SC-45)\n- Lead magnet quizzes outperform static assets, converting at ~40% vs. 20–25% (SC-62)\n- Quizzes offer personalized guidance, spark curiosity, and aid segmentation (SC-28, SC-59)\n- Risk mitigation: pre-enrollment quizzes filter poorly-fit candidates, protect job placement stats (SC-33, SC-51, SC-69)\n\n## Top Quiz Patterns\n### Career Path Recommender\n- Goal: resolve career uncertainty; top-of-funnel\n- Structure: 10–25 questions, multiple-choice, situational and value-based\n- Tone: inquisitive, professional, focused on self-discovery\n- Lead-gate before results\n- Works for broad audiences, less so for decided prospects\n- Uses psychological models (RIASEC, personas) for credibility (SC-31, SC-39, SC-60)\n- Example question areas: work style, problem-solving, motivations, task orientation, interests, collaboration style, long-term aspirations (SC-38)\n\n### Course/Bootcamp Matcher\n- Goal: resolve choice overload; mid-to-bottom-funnel\n- Structure: 4–10 direct, fact-based questions\n- Tone: pragmatic, helpful\n- Lead-gate flexible; sometimes show results immediately\n- Works for prospects actively comparing programs; ineffective for cold audiences\n- Example question areas: background, goal, prior experience, learning style, time commitment, subject interest, career support needs (SC-29, SC-34, SC-46)\n\n## Competitor Snapshots\n### CareerFoundry – What Kind of Data Analyst Are You?\n- Pattern: Career Path Recommender\n- Hook: personalize specialization choice within data analytics (SC-52)\n- 10-question quiz; no email required before results (SC-51)\n- Trust-building via transparency; results lead to targeted offers\n\n### TripleTen – Career Quiz\n- Pattern: Career Path Recommender\n- Hook: quick clarity + free career consultation (SC-33)\n- Short, efficient flow; lead-gate at consultation booking\n- Messaging addresses financial anxiety upfront\n\n### Flatiron School – What's Your Path into Programming?\n- Pattern: Course/Bootcamp Matcher disguised as career quiz\n- Hook: choose right beginner programming resource (SC-46)\n- Outcome: match to free intro course; lowers barrier and warms leads\n\n### The Princeton Review – Career Quiz\n- Pattern: Career Path Recommender\n- Hook: formal, process-oriented; brand authority (SC-31)\n- 24 binary-choice questions; proprietary color-coded interest/style mapping\n- Feels scientific, encourages deep reflection\n\n## Audience Language & Hooks\n- Common hooks: promise of clarity, self-discovery (“What career is right for me?”, “Find your path in 5 minutes”, “Which Tech Job Is Right For Me?”) (SC-33, SC-37, SC-38, SC-46, SC-51, SC-52)\n- Descriptions: address uncertainty, highlight self-understanding (SC-38, SC-51)\n- CTAs: “Take the quiz”, “Generate My Roadmap”, “Get a free career consultation” (SC-33, SC-34, SC-59)"
+}
