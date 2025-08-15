@@ -16,6 +16,20 @@ export const getBusinessProfiles = query({
   },
 });
 
+export const getBusinessProfile = internalQuery({
+  args: { businessProfileId: v.id("businessProfiles") },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+
+    const businessProfile = await ctx.db.get(args.businessProfileId);
+    if (businessProfile?.userId !== user.userId) {
+      throw new Error("Unauthorized");
+    }
+
+    return businessProfile;
+  },
+});
+
 export const getProfilingStatus = query({
   args: {},
   handler: async (ctx) => {

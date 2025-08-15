@@ -1,0 +1,180 @@
+{
+  "vertical": "Fintech (Budgeting / Investing Apps)",
+  "business-model": "Freemium SaaS",
+  "compiledAt": "2025-08-14",
+  "sources": [
+    {
+      "id": "SC-03",
+      "title": "How Freemium Models Drive Conversions in SaaS: Tips for 2025 - 5WPR",
+      "url": "https://www.5wpr.com/new/how-freemium-models-drive-conversions-in-saas-tips-for-2025/"
+    },
+    {
+      "id": "SC-04",
+      "title": "15 B2B SaaS Marketing Strategies for Sustainable Growth - Siege Media",
+      "url": "https://www.siegemedia.com/strategy/b2b-saas-marketing-strategies"
+    },
+    {
+      "id": "SC-14",
+      "title": "The Incognia Mobile App Friction Report - Incognia",
+      "url": "https://f.hubspotusercontent30.net/hubfs/5242234/Whitepapers%20and%20eBooks/Incognia_App%20friction%20report_V6.pdf"
+    },
+    {
+      "id": "SC-15",
+      "title": "Top 20 Financial UX Do's and Don'ts to Boost Customer Experience - The UXDA",
+      "url": "https://theuxda.com/blog/top-20-financial-ux-dos-and-donts-to-boost-customer-experience"
+    },
+    {
+      "id": "SC-19",
+      "title": "Keeping digital tabs on your spending - American Psychological Association",
+      "url": "https://www.apa.org/gradpsych/2013/09/spending"
+    },
+    {
+      "id": "SC-21",
+      "title": "the psychology of money – Apps on Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.the.psychology.of.money&hl=en_AU"
+    },
+    {
+      "id": "SC-22",
+      "title": "Budgeting Apps and Other Personal Finance Tools - Purdue Global",
+      "url": "https://www.purdueglobal.edu/blog/student-life/budgeting-apps-personal-finance-tools/"
+    },
+    {
+      "id": "SC-23",
+      "title": "The Only Lead Magnet You'll Ever Need (Quiz) - Interact",
+      "url": "https://get.tryinteract.com/leadmagnet"
+    },
+    {
+      "id": "SC-26",
+      "title": "100 Lead Magnet Examples for a Fintech Startup - FounderPal",
+      "url": "https://founderpal.ai/version-live/lead-magnet-examples/fintech-startup"
+    },
+    {
+      "id": "SC-32",
+      "title": "Investor Questionnaire - Vanguard",
+      "url": "https://investor.vanguard.com/tools-calculators/investor-questionnaire"
+    },
+    {
+      "id": "SC-34",
+      "title": "Top FinTech Case Studies: A Deep Dive into the Success of Industry Giants - DigitalDefynd",
+      "url": "https://digitaldefynd.com/IQ/fintech-case-studies/"
+    },
+    {
+      "id": "SC-38",
+      "title": "Successful Examples of Lead Generation Quizzes - FasterCapital",
+      "url": "https://fastercapital.com/topics/successful-examples-of-lead-generation-quizzes.html/1"
+    },
+    {
+      "id": "SC-40",
+      "title": "Top Fintech Marketing Trends for 2025 - Taboola",
+      "url": "https://www.taboola.com/marketing-hub/fintech-marketing-trends/"
+    },
+    {
+      "id": "SC-44",
+      "title": "Interactive Content Statistics for 2025 - Embryo",
+      "url": "https://embryo.com/blog/interactive-content-statistics/"
+    },
+    {
+      "id": "SC-52",
+      "title": "Financial Fitness Quiz - Charles Schwab",
+      "url": "https://www.schwabmoneywise.com/tools-resources/fitness-quiz"
+    },
+    {
+      "id": "SC-53",
+      "title": "What's Your Money Personality? Take Our Quiz to Find Out - NerdWallet",
+      "url": "https://www.nerdwallet.com/article/finance/money-personality"
+    },
+    {
+      "id": "SC-58",
+      "title": "Investor Questionnaire - Vanguard",
+      "url": "https://investor.vanguard.com/tools-calculators/investor-questionnaire"
+    },
+    {
+      "id": "SC-59",
+      "title": "Determine Your Investment Profile - Financial Group",
+      "url": "https://financialgroup.com/risk-profile-bq/"
+    },
+    {
+      "id": "SC-60",
+      "title": "Resources - Betterment",
+      "url": "https://www.betterment.com/resources"
+    },
+    {
+      "id": "SC-61",
+      "title": "Common questions - Betterment",
+      "url": "https://www.betterment.com/help/tag/common-questions"
+    },
+    {
+      "id": "SC-62",
+      "title": "The Life Goals Quiz - Betterment",
+      "url": "https://www.betterment.com/goals-quiz"
+    },
+    {
+      "id": "SC-68",
+      "title": "How Much Do You Need to Retire? - SoFi",
+      "url": "https://www.sofi.com/learn/content/how-much-do-you-need-to-retire/"
+    },
+    {
+      "id": "SC-70",
+      "title": "IRA Contribution Calculator - SoFi",
+      "url": "https://www.sofi.com/calculators/ira-contribution-calculator/"
+    },
+    {
+      "id": "SC-71",
+      "title": "When Can I Retire? Retirement Calculator Formula - SoFi",
+      "url": "https://www.sofi.com/learn/content/when-can-i-retire-formula/"
+    },
+    {
+      "id": "SC-72",
+      "title": "IRA Calculator - SoFi",
+      "url": "https://www.sofi.com/calculators/ira-calculator/"
+    },
+    {
+      "id": "SC-73",
+      "title": "How Long Will My Retirement Savings Last? - SoFi",
+      "url": "https://www.sofi.com/learn/content/how-long-will-my-retirement-savings-last/"
+    }
+  ],
+  "statistics": [
+    {
+      "id": "STAT-01",
+      "text": "Quiz lead magnets can achieve conversion rates between 30% and 50%.",
+      "source": "SC-26"
+    },
+    {
+      "id": "STAT-02",
+      "text": "Traditional PDF lead magnets convert at 3–10%, making quizzes up to 10x more effective.",
+      "source": "SC-26"
+    },
+    {
+      "id": "STAT-03",
+      "text": "Interactive content generates twice as much engagement as static content.",
+      "source": "SC-44"
+    },
+    {
+      "id": "STAT-04",
+      "text": "On average, 40.1% of quiz takers opt-in with their email.",
+      "source": "SC-23"
+    },
+    {
+      "id": "STAT-05",
+      "text": "54% of consumers want financial providers to use their data for personalization.",
+      "source": "SC-40"
+    },
+    {
+      "id": "STAT-06",
+      "text": "AI-powered personalization can increase conversion rates by up to 30%.",
+      "source": "SC-40"
+    },
+    {
+      "id": "STAT-07",
+      "text": "Only 54% of U.S. adults report knowing a great deal or fair amount about personal finance.",
+      "source": "SC-40"
+    },
+    {
+      "id": "STAT-08",
+      "text": "Nearly one-third of Americans turn to social media for financial advice.",
+      "source": "SC-40"
+    }
+  ],
+  "report": "- **Landscape Overview**\n  - Fintech SaaS relies on high-volume, low-friction acquisition to feed freemium conversion funnel (SC-03, SC-04)\n  - Major obstacle: KYC/AML requirements force collection of sensitive PII, creating 6+ minute onboarding and high abandonment (SC-14)\n  - Users often feel overwhelmed by financial complexity, seeking simplicity and clear next steps (SC-19, SC-21, SC-22, SC-15)\n  - Lead magnet quizzes address friction by pre-engaging users, delivering immediate personalized value before formal onboarding (SC-14, SC-16)\n  - Quizzes achieve 30–50% conversion vs 3–10% for static PDFs (SC-26, SC-38)\n  - Interactive content doubles engagement vs static (SC-44)\n  - 54% want data-driven personalization (SC-40)\n\n- **Top Quiz Patterns**\n  1. **Financial Health Scorecard**\n     - Core question: \"Where do I stand financially?\"\n     - Gamifies self-assessment, builds authority, reveals problems app can solve (ideal for budgeting, debt management, wellness)\n     - Best for broad, multifaceted apps; less effective for niche tools\n     - Shape: 8–15 multiple-choice questions; tone encouraging, non-judgmental; lead-gate before results (SC-52)\n     - Key primitives: cash flow, emergency savings, debt burden, retirement preparedness, financial awareness, saving habits, credit health, insurance coverage\n\n  2. **Investor Profile & Risk Tolerance Assessment**\n     - Answers \"How should I invest?\"; provides actionable portfolio recommendation\n     - Best for investment apps/robo-advisors; not for pure budgeting tools\n     - Shape: 5–10 MCQ/Likert questions; professional, reassuring tone; lead-gate before results (SC-59)\n     - Key primitives: time horizon, risk tolerance, emotional response, goal, knowledge, liquidity needs\n\n  3. **Money Personality Archetype**\n     - Explores psychological attitudes to money; builds emotional connection\n     - Best for holistic financial wellness apps; less relevant for technical investing tools\n     - Shape: 8–12 Likert-scale questions; empathetic, lifestyle-magazine tone; lead-gate before results (SC-53)\n     - Key primitives: beliefs about wealth, spending impulses, financial anxiety, frugality vs scarcity, financial openness\n\n- **Competitor Snapshots**\n  - **NerdWallet** – Money Personality quiz; psychological resonance, trust-building, tailored content funnel (SC-53)\n  - **Betterment** – Life Goals quiz; simplifies choices, goal-oriented framing, high completion rate (SC-62, SC-60)\n  - **Vanguard** – Investor Questionnaire; data-driven, aligns with brand, pre-qualifies serious leads (SC-32, SC-58)\n  - **SoFi** – Retirement/IRA calculators; SEO-driven high-intent capture, immediate personalized output, strong conversion funnel (SC-68, SC-70, SC-72, SC-73)\n\n- **Audience Language & Hooks**\n  - **Discovery/Diagnosis**: self-discovery framing\n  - **Scoring/Assessment**: gamified scoring\n  - **Readiness/Planning**: future-goal focus\n  - **Benefit-Oriented CTA**: action verbs tied to outcomes\n  - **Time-Based Hooks**: speed/ease emphasis\n  - **Results-Focused CTA**: email-gated results\n  - **Goal-Oriented**: life milestone framing\n  - **Demystification**: simplifying complex topics"
+}

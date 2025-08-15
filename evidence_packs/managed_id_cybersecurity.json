@@ -1,0 +1,80 @@
+{
+  "vertical": "Managed IT & Cybersecurity",
+  "business-model": "B2B Services",
+  "compiledAt": "2025-08-14",
+  "sources": [
+    {
+      "id": "SC-01",
+      "title": "Cisco Umbrella - New research shows consumers want cybersecurity from service providers",
+      "url": "https://umbrella.cisco.com/blog/new-research-shows-consumers-want-cybersecurity-from-service-providers"
+    },
+    {
+      "id": "SC-02",
+      "title": "EasyITGuys - Cybersecurity Services for Business & Home",
+      "url": "https://easyitguys.com/cybersecurity/"
+    },
+    {
+      "id": "SC-03",
+      "title": "Workvivo - IT Maturity Assessment",
+      "url": "https://www.workvivo.com/it/maturity-assessment/"
+    },
+    {
+      "id": "SC-04",
+      "title": "Digital Boardwalk - Free eBooks",
+      "url": "https://digitalboardwalk.com/learn/ebooks/"
+    },
+    {
+      "id": "SC-05",
+      "title": "Simplus - Quiz: How Does Your Managed Services Measure Up?",
+      "url": "https://www.simplus.com/wp-content/uploads/2024/10/Quiz-How-Does-Your-Managed-Services-Measure-Up_v3-.pdf"
+    },
+    {
+      "id": "SC-06",
+      "title": "TryInteract - B2B Quiz Examples",
+      "url": "https://www.tryinteract.com/blog/b2b-examples/"
+    },
+    {
+      "id": "SC-07",
+      "title": "TryInteract - The Only Lead Magnet You'll Ever Need",
+      "url": "https://get.tryinteract.com/leadmagnet"
+    },
+    {
+      "id": "SC-08",
+      "title": "GrackerAI - Funnel Optimization for B2B Cybersecurity SaaS",
+      "url": "https://gracker.ai/blog/funnel-optimization-cybersecurity-saas"
+    }
+  ],
+  "statistics": [
+    {
+      "id": "STAT-01",
+      "text": "Security Posture Assessments can achieve a 25-35% lead conversion rate.",
+      "source": "SC-08"
+    },
+    {
+      "id": "STAT-02",
+      "text": "On average, 40.1% of quiz takers opt-in with their email to become a lead.",
+      "source": "SC-07"
+    },
+    {
+      "id": "STAT-03",
+      "text": "Personalized recommendations, such as those delivered by a quiz, convert 6 times better than non-personalized offers.",
+      "source": "SC-07"
+    },
+    {
+      "id": "STAT-04",
+      "text": "82% of B2B buyers want the same frictionless experience they receive as B2C customers.",
+      "source": "SC-01"
+    },
+    {
+      "id": "STAT-05",
+      "text": "43% of all data breaches specifically target Small and Medium-sized Businesses (SMBs).",
+      "source": "SC-01"
+    },
+    {
+      "id": "STAT-06",
+      "text": "78% of B2B buyers state that case studies are influential in shortening sales cycles.",
+      "source": "SC-08"
+    }
+  ],
+  "report": "## Landscape Overview\n- Buyer journey in Managed IT & Cybersecurity: high friction, long sales cycles, multi-stakeholder decision-making.\n- Buyers lack technical knowledge to assess vulnerabilities or evaluate solutions.\n- Market saturated with FUD-based content → buyer skepticism.\n- Trust is critical; credibility must be proven before engagement.\n- Lead magnet quizzes act as consultative diagnostics, reframing engagement from sales pitch to collaborative assessment.\n- Quizzes provide immediate, personalized feedback (risk score, maturity score), helping prospects identify issues safely.\n- Reports from quizzes are data-driven artifacts that validate concerns and guide next steps.\n- Security assessment quizzes achieve 25-35% conversion rates (STAT-01).\n\n## Top Quiz Patterns\n### Cybersecurity Risk & Vulnerability Assessment\n- Goal: Quantify risk for problem-aware leads.\n- Funnel stage: Top/Middle.\n- Persona: Leaders with security anxiety, low technical clarity.\n- Hook: Certainty & control.\n- Works: Converts fear into tangible risk score; builds authority.\n- Fails: Overly technical questions; generic/alarmist results.\n- Shape: 10–15 questions, MCQ/Yes-No, serious tone; lead-gate before results.\n- Sample primitives: Data protection policies, employee training, MFA enforcement, network segmentation, compliance needs, incident response, endpoint security, vendor risk.\n\n### IT Maturity & Readiness Assessment\n- Goal: Benchmark IT operations for strategic change.\n- Funnel stage: Middle.\n- Persona: Execs planning transformation/vendor change.\n- Hook: Aspiration & improvement.\n- Works: Positions MSP as strategic partner; appeals to benchmarking.\n- Fails: Arbitrary maturity models; vague questions.\n- Shape: 15–20 questions, category-based, scaled answers; consultative tone; lead-gate before results.\n- Sample primitives: IT strategy alignment, budgeting, infrastructure modernization, automation, support performance, reporting, scalability.\n\n### Solution/Service Matcher\n- Goal: Simplify decision-making for solution-aware leads.\n- Funnel stage: Middle/Bottom.\n- Persona: Buyers comparing providers/plans.\n- Hook: Clarity & efficiency.\n- Works: Reduces choice paralysis; provides tailored plan.\n- Fails: Feels like sales form; arbitrary recommendations.\n- Shape: 5–10 questions, firmographics & needs-based; practical tone; soft lead-gate.\n- Sample primitives: Company size, industry, current IT management, main pain point, cloud stage, service level needs.\n\n## Competitor Snapshots\n### Digital Boardwalk – IT Maturity Assessment\n- Pattern: IT Maturity & Readiness Assessment.\n- Hook: Benchmark IT processes.\n- Features: Prominent CTA, branded as \"Ultimate IT Checklist\", lead-gate before results, actionable recommendations.\n- Strength: Appeals to strategic mindset; differentiates from reactive providers.\n\n### EasyITGuys – Cybersecurity Risk Assessment Quiz\n- Pattern: Cybersecurity Risk & Vulnerability Assessment.\n- Hook: Evaluate vulnerabilities.\n- Features: Main CTA on cybersecurity page, leads to vulnerability report.\n- Strength: Directly addresses fear; segments leads by risks and compliance needs.\n\n### Workvivo – IT Maturity Assessment\n- Pattern: IT Maturity & Readiness Assessment.\n- Hook: Internal comms & culture maturity.\n- Features: Targets HR/IT leaders; multi-dimensional profile with quick wins & strategic recommendations.\n- Strength: Niche focus; connects IT with cultural priorities.\n\n### Simplus – How Does Your Managed Services Measure Up?\n- Pattern: IT Maturity & Readiness Assessment (competitive displacement).\n- Hook: Evaluate current MSP.\n- Features: Downloadable PDF, self-scoring, questions highlight competitor gaps.\n- Strength: Encourages switching by surfacing deficiencies.\n\n## Audience Language & Hooks\n- Frame as \"Assessments\", \"Scorecards\", \"Checklists\" – avoids trivial \"quiz\" connotation.\n- Focus on scores/benchmarking: \"What's My IT Maturity Score?\", \"Benchmark Against Industry Leaders\".\n- Highlight vulnerabilities/security: \"How Secure Is Your Business from Cyber Threats?\".\n- Promise actionable, personalized results: \"Custom Risk Report\", \"Action Plan\".\n- Use question-based titles and appeal to efficiency/readiness."
+}

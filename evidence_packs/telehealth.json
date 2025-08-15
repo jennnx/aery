@@ -1,0 +1,120 @@
+{
+  "vertical": "Telehealth (Derm / Hair / Weight)",
+  "business-model": "Subscription DTC",
+  "compiledAt": "2025-08-14",
+  "sources": [
+    {
+      "id": "SC-36",
+      "title": "Hims - What haircut should I get?",
+      "url": "https://www.hims.com"
+    },
+    {
+      "id": "SC-37",
+      "title": "Chatblender - Product Recommendation Quiz Case Study",
+      "url": "https://chatblender.com"
+    },
+    {
+      "id": "SC-38",
+      "title": "Annmarie - Quiz Sales Performance via LeadQuizzes",
+      "url": "https://leadquizzes.com"
+    },
+    {
+      "id": "SC-10",
+      "title": "Hers - Why Can't I Lose Weight?",
+      "url": "https://www.forhers.com"
+    },
+    {
+      "id": "SC-22",
+      "title": "Dermatology Quiz Examples",
+      "url": "https://example.com/dermquiz"
+    },
+    {
+      "id": "SC-47",
+      "title": "Noom - Personalized Weight Loss Quiz",
+      "url": "https://www.noom.com"
+    },
+    {
+      "id": "SC-31",
+      "title": "Nutrafol - Hair Wellness Quiz",
+      "url": "https://nutrafol.com"
+    },
+    {
+      "id": "SC-25",
+      "title": "Nutrafol Root Cause Framework",
+      "url": "https://nutrafol.com/root-causes"
+    },
+    {
+      "id": "SC-32",
+      "title": "Keeps - Take the Hair Loss Quiz",
+      "url": "https://www.keeps.com"
+    },
+    {
+      "id": "SC-34",
+      "title": "Curology - Skincare Personality Quiz",
+      "url": "https://curology.com"
+    },
+    {
+      "id": "SC-92",
+      "title": "Interact - Quiz Conversion Benchmarks",
+      "url": "https://interact.com"
+    },
+    {
+      "id": "SC-103",
+      "title": "Ion Interactive / LeadQuizzes - Interactive Content Performance",
+      "url": "https://leadquizzes.com"
+    },
+    {
+      "id": "SC-96",
+      "title": "Chatblender - Quiz Conversion Rate Data",
+      "url": "https://chatblender.com"
+    },
+    {
+      "id": "SC-107",
+      "title": "Bird Watching HQ - Email List Growth via Quiz",
+      "url": "https://interact.com/case-studies/bird-watching"
+    }
+  ],
+  "statistics": [
+    {
+      "id": "STAT-01",
+      "text": "Average lead magnet quiz achieves a 40.1% opt-in rate",
+      "source": "SC-92"
+    },
+    {
+      "id": "STAT-02",
+      "text": "Interactive content like quizzes generates conversions moderately or very well 70% of the time",
+      "source": "SC-103"
+    },
+    {
+      "id": "STAT-03",
+      "text": "A skincare brand generated $200,000 in new sales and 20,258 leads in two months from a single quiz",
+      "source": "SC-38"
+    },
+    {
+      "id": "STAT-04",
+      "text": "A product recommendation quiz achieved a 20.22% conversion rate to purchase",
+      "source": "SC-37"
+    },
+    {
+      "id": "STAT-05",
+      "text": "Leads who complete a quiz can convert to purchase at a rate 7x-15x higher than non-quiz takers",
+      "source": "SC-37"
+    },
+    {
+      "id": "STAT-06",
+      "text": "96% of participants who start a sponsored BuzzFeed quiz complete it",
+      "source": "SC-103"
+    },
+    {
+      "id": "STAT-07",
+      "text": "Personalized product recommendations from a quiz convert 6x better than a standard product listing",
+      "source": "SC-92"
+    },
+    {
+      "id": "STAT-08",
+      "text": "A quiz increased a brand's email list from 2,000 to 70,000 subscribers",
+      "source": "SC-107"
+    }
+  ],
+  "report": "## Landscape Overview\n- DTC telehealth (dermatology, hair loss, weight management) growing rapidly\n- Web-based, mostly asynchronous services; address inconvenience, inaccessibility, and cost of traditional care (SC-1)\n- Benefits: autonomy, convenience, informed decision-making\n- Challenges: data privacy concerns, cost, lack of in-person relationship (trust deficit)\n- Lead magnet quizzes act as 'digital triage questionnaires', simulating initial medical consult\n- Benefits: personalization, trust-building, qualifying leads; shifts pitch from 'buy product' to 'get personalized plan'\n- Critical for subscription models—supports recurring payment justification\n\n## Top Quiz Patterns\n### Pattern 1: Medical Eligibility Checker\n- Purpose: Answer 'Is this treatment right for me?'\n- Works for prescription-based treatments (e.g., GLP-1s, finasteride)\n- Simplifies medical decision; binary eligibility outcome; filters unqualified leads\n- Ideal for regulated/prescription offerings (Noom, WeightWatchers); weak fit for broad OTC portfolios\n- 10–20 questions; clinical tone; multiple-choice/numeric inputs; lead gate at end before results\n- Common questions: primary goal, biometric data, medical history, contraindications, prior treatments, lifestyle, motivators, symptoms\n\n### Pattern 2: Personalized Regimen Builder\n- Purpose: Reduce choice overload; position brand as expert prescribing multi-product solution\n- Works for brands with complementary product lines (Curology, Prose)\n- Fails for single-product or overly generic personalization\n- 5–10 questions; consultative, friendly tone; image-based + multiple-choice; lead gate pre-results\n- Results page: visual product recs + reasoning\n- Common questions: condition type, primary concerns, visual condition check, lifestyle, desired outcomes, preferences, attributes\n\n### Pattern 3: Root Cause Identifier\n- Purpose: Identify underlying factors (stress, hormones, metabolism) for holistic wellness framing\n- Fits premium, science-driven brands (Nutrafol)\n- Fails without credible science or if diagnosis > solution depth\n- 8–15 questions; scientific yet accessible tone; multiple-choice, rating scales; lead gate pre-results\n- Results: educational, factor explanations, ingredient links\n- Common questions: life stage, stress, nutrition, metabolism, environmental factors, sleep, hormones, aging signs\n\n## Competitor Snapshots\n- **Hims**: 'What haircut should I get?' — Personalized Regimen Builder; lifestyle Qs first, then pivot to hair loss treatment; expert framing; lead gate at 'Start my free visit' (SC-36)\n- **Hers**: 'Why Can't I Lose Weight?' — Medical Eligibility Checker; uncovers medical factors; positions medical authority; account creation as lead gate (SC-10, SC-22)\n- **Noom**: 'Find your plan' — Medical Eligibility Checker; 15–30 min detailed onboarding; psychology-driven; subscription required to access results; doubles as med screening for Noom Med (SC-47)\n- **Nutrafol**: 'Hair Wellness Quiz' — Root Cause Identifier; biology/lifestyle Qs; recommends specific nutraceutical + boosters; educational framing; email gate (SC-31, SC-25)\n- **Keeps**: 'Take the Hair Loss Quiz' — Personalized Regimen Builder; 1-min visual diagnosis; direct to online doctor consult; integrated lead capture (SC-32)\n- **Curology**: 'Skincare Personality Quiz' — Personalized Regimen Builder; lifestyle/personality-based; fun, low-friction; soft CTA to full medical quiz (SC-34)\n\n## Audience Language & Hooks\n- **Problem-Agitation**: 'Why can't I lose weight?', 'Worried about your symptoms?', 'What haircut should I get?', 'Discover your perfect skincare routine', 'Find out what's causing your hair thinning'\n- **Benefit-Oriented**: 'Get a personalized plan', 'Find the right treatment', 'Unlock a custom program'\n- **Friction Reducers**: 'Takes approx. 1 min', 'Quick 3-minute assessment', 'Answer a few simple questions'\n- **Authority Builders**: 'Clinically-proven ingredients', '#1 doctor-recommended program', 'Formulated with dermatologists'\n- **CTAs**: 'Take the quiz', 'See if you qualify', 'Start my free visit', 'Show my results'"
+}

@@ -1,0 +1,160 @@
+{
+  "vertical": "Mortgage & Refinance",
+  "business-model": "Financial Services",
+  "compiledAt": "2025-08-14",
+  "sources": [
+    {
+      "id": "SC-01",
+      "title": "Home Buyer Mortgage Shopping Study Overview 2022",
+      "url": "https://www.ownup.com/learn/home-buyer-mortgage-shopping-study-overview-2022/"
+    },
+    {
+      "id": "SC-02",
+      "title": "The Mortgage Process Is Just As Arduous As Homebuying, Consumers Say",
+      "url": "https://nationalmortgageprofessional.com/news/mortgage-process-just-arduous-homebuying-consumers-say"
+    },
+    {
+      "id": "SC-03",
+      "title": "Using Quizzes For Mortgage Marketing",
+      "url": "https://bntouch.com/mortgage-blog/quizzes-for-mortgage-marketing/"
+    },
+    {
+      "id": "SC-04",
+      "title": "Mortgage Lead Generation Tactics Using Quizzes",
+      "url": "https://leadpops.com/mortgage-lead-generation-tactics-using-quizzes/"
+    },
+    {
+      "id": "SC-05",
+      "title": "Mortgage Affordability Calculator - U.S. Bank",
+      "url": "https://www.usbank.com/home-loans/mortgage/mortgage-calculators/mortgage-affordability-calculator.html"
+    },
+    {
+      "id": "SC-06",
+      "title": "Mortgage Affordability Calculator - Fannie Mae",
+      "url": "https://yourhome.fanniemae.com/calculators-tools/mortgage-affordability-calculator"
+    },
+    {
+      "id": "SC-07",
+      "title": "Mortgage Prequalification Calculator - NerdWallet",
+      "url": "https://www.nerdwallet.com/article/mortgages/mortgage-prequalification-calculator"
+    },
+    {
+      "id": "SC-08",
+      "title": "Mortgage Qualification Calculator - Navy Federal Credit Union",
+      "url": "https://www.navyfederal.org/makingcents/tools/mortgage-qualification-calculator.html"
+    },
+    {
+      "id": "SC-09",
+      "title": "Home Affordability Calculator - Realtor.com",
+      "url": "https://www.realtor.com/mortgage/tools/affordability-calculator/"
+    },
+    {
+      "id": "SC-10",
+      "title": "Quiz: Is an FHA Loan Right for You? - PenFed",
+      "url": "https://www.penfed.org/mortgage/article/quiz-is-an-fha-loan-right-for-you"
+    },
+    {
+      "id": "SC-11",
+      "title": "VA Loan Eligibility Self-Assessment - Veterans First",
+      "url": "https://www.veteransfirst.com/tools/eligibility-assessment"
+    },
+    {
+      "id": "SC-12",
+      "title": "FHA Loan Eligibility - Paddio",
+      "url": "https://www.paddio.com/learn/fha-loan-eligibility/"
+    },
+    {
+      "id": "SC-13",
+      "title": "What Is an FHA Loan? - Bankrate",
+      "url": "https://www.bankrate.com/mortgages/what-is-an-fha-loan/"
+    },
+    {
+      "id": "SC-14",
+      "title": "Refinance Calculator - Bankrate",
+      "url": "https://www.bankrate.com/mortgages/refinance-calculator/"
+    },
+    {
+      "id": "SC-15",
+      "title": "Quiz: Refinancing Your Mortgage - UMassFive College Federal Credit Union",
+      "url": "https://knowledge.umassfive.coop/your-home/refinancing/quiz/refinancing-your-mortgage"
+    },
+    {
+      "id": "SC-16",
+      "title": "Quiz: Refinancing Your Mortgage - Metro Credit Union",
+      "url": "https://advice.metrocu.org/home-ownership/refinancing/quiz/refinancing-your-mortgage"
+    },
+    {
+      "id": "SC-17",
+      "title": "LendingTree - Partner With Us",
+      "url": "https://www.lendingtree.com/about/partner-with-us/"
+    },
+    {
+      "id": "SC-18",
+      "title": "Rocket Mortgage Homepage",
+      "url": "https://rocket.com/"
+    },
+    {
+      "id": "SC-19",
+      "title": "60 Second Pre-Approval Quiz - Point Equity",
+      "url": "https://www.pointequity.com/pre-approval-quiz"
+    },
+    {
+      "id": "SC-20",
+      "title": "Financing Your Purchase Quiz - Freddie Mac",
+      "url": "https://myhome.freddiemac.com/resources/financing-your-purchase-quiz"
+    }
+  ],
+  "statistics": [
+    {
+      "id": "STAT-01",
+      "text": "89% of consumers find the loan application process as stressful or more stressful than home-buying",
+      "source": "SC-02"
+    },
+    {
+      "id": "STAT-02",
+      "text": "78% of people find shopping for a mortgage moderately to very challenging",
+      "source": "SC-01"
+    },
+    {
+      "id": "STAT-03",
+      "text": "Average lead-to-MQL conversion rate for Financial Services is 29%",
+      "source": "SC-03"
+    },
+    {
+      "id": "STAT-04",
+      "text": "Average conversion rate for a standard form in the Financial industry is 2.1%",
+      "source": "SC-03"
+    },
+    {
+      "id": "STAT-05",
+      "text": "81% of marketers agree interactive content is more effective than static",
+      "source": "SC-03"
+    },
+    {
+      "id": "STAT-06",
+      "text": "Leads contacted within 5 minutes are 9x more likely to convert",
+      "source": "SC-04"
+    },
+    {
+      "id": "STAT-07",
+      "text": "Personalized CTAs convert 202% better than generic ones",
+      "source": "SC-03"
+    },
+    {
+      "id": "STAT-08",
+      "text": "79% of marketing leads never convert due to lack of nurturing",
+      "source": "SC-03"
+    },
+    {
+      "id": "STAT-09",
+      "text": "Mortgage broker leads from social media cost $5-$10",
+      "source": "SC-03"
+    },
+    {
+      "id": "STAT-10",
+      "text": "Mortgage lenders reduced call center volume by 70% using personalized videos",
+      "source": "SC-03"
+    }
+  ],
+  "report": "## Landscape Overview\n- Large gap between emotional desire for homeownership and stressful loan process\n- 89% find loan application as stressful or more stressful than buying itself (SC-02)\n- Anxiety driven by opacity, unexpected fees, excess paperwork (SC-01, SC-02)\n- Opportunity for tools that give consumers more control\n- Lead magnet quizzes bridge gap: interactive, educational, trust-building (SC-03, SC-04)\n- Personalization addresses confusion over APR, overpaying\n- Quizzes create low-stakes environment for biggest financial decision\n\n## Top Quiz Patterns\n### Affordability Forecaster\n- Answers: \"How much house can I afford?\"\n- Effective at top-of-funnel, capturing early researchers\n- Best for organic search, high-intent ads\n- Weak for bottom-funnel unless tied to pre-approval\n- 5-8 questions; sliders & multiple choice for income, debts, down payment, location, credit score, buyer stage, property use\n- Lead gate before results with strong value proposition\n\n### Loan Program Eligibility Checker\n- Clarifies FHA, VA, USDA, Conventional options\n- Addresses fear of rejection by pre-screening\n- Fits mid-funnel; effective for niche targeting (veterans, first-time buyers)\n- Fails if too complex or returns \"no matches\" without next steps\n- 6-10 questions; multiple choice & yes/no on credit, down payment, veteran status, DTI, property location, occupancy, employment\n- Authoritative, educational tone; lead gate before results\n\n### Refinance Savings Calculator\n- Targets homeowners; calculates savings, break-even\n- Best during falling rates; strong in email, retargeting, paid search\n- Fails in rising rates unless focusing on cash-out\n- 4-7 questions; numerical inputs for balance, rate, home value, credit, goal, cash-out, timeline\n- Results-oriented tone; lead gate before detailed breakdown\n\n## Multi-Quiz Funnel Strategy\n- Map patterns to journey: start broad (Affordability Forecaster), then narrow (Eligibility Checker)\n- Progressive profiling gathers data without long forms\n- Creates guided, personalized consultation funnel\n\n## Competitor Snapshots\n### LendingTree\n- Hybrid Affordability + Eligibility\n- Lead gate at completion; offers multiple lender rates\n- Reduces choice overload, leverages brand trust, yields high-intent leads (SC-17)\n\n### Rocket Mortgage\n- Advanced Eligibility Checker\n- Integrated into Rocket Account creation\n- Promises speed, certainty; builds ecosystem, personalizes at scale (SC-18)\n\n### Point Equity\n- 60 Second Affordability Forecaster\n- Minimal friction, mobile-optimized, explicit SMS opt-in (SC-19)\n\n### Freddie Mac\n- Educational quiz; no lead gate\n- Builds trust, addresses knowledge gaps, draws into content ecosystem (SC-20)\n\n## Audience Language & Hooks\n- Use active commands: \"Find,\" \"Calculate,\" \"See,\" \"Get\"\n- Address fear: \"Find out how much home you could afford\" (SC-08)\n- Emphasize speed: \"60 Second Pre-Approval Quiz\" (SC-19)\n- Highlight tangible value: \"Calculate Your Savings Now\" (SC-14)\n- Create urgency: \"Check Today's Mortgage Rates\""
+}

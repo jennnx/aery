@@ -24,10 +24,11 @@
   "dependencies": {
     "@aery/types": "workspace:*",
     "@ai-sdk/google": "^2.0.2",
-    "@ai-sdk/openai": "^2.0.4",
+    "@ai-sdk/openai": "^2.0.14",
     "@convex-dev/workflow": "^0.2.5",
-    "ai": "^5.0.5",
+    "ai": "^5.0.14",
     "convex": "^1.25.4",
+    "convex-helpers": "^0.1.103",
     "fast-json-stable-stringify": "^2.1.0",
     "google^1": "link:@ai-sdk/google^1",
     "perplexity^1": "link:@ai-sdk/perplexity^1",

@@ -26,12 +26,9 @@ import {
 } from "lucide-react";
 import { useStepState } from "@/hooks/use-step-state";
 import type { StepData } from "@/types/onboarding.types";
+import type { CustomField } from "@aery/types";
 
-type CustomField = {
-  id: string;
-  name: string;
-  type: string;
-};
+// Using shared CustomField type from @aery/types
 
 type Props = {
   data: StepData;
@@ -81,7 +78,7 @@ export default function Step4LeadCollection({
   );
 
   const [newFieldName, setNewFieldName] = useState("");
-  const [newFieldType, setNewFieldType] = useState("text");
+  const [newFieldType, setNewFieldType] = useState<CustomField["type"]>("text");
   const [showCustomFieldForm, setShowCustomFieldForm] = useState(false);
 
   useEffect(() => {
@@ -100,7 +97,7 @@ export default function Step4LeadCollection({
     [setSelectedFields],
   );
 
-  const addCustomField = useCallback(() => {
+  const addCustomField = useCallback((): void => {
     if (newFieldName.trim()) {
       const newField: CustomField = {
         id: Date.now().toString(),
@@ -188,7 +185,7 @@ export default function Step4LeadCollection({
               })}
 
               {(customFields ?? []).map((field) => {
-                const getCustomFieldIcon = (type: string) => {
+                const getCustomFieldIcon = (type: CustomField["type"]) => {
                   switch (type) {
                     case "email":
                       return <Mail className="w-3 h-3" />;
@@ -246,7 +243,12 @@ export default function Step4LeadCollection({
                     onChange={(e) => setNewFieldName(e.target.value)}
                     className="flex-1 text-xs"
                   />
-                  <Select value={newFieldType} onValueChange={setNewFieldType}>
+                  <Select
+                    value={newFieldType}
+                    onValueChange={(v) =>
+                      setNewFieldType(v as CustomField["type"])
+                    }
+                  >
                     <SelectTrigger className="w-24 text-xs">
                       <SelectValue />
                     </SelectTrigger>

@@ -84,7 +84,7 @@ export default function Step3MatchProduct({
   useEffect(() => {
     const valid =
       matchMode === "auto" ||
-      (matchMode === "custom" && parsedCustomItems.length > 0);
+      (matchMode === "custom" && parsedCustomItems.length >= 2);
     onValidation(valid);
   }, [matchMode, parsedCustomItems, onValidation]);
 
@@ -138,16 +138,11 @@ export default function Step3MatchProduct({
             onBlur={() => setCustomTouched(true)}
             rows={3}
           />
-          {customTouched &&
-            parsedCustomItems.filter(
-              (it) =>
-                (it.url && it.url.length >= 2) ||
-                (it.name && it.name.trim().length >= 2),
-            ).length === 0 && (
-              <div className="text-xs text-red-600">
-                Enter at least one item or URL.
-              </div>
-            )}
+          {customTouched && parsedCustomItems.length < 3 && (
+            <div className="text-xs text-red-600">
+              Enter at least 2 items or URLs.
+            </div>
+          )}
           <div className="text-xs text-gray-500">
             {parsedCustomItems.length}/10 items
           </div>

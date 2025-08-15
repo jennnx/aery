@@ -1,0 +1,140 @@
+{
+  "vertical": "Senior Living / Assisted Living",
+  "business-model": "Local High-Ticket Services",
+  "compiledAt": "2025-08-14",
+  "sources": [
+    {
+      "id": "SC-01",
+      "title": "Fears Seniors Have About Moving into a Retirement Community - Primrose Retirement Communities",
+      "url": "https://primroseretirement.com/senior-living/fears-seniors-have-about-moving-into-a-retirement-community/"
+    },
+    {
+      "id": "SC-02",
+      "title": "Navigating Challenging Family Dynamics and Elderly Care - PurposeCare",
+      "url": "https://purposecare.com/navigating-challenging-family-dynamics-and-elderly-care/"
+    },
+    {
+      "id": "SC-03",
+      "title": "6 Steps to Take When You Think Your Parents Need Assisted Living - A Place for Mom",
+      "url": "https://www.aplaceformom.com/caregiver-resources/articles/parents-need-assisted-living"
+    },
+    {
+      "id": "SC-04",
+      "title": "How to Create an Online Quiz Lead Magnet to Grow Your Email List - ConvertKit",
+      "url": "https://kit.com/resources/blog/how-to-create-online-quiz"
+    },
+    {
+      "id": "SC-05",
+      "title": "How to Create a Quiz Lead Magnet That Converts (2025 Guide) - Interact",
+      "url": "https://www.tryinteract.com/blog/how-to-create-a-quiz-lead-magnet/"
+    },
+    {
+      "id": "SC-06",
+      "title": "Senior Living & Care Assessment Questions - ElderCareGuide.com",
+      "url": "https://eldercareguide.com/senior-living-care-assessment-questions/"
+    },
+    {
+      "id": "SC-07",
+      "title": "Senior Living Options Decision Quiz - Artegan",
+      "url": "https://artegan.com/senior-living-options-decision-quiz/"
+    },
+    {
+      "id": "SC-08",
+      "title": "What’s the Difference Between Independent and Assisted Living? - Otterbein SeniorLife",
+      "url": "https://otterbein.org/where-to-begin/whats-the-difference-between-independent-living-and-assisted-living/"
+    },
+    {
+      "id": "SC-09",
+      "title": "Generate Leads with Interactive Calculators - Calconic",
+      "url": "https://www.calconic.com/generate-leads-with-interactive-calculators"
+    },
+    {
+      "id": "SC-10",
+      "title": "Cost of Long-Term Care - CareScout",
+      "url": "https://www.carescout.com/cost-of-care"
+    },
+    {
+      "id": "SC-11",
+      "title": "Senior Care Cost Calculator - Westminster Canterbury Richmond",
+      "url": "https://wcrichmond.org/senior-care-cost-calculator/"
+    },
+    {
+      "id": "SC-12",
+      "title": "Local Marketing for Silverado Memory Care: More Qualified Leads for Lower Cost - GoldenComm",
+      "url": "https://www.goldencomm.com/results/silverado-case-study/"
+    },
+    {
+      "id": "SC-13",
+      "title": "Quiz Conversion Rate Report - Interact",
+      "url": "https://www.tryinteract.com/blog/quiz-conversion-rate-report/"
+    },
+    {
+      "id": "SC-14",
+      "title": "20 Lead Magnet Conversion Statistics for 2025 - A&E",
+      "url": "https://www.amraandelma.com/lead-magnet-conversion-statistics/"
+    },
+    {
+      "id": "SC-15",
+      "title": "How to Rock Real Estate Lead Generation with Quizzes - LeadQuizzes",
+      "url": "https://www.leadquizzes.com/blog/real-estate-lead-generation-with-quizzes/"
+    },
+    {
+      "id": "SC-16",
+      "title": "A Place for Mom - SeniorLiving.org",
+      "url": "https://www.seniorliving.org/companies/a-place-for-mom/"
+    },
+    {
+      "id": "SC-17",
+      "title": "Senior Care Questionnaire - Sunrise Senior Living",
+      "url": "https://www.sunriseseniorliving.com/care-questionnaire"
+    },
+    {
+      "id": "SC-18",
+      "title": "Parent Care Quiz - Otterbein SeniorLife",
+      "url": "https://otterbein.org/parent-care-quiz/"
+    },
+    {
+      "id": "SC-19",
+      "title": "What Is Senior Living? - Erickson Senior Living",
+      "url": "https://www.ericksonseniorliving.com/tribune/what-is-senior-living"
+    }
+  ],
+  "statistics": [
+    {
+      "id": "STAT-01",
+      "text": "U.S. senior living market valued at USD 923.20 billion in 2023",
+      "source": "SC-01"
+    },
+    {
+      "id": "STAT-02",
+      "text": "Acquiring new customers costs 5-7x more than retaining existing ones",
+      "source": "SC-03"
+    },
+    {
+      "id": "STAT-03",
+      "text": "Silverado Memory Care reduced average cost per acquisition by 32%",
+      "source": "SC-12"
+    },
+    {
+      "id": "STAT-04",
+      "text": "Average quiz lead magnet conversion rate: 40.1% from start to lead",
+      "source": "SC-13"
+    },
+    {
+      "id": "STAT-05",
+      "text": "65% of people who start a quiz will finish it",
+      "source": "SC-13"
+    },
+    {
+      "id": "STAT-06",
+      "text": "Interactive content like quizzes can boost conversions by 70% vs passive content",
+      "source": "SC-14"
+    },
+    {
+      "id": "STAT-07",
+      "text": "Real estate quiz generated 45 qualified leads in 2 weeks at $1.17 per lead",
+      "source": "SC-15"
+    }
+  ],
+  "report": "## Landscape Overview\n- Senior living decision is emotionally, logistically, and financially complex\n- Seniors fear loss of independence, isolation, aging stigma (SC-01)\n- Families face overwhelming research, family dynamics, and emotional stress (SC-02)\n- Long, non-linear consideration phase; hesitant to contact sales (SC-16)\n- Industry: high LTV justifies high CAC; challenge is attracting qualified leads (SC-03)\n- Quizzes act as low-pressure, high-value entry points; guide users with anonymity (SC-04)\n- Quizzes simplify decision-making, improve clarity, control, and conversion (~40% start-to-lead) (SC-13)\n\n## Top Quiz Patterns\n### 1. Care Needs Assessor\n- Most common; answers: \"What level of care do we need?\"\n- Translates ADL/IADL observations into clear recommendations (SC-06, SC-08)\n- Best for early/mid-funnel; less effective for late-stage comparisons\n- 8-15 multiple-choice/binary Qs; empathetic tone; lead-gate before results (SC-04)\n- Key question themes: mobility/fall risk, personal care, household management, medication, cognition, nutrition, social engagement, transportation (SC-06)\n\n### 2. Financial Feasibility Calculator\n- Addresses cost concerns; provides personalized estimates (SC-01, SC-09, SC-10)\n- Best for mid/late-funnel; builds trust with transparency\n- Risks: intimidating for early-stage, too much sensitive data\n- 3-7 numeric, slider, or multiple-choice Qs; practical tone; lead-gate before or partial results (SC-09, SC-11)\n- Key question themes: age, care level, location, assets, special funding (SC-10)\n\n### Two-Stage Funnel Strategy\n- Stage 1: Care Needs Assessor (broad capture)\n- Stage 2: Financial Calculator (cost clarity)\n- Leads completing both are highly qualified\n\n## Competitor Snapshots\n- **A Place for Mom**: 10-12 Q Care Needs Assessor; multi-step; collects contact before results; connects to advisor & community list (SC-16)\n- **Sunrise Senior Living**: 5-8 Q Care Needs Assessor; tailored start; low friction with \"one-minute\" hook (SC-17)\n- **Otterbein SeniorLife**: 8 Q direct comparison Independent vs Assisted; binary framework; collects contact after Qs (SC-08)\n- **Erickson Senior Living**: Multiple assessments; includes caregiver stress tool; gated for contact (SC-19)\n\n## Audience Language & Hooks\n- Common hooks: \"What Level of Care is Needed?\", \"Which Senior Living Option is Right?\", \"One-minute care quiz\"\n- CTAs: \"Begin Quiz\", \"See Your Results\", \"Get Personalized Results\"\n- Tone: empathetic, reassuring, clear; often framed as \"assessment\" or \"checklist\""
+}
