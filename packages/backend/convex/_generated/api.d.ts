@@ -18,6 +18,7 @@ import type * as businessProfiles_workflows from "../businessProfiles/workflows.
 import type * as http from "../http.js";
 import type * as quizIdeas_actions from "../quizIdeas/actions.js";
 import type * as quizIdeas_prompts from "../quizIdeas/prompts.js";
+import type * as quizIdeas_queries from "../quizIdeas/queries.js";
 import type * as quizIdeas_validators from "../quizIdeas/validators.js";
 import type * as quizIdeas_workflows from "../quizIdeas/workflows.js";
 import type * as quizzes_mutations from "../quizzes/mutations.js";
@@ -56,6 +57,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "quizIdeas/actions": typeof quizIdeas_actions;
   "quizIdeas/prompts": typeof quizIdeas_prompts;
+  "quizIdeas/queries": typeof quizIdeas_queries;
   "quizIdeas/validators": typeof quizIdeas_validators;
   "quizIdeas/workflows": typeof quizIdeas_workflows;
   "quizzes/mutations": typeof quizzes_mutations;

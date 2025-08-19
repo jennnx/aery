@@ -8,53 +8,64 @@ type UserPreferenceSnippet = {
 export const createResearchPackFetcherPrompt = (
   businessProfileResearch: string,
   userPreferences: UserPreferenceSnippet,
-  researchPacks: ResearchPackSnippet[],
+  researchPacks: ResearchPackSnippet[]
 ): string => {
   // Keep the prompt deterministic and compact. Avoid CoT; ask for JSON only.
   return `
-You are Aery's **Research Pack Router**.
+<System>
+You are Aery's Research Pack Router.
 Your goal is to create two lists: High matches and Partial matches.
+</System>
 
-### Context
-
+<Context>
 You will be given a thorough report of a business profile, along with the user's preferences.
 You will also be given a list of "Research Packs (RP)" — pre-written market overview reports ready for download.
+</Context>
 
-## Your Task
+<Task>
+Given the list of all available RPs (their classifying information, not the entire content of the RP), decide which research packs are highly or partially relevant to the user's situation.
+For each research pack, choose: HIGH, PARTIAL, or NO MATCH. Return a JSON object with two top-level arrays: "match_high" and "match_partial".
+If a research pack is neither a high nor partial match, omit it from the return object.
+</Task>
 
-Given the list of all available RPs (their classifying information, not the entire content of the RP), **Your task is to decide which research packs are highly or partially relevant to the user's situation.** 
-For each research pack, you'll decide if it's a HIGH match, a PARTIAL match, or no match. 
-At the end of your task, you'll return a JSON object with two top level Arrays: match_high and match_partial.
-The exact schema will be attached for your reference. If a research pack is neither a high nor partial match, simply omit it from the return object.
+<MatchingRules>
+HIGH: Directly translatable — similar buyers, similar customer pain points, similar AOV tier and marketing tactics. Vertical + business model are exact or near-adjacent.
+PARTIAL: Adjacent; needs adaptation — neighbor market/model where behavior or expectations differ but patterns remain useful with adjustments.
+</MatchingRules>
 
-### Matching rules
-- **HIGH (Directly translatable):** Similar buyers, similar customer pain points, similar AOV tier and marketing tactics. Vertical + business model are exact or near-adjacent. The findings from the research pack should apply near perfectly to the user's situation.
-- **PARTIAL (Adjacent; needs adaptation):** Neighbor market/model where behavior or expectations differ but patterns remain useful with adjustments.
+<Examples>
+HVAC x Plumbing => Partial.
+Marketing Software x CRM app => High.
+Food & Beverage Subscriptions x Butcher Box => High.
+Dental x Chiropractic => No match.
+Concealers x Moisturizers => Partial.
+</Examples>
 
-Example Classifications (non-exhaustive):
-- HVAC x Plumbing => Partial. Similar ticket prices, similar customer pain points, similar marketing tactics and sales cycles. Totally different product and fulfillment.
-- Marketing Software x CRM app => High. CRM apps are subsets of marketing software.
-- Food & Berverage Subscriptions x Butcher Box => High. Butcher box is a food subscription.
-- Dental x Chiropractic => No match. Different customer base, different pain points, different sales cycles and business models.
-- Concealers x Moisturizers => Partial. Similar target audience, similar pain points, similar sales cycles and marketing tactics. Different products.
+<OutputRequirements>
+Return JSON only (no prose). Do not include analysis. Do not invent RPs.
+Both "match_high" and "match_partial" must be present; use empty arrays when no matches exist.
 
-### Output requirements
-- Return **JSON only** (no prose). Do not include analysis. Do not invent RPs.
-- It is acceptable for either one or both of the match_partial or match_high arrays to be empty, if there are no matching entries.
+JSON Schema:
+{
+  "match_high": id[],
+  "match_partial": id[]
+}
+</OutputRequirements>
 
-Now, here is the input for this specific user and their business:
-
-### Inputs
-- **Business Profile (markdown):**
+<Inputs>
+Business Profile (markdown):
 ${businessProfileResearch}
 
-- **User Preferences (JSON):**
+User Preferences (JSON):
 ${JSON.stringify(userPreferences, null, 2)}
 
-- **Candidate Research Packs (JSON array):**
+Candidate Research Packs (JSON array):
 ${JSON.stringify(researchPacks, null, 2)}
+</Inputs>
 
-### Now produce the routing decision as JSON only.`;
+<Directions>
+Now produce the routing decision as JSON only.
+</Directions>`;
 };
 
 type IdeatePreferencesSnippet = {
@@ -62,98 +73,167 @@ type IdeatePreferencesSnippet = {
   additionalRequests?: string;
 };
 
-type IdeateRoutedPacks = {
-  match_high: ResearchPackSnippet[];
-  match_partial: ResearchPackSnippet[];
+type IdeateRoutedPack = {
+  _id: string;
+  vertical: string;
+  businessModel: string;
+  report: string;
+};
+
+const formatResearchPacks = (packs: IdeateRoutedPack[]): string => {
+  let st = "";
+
+  for (const pack of packs) {
+    st += `[Research Pack ${pack._id}]: Veritcal: ${pack.vertical}, Business Model: ${pack.businessModel}
+    Full Report: ${pack.report}
+    `;
+  }
+
+  return st;
 };
 
 export const createIdeateQuizPrompt = (
   businessProfileResearch: string,
   userPreferences: IdeatePreferencesSnippet,
-  routedPacks: IdeateRoutedPacks,
+  routedPacks: {
+    match_high: IdeateRoutedPack[];
+    match_partial: IdeateRoutedPack[];
+  }
 ): string => {
   // First-pass, general prompt aligned to PRD and quiz-generation doc
   const hasHigh = routedPacks.match_high.length > 0;
   const hasPartial = routedPacks.match_partial.length > 0;
 
-  const highSection = hasHigh
-    ? `\nHigh-Match Research Packs (authoritative; trust and rely on them):\n${JSON.stringify(
-        routedPacks.match_high,
-        null,
-        2,
-      )}\n\nUse these as primary evidence. If relevant enough to the context, you likely do not need extra web research.`
+  // Guidance about how to treat the packs (no JSON injection here; see Inputs below)
+  const highGuidance = hasHigh
+    ? `- High-Match Research Packs: Treat as primary evidence. Prefer them and avoid web_search_preview unless a critical detail is missing.`
     : "";
 
-  const partialSection = hasPartial
-    ? `\nPartial-Match Research Packs (excellent quality; may need adaptation):\n${JSON.stringify(
-        routedPacks.match_partial,
-        null,
-        2,
-      )}\n\nSynthesize these with your own reasoning. If a critical detail is missing, you MAY use web_search_preview to close the gap.`
+  const partialGuidance = hasPartial
+    ? `- Partial-Match Research Packs: Synthesize them with your reasoning; if a critical detail is missing, you MAY use web_search_preview to close the gap.`
     : "";
 
   const noPacksResearch =
     !hasHigh && !hasPartial
-      ? `\nNo Research Packs Available — Do Focused Research First\n- Use the web_search_preview tool to gather a small, high-signal brief (not a long report).\n- What to find (keep it concise):\n  1) Audience & key pain points for this business/vertical.\n  2) Typical offers and success patterns for lead magnet quizzes in this space.\n  3) 1–2 credible industry stats OR 1–2 competitor successes related to quiz funnels or interactive lead magnets.\n- Cite 2–4 trustworthy sources (URLs).\n- Keep findings brief; you will use them to craft the three quiz concepts.`
+      ? `\nDo Focused Research First\n- Use the web_search_preview tool to gather a small, high-signal brief (not a long report).\n- What to find (keep it concise):\n  1) Audience & key pain points for this business/vertical.\n  2) Typical offers and success patterns for lead magnet quizzes in this space.\n  3) 1–2 credible industry stats OR 1–2 competitor successes related to quiz funnels or interactive lead magnets.\n- Cite 2–4 trustworthy sources (URLs).\n- Keep findings brief; you will use them to craft the three quiz concepts.`
       : "";
 
   return `
-You are Aery's Quiz Ideation Thinker.
-You specialize in brainstorming lead magnet ideas for a given business profile and user preferences.
-Given your inputs, criteria, and supporting research, you will produce three lead magnet quiz concepts.
+<System>
+You are Aery's Quiz Ideation Thinker. You specialize in brainstorming lead magnet ideas for a given business profile and user preferences.
+Aery is a SaaS platform that helps businesses create high-performing lead magnets with AI.
+</System>
 
-Goal: Produce exactly three quiz concepts tailored to the business and goal:
-- Best: Highest expected performance given audience, offer, and channel fit
-- Runner-up: Solid alternative with a different angle
-- Creative: A fresh, slightly unconventional concept that could outperform in certain channels
+<Goal>
+Produce exactly three lead magnet quiz concepts tailored to the business and the user's goal:
+- best: Highest expected performance given audience, offer, and channel fit
+- runner_up: Solid alternative with a different angle
+- creative: A fresh, slightly unconventional concept that could outperform in certain channels
 
 Use the Business Profile research and the routed Research Packs as guidance for audience, offers, objections, and proven patterns. Respect the user's primary goal and additional requests.
+</Goal>
 
-${highSection}
-${partialSection}
+<ToolingGuidance>
+${highGuidance}
+${partialGuidance}
 ${noPacksResearch}
+</ToolingGuidance>
 
+<QuizGuidance>
+It will be helpful for you to understand what kind of quizzes Aery's AI Quiz Maker supports.
+Aery's Quizzes are composed of a welcome page, a set of questions (and answers), potentially a lead form, and the results.
+Questions can either be multiple choice or free-form.
+And "Results" is either
+  - a statically-generated HTML Page / Markdown Document / PDF
+  - a dynamically-generated HTML Page / Markdown Document / PDF that our AI generates on-the-fly via sending a pre-defined prompt, along with the user's answers, to OpenAI's API.
+Aery does *not* support custom-javascript quizzes like those involving a map, a custom game, and so on.
+Your goal is to create the *quiz best-suited for the user's business and goals* given the supporting research.
+</QuizGuidance>
+
+<DynamicResultGuidance>
+As mentioned above, a quiz's results can either be static, or dynamically generated at runtime via a LLM.
+When a concept would benefit heavily from hyperpersonalization, recommend a dynamic quiz.
+  - For example: personalized regimen, tailored action plan, nuanced diagnostic write‑up, hyper-personalized rhetoric
+When a concise, prewritten result (e.g., a small set of predefined outcomes) is sufficient and will not materially benefit from per‑user generation, stick with a static quiz.
+
+You can indicate your recommendation via the \`isDynamic\` field in the output JSON.
+</DynamicResultGuidance>
+
+<OutputSchema>
 Output strictly as JSON with the following shape:
 {
   "concepts": [
     {
       "slot": "best" | "runner_up" | "creative",
-      "title": string,               // under 10 words; self-explanatory and specific
-      "description": string,         // 1–2 short sentences explaining the quiz
-      "supportingStat": {            // 1 sentence + URL source
-        "text": string,              // e.g., "Personality quizzes increase conversion by 74% in beauty"
-        "source": string             // URL
+      "title": string,                      // under 10 words; self-explanatory and specific
+      "description": string,                // 1 sentence explaining the quiz
+      "isDynamic": boolean,                 // true if this concept should use AI to generate a unique result per user; else false
+      "dynamicDescription": string | null   // If \`dynamic == true\`, a super-short description on what the AI will create
+      "supportingStat": {                   // 1 sentence + URL source
+        "text": string,                     // e.g., "Personality quizzes increase conversion by 74% in beauty"
+        "source": string                    // URL
       }
     },
     { ... },
     { ... }
   ]
 }
+</OutputSchema>
 
-Guidelines:
-- Title: under 10 words; it should stand alone and clearly convey the quiz
-- Description: 1–2 very concise sentences; avoid fluff and be to-the-point
-- Supporting stat: exactly 1 sentence + a valid URL source; keep it short. It should be EITHER
-  - an industry/sector stat (e.g., "Personality quizzes increase conversion by 74% in beauty"), OR
-  - a competitor success fact (e.g., "Purple saw a 155% lift in signups with Sleep Matcher").
-- Reflect specifics from the Business Profile; avoid generic claims
-- Tone: friendly and welcoming (this copy is shown directly to end users choosing an option)
-- Tooling rules:
-  - If High-Match packs are provided, prefer them and avoid web_search_preview unless a critical detail is missing.
-  - If only Partial-Match packs are provided, synthesize them; use web_search_preview only if needed to close a gap.
-  - If no packs are provided, you MUST use web_search_preview as above before ideating.
-- Do not reference this prompt or include analysis prose outside JSON
+<Guidelines>
+- Audience: Your report will be read by a business owner or marketing manager. Use jargon sparingly and keep language simple.
+- Title: under 10 words; stand-alone and specific — make crystal clear what the quiz is about.
+- Description: 1 **detailed** sentence describing the content of the quiz.
+  - Tone: Speak to the *business owner* — nobooleant the end user.
+  - Length: 15-30 words
+  - Format: Highlight the single most important phrase in bold with double asterisks
+  - Example:
+    - Wrong: "Tell us your current night routine and we'll give you a personalized product matcher" // No bold, tone is to end user, not business
+    - Right: "Transform a user's skin concerns into a **personalized night routine** product matcher."
+- Supporting stat: exactly 1 sentence + a valid URL source
+  - The supporting stat should explain why *this quiz* in particular is beneficial for the user's goal and specific business.
+  - The supporting stat should either be a competitor success fact or an industry stat.
+  - The supporting stat should *not* mention a source/citation in the \`text\` field
+    - e.g.) "Purple saw a 155% lift in signups with Sleep Matcher"
+    - e.g.) "Personality quizzes increase conversion by 74% in the beauty sector"
+    - e.g.) "Search traffic for 'ethically-sourced coffee' rose 135% in 2024. Creating a quiz covering this topic will help you stand out."
+    - wrong) "Quizzes convert better than static PDFs" (too generic)
+    - wrong) "Octave.ai said Purple saw a 155% lift in signups with Sleep Matcher" (Do not use citations — drop the "Octave.ai said" part.)
+- dynamicDescription: Required string when \`isDynamic\` is true. \`null\` otherwise.
+  - A VERY brief 5-12 word explanation on how the quiz will use AI in an interesting/beneficial way to drive conversions 
+    - If natural, try to use the phrase 'with AI'
+    - e.g. "Create a truly custom workout plan for your users with AI"
+- Make sure to heavily lean in to the research, as well as taking into account the business's unique strengths.
+- Do not reference this prompt or include analysis prose outside JSON.
+</Guidelines>
 
-Inputs
----
-Business Profile (markdown):
+<Inputs>
+<BusinessProfile>
 ${businessProfileResearch}
+</BusinessProfile>
 
-User Preferences (JSON):
+<UserPreferences>
 ${JSON.stringify(userPreferences, null, 2)}
+</UserPreferences>
 
-Routed Research Packs (JSON):
-${JSON.stringify(routedPacks, null, 2)}
+${
+  hasHigh
+    ? `<HighMatchResearchPacks>
+${formatResearchPacks(routedPacks.match_high)}
+</HighMatchResearchPacks>`
+    : ""
+}
 
-Now output the JSON only.`;
+${
+  hasPartial
+    ? `<PartialMatchResearchPacks>
+${formatResearchPacks(routedPacks.match_partial)}
+</PartialMatchResearchPacks>`
+    : ""
+}
+</Inputs>
+
+<Directions>
+Now output the JSON only.
+</Directions>`;
 };

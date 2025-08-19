@@ -1,4 +1,3 @@
-import { useCallback } from "react";
 import Step0BusinessInfo from "@/components/onboarding/step0-business-info";
 import Step1QuizIdea from "@/components/onboarding/step1-quiz-idea";
 import Step2PrimaryGoal from "@/components/onboarding/step2-primary-goal";
@@ -9,6 +8,14 @@ import Step5AdditionalRequests from "@/components/onboarding/step5-additional-re
 import { BottomNav } from "../components/onboarding/common/bottom-nav";
 import { TopBar } from "../components/onboarding/common/top-bar";
 import { useOnboardingController } from "../hooks/use-onboarding-controller";
+import { OnboardingStepDataSchema } from "@aery/types";
+import { useEffect, useMemo, useState } from "react";
+import { useMutation } from "convex/react";
+import { api } from "@aery/backend/_generated/api";
+import type { Id } from "@aery/backend/_generated/dataModel";
+import { IdeationPolling } from "@/components/onboarding/IdeationPolling";
+import { IdeationResults } from "@/components/onboarding/IdeationResults";
+import { useIdeation } from "@/hooks/use-ideation";
 
 export default function Onboarding() {
   const { state, progress, actions } = useOnboardingController();
@@ -22,12 +29,81 @@ export default function Onboarding() {
     onStepValidation,
   } = actions;
 
-  const handleSubmit = useCallback(() => {
-    alert("Creating quiz… (stub)\n\nWe will wire this to Convex next.");
-    console.log("Submitting onboarding data:", data);
-  }, [data]);
+  const startIdeation = useMutation(
+    api.quizIdeas.workflows.startIdeateQuzWorkflow
+  );
+  const restartIdeation = useMutation(api.quizIdeas.workflows.restartIdeation);
+
+  // Safe Convex arg typing: pass undefined to skip calling the query
+  const profileId: Id<"businessProfiles"> | undefined = useMemo(() => {
+    return (data.businessProfileId as Id<"businessProfiles">) || undefined;
+  }, [data.businessProfileId]);
+  const {
+    status,
+    isPolling,
+    isFinished,
+    isError,
+    progressPercent: ideationProgress,
+  } = useIdeation(profileId);
+
+  const [suppressIdeation, setSuppressIdeation] = useState(false);
+
+  const handleSubmit = async () => {
+    const validatedData = OnboardingStepDataSchema.safeParse(data);
+    if (!validatedData.success) {
+      alert("Invalid data");
+      return;
+    }
+    setSuppressIdeation(false);
+    await startIdeation({ preferences: validatedData.data });
+  };
+
+  useEffect(() => {
+    if (isError) setCurrentStep(6);
+  }, [isError, setCurrentStep]);
+
+  const handleStartOver = () => {
+    // Keep businessProfileId; reset other fields and step
+    updateData({
+      quizIdea: undefined,
+      primaryGoal: undefined,
+      matchMode: undefined,
+      matchItems: [],
+      eligibilityTarget: undefined,
+      eligibilityRules: undefined,
+      leadCollectionEnabled: true,
+      leadCollectionOptional: false,
+      leadFields: ["email"],
+      customFields: [],
+      additionalRequests: "",
+    });
+    setSuppressIdeation(true);
+    setCurrentStep(2);
+  };
+
+  const handleRegenerate = async (tweak?: string) => {
+    if (!profileId) return;
+    await restartIdeation({
+      businessProfileId: profileId,
+      mode: "regenerate",
+      tweak: (tweak ?? "").trim() || undefined,
+    });
+    setSuppressIdeation(false);
+  };
 
   const renderStep = () => {
+    if (isPolling)
+      return <IdeationPolling step={status.step} progress={ideationProgress} />;
+    if (isFinished && !suppressIdeation)
+      return (
+        <IdeationResults
+          concepts={status.concepts}
+          onSelect={c => alert(`Selected: ${c.title}`)}
+          onStartOver={handleStartOver}
+          onRegenerate={handleRegenerate}
+        />
+      );
+
     switch (currentStep) {
       case 1:
         return (
@@ -95,22 +171,38 @@ export default function Onboarding() {
     }
   };
 
+  const showNav = !isPolling && !(isFinished && !suppressIdeation);
+  const showingIdeationResults = isFinished && !suppressIdeation;
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <TopBar />
-      <div className="flex-1 flex items-center justify-center px-6">
-        <div className="w-full max-w-md text-center">{renderStep()}</div>
+      <div
+        className={
+          "flex-1 " +
+          (showingIdeationResults
+            ? "px-0"
+            : "flex items-center justify-center px-6")
+        }
+      >
+        {showingIdeationResults ? (
+          <div className="w-full">{renderStep()}</div>
+        ) : (
+          <div className="w-full max-w-3xl text-center">{renderStep()}</div>
+        )}
       </div>
-      <BottomNav
-        canGoBack={currentStep !== 1}
-        canContinue={isStepValid}
-        onBack={handleBack}
-        onContinue={handleContinue}
-        onSubmit={handleSubmit}
-        isFinalStep={currentVisibleIndex >= totalVisibleSteps}
-        progressPercent={progressPercent}
-        stepLabel={`Step ${currentVisibleIndex} of ${totalVisibleSteps}`}
-      />
+      {showNav && (
+        <BottomNav
+          canGoBack={currentStep !== 1}
+          canContinue={isStepValid}
+          onBack={handleBack}
+          onContinue={handleContinue}
+          onSubmit={handleSubmit}
+          isFinalStep={currentVisibleIndex >= totalVisibleSteps}
+          progressPercent={progressPercent}
+          stepLabel={`Step ${currentVisibleIndex} of ${totalVisibleSteps}`}
+        />
+      )}
     </div>
   );
 }

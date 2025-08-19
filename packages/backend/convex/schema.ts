@@ -23,13 +23,13 @@ export default defineSchema({
       v.literal("idle"),
       v.literal("running"),
       v.literal("success"),
-      v.literal("error")
+      v.literal("error"),
     ),
     profilingStep: v.union(
       v.literal("classifying"),
       v.literal("researching"),
       v.literal("summarizing"),
-      v.null()
+      v.null(),
     ),
     profilingWorkflowId: v.union(v.string(), v.null()),
 
@@ -68,17 +68,53 @@ export default defineSchema({
         id: v.string(),
         title: v.string(),
         url: v.string(),
-      })
+      }),
     ),
     statistics: v.array(
       v.object({
         id: v.string(),
         text: v.string(),
         source: v.string(),
-      })
+      }),
     ),
     report: v.string(),
   }).index("by_compiled_at", ["compiledAt"]),
+
+  // Quiz Ideation jobs (workflow tracking + results)
+  quizIdeations: defineTable({
+    userId: v.string(),
+    businessProfileId: v.id("businessProfiles"),
+    // Workflow status
+    state: v.union(
+      v.literal("idle"),
+      v.literal("running"),
+      v.literal("success"),
+      v.literal("error"),
+    ),
+    step: v.union(v.literal("routing"), v.literal("ideating"), v.null()),
+    workflowId: v.union(v.string(), v.null()),
+    // Last used preferences for regeneration flows
+    preferences: v.any(),
+    // Result payload (stored once finished)
+    result: v.optional(
+      v.object({
+        concepts: v.array(
+          v.object({
+            slot: v.union(
+              v.literal("best"),
+              v.literal("runner_up"),
+              v.literal("creative"),
+            ),
+            title: v.string(),
+            description: v.string(),
+            isDynamic: v.boolean(),
+            dynamicDescription: v.union(v.string(), v.null()),
+            supportingStat: v.object({ text: v.string(), source: v.string() }),
+          }),
+        ),
+      }),
+    ),
+  }).index("by_user_and_profile", ["userId", "businessProfileId"]),
 
   // Main quiz table
   quizzes: defineTable({
@@ -134,7 +170,7 @@ export default defineSchema({
       mode: v.union(
         v.literal("static-predefined"),
         v.literal("ai-predefined"),
-        v.literal("ai-generated")
+        v.literal("ai-generated"),
       ),
       outcomeId: v.optional(v.string()),
       outcomeTitle: v.optional(v.string()),
@@ -145,7 +181,7 @@ export default defineSchema({
       promptHash: v.optional(v.string()),
     }),
     productPick: v.optional(
-      v.object({ productId: v.string(), why: v.optional(v.string()) })
+      v.object({ productId: v.string(), why: v.optional(v.string()) }),
     ),
     metrics: v.object({
       startedAt: v.number(),

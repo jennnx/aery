@@ -1,4 +1,4 @@
-import { generateObject, generateText } from "ai";
+import { generateText } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { google } from "@ai-sdk/google";
 import {

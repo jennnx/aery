@@ -85,3 +85,19 @@ export const _isProfilingRunning = internalQuery({
     return doc?.profilingState === "running";
   },
 });
+
+// Internal helper for workflows and other server contexts without auth context.
+// Validates ownership based on the provided userId rather than ctx.auth.
+export const _getBusinessProfileForUser = internalQuery({
+  args: { businessProfileId: v.id("businessProfiles"), userId: v.string() },
+  handler: async (ctx, args) => {
+    const businessProfile = await ctx.db.get(args.businessProfileId);
+    if (!businessProfile) {
+      throw new Error("Business profile not found");
+    }
+    if (businessProfile.userId !== args.userId) {
+      throw new Error("Unauthorized");
+    }
+    return businessProfile;
+  },
+});
