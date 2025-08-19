@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { QuizDraftPayloadSchema, validateReleasePayload } from "@aery/types";
 import { requireAuth } from "../users/utils";
 import stringify from "fast-json-stable-stringify";
+import type { Id } from "../_generated/dataModel";
 
 // Upsert the single draft for a quiz (autosave target)
 export const upsertDraft = mutation({
@@ -32,7 +33,6 @@ export const upsertDraft = mutation({
     if (!quiz || quiz.userId !== user.userId) {
       return { ok: false as const, code: "UNAUTHORIZED", message: "Not found" };
     }
-
     const parsed = QuizDraftPayloadSchema.safeParse(args.payload);
     if (!parsed.success) {
       const errors = parsed.error.issues.map(
@@ -71,6 +71,98 @@ export const upsertDraft = mutation({
     return { ok: true as const, draftId, updatedAt };
   },
 });
+
+// Create a brand new minimal quiz and its blank draft; return the quiz id
+export const createMinimalQuiz = mutation({
+  args: {
+    businessProfileId: v.id("businessProfiles"),
+    title: v.string(),
+    // Persist the chosen idea for future generation steps
+    idea: v.object({
+      slot: v.union(
+        v.literal("best"),
+        v.literal("runner_up"),
+        v.literal("creative"),
+      ),
+      isDynamic: v.boolean(),
+      ideationId: v.id("quizIdeations"),
+    }),
+  },
+  returns: v.id("quizzes"),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    // Insert quiz first (no draftId field in schema; rely on 1:1 via draft index)
+    const quizId = await ctx.db.insert("quizzes", {
+      title: args.title.trim(),
+      businessProfileId: args.businessProfileId,
+      userId: user.userId,
+      createdFromIdeation: {
+        ideationId: args.idea.ideationId,
+        slot: args.idea.slot,
+      },
+      activeReleaseId: null,
+    });
+
+    const minimalDraft = {
+      Q: [],
+      L: {
+        results: {
+          mode: args.idea.isDynamic
+            ? ("ai-generated" as const)
+            : ("static-predefined" as const),
+        },
+      },
+      C: {},
+      metadata: { source: "onboarding" },
+    } as const;
+
+    // Validate the draft shape with the shared schema
+    const parsed = QuizDraftPayloadSchema.parse(minimalDraft);
+    const _draftId = await ctx.db.insert("quizDrafts", {
+      quizId: quizId,
+      updatedAt: Date.now(),
+      updatedBy: user.userId,
+      payload: parsed,
+    });
+
+    // Mark user onboarded after first quiz creation
+    await ctx.db.patch(user.convexId, { isOnboarded: true });
+    return quizId;
+  },
+});
+
+// Helper guard to enforce immutability of createdFromIdeation on quiz updates
+// Not needed now, but use when we create a patch path for quiz updates
+function _assertCreatedFromIdeationImmutable(
+  existing: {
+    createdFromIdeation?: {
+      ideationId: Id<"quizIdeations">;
+      slot: "best" | "runner_up" | "creative";
+    } | null;
+  },
+  next?: {
+    createdFromIdeation?: {
+      ideationId: Id<"quizIdeations">;
+      slot: "best" | "runner_up" | "creative";
+    } | null;
+  },
+) {
+  if (!next || next.createdFromIdeation === undefined) return;
+  const was = existing.createdFromIdeation ?? null;
+  const will = next.createdFromIdeation ?? null;
+  if (was === null && will !== null) {
+    // Allow only during initial creation; not via update paths
+    throw new Error(
+      "IMMUTABLE_FIELD: createdFromIdeation cannot be set via update",
+    );
+  }
+  const same = JSON.stringify(was) === JSON.stringify(will);
+  if (!same) {
+    throw new Error(
+      "IMMUTABLE_FIELD: createdFromIdeation cannot be changed once set",
+    );
+  }
+}
 
 // Publish Draft -> Release, validate strictly, reject if identical to previous release
 export const publishDraft = mutation({

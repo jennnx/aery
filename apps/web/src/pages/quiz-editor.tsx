@@ -19,12 +19,21 @@ import { useQuizDraft } from "@/hooks/use-quiz-draft";
 import type { PublishRes } from "@/types/publish";
 
 export default function QuizEditorPage() {
-  const params = useParams();
-  const quizIdParam = params.quizId as string;
-  const quizId = quizIdParam as unknown as Id<"quizzes">;
+  const params = useParams<Record<"id", string | undefined>>();
+  const id = params.id;
+  if (!id) {
+    throw new Error("Missing quiz id in route");
+  }
+  const quizId = id as Id<"quizzes">;
 
-  const { status, error, lastSavedAt, forceSave, resetToServer } =
-    useQuizDraft(quizId);
+  const {
+    status,
+    error,
+    lastSavedAt,
+    lastSavedAtRef,
+    forceSave,
+    resetToServer,
+  } = useQuizDraft(quizId);
 
   const publishDraft = useMutation(api.quizzes.mutations.publishDraft);
 
@@ -56,8 +65,8 @@ export default function QuizEditorPage() {
 
   const previewUrl = useMemo(() => {
     // Placeholder preview strategy; can switch to slug-based later
-    return `/preview/${quizIdParam}`;
-  }, [quizIdParam]);
+    return `/preview/${id}`;
+  }, [id]);
 
   const onReloadDraft = useCallback(async () => {
     await resetToServer();
@@ -82,7 +91,7 @@ export default function QuizEditorPage() {
       }
       const res = (await publishDraft({
         quizId,
-        expectedUpdatedAt: lastSavedAt,
+        expectedUpdatedAt: lastSavedAtRef.current,
       })) as PublishRes;
 
       if (res.ok) {
@@ -112,7 +121,7 @@ export default function QuizEditorPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [status, forceSave, publishDraft, quizId, lastSavedAt]);
+  }, [status, forceSave, publishDraft, quizId, lastSavedAtRef]);
 
   return (
     <div className="min-h-screen p-6">

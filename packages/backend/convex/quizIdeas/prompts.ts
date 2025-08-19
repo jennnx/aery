@@ -8,7 +8,7 @@ type UserPreferenceSnippet = {
 export const createResearchPackFetcherPrompt = (
   businessProfileResearch: string,
   userPreferences: UserPreferenceSnippet,
-  researchPacks: ResearchPackSnippet[]
+  researchPacks: ResearchPackSnippet[],
 ): string => {
   // Keep the prompt deterministic and compact. Avoid CoT; ask for JSON only.
   return `
@@ -84,7 +84,7 @@ const formatResearchPacks = (packs: IdeateRoutedPack[]): string => {
   let st = "";
 
   for (const pack of packs) {
-    st += `[Research Pack ${pack._id}]: Veritcal: ${pack.vertical}, Business Model: ${pack.businessModel}
+    st += `[Research Pack ${pack._id}]: Vertical: ${pack.vertical}, Business Model: ${pack.businessModel}
     Full Report: ${pack.report}
     `;
   }
@@ -98,7 +98,7 @@ export const createIdeateQuizPrompt = (
   routedPacks: {
     match_high: IdeateRoutedPack[];
     match_partial: IdeateRoutedPack[];
-  }
+  },
 ): string => {
   // First-pass, general prompt aligned to PRD and quiz-generation doc
   const hasHigh = routedPacks.match_high.length > 0;
@@ -168,7 +168,7 @@ Output strictly as JSON with the following shape:
       "title": string,                      // under 10 words; self-explanatory and specific
       "description": string,                // 1 sentence explaining the quiz
       "isDynamic": boolean,                 // true if this concept should use AI to generate a unique result per user; else false
-      "dynamicDescription": string | null   // If \`dynamic == true\`, a super-short description on what the AI will create
+      "dynamicDescription": string | null   // If \`isDynamic == true\`, a super-short description of what the AI will create
       "supportingStat": {                   // 1 sentence + URL source
         "text": string,                     // e.g., "Personality quizzes increase conversion by 74% in beauty"
         "source": string                    // URL
@@ -184,7 +184,7 @@ Output strictly as JSON with the following shape:
 - Audience: Your report will be read by a business owner or marketing manager. Use jargon sparingly and keep language simple.
 - Title: under 10 words; stand-alone and specific — make crystal clear what the quiz is about.
 - Description: 1 **detailed** sentence describing the content of the quiz.
-  - Tone: Speak to the *business owner* — nobooleant the end user.
+  - Tone: Speak to the *business owner* — not the end user.
   - Length: 15-30 words
   - Format: Highlight the single most important phrase in bold with double asterisks
   - Example:

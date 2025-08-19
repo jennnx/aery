@@ -18,16 +18,25 @@ import {
 import { AISparkleMicro, AISparkleMini } from "@/components/icons/ai-sparkle";
 import { cn } from "@aery/ui/lib/utils";
 import { RegenerateDialog } from "@/components/onboarding/common/regenerate-dialog";
+import { useMutation } from "convex/react";
+import { api } from "@aery/backend/_generated/api";
+import type { Id } from "@aery/backend/_generated/dataModel";
+import { useLocation, useNavigate } from "react-router";
+import { toast } from "@aery/ui/components/sonner";
 
 type IdeationResultsProps = {
   concepts: ReadonlyArray<IdeationConcept>;
-  onSelect: (concept: IdeationConcept) => void;
+  businessProfileId?: Id<"businessProfiles">;
+  ideationId?: Id<"quizIdeations">;
+  onSelect?: (concept: IdeationConcept) => void;
   onStartOver?: () => void;
   onRegenerate?: (tweak?: string) => void;
 };
 
 export function IdeationResults({
   concepts,
+  businessProfileId,
+  ideationId,
   onSelect,
   onStartOver,
   onRegenerate,
@@ -35,11 +44,17 @@ export function IdeationResults({
   const [selectedConcept, setSelectedConcept] =
     useState<IdeationConcept | null>(null);
   const [expandedDescriptions, setExpandedDescriptions] = useState<Set<string>>(
-    new Set()
+    new Set(),
   );
+  const [creating, setCreating] = useState(false);
+  const createMinimalQuiz = useMutation(
+    api.quizzes.mutations.createMinimalQuiz,
+  );
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const getRibbonConfig = (
-    slot: IdeationConcept["slot"]
+    slot: IdeationConcept["slot"],
   ): {
     label: string;
     // Accept any React component for icon
@@ -101,12 +116,12 @@ export function IdeationResults({
               <strong key={i}>{p}</strong>
             ) : (
               <span key={i}>{p}</span>
-            )
+            ),
           )}
         </div>
         {needsExpansion && (
           <button
-            onClick={e => {
+            onClick={(e) => {
               e.stopPropagation();
               toggleDescription(title);
             }}
@@ -140,7 +155,7 @@ export function IdeationResults({
             variant="secondary"
             className={cn(
               "flex items-center text-[0.7rem] gap-1 max-w-fit",
-              ribbon.className
+              ribbon.className,
             )}
           >
             {RibbonIcon && <RibbonIcon className="h-3 w-3" />}
@@ -193,8 +208,8 @@ export function IdeationResults({
                 <a
                   href={concept.supportingStat.source}
                   target="_blank"
-                  rel="noreferrer"
-                  onClick={e => e.stopPropagation()}
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
                   className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
                 >
                   Source: {getDomainFromUrl(concept.supportingStat.source)}
@@ -207,7 +222,7 @@ export function IdeationResults({
           <Button
             className="w-full"
             variant={isSelected ? "default" : "outline"}
-            onClick={e => {
+            onClick={(e) => {
               e.stopPropagation();
               setSelectedConcept(concept);
             }}
@@ -219,8 +234,32 @@ export function IdeationResults({
     );
   };
 
-  const handleContinue = () => {
-    if (selectedConcept) onSelect(selectedConcept);
+  const handleContinue = async () => {
+    if (!selectedConcept || creating) return;
+    try {
+      setCreating(true);
+      if (businessProfileId && ideationId) {
+        const quizId = await createMinimalQuiz({
+          businessProfileId,
+          title: selectedConcept.title,
+          idea: {
+            slot: selectedConcept.slot,
+            isDynamic: selectedConcept.isDynamic,
+            ideationId,
+          },
+        });
+        // Clean up the ideationId in URL upon creation
+        const params = new URLSearchParams(location.search);
+        params.delete("ideationId");
+        navigate(`/quiz/${quizId}/edit`);
+      } else if (onSelect) {
+        await Promise.resolve(onSelect(selectedConcept));
+      }
+    } catch {
+      toast.error("Failed to create quiz. Please try again.");
+    } finally {
+      setCreating(false);
+    }
   };
 
   return (
@@ -245,7 +284,7 @@ export function IdeationResults({
           ) : null}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {concepts.map(concept => (
+          {concepts.map((concept) => (
             <IdeaCard key={concept.slot} concept={concept} />
           ))}
         </div>
@@ -265,9 +304,27 @@ export function IdeationResults({
               <span className="font-medium">{selectedConcept.title}</span>
             </div>
             <div className="flex items-center gap-3">
-              <Button size="sm" onClick={handleContinue}>
-                Continue
-                <ArrowRight className="h-4 w-4 ml-1" />
+              <Button
+                size="sm"
+                onClick={handleContinue}
+                disabled={creating}
+                aria-busy={creating}
+                aria-live="polite"
+              >
+                {creating ? (
+                  <>
+                    <span
+                      className="inline-block h-4 w-4 rounded-full border border-white/60 border-t-white animate-spin"
+                      aria-hidden
+                    />
+                    Creating…
+                  </>
+                ) : (
+                  <>
+                    Continue
+                    <ArrowRight className="h-4 w-4 ml-1" />
+                  </>
+                )}
               </Button>
             </div>
           </div>

@@ -14,7 +14,7 @@ function DebugAuthPanel({ authState }: { authState: Record<string, unknown> }) {
     <div className="fixed top-2 right-2 z-50">
       <button
         className="bg-gray-800 text-white px-3 py-1 rounded shadow hover:bg-gray-700 text-xs"
-        onClick={() => setOpen(v => !v)}
+        onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="debug-auth-panel"
       >
@@ -36,13 +36,14 @@ function DebugAuthPanel({ authState }: { authState: Record<string, unknown> }) {
 
 function App() {
   const { isLoading, isAuthenticated, ...rest } = useAuthState();
-  const { signIn } = useAuth();
+  const { signIn, isLoading: workosLoading, user: workosUser } = useAuth();
 
+  // Only trigger WorkOS sign-in if WorkOS itself reports unauthenticated
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!workosLoading && !workosUser) {
       signIn();
     }
-  }, [isLoading, isAuthenticated, signIn]);
+  }, [workosLoading, workosUser, signIn]);
 
   // Non-authenticated routes (loading/intermediary states)
   if (isLoading || !isAuthenticated) {

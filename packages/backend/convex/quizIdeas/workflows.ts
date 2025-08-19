@@ -23,15 +23,10 @@ export const ideateQuzWorkflow = workflow.define({
     // Required knobs collected from onboarding/editor
     preferences: userPreferencesValidator,
     userId: v.string(),
+    ideationId: v.id("quizIdeations"),
   },
   handler: async (step, args) => {
-    // Ensure or create a job record so UI can track this workflow
-    await step.runMutation(internal.quizIdeas.workflows._ensureIdeationJob, {
-      userId: args.userId,
-      businessProfileId: args.preferences
-        .businessProfileId as Id<"businessProfiles">,
-      preferences: args.preferences,
-    });
+    // Job record was created before starting the workflow. Use ideationId throughout.
 
     // =====================================
     // Step 1) Fetch user's business profile
@@ -61,12 +56,14 @@ export const ideateQuzWorkflow = workflow.define({
     // Step 2) Grab ResearchPacks via router prompt
     // --------------------------------------------
     // Update job to routing step
-    await step.runMutation(internal.quizIdeas.workflows._updateIdeationStatus, {
-      userId: args.userId,
-      businessProfileId: targetBusinessProfileId,
-      state: "running",
-      step: "routing",
-    });
+    await step.runMutation(
+      internal.quizIdeas.workflows._updateIdeationStatusById,
+      {
+        ideationId: args.ideationId,
+        state: "running",
+        step: "routing",
+      },
+    );
 
     const allPacks: Array<Doc<"researchPacks">> = await step.runQuery(
       internal.researchPacks.queries.getAll,
@@ -116,12 +113,14 @@ export const ideateQuzWorkflow = workflow.define({
     // Using the routed packs + business profile + preferences, generate quiz ideas.
     //
     // Update job to ideating step
-    await step.runMutation(internal.quizIdeas.workflows._updateIdeationStatus, {
-      userId: args.userId,
-      businessProfileId: targetBusinessProfileId,
-      state: "running",
-      step: "ideating",
-    });
+    await step.runMutation(
+      internal.quizIdeas.workflows._updateIdeationStatusById,
+      {
+        ideationId: args.ideationId,
+        state: "running",
+        step: "ideating",
+      },
+    );
 
     const ideation: z.infer<typeof ideationResultZ> = await step.runAction(
       internal.quizIdeas.actions.ideateQuiz,
@@ -141,11 +140,13 @@ export const ideateQuzWorkflow = workflow.define({
     // =====================================
     // Step 4) Persist result and mark success
     // ----------------------------------
-    await step.runMutation(internal.quizIdeas.workflows._completeIdeationJob, {
-      userId: args.userId,
-      businessProfileId: targetBusinessProfileId,
-      result: ideation,
-    });
+    await step.runMutation(
+      internal.quizIdeas.workflows._completeIdeationJobById,
+      {
+        ideationId: args.ideationId,
+        result: ideation,
+      },
+    );
     return ideation;
   },
 });
@@ -158,66 +159,43 @@ export const startIdeateQuzWorkflow = mutation({
   handler: async (ctx, args) => {
     // Authenticate the caller and capture a trusted userId for the workflow
     const me = await requireAuth(ctx);
+    // Always create a new ideation job (append-only semantics)
+    const ideationId = await ctx.runMutation(
+      internal.quizIdeas.workflows._createIdeationJob,
+      {
+        userId: me.userId,
+        businessProfileId: args.preferences
+          .businessProfileId as Id<"businessProfiles">,
+        preferences: args.preferences,
+      },
+    );
     const workflowId = await workflow.start(
       ctx,
       internal.quizIdeas.workflows.ideateQuzWorkflow,
       {
         preferences: args.preferences,
         userId: me.userId,
+        ideationId,
       },
     );
 
-    // Store workflow id on job so UI can poll its lifecycle
-    await ctx.db
-      .query("quizIdeations")
-      .withIndex("by_user_and_profile", (q) =>
-        q
-          .eq("userId", me.userId)
-          .eq(
-            "businessProfileId",
-            args.preferences.businessProfileId as Id<"businessProfiles">,
-          ),
-      )
-      .first()
-      .then(async (existing) => {
-        if (existing) {
-          await ctx.db.patch(existing._id, {
-            workflowId,
-            preferences: args.preferences,
-          });
-        }
-      });
+    // Store workflow id on the specific ideation row
+    await ctx.runMutation(internal.quizIdeas.workflows._setWorkflowId, {
+      ideationId,
+      workflowId,
+    });
   },
 });
 
 // Internal mutations used by the workflow to track status and results
-export const _ensureIdeationJob = internalMutation({
+export const _createIdeationJob = internalMutation({
   args: {
     userId: v.string(),
     businessProfileId: v.id("businessProfiles"),
     preferences: v.optional(v.any()),
   },
+  returns: v.id("quizIdeations"),
   handler: async (ctx, args) => {
-    const existing = await ctx.db
-      .query("quizIdeations")
-      .withIndex("by_user_and_profile", (q) =>
-        q
-          .eq("userId", args.userId)
-          .eq("businessProfileId", args.businessProfileId),
-      )
-      .first();
-    if (existing) {
-      if (existing.state !== "running") {
-        await ctx.db.patch(existing._id, {
-          state: "running",
-          step: "routing",
-          result: undefined,
-          workflowId: null,
-          preferences: args.preferences ?? existing.preferences ?? null,
-        });
-      }
-      return existing._id;
-    }
     const id = await ctx.db.insert("quizIdeations", {
       userId: args.userId,
       businessProfileId: args.businessProfileId,
@@ -230,10 +208,21 @@ export const _ensureIdeationJob = internalMutation({
   },
 });
 
-export const _updateIdeationStatus = internalMutation({
+export const _setWorkflowId = internalMutation({
   args: {
-    userId: v.string(),
-    businessProfileId: v.id("businessProfiles"),
+    ideationId: v.id("quizIdeations"),
+    workflowId: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.ideationId, { workflowId: args.workflowId });
+    return null;
+  },
+});
+
+export const _updateIdeationStatusById = internalMutation({
+  args: {
+    ideationId: v.id("quizIdeations"),
     state: v.union(
       v.literal("idle"),
       v.literal("running"),
@@ -242,25 +231,16 @@ export const _updateIdeationStatus = internalMutation({
     ),
     step: v.union(v.literal("routing"), v.literal("ideating"), v.null()),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
-    const row = await ctx.db
-      .query("quizIdeations")
-      .withIndex("by_user_and_profile", (q) =>
-        q
-          .eq("userId", args.userId)
-          .eq("businessProfileId", args.businessProfileId),
-      )
-      .first();
-    if (!row) return null;
-    await ctx.db.patch(row._id, { state: args.state, step: args.step });
+    await ctx.db.patch(args.ideationId, { state: args.state, step: args.step });
     return null;
   },
 });
 
-export const _completeIdeationJob = internalMutation({
+export const _completeIdeationJobById = internalMutation({
   args: {
-    userId: v.string(),
-    businessProfileId: v.id("businessProfiles"),
+    ideationId: v.id("quizIdeations"),
     result: v.object({
       concepts: v.array(
         v.object({
@@ -278,17 +258,9 @@ export const _completeIdeationJob = internalMutation({
       ),
     }),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
-    const row = await ctx.db
-      .query("quizIdeations")
-      .withIndex("by_user_and_profile", (q) =>
-        q
-          .eq("userId", args.userId)
-          .eq("businessProfileId", args.businessProfileId),
-      )
-      .first();
-    if (!row) return null;
-    await ctx.db.patch(row._id, {
+    await ctx.db.patch(args.ideationId, {
       state: "success",
       step: null,
       result: args.result,
@@ -333,30 +305,29 @@ export const restartIdeation = mutation({
       throw new Error("No previous preferences to restart from");
     }
 
-    // Transition job to running and store updated preferences
-    if (last) {
-      await ctx.db.patch(last._id, {
-        state: "running",
-        step: "routing",
-        result: undefined,
-        workflowId: null,
-        preferences: newPrefs,
-      });
-    } else {
-      await ctx.db.insert("quizIdeations", {
+    // Always create a new ideation job row for restart/regenerate
+    const ideationId = await ctx.runMutation(
+      internal.quizIdeas.workflows._createIdeationJob,
+      {
         userId: me.userId,
         businessProfileId: args.businessProfileId,
-        state: "running",
-        step: "routing",
-        workflowId: null,
         preferences: newPrefs,
-      });
-    }
+      },
+    );
 
-    // Start workflow with updated preferences
-    await workflow.start(ctx, internal.quizIdeas.workflows.ideateQuzWorkflow, {
-      preferences: newPrefs,
-      userId: me.userId,
+    // Start workflow with updated preferences targeting the new row
+    const workflowId = await workflow.start(
+      ctx,
+      internal.quizIdeas.workflows.ideateQuzWorkflow,
+      {
+        preferences: newPrefs,
+        userId: me.userId,
+        ideationId,
+      },
+    );
+    await ctx.runMutation(internal.quizIdeas.workflows._setWorkflowId, {
+      ideationId,
+      workflowId,
     });
   },
 });

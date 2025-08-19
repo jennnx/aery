@@ -3,9 +3,14 @@ import Home from "../pages/home";
 import Onboarding from "../pages/onboarding";
 import { useAuthState } from "../hooks/use-auth-state";
 import QuizEditorPage from "@/pages/quiz-editor";
+import Spinner from "@/pages/spinner";
 
 export default function AuthenticatedRoutes() {
-  const { isOnboarded } = useAuthState();
+  const { isLoading, isOnboarded } = useAuthState();
+
+  if (isLoading) {
+    return <Spinner />;
+  }
 
   if (!isOnboarded) {
     return <Onboarding />;
@@ -14,7 +19,7 @@ export default function AuthenticatedRoutes() {
   return (
     <Routes>
       <Route index element={<Home />} />
-      <Route path="/editor/:quizId" element={<QuizEditorPage />} />
+      <Route path="/quiz/:id/edit" element={<QuizEditorPage />} />
     </Routes>
   );
 }

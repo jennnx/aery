@@ -122,7 +122,17 @@ export default defineSchema({
 
     businessProfileId: v.id("businessProfiles"),
     userId: v.string(),
-    draftId: v.id("quizDrafts"), // Note 1-to-1 btwn. quiz and draft
+    // Link to the ideation that produced this quiz (append-only elsewhere)
+    createdFromIdeation: v.optional(
+      v.object({
+        ideationId: v.id("quizIdeations"),
+        slot: v.union(
+          v.literal("best"),
+          v.literal("runner_up"),
+          v.literal("creative"),
+        ),
+      }),
+    ),
 
     // Active immutable release used by the runtime (null if none activated)
     // Quiz-Release is 1-to-N but there exists at most one active release per quiz.

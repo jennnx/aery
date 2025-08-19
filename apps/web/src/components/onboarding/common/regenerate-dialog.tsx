@@ -14,12 +14,13 @@ export function RegenerateDialog({
   onStartOver,
   onRegenerate,
 }: {
-  onStartOver: () => void;
-  onRegenerate: (tweak?: string) => void;
+  onStartOver: () => void | Promise<void>;
+  onRegenerate: (tweak?: string) => void | Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"start_over" | "regenerate">("regenerate");
   const [tweak, setTweak] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   return (
     <>
@@ -67,7 +68,7 @@ export function RegenerateDialog({
                 </div>
                 <Textarea
                   value={tweak}
-                  onChange={e => setTweak(e.target.value)}
+                  onChange={(e) => setTweak(e.target.value)}
                   rows={4}
                   className="text-sm"
                   placeholder="e.g., Emphasize B2B channels and SaaS examples"
@@ -76,26 +77,62 @@ export function RegenerateDialog({
             )}
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)}>
+            <Button
+              variant="ghost"
+              onClick={() => setOpen(false)}
+              disabled={submitting}
+            >
               Cancel
             </Button>
             {mode === "start_over" ? (
               <Button
-                onClick={() => {
-                  onStartOver();
-                  setOpen(false);
+                disabled={submitting}
+                onClick={async () => {
+                  try {
+                    setSubmitting(true);
+                    await Promise.resolve(onStartOver());
+                    setOpen(false);
+                  } finally {
+                    setSubmitting(false);
+                  }
                 }}
               >
-                Start Over
+                {submitting ? (
+                  <>
+                    <span
+                      className="inline-block h-4 w-4 rounded-full border border-white/60 border-t-white animate-spin"
+                      aria-hidden
+                    />
+                    Working…
+                  </>
+                ) : (
+                  "Start Over"
+                )}
               </Button>
             ) : (
               <Button
-                onClick={() => {
-                  onRegenerate(tweak);
-                  setOpen(false);
+                disabled={submitting}
+                onClick={async () => {
+                  try {
+                    setSubmitting(true);
+                    await Promise.resolve(onRegenerate(tweak));
+                    setOpen(false);
+                  } finally {
+                    setSubmitting(false);
+                  }
                 }}
               >
-                Regenerate
+                {submitting ? (
+                  <>
+                    <span
+                      className="inline-block h-4 w-4 rounded-full border border-white/60 border-t-white animate-spin"
+                      aria-hidden
+                    />
+                    Regenerating…
+                  </>
+                ) : (
+                  "Regenerate"
+                )}
               </Button>
             )}
           </DialogFooter>

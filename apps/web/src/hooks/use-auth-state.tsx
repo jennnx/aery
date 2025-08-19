@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "@aery/backend/_generated/api";
 import type { Id } from "@aery/backend/_generated/dataModel";
 import { useAuth } from "@workos-inc/authkit-react";
@@ -14,57 +14,83 @@ type WorkOSUser = {
   updatedAt: string;
 };
 
+// Guard against duplicate in-flight sync attempts across multiple hook instances
+const inFlightSyncByWorkosId: Set<string> = new Set();
+// Minimal retry backoff: record last attempt time to avoid hot loops across rerenders
+const lastAttemptByWorkosId: Map<string, number> = new Map();
+const REATTEMPT_DELAY_MS = 3000;
+
 /**
- * Retrieves the auth state from WorkOS, syncs with our convex db, and returns the auth state.
- *
- * @returns {isLoading, isAuthenticated, user, activeBusinessProfileId, isOnboarded}
+ * Reactive auth state sourced from Convex via the `authState` query.
+ * If WorkOS auth is present but no Convex user exists yet, we trigger a one-time
+ * creation via `syncUser` (misnamed; effectively `maybeCreateUser`).
  */
 export function useAuthState(): {
   isLoading: boolean;
   isAuthenticated: boolean;
   user: WorkOSUser | null;
+  convexUserId: Id<"users"> | null;
   activeBusinessProfileId: Id<"businessProfiles"> | null;
   isOnboarded: boolean;
 } {
-  const { isLoading, user } = useAuth();
+  const { isLoading: workosLoading, user } = useAuth();
 
-  const isAuthenticated = !!user;
+  const authState = useQuery(api.users.queries.authState);
+  const syncUser = useMutation(api.users.mutations.syncUser);
 
-  // If userId is set, we know we are synced with the server and the convex user exists in our db.
-  const [userId, setUserId] = useState<Id<"users"> | null>(null);
-  const [activeBusinessProfileId, setActiveBusinessProfileId] =
-    useState<Id<"businessProfiles"> | null>(null);
-  const [isOnboarded, setIsOnboarded] = useState(false);
-
-  // Must define outside of useEffect due to rules of hooks
-  const syncUserMutation = useMutation(api.users.mutations.syncUser);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      return;
-    }
+    // Only attempt creation if:
+    // - WorkOS is done loading and has a user
+    // - Convex query finished (authState !== undefined)
+    // - Convex has no user yet (authState === null)
+    if (workosLoading) return;
+    if (!user) return;
+    if (authState === undefined) return;
+    if (authState !== null) return;
 
-    async function syncUser() {
-      const { id, activeBusinessProfileId, isOnboarded } =
-        await syncUserMutation();
+    const workosId = user.id;
+    if (!workosId) return;
 
-      setUserId(id);
-      setActiveBusinessProfileId(activeBusinessProfileId);
-      setIsOnboarded(isOnboarded);
-    }
+    // Throttle repeated attempts for the same WorkOS id
+    const lastAttempt = lastAttemptByWorkosId.get(workosId) ?? 0;
+    const now = Date.now();
+    if (now - lastAttempt < REATTEMPT_DELAY_MS) return;
+    lastAttemptByWorkosId.set(workosId, now);
 
-    syncUser();
-    return () => setUserId(null);
+    // Avoid duplicate in-flight attempts across hook instances and rerenders
+    if (inFlightSyncByWorkosId.has(workosId)) return;
+    inFlightSyncByWorkosId.add(workosId);
+    setIsSyncing(true);
+    void syncUser()
+      .catch((err: unknown) => {
+        console.error("syncUser failed", err);
+      })
+      .finally(() => {
+        // Always clear in-flight flag to allow future retries and prevent memory growth
+        inFlightSyncByWorkosId.delete(workosId);
+        setIsSyncing(false);
+      });
+  }, [workosLoading, user, authState, syncUser]);
 
-    // Make sure the effect reruns if the user logs in with
-    // a different identity
-  }, [isAuthenticated, user?.id, syncUserMutation]);
+  const convexUserId: Id<"users"> | null = authState?.convexUserId ?? null;
+  const activeBusinessProfileId: Id<"businessProfiles"> | null =
+    authState?.activeBusinessProfileId ?? null;
+  const isOnboarded: boolean = authState?.isOnboarded ?? false;
+
+  const isAuthenticated =
+    Boolean(user) && authState !== undefined && authState !== null;
+  const isLoading =
+    workosLoading ||
+    authState === undefined ||
+    (Boolean(user) && (authState === null || isSyncing));
 
   return {
-    // isLoading = workos loading || we are saving to db atm
-    isLoading: isLoading || (isAuthenticated && userId === null),
-    isAuthenticated: isAuthenticated && userId !== null,
+    isLoading,
+    isAuthenticated,
     user,
+    convexUserId,
     activeBusinessProfileId,
     isOnboarded,
   };

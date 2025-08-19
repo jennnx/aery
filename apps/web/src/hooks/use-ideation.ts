@@ -13,19 +13,23 @@ export type IdeationConcept = {
 };
 
 export type IdeationStatus = {
+  ideationId?: Id<"quizIdeations">;
   state: "idle" | "running" | "success" | "error";
   step: "routing" | "ideating" | null;
   concepts: ReadonlyArray<IdeationConcept>;
 };
 
-export function useIdeation(businessProfileId?: Id<"businessProfiles">) {
-  const data = useQuery(
-    api.quizIdeas.queries.getIdeationStatus,
-    businessProfileId ? { businessProfileId } : ("skip" as never),
-  );
+export function useIdeation(
+  businessProfileId?: Id<"businessProfiles">,
+  ideationId?: Id<"quizIdeations">,
+) {
+  const data = useQuery(api.quizIdeas.queries.getIdeationStatus, {
+    businessProfileId: businessProfileId ?? null,
+    ideationId: ideationId ?? null,
+  });
 
   const status: IdeationStatus = useMemo(() => {
-    if (!businessProfileId || !data) {
+    if (!data) {
       return { state: "idle", step: null, concepts: [] };
     }
     const concepts = (
@@ -46,11 +50,12 @@ export function useIdeation(businessProfileId?: Id<"businessProfiles">) {
       },
     }));
     return {
+      ideationId: data?.ideationId,
       state: data.state,
       step: data.step,
       concepts,
     };
-  }, [businessProfileId, data]);
+  }, [data]);
 
   const isPolling = status.state === "running";
   const isFinished = status.state === "success";

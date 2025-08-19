@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@aery/backend/_generated/api";
 import type { Id } from "@aery/backend/_generated/dataModel";
@@ -17,6 +18,7 @@ type UseQuizDraftReturn = {
   status: DraftStatus;
   error?: string;
   lastSavedAt?: number;
+  lastSavedAtRef: RefObject<number | undefined>;
   dirty: boolean;
   forceSave: () => Promise<boolean>;
   resetToServer: () => Promise<void>;
@@ -54,7 +56,11 @@ const MAX_BACKOFF_MS = 15_000;
  * - setState(patch): shallow‑merge patch and mark draft dirty
  * - status: "idle" | "saving" | "saved" | "error"
  * - error?: string
- * - lastSavedAt?: number (epoch ms)
+ * - lastSavedAt?: number (epoch ms) — React state for rendering (e.g. "Last saved …").
+ * - lastSavedAtRef: RefObject<number | undefined> — always reflects the
+ *   freshest saved timestamp synchronously. Use this when chaining actions in the
+ *   same tick (e.g., `await forceSave(); publishDraft({ expectedUpdatedAt: lastSavedAtRef.current })`)
+ *   to avoid reading a stale state value before React re-renders.
  * - dirty: boolean
  * - forceSave(): Promise<boolean> — immediate save attempt
  * - resetToServer(): Promise<void> — restore draft from server
@@ -82,6 +88,7 @@ export function useQuizDraft(quizId: Id<"quizzes">): UseQuizDraftReturn {
   const [status, setStatus] = useState<DraftStatus>("idle");
   const [error, setError] = useState<string | undefined>(undefined);
   const [lastSavedAt, setLastSavedAt] = useState<number | undefined>(undefined);
+  const lastSavedAtRef = useRef<number | undefined>(undefined);
   const [dirty, setDirty] = useState<boolean>(false);
   const savingRef = useRef<boolean>(false);
   const latestStateRef = useRef<QuizDraftPayload | null>(null);
@@ -107,6 +114,7 @@ export function useQuizDraft(quizId: Id<"quizzes">): UseQuizDraftReturn {
 
     let initialPayload: QuizDraftPayload = DEFAULT_DRAFT;
     let initialUpdatedAt: number | undefined = undefined;
+    let initializedFromLocal = false;
 
     if (serverPayload && serverUpdatedAt !== undefined) {
       initialPayload = serverPayload;
@@ -118,12 +126,14 @@ export function useQuizDraft(quizId: Id<"quizzes">): UseQuizDraftReturn {
       if (localIsNewer) {
         initialPayload = localSnapshot.payload;
         initialUpdatedAt = localSnapshot.updatedAt;
+        initializedFromLocal = true;
       }
     }
 
     setStateInternal(initialPayload);
     setLastSavedAt(serverUpdatedAt);
-    setDirty(false);
+    lastSavedAtRef.current = serverUpdatedAt;
+    setDirty(initializedFromLocal);
     setStatus("idle");
 
     return () => {
@@ -184,6 +194,7 @@ export function useQuizDraft(quizId: Id<"quizzes">): UseQuizDraftReturn {
         const res = await upsertDraft({ quizId, payload: state });
         if (res && res.ok) {
           setLastSavedAt(res.updatedAt);
+          lastSavedAtRef.current = res.updatedAt;
           setDirty(false);
           setStatus("saved");
           setError(undefined);
@@ -241,6 +252,7 @@ export function useQuizDraft(quizId: Id<"quizzes">): UseQuizDraftReturn {
       const res = await upsertDraft({ quizId, payload: state });
       if (res && res.ok) {
         setLastSavedAt(res.updatedAt);
+        lastSavedAtRef.current = res.updatedAt;
         setDirty(false);
         setStatus("saved");
         retryAttemptRef.current = 0; // reset backoff on success
@@ -277,7 +289,10 @@ export function useQuizDraft(quizId: Id<"quizzes">): UseQuizDraftReturn {
     setStateInternal(payload);
     setDirty(false);
     setStatus("idle");
-    if (getDraft?.updatedAt) setLastSavedAt(getDraft.updatedAt);
+    if (getDraft?.updatedAt !== undefined) {
+      setLastSavedAt(getDraft.updatedAt);
+      lastSavedAtRef.current = getDraft.updatedAt;
+    }
     setLocalSnapshot({
       payload,
       updatedAt: getDraft?.updatedAt ?? Date.now(),
@@ -291,6 +306,7 @@ export function useQuizDraft(quizId: Id<"quizzes">): UseQuizDraftReturn {
     status,
     error,
     lastSavedAt,
+    lastSavedAtRef,
     dirty,
     forceSave,
     resetToServer,

@@ -15,6 +15,7 @@ type Props = {
   step: ProfilingStep;
   summary?: string;
   onAbort?: () => void;
+  abortBusy?: boolean;
 };
 
 // ---------- Helpers ----------
@@ -84,12 +85,14 @@ function HeaderRow({
   expanded,
   showChevron,
   onAbort,
+  abortBusy,
 }: {
   state: ProfilingState;
   step: ProfilingStep;
   expanded: boolean;
   showChevron: boolean;
   onAbort?: () => void;
+  abortBusy?: boolean;
 }) {
   const text = getStateText(state, step);
   return (
@@ -109,13 +112,17 @@ function HeaderRow({
       <div className="flex items-center gap-3">
         {state === "running" && onAbort && (
           <button
-            className="text-xs text-gray-700 underline hover:text-gray-900"
+            className="text-xs text-gray-700 underline hover:text-gray-900 disabled:opacity-60 disabled:no-underline disabled:cursor-not-allowed disabled:pointer-events-none disabled:hover:text-gray-700"
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
-              onAbort();
+              if (!abortBusy) onAbort();
             }}
+            disabled={abortBusy}
+            aria-disabled={abortBusy}
+            aria-busy={abortBusy}
           >
-            Cancel
+            {abortBusy ? "Canceling…" : "Cancel"}
           </button>
         )}
         {showChevron && (
@@ -161,17 +168,11 @@ export default function ProfilingStatus({
   step,
   summary,
   onAbort,
+  abortBusy = false,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
-  const [preview] = useState<{
-    state?: ProfilingState;
-    step?: ProfilingStep;
-  } | null>(null);
-
-  const effectiveState = preview?.state ?? state;
-  const effectiveStep = preview?.step ?? step;
-  const percent = getStepPercent(effectiveStep);
-  const clickable = effectiveState === "success";
+  const percent = getStepPercent(step);
+  const clickable = state === "success";
 
   return (
     <>
@@ -181,17 +182,14 @@ export default function ProfilingStatus({
         clickable={clickable}
       >
         <HeaderRow
-          state={effectiveState}
-          step={effectiveStep}
+          state={state}
+          step={step}
           expanded={expanded}
           showChevron={clickable}
-          onAbort={
-            effectiveState === "running" && preview === null
-              ? onAbort
-              : undefined
-          }
+          onAbort={state === "running" ? onAbort : undefined}
+          abortBusy={abortBusy}
         />
-        {effectiveState !== "success" && <ProgressBar percent={percent} />}
+        {state !== "success" && <ProgressBar percent={percent} />}
         {clickable && expanded && <SummarySection summary={summary} />}
       </CardContainer>
 

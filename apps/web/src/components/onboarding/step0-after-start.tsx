@@ -6,6 +6,7 @@ type Props = {
   step: "classifying" | "researching" | "summarizing" | null;
   summary?: string | null;
   onAbort?: () => void | Promise<void>;
+  isAborting?: boolean;
 };
 
 export default function Step0AfterStart({
@@ -13,6 +14,7 @@ export default function Step0AfterStart({
   step,
   summary,
   onAbort,
+  isAborting = false,
 }: Props) {
   return (
     <>
@@ -23,6 +25,7 @@ export default function Step0AfterStart({
           step={step}
           summary={summary ?? undefined}
           onAbort={onAbort}
+          abortBusy={isAborting}
         />
       </div>
     </>

@@ -13,9 +13,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@aery/backend/_generated/api";
 import type { Id } from "@aery/backend/_generated/dataModel";
-import { IdeationPolling } from "@/components/onboarding/IdeationPolling";
-import { IdeationResults } from "@/components/onboarding/IdeationResults";
+import { IdeationPolling } from "@/components/onboarding/ideation-polling";
+import { IdeationResults } from "@/components/onboarding/ideation-results";
 import { useIdeation } from "@/hooks/use-ideation";
+import { useLocation } from "react-router";
+import { toast } from "@aery/ui/components/sonner";
 
 export default function Onboarding() {
   const { state, progress, actions } = useOnboardingController();
@@ -30,32 +32,49 @@ export default function Onboarding() {
   } = actions;
 
   const startIdeation = useMutation(
-    api.quizIdeas.workflows.startIdeateQuzWorkflow
+    api.quizIdeas.workflows.startIdeateQuzWorkflow,
   );
   const restartIdeation = useMutation(api.quizIdeas.workflows.restartIdeation);
 
   // Safe Convex arg typing: pass undefined to skip calling the query
   const profileId: Id<"businessProfiles"> | undefined = useMemo(() => {
-    return (data.businessProfileId as Id<"businessProfiles">) || undefined;
+    const v = data.businessProfileId;
+    return v ? (v as Id<"businessProfiles">) : undefined;
   }, [data.businessProfileId]);
+  const location = useLocation();
+
   const {
     status,
     isPolling,
     isFinished,
     isError,
     progressPercent: ideationProgress,
-  } = useIdeation(profileId);
+  } = useIdeation(
+    profileId,
+    new URLSearchParams(location.search).get("ideationId") as
+      | Id<"quizIdeations">
+      | undefined,
+  );
 
   const [suppressIdeation, setSuppressIdeation] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async () => {
+    if (isSubmitting) return;
     const validatedData = OnboardingStepDataSchema.safeParse(data);
     if (!validatedData.success) {
-      alert("Invalid data");
+      toast.error("Some fields are invalid. Please review and try again.");
       return;
     }
     setSuppressIdeation(false);
-    await startIdeation({ preferences: validatedData.data });
+    try {
+      setIsSubmitting(true);
+      await startIdeation({ preferences: validatedData.data });
+    } catch {
+      toast.error("Failed to start ideation. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   useEffect(() => {
@@ -98,7 +117,8 @@ export default function Onboarding() {
       return (
         <IdeationResults
           concepts={status.concepts}
-          onSelect={c => alert(`Selected: ${c.title}`)}
+          businessProfileId={profileId}
+          ideationId={status.ideationId}
           onStartOver={handleStartOver}
           onRegenerate={handleRegenerate}
         />
@@ -199,6 +219,7 @@ export default function Onboarding() {
           onContinue={handleContinue}
           onSubmit={handleSubmit}
           isFinalStep={currentVisibleIndex >= totalVisibleSteps}
+          isSubmitting={isSubmitting}
           progressPercent={progressPercent}
           stepLabel={`Step ${currentVisibleIndex} of ${totalVisibleSteps}`}
         />

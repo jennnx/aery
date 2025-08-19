@@ -50,6 +50,7 @@ export default function Step0BusinessInfo({
   );
   const [optimisticStarted, setOptimisticStarted] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
+  const [isAborting, setIsAborting] = useState(false);
 
   const createBusinessProfile = useMutation(
     api.businessProfiles.mutations.createBusinessProfile,
@@ -143,10 +144,19 @@ export default function Step0BusinessInfo({
         summary={profilingSummary}
         onAbort={async () => {
           if (!profiling?.profileId) return;
-          await abortProfiling({ businessProfileId: profiling.profileId });
-          toast.info("Profiling canceled");
-          setOptimisticStarted(false);
+          try {
+            setIsAborting(true);
+            await abortProfiling({ businessProfileId: profiling.profileId });
+            toast.info("Profiling canceled");
+            setOptimisticStarted(false);
+          } catch (error) {
+            console.error(error);
+            toast.error("Failed to cancel profiling. Please try again.");
+          } finally {
+            setIsAborting(false);
+          }
         }}
+        isAborting={isAborting}
       />
     );
   }
@@ -159,6 +169,7 @@ export default function Step0BusinessInfo({
       setWebsiteUrl={setWebsiteUrl}
       isValid={isValid}
       onStart={handleStartResearch}
+      isStarting={isStarting}
     />
   );
 }

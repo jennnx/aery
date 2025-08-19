@@ -9,6 +9,7 @@ type Props = {
   setWebsiteUrl: (value: string) => void;
   isValid: boolean;
   onStart: () => void | Promise<void>;
+  isStarting?: boolean;
 };
 
 export default function Step0BeforeStart({
@@ -18,6 +19,7 @@ export default function Step0BeforeStart({
   setWebsiteUrl,
   isValid,
   onStart,
+  isStarting = false,
 }: Props) {
   return (
     <>
@@ -40,11 +42,22 @@ export default function Step0BeforeStart({
         </div>
         <div className="pt-2">
           <Button
-            disabled={!isValid}
+            type="button"
+            disabled={!isValid || isStarting}
             onClick={onStart}
             className="bg-gray-900 hover:bg-gray-800 text-white px-4 disabled:bg-gray-300 disabled:cursor-not-allowed"
           >
-            Start research
+            {isStarting ? (
+              <>
+                <span
+                  className="inline-block h-4 w-4 rounded-full border border-white/60 border-t-white animate-spin"
+                  aria-hidden
+                />
+                Starting…
+              </>
+            ) : (
+              "Start research"
+            )}
           </Button>
         </div>
       </div>

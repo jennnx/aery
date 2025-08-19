@@ -10,6 +10,7 @@ type Props = {
   isFinalStep: boolean;
   progressPercent: number;
   stepLabel: string;
+  isSubmitting?: boolean;
 };
 
 export function BottomNav({
@@ -21,6 +22,7 @@ export function BottomNav({
   isFinalStep,
   progressPercent,
   stepLabel,
+  isSubmitting = false,
 }: Props) {
   return (
     <div className="flex items-center justify-between px-6 pb-12 pt-4 max-w-md mx-auto w-full">
@@ -58,9 +60,20 @@ export function BottomNav({
         <Button
           size="sm"
           onClick={onSubmit}
-          className="bg-green-600 hover:bg-green-700 text-white px-6"
+          disabled={isSubmitting}
+          className="bg-green-600 hover:bg-green-700 text-white px-6 disabled:bg-green-400 disabled:cursor-not-allowed"
         >
-          Create Quiz
+          {isSubmitting ? (
+            <>
+              <span
+                className="inline-block h-4 w-4 rounded-full border border-white/60 border-t-white animate-spin"
+                aria-hidden
+              />
+              Creating…
+            </>
+          ) : (
+            "Create Quiz"
+          )}
         </Button>
       ) : (
         <Button
