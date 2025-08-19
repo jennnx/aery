@@ -1,12 +1,12 @@
-import { useAuth } from "@workos-inc/authkit-react";
+import { QuizList } from "../components/quiz-list";
 
 export default function Home() {
-  const { user } = useAuth();
-
   return (
-    <div>
-      <h1>Hello World</h1>
-      {JSON.stringify(user)}
+    <div className="p-6">
+      <h1 className="text-xl font-semibold">Your Quizzes</h1>
+      <div className="mt-4">
+        <QuizList />
+      </div>
     </div>
   );
 }

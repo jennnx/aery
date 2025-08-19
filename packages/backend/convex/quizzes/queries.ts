@@ -12,7 +12,7 @@ export const getDraft = query({
       payload: v.any(),
       updatedAt: v.number(),
     }),
-    v.null(),
+    v.null()
   ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -23,7 +23,7 @@ export const getDraft = query({
 
     const draft = await ctx.db
       .query("quizDrafts")
-      .withIndex("by_quiz", (q) => q.eq("quizId", args.quizId))
+      .withIndex("by_quiz", q => q.eq("quizId", args.quizId))
       .unique();
 
     if (!draft) return null;
@@ -33,5 +33,43 @@ export const getDraft = query({
       payload: draft.payload,
       updatedAt: draft.updatedAt,
     };
+  },
+});
+
+// List quizzes for the current user's active business profile (descending by creation time)
+export const listForActiveProfile = query({
+  args: {},
+  returns: v.array(
+    v.object({
+      _id: v.id("quizzes"),
+      _creationTime: v.number(),
+      title: v.string(),
+      businessProfileId: v.id("businessProfiles"),
+      activeReleaseId: v.union(v.id("quizReleases"), v.null()),
+    })
+  ),
+  handler: async ctx => {
+    const user = await requireAuth(ctx);
+    if (!user.activeBusinessProfileId) {
+      return [];
+    }
+
+    const rows = await ctx.db
+      .query("quizzes")
+      .withIndex("by_user_and_profile", q =>
+        q
+          .eq("userId", user.userId)
+          .eq("businessProfileId", user.activeBusinessProfileId!)
+      )
+      .order("desc")
+      .collect();
+
+    return rows.map(r => ({
+      _id: r._id,
+      _creationTime: r._creationTime,
+      title: r.title,
+      businessProfileId: r.businessProfileId,
+      activeReleaseId: r.activeReleaseId,
+    }));
   },
 });
