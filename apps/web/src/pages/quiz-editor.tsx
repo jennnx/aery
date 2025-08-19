@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "@aery/backend/_generated/api";
 import type { Id } from "@aery/backend/_generated/dataModel";
 import { Button } from "@aery/ui/components/button";
@@ -17,6 +17,8 @@ import PublishSuccessModal from "@/components/PublishSuccessModal";
 import { toast } from "@aery/ui/components/sonner";
 import { useQuizDraft } from "@/hooks/use-quiz-draft";
 import type { PublishRes } from "@/types/publish";
+import { useAuthState } from "@/hooks/use-auth-state";
+import DraftHelpers from "@/components/draft-helpers";
 
 export default function QuizEditorPage() {
   const params = useParams<Record<"id", string | undefined>>();
@@ -27,15 +29,26 @@ export default function QuizEditorPage() {
   const quizId = id as Id<"quizzes">;
 
   const {
+    state,
+    setState,
     status,
     error,
     lastSavedAt,
     lastSavedAtRef,
     forceSave,
     resetToServer,
+    dirty,
   } = useQuizDraft(quizId);
 
+  const { user } = useAuthState();
+
   const publishDraft = useMutation(api.quizzes.mutations.publishDraft);
+  const activateRelease = useMutation(api.quizzes.mutations.activateRelease);
+
+  const releasesData = useQuery(api.quizzes.queries.listReleasesForQuiz, {
+    quizId,
+  });
+  const releasesLoading = releasesData === undefined;
 
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<string[] | null>(null);
@@ -45,6 +58,9 @@ export default function QuizEditorPage() {
     releaseId: string;
   } | null>(null);
   const [successOpen, setSuccessOpen] = useState(false);
+  const [activatingId, setActivatingId] = useState<Id<"quizReleases"> | null>(
+    null
+  );
 
   const errorsRef = useRef<HTMLDivElement | null>(null);
 
@@ -123,6 +139,30 @@ export default function QuizEditorPage() {
     }
   }, [status, forceSave, publishDraft, quizId, lastSavedAtRef]);
 
+  const onActivate = useCallback(
+    async (releaseId: Id<"quizReleases">) => {
+      setActivatingId(releaseId);
+      try {
+        const res = (await activateRelease({
+          quizId,
+          releaseId,
+        })) as { ok: boolean; code?: string; message?: string };
+        if (res.ok) {
+          toast.success("Activated release");
+        } else {
+          toast.error(res.message ?? res.code ?? "Activation failed");
+        }
+      } catch {
+        toast.error("Activation error");
+      } finally {
+        setActivatingId(null);
+      }
+    },
+    [activateRelease, quizId]
+  );
+
+  // Autofill + JSON viewer moved into DraftHelpers component
+
   return (
     <div className="min-h-screen p-6">
       <div className="flex items-center justify-between">
@@ -170,6 +210,18 @@ export default function QuizEditorPage() {
         </div>
       ) : null}
 
+      {/* Temporary helper tools to unblock publish flow */}
+      <DraftHelpers
+        state={state}
+        setState={setState}
+        disabled={disabled}
+        publishedBy={user?.id ?? null}
+        dirty={dirty}
+        status={status}
+        lastSavedAt={lastSavedAt}
+        storageKey={`aery.draft.${quizId}`}
+      />
+
       {errors && errors.length > 0 ? (
         <div ref={errorsRef} className="mb-4">
           <ValidationErrors errors={errors} />
@@ -180,6 +232,56 @@ export default function QuizEditorPage() {
       <div className="mt-6 text-sm text-muted-foreground">
         Build your quiz content here. Publishing validates the current Draft and
         snapshots a Release.
+      </div>
+
+      {/* Releases list (activate controls) */}
+      <div className="mt-8">
+        <h2 className="text-base font-medium">Releases</h2>
+        <div className="mt-3 space-y-2">
+          {releasesLoading ? (
+            <div className="text-sm text-muted-foreground">
+              Loading releases…
+            </div>
+          ) : releasesData && releasesData.releases.length > 0 ? (
+            releasesData.releases.map(r => {
+              const isActive = releasesData.activeReleaseId === r._id;
+              return (
+                <div
+                  key={r._id}
+                  className="flex items-center justify-between rounded-md border px-3 py-2"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm">v{r.version}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(r.publishedAt).toLocaleString()}
+                    </span>
+                    {isActive ? (
+                      <Badge variant="secondary">Active</Badge>
+                    ) : null}
+                  </div>
+                  <div>
+                    <Button
+                      size="sm"
+                      variant={isActive ? "secondary" : "default"}
+                      disabled={isActive || activatingId === r._id}
+                      onClick={() => onActivate(r._id as Id<"quizReleases">)}
+                    >
+                      {isActive
+                        ? "Active"
+                        : activatingId === r._id
+                          ? "Activating…"
+                          : "Activate"}
+                    </Button>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="text-sm text-muted-foreground">
+              No releases yet. Publish to create your first release.
+            </div>
+          )}
+        </div>
       </div>
 
       <PublishSuccessModal
