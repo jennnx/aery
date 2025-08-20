@@ -25,7 +25,7 @@ export function generateSampleQuestions(): Array<Question> {
     }),
     required: true,
     validation: { allowNullIfOptional: false },
-    options: generateOptionIds(3).map(id => ({
+    options: generateOptionIds(3).map((id) => ({
       id,
       label: faker.commerce.productName(),
     })),
@@ -38,7 +38,7 @@ export function generateSampleQuestions(): Array<Question> {
     hintText: "Pick as many as you like (up to three)",
     required: false,
     validation: { minSelections: 0, maxSelections: 3 },
-    options: generateOptionIds(5).map(id => ({
+    options: generateOptionIds(5).map((id) => ({
       id,
       label: faker.company.buzzPhrase(),
     })),
@@ -76,7 +76,7 @@ export function generateSampleQuestions(): Array<Question> {
     prompt: `Which ${faker.commerce.product()} category aligns with your needs?`,
     required: true,
     validation: { allowNullIfOptional: false },
-    options: generateOptionIds(4).map(id => ({
+    options: generateOptionIds(4).map((id) => ({
       id,
       label: faker.commerce.department(),
     })),

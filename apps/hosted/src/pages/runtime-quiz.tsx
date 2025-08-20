@@ -2,7 +2,11 @@ import * as React from "react";
 import { useParams } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@aery/backend/_generated/api";
-import type { QuizReleasePayload } from "@aery/types";
+import type { QuizReleasePayload, Question } from "@aery/types";
+import {
+  useQuizRuntimeStore,
+  getCurrentQuestion,
+} from "@/state/use-quiz-runtime";
 
 export default function RuntimeQuiz() {
   const { slug } = useParams();
@@ -14,16 +18,23 @@ export default function RuntimeQuiz() {
   // Derive payload type-safely; safe when data is undefined/null
   const payload = (data && data.payload) as QuizReleasePayload | undefined;
 
-  // Runtime state + start handler
-  const [runtime, setRuntime] = React.useState<{
-    releasePayload: QuizReleasePayload;
-    currentIndex: number;
-    answers: Array<unknown>;
-  } | null>(null);
-  const onStart = React.useCallback(() => {
-    if (!payload) return;
-    setRuntime({ releasePayload: payload, currentIndex: 0, answers: [] });
-  }, [payload]);
+  // Bind to runtime store
+  const phase = useQuizRuntimeStore((s) => s.phase);
+  const currentIndex = useQuizRuntimeStore((s) => s.currentIndex);
+  const answers = useQuizRuntimeStore((s) => s.answers);
+  const initialize = useQuizRuntimeStore((s) => s.initialize);
+  const start = useQuizRuntimeStore((s) => s.start);
+  const setAnswer = useQuizRuntimeStore((s) => s.setAnswer);
+  const next = useQuizRuntimeStore((s) => s.next);
+  const back = useQuizRuntimeStore((s) => s.back);
+  const skipLeadGate = useQuizRuntimeStore((s) => s.skipLeadGate);
+
+  // Initialize when the active release changes (stable by releaseId).
+  const releaseId = data?.releaseId;
+  React.useEffect(() => {
+    if (payload) initialize(payload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [releaseId, initialize]);
 
   if (data === undefined) {
     return (
@@ -44,12 +55,104 @@ export default function RuntimeQuiz() {
     );
   }
 
-  // Simple runtime placeholder once started
-  if (runtime) {
+  // Phases
+  if (phase === "inProgress" && payload) {
+    const q: Question | null = getCurrentQuestion(payload, currentIndex);
+    if (!q) return null;
+    const currentAnswer = answers[currentIndex] ?? null;
     return (
       <div className="p-6 max-w-2xl mx-auto">
-        <h1 className="text-2xl font-bold">Quiz</h1>
-        <p className="mt-2 text-gray-700">Runtime started.</p>
+        <div className="mb-4 flex items-center justify-between">
+          <button
+            className="text-blue-600 hover:underline disabled:text-gray-400"
+            onClick={back}
+            disabled={currentIndex === 0 && payload.C?.welcome !== undefined}
+          >
+            Back
+          </button>
+          <div className="text-sm text-gray-500">Question</div>
+        </div>
+
+        <h2 className="text-xl font-semibold">{q.prompt}</h2>
+        {q.hintText ? (
+          <p className="text-sm text-gray-600 mt-1">{q.hintText}</p>
+        ) : null}
+
+        <div className="mt-4 border rounded p-3">
+          <pre className="text-xs whitespace-pre-wrap">
+            {JSON.stringify(q, null, 2)}
+          </pre>
+        </div>
+
+        <div className="mt-6 flex gap-2">
+          <button
+            className="inline-flex items-center rounded bg-gray-100 px-4 py-2 text-gray-900 hover:bg-gray-200"
+            onClick={() => setAnswer(currentIndex, null)}
+          >
+            Clear
+          </button>
+          <button
+            className="inline-flex items-center rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            onClick={next}
+          >
+            Next
+          </button>
+        </div>
+
+        <div className="mt-6">
+          <div className="text-sm text-gray-500">Debug answer</div>
+          <pre className="text-xs bg-gray-50 rounded p-2 overflow-auto">
+            {JSON.stringify(currentAnswer)}
+          </pre>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "leadGate") {
+    return (
+      <div className="p-6 max-w-2xl mx-auto">
+        <h1 className="text-2xl font-bold">Lead capture</h1>
+        <p className="text-gray-700 mt-2">
+          Placeholder lead gate (non-functional). You can skip for now.
+        </p>
+        <div className="mt-6 flex gap-2">
+          <button
+            className="inline-flex items-center rounded bg-gray-100 px-4 py-2 text-gray-900 hover:bg-gray-200"
+            onClick={back}
+          >
+            Back
+          </button>
+          <button
+            className="inline-flex items-center rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            onClick={skipLeadGate}
+          >
+            Continue
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "result") {
+    return (
+      <div className="p-6 max-w-2xl mx-auto">
+        <h1 className="text-2xl font-bold">Your result</h1>
+        <p className="text-gray-700 mt-2">Sample, dummy result page.</p>
+        <div className="mt-4">
+          <div className="text-sm text-gray-500">Debug answers</div>
+          <pre className="text-xs bg-gray-50 rounded p-2 overflow-auto">
+            {JSON.stringify(answers)}
+          </pre>
+        </div>
+        <div className="mt-6">
+          <button
+            className="inline-flex items-center rounded bg-gray-100 px-4 py-2 text-gray-900 hover:bg-gray-200"
+            onClick={back}
+          >
+            Back
+          </button>
+        </div>
       </div>
     );
   }
@@ -65,7 +168,7 @@ export default function RuntimeQuiz() {
           </p>
           <button
             className="mt-4 inline-flex items-center rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-            onClick={onStart}
+            onClick={start}
           >
             Start
           </button>
