@@ -1,6 +1,7 @@
 import { query } from "../_generated/server";
 import { v } from "convex/values";
 import { requireAuth } from "../users/utils";
+import { validateReleasePayload } from "../quizzes/validate";
 
 // Return the single draft for a quiz, or null if none exists.
 // Shape: { draftId, payload, updatedAt } | null
@@ -109,6 +110,45 @@ export const listReleasesForQuiz = query({
         publishedAt: r.publishedAt,
         publishedBy: r.publishedBy,
       })),
+    };
+  },
+});
+
+// Public runtime query: load release payload by quiz slug
+// Returns { quizId, releaseId, payload } or null if not published/not found
+export const getRuntimeReleaseBySlug = query({
+  args: { slug: v.string() },
+  returns: v.union(
+    v.object({
+      quizId: v.id("quizzes"),
+      title: v.string(),
+      slug: v.string(),
+      releaseId: v.id("quizReleases"),
+      payload: v.any(),
+    }),
+    v.null(),
+  ),
+  handler: async (ctx, args) => {
+    // Locate quiz by slug (defensive against legacy duplicates)
+    const rows = await ctx.db
+      .query("quizzes")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .collect();
+    const quiz = rows[0] ?? null;
+    if (!quiz || !quiz.activeReleaseId) return null;
+
+    // Load active release payload
+    const releaseId = quiz.activeReleaseId;
+    const release = await ctx.db.get(releaseId);
+    if (!release) return null;
+    const validation = validateReleasePayload(release.payload);
+    if (!validation.ok) return null;
+    return {
+      quizId: quiz._id,
+      title: quiz.title,
+      slug: quiz.slug,
+      releaseId,
+      payload: release.payload,
     };
   },
 });

@@ -67,6 +67,9 @@ importers:
 
   apps/hosted:
     dependencies:
+      '@aery/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       '@aery/ui':
         specifier: workspace:*
         version: link:../../packages/ui

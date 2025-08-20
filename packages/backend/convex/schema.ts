@@ -122,6 +122,8 @@ export default defineSchema({
 
     businessProfileId: v.id("businessProfiles"),
     userId: v.string(),
+    // Public-facing identifier for hosted runtime
+    slug: v.string(),
     // Link to the ideation that produced this quiz (append-only elsewhere)
     createdFromIdeation: v.optional(
       v.object({
@@ -141,6 +143,7 @@ export default defineSchema({
     .index("by_business_profile", ["businessProfileId"])
     .index("by_user", ["userId"])
     .index("by_user_and_profile", ["userId", "businessProfileId"])
+    .index("by_slug", ["slug"])
     .index("by_active_release", ["activeReleaseId"]),
 
   // Editor Drafts (mutable, autosaved). Stores the working payload.

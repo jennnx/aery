@@ -4,6 +4,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
+      "@aery/types": ["../../packages/types/src/index.ts"],
       "@aery/ui/*": ["../../packages/ui/src/*"],
       "@aery/backend/*": ["../../packages/backend/convex/*"]
     }

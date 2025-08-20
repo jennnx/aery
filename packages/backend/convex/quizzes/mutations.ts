@@ -91,11 +91,32 @@ export const createMinimalQuiz = mutation({
   returns: v.id("quizzes"),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
+    // Create a unique slug for hosted runtime from the title
+    const baseSlug = args.title
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .replace(/--+/g, "-");
+
+    let slugCandidate = baseSlug || "quiz";
+    // Ensure uniqueness by probing the by_slug index; add short suffix on conflict
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const existing = await ctx.db
+        .query("quizzes")
+        .withIndex("by_slug", (q) => q.eq("slug", slugCandidate))
+        .unique();
+      if (!existing) break;
+      const suffix = Math.random().toString(36).slice(2, 6);
+      slugCandidate = `${baseSlug}-${suffix}`;
+    }
+
     // Insert quiz first (no draftId field in schema; rely on 1:1 via draft index)
     const quizId = await ctx.db.insert("quizzes", {
       title: args.title.trim(),
       businessProfileId: args.businessProfileId,
       userId: user.userId,
+      slug: slugCandidate,
       createdFromIdeation: {
         ideationId: args.idea.ideationId,
         slot: args.idea.slot,
