@@ -518,3 +518,17 @@ export type SubmissionResult = z.infer<typeof SubmissionResultSchema>;
 export { validateReleasePayload } from "./validators/validate-release-payload";
 export { validateSubmissionResult } from "./validators/validate-submission-result";
 export * from "./onboarding";
+export type {
+  Answer,
+  SingleAnswer,
+  MultiAnswer,
+  LikertAnswer,
+  ShortTextTextAnswer,
+  ShortTextNumberAnswer,
+  AnswerValidation,
+} from "./validators/validate-answer";
+export {
+  isQuestionSkippable,
+  validateAnswerForQuestion,
+  NumberInputSchema,
+} from "./validators/validate-answer";

@@ -13,6 +13,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
       "@aery/ui": path.resolve(__dirname, "../../packages/ui/src"),
+      "@aery/types": path.resolve(__dirname, "../../packages/types/src"),
       "@aery/backend": path.resolve(__dirname, "../../packages/backend/convex"),
     },
   },

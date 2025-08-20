@@ -3,31 +3,33 @@ import { useParams } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@aery/backend/_generated/api";
 import type { QuizReleasePayload, Question } from "@aery/types";
+import { validateAnswerForQuestion, isQuestionSkippable } from "@aery/types";
 import {
   useQuizRuntimeStore,
   getCurrentQuestion,
 } from "@/state/use-quiz-runtime";
+import QuestionBody from "@/components/runtime/questions/question-body";
 
 export default function RuntimeQuiz() {
   const { slug } = useParams();
   const data = useQuery(
     api.quizzes.queries.getRuntimeReleaseBySlug,
-    slug ? { slug } : "skip",
+    slug ? { slug } : "skip"
   );
 
   // Derive payload type-safely; safe when data is undefined/null
   const payload = (data && data.payload) as QuizReleasePayload | undefined;
 
   // Bind to runtime store
-  const phase = useQuizRuntimeStore((s) => s.phase);
-  const currentIndex = useQuizRuntimeStore((s) => s.currentIndex);
-  const answers = useQuizRuntimeStore((s) => s.answers);
-  const initialize = useQuizRuntimeStore((s) => s.initialize);
-  const start = useQuizRuntimeStore((s) => s.start);
-  const setAnswer = useQuizRuntimeStore((s) => s.setAnswer);
-  const next = useQuizRuntimeStore((s) => s.next);
-  const back = useQuizRuntimeStore((s) => s.back);
-  const skipLeadGate = useQuizRuntimeStore((s) => s.skipLeadGate);
+  const phase = useQuizRuntimeStore(s => s.phase);
+  const currentIndex = useQuizRuntimeStore(s => s.currentIndex);
+  const answers = useQuizRuntimeStore(s => s.answers);
+  const initialize = useQuizRuntimeStore(s => s.initialize);
+  const start = useQuizRuntimeStore(s => s.start);
+  const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
+  const next = useQuizRuntimeStore(s => s.next);
+  const back = useQuizRuntimeStore(s => s.back);
+  const skipLeadGate = useQuizRuntimeStore(s => s.skipLeadGate);
 
   // Initialize when the active release changes (stable by releaseId).
   const releaseId = data?.releaseId;
@@ -78,10 +80,12 @@ export default function RuntimeQuiz() {
           <p className="text-sm text-gray-600 mt-1">{q.hintText}</p>
         ) : null}
 
-        <div className="mt-4 border rounded p-3">
-          <pre className="text-xs whitespace-pre-wrap">
-            {JSON.stringify(q, null, 2)}
-          </pre>
+        <div className="mt-4">
+          <QuestionBody
+            question={q}
+            value={currentAnswer}
+            onChange={val => setAnswer(currentIndex, val)}
+          />
         </div>
 
         <div className="mt-6 flex gap-2">
@@ -94,6 +98,13 @@ export default function RuntimeQuiz() {
           <button
             className="inline-flex items-center rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
             onClick={next}
+            disabled={(() => {
+              if (currentAnswer === null) {
+                return !isQuestionSkippable(q);
+              }
+              const res = validateAnswerForQuestion(q, currentAnswer);
+              return !res.valid;
+            })()}
           >
             Next
           </button>
