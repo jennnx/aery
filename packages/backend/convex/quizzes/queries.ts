@@ -13,7 +13,7 @@ export const getDraft = query({
       payload: v.any(),
       updatedAt: v.number(),
     }),
-    v.null(),
+    v.null()
   ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -24,7 +24,7 @@ export const getDraft = query({
 
     const draft = await ctx.db
       .query("quizDrafts")
-      .withIndex("by_quiz", (q) => q.eq("quizId", args.quizId))
+      .withIndex("by_quiz", q => q.eq("quizId", args.quizId))
       .unique();
 
     if (!draft) return null;
@@ -47,9 +47,9 @@ export const listForActiveProfile = query({
       title: v.string(),
       businessProfileId: v.id("businessProfiles"),
       activeReleaseId: v.union(v.id("quizReleases"), v.null()),
-    }),
+    })
   ),
-  handler: async (ctx) => {
+  handler: async ctx => {
     const user = await requireAuth(ctx);
     if (!user.activeBusinessProfileId) {
       return [];
@@ -57,15 +57,15 @@ export const listForActiveProfile = query({
 
     const rows = await ctx.db
       .query("quizzes")
-      .withIndex("by_user_and_profile", (q) =>
+      .withIndex("by_user_and_profile", q =>
         q
           .eq("userId", user.userId)
-          .eq("businessProfileId", user.activeBusinessProfileId!),
+          .eq("businessProfileId", user.activeBusinessProfileId!)
       )
       .order("desc")
       .collect();
 
-    return rows.map((r) => ({
+    return rows.map(r => ({
       _id: r._id,
       _creationTime: r._creationTime,
       title: r.title,
@@ -86,7 +86,7 @@ export const listReleasesForQuiz = query({
         version: v.number(),
         publishedAt: v.number(),
         publishedBy: v.string(),
-      }),
+      })
     ),
   }),
   handler: async (ctx, args) => {
@@ -98,13 +98,13 @@ export const listReleasesForQuiz = query({
 
     const rows = await ctx.db
       .query("quizReleases")
-      .withIndex("by_quiz_version", (q) => q.eq("quizId", args.quizId))
+      .withIndex("by_quiz_version", q => q.eq("quizId", args.quizId))
       .order("desc")
       .collect();
 
     return {
       activeReleaseId: quiz.activeReleaseId,
-      releases: rows.map((r) => ({
+      releases: rows.map(r => ({
         _id: r._id,
         version: r.version,
         publishedAt: r.publishedAt,
@@ -117,7 +117,7 @@ export const listReleasesForQuiz = query({
 // Public runtime query: load release payload by quiz slug
 // Returns { quizId, releaseId, payload } or null if not published/not found
 export const getRuntimeReleaseBySlug = query({
-  args: { slug: v.string() },
+  args: { slug: v.optional(v.string()) },
   returns: v.union(
     v.object({
       quizId: v.id("quizzes"),
@@ -126,13 +126,16 @@ export const getRuntimeReleaseBySlug = query({
       releaseId: v.id("quizReleases"),
       payload: v.any(),
     }),
-    v.null(),
+    v.null()
   ),
   handler: async (ctx, args) => {
+    const slug = args.slug;
+    if (!slug) return null;
+
     // Locate quiz by slug (defensive against legacy duplicates)
     const rows = await ctx.db
       .query("quizzes")
-      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .withIndex("by_slug", q => q.eq("slug", slug))
       .collect();
     const quiz = rows[0] ?? null;
     if (!quiz || !quiz.activeReleaseId) return null;

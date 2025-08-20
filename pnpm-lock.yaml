@@ -91,12 +91,21 @@ importers:
       react-dom:
         specifier: 19.1.0
         version: 19.1.0(react@19.1.0)
+      react-markdown:
+        specifier: ^10.1.0
+        version: 10.1.0(@types/react@19.1.8)(react@19.1.0)
       react-router:
         specifier: ^7.7.1
         version: 7.7.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      remark-gfm:
+        specifier: ^4.0.1
+        version: 4.0.1
       tailwindcss:
         specifier: ^4.0.8
         version: 4.1.11
+      zustand:
+        specifier: 4.5.5
+        version: 4.5.5(@types/react@19.1.8)(react@19.1.0)
     devDependencies:
       '@aery/eslint-config':
         specifier: workspace:^

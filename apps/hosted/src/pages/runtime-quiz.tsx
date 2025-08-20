@@ -9,12 +9,13 @@ import {
   getCurrentQuestion,
 } from "@/state/use-quiz-runtime";
 import QuestionBody from "@/components/runtime/questions/question-body";
+import ResultStage from "@/components/runtime/result-stage";
 
 export default function RuntimeQuiz() {
   const { slug } = useParams();
   const data = useQuery(
     api.quizzes.queries.getRuntimeReleaseBySlug,
-    slug ? { slug } : "skip"
+    slug ? { slug } : { slug: undefined }
   );
 
   // Derive payload type-safely; safe when data is undefined/null
@@ -146,26 +147,8 @@ export default function RuntimeQuiz() {
   }
 
   if (phase === "result") {
-    return (
-      <div className="p-6 max-w-2xl mx-auto">
-        <h1 className="text-2xl font-bold">Your result</h1>
-        <p className="text-gray-700 mt-2">Sample, dummy result page.</p>
-        <div className="mt-4">
-          <div className="text-sm text-gray-500">Debug answers</div>
-          <pre className="text-xs bg-gray-50 rounded p-2 overflow-auto">
-            {JSON.stringify(answers)}
-          </pre>
-        </div>
-        <div className="mt-6">
-          <button
-            className="inline-flex items-center rounded bg-gray-100 px-4 py-2 text-gray-900 hover:bg-gray-200"
-            onClick={back}
-          >
-            Back
-          </button>
-        </div>
-      </div>
-    );
+    if (!payload) return null;
+    return <ResultStage payload={payload} answers={answers} onBack={back} />;
   }
 
   const welcome = payload?.C?.welcome;
