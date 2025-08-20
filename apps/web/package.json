@@ -14,12 +14,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aery/backend": "workspace:*",
+    "@aery/types": "workspace:*",
+    "@aery/ui": "workspace:*",
     "@convex-dev/workos": "^0.0.1",
+    "@faker-js/faker": "^9.9.0",
     "@tailwindcss/vite": "^4.1.11",
     "@workos-inc/authkit-react": "^0.11.0",
-    "@aery/backend": "workspace:*",
-    "@aery/ui": "workspace:*",
-    "@aery/types": "workspace:*",
     "convex": "^1.25.4",
     "lucide-react": "^0.475.0",
     "react": "^19.1.0",
@@ -34,13 +35,13 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "@aery/eslint-config": "workspace:^",
+    "@aery/typescript-config": "workspace:*",
     "@eslint/js": "^9.20.1",
     "@types/node": "^22.16.0",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
-    "@aery/eslint-config": "workspace:^",
-    "@aery/typescript-config": "workspace:*",
     "eslint": "^9.20.1",
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-react-refresh": "^0.4.20",

@@ -3,6 +3,7 @@ import type { QuizDraftPayload } from "@aery/types";
 import { Button } from "@aery/ui/components/button";
 import { Card } from "@aery/ui/components/card";
 import { toast } from "@aery/ui/components/sonner";
+import { generateSampleQuestions } from "../data/sample-questions";
 
 type DraftHelpersProps = {
   state: QuizDraftPayload | null;
@@ -27,27 +28,11 @@ export default function DraftHelpers({
 }: DraftHelpersProps) {
   const onAutofillMinimal = useCallback(async () => {
     const publisher = publishedBy ?? "dev";
-    const randomColor = `#${Math.floor(Math.random() * 0xffffff)
-      .toString(16)
-      .padStart(6, "0")
-      .toUpperCase()}`;
     setState({
-      Q: [
-        {
-          id: "q1",
-          type: "single",
-          prompt: "Which option best describes you?",
-          required: true,
-          validation: { allowNullIfOptional: false },
-          options: [
-            { id: "a", label: "Option A" },
-            { id: "b", label: "Option B" },
-          ],
-        },
-      ],
+      Q: generateSampleQuestions(),
       L: { results: { mode: "ai-generated" } },
       C: {
-        brandColor: randomColor,
+        brandColor: "#4F46E5",
         welcome: { title: "Welcome!", bodyMarkdown: "Let's get started." },
       },
       results: {
