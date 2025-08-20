@@ -1,0 +1,13 @@
+{
+  "extends": "@aery/typescript-config/react.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@aery/ui/*": ["../../packages/ui/src/*"],
+      "@aery/backend/*": ["../../packages/backend/convex/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"],
+  "exclude": ["node_modules"]
+}

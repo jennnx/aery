@@ -59,7 +59,7 @@ export default function QuizEditorPage() {
   } | null>(null);
   const [successOpen, setSuccessOpen] = useState(false);
   const [activatingId, setActivatingId] = useState<Id<"quizReleases"> | null>(
-    null
+    null,
   );
 
   const errorsRef = useRef<HTMLDivElement | null>(null);
@@ -158,7 +158,7 @@ export default function QuizEditorPage() {
         setActivatingId(null);
       }
     },
-    [activateRelease, quizId]
+    [activateRelease, quizId],
   );
 
   // Autofill + JSON viewer moved into DraftHelpers component
@@ -243,7 +243,7 @@ export default function QuizEditorPage() {
               Loading releases…
             </div>
           ) : releasesData && releasesData.releases.length > 0 ? (
-            releasesData.releases.map(r => {
+            releasesData.releases.map((r) => {
               const isActive = releasesData.activeReleaseId === r._id;
               return (
                 <div
