@@ -4,13 +4,7 @@ import { Input } from "@aery/ui/components/input";
 import StepTitle from "@/components/onboarding/common/step-title";
 import SettingRow from "@/components/onboarding/common/setting-row";
 import FieldOptionButton from "@/components/onboarding/common/field-option-button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@aery/ui/components/select";
+import { Select } from "@aery/ui/components/select";
 import { Switch } from "@aery/ui/components/switch";
 import {
   Check,
@@ -49,7 +43,7 @@ const fieldTypes = [
   { value: "email", label: "Email" },
   { value: "tel", label: "Phone" },
   { value: "number", label: "Number" },
-];
+] as const satisfies ReadonlyArray<{ value: CustomField["type"]; label: string }>;
 
 export default function Step4LeadCollection({
   data,
@@ -100,7 +94,10 @@ export default function Step4LeadCollection({
   const addCustomField = useCallback((): void => {
     if (newFieldName.trim()) {
       const newField: CustomField = {
-        id: Date.now().toString(),
+        id:
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : Date.now().toString(),
         name: newFieldName.trim(),
         type: newFieldType,
       };
@@ -213,7 +210,16 @@ export default function Step4LeadCollection({
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => removeCustomField(field.id)}
+                        leftBadge={
+                          <Button
+                            type="button"
+                            aria-label={`Remove ${field.name}`}
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeCustomField(field.id);
+                            }}
                         className="absolute -top-1 -left-1 h-4 w-4 p-0 bg-red-500 hover:bg-red-600 text-white rounded-full"
                       >
                         <X className="w-2 h-2" />
@@ -243,27 +249,31 @@ export default function Step4LeadCollection({
                     onChange={(e) => setNewFieldName(e.target.value)}
                     className="flex-1 text-xs"
                   />
-                  <Select
+                  <Select.Root
                     value={newFieldType}
                     onValueChange={(v) =>
                       setNewFieldType(v as CustomField["type"])
                     }
                   >
-                    <SelectTrigger className="w-24 text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {fieldTypes.map((type) => (
-                        <SelectItem
-                          key={type.value}
-                          value={type.value}
-                          className="text-xs"
-                        >
-                          {type.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    <Select.Trigger className="w-24 text-xs">
+                      <Select.Value />
+                    </Select.Trigger>
+                    <Select.Portal>
+                      <Select.Positioner>
+                        <Select.Popup>
+                          {fieldTypes.map((type) => (
+                            <Select.Item
+                              key={type.value}
+                              value={type.value}
+                              className="text-xs"
+                            >
+                              {type.label}
+                            </Select.Item>
+                          ))}
+                        </Select.Popup>
+                      </Select.Positioner>
+                    </Select.Portal>
+                  </Select.Root>
                 </div>
                 <div className="flex gap-2">
                   <Button

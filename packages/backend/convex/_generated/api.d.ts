@@ -24,6 +24,7 @@ import type * as quizIdeas_workflows from "../quizIdeas/workflows.js";
 import type * as quizzes_mutations from "../quizzes/mutations.js";
 import type * as quizzes_queries from "../quizzes/queries.js";
 import type * as quizzes_validate from "../quizzes/validate.js";
+import type * as quizzes_validators from "../quizzes/validators.js";
 import type * as researchPacks_mutations from "../researchPacks/mutations.js";
 import type * as researchPacks_queries from "../researchPacks/queries.js";
 import type * as researchPacks_utils from "../researchPacks/utils.js";
@@ -63,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   "quizzes/mutations": typeof quizzes_mutations;
   "quizzes/queries": typeof quizzes_queries;
   "quizzes/validate": typeof quizzes_validate;
+  "quizzes/validators": typeof quizzes_validators;
   "researchPacks/mutations": typeof researchPacks_mutations;
   "researchPacks/queries": typeof researchPacks_queries;
   "researchPacks/utils": typeof researchPacks_utils;

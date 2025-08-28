@@ -15,22 +15,22 @@ export default function RuntimeQuiz() {
   const { slug } = useParams();
   const data = useQuery(
     api.quizzes.queries.getRuntimeReleaseBySlug,
-    slug ? { slug } : { slug: undefined }
+    slug ? { slug } : { slug: undefined },
   );
 
   // Derive payload type-safely; safe when data is undefined/null
   const payload = (data && data.payload) as QuizReleasePayload | undefined;
 
   // Bind to runtime store
-  const phase = useQuizRuntimeStore(s => s.phase);
-  const currentIndex = useQuizRuntimeStore(s => s.currentIndex);
-  const answers = useQuizRuntimeStore(s => s.answers);
-  const initialize = useQuizRuntimeStore(s => s.initialize);
-  const start = useQuizRuntimeStore(s => s.start);
-  const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
-  const next = useQuizRuntimeStore(s => s.next);
-  const back = useQuizRuntimeStore(s => s.back);
-  const skipLeadGate = useQuizRuntimeStore(s => s.skipLeadGate);
+  const phase = useQuizRuntimeStore((s) => s.phase);
+  const currentIndex = useQuizRuntimeStore((s) => s.currentIndex);
+  const answers = useQuizRuntimeStore((s) => s.answers);
+  const initialize = useQuizRuntimeStore((s) => s.initialize);
+  const start = useQuizRuntimeStore((s) => s.start);
+  const setAnswer = useQuizRuntimeStore((s) => s.setAnswer);
+  const next = useQuizRuntimeStore((s) => s.next);
+  const back = useQuizRuntimeStore((s) => s.back);
+  const skipLeadGate = useQuizRuntimeStore((s) => s.skipLeadGate);
 
   // Initialize when the active release changes (stable by releaseId).
   const releaseId = data?.releaseId;
@@ -85,7 +85,7 @@ export default function RuntimeQuiz() {
           <QuestionBody
             question={q}
             value={currentAnswer}
-            onChange={val => setAnswer(currentIndex, val)}
+            onChange={(val) => setAnswer(currentIndex, val)}
           />
         </div>
 
@@ -99,13 +99,11 @@ export default function RuntimeQuiz() {
           <button
             className="inline-flex items-center rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
             onClick={next}
-            disabled={(() => {
-              if (currentAnswer === null) {
-                return !isQuestionSkippable(q);
-              }
-              const res = validateAnswerForQuestion(q, currentAnswer);
-              return !res.valid;
-            })()}
+            disabled={
+              currentAnswer === null
+                ? !isQuestionSkippable(q)
+                : !validateAnswerForQuestion(q, currentAnswer).valid
+            }
           >
             Next
           </button>

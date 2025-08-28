@@ -54,6 +54,16 @@ export const upsertDraft = mutation({
       .unique();
 
     if (existing) {
+      // If payload is unchanged, do not bump updatedAt (avoid publish race with autosave)
+      const prevCanonical = stringify(existing.payload);
+      const nextCanonical = stringify(parsed.data);
+      if (prevCanonical === nextCanonical) {
+        return {
+          ok: true as const,
+          draftId: existing._id,
+          updatedAt: existing.updatedAt,
+        };
+      }
       await ctx.db.patch(existing._id, {
         payload: parsed.data,
         updatedAt,

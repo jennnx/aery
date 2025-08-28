@@ -15,7 +15,10 @@ import {
   Info,
   ArrowRight,
 } from "lucide-react";
-import { AISparkleMicro, AISparkleMini } from "@/components/icons/ai-sparkle";
+import {
+  AISparkleMicro,
+  AISparkleMini,
+} from "@/components/onboarding/icons/ai-sparkle";
 import { cn } from "@aery/ui/lib/utils";
 import { RegenerateDialog } from "@/components/onboarding/common/regenerate-dialog";
 import { useMutation } from "convex/react";

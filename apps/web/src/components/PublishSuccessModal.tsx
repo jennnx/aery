@@ -15,7 +15,6 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   version: number | null;
   releaseId: string | null;
-  previewUrl?: string | null;
 };
 
 export default function PublishSuccessModal({
@@ -23,7 +22,6 @@ export default function PublishSuccessModal({
   onOpenChange,
   version,
   releaseId,
-  previewUrl,
 }: Props) {
   const handleCopyReleaseId = useCallback(async () => {
     if (!releaseId) return;
@@ -34,16 +32,6 @@ export default function PublishSuccessModal({
       // ignore
     }
   }, [releaseId]);
-
-  const handleCopyLink = useCallback(async () => {
-    if (!previewUrl) return;
-    try {
-      await navigator.clipboard.writeText(previewUrl);
-      toast.success("Copied preview link");
-    } catch {
-      // ignore
-    }
-  }, [previewUrl]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -71,31 +59,9 @@ export default function PublishSuccessModal({
               </Button>
             </div>
           ) : null}
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">
-              Preview your running quiz:
-            </span>
-            {previewUrl ? (
-              <a
-                href={previewUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary underline underline-offset-4"
-              >
-                Open preview
-              </a>
-            ) : (
-              <span className="text-sm">Preview link coming soon</span>
-            )}
-          </div>
         </div>
         <DialogFooter>
           <div className="flex gap-2">
-            {previewUrl ? (
-              <Button variant="secondary" onClick={handleCopyLink}>
-                Copy link
-              </Button>
-            ) : null}
             <Button onClick={() => onOpenChange(false)}>Close</Button>
           </div>
         </DialogFooter>

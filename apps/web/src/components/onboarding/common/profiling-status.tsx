@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CheckCircle2, ChevronDown } from "lucide-react";
-import { AISparkleMini } from "../../icons/ai-sparkle";
+import { AISparkleMini } from "@/components/onboarding/icons/ai-sparkle";
 
 // Types kept explicit for clarity across states
 export type ProfilingState = "idle" | "running" | "success" | "error";
