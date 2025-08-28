@@ -36,10 +36,10 @@ function getQuestionTypeLabel(q: Question) {
 }
 
 export default function QuestionsPanel() {
-  const draft = useQuizDraftStore((s) => s.draft);
-  const addQuestion = useQuizDraftStore((s) => s.addQuestion);
-  const selectQuestion = useCanvasStore((s) => s.selectQuestion);
-  const selectedQuestionId = useCanvasStore((s) => s.selectedQuestionId);
+  const draft = useQuizDraftStore(s => s.draft);
+  const addQuestion = useQuizDraftStore(s => s.addQuestion);
+  const selectQuestion = useCanvasStore(s => s.selectQuestion);
+  const selectedQuestionId = useCanvasStore(s => s.selectedQuestionId);
   const questions: Array<Question> = useMemo(() => draft?.Q ?? [], [draft]);
 
   const handleAdd = (type: "single" | "multi" | "likert" | "shortText") => {
@@ -66,14 +66,16 @@ export default function QuestionsPanel() {
                 <span className="text-xs font-medium text-gray-500">
                   Q{index + 1}
                 </span>
-                {question.required && (
-                  <Badge variant="secondary" className="text-xs">
-                    Required
+                {!question.required && (
+                  <Badge variant="outline" className="text-xs">
+                    Optional
                   </Badge>
                 )}
               </div>
               <p className="text-sm truncate">
-                {question.prompt?.trim() ? question.prompt : "Untitled question"}
+                {question.prompt?.trim()
+                  ? question.prompt
+                  : "Untitled question"}
               </p>
               <div className="flex items-center gap-1 mt-1">
                 <div className="text-gray-400">
