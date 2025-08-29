@@ -15,13 +15,23 @@ import { api } from "@aery/backend/_generated/api";
  */
 export function useHydrateDraft(quizId: Id<"quizzes">) {
   // Data + store
-  const init = useQuizDraftStore(s => s.init);
+  const init = useQuizDraftStore((s) => s.init);
+  const storeQuizId = useQuizDraftStore((s) => s.quizId);
+  const storeHasDraft = useQuizDraftStore((s) => s.draft !== null);
   const hydratedForQuizIdRef = useRef<Id<"quizzes"> | null>(null);
   const serverResponse = useQuery(api.quizzes.queries.getDraft, { quizId });
 
   useEffect(() => {
-    // If we already hydrated once, do nothing.
-    if (hydratedForQuizIdRef.current === quizId) return;
+    // If the store already holds this quiz with a draft, don't rehydrate (avoid clobbering edits).
+    if (storeQuizId === quizId && storeHasDraft) {
+      hydratedForQuizIdRef.current = quizId;
+      return;
+    }
+
+    // Per-mount idempotence: don't hydrate twice for the same quizId within this component's lifecycle.
+    if (hydratedForQuizIdRef.current === quizId) {
+      return;
+    }
 
     // Wait until server query resolves.
     // undefined == loading, null == resolved and no server data
@@ -68,5 +78,5 @@ export function useHydrateDraft(quizId: Id<"quizzes">) {
     });
     hydratedForQuizIdRef.current = quizId;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quizId, serverResponse]);
+  }, [quizId, serverResponse, storeQuizId, storeHasDraft]);
 }

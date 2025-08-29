@@ -261,6 +261,12 @@ export const LeadGateSchema = z
     enabled: z.boolean(),
     required: z.boolean(),
     fields: z.array(z.enum(["email", "name", "phone"])),
+    // Placement control: show the lead gate before the question at this zero-based index.
+    // Use JSON-safe sentinel: null means "after the final question" (default).
+    // When provided, must be an integer in [0, Q.length - 1] (validated at publish), or null.
+    leadGateShowBeforeIndex: z
+      .union([z.number().int().min(0), z.null()])
+      .default(null),
     marketingConsent: z
       .object({ label: z.string(), required: z.boolean() })
       .optional(),
@@ -396,6 +402,7 @@ export const QuizReleasePayloadSchema = z
       {
         message:
           "leadGate.privacyLink required when marketingConsent.required is true",
+        path: ["leadGate", "privacyLink"],
       },
     ),
     results: ResultsConfigSchema,
@@ -421,6 +428,13 @@ export const QuizReleasePayloadSchema = z
           outcomes?: Array<unknown> | undefined;
           aiPredefined?: unknown;
           aiGenerated?: unknown;
+        };
+        Q: Array<unknown>;
+        C: {
+          leadGate?: {
+            enabled?: boolean;
+            leadGateShowBeforeIndex?: number | null;
+          };
         };
       },
       ctx: z.RefinementCtx,
@@ -464,6 +478,26 @@ export const QuizReleasePayloadSchema = z
             code: z.ZodIssueCode.custom,
             message: "aiGenerated.prompt required for ai-generated",
           });
+      }
+
+      // Lead gate placement validation: when enabled, index must be within [0, Q.length - 1],
+      // unless it is null (default => after last question).
+      const lead = val.C.leadGate;
+      if (lead?.enabled) {
+        const idx = lead.leadGateShowBeforeIndex ?? null;
+        if (idx !== null) {
+          const qLen = Array.isArray(val.Q) ? val.Q.length : 0;
+          if (
+            !(Number.isInteger(idx) && idx >= 0 && idx <= Math.max(0, qLen - 1))
+          ) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ["C", "leadGate", "leadGateShowBeforeIndex"],
+              message:
+                "leadGateShowBeforeIndex must be an integer within [0, Q.length - 1] when leadGate.enabled is true, or null (after last question)",
+            });
+          }
+        }
       }
     },
   );

@@ -15,8 +15,8 @@ export default function TopFloatingBar({
   onPublishClick,
   publishDisabled,
 }: Props) {
-  const activeTab = useCanvasStore(s => s.activeTab);
-  const setActiveTab = useCanvasStore(s => s.setActiveTab);
+  const activeTab = useCanvasStore((s) => s.activeTab);
+  const setActiveTab = useCanvasStore((s) => s.setActiveTab);
 
   return (
     <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between">
@@ -47,7 +47,16 @@ export default function TopFloatingBar({
       <Card className="shadow-lg border-0 bg-white/95 backdrop-blur">
         <Tabs
           value={activeTab}
-          onValueChange={v => setActiveTab(v as typeof activeTab)}
+          onValueChange={(v) => {
+            if (
+              v === "build" ||
+              v === "logic" ||
+              v === "leads" ||
+              v === "settings"
+            ) {
+              setActiveTab(v);
+            }
+          }}
           className="p-1"
         >
           <TabsList className="grid w-full grid-cols-4 bg-transparent">
@@ -98,7 +107,7 @@ export default function TopFloatingBar({
             Publish
           </Button>
           <Avatar className="h-8 w-8">
-            <AvatarFallback className="bg-gradient-to-br from-green-400 to-blue-500 text-white">
+            <AvatarFallback className="bg-primary text-primary-foreground">
               JD
             </AvatarFallback>
           </Avatar>

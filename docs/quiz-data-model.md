@@ -43,6 +43,7 @@ Top-level (conceptual) structure:
       "enabled": true,
       "required": false,
       "fields": ["email", "name"],
+      "leadGateShowBeforeIndex": 2,
       "marketingConsent": { "label": "I agree to receive updates", "required": false },
       "privacyLink": "https://example.com/privacy"
     },
@@ -252,7 +253,10 @@ If any eligibility (programmatic or AI) is configured, `results.ineligible` must
 
 Notes:
 
-- Lead gate appears **before results**. If optional, show **Skip** and proceed.
+- Lead gate placement: `leadGate.leadGateShowBeforeIndex: number | null` controls where the capture form appears in the flow.
+  - Zero-based index; shown before `Q[index]` when a finite integer is provided.
+  - `null` (default) means after the final question (i.e., before results).
+  - Publish-time validation: when `leadGate.enabled` is true, the index must be either an integer within `[0, Q.length - 1]` or `null`.
 - Minimal theming (brand color only) in v0.
 - Lead scoring configuration lives in the immutable Release payload (`V.C.leadScoring`). The runtime may compute and persist a score after a submission is finalized; schema storage is out of scope for v0 and may be added later.
 
@@ -641,6 +645,7 @@ Publishing must **fail** unless all applicable checks pass:
   - `leadGate.fields` ⊆ { `email`, `name`, `phone` }
   - `marketingConsent` is boolean; `privacyLink` optional
   - If `enabled` ⇒ `fields.length > 0`
+  - If `enabled` ⇒ `leadGateShowBeforeIndex` ∈ `[0, Q.length - 1]` or `null` (for “after last”)
   - If `marketingConsent.required` ⇒ `privacyLink` present
   - Email/phone formats validated (RFC 5322-lite / E.164-lite)
 

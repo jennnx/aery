@@ -45,13 +45,13 @@ type DraftStoreActions = {
   resetToServer: (payload: QuizDraftPayload, updatedAt?: number) => void;
   // Question lifecycle
   addQuestion: (
-    kind: "single" | "multi" | "likert" | "shortText"
+    kind: "single" | "multi" | "likert" | "shortText",
   ) => string | null;
   updatePrompt: (questionId: string, prompt: string) => void;
   setOptional: (questionId: string, optional: boolean) => void;
   convertQuestionType: (
     questionId: string,
-    target: "multiple-choice" | "short-text" | "number" | "likert"
+    target: "multiple-choice" | "short-text" | "number" | "likert",
   ) => void;
   setMultiple: (questionId: string, enable: boolean) => void;
   addOption: (questionId: string, label?: string) => void;
@@ -69,6 +69,14 @@ type DraftStoreActions = {
   setNumberMinValue: (questionId: string, value: number | undefined) => void;
   setNumberMaxValue: (questionId: string, value: number | undefined) => void;
   setNumberInteger: (questionId: string, integer: boolean) => void;
+  // Lead gate config
+  setLeadGateEnabled: (enabled: boolean) => void;
+  setLeadGateRequired: (required: boolean) => void;
+  setLeadGateFields: (fields: Array<"email" | "name" | "phone">) => void;
+  setLeadGateShowBeforeIndex: (index: number | null) => void;
+  setLeadGateMarketingConsentRequired: (required: boolean) => void;
+  setLeadGateMarketingConsentLabel: (label: string) => void;
+  setLeadGatePrivacyLink: (url: string | undefined) => void;
 };
 
 type DraftStore = DraftStoreState & DraftStoreActions;
@@ -79,7 +87,7 @@ function generateQuestionId(): string {
 
 function createDefaultQuestion(
   kind: "single" | "multi" | "likert" | "shortText",
-  id: string
+  id: string,
 ): Question {
   const base = {
     id,
@@ -128,6 +136,57 @@ function createDefaultQuestion(
   } as unknown as Question;
 }
 
+// ===== Lead gate helpers (DRY) =====
+type LeadGateFields = Array<"email" | "name" | "phone">;
+type LeadGateConfig = {
+  enabled: boolean;
+  required: boolean;
+  fields: LeadGateFields;
+  leadGateShowBeforeIndex: number | null;
+  marketingConsent?: { label: string; required: boolean };
+  privacyLink?: string;
+};
+
+function getLeadGateConfig(draft: QuizDraftPayload | null): LeadGateConfig {
+  const lg = draft?.C?.leadGate;
+  const rawIdx = (lg as unknown as { leadGateShowBeforeIndex?: unknown })
+    ?.leadGateShowBeforeIndex;
+  const idx =
+    typeof rawIdx === "number" && Number.isFinite(rawIdx)
+      ? Math.max(0, Math.floor(rawIdx))
+      : null;
+  return {
+    enabled: lg?.enabled ?? false,
+    required: lg?.required ?? false,
+    fields: (lg?.fields ?? []) as LeadGateFields,
+    leadGateShowBeforeIndex: idx,
+    marketingConsent: lg?.marketingConsent,
+    privacyLink: lg?.privacyLink,
+  };
+}
+
+function updateLeadGate(
+  updater:
+    | Partial<LeadGateConfig>
+    | ((prev: LeadGateConfig) => Partial<LeadGateConfig> | LeadGateConfig),
+): void {
+  const st = useQuizDraftStore.getState();
+  const d = st.draft;
+  if (!d) return;
+  const prev = getLeadGateConfig(d);
+  const patch: Partial<LeadGateConfig> | LeadGateConfig =
+    typeof updater === "function"
+      ? (
+          updater as (
+            p: LeadGateConfig,
+          ) => Partial<LeadGateConfig> | LeadGateConfig
+        )(prev)
+      : updater;
+  const next: LeadGateConfig = { ...prev, ...patch } as LeadGateConfig;
+  const C = { ...(d.C ?? {}), leadGate: next } as QuizDraftPayload["C"];
+  useQuizDraftStore.getState().setStatePatch({ C });
+}
+
 export const useQuizDraftStore = create<DraftStore>(
   () =>
     ({
@@ -154,13 +213,13 @@ export const useQuizDraftStore = create<DraftStore>(
             storageKey(quizId),
             payload,
             lastSavedAt ?? Date.now(),
-            (hydratedFrom ?? "server") as "local" | "server"
+            (hydratedFrom ?? "server") as "local" | "server",
           );
         }
       },
 
       // Internal, do not use directly outside of this file
-      setStatePatch: patch => {
+      setStatePatch: (patch) => {
         // Merge partial updates into the draft and mark dirty.
         const { draft } = useQuizDraftStore.getState();
         const next: QuizDraftPayload | null = draft
@@ -176,7 +235,7 @@ export const useQuizDraftStore = create<DraftStore>(
         // Local/remote persistence is handled by useDraftPersistence hook
       },
 
-      registerSaver: fn => {
+      registerSaver: (fn) => {
         // Provide server persistence implementation to the store.
         registeredSaveFn = fn;
       },
@@ -206,7 +265,7 @@ export const useQuizDraftStore = create<DraftStore>(
               storageKey(quizId),
               draft,
               res.updatedAt,
-              "server"
+              "server",
             );
             return { success: true, updatedAt: res.updatedAt };
           }
@@ -245,13 +304,13 @@ export const useQuizDraftStore = create<DraftStore>(
             storageKey(quizId),
             payload,
             updatedAt ?? Date.now(),
-            "server"
+            "server",
           );
         }
       },
 
       // ===== Granular question actions =====
-      addQuestion: kind => {
+      addQuestion: (kind) => {
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return null;
@@ -265,8 +324,8 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
-          q.id === questionId ? ({ ...q, prompt } as typeof q) : q
+        const Q = (d.Q ?? []).map((q) =>
+          q.id === questionId ? ({ ...q, prompt } as typeof q) : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -275,8 +334,8 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
-          q.id === questionId ? ({ ...q, required: !optional } as typeof q) : q
+        const Q = (d.Q ?? []).map((q) =>
+          q.id === questionId ? ({ ...q, required: !optional } as typeof q) : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -286,7 +345,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q => {
+        const Q = (d.Q ?? []).map((q) => {
           if (q.id !== questionId) return q;
           if (target === "multiple-choice") {
             const existingOptions = ((
@@ -348,7 +407,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q => {
+        const Q = (d.Q ?? []).map((q) => {
           if (q.id !== questionId) return q;
           if (enable) {
             // Convert to multi from single
@@ -387,7 +446,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q => {
+        const Q = (d.Q ?? []).map((q) => {
           if (q.id !== questionId) return q;
           const current = ((
             q as unknown as { options?: Array<{ id: string; label: string }> }
@@ -405,7 +464,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q => {
+        const Q = (d.Q ?? []).map((q) => {
           if (q.id !== questionId) return q;
           const current = ((
             q as unknown as { options?: Array<{ id: string; label: string }> }
@@ -423,7 +482,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q => {
+        const Q = (d.Q ?? []).map((q) => {
           if (q.id !== questionId) return q;
           const current = ((
             q as unknown as { options?: Array<{ id: string; label: string }> }
@@ -432,7 +491,7 @@ export const useQuizDraftStore = create<DraftStore>(
             label: string;
           }>;
           const options = current.map((o, i) =>
-            i === index ? { ...o, label } : o
+            i === index ? { ...o, label } : o,
           );
           return { ...q, options } as typeof q;
         });
@@ -443,7 +502,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -456,7 +515,7 @@ export const useQuizDraftStore = create<DraftStore>(
                   allowNullIfOptional: allow,
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -465,7 +524,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -481,7 +540,7 @@ export const useQuizDraftStore = create<DraftStore>(
                   minSelections: Math.max(0, value),
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -490,7 +549,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -506,7 +565,7 @@ export const useQuizDraftStore = create<DraftStore>(
                   maxSelections: Math.max(0, value),
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -515,7 +574,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -528,7 +587,7 @@ export const useQuizDraftStore = create<DraftStore>(
                   min: value,
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -537,7 +596,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -550,7 +609,7 @@ export const useQuizDraftStore = create<DraftStore>(
                   max: value,
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -559,7 +618,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q => {
+        const Q = (d.Q ?? []).map((q) => {
           if (q.id !== questionId) return q;
           const isShortText =
             (q as unknown as { type?: string }).type === "shortText";
@@ -579,7 +638,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -589,7 +648,7 @@ export const useQuizDraftStore = create<DraftStore>(
                   minLength: Math.max(0, value),
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -598,7 +657,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -608,7 +667,7 @@ export const useQuizDraftStore = create<DraftStore>(
                   maxLength: Math.max(0, value),
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -617,7 +676,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -627,7 +686,7 @@ export const useQuizDraftStore = create<DraftStore>(
                   pattern,
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -636,7 +695,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -646,7 +705,7 @@ export const useQuizDraftStore = create<DraftStore>(
                   minValue: value,
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -655,7 +714,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -665,7 +724,7 @@ export const useQuizDraftStore = create<DraftStore>(
                   maxValue: value,
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
@@ -674,7 +733,7 @@ export const useQuizDraftStore = create<DraftStore>(
         const st = useQuizDraftStore.getState();
         const d = st.draft;
         if (!d) return;
-        const Q = (d.Q ?? []).map(q =>
+        const Q = (d.Q ?? []).map((q) =>
           q.id === questionId
             ? ({
                 ...q,
@@ -684,19 +743,60 @@ export const useQuizDraftStore = create<DraftStore>(
                   integer,
                 },
               } as typeof q)
-            : q
+            : q,
         );
         useQuizDraftStore.getState().setStatePatch({ Q });
       },
-    }) as DraftStore
+
+      // ===== Lead gate configuration actions =====
+      setLeadGateEnabled: (enabled) => updateLeadGate({ enabled }),
+
+      setLeadGateRequired: (required) => updateLeadGate({ required }),
+
+      setLeadGateFields: (fields) =>
+        updateLeadGate({
+          fields: Array.from(new Set(fields)) as LeadGateFields,
+        }),
+
+      setLeadGateShowBeforeIndex: (index) => {
+        if (index === null) {
+          updateLeadGate({ leadGateShowBeforeIndex: null });
+          return;
+        }
+        const qLen = useQuizDraftStore.getState().draft?.Q?.length ?? 0;
+        const safe = Math.max(
+          0,
+          Math.min(Math.floor(index), Math.max(0, qLen - 1)),
+        );
+        updateLeadGate({ leadGateShowBeforeIndex: safe });
+      },
+
+      setLeadGateMarketingConsentRequired: (required) =>
+        updateLeadGate((prev) => ({
+          marketingConsent: {
+            label: prev.marketingConsent?.label ?? "",
+            required,
+          },
+        })),
+
+      setLeadGateMarketingConsentLabel: (label) =>
+        updateLeadGate((prev) => ({
+          marketingConsent: {
+            label,
+            required: prev.marketingConsent?.required ?? false,
+          },
+        })),
+
+      setLeadGatePrivacyLink: (url) => updateLeadGate({ privacyLink: url }),
+    }) as DraftStore,
 );
 
 // Derived selector: memoized selected question combining canvas + draft stores
 export function useSelectedQuestion(): Question | null {
-  const draft = useQuizDraftStore(s => s.draft);
-  const selectedId = useCanvasStore(s => s.selectedQuestionId);
+  const draft = useQuizDraftStore((s) => s.draft);
+  const selectedId = useCanvasStore((s) => s.selectedQuestionId);
   return useMemo(
-    () => (draft?.Q ?? []).find(q => q.id === selectedId) ?? null,
-    [draft, selectedId]
+    () => (draft?.Q ?? []).find((q) => q.id === selectedId) ?? null,
+    [draft, selectedId],
   );
 }

@@ -27,7 +27,7 @@
     "@ai-sdk/openai": "^2.0.14",
     "@convex-dev/workflow": "^0.2.5",
     "ai": "^5.0.14",
-    "convex": "^1.25.4",
+    "convex": "^1.26.2",
     "convex-helpers": "^0.1.103",
     "fast-json-stable-stringify": "^2.1.0",
     "google^1": "link:@ai-sdk/google^1",

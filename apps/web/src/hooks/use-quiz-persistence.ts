@@ -14,9 +14,9 @@ const CLOUD_SAVE_DELAY_MS = 10000;
  * - Uses useDebounce on a small watched object to keep the effect simple and resilient to ref changes.
  */
 export function useQuizPersistence() {
-  const draft = useQuizDraftStore(s => s.draft);
-  const dirty = useQuizDraftStore(s => s.dirty);
-  const quizId = useQuizDraftStore(s => s.quizId);
+  const draft = useQuizDraftStore((s) => s.draft);
+  const dirty = useQuizDraftStore((s) => s.dirty);
+  const quizId = useQuizDraftStore((s) => s.quizId);
   const setState = useQuizDraftStore.setState;
 
   const cloudTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -40,14 +40,15 @@ export function useQuizPersistence() {
         // Ensure we call a fresh saver from the store in case of stale closure
         useQuizDraftStore.getState().forceSave();
       }, CLOUD_SAVE_DELAY_MS);
-    } catch {
+    } catch (e) {
+      console.debug("Local save failed", e);
       setState({ status: "error", error: "Local save failed" });
     }
   };
 
   const debounced = useDebounce(
     { draft, dirty, quizId },
-    LOCAL_SAVE_DEBOUNCE_MS
+    LOCAL_SAVE_DEBOUNCE_MS,
   );
 
   useEffect(() => {

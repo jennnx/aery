@@ -52,10 +52,15 @@ export function writeLocalSnapshot(
   if (typeof window === "undefined") return;
   try {
     const ts =
-      typeof updatedAt === "number" && Number.isFinite(updatedAt) && updatedAt > 0
+      typeof updatedAt === "number" &&
+      Number.isFinite(updatedAt) &&
+      updatedAt > 0
         ? updatedAt
         : Date.now();
-    window.localStorage.setItem(key, JSON.stringify({ payload, updatedAt: ts, source }));
+    window.localStorage.setItem(
+      key,
+      JSON.stringify({ payload, updatedAt: ts, source }),
+    );
   } catch {
     // ignore quota errors
   }

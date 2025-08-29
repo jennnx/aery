@@ -30,17 +30,39 @@ function getQuestionTypeIcon(q: Question) {
 function getQuestionTypeLabel(q: Question) {
   if (q.type === "single") return "Single Choice";
   if (q.type === "multi") return "Multi Select";
-  if (q.type === "likert") return "Likert Scale";
+  if (q.type === "likert") return "Number Scale";
   if (q.type === "shortText") return q.subtype === "number" ? "Number" : "Text";
   return "Unknown";
 }
 
 export default function QuestionsPanel() {
-  const draft = useQuizDraftStore(s => s.draft);
-  const addQuestion = useQuizDraftStore(s => s.addQuestion);
-  const selectQuestion = useCanvasStore(s => s.selectQuestion);
-  const selectedQuestionId = useCanvasStore(s => s.selectedQuestionId);
+  const draft = useQuizDraftStore((s) => s.draft);
+  const addQuestion = useQuizDraftStore((s) => s.addQuestion);
+  const selectQuestion = useCanvasStore((s) => s.selectQuestion);
+  const jumpToBuildQuestion = useCanvasStore((s) => s.jumpToBuildQuestion);
+  const jumpToLeads = useCanvasStore((s) => s.jumpToLeads);
+  const selectedQuestionId = useCanvasStore((s) => s.selectedQuestionId);
+  const activeTab = useCanvasStore((s) => s.activeTab);
+  const isLeads = activeTab === "leads";
+  const leadGate = draft?.C?.leadGate;
   const questions: Array<Question> = useMemo(() => draft?.Q ?? [], [draft]);
+
+  type Item = { kind: "question"; question: Question } | { kind: "lead" };
+  const items: Array<Item> = useMemo(() => {
+    const arr: Array<Item> = questions.map((q) => ({
+      kind: "question",
+      question: q,
+    }));
+    {
+      const idxRaw = leadGate?.leadGateShowBeforeIndex ?? null;
+      const insertAt =
+        idxRaw === null
+          ? arr.length
+          : Math.max(0, Math.min(arr.length, Number(idxRaw)));
+      arr.splice(insertAt, 0, { kind: "lead" });
+    }
+    return arr;
+  }, [questions, leadGate?.leadGateShowBeforeIndex]);
 
   const handleAdd = (type: "single" | "multi" | "likert" | "shortText") => {
     const id = addQuestion(type);
@@ -50,44 +72,90 @@ export default function QuestionsPanel() {
   return (
     <Card className="w-80 bg-white/95 backdrop-blur shadow-lg border-0 flex flex-col relative z-10">
       <div className="flex-1 overflow-y-auto p-2">
-        {questions.map((question, index) => (
-          <div
-            key={question.id}
-            className={`group flex items-center gap-2 p-3 rounded-lg mb-2 cursor-pointer transition-colors ${
-              selectedQuestionId === question.id
-                ? "bg-blue-50 border border-blue-200"
-                : "hover:bg-gray-50"
-            }`}
-            onClick={() => selectQuestion(question.id)}
-          >
-            <GripVertical className="h-4 w-4 text-gray-400" />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-medium text-gray-500">
-                  Q{index + 1}
-                </span>
-                {!question.required && (
-                  <Badge variant="outline" className="text-xs">
-                    Optional
-                  </Badge>
-                )}
-              </div>
-              <p className="text-sm truncate">
-                {question.prompt?.trim()
-                  ? question.prompt
-                  : "Untitled question"}
-              </p>
-              <div className="flex items-center gap-1 mt-1">
-                <div className="text-gray-400">
-                  {getQuestionTypeIcon(question)}
+        {items.map((item, idx) => {
+          if (item.kind === "lead") {
+            return (
+              <div
+                key="lead-gate"
+                className={`group flex items-center gap-2 p-3 rounded-lg mb-2 transition-colors ${
+                  isLeads
+                    ? "bg-pink-50 border border-pink-200"
+                    : "bg-white hover:bg-gray-50"
+                }`}
+                onClick={() => {
+                  if (!isLeads) jumpToLeads();
+                }}
+              >
+                <GripVertical className="h-4 w-4 text-gray-400" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-medium text-gray-500">
+                      Lead Capture
+                    </span>
+                    {leadGate?.enabled ? null : (
+                      <Badge variant="outline" className="text-xs">
+                        Disabled
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-sm truncate text-gray-700">
+                    Lead gate will appear here
+                  </p>
                 </div>
-                <span className="text-xs text-gray-500">
-                  {getQuestionTypeLabel(question)}
-                </span>
+              </div>
+            );
+          }
+          const question = item.question;
+          const questionNumber =
+            items.slice(0, idx).filter((it) => it.kind === "question").length +
+            1;
+          const selected = !isLeads && selectedQuestionId === question.id;
+          return (
+            <div
+              key={question.id}
+              className={`group flex items-center gap-2 p-3 rounded-lg mb-2 ${
+                selected
+                  ? "bg-blue-50 border border-blue-200"
+                  : "hover:bg-gray-50"
+              } ${isLeads ? "cursor-default" : "cursor-pointer"}`}
+              onClick={() => {
+                if (isLeads) {
+                  // Jump to Build tab focused on this question
+                  jumpToBuildQuestion(question.id);
+                } else {
+                  selectQuestion(question.id);
+                }
+              }}
+            >
+              <GripVertical className="h-4 w-4 text-gray-400" />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-xs font-medium text-gray-500">
+                    Q{questionNumber}
+                  </span>
+                  {!question.required && (
+                    <Badge variant="outline" className="text-xs">
+                      Optional
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-sm truncate">
+                  {question.prompt?.trim()
+                    ? question.prompt
+                    : "Untitled question"}
+                </p>
+                <div className="flex items-center gap-1 mt-1">
+                  <div className="text-gray-400">
+                    {getQuestionTypeIcon(question)}
+                  </div>
+                  <span className="text-xs text-gray-500">
+                    {getQuestionTypeLabel(question)}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <div className="p-2 border-t border-gray-100 relative">
         <Menu.Root>
@@ -110,7 +178,7 @@ export default function QuestionsPanel() {
                   Multi Select
                 </Menu.Item>
                 <Menu.Item onClick={() => handleAdd("likert")}>
-                  Likert Scale
+                  Number Scale
                 </Menu.Item>
                 <Menu.Item onClick={() => handleAdd("shortText")}>
                   Short Text

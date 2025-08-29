@@ -23,6 +23,7 @@ type QuizRuntimeState = {
   answers: Array<Answer | null>;
   startedAt: number | null;
   completedAt: number | null;
+  leadGateCompleted: boolean;
 };
 
 type QuizRuntimeActions = {
@@ -31,6 +32,7 @@ type QuizRuntimeActions = {
   setAnswer: (index: number, answer: Answer | null) => void;
   next: () => void;
   back: () => void;
+  completeLeadGate: () => void;
   skipLeadGate: () => void;
   reset: () => void;
 };
@@ -47,6 +49,11 @@ function leadGateEnabled(payload: QuizReleasePayload): boolean {
   return Boolean(payload.C.leadGate?.enabled);
 }
 
+function leadGateIndex(payload: QuizReleasePayload): number | null {
+  const idx = payload.C.leadGate?.leadGateShowBeforeIndex;
+  return idx === undefined ? null : idx;
+}
+
 export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
   payload: null,
   phase: null,
@@ -54,6 +61,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
   answers: [],
   startedAt: null,
   completedAt: null,
+  leadGateCompleted: false,
 
   initialize: (payload) => {
     const hasWelcome = Boolean(payload.C?.welcome);
@@ -64,12 +72,23 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
       answers: buildInitialAnswers(payload),
       startedAt: hasWelcome ? null : Date.now(),
       completedAt: null,
+      leadGateCompleted: false,
     });
   },
 
   start: () => {
     const state = get();
     if (!state.payload) return;
+    const lgIdx = leadGateIndex(state.payload);
+    if (
+      leadGateEnabled(state.payload) &&
+      !state.leadGateCompleted &&
+      lgIdx === 0
+    ) {
+      // Show lead gate before first question
+      set({ phase: "leadGate", currentIndex: 0, startedAt: Date.now() });
+      return;
+    }
     set({ phase: "inProgress", currentIndex: 0, startedAt: Date.now() });
   },
 
@@ -87,11 +106,28 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
 
     if (phase === "inProgress") {
       const lastIndex = payload.Q.length - 1;
-      if (currentIndex < lastIndex) {
-        set({ currentIndex: currentIndex + 1 });
+      const nextIndex = currentIndex + 1;
+      // If we have more questions and the lead gate is positioned before nextIndex, show it
+      const lgIdx = leadGateIndex(payload);
+      if (
+        leadGateEnabled(payload) &&
+        !state.leadGateCompleted &&
+        lgIdx !== null &&
+        nextIndex === lgIdx
+      ) {
+        set({ phase: "leadGate", currentIndex: lgIdx });
         return;
       }
-      if (leadGateEnabled(payload)) {
+      if (currentIndex < lastIndex) {
+        set({ currentIndex: nextIndex });
+        return;
+      }
+      // We're past the last question; check if we should show the lead gate after last
+      if (
+        leadGateEnabled(payload) &&
+        !state.leadGateCompleted &&
+        lgIdx === null
+      ) {
         set({ phase: "leadGate" });
       } else {
         set({ phase: "result", completedAt: Date.now() });
@@ -100,7 +136,13 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
     }
 
     if (phase === "leadGate") {
-      set({ phase: "result", completedAt: Date.now() });
+      // Default continue handler moves to result if we were at end, otherwise back to question at currentIndex
+      const lastIndex = payload.Q.length - 1;
+      if (get().currentIndex > lastIndex) {
+        set({ phase: "result", completedAt: Date.now() });
+      } else {
+        set({ phase: "inProgress" });
+      }
     }
   },
 
@@ -116,29 +158,57 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
       return;
     }
     if (phase === "leadGate") {
-      if (payload)
-        set({ phase: "inProgress", currentIndex: payload.Q.length - 1 });
+      if (!payload) return;
+      const lgIdx = leadGateIndex(payload);
+      if (lgIdx === 0) {
+        set({ phase: "welcome" });
+        return;
+      }
+      const target = Math.max(
+        0,
+        Math.min(currentIndex - 1, payload.Q.length - 1),
+      );
+      set({ phase: "inProgress", currentIndex: target });
       return;
     }
     if (phase === "result") {
       if (payload) {
-        if (leadGateEnabled(payload)) {
-          set({ phase: "leadGate", completedAt: null });
-        } else {
-          set({
-            phase: "inProgress",
-            currentIndex: payload.Q.length - 1,
-            completedAt: null,
-          });
-        }
+        set({
+          phase: "inProgress",
+          currentIndex: payload.Q.length - 1,
+          completedAt: null,
+        });
       }
+    }
+  },
+
+  completeLeadGate: () => {
+    const state = get();
+    if (!state.payload) return;
+    const payload = state.payload;
+    const lastIndex = payload.Q.length - 1;
+    const lgIdx = leadGateIndex(payload);
+    // Mark completed so we don't re-enter the gate
+    set({ leadGateCompleted: true });
+    if (lgIdx === null || state.currentIndex > lastIndex) {
+      set({ phase: "result", completedAt: Date.now() });
+    } else {
+      set({ phase: "inProgress" });
     }
   },
 
   skipLeadGate: () => {
     const state = get();
     if (!state.payload) return;
-    set({ phase: "result", completedAt: Date.now() });
+    // For optional lead gates only; caller should ensure it's allowed
+    set({ leadGateCompleted: true });
+    const payload = state.payload;
+    const lastIndex = payload.Q.length - 1;
+    if (leadGateIndex(payload) === null || state.currentIndex > lastIndex) {
+      set({ phase: "result", completedAt: Date.now() });
+    } else {
+      set({ phase: "inProgress" });
+    }
   },
 
   reset: () => {
@@ -149,6 +219,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
       answers: [],
       startedAt: null,
       completedAt: null,
+      leadGateCompleted: false,
     });
   },
 }));

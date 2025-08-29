@@ -1,93 +1,49 @@
 import { Card } from "@aery/ui/components/card";
-import { Label } from "@aery/ui/components/label";
-import { Input } from "@aery/ui/components/input";
-import { Button } from "@aery/ui/components/button";
-import { useSelectedQuestion } from "@/hooks/use-quiz-draft-store";
+import { useCanvasStore } from "@/hooks/use-canvas-store";
+import {
+  useQuizDraftStore,
+  useSelectedQuestion,
+} from "@/hooks/use-quiz-draft-store";
+import BuildPreviewPanel from "@/components/canvas/previews/build-preview-panel";
+import LeadPreviewPanel from "@/components/canvas/previews/lead-preview-panel";
+import LogicPreviewPanel from "@/components/canvas/previews/logic-preview-panel";
 
 export default function PreviewPanel() {
+  const activeTab = useCanvasStore((s) => s.activeTab);
+  const leadGate = useQuizDraftStore((s) => s.draft?.C?.leadGate);
   const question = useSelectedQuestion();
+  const isLeads = activeTab === "leads";
+  const isLogic = activeTab === "logic";
+  const leadEnabled = Boolean(leadGate?.enabled);
+
   return (
-    <Card className="flex-1 bg-white/95 backdrop-blur shadow-lg border-0 flex flex-col">
+    <Card
+      className={`flex-1 backdrop-blur shadow-lg border-0 flex flex-col ${isLeads && !leadEnabled ? "bg-gray-50" : "bg-white/95"}`}
+    >
+      <div className="flex items-center justify-between p-3">
+        <div className="text-sm font-medium text-gray-600">
+          {isLeads
+            ? "Leads Preview"
+            : isLogic
+              ? "Logic Preview"
+              : "Question Preview"}
+        </div>
+        {isLeads && !leadEnabled ? (
+          <div className="text-xs text-gray-500">
+            Enable lead collection in the settings panel on the right
+          </div>
+        ) : null}
+      </div>
       <div className="flex-1 p-6 flex items-center justify-center">
-        {question && (
-          <div className="w-full max-w-md">
-            <div className="mb-6">
-              <Label className="text-lg mb-4 block">
-                {question.prompt?.trim() ? question.prompt : "Untitled question"}
-                {question.required && (
-                  <span className="text-red-500 ml-1">*</span>
-                )}
-              </Label>
-
-              {question.type === "single" && "options" in question && (
-                <div className="space-y-3">
-                  {question.options.map((option) => (
-                    <div
-                      key={option.id}
-                      className="flex items-center space-x-3"
-                    >
-                      <div className="w-4 h-4 border-2 border-gray-300 rounded-full" />
-                      <span>{option.label}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {question.type === "likert" && "validation" in question && (
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    {Array.from(
-                      {
-                        length:
-                          question.validation.max - question.validation.min + 1,
-                      },
-                      (_, i) => question.validation.min + i,
-                    ).map((value) => (
-                      <div
-                        key={value}
-                        className="flex flex-col items-center gap-2"
-                      >
-                        <div className="w-8 h-8 border-2 border-gray-300 rounded-full flex items-center justify-center">
-                          <span className="text-sm">{value}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex justify-between text-xs text-gray-500 mt-2">
-                    <span>Strongly Disagree</span>
-                    <span>Strongly Agree</span>
-                  </div>
-                </div>
-              )}
-
-              {question.type === "multi" && "options" in question && (
-                <div className="space-y-3">
-                  {question.options.map((option) => (
-                    <div
-                      key={option.id}
-                      className="flex items-center space-x-3"
-                    >
-                      <div className="w-4 h-4 border-2 border-gray-300 rounded" />
-                      <span>{option.label}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {question.type === "shortText" && (
-                <Input
-                  type={question.subtype === "number" ? "number" : "text"}
-                  placeholder={
-                    question.subtype === "number"
-                      ? "Enter a number..."
-                      : "Enter your answer..."
-                  }
-                  className="w-full"
-                />
-              )}
-            </div>
-
-            <Button className="w-full">Continue</Button>
+        {isLeads ? (
+          <LeadPreviewPanel disabled={!leadEnabled} />
+        ) : isLogic ? (
+          <LogicPreviewPanel />
+        ) : question ? (
+          <BuildPreviewPanel question={question} />
+        ) : (
+          <div className="text-sm text-gray-500">
+            Select a question to preview.
           </div>
         )}
       </div>

@@ -6,13 +6,13 @@ import { shallow } from "zustand/shallow";
 export default function SaveStatus() {
   const { hasDraft, status, dirty, lastSavedAt } = useStoreWithEqualityFn(
     useQuizDraftStore,
-    s => ({
+    (s) => ({
       hasDraft: s.draft !== null,
       status: s.status,
       dirty: s.dirty,
       lastSavedAt: s.lastSavedAt,
     }),
-    shallow
+    shallow,
   );
 
   if (!hasDraft) {

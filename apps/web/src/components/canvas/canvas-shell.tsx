@@ -14,7 +14,7 @@ export default function CanvasShell({
   publishDisabled,
 }: Props) {
   return (
-    <main className="h-screen w-full bg-slate-50 relative overflow-hidden" role="main">
+    <main className="h-screen w-full bg-slate-50 relative overflow-hidden">
       <GridBackground />
       <TopFloatingBar
         onPublishClick={onPublishClick}

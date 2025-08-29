@@ -14,6 +14,8 @@ type CanvasUiActions = {
   selectQuestion: (id: string | null) => void;
   setLeftPanelWidth: (px: number) => void;
   setRightPanelWidth: (px: number) => void;
+  jumpToBuildQuestion: (id: string) => void;
+  jumpToLeads: () => void;
 };
 
 export type CanvasStore = CanvasUiState & CanvasUiActions;
@@ -31,4 +33,7 @@ export const useCanvasStore = create<CanvasStore>((set) => ({
   selectQuestion: (id) => set({ selectedQuestionId: id }),
   setLeftPanelWidth: (px) => set({ leftPanelWidthPx: clampPx(px) }),
   setRightPanelWidth: (px) => set({ rightPanelWidthPx: clampPx(px) }),
+  jumpToBuildQuestion: (id) =>
+    set({ activeTab: "build", selectedQuestionId: id }),
+  jumpToLeads: () => set({ activeTab: "leads" }),
 }));

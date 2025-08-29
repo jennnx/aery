@@ -56,22 +56,22 @@ export default function Step4LeadCollection({
   const [leadCollectionEnabled, setLeadCollectionEnabled] = useStepState(
     "leadCollectionEnabled",
     data.leadCollectionEnabled,
-    updateData
+    updateData,
   );
   const [leadCollectionOptional, setLeadCollectionOptional] = useStepState(
     "leadCollectionOptional",
     data.leadCollectionOptional,
-    updateData
+    updateData,
   );
   const [selectedFields, setSelectedFields] = useStepState(
     "leadFields",
     data.leadFields,
-    updateData
+    updateData,
   );
   const [customFields, setCustomFields] = useStepState(
     "customFields",
     data.customFields,
-    updateData
+    updateData,
   );
 
   const [newFieldName, setNewFieldName] = useState("");
@@ -84,14 +84,17 @@ export default function Step4LeadCollection({
 
   const toggleFieldEnabled = useCallback(
     (fieldId: string) => {
-      setSelectedFields(prev => {
-        const prevSafe = prev ?? [];
-        return prevSafe.includes(fieldId)
-          ? prevSafe.filter(id => id !== fieldId)
-          : [...prevSafe, fieldId];
+      setSelectedFields((prev) => {
+        const s = new Set(prev ?? []);
+        if (s.has(fieldId)) {
+          s.delete(fieldId);
+        } else {
+          s.add(fieldId);
+        }
+        return Array.from(s);
       });
     },
-    [setSelectedFields]
+    [setSelectedFields],
   );
 
   const addCustomField = useCallback((): void => {
@@ -100,11 +103,11 @@ export default function Step4LeadCollection({
         id:
           typeof crypto !== "undefined" && "randomUUID" in crypto
             ? crypto.randomUUID()
-            : Date.now().toString(),
+            : `cf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         name: newFieldName.trim(),
         type: newFieldType,
       };
-      setCustomFields(prev => [...(prev ?? []), newField]);
+      setCustomFields((prev) => [...(prev ?? []), newField]);
       setNewFieldName("");
       setShowCustomFieldForm(false);
     }
@@ -112,11 +115,11 @@ export default function Step4LeadCollection({
 
   const removeCustomField = useCallback(
     (fieldId: string) => {
-      setCustomFields(prev =>
-        (prev ?? []).filter(field => field.id !== fieldId)
+      setCustomFields((prev) =>
+        (prev ?? []).filter((field) => field.id !== fieldId),
       );
     },
-    [setCustomFields]
+    [setCustomFields],
   );
 
   const predefinedFieldsMemo = useMemo(() => predefinedFields, []);
@@ -148,7 +151,7 @@ export default function Step4LeadCollection({
             />
 
             <div className="grid grid-cols-3 gap-2">
-              {predefinedFieldsMemo.map(field => {
+              {predefinedFieldsMemo.map((field) => {
                 const getFieldIcon = (id: string) => {
                   switch (id) {
                     case "email":
@@ -184,7 +187,7 @@ export default function Step4LeadCollection({
                 );
               })}
 
-              {(customFields ?? []).map(field => {
+              {(customFields ?? []).map((field) => {
                 const getCustomFieldIcon = (type: CustomField["type"]) => {
                   switch (type) {
                     case "email":
@@ -211,24 +214,18 @@ export default function Step4LeadCollection({
                     }
                     leftBadge={
                       <Button
+                        type="button"
+                        aria-label={`Remove ${field.name}`}
                         variant="ghost"
                         size="sm"
-                        leftBadge={
-                          <Button
-                            type="button"
-                            aria-label={`Remove ${field.name}`}
-                            variant="ghost"
-                            size="sm"
-                            onClick={e => {
-                              e.stopPropagation();
-                              removeCustomField(field.id);
-                            }}
-                            className="absolute -top-1 -left-1 h-4 w-4 p-0 bg-red-500 hover:bg-red-600 text-white rounded-full"
-                          >
-                            <X className="w-2 h-2" />
-                          </Button>
-                        }
-                      />
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeCustomField(field.id);
+                        }}
+                        className="absolute -top-1 -left-1 h-4 w-4 p-0 bg-red-500 hover:bg-red-600 text-white rounded-full"
+                      >
+                        <X className="w-2 h-2" />
+                      </Button>
                     }
                   />
                 );
@@ -251,12 +248,12 @@ export default function Step4LeadCollection({
                   <Input
                     placeholder="Field name"
                     value={newFieldName}
-                    onChange={e => setNewFieldName(e.target.value)}
+                    onChange={(e) => setNewFieldName(e.target.value)}
                     className="flex-1 text-xs"
                   />
                   <Select.Root
                     value={newFieldType}
-                    onValueChange={v =>
+                    onValueChange={(v) =>
                       setNewFieldType(v as CustomField["type"])
                     }
                   >
@@ -266,7 +263,7 @@ export default function Step4LeadCollection({
                     <Select.Portal>
                       <Select.Positioner>
                         <Select.Popup>
-                          {fieldTypes.map(type => (
+                          {fieldTypes.map((type) => (
                             <Select.Item
                               key={type.value}
                               value={type.value}

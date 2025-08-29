@@ -1,10 +1,11 @@
-import React from "react";
 import { Card } from "@aery/ui/components/card";
 import { Label } from "@aery/ui/components/label";
 import { Input } from "@aery/ui/components/input";
 import { Checkbox } from "@aery/ui/components/checkbox";
-// Select UI temporarily unused while actions are not implemented
+import { Select } from "@aery/ui/components/select";
 import type { Question } from "@aery/types";
+import { useCanvasStore } from "@/hooks/use-canvas-store";
+import LeadGateSettings from "@/components/canvas/details/lead-gate-settings";
 import SingleSettings from "./details/single-settings";
 import MultiSettings from "./details/multi-settings";
 import ShortTextSettings from "./details/short-text-settings";
@@ -23,10 +24,31 @@ function EmptyState() {
 }
 
 function CommonQuestionSettings({ question }: { question: Question }) {
-  const updatePrompt = useQuizDraftStore(s => s.updatePrompt);
-  const setOptional = useQuizDraftStore(s => s.setOptional);
+  const updatePrompt = useQuizDraftStore((s) => s.updatePrompt);
+  const setOptional = useQuizDraftStore((s) => s.setOptional);
+  const convertQuestionType = useQuizDraftStore((s) => s.convertQuestionType);
 
-  // Note: type switching UI and actions are intentionally omitted for now
+  type TypeValue = "multiple-choice" | "short-text" | "number" | "likert";
+  const currentTypeValue: TypeValue =
+    question.type === "likert"
+      ? "likert"
+      : question.type === "shortText"
+        ? (question as unknown as { subtype?: "text" | "number" }).subtype ===
+          "number"
+          ? "number"
+          : "short-text"
+        : "multiple-choice";
+
+  const toLabel = (value: string): string => {
+    if (value === "likert") return "Number Scale";
+    if (value === "number") return "Number";
+    if (value === "short-text") return "Short Text";
+    if (value === "multiple-choice") return "Multiple Choice";
+    return value
+      .split("-")
+      .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+      .join(" ");
+  };
 
   return (
     <div className="space-y-3">
@@ -34,37 +56,54 @@ function CommonQuestionSettings({ question }: { question: Question }) {
         Question Settings
       </div>
 
-      {/* <div>
+      <div>
         <Label className="text-sm font-medium mb-1 block">Question Type</Label>
-        <Select
+        <Select.Root
+          key={question.id}
           value={currentTypeValue}
-          onValueChange={(val: TypeValue) => convertTo(val)}
+          onValueChange={(val: TypeValue) =>
+            convertQuestionType(question.id, val)
+          }
         >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="multiple-choice">Multiple Choice</SelectItem>
-            <SelectItem value="short-text">Short Text</SelectItem>
-            <SelectItem value="number">Number</SelectItem>
-            <SelectItem value="number-scale">Number Scale</SelectItem>
-          </SelectContent>
-        </Select>
-      </div> */}
+          <Select.Trigger>
+            <Select.Value>
+              {(value: string) => <span>{toLabel(value)}</span>}
+            </Select.Value>
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner
+              className="outline-none select-none z-[9999]"
+              side="bottom"
+              align="center"
+              sideOffset={8}
+              positionMethod="absolute"
+            >
+              <Select.Popup>
+                <Select.Item value="multiple-choice">
+                  Multiple Choice
+                </Select.Item>
+                <Select.Item value="short-text">Short Text</Select.Item>
+                <Select.Item value="number">Number</Select.Item>
+                <Select.Item value="likert">Number Scale</Select.Item>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </div>
 
       <div>
         <Label className="text-sm font-medium mb-1 block">Question text</Label>
         <Input
           className="w-full"
-          value={question.prompt}
-          onChange={e => updatePrompt(question.id, e.target.value)}
+          value={question.prompt ?? ""}
+          onChange={(e) => updatePrompt(question.id, e.target.value)}
         />
       </div>
 
       <div className="flex items-center gap-2">
         <Checkbox
           checked={!question.required}
-          onCheckedChange={checked =>
+          onCheckedChange={(checked) =>
             setOptional(question.id, Boolean(checked))
           }
           id={`optional-${question.id}`}
@@ -97,9 +136,13 @@ function renderSettings(question: Question) {
 
 export default function DetailsPanel() {
   const question = useSelectedQuestion();
+  const activeTab = useCanvasStore((s) => s.activeTab);
+  const isLeads = activeTab === "leads";
   return (
     <Card className="w-96 bg-white/95 backdrop-blur shadow-lg border-0 p-4 overflow-y-auto">
-      {!question ? (
+      {isLeads ? (
+        <LeadGateSettings />
+      ) : !question ? (
         <EmptyState />
       ) : (
         <div className="space-y-4">
