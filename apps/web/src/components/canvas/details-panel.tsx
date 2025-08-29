@@ -26,7 +26,8 @@ function EmptyState() {
 function CommonQuestionSettings({ question }: { question: Question }) {
   const updatePrompt = useQuizDraftStore((s) => s.updatePrompt);
   const setOptional = useQuizDraftStore((s) => s.setOptional);
-  const convertQuestionType = useQuizDraftStore((s) => s.convertQuestionType);
+  const updateQuestionType = useQuizDraftStore((s) => s.updateQuestionType);
+  const setShortTextSubtype = useQuizDraftStore((s) => s.setShortTextSubtype);
 
   type TypeValue = "multiple-choice" | "short-text" | "number" | "likert";
   const currentTypeValue: TypeValue =
@@ -61,9 +62,19 @@ function CommonQuestionSettings({ question }: { question: Question }) {
         <Select.Root
           key={question.id}
           value={currentTypeValue}
-          onValueChange={(val: TypeValue) =>
-            convertQuestionType(question.id, val)
-          }
+          onValueChange={(val: TypeValue) => {
+            if (val === "multiple-choice") {
+              const target = question.type === "multi" ? "multi" : "single";
+              updateQuestionType(question.id, target);
+            } else if (val === "short-text") {
+              updateQuestionType(question.id, "shortText");
+            } else if (val === "number") {
+              updateQuestionType(question.id, "shortText");
+              setShortTextSubtype(question.id, "number");
+            } else if (val === "likert") {
+              updateQuestionType(question.id, "likert");
+            }
+          }}
         >
           <Select.Trigger>
             <Select.Value>

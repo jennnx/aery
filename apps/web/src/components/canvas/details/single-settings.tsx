@@ -19,7 +19,7 @@ export default function SingleSettings({
     hintText?: string;
   };
 }) {
-  const setMultiple = useQuizDraftStore((s) => s.setMultiple);
+  const updateQuestionType = useQuizDraftStore((s) => s.updateQuestionType);
   const setAllowNullIfOptional = useQuizDraftStore(
     (s) => s.setAllowNullIfOptional,
   );
@@ -33,7 +33,7 @@ export default function SingleSettings({
         <Checkbox
           defaultChecked={false}
           onCheckedChange={(checked) =>
-            setMultiple(question.id, Boolean(checked))
+            updateQuestionType(question.id, checked ? "multi" : "single")
           }
         />
       </div>

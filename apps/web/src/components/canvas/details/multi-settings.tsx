@@ -18,7 +18,7 @@ export default function MultiSettings({
     hintText?: string;
   };
 }) {
-  const setMultiple = useQuizDraftStore((s) => s.setMultiple);
+  const updateQuestionType = useQuizDraftStore((s) => s.updateQuestionType);
   const updateOptionLabel = useQuizDraftStore((s) => s.updateOptionLabel);
   const removeOption = useQuizDraftStore((s) => s.removeOption);
   const addOption = useQuizDraftStore((s) => s.addOption);
@@ -31,7 +31,7 @@ export default function MultiSettings({
         <Checkbox
           defaultChecked={true}
           onCheckedChange={(checked) =>
-            setMultiple(question.id, Boolean(checked))
+            updateQuestionType(question.id, checked ? "multi" : "single")
           }
         />
       </div>
