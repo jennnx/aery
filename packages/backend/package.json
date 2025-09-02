@@ -18,6 +18,7 @@
     "@aery/eslint-config": "workspace:*",
     "@aery/typescript-config": "workspace:*",
     "eslint": "^9.20.1",
+    "globals": "^15.15.0",
     "typescript": "5.7.3",
     "vitest": "^2.1.9"
   },
