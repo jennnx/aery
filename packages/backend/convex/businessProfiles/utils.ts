@@ -1,4 +1,4 @@
-import type { Doc } from '../_generated/dataModel';
+import type { Doc, Id } from '../_generated/dataModel';
 
 export type ProfiledBusinessProfile = Doc<'businessProfiles'> & {
   profilingState: 'success' | 'error' | 'idle';
@@ -23,3 +23,19 @@ export const isProfiled = (
 
   return true;
 };
+
+export type ProfilingStatus = {
+  profileId: Id<'businessProfiles'>;
+  profilingState: Doc<'businessProfiles'>['profilingState'];
+  profilingStep: Doc<'businessProfiles'>['profilingStep'];
+  summary: string | null;
+};
+
+export const toProfilingStatus = (
+  profile: Doc<'businessProfiles'>
+): ProfilingStatus => ({
+  profileId: profile._id,
+  profilingState: profile.profilingState,
+  profilingStep: profile.profilingStep,
+  summary: profile.summary ?? null,
+});
