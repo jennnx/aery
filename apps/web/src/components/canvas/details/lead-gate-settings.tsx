@@ -1,6 +1,6 @@
 import { Label } from "@aery/ui/components/label";
 import { Input } from "@aery/ui/components/input";
-import { Checkbox } from "@aery/ui/components/checkbox";
+import SettingsSwitch from "@/components/common/settings-switch";
 import { Select } from "@aery/ui/components/select";
 import { useQuizDraftStore } from "@/hooks/use-quiz-draft-store";
 
@@ -34,28 +34,21 @@ export default function LeadGateSettings() {
         <div className="text-xs font-semibold text-gray-500 mb-1">
           Lead Collection
         </div>
-        <div className="flex items-center gap-2">
-          <Checkbox
-            checked={Boolean(lg?.enabled)}
-            onCheckedChange={(v) => setEnabled(Boolean(v))}
-            id="leadgate-enabled"
-          />
-          <Label htmlFor="leadgate-enabled" className="text-sm font-semibold">
-            Enable Lead Collection
-          </Label>
-        </div>
+        <SettingsSwitch
+          id="leadgate-enabled"
+          label="Enable Lead Collection"
+          checked={Boolean(lg?.enabled)}
+          onCheckedChange={(v) => setEnabled(Boolean(v))}
+          labelClassName="text-sm font-semibold"
+        />
       </div>
 
-      <div className="flex items-center gap-2">
-        <Checkbox
-          checked={Boolean(lg?.required)}
-          onCheckedChange={(v) => setRequired(Boolean(v))}
-          id="leadgate-required"
-        />
-        <Label htmlFor="leadgate-required" className="text-sm font-medium">
-          Required (must complete to continue)
-        </Label>
-      </div>
+      <SettingsSwitch
+        id="leadgate-required"
+        label="Required (must complete to continue)"
+        checked={Boolean(lg?.required)}
+        onCheckedChange={(v) => setRequired(Boolean(v))}
+      />
 
       <div>
         <Label className="text-sm font-medium mb-1 block">Fields</Label>
@@ -123,19 +116,12 @@ export default function LeadGateSettings() {
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <Checkbox
-            checked={Boolean(lg?.marketingConsent?.required)}
-            onCheckedChange={(v) => setConsentRequired(Boolean(v))}
-            id="leadgate-consent-required"
-          />
-          <Label
-            htmlFor="leadgate-consent-required"
-            className="text-sm font-medium"
-          >
-            Marketing consent required
-          </Label>
-        </div>
+        <SettingsSwitch
+          id="leadgate-consent-required"
+          label="Marketing consent required"
+          checked={Boolean(lg?.marketingConsent?.required)}
+          onCheckedChange={(v) => setConsentRequired(Boolean(v))}
+        />
         <div>
           <Label className="text-sm font-medium mb-1 block">
             Consent label

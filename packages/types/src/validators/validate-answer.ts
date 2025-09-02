@@ -42,7 +42,7 @@ export function isQuestionSkippable(q: Question): boolean {
 
 export function validateAnswerForQuestion(
   q: Question,
-  answer: Answer | null,
+  answer: Answer | null
 ): AnswerValidation {
   // Handle skip/null first
   if (answer === null) {
@@ -55,7 +55,7 @@ export function validateAnswerForQuestion(
   }
 
   if (q.type === "single") {
-    const optionIds = new Set(q.options.map((o) => o.id));
+    const optionIds = new Set(q.options.map(o => o.id));
     const value: unknown = answer;
     if (typeof value !== "string")
       return { valid: false, normalized: null, error: "Pick one option" };
@@ -69,7 +69,7 @@ export function validateAnswerForQuestion(
   }
 
   if (q.type === "multi") {
-    const optionIds = new Set(q.options.map((o) => o.id));
+    const optionIds = new Set(q.options.map(o => o.id));
     const value: unknown = answer;
     if (!Array.isArray(value))
       return {
@@ -81,7 +81,7 @@ export function validateAnswerForQuestion(
     const min = Math.max(0, Number(q.validation?.minSelections ?? 0));
     const max = Math.min(
       q.options.length,
-      Math.max(min, Number(q.validation?.maxSelections ?? q.options.length)),
+      Math.max(min, Number(q.validation?.maxSelections ?? q.options.length))
     );
     if (value.length === 0) {
       if (q.required)

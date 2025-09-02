@@ -1,6 +1,6 @@
 import { Label } from "@aery/ui/components/label";
 import { Input } from "@aery/ui/components/input";
-import { Checkbox } from "@aery/ui/components/checkbox";
+import SettingsSwitch from "@/components/common/settings-switch";
 import { Button } from "@aery/ui/components/button";
 import { Trash2 } from "lucide-react";
 import { useQuizDraftStore } from "@/hooks/use-quiz-draft-store";
@@ -18,23 +18,21 @@ export default function MultiSettings({
     hintText?: string;
   };
 }) {
-  const updateQuestionType = useQuizDraftStore((s) => s.updateQuestionType);
-  const updateOptionLabel = useQuizDraftStore((s) => s.updateOptionLabel);
-  const removeOption = useQuizDraftStore((s) => s.removeOption);
-  const addOption = useQuizDraftStore((s) => s.addOption);
-  const setMinSelections = useQuizDraftStore((s) => s.setMinSelections);
-  const setMaxSelections = useQuizDraftStore((s) => s.setMaxSelections);
+  const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
+  const updateOptionLabel = useQuizDraftStore(s => s.updateOptionLabel);
+  const removeOption = useQuizDraftStore(s => s.removeOption);
+  const addOption = useQuizDraftStore(s => s.addOption);
+  const setMinSelections = useQuizDraftStore(s => s.setMinSelections);
+  const setMaxSelections = useQuizDraftStore(s => s.setMaxSelections);
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Allow multiple selections</Label>
-        <Checkbox
-          defaultChecked={true}
-          onCheckedChange={(checked) =>
-            updateQuestionType(question.id, checked ? "multi" : "single")
-          }
-        />
-      </div>
+      <SettingsSwitch
+        label="Allow multiple selections"
+        defaultChecked={true}
+        onCheckedChange={checked =>
+          updateQuestionType(question.id, checked ? "multi" : "single")
+        }
+      />
 
       <div>
         <Label className="text-sm font-medium mb-2 block">Answer Options</Label>
@@ -43,7 +41,7 @@ export default function MultiSettings({
             <div key={option.id} className="flex items-center gap-2">
               <Input
                 value={option.label}
-                onChange={(e) =>
+                onChange={e =>
                   updateOptionLabel(question.id, idx, e.target.value)
                 }
                 className="flex-1"
@@ -79,7 +77,7 @@ export default function MultiSettings({
           <Input
             type="number"
             value={question.validation?.minSelections ?? 0}
-            onChange={(e) => {
+            onChange={e => {
               const n = Number(e.target.value);
               setMinSelections(question.id, Number.isNaN(n) ? 0 : n);
             }}
@@ -92,7 +90,7 @@ export default function MultiSettings({
           <Input
             type="number"
             value={question.validation?.maxSelections ?? 1}
-            onChange={(e) => {
+            onChange={e => {
               const n = Number(e.target.value);
               const fallback = question.validation?.maxSelections ?? 1;
               setMaxSelections(question.id, Number.isNaN(n) ? fallback : n);

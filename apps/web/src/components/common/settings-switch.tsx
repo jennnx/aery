@@ -1,0 +1,44 @@
+import { Label } from "@aery/ui/components/label";
+import { Switch } from "@aery/ui/components/switch";
+
+type SettingsSwitchProps = {
+  id?: string;
+  label: string;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  disabled?: boolean;
+  labelClassName?: string;
+  switchClassName?: string;
+};
+
+export default function SettingsSwitch({
+  id,
+  label,
+  checked,
+  defaultChecked,
+  onCheckedChange,
+  disabled,
+  labelClassName,
+  switchClassName,
+}: SettingsSwitchProps) {
+  const switchProps =
+    typeof checked === "boolean"
+      ? { checked }
+      : { defaultChecked: defaultChecked as boolean | undefined };
+
+  return (
+    <div className="flex items-center justify-between">
+      <Label htmlFor={id} className={labelClassName ?? "text-sm font-medium"}>
+        {label}
+      </Label>
+      <Switch
+        id={id}
+        {...switchProps}
+        onCheckedChange={onCheckedChange}
+        disabled={disabled}
+        className={switchClassName}
+      />
+    </div>
+  );
+}
