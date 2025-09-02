@@ -287,6 +287,7 @@ export const restartIdeation = mutation({
           .eq("userId", me.userId)
           .eq("businessProfileId", args.businessProfileId),
       )
+      .order("desc")
       .first();
 
     // Derive new preferences: either start clean from stored preferences or append tweak

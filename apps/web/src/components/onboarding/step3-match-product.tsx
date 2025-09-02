@@ -138,7 +138,7 @@ export default function Step3MatchProduct({
             onBlur={() => setCustomTouched(true)}
             rows={3}
           />
-          {customTouched && parsedCustomItems.length < 3 && (
+          {customTouched && parsedCustomItems.length < 2 && (
             <div className="text-xs text-red-600">
               Enter at least 2 items or URLs.
             </div>

@@ -29,7 +29,7 @@ export function RadioOptionCard({
           ? "border-gray-900 bg-gray-50"
           : "border-gray-200 hover:bg-gray-50"
       }`}
-      aria-pressed={isSelected}
+      aria-checked={isSelected}
       role="radio"
     >
       <span className="text-sm text-gray-900">{option.label}</span>

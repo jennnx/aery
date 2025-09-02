@@ -187,11 +187,11 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
           const cap = q.options.length;
           const max = Math.max(
             1,
-            Math.min(q.validation.maxSelections ?? cap, cap),
+            Math.min(q.validation?.maxSelections ?? cap, cap),
           );
           const min = Math.max(
             0,
-            Math.min(q.validation.minSelections ?? 0, max),
+            Math.min(q.validation?.minSelections ?? 0, max),
           );
           q.validation = {
             ...q.validation,
@@ -209,11 +209,11 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
           const cap = q.options.length;
           const max = Math.max(
             1,
-            Math.min(q.validation.maxSelections ?? cap, cap),
+            Math.min(q.validation?.maxSelections ?? cap, cap),
           );
           const min = Math.max(
             0,
-            Math.min(q.validation.minSelections ?? 0, max),
+            Math.min(q.validation?.minSelections ?? 0, max),
           );
           q.validation = {
             ...q.validation,
@@ -239,7 +239,7 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
         const min = Math.max(0, Math.min(Math.floor(value), cap));
         const max = Math.max(
           min,
-          Math.min(Math.floor(q.validation.maxSelections ?? cap), cap),
+          Math.min(Math.floor(q.validation?.maxSelections ?? cap), cap),
         );
         q.validation = {
           ...q.validation,
@@ -256,7 +256,7 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
         const max = Math.max(1, Math.min(Math.floor(value), cap));
         const min = Math.max(
           0,
-          Math.min(Math.floor(q.validation.minSelections ?? 0), max),
+          Math.min(Math.floor(q.validation?.minSelections ?? 0), max),
         );
         q.validation = {
           ...q.validation,
@@ -270,7 +270,7 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
       withQuestion(questionId, (q) => {
         if (!isLikert(q)) return;
         const min = Math.max(1, Math.floor(value));
-        const max = Math.max(min, Math.floor(q.validation.max ?? 5));
+        const max = Math.max(min, Math.floor(q.validation?.max ?? 5));
         q.validation = { ...q.validation, min, max };
       });
     },
@@ -281,7 +281,7 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
         const max = Math.max(1, Math.floor(value));
         const min = Math.max(
           1,
-          Math.min(Math.floor(q.validation.min ?? 1), max),
+          Math.min(Math.floor(q.validation?.min ?? 1), max),
         );
         q.validation = { ...q.validation, min, max };
       });

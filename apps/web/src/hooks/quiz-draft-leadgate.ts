@@ -68,10 +68,11 @@ export const createLeadGateSlice: CreateLeadGateSlice = (set, get) => {
         return;
       }
       const qLen = get().draft?.Q?.length ?? 0;
-      const safe = Math.max(
-        0,
-        Math.min(Math.floor(index), Math.max(0, qLen - 1)),
-      );
+      if (qLen === 0) {
+        updateLeadGate({ leadGateShowBeforeIndex: null });
+        return;
+      }
+      const safe = Math.max(0, Math.min(Math.floor(index), qLen - 1));
       updateLeadGate({ leadGateShowBeforeIndex: safe });
     },
     setLeadGateMarketingConsentRequired: (required) =>
