@@ -24,10 +24,10 @@ function EmptyState() {
 }
 
 function CommonQuestionSettings({ question }: { question: Question }) {
-  const updatePrompt = useQuizDraftStore(s => s.updatePrompt);
-  const setOptional = useQuizDraftStore(s => s.setOptional);
-  const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
-  const setShortTextSubtype = useQuizDraftStore(s => s.setShortTextSubtype);
+  const updatePrompt = useQuizDraftStore((s) => s.updatePrompt);
+  const setOptional = useQuizDraftStore((s) => s.setOptional);
+  const updateQuestionType = useQuizDraftStore((s) => s.updateQuestionType);
+  const setShortTextSubtype = useQuizDraftStore((s) => s.setShortTextSubtype);
 
   type TypeValue = "multiple-choice" | "short-text" | "number" | "likert";
   const currentTypeValue: TypeValue =
@@ -47,7 +47,7 @@ function CommonQuestionSettings({ question }: { question: Question }) {
     if (value === "multiple-choice") return "Multiple Choice";
     return value
       .split("-")
-      .map(s => s.charAt(0).toUpperCase() + s.slice(1))
+      .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
       .join(" ");
   };
 
@@ -107,7 +107,7 @@ function CommonQuestionSettings({ question }: { question: Question }) {
         <Input
           className="w-full"
           value={question.prompt ?? ""}
-          onChange={e => updatePrompt(question.id, e.target.value)}
+          onChange={(e) => updatePrompt(question.id, e.target.value)}
         />
       </div>
 
@@ -115,7 +115,9 @@ function CommonQuestionSettings({ question }: { question: Question }) {
         id={`optional-${question.id}`}
         label="Optional"
         checked={!question.required}
-        onCheckedChange={checked => setOptional(question.id, Boolean(checked))}
+        onCheckedChange={(checked) =>
+          setOptional(question.id, Boolean(checked))
+        }
       />
     </div>
   );
@@ -138,7 +140,7 @@ function renderSettings(question: Question) {
 
 export default function DetailsPanel() {
   const question = useSelectedQuestion();
-  const activeTab = useCanvasStore(s => s.activeTab);
+  const activeTab = useCanvasStore((s) => s.activeTab);
   const isLeads = activeTab === "leads";
   return (
     <Card className="w-96 bg-white/95 backdrop-blur shadow-lg border-0 p-4 overflow-y-auto">

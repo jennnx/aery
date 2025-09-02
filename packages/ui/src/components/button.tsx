@@ -47,7 +47,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
-        {...(!asChild && { type: (props as React.ButtonHTMLAttributes<HTMLButtonElement>).type ?? "button" })}
+        {...(!asChild && {
+          type:
+            (props as React.ButtonHTMLAttributes<HTMLButtonElement>).type ??
+            "button",
+        })}
         {...props}
       />
     );

@@ -17,16 +17,16 @@ export default function SingleSettings({
     hintText?: string;
   };
 }) {
-  const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
-  const updateOptionLabel = useQuizDraftStore(s => s.updateOptionLabel);
-  const removeOption = useQuizDraftStore(s => s.removeOption);
-  const addOption = useQuizDraftStore(s => s.addOption);
+  const updateQuestionType = useQuizDraftStore((s) => s.updateQuestionType);
+  const updateOptionLabel = useQuizDraftStore((s) => s.updateOptionLabel);
+  const removeOption = useQuizDraftStore((s) => s.removeOption);
+  const addOption = useQuizDraftStore((s) => s.addOption);
   return (
     <div className="space-y-4">
       <SettingsSwitch
         label="Allow multiple selections"
         defaultChecked={false}
-        onCheckedChange={checked =>
+        onCheckedChange={(checked) =>
           updateQuestionType(question.id, checked ? "multi" : "single")
         }
       />
@@ -40,7 +40,7 @@ export default function SingleSettings({
             <div key={option.id} className="flex items-center gap-2">
               <Input
                 value={option.label}
-                onChange={e =>
+                onChange={(e) =>
                   updateOptionLabel(question.id, idx, e.target.value)
                 }
                 className="flex-1"
