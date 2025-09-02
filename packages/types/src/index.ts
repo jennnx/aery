@@ -59,12 +59,18 @@ const QuestionBaseSchema = z.object({
 
 const SingleQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal("single"),
-  validation: z.object({ allowNullIfOptional: z.boolean() }),
+  // Accept an empty validation object for drafts
+  validation: z.object({}).optional(),
   options: z
     .array(
       z.object({
         id: z.string(),
-        label: z.string(),
+        label: z
+          .string()
+          .min(1)
+          .refine((s) => /\S/.test(s), {
+            message: "label must contain at least one non-whitespace character",
+          }),
         outcomeId: z.string().optional(),
         points: z.record(z.number()).optional(),
       }),
@@ -74,37 +80,102 @@ const SingleQuestionSchema = QuestionBaseSchema.extend({
 
 const MultiQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal("multi"),
+  // Allow empty or partial validation; defaults applied at runtime
   validation: z
     .object({
-      minSelections: z.number().min(0),
-      maxSelections: z.number().min(0),
+      minSelections: z.number().min(0).optional(),
+      maxSelections: z.number().min(0).optional(),
     })
-    .refine(
-      (v: { minSelections: number; maxSelections: number }) =>
-        v.maxSelections >= v.minSelections,
-      { message: "maxSelections must be >= minSelections" },
-    ),
+    .superRefine((v, ctx) => {
+      if (
+        v.minSelections !== undefined &&
+        v.maxSelections !== undefined &&
+        v.maxSelections < v.minSelections
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["maxSelections"],
+          message: "maxSelections must be >= minSelections",
+        });
+      }
+    }),
   options: z
     .array(
       z.object({
         id: z.string(),
-        label: z.string(),
+        label: z
+          .string()
+          .min(1)
+          .refine((s) => /\S/.test(s), {
+            message: "label must contain at least one non-whitespace character",
+          }),
         outcomeId: z.string().optional(),
         points: z.record(z.number()).optional(),
       }),
     )
     .min(1),
+}).superRefine((q, ctx) => {
+  const optsLen = Array.isArray(q.options) ? q.options.length : 0;
+  const min = q.validation?.minSelections;
+  const max = q.validation?.maxSelections;
+  if (min !== undefined && min > optsLen) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["validation", "minSelections"],
+      message: "minSelections must be <= number of options",
+    });
+  }
+  if (max !== undefined && max > optsLen) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["validation", "maxSelections"],
+      message: "maxSelections must be <= number of options",
+    });
+  }
+  if (min !== undefined && max !== undefined && max < min) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["validation", "maxSelections"],
+      message: "maxSelections must be >= minSelections",
+    });
+  }
 });
 
 const LikertQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal("likert"),
+  // Allow empty/partial; defaults applied at runtime (min=1, max=5)
   validation: z
-    .object({ min: z.number().int(), max: z.number().int() })
-    .refine(
-      (v: { min: number; max: number }) =>
-        v.min >= 1 && v.max <= 5 && v.min <= v.max,
-      { message: "Likert min/max must be within [1,5] and min <= max" },
-    ),
+    .object({
+      min: z.number().int().optional(),
+      max: z.number().int().optional(),
+    })
+    .superRefine((v, ctx) => {
+      if (v.min !== undefined) {
+        if (!(v.min >= 1 && v.min <= 5)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["min"],
+            message: "Likert min must be within [1,5]",
+          });
+        }
+      }
+      if (v.max !== undefined) {
+        if (!(v.max >= 1 && v.max <= 5)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["max"],
+            message: "Likert max must be within [1,5]",
+          });
+        }
+      }
+      if (v.min !== undefined && v.max !== undefined && v.max < v.min) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["max"],
+          message: "Likert max must be >= min",
+        });
+      }
+    }),
 });
 
 // Short text now supports subtypes to simplify numeric vs text handling
@@ -130,22 +201,29 @@ const ShortTextQuestionSchema = QuestionBaseSchema.extend({
   placeholder: z.string().optional(),
 }).superRefine((q, ctx) => {
   if (q.subtype === "text") {
+    // Only check relationship if both bounds provided
     if (
-      q.validation.minLength === undefined ||
-      q.validation.maxLength === undefined
+      q.validation.minLength !== undefined &&
+      q.validation.maxLength !== undefined &&
+      q.validation.maxLength < q.validation.minLength
     ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["validation"],
-        message:
-          "shortText(text) requires validation.minLength and validation.maxLength",
-      });
-    } else if (q.validation.maxLength < q.validation.minLength) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["validation", "maxLength"],
         message: "validation.maxLength must be >= validation.minLength",
       });
+    }
+    // Validate that provided pattern compiles
+    if (q.validation.pattern !== undefined) {
+      try {
+        void new RegExp(q.validation.pattern);
+      } catch {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["validation", "pattern"],
+          message: "validation.pattern must be a valid regular expression",
+        });
+      }
     }
     // Disallow number-only fields for text subtype
     if (
@@ -389,22 +467,7 @@ export const QuizReleasePayloadSchema = z
         }
       },
     ),
-    C: ConfigSchema.refine(
-      (c: {
-        leadGate?: {
-          marketingConsent?: { required: boolean };
-          privacyLink?: string;
-        };
-      }) => {
-        if (!c.leadGate?.marketingConsent?.required) return true;
-        return Boolean(c.leadGate?.privacyLink);
-      },
-      {
-        message:
-          "leadGate.privacyLink required when marketingConsent.required is true",
-        path: ["leadGate", "privacyLink"],
-      },
-    ),
+    C: ConfigSchema,
     results: ResultsConfigSchema,
     products: z.array(ProductSchema).optional(),
     sources: z.array(SourceSchema).optional(),

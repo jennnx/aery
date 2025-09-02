@@ -7,7 +7,6 @@ const baseQ = [
     type: "single",
     prompt: "Pick one",
     required: true,
-    validation: { allowNullIfOptional: false },
     options: [
       { id: "a", label: "A" },
       { id: "b", label: "B" },

@@ -23,16 +23,16 @@ export type AnswerValidation = {
 /**
  * Whether a question can be skipped (recorded as null) according to spec.
  * Notes per type:
- * - single: optional only if validation.allowNullIfOptional === true
- * - multi: optional when validation.minSelections === 0
+ * - single: optional when required === false
+ * - multi: optional when required === false and minSelections === 0
  * - likert, shortText: optional when required === false
  */
 export function isQuestionSkippable(q: Question): boolean {
   if (q.type === "single") {
-    return !q.required && Boolean(q.validation?.allowNullIfOptional);
+    return !q.required;
   }
   if (q.type === "multi") {
-    return !q.required && q.validation.minSelections === 0;
+    return !q.required && (q.validation?.minSelections ?? 0) === 0;
   }
   if (q.type === "likert" || q.type === "shortText") {
     return !q.required;
@@ -55,7 +55,6 @@ export function validateAnswerForQuestion(
   }
 
   if (q.type === "single") {
-    // Treat required when allowNullIfOptional is false even if q.required === false
     const optionIds = new Set(q.options.map((o) => o.id));
     const value: unknown = answer;
     if (typeof value !== "string")
@@ -78,13 +77,24 @@ export function validateAnswerForQuestion(
         normalized: null,
         error: "Select one or more options",
       };
-    // Normalize empty array to null (skip) per UI spec
+    // Normalize empty array to null if optional; otherwise enforce minSelections
+    const min = Math.max(0, Number(q.validation?.minSelections ?? 0));
+    const max = Math.min(
+      q.options.length,
+      Math.max(min, Number(q.validation?.maxSelections ?? q.options.length)),
+    );
     if (value.length === 0) {
+      if (q.required)
+        return {
+          valid: false,
+          normalized: null,
+          error: "This question is required",
+        };
       if (isQuestionSkippable(q)) return { valid: true, normalized: null };
       return {
         valid: false,
         normalized: null,
-        error: `Select at least ${q.validation.minSelections}`,
+        error: `Select at least ${min}`,
       };
     }
     for (const v of value) {
@@ -95,8 +105,7 @@ export function validateAnswerForQuestion(
           error: "Invalid option in selection",
         };
     }
-    const min = q.validation.minSelections;
-    const max = q.validation.maxSelections;
+    // Apply defaults when not provided
     if (value.length < min)
       return {
         valid: false,
@@ -116,7 +125,8 @@ export function validateAnswerForQuestion(
     const value: unknown = answer;
     if (typeof value !== "number" || !Number.isFinite(value))
       return { valid: false, normalized: null, error: "Choose a number" };
-    const { min, max } = q.validation;
+    const min = Number(q.validation?.min ?? 1);
+    const max = Number(q.validation?.max ?? 5);
     if (!Number.isInteger(value))
       return { valid: false, normalized: null, error: "Must be an integer" };
     if (value < min || value > max)
@@ -142,7 +152,9 @@ export function validateAnswerForQuestion(
           error: "This question is required",
         };
       }
-      const { minLength, maxLength, pattern } = q.validation;
+      const minLength = q.validation?.minLength;
+      const maxLength = q.validation?.maxLength;
+      const pattern = q.validation?.pattern;
       if (minLength !== undefined && value.length < minLength)
         return {
           valid: false,
@@ -176,7 +188,9 @@ export function validateAnswerForQuestion(
     const value: unknown = answer;
     if (typeof value !== "number" || !Number.isFinite(value))
       return { valid: false, normalized: null, error: "Enter a number" };
-    const { minValue, maxValue, integer } = q.validation;
+    const minValue = q.validation?.minValue;
+    const maxValue = q.validation?.maxValue;
+    const integer = Boolean(q.validation?.integer);
     if (minValue !== undefined && value < minValue)
       return {
         valid: false,

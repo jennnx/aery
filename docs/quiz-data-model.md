@@ -89,7 +89,7 @@ Top-level (conceptual) structure:
 
 ## Questions (`Q`)
 
-Types supported: **single**, **multi**, **likert** (1–5), **shortText**. Every question has `required: boolean`, optional `hintText?: string`, and a **required** `validation` object.
+Types supported: **single**, **multi**, **likert** (1–5), **shortText**. Every question has `required: boolean`, optional `hintText?: string`. The `validation` object is optional and type-specific (defaults apply when omitted).
 
 ### Common fields
 
@@ -99,7 +99,8 @@ Types supported: **single**, **multi**, **likert** (1–5), **shortText**. Every
   "type": "single" | "multi" | "likert" | "shortText",
   "prompt": "Question text…",
   "required": true,
-  "validation": { }
+  // validation is optional and type-specific; defaults apply when omitted
+  "validation": {}
 }
 ```
 
@@ -112,7 +113,7 @@ Types supported: **single**, **multi**, **likert** (1–5), **shortText**. Every
   "prompt": "Pick one:",
   "hintText": "Choose the best option",
   "required": true,
-  "validation": { "allowNullIfOptional": false },
+
   "options": [
     { "id": "opt_a", "label": "A", "outcomeId": "o1", "points": { "o1": 2 } },
     { "id": "opt_b", "label": "B", "outcomeId": "o2", "points": { "o2": 1 } }
@@ -154,13 +155,16 @@ Types supported: **single**, **multi**, **likert** (1–5), **shortText**. Every
 {
   "id": "q5",
   "type": "shortText",
+  "subtype": "text", // or "number"
   "prompt": "Describe your goal:",
   "hintText": "A short sentence is fine",
   "required": false,
   "validation": {
+    // when subtype==="text"
     "minLength": 0,
     "maxLength": 280,
     "pattern": ".*"
+    // when subtype==="number": use numeric bounds (e.g., minValue/maxValue, integer)
   },
   "placeholder": "e.g., …"
 }
@@ -627,12 +631,13 @@ Publishing must **fail** unless all applicable checks pass:
 - Questions
 
   - Every question has `required: boolean`
-  - Every question has a non-empty `validation` object valid for its type
+  - If present, `validation` must be valid for the question type; when absent, runtime defaults apply
   - `single`/`multi` have `options[]` non-empty; `multi.validation.maxSelections` ≥ `minSelections`
-  - `likert.validation.min` ≤ `likert.validation.max` and within [1,5]
+  - If provided, `likert.validation.min` ≤ `likert.validation.max` and within [1,5] (defaults: 1–5)
   - `shortText.validation.maxLength` ≥ `minLength`
   - All `question.id` values are unique; all `option.id` values are unique within their question
   - If `multi.required` is true ⇒ `minSelections >= 1`
+  - All select `option.label` values must be at least 1 character
 
 - Eligibility
 
@@ -646,7 +651,6 @@ Publishing must **fail** unless all applicable checks pass:
   - `marketingConsent` is boolean; `privacyLink` optional
   - If `enabled` ⇒ `fields.length > 0`
   - If `enabled` ⇒ `leadGateShowBeforeIndex` ∈ `[0, Q.length - 1]` or `null` (for “after last”)
-  - If `marketingConsent.required` ⇒ `privacyLink` present
   - Email/phone formats validated (RFC 5322-lite / E.164-lite)
 
 - Metadata

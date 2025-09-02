@@ -8,7 +8,7 @@ export default function LikertSettings({
   question: {
     id: string;
     type: "likert";
-    validation: { min: number; max: number } | undefined;
+    validation: { min?: number; max?: number } | undefined;
   };
 }) {
   const setLikertMin = useQuizDraftStore((s) => s.setLikertMin);

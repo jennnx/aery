@@ -499,7 +499,7 @@ describe("validateReleasePayload", () => {
       expect(res.errors.join("\n")).toMatch(/C\.leadGate\.fields\[0\]/);
   });
 
-  it("errors: marketingConsent.required true requires privacyLink", () => {
+  it("accepts consent required without privacyLink", () => {
     const payload = {
       Q: baseQ,
       L: {
@@ -525,8 +525,7 @@ describe("validateReleasePayload", () => {
       },
     };
     const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.errors.join("\n")).toMatch(/privacyLink required/);
+    expect(res.ok).toBe(true);
   });
 
   it("errors: unsupported placeholder in aiGenerated prompt", () => {

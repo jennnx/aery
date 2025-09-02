@@ -27,7 +27,6 @@ export type QuestionsSliceActions = {
   addOption: (questionId: string, label?: string) => void;
   removeOption: (questionId: string, index: number) => void;
   updateOptionLabel: (questionId: string, index: number, label: string) => void;
-  setAllowNullIfOptional: (questionId: string, allow: boolean) => void;
   setMinSelections: (questionId: string, value: number) => void;
   setMaxSelections: (questionId: string, value: number) => void;
   setLikertMin: (questionId: string, value: number) => void;
@@ -153,7 +152,6 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
             (ds.Q ?? [])[idx] = {
               ...carry,
               type: "single",
-              validation: { allowNullIfOptional: false },
               options: existingOptions,
             } as Question;
           }
@@ -231,16 +229,6 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
         q.options = q.options.map((o, i) =>
           i === index ? { ...o, label } : o,
         );
-      });
-    },
-
-    setAllowNullIfOptional: (questionId, allow) => {
-      withQuestion(questionId, (q) => {
-        if (!isSingle(q)) return;
-        q.validation = {
-          ...(q.validation as { allowNullIfOptional: boolean }),
-          allowNullIfOptional: allow,
-        };
       });
     },
 

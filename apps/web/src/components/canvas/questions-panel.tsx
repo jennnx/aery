@@ -15,8 +15,8 @@ import { useQuizDraftStore } from "@/hooks/use-quiz-draft-store";
 import { useCanvasStore } from "@/hooks/use-canvas-store";
 
 function getQuestionTypeIcon(q: Question) {
-  if (q.type === "single") return <Circle className="h-3 w-3" />;
-  if (q.type === "multi") return <CheckSquare className="h-3 w-3" />;
+  if (q.type === "multi" || q.type === "single")
+    return <CheckSquare className="h-3 w-3" />;
   if (q.type === "likert") return <BarChart3 className="h-3 w-3" />;
   if (q.type === "shortText")
     return q.subtype === "number" ? (
@@ -28,8 +28,7 @@ function getQuestionTypeIcon(q: Question) {
 }
 
 function getQuestionTypeLabel(q: Question) {
-  if (q.type === "single") return "Single Choice";
-  if (q.type === "multi") return "Multi Select";
+  if (q.type === "multi" || q.type === "single") return "Multiple Choice";
   if (q.type === "likert") return "Number Scale";
   if (q.type === "shortText") return q.subtype === "number" ? "Number" : "Text";
   return "Unknown";
@@ -171,11 +170,9 @@ export default function QuestionsPanel() {
               sideOffset={8}
             >
               <Menu.Popup>
+                {/* By default, multiple choice questions should allow only one selection */}
                 <Menu.Item onClick={() => handleAdd("single")}>
-                  Single Choice
-                </Menu.Item>
-                <Menu.Item onClick={() => handleAdd("multi")}>
-                  Multi Select
+                  Multiple Choice
                 </Menu.Item>
                 <Menu.Item onClick={() => handleAdd("likert")}>
                   Number Scale

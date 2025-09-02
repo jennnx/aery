@@ -1,5 +1,4 @@
 import { Label } from "@aery/ui/components/label";
-import { Switch } from "@aery/ui/components/switch";
 import { Checkbox } from "@aery/ui/components/checkbox";
 import { Input } from "@aery/ui/components/input";
 import { Button } from "@aery/ui/components/button";
@@ -12,7 +11,6 @@ export default function SingleSettings({
   question: {
     id: string;
     type: "single";
-    validation: { allowNullIfOptional: boolean } | undefined;
     options: Array<{ id: string; label: string }> | undefined;
     prompt: string;
     required: boolean;
@@ -20,9 +18,6 @@ export default function SingleSettings({
   };
 }) {
   const updateQuestionType = useQuizDraftStore((s) => s.updateQuestionType);
-  const setAllowNullIfOptional = useQuizDraftStore(
-    (s) => s.setAllowNullIfOptional,
-  );
   const updateOptionLabel = useQuizDraftStore((s) => s.updateOptionLabel);
   const removeOption = useQuizDraftStore((s) => s.removeOption);
   const addOption = useQuizDraftStore((s) => s.addOption);
@@ -38,15 +33,7 @@ export default function SingleSettings({
         />
       </div>
 
-      <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Allow Null if Optional</Label>
-        <Switch
-          checked={Boolean(question.validation?.allowNullIfOptional)}
-          onCheckedChange={(checked) =>
-            setAllowNullIfOptional(question.id, Boolean(checked))
-          }
-        />
-      </div>
+      {/* Removed confusing 'Allow Null if Optional' setting; optionality handled by required flag */}
 
       <div>
         <Label className="text-sm font-medium mb-2 block">Answer Options</Label>

@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router";
+import { Routes, Route, Navigate } from "react-router";
 import Home from "../pages/home";
 import Onboarding from "../pages/onboarding";
 import { useAuthState } from "../hooks/use-auth-state";
@@ -20,6 +20,7 @@ export default function AuthenticatedRoutes() {
     <Routes>
       <Route index element={<Home />} />
       <Route path="/quiz/:id/edit" element={<QuizEditorPage />} />
+      <Route path="/callback" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

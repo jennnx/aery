@@ -9,7 +9,8 @@ type Props = {
 };
 
 export default function LikertQuestion({ question, value, onChange }: Props) {
-  const { min, max } = question.validation;
+  const min = question.validation?.min ?? 1;
+  const max = question.validation?.max ?? 5;
   const options = [] as Array<number>;
   for (let i = min; i <= max; i += 1) options.push(i);
 

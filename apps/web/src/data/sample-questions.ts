@@ -24,7 +24,7 @@ export function generateSampleQuestions(): Array<Question> {
       probability: 0.4,
     }),
     required: true,
-    validation: { allowNullIfOptional: false },
+
     options: generateOptionIds(3).map((id) => ({
       id,
       label: faker.commerce.productName(),
@@ -75,7 +75,7 @@ export function generateSampleQuestions(): Array<Question> {
     type: "single",
     prompt: `Which ${faker.commerce.product()} category aligns with your needs?`,
     required: true,
-    validation: { allowNullIfOptional: false },
+
     options: generateOptionIds(4).map((id) => ({
       id,
       label: faker.commerce.department(),

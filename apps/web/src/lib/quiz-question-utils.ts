@@ -38,7 +38,6 @@ export function createDefaultQuestion(
     const q = {
       ...base,
       type: "single",
-      validation: { allowNullIfOptional: false },
       options: [
         { id: `${id}-a`, label: "Option A" },
         { id: `${id}-b`, label: "Option B" },
