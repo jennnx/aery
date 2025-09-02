@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CustomFieldSchema } from './shared';
 
 // Quiz goal
 export const OnboardingGoalSchema = z.enum([
@@ -14,18 +15,14 @@ export const LeadFieldIdSchema = z.enum([
   'email',
   'firstName',
   'lastName',
+  'fullName',
   'phone',
   'address',
 ]);
 export type LeadFieldId = z.infer<typeof LeadFieldIdSchema>;
 
 // Custom field
-export const CustomFieldSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  type: z.enum(['text', 'email', 'tel', 'number']),
-});
-export type CustomField = z.infer<typeof CustomFieldSchema>;
+// Note: CustomField type is exported from './shared' via src/index.ts
 
 // Match item: at least one of name or url must be present with length >= 2
 export const MatchItemSchema = z

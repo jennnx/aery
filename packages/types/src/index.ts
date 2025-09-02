@@ -12,6 +12,7 @@
  * - C (Config): presentation settings (brand color, welcome, lead gate, etc.)
  */
 import { z } from 'zod';
+import { CustomFieldSchema } from './shared';
 
 // Enums / literals
 export const ResultsModeSchema = z.enum([
@@ -338,7 +339,19 @@ export const LeadGateSchema = z
   .object({
     enabled: z.boolean(),
     required: z.boolean(),
-    fields: z.array(z.enum(['email', 'name', 'phone'])),
+    // Built-in selectable fields; "fullName" added and "name" replaced.
+    fields: z.array(
+      z.enum(['email', 'firstName', 'lastName', 'fullName', 'phone', 'address'])
+    ),
+    // Lead form headline/label shown above inputs
+    formText: z
+      .string()
+      .min(1)
+      .refine(s => /\S/.test(s), {
+        message: 'formText must contain at least one non-whitespace character',
+      }),
+    // Optional custom fields supplied by authors
+    customFields: z.array(CustomFieldSchema).optional(),
     // Placement control: show the lead gate before the question at this zero-based index.
     // Use JSON-safe sentinel: null means "after the final question" (default).
     // When provided, must be an integer in [0, Q.length - 1] (validated at publish), or null.
@@ -351,11 +364,17 @@ export const LeadGateSchema = z
     privacyLink: z.string().url().optional(),
   })
   .refine(
-    (lg: { enabled: boolean; fields: Array<'email' | 'name' | 'phone'> }) =>
-      !lg.enabled || lg.fields.length > 0,
+    (lg: {
+      enabled: boolean;
+      fields: Array<
+        'email' | 'firstName' | 'lastName' | 'fullName' | 'phone' | 'address'
+      >;
+      customFields?: Array<unknown>;
+    }) =>
+      !lg.enabled || lg.fields.length > 0 || (lg.customFields?.length ?? 0) > 0,
     {
       message:
-        'leadGate.fields must be non-empty when leadGate.enabled is true',
+        'leadGate must include at least one built-in field or custom field when enabled',
     }
   );
 
@@ -614,6 +633,7 @@ export type SubmissionResult = z.infer<typeof SubmissionResultSchema>;
 // Re-exports for validators
 export { validateReleasePayload } from './validators/validate-release-payload';
 export { validateSubmissionResult } from './validators/validate-submission-result';
+export * from './shared';
 export * from './onboarding';
 export type {
   Answer,

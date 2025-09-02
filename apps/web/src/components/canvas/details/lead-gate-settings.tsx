@@ -3,6 +3,9 @@ import { Input } from '@aery/ui/components/input';
 import SettingsSwitch from '@/components/common/settings-switch';
 import { Select } from '@aery/ui/components/select';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+import LeadFieldGrid from '@/components/canvas/details/lead-field-grid';
+import type { LeadGateFields } from '@/lib/quiz-leadgate-utils';
+import type { CustomField } from '@aery/types';
 
 export default function LeadGateSettings() {
   const draft = useQuizDraftStore(s => s.draft);
@@ -17,12 +20,19 @@ export default function LeadGateSettings() {
     s => s.setLeadGateMarketingConsentLabel
   );
   const setPrivacyLink = useQuizDraftStore(s => s.setLeadGatePrivacyLink);
+  const setFormText = useQuizDraftStore(s => s.setLeadGateFormText);
+  const addCustomField = useQuizDraftStore(s => s.addLeadGateCustomField);
+  const removeCustomField = useQuizDraftStore(s => s.removeLeadGateCustomField);
 
   const lg = draft?.C?.leadGate;
   const qLen = draft?.Q?.length ?? 0;
 
-  function toggleField(field: 'email' | 'name' | 'phone') {
-    const current = (lg?.fields ?? []) as Array<'email' | 'name' | 'phone'>;
+  function toggleField(
+    field: 'email' | 'firstName' | 'lastName' | 'fullName' | 'phone' | 'address'
+  ) {
+    const current = (lg?.fields ?? []) as Array<
+      'email' | 'firstName' | 'lastName' | 'fullName' | 'phone' | 'address'
+    >;
     const has = current.includes(field);
     const next = has ? current.filter(f => f !== field) : [...current, field];
     setFields(next);
@@ -45,26 +55,29 @@ export default function LeadGateSettings() {
 
       <SettingsSwitch
         id="leadgate-required"
-        label="Required (must complete to continue)"
+        label="Required"
         checked={Boolean(lg?.required)}
         onCheckedChange={v => setRequired(Boolean(v))}
       />
 
       <div>
+        <Label className="mb-1 block text-sm font-medium">Lead Form Text</Label>
+        <Input
+          value={lg?.formText ?? ''}
+          onChange={e => setFormText(e.target.value)}
+          placeholder="Enter your information to see your results"
+        />
+      </div>
+
+      <div>
         <Label className="mb-1 block text-sm font-medium">Fields</Label>
-        <div className="flex gap-3">
-          {(['email', 'name', 'phone'] as const).map(f => (
-            <label key={f} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="accent-blue-600"
-                checked={(lg?.fields ?? []).includes(f)}
-                onChange={() => toggleField(f)}
-              />
-              <span className="capitalize">{f}</span>
-            </label>
-          ))}
-        </div>
+        <LeadFieldGrid
+          selected={(lg?.fields ?? []) as LeadGateFields}
+          onToggle={toggleField}
+          customFields={(lg?.customFields ?? []) as Array<CustomField>}
+          onAddCustomField={addCustomField}
+          onRemoveCustomField={removeCustomField}
+        />
       </div>
 
       <div>

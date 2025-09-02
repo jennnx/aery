@@ -10,7 +10,14 @@ export default function LeadPreviewPanel({ disabled }: { disabled: boolean }) {
   const lg = getLeadGateConfig(draft);
   const qLen = draft?.Q?.length ?? 0;
 
-  const orderedFields = ['email', 'name', 'phone'] as const;
+  const orderedFields = [
+    'email',
+    'firstName',
+    'lastName',
+    'fullName',
+    'phone',
+    'address',
+  ] as const;
   const fieldsToRender = orderedFields.filter(f => lg.fields.includes(f));
 
   const placementText = (() => {
@@ -26,7 +33,10 @@ export default function LeadPreviewPanel({ disabled }: { disabled: boolean }) {
     lg.marketingConsent?.required || lg.marketingConsent?.label
   );
 
-  const hasAnyControls = fieldsToRender.length > 0 || showMarketingConsent;
+  const hasAnyControls =
+    fieldsToRender.length > 0 ||
+    (lg.customFields?.length ?? 0) > 0 ||
+    showMarketingConsent;
 
   return (
     <div className="w-full max-w-md">
@@ -42,17 +52,54 @@ export default function LeadPreviewPanel({ disabled }: { disabled: boolean }) {
         </div>
       ) : (
         <form className="space-y-4" onSubmit={e => e.preventDefault()}>
+          {lg.formText ? (
+            <div className="text-sm text-gray-700">{lg.formText}</div>
+          ) : null}
           {fieldsToRender.map((field, i) => {
-            const labelText =
-              field === 'email' ? 'Email' : field === 'name' ? 'Name' : 'Phone';
+            const labelText = (() => {
+              switch (field) {
+                case 'email':
+                  return 'Email';
+                case 'firstName':
+                  return 'First Name';
+                case 'lastName':
+                  return 'Last Name';
+                case 'fullName':
+                  return 'Full Name';
+                case 'phone':
+                  return 'Phone';
+                case 'address':
+                  return 'Address';
+                default:
+                  return 'Field';
+              }
+            })();
             const inputType =
-              field === 'email' ? 'email' : field === 'phone' ? 'tel' : 'text';
-            const placeholder =
               field === 'email'
-                ? 'you@example.com'
+                ? 'email'
                 : field === 'phone'
-                  ? '+1 (555) 000-0000'
-                  : 'Your name';
+                  ? 'tel'
+                  : field === 'fullName'
+                    ? 'text'
+                    : 'text';
+            const placeholder = (() => {
+              switch (field) {
+                case 'email':
+                  return 'you@example.com';
+                case 'phone':
+                  return '+1 (555) 000-0000';
+                case 'firstName':
+                  return 'Jane';
+                case 'lastName':
+                  return 'Doe';
+                case 'fullName':
+                  return 'Jane Doe';
+                case 'address':
+                  return '123 Main St';
+                default:
+                  return '';
+              }
+            })();
             const inputId = `lead-${field}-${i}`;
             return (
               <div key={field}>
@@ -67,6 +114,34 @@ export default function LeadPreviewPanel({ disabled }: { disabled: boolean }) {
                   id={inputId}
                   type={inputType}
                   placeholder={placeholder}
+                  className="w-full"
+                  disabled={disabled}
+                  aria-disabled={disabled}
+                  readOnly
+                  aria-readonly="true"
+                  required={lg.required}
+                  aria-required={lg.required}
+                />
+              </div>
+            );
+          })}
+
+          {(lg.customFields ?? []).map((cf, i) => {
+            const inputId = `lead-custom-${cf.id}-${i}`;
+            const type = cf.type === 'number' ? 'text' : cf.type; // preview only
+            return (
+              <div key={cf.id}>
+                <Label
+                  htmlFor={inputId}
+                  className="mb-1 block text-sm font-medium"
+                >
+                  {cf.name}
+                  {lg.required && <span className="ml-1 text-red-500">*</span>}
+                </Label>
+                <Input
+                  id={inputId}
+                  type={type}
+                  placeholder={cf.name}
                   className="w-full"
                   disabled={disabled}
                   aria-disabled={disabled}

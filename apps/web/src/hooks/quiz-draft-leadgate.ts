@@ -1,4 +1,4 @@
-import type { QuizDraftPayload } from '@aery/types';
+import type { QuizDraftPayload, CustomField } from '@aery/types';
 import {
   getLeadGateConfig,
   type LeadGateConfig,
@@ -14,6 +14,9 @@ export type LeadGateSliceActions = {
   setLeadGateMarketingConsentRequired: (required: boolean) => void;
   setLeadGateMarketingConsentLabel: (label: string) => void;
   setLeadGatePrivacyLink: (url: string | undefined) => void;
+  setLeadGateFormText: (text: string) => void;
+  addLeadGateCustomField: (field: CustomField) => void;
+  removeLeadGateCustomField: (fieldId: string) => void;
 };
 
 type DraftShape = {
@@ -90,5 +93,14 @@ export const createLeadGateSlice: CreateLeadGateSlice = (set, get) => {
         },
       })),
     setLeadGatePrivacyLink: url => updateLeadGate({ privacyLink: url }),
+    setLeadGateFormText: text => updateLeadGate({ formText: text }),
+    addLeadGateCustomField: field =>
+      updateLeadGate(prev => ({
+        customFields: [...(prev.customFields ?? []), field],
+      })),
+    removeLeadGateCustomField: fieldId =>
+      updateLeadGate(prev => ({
+        customFields: (prev.customFields ?? []).filter(f => f.id !== fieldId),
+      })),
   };
 };
