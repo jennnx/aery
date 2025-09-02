@@ -2,8 +2,8 @@ import {
   AICheckSchema,
   EligibilityRuleSchema,
   QuizReleasePayloadSchema,
-} from "../index";
-import { formatJsonPath } from "./format-json-path";
+} from '../index';
+import { formatJsonPath } from './format-json-path';
 
 export type ReleaseValidationResult =
   | { ok: true }
@@ -67,7 +67,7 @@ export type ReleaseValidationResult =
  * - validateSubmissionResult — per-mode submission result validator
  */
 export function validateReleasePayload(
-  payload: unknown,
+  payload: unknown
 ): ReleaseValidationResult {
   const errors: Array<string> = [];
 
@@ -92,7 +92,7 @@ export function validateReleasePayload(
       const seenQuestionIds = new Set<string>();
       for (let i = 0; i < val.Q.length; i++) {
         const q = val.Q[i];
-        if (!q || typeof q.id !== "string") continue;
+        if (!q || typeof q.id !== 'string') continue;
         if (seenQuestionIds.has(q.id)) {
           errors.push(`$.Q[${i}].id: duplicate question id '${q.id}'`);
         } else {
@@ -101,16 +101,16 @@ export function validateReleasePayload(
 
         // 2b) Unique option IDs within each select question
         if (
-          (q.type === "single" || q.type === "multi") &&
+          (q.type === 'single' || q.type === 'multi') &&
           Array.isArray(q.options)
         ) {
           const seenOptionIds = new Set<string>();
           for (let j = 0; j < q.options.length; j++) {
             const opt = q.options[j];
-            if (!opt || typeof opt.id !== "string") continue;
+            if (!opt || typeof opt.id !== 'string') continue;
             if (seenOptionIds.has(opt.id)) {
               errors.push(
-                `$.Q[${i}].options[${j}].id: duplicate option id '${opt.id}'`,
+                `$.Q[${i}].options[${j}].id: duplicate option id '${opt.id}'`
               );
             } else {
               seenOptionIds.add(opt.id);
@@ -122,7 +122,7 @@ export function validateReleasePayload(
 
     // 2c) Eligibility rules and aiChecks constraints
     const hasEligibility =
-      Boolean(val?.L?.eligibility) && typeof val.L.eligibility === "object";
+      Boolean(val?.L?.eligibility) && typeof val.L.eligibility === 'object';
     if (hasEligibility) {
       const elig = val.L.eligibility;
       const rules: unknown = elig.rules ?? [];
@@ -135,7 +135,7 @@ export function validateReleasePayload(
         !val?.results?.ineligible
       ) {
         errors.push(
-          "$.results.ineligible: required when any eligibility rules or aiChecks are configured",
+          '$.results.ineligible: required when any eligibility rules or aiChecks are configured'
         );
       }
 
@@ -143,7 +143,7 @@ export function validateReleasePayload(
       const questionById: Record<string, unknown> = {};
       if (Array.isArray(val?.Q)) {
         for (const q of val.Q) {
-          if (q && typeof q.id === "string") questionById[q.id] = q;
+          if (q && typeof q.id === 'string') questionById[q.id] = q;
         }
       }
 
@@ -156,14 +156,14 @@ export function validateReleasePayload(
           const q = questionById[parsedCheck.data.questionId];
           if (!q) {
             errors.push(
-              `$.L.eligibility.aiChecks[${k}].questionId: '${parsedCheck.data.questionId}' does not exist in Q`,
+              `$.L.eligibility.aiChecks[${k}].questionId: '${parsedCheck.data.questionId}' does not exist in Q`
             );
             continue;
           }
           const qType = (q as { type?: string }).type;
-          if (qType !== "shortText") {
+          if (qType !== 'shortText') {
             errors.push(
-              `$.L.eligibility.aiChecks[${k}].questionId: must reference a shortText question`,
+              `$.L.eligibility.aiChecks[${k}].questionId: must reference a shortText question`
             );
           }
         }
@@ -180,43 +180,43 @@ export function validateReleasePayload(
             | undefined;
           if (!q) {
             errors.push(
-              `$.L.eligibility.rules[${rIdx}].questionId: '${r.questionId}' does not exist in Q`,
+              `$.L.eligibility.rules[${rIdx}].questionId: '${r.questionId}' does not exist in Q`
             );
             continue;
           }
           const qType = q.type;
-          const qSubtype = q.subtype as undefined | "text" | "number";
+          const qSubtype = q.subtype as undefined | 'text' | 'number';
 
           // 'in' only for select questions
-          if (r.op === "in" && !(qType === "single" || qType === "multi")) {
+          if (r.op === 'in' && !(qType === 'single' || qType === 'multi')) {
             errors.push(
-              `$.L.eligibility.rules[${rIdx}]: 'in' is only allowed for single/multi questions`,
+              `$.L.eligibility.rules[${rIdx}]: 'in' is only allowed for single/multi questions`
             );
           }
 
           // 'contains' only for shortText(text)
-          if (r.op === "contains") {
-            if (!(qType === "shortText" && qSubtype === "text")) {
+          if (r.op === 'contains') {
+            if (!(qType === 'shortText' && qSubtype === 'text')) {
               errors.push(
-                `$.L.eligibility.rules[${rIdx}]: 'contains' is only allowed for shortText(text) questions`,
+                `$.L.eligibility.rules[${rIdx}]: 'contains' is only allowed for shortText(text) questions`
               );
             }
           }
 
           // Numeric ops: >, >=, <, <= allowed for likert and shortText(number)
-          if ([">", ">=", "<", "<="].includes(r.op)) {
-            const isLikert = qType === "likert";
+          if (['>', '>=', '<', '<='].includes(r.op)) {
+            const isLikert = qType === 'likert';
             const isNumericShort =
-              qType === "shortText" && qSubtype === "number";
+              qType === 'shortText' && qSubtype === 'number';
             if (!(isLikert || isNumericShort)) {
               errors.push(
-                `$.L.eligibility.rules[${rIdx}]: numeric operator '${r.op}' requires likert or shortText(number) question`,
+                `$.L.eligibility.rules[${rIdx}]: numeric operator '${r.op}' requires likert or shortText(number) question`
               );
             }
             // Also ensure the rule value is a number for numeric ops
-            if (typeof r.value !== "number") {
+            if (typeof r.value !== 'number') {
               errors.push(
-                `$.L.eligibility.rules[${rIdx}].value: must be a number for operator '${r.op}'`,
+                `$.L.eligibility.rules[${rIdx}].value: must be a number for operator '${r.op}'`
               );
             }
           }

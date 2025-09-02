@@ -1,19 +1,19 @@
-import { Card } from "@aery/ui/components/card";
-import { Label } from "@aery/ui/components/label";
-import { Input } from "@aery/ui/components/input";
-import SettingsSwitch from "@/components/common/settings-switch";
-import { Select } from "@aery/ui/components/select";
-import type { Question } from "@aery/types";
-import { useCanvasStore } from "@/hooks/use-canvas-store";
-import LeadGateSettings from "@/components/canvas/details/lead-gate-settings";
-import SingleSettings from "./details/single-settings";
-import MultiSettings from "./details/multi-settings";
-import ShortTextSettings from "./details/short-text-settings";
-import LikertSettings from "./details/likert-settings";
+import { Card } from '@aery/ui/components/card';
+import { Label } from '@aery/ui/components/label';
+import { Input } from '@aery/ui/components/input';
+import SettingsSwitch from '@/components/common/settings-switch';
+import { Select } from '@aery/ui/components/select';
+import type { Question } from '@aery/types';
+import { useCanvasStore } from '@/hooks/use-canvas-store';
+import LeadGateSettings from '@/components/canvas/details/lead-gate-settings';
+import SingleSettings from './details/single-settings';
+import MultiSettings from './details/multi-settings';
+import ShortTextSettings from './details/short-text-settings';
+import LikertSettings from './details/likert-settings';
 import {
   useQuizDraftStore,
   useSelectedQuestion,
-} from "@/hooks/use-quiz-draft-store";
+} from '@/hooks/use-quiz-draft-store';
 
 function EmptyState() {
   return (
@@ -24,31 +24,31 @@ function EmptyState() {
 }
 
 function CommonQuestionSettings({ question }: { question: Question }) {
-  const updatePrompt = useQuizDraftStore((s) => s.updatePrompt);
-  const setOptional = useQuizDraftStore((s) => s.setOptional);
-  const updateQuestionType = useQuizDraftStore((s) => s.updateQuestionType);
-  const setShortTextSubtype = useQuizDraftStore((s) => s.setShortTextSubtype);
+  const updatePrompt = useQuizDraftStore(s => s.updatePrompt);
+  const setOptional = useQuizDraftStore(s => s.setOptional);
+  const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
+  const setShortTextSubtype = useQuizDraftStore(s => s.setShortTextSubtype);
 
-  type TypeValue = "multiple-choice" | "short-text" | "number" | "likert";
+  type TypeValue = 'multiple-choice' | 'short-text' | 'number' | 'likert';
   const currentTypeValue: TypeValue =
-    question.type === "likert"
-      ? "likert"
-      : question.type === "shortText"
-        ? (question as unknown as { subtype?: "text" | "number" }).subtype ===
-          "number"
-          ? "number"
-          : "short-text"
-        : "multiple-choice";
+    question.type === 'likert'
+      ? 'likert'
+      : question.type === 'shortText'
+        ? (question as unknown as { subtype?: 'text' | 'number' }).subtype ===
+          'number'
+          ? 'number'
+          : 'short-text'
+        : 'multiple-choice';
 
   const toLabel = (value: string): string => {
-    if (value === "likert") return "Number Scale";
-    if (value === "number") return "Number";
-    if (value === "short-text") return "Short Text";
-    if (value === "multiple-choice") return "Multiple Choice";
+    if (value === 'likert') return 'Number Scale';
+    if (value === 'number') return 'Number';
+    if (value === 'short-text') return 'Short Text';
+    if (value === 'multiple-choice') return 'Multiple Choice';
     return value
-      .split("-")
-      .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-      .join(" ");
+      .split('-')
+      .map(s => s.charAt(0).toUpperCase() + s.slice(1))
+      .join(' ');
   };
 
   return (
@@ -58,21 +58,21 @@ function CommonQuestionSettings({ question }: { question: Question }) {
       </div>
 
       <div>
-        <Label className="text-sm font-medium mb-1 block">Question Type</Label>
+        <Label className="mb-1 block text-sm font-medium">Question Type</Label>
         <Select.Root
           key={question.id}
           value={currentTypeValue}
           onValueChange={(val: TypeValue) => {
-            if (val === "multiple-choice") {
-              const target = question.type === "multi" ? "multi" : "single";
+            if (val === 'multiple-choice') {
+              const target = question.type === 'multi' ? 'multi' : 'single';
               updateQuestionType(question.id, target);
-            } else if (val === "short-text") {
-              updateQuestionType(question.id, "shortText");
-            } else if (val === "number") {
-              updateQuestionType(question.id, "shortText");
-              setShortTextSubtype(question.id, "number");
-            } else if (val === "likert") {
-              updateQuestionType(question.id, "likert");
+            } else if (val === 'short-text') {
+              updateQuestionType(question.id, 'shortText');
+            } else if (val === 'number') {
+              updateQuestionType(question.id, 'shortText');
+              setShortTextSubtype(question.id, 'number');
+            } else if (val === 'likert') {
+              updateQuestionType(question.id, 'likert');
             }
           }}
         >
@@ -83,7 +83,7 @@ function CommonQuestionSettings({ question }: { question: Question }) {
           </Select.Trigger>
           <Select.Portal>
             <Select.Positioner
-              className="outline-none select-none z-[9999]"
+              className="z-[9999] outline-none select-none"
               side="bottom"
               align="center"
               sideOffset={8}
@@ -103,11 +103,11 @@ function CommonQuestionSettings({ question }: { question: Question }) {
       </div>
 
       <div>
-        <Label className="text-sm font-medium mb-1 block">Question text</Label>
+        <Label className="mb-1 block text-sm font-medium">Question text</Label>
         <Input
           className="w-full"
-          value={question.prompt ?? ""}
-          onChange={(e) => updatePrompt(question.id, e.target.value)}
+          value={question.prompt ?? ''}
+          onChange={e => updatePrompt(question.id, e.target.value)}
         />
       </div>
 
@@ -115,9 +115,7 @@ function CommonQuestionSettings({ question }: { question: Question }) {
         id={`optional-${question.id}`}
         label="Optional"
         checked={!question.required}
-        onCheckedChange={(checked) =>
-          setOptional(question.id, Boolean(checked))
-        }
+        onCheckedChange={checked => setOptional(question.id, Boolean(checked))}
       />
     </div>
   );
@@ -125,13 +123,13 @@ function CommonQuestionSettings({ question }: { question: Question }) {
 
 function renderSettings(question: Question) {
   switch (question.type) {
-    case "single":
+    case 'single':
       return <SingleSettings question={question} />;
-    case "multi":
+    case 'multi':
       return <MultiSettings question={question} />;
-    case "likert":
+    case 'likert':
       return <LikertSettings question={question} />;
-    case "shortText":
+    case 'shortText':
       return <ShortTextSettings question={question} />;
     default:
       return null;
@@ -140,10 +138,10 @@ function renderSettings(question: Question) {
 
 export default function DetailsPanel() {
   const question = useSelectedQuestion();
-  const activeTab = useCanvasStore((s) => s.activeTab);
-  const isLeads = activeTab === "leads";
+  const activeTab = useCanvasStore(s => s.activeTab);
+  const isLeads = activeTab === 'leads';
   return (
-    <Card className="w-96 bg-white/95 backdrop-blur shadow-lg border-0 p-4 overflow-y-auto">
+    <Card className="w-96 overflow-y-auto border-0 bg-white/95 p-4 shadow-lg backdrop-blur">
       {isLeads ? (
         <LeadGateSettings />
       ) : !question ? (

@@ -1,7 +1,7 @@
-import * as React from "react";
-import { Select as BSelect } from "@base-ui-components/react/select";
-import { ChevronDown } from "lucide-react";
-import { cn } from "@aery/ui/lib/utils";
+import * as React from 'react';
+import { Select as BSelect } from '@base-ui-components/react/select';
+import { ChevronDown } from 'lucide-react';
+import { cn } from '@aery/ui/lib/utils';
 
 // Re-exports aligned with Base UI anatomy
 const Root = BSelect.Root;
@@ -16,22 +16,22 @@ const Positioner = React.forwardRef<
   (
     {
       className,
-      positionMethod = "fixed",
+      positionMethod = 'fixed',
       alignItemWithTrigger = false,
       ...props
     },
-    ref,
+    ref
   ) => (
     <BSelect.Positioner
       ref={ref}
-      className={cn("outline-none select-none", className)}
+      className={cn('outline-none select-none', className)}
       positionMethod={positionMethod}
       alignItemWithTrigger={alignItemWithTrigger}
       {...props}
     />
-  ),
+  )
 );
-Positioner.displayName = "BaseSelectPositioner";
+Positioner.displayName = 'BaseSelectPositioner';
 const Backdrop = BSelect.Backdrop;
 const Arrow = BSelect.Arrow;
 const ScrollUpArrow = BSelect.ScrollUpArrow;
@@ -46,8 +46,8 @@ const Trigger = React.forwardRef<
   <BSelect.Trigger
     ref={ref}
     className={cn(
-      "flex h-10 w-full items-center shadow-sm justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-      className,
+      'border-input placeholder:text-muted-foreground flex h-10 w-full items-center justify-between rounded-md border bg-transparent px-3 py-2 text-sm shadow-sm disabled:cursor-not-allowed disabled:opacity-50',
+      className
     )}
     {...props}
   >
@@ -61,7 +61,7 @@ const Trigger = React.forwardRef<
     )}
   </BSelect.Trigger>
 ));
-Trigger.displayName = "BaseSelectTrigger";
+Trigger.displayName = 'BaseSelectTrigger';
 
 const Icon = React.forwardRef<
   React.ElementRef<typeof BSelect.Icon>,
@@ -69,13 +69,13 @@ const Icon = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <BSelect.Icon
     ref={ref}
-    className={cn("ml-2 inline-flex", className)}
+    className={cn('ml-2 inline-flex', className)}
     {...props}
   >
     {children ?? <ChevronDown className="h-4 w-4 opacity-50" />}
   </BSelect.Icon>
 ));
-Icon.displayName = "BaseSelectIcon";
+Icon.displayName = 'BaseSelectIcon';
 
 const Popup = React.forwardRef<
   React.ElementRef<typeof BSelect.Popup>,
@@ -84,15 +84,15 @@ const Popup = React.forwardRef<
   <BSelect.Popup
     ref={ref}
     className={cn(
-      "relative z-50 w-[var(--anchor-width)] min-w-[8rem] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md animate-in fade-in-80",
-      className,
+      'bg-popover text-popover-foreground animate-in fade-in-80 relative z-50 w-[var(--anchor-width)] min-w-[8rem] overflow-hidden rounded-md border shadow-md',
+      className
     )}
     {...popupProps}
   >
     {children}
   </BSelect.Popup>
 ));
-Popup.displayName = "BaseSelectPopup";
+Popup.displayName = 'BaseSelectPopup';
 
 const Label = React.forwardRef<
   React.ElementRef<typeof BSelect.GroupLabel>,
@@ -100,11 +100,11 @@ const Label = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <BSelect.GroupLabel
     ref={ref}
-    className={cn("py-1.5 pl-8 pr-2 text-sm font-semibold", className)}
+    className={cn('py-1.5 pr-2 pl-8 text-sm font-semibold', className)}
     {...props}
   />
 ));
-Label.displayName = "BaseSelectGroupLabel";
+Label.displayName = 'BaseSelectGroupLabel';
 
 const Item = React.forwardRef<
   React.ElementRef<typeof BSelect.Item>,
@@ -113,15 +113,15 @@ const Item = React.forwardRef<
   <BSelect.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 px-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      className,
+      'focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+      className
     )}
     {...props}
   >
     <BSelect.ItemText>{children}</BSelect.ItemText>
   </BSelect.Item>
 ));
-Item.displayName = "BaseSelectItem";
+Item.displayName = 'BaseSelectItem';
 
 const Separator = React.forwardRef<
   React.ElementRef<typeof BSelect.Separator>,
@@ -129,11 +129,11 @@ const Separator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <BSelect.Separator
     ref={ref}
-    className={cn("-mx-1 my-1 h-px bg-muted", className)}
+    className={cn('bg-muted -mx-1 my-1 h-px', className)}
     {...props}
   />
 ));
-Separator.displayName = "BaseSelectSeparator";
+Separator.displayName = 'BaseSelectSeparator';
 
 export const Select = {
   Root,

@@ -1,4 +1,4 @@
-export type AISparkleVariant = "outline" | "solid" | "mini" | "micro";
+export type AISparkleVariant = 'outline' | 'solid' | 'mini' | 'micro';
 
 type Props = {
   variant?: AISparkleVariant;
@@ -6,8 +6,8 @@ type Props = {
   title?: string;
 };
 
-export function AISparkle({ variant = "outline", className, title }: Props) {
-  if (variant === "solid") {
+export function AISparkle({ variant = 'outline', className, title }: Props) {
+  if (variant === 'solid') {
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -15,7 +15,7 @@ export function AISparkle({ variant = "outline", className, title }: Props) {
         fill="currentColor"
         className={className}
         aria-hidden={title ? undefined : true}
-        role={title ? "img" : undefined}
+        role={title ? 'img' : undefined}
       >
         {title ? <title>{title}</title> : null}
         <path
@@ -27,7 +27,7 @@ export function AISparkle({ variant = "outline", className, title }: Props) {
     );
   }
 
-  if (variant === "mini") {
+  if (variant === 'mini') {
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -35,7 +35,7 @@ export function AISparkle({ variant = "outline", className, title }: Props) {
         fill="currentColor"
         className={className}
         aria-hidden={title ? undefined : true}
-        role={title ? "img" : undefined}
+        role={title ? 'img' : undefined}
       >
         {title ? <title>{title}</title> : null}
         <path d="M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192ZM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684ZM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.183a1 1 0 0 1 .633.633l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.633l.551-.183a1 1 0 0 0 0-1.898l-.551-.184a1 1 0 0 1-.633-.632l-.183-.551Z" />
@@ -43,7 +43,7 @@ export function AISparkle({ variant = "outline", className, title }: Props) {
     );
   }
 
-  if (variant === "micro") {
+  if (variant === 'micro') {
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -51,7 +51,7 @@ export function AISparkle({ variant = "outline", className, title }: Props) {
         fill="currentColor"
         className={className}
         aria-hidden={title ? undefined : true}
-        role={title ? "img" : undefined}
+        role={title ? 'img' : undefined}
       >
         {title ? <title>{title}</title> : null}
         <path
@@ -72,7 +72,7 @@ export function AISparkle({ variant = "outline", className, title }: Props) {
       stroke="currentColor"
       className={className}
       aria-hidden={title ? undefined : true}
-      role={title ? "img" : undefined}
+      role={title ? 'img' : undefined}
     >
       {title ? <title>{title}</title> : null}
       <path
@@ -84,19 +84,19 @@ export function AISparkle({ variant = "outline", className, title }: Props) {
   );
 }
 
-export const AISparkleOutline = (props: Omit<Props, "variant">) => (
+export const AISparkleOutline = (props: Omit<Props, 'variant'>) => (
   <AISparkle variant="outline" {...props} />
 );
 
-export const AISparkleSolid = (props: Omit<Props, "variant">) => (
+export const AISparkleSolid = (props: Omit<Props, 'variant'>) => (
   <AISparkle variant="solid" {...props} />
 );
 
-export const AISparkleMini = (props: Omit<Props, "variant">) => (
+export const AISparkleMini = (props: Omit<Props, 'variant'>) => (
   <AISparkle variant="mini" {...props} />
 );
 
-export const AISparkleMicro = (props: Omit<Props, "variant">) => (
+export const AISparkleMicro = (props: Omit<Props, 'variant'>) => (
   <AISparkle variant="micro" {...props} />
 );
 

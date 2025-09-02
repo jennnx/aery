@@ -1,13 +1,13 @@
-import * as React from "react";
+import * as React from 'react';
 import type {
   Question,
   ShortTextNumberAnswer,
   ShortTextTextAnswer,
-} from "@aery/types";
-import { validateAnswerForQuestion, NumberInputSchema } from "@aery/types";
+} from '@aery/types';
+import { validateAnswerForQuestion, NumberInputSchema } from '@aery/types';
 
 type Props = {
-  question: Extract<Question, { type: "shortText" }>;
+  question: Extract<Question, { type: 'shortText' }>;
   value: ShortTextTextAnswer | ShortTextNumberAnswer | null;
   onChange: (val: ShortTextTextAnswer | ShortTextNumberAnswer | null) => void;
 };
@@ -17,24 +17,24 @@ export default function ShortTextQuestion({
   value,
   onChange,
 }: Props) {
-  const [raw, setRaw] = React.useState<string>(value?.toString() ?? "");
+  const [raw, setRaw] = React.useState<string>(value?.toString() ?? '');
 
   React.useEffect(() => {
     // Sync local when external value changes (e.g., Back or Clear)
-    setRaw(value === null ? "" : String(value));
+    setRaw(value === null ? '' : String(value));
   }, [value]);
 
   const onTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = e.target.value;
     setRaw(next);
-    if (question.subtype === "text") {
+    if (question.subtype === 'text') {
       // Normalize empty to null if optional
       if (next.length === 0) onChange(null);
       else onChange(next);
       return;
     }
     // number subtype: attempt to coerce; only commit when finite
-    if (next.trim() === "") {
+    if (next.trim() === '') {
       onChange(null);
       return;
     }
@@ -54,11 +54,11 @@ export default function ShortTextQuestion({
   return (
     <div className="space-y-2">
       <input
-        type={question.subtype === "number" ? "text" : "text"}
+        type={question.subtype === 'number' ? 'text' : 'text'}
         value={raw}
         onChange={onTextChange}
         placeholder={question.placeholder}
-        className="w-full border rounded px-3 py-2"
+        className="w-full rounded border px-3 py-2"
       />
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
     </div>

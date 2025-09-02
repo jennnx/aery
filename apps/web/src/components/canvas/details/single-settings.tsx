@@ -1,46 +1,46 @@
-import { Label } from "@aery/ui/components/label";
-import SettingsSwitch from "@/components/common/settings-switch";
-import { Input } from "@aery/ui/components/input";
-import { Button } from "@aery/ui/components/button";
-import { Trash2 } from "lucide-react";
-import { useQuizDraftStore } from "@/hooks/use-quiz-draft-store";
+import { Label } from '@aery/ui/components/label';
+import SettingsSwitch from '@/components/common/settings-switch';
+import { Input } from '@aery/ui/components/input';
+import { Button } from '@aery/ui/components/button';
+import { Trash2 } from 'lucide-react';
+import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 
 export default function SingleSettings({
   question,
 }: {
   question: {
     id: string;
-    type: "single";
+    type: 'single';
     options: Array<{ id: string; label: string }> | undefined;
     prompt: string;
     required: boolean;
     hintText?: string;
   };
 }) {
-  const updateQuestionType = useQuizDraftStore((s) => s.updateQuestionType);
-  const updateOptionLabel = useQuizDraftStore((s) => s.updateOptionLabel);
-  const removeOption = useQuizDraftStore((s) => s.removeOption);
-  const addOption = useQuizDraftStore((s) => s.addOption);
+  const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
+  const updateOptionLabel = useQuizDraftStore(s => s.updateOptionLabel);
+  const removeOption = useQuizDraftStore(s => s.removeOption);
+  const addOption = useQuizDraftStore(s => s.addOption);
   return (
     <div className="space-y-4">
       <SettingsSwitch
         label="Allow multiple selections"
         defaultChecked={false}
-        onCheckedChange={(checked) =>
-          updateQuestionType(question.id, checked ? "multi" : "single")
+        onCheckedChange={checked =>
+          updateQuestionType(question.id, checked ? 'multi' : 'single')
         }
       />
 
       {/* Removed confusing 'Allow Null if Optional' setting; optionality handled by required flag */}
 
       <div>
-        <Label className="text-sm font-medium mb-2 block">Answer Options</Label>
+        <Label className="mb-2 block text-sm font-medium">Answer Options</Label>
         <div className="space-y-2">
           {(question.options ?? []).map((option, idx) => (
             <div key={option.id} className="flex items-center gap-2">
               <Input
                 value={option.label}
-                onChange={(e) =>
+                onChange={e =>
                   updateOptionLabel(question.id, idx, e.target.value)
                 }
                 className="flex-1"

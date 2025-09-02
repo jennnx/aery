@@ -1,9 +1,9 @@
-import * as React from "react";
-import type { LikertAnswer, Question } from "@aery/types";
-import { validateAnswerForQuestion } from "@aery/types";
+import * as React from 'react';
+import type { LikertAnswer, Question } from '@aery/types';
+import { validateAnswerForQuestion } from '@aery/types';
 
 type Props = {
-  question: Extract<Question, { type: "likert" }>;
+  question: Extract<Question, { type: 'likert' }>;
   value: LikertAnswer | null;
   onChange: (val: LikertAnswer | null) => void;
 };
@@ -20,8 +20,8 @@ export default function LikertQuestion({ question, value, onChange }: Props) {
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2 flex-wrap">
-        {options.map((n) => {
+      <div className="flex flex-wrap gap-2">
+        {options.map(n => {
           const id = `${question.id}-${n}`;
           return (
             <label

@@ -1,5 +1,5 @@
-import { z } from "zod";
-import type { Question } from "../index";
+import { z } from 'zod';
+import type { Question } from '../index';
 
 // Runtime answer types, exported via index.ts
 export type SingleAnswer = string;
@@ -28,13 +28,13 @@ export type AnswerValidation = {
  * - likert, shortText: optional when required === false
  */
 export function isQuestionSkippable(q: Question): boolean {
-  if (q.type === "single") {
+  if (q.type === 'single') {
     return !q.required;
   }
-  if (q.type === "multi") {
+  if (q.type === 'multi') {
     return !q.required && (q.validation?.minSelections ?? 0) === 0;
   }
-  if (q.type === "likert" || q.type === "shortText") {
+  if (q.type === 'likert' || q.type === 'shortText') {
     return !q.required;
   }
   return false;
@@ -42,7 +42,7 @@ export function isQuestionSkippable(q: Question): boolean {
 
 export function validateAnswerForQuestion(
   q: Question,
-  answer: Answer | null,
+  answer: Answer | null
 ): AnswerValidation {
   // Handle skip/null first
   if (answer === null) {
@@ -50,45 +50,45 @@ export function validateAnswerForQuestion(
     return {
       valid: false,
       normalized: null,
-      error: "This question is required",
+      error: 'This question is required',
     };
   }
 
-  if (q.type === "single") {
-    const optionIds = new Set(q.options.map((o) => o.id));
+  if (q.type === 'single') {
+    const optionIds = new Set(q.options.map(o => o.id));
     const value: unknown = answer;
-    if (typeof value !== "string")
-      return { valid: false, normalized: null, error: "Pick one option" };
+    if (typeof value !== 'string')
+      return { valid: false, normalized: null, error: 'Pick one option' };
     if (!optionIds.has(value))
       return {
         valid: false,
         normalized: null,
-        error: "Invalid option selected",
+        error: 'Invalid option selected',
       };
     return { valid: true, normalized: value };
   }
 
-  if (q.type === "multi") {
-    const optionIds = new Set(q.options.map((o) => o.id));
+  if (q.type === 'multi') {
+    const optionIds = new Set(q.options.map(o => o.id));
     const value: unknown = answer;
     if (!Array.isArray(value))
       return {
         valid: false,
         normalized: null,
-        error: "Select one or more options",
+        error: 'Select one or more options',
       };
     // Normalize empty array to null if optional; otherwise enforce minSelections
     const min = Math.max(0, Number(q.validation?.minSelections ?? 0));
     const max = Math.min(
       q.options.length,
-      Math.max(min, Number(q.validation?.maxSelections ?? q.options.length)),
+      Math.max(min, Number(q.validation?.maxSelections ?? q.options.length))
     );
     if (value.length === 0) {
       if (q.required)
         return {
           valid: false,
           normalized: null,
-          error: "This question is required",
+          error: 'This question is required',
         };
       if (isQuestionSkippable(q)) return { valid: true, normalized: null };
       return {
@@ -98,11 +98,11 @@ export function validateAnswerForQuestion(
       };
     }
     for (const v of value) {
-      if (typeof v !== "string" || !optionIds.has(v))
+      if (typeof v !== 'string' || !optionIds.has(v))
         return {
           valid: false,
           normalized: null,
-          error: "Invalid option in selection",
+          error: 'Invalid option in selection',
         };
     }
     // Apply defaults when not provided
@@ -121,14 +121,14 @@ export function validateAnswerForQuestion(
     return { valid: true, normalized: value };
   }
 
-  if (q.type === "likert") {
+  if (q.type === 'likert') {
     const value: unknown = answer;
-    if (typeof value !== "number" || !Number.isFinite(value))
-      return { valid: false, normalized: null, error: "Choose a number" };
+    if (typeof value !== 'number' || !Number.isFinite(value))
+      return { valid: false, normalized: null, error: 'Choose a number' };
     const min = Number(q.validation?.min ?? 1);
     const max = Number(q.validation?.max ?? 5);
     if (!Number.isInteger(value))
-      return { valid: false, normalized: null, error: "Must be an integer" };
+      return { valid: false, normalized: null, error: 'Must be an integer' };
     if (value < min || value > max)
       return {
         valid: false,
@@ -138,18 +138,18 @@ export function validateAnswerForQuestion(
     return { valid: true, normalized: value };
   }
 
-  if (q.type === "shortText") {
-    if (q.subtype === "text") {
+  if (q.type === 'shortText') {
+    if (q.subtype === 'text') {
       const value: unknown = answer;
-      if (typeof value !== "string")
-        return { valid: false, normalized: null, error: "Enter text" };
+      if (typeof value !== 'string')
+        return { valid: false, normalized: null, error: 'Enter text' };
       // Normalize empty string to null for optional questions
       if (value.length === 0) {
         if (isQuestionSkippable(q)) return { valid: true, normalized: null };
         return {
           valid: false,
           normalized: null,
-          error: "This question is required",
+          error: 'This question is required',
         };
       }
       const minLength = q.validation?.minLength;
@@ -172,13 +172,13 @@ export function validateAnswerForQuestion(
         try {
           re = new RegExp(pattern);
         } catch {
-          return { valid: false, normalized: null, error: "Invalid pattern" };
+          return { valid: false, normalized: null, error: 'Invalid pattern' };
         }
         if (!re.test(value))
           return {
             valid: false,
             normalized: null,
-            error: "Does not match required format",
+            error: 'Does not match required format',
           };
       }
       return { valid: true, normalized: value };
@@ -186,8 +186,8 @@ export function validateAnswerForQuestion(
 
     // subtype === 'number'
     const value: unknown = answer;
-    if (typeof value !== "number" || !Number.isFinite(value))
-      return { valid: false, normalized: null, error: "Enter a number" };
+    if (typeof value !== 'number' || !Number.isFinite(value))
+      return { valid: false, normalized: null, error: 'Enter a number' };
     const minValue = q.validation?.minValue;
     const maxValue = q.validation?.maxValue;
     const integer = Boolean(q.validation?.integer);
@@ -204,12 +204,12 @@ export function validateAnswerForQuestion(
         error: `Must be at most ${maxValue}`,
       };
     if (integer && !Number.isInteger(value))
-      return { valid: false, normalized: null, error: "Must be an integer" };
+      return { valid: false, normalized: null, error: 'Must be an integer' };
     return { valid: true, normalized: value };
   }
 
   // Fallback (should never hit with current union)
-  return { valid: false, normalized: null, error: "Unsupported question type" };
+  return { valid: false, normalized: null, error: 'Unsupported question type' };
 }
 
 // Simple Zod schema for coercing a number from string input in UI components

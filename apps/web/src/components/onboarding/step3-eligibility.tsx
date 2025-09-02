@@ -1,10 +1,10 @@
-import StepTitle from "@/components/onboarding/common/step-title";
-import { Input } from "@aery/ui/components/input";
-import { Textarea } from "@aery/ui/components/textarea";
-import { Label } from "@aery/ui/components/label";
-import { useEffect } from "react";
-import type { StepData } from "@/types/onboarding.types";
-import { useStepState } from "@/hooks/use-step-state";
+import StepTitle from '@/components/onboarding/common/step-title';
+import { Input } from '@aery/ui/components/input';
+import { Textarea } from '@aery/ui/components/textarea';
+import { Label } from '@aery/ui/components/label';
+import { useEffect } from 'react';
+import type { StepData } from '@/types/onboarding.types';
+import { useStepState } from '@/hooks/use-step-state';
 
 type Props = {
   data: StepData;
@@ -18,14 +18,14 @@ export default function Step3Eligibility({
   onValidation,
 }: Props) {
   const [eligibilityTarget, setEligibilityTarget] = useStepState(
-    "eligibilityTarget",
+    'eligibilityTarget',
     data.eligibilityTarget,
-    updateData,
+    updateData
   );
   const [eligibilityRules, setEligibilityRules] = useStepState(
-    "eligibilityRules",
+    'eligibilityRules',
     data.eligibilityRules,
-    updateData,
+    updateData
   );
 
   useEffect(() => {
@@ -35,15 +35,15 @@ export default function Step3Eligibility({
   return (
     <>
       <StepTitle html="What are we <strong>determining eligibility</strong> for?" />
-      <div className="space-y-2 mb-6">
+      <div className="mb-6 space-y-2">
         <Input
-          value={eligibilityTarget ?? ""}
-          onChange={(e) => setEligibilityTarget(e.target.value)}
-          className="text-sm mb-2"
+          value={eligibilityTarget ?? ''}
+          onChange={e => setEligibilityTarget(e.target.value)}
+          className="mb-2 text-sm"
         />
-        <div className="text-xs text-gray-500 text-left">
+        <div className="text-left text-xs text-gray-500">
           Examples:
-          <ul className="list-disc pl-4 mt-1 space-y-0.5">
+          <ul className="mt-1 list-disc space-y-0.5 pl-4">
             <li>Home‑loan prequalification</li>
             <li>Insurance/HSA reimbursement eligibility</li>
             <li>Clinical trial or program match</li>
@@ -51,8 +51,8 @@ export default function Step3Eligibility({
           </ul>
         </div>
       </div>
-      {(eligibilityTarget ?? "").trim().length > 0 && (
-        <div className="space-y-2 text-l">
+      {(eligibilityTarget ?? '').trim().length > 0 && (
+        <div className="text-l space-y-2">
           <Label htmlFor="elig-rules" className="text-xs text-gray-600">
             Required criteria (optional)
           </Label>
@@ -62,8 +62,8 @@ export default function Step3Eligibility({
             placeholder={`e.g.,\n• US residents only\n• Age ≥ 18\n• Credit score ≥ 640\n• BMI ≥ 30 or ≥ 27 with comorbidities\n• No prior bankruptcies`}
             className="text-sm"
             rows={6}
-            value={eligibilityRules ?? ""}
-            onChange={(e) => setEligibilityRules(e.target.value)}
+            value={eligibilityRules ?? ''}
+            onChange={e => setEligibilityRules(e.target.value)}
           />
         </div>
       )}

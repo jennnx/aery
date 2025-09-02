@@ -374,17 +374,17 @@ type BaseResult = {
 };
 
 type StaticPredefinedResult = BaseResult & {
-  mode: "static-predefined";
+  mode: 'static-predefined';
   outcomeId: string;
   outcomeTitle: string;
   scoringDetails?: {
-    mode: "majority" | "points";
+    mode: 'majority' | 'points';
     scores: Record<string, number>;
   };
 };
 
 type AIPredefinedResult = BaseResult & {
-  mode: "ai-predefined";
+  mode: 'ai-predefined';
   outcomeId: string;
   outcomeTitle: string;
   routerModel: string;
@@ -394,7 +394,7 @@ type AIPredefinedResult = BaseResult & {
 };
 
 type AIGeneratedResult = BaseResult & {
-  mode: "ai-generated";
+  mode: 'ai-generated';
   genModel: string;
   genLatencyMs: number;
   promptHash: string;

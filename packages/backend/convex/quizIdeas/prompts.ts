@@ -1,4 +1,4 @@
-import type { ResearchPackSnippet } from "../researchPacks/utils";
+import type { ResearchPackSnippet } from '../researchPacks/utils';
 
 type UserPreferenceSnippet = {
   primaryGoal: string; // e.g. "Generate Leads" | "Match Product" | "Viral Buzz" | "Qualify" (free text allowed)
@@ -8,7 +8,7 @@ type UserPreferenceSnippet = {
 export const createResearchPackFetcherPrompt = (
   businessProfileResearch: string,
   userPreferences: UserPreferenceSnippet,
-  researchPacks: ResearchPackSnippet[],
+  researchPacks: ResearchPackSnippet[]
 ): string => {
   // Keep the prompt deterministic and compact. Avoid CoT; ask for JSON only.
   return `
@@ -81,7 +81,7 @@ type IdeateRoutedPack = {
 };
 
 const formatResearchPacks = (packs: IdeateRoutedPack[]): string => {
-  let st = "";
+  let st = '';
 
   for (const pack of packs) {
     st += `[Research Pack ${pack._id}]: Vertical: ${pack.vertical}, Business Model: ${pack.businessModel}
@@ -98,7 +98,7 @@ export const createIdeateQuizPrompt = (
   routedPacks: {
     match_high: IdeateRoutedPack[];
     match_partial: IdeateRoutedPack[];
-  },
+  }
 ): string => {
   // First-pass, general prompt aligned to PRD and quiz-generation doc
   const hasHigh = routedPacks.match_high.length > 0;
@@ -107,16 +107,16 @@ export const createIdeateQuizPrompt = (
   // Guidance about how to treat the packs (no JSON injection here; see Inputs below)
   const highGuidance = hasHigh
     ? `- High-Match Research Packs: Treat as primary evidence. Prefer them and avoid web_search_preview unless a critical detail is missing.`
-    : "";
+    : '';
 
   const partialGuidance = hasPartial
     ? `- Partial-Match Research Packs: Synthesize them with your reasoning; if a critical detail is missing, you MAY use web_search_preview to close the gap.`
-    : "";
+    : '';
 
   const noPacksResearch =
     !hasHigh && !hasPartial
       ? `\nDo Focused Research First\n- Use the web_search_preview tool to gather a small, high-signal brief (not a long report).\n- What to find (keep it concise):\n  1) Audience & key pain points for this business/vertical.\n  2) Typical offers and success patterns for lead magnet quizzes in this space.\n  3) 1–2 credible industry stats OR 1–2 competitor successes related to quiz funnels or interactive lead magnets.\n- Cite 2–4 trustworthy sources (URLs).\n- Keep findings brief; you will use them to craft the three quiz concepts.`
-      : "";
+      : '';
 
   return `
 <System>
@@ -221,7 +221,7 @@ ${
     ? `<HighMatchResearchPacks>
 ${formatResearchPacks(routedPacks.match_high)}
 </HighMatchResearchPacks>`
-    : ""
+    : ''
 }
 
 ${
@@ -229,7 +229,7 @@ ${
     ? `<PartialMatchResearchPacks>
 ${formatResearchPacks(routedPacks.match_partial)}
 </PartialMatchResearchPacks>`
-    : ""
+    : ''
 }
 </Inputs>
 

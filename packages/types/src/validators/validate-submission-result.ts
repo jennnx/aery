@@ -1,5 +1,5 @@
-import { SubmissionResultSchema } from "../index";
-import { formatJsonPath } from "./format-json-path";
+import { SubmissionResultSchema } from '../index';
+import { formatJsonPath } from './format-json-path';
 
 export type SubmissionValidationResult =
   | { ok: true }
@@ -17,11 +17,11 @@ export type SubmissionValidationResult =
  * - Use the same JSONPath parsing shown in validateReleasePayload docs to anchor messages to UI fields.
  */
 export function validateSubmissionResult(
-  result: unknown,
+  result: unknown
 ): SubmissionValidationResult {
   const parsed = SubmissionResultSchema.safeParse(result);
   if (parsed.success) return { ok: true };
-  const errors = parsed.error.issues.map((issue) => {
+  const errors = parsed.error.issues.map(issue => {
     const path = formatJsonPath(issue.path as Array<string | number>);
     return `${path}: ${issue.message}`;
   });

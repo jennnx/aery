@@ -1,9 +1,9 @@
-import { z } from "zod";
-import { zodToConvex } from "convex-helpers/server/zod";
+import { z } from 'zod';
+import { zodToConvex } from 'convex-helpers/server/zod';
 import {
   OnboardingStepDataSchema,
   OnboardingStepDataInProgressSchema,
-} from "@aery/types";
+} from '@aery/types';
 
 // Export Zod schemas for reuse server-side
 export const userPreferencesZ = OnboardingStepDataSchema;
@@ -19,7 +19,7 @@ export type UserPreferences = z.infer<typeof userPreferencesZ>;
 // -----------------------------
 export const ideationConceptZ = z
   .object({
-    slot: z.enum(["best", "runner_up", "creative"]),
+    slot: z.enum(['best', 'runner_up', 'creative']),
     title: z.string().min(3),
     description: z.string().min(3),
     isDynamic: z.boolean(),
@@ -39,15 +39,15 @@ export const ideationConceptZ = z
       ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ["dynamicDescription"],
-          message: "dynamicDescription is required when isDynamic is true",
+          path: ['dynamicDescription'],
+          message: 'dynamicDescription is required when isDynamic is true',
         });
       }
     } else if (val.dynamicDescription !== null) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["dynamicDescription"],
-        message: "dynamicDescription must be null when isDynamic is false",
+        path: ['dynamicDescription'],
+        message: 'dynamicDescription must be null when isDynamic is false',
       });
     }
   });

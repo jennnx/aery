@@ -1,9 +1,9 @@
-import StepTitle from "@/components/onboarding/common/step-title";
-import ProfilingStatus from "@/components/onboarding/common/profiling-status";
+import StepTitle from '@/components/onboarding/common/step-title';
+import ProfilingStatus from '@/components/onboarding/common/profiling-status';
 
 type Props = {
-  state: "idle" | "running" | "success" | "error";
-  step: "classifying" | "researching" | "summarizing" | null;
+  state: 'idle' | 'running' | 'success' | 'error';
+  step: 'classifying' | 'researching' | 'summarizing' | null;
   summary?: string | null;
   onAbort?: () => void | Promise<void>;
   isAborting?: boolean;
@@ -19,7 +19,7 @@ export default function Step0AfterStart({
   return (
     <>
       <StepTitle html="We finished profiling your business" />
-      <div className="space-y-3 mb-8">
+      <div className="mb-8 space-y-3">
         <ProfilingStatus
           state={state}
           step={step}

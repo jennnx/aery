@@ -1,11 +1,11 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
-import { Button } from "@aery/ui/components/button";
-import { Input } from "@aery/ui/components/input";
-import StepTitle from "@/components/onboarding/common/step-title";
-import SettingRow from "@/components/onboarding/common/setting-row";
-import FieldOptionButton from "@/components/onboarding/common/field-option-button";
-import { Select } from "@aery/ui/components/select";
-import { Switch } from "@aery/ui/components/switch";
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { Button } from '@aery/ui/components/button';
+import { Input } from '@aery/ui/components/input';
+import StepTitle from '@/components/onboarding/common/step-title';
+import SettingRow from '@/components/onboarding/common/setting-row';
+import FieldOptionButton from '@/components/onboarding/common/field-option-button';
+import { Select } from '@aery/ui/components/select';
+import { Switch } from '@aery/ui/components/switch';
 import {
   Check,
   Hash,
@@ -17,10 +17,10 @@ import {
   User,
   UserCheck,
   X,
-} from "lucide-react";
-import { useStepState } from "@/hooks/use-step-state";
-import type { StepData } from "@/types/onboarding.types";
-import type { CustomField } from "@aery/types";
+} from 'lucide-react';
+import { useStepState } from '@/hooks/use-step-state';
+import type { StepData } from '@/types/onboarding.types';
+import type { CustomField } from '@aery/types';
 
 // Using shared CustomField type from @aery/types
 
@@ -31,20 +31,20 @@ type Props = {
 };
 
 const predefinedFields = [
-  { id: "email", name: "Email", type: "email" },
-  { id: "firstName", name: "First Name", type: "text" },
-  { id: "lastName", name: "Last Name", type: "text" },
-  { id: "phone", name: "Phone", type: "tel" },
-  { id: "address", name: "Address", type: "text" },
+  { id: 'email', name: 'Email', type: 'email' },
+  { id: 'firstName', name: 'First Name', type: 'text' },
+  { id: 'lastName', name: 'Last Name', type: 'text' },
+  { id: 'phone', name: 'Phone', type: 'tel' },
+  { id: 'address', name: 'Address', type: 'text' },
 ];
 
 const fieldTypes = [
-  { value: "text", label: "Text" },
-  { value: "email", label: "Email" },
-  { value: "tel", label: "Phone" },
-  { value: "number", label: "Number" },
+  { value: 'text', label: 'Text' },
+  { value: 'email', label: 'Email' },
+  { value: 'tel', label: 'Phone' },
+  { value: 'number', label: 'Number' },
 ] as const satisfies ReadonlyArray<{
-  value: CustomField["type"];
+  value: CustomField['type'];
   label: string;
 }>;
 
@@ -54,28 +54,28 @@ export default function Step4LeadCollection({
   onValidation,
 }: Props) {
   const [leadCollectionEnabled, setLeadCollectionEnabled] = useStepState(
-    "leadCollectionEnabled",
+    'leadCollectionEnabled',
     data.leadCollectionEnabled,
-    updateData,
+    updateData
   );
   const [leadCollectionOptional, setLeadCollectionOptional] = useStepState(
-    "leadCollectionOptional",
+    'leadCollectionOptional',
     data.leadCollectionOptional,
-    updateData,
+    updateData
   );
   const [selectedFields, setSelectedFields] = useStepState(
-    "leadFields",
+    'leadFields',
     data.leadFields,
-    updateData,
+    updateData
   );
   const [customFields, setCustomFields] = useStepState(
-    "customFields",
+    'customFields',
     data.customFields,
-    updateData,
+    updateData
   );
 
-  const [newFieldName, setNewFieldName] = useState("");
-  const [newFieldType, setNewFieldType] = useState<CustomField["type"]>("text");
+  const [newFieldName, setNewFieldName] = useState('');
+  const [newFieldType, setNewFieldType] = useState<CustomField['type']>('text');
   const [showCustomFieldForm, setShowCustomFieldForm] = useState(false);
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function Step4LeadCollection({
 
   const toggleFieldEnabled = useCallback(
     (fieldId: string) => {
-      setSelectedFields((prev) => {
+      setSelectedFields(prev => {
         const s = new Set(prev ?? []);
         if (s.has(fieldId)) {
           s.delete(fieldId);
@@ -94,32 +94,32 @@ export default function Step4LeadCollection({
         return Array.from(s);
       });
     },
-    [setSelectedFields],
+    [setSelectedFields]
   );
 
   const addCustomField = useCallback((): void => {
     if (newFieldName.trim()) {
       const newField: CustomField = {
         id:
-          typeof crypto !== "undefined" && "randomUUID" in crypto
+          typeof crypto !== 'undefined' && 'randomUUID' in crypto
             ? crypto.randomUUID()
             : `cf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         name: newFieldName.trim(),
         type: newFieldType,
       };
-      setCustomFields((prev) => [...(prev ?? []), newField]);
-      setNewFieldName("");
+      setCustomFields(prev => [...(prev ?? []), newField]);
+      setNewFieldName('');
       setShowCustomFieldForm(false);
     }
   }, [newFieldName, newFieldType, setCustomFields]);
 
   const removeCustomField = useCallback(
     (fieldId: string) => {
-      setCustomFields((prev) =>
-        (prev ?? []).filter((field) => field.id !== fieldId),
+      setCustomFields(prev =>
+        (prev ?? []).filter(field => field.id !== fieldId)
       );
     },
-    [setCustomFields],
+    [setCustomFields]
   );
 
   const predefinedFieldsMemo = useMemo(() => predefinedFields, []);
@@ -127,7 +127,7 @@ export default function Step4LeadCollection({
   return (
     <>
       <StepTitle html="What <strong>information</strong> would you like to collect?" />
-      <div className="space-y-6 mb-8">
+      <div className="mb-8 space-y-6">
         <SettingRow
           label="Enable lead collection"
           control={
@@ -151,21 +151,21 @@ export default function Step4LeadCollection({
             />
 
             <div className="grid grid-cols-3 gap-2">
-              {predefinedFieldsMemo.map((field) => {
+              {predefinedFieldsMemo.map(field => {
                 const getFieldIcon = (id: string) => {
                   switch (id) {
-                    case "email":
-                      return <Mail className="w-3 h-3" />;
-                    case "firstName":
-                      return <User className="w-3 h-3" />;
-                    case "lastName":
-                      return <UserCheck className="w-3 h-3" />;
-                    case "phone":
-                      return <Phone className="w-3 h-3" />;
-                    case "address":
-                      return <MapPin className="w-3 h-3" />;
+                    case 'email':
+                      return <Mail className="h-3 w-3" />;
+                    case 'firstName':
+                      return <User className="h-3 w-3" />;
+                    case 'lastName':
+                      return <UserCheck className="h-3 w-3" />;
+                    case 'phone':
+                      return <Phone className="h-3 w-3" />;
+                    case 'address':
+                      return <MapPin className="h-3 w-3" />;
                     default:
-                      return <Type className="w-3 h-3" />;
+                      return <Type className="h-3 w-3" />;
                   }
                 };
 
@@ -178,8 +178,8 @@ export default function Step4LeadCollection({
                     onClick={() => toggleFieldEnabled(field.id)}
                     rightBadge={
                       (selectedFields ?? []).includes(field.id) ? (
-                        <div className="absolute -top-1 -right-1 h-4 w-4 bg-green-500 rounded-full flex items-center justify-center animate-badge-pop">
-                          <Check className="w-2 h-2 text-white" />
+                        <div className="animate-badge-pop absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-500">
+                          <Check className="h-2 w-2 text-white" />
                         </div>
                       ) : undefined
                     }
@@ -187,17 +187,17 @@ export default function Step4LeadCollection({
                 );
               })}
 
-              {(customFields ?? []).map((field) => {
-                const getCustomFieldIcon = (type: CustomField["type"]) => {
+              {(customFields ?? []).map(field => {
+                const getCustomFieldIcon = (type: CustomField['type']) => {
                   switch (type) {
-                    case "email":
-                      return <Mail className="w-3 h-3" />;
-                    case "tel":
-                      return <Phone className="w-3 h-3" />;
-                    case "number":
-                      return <Hash className="w-3 h-3" />;
+                    case 'email':
+                      return <Mail className="h-3 w-3" />;
+                    case 'tel':
+                      return <Phone className="h-3 w-3" />;
+                    case 'number':
+                      return <Hash className="h-3 w-3" />;
                     default:
-                      return <Type className="w-3 h-3" />;
+                      return <Type className="h-3 w-3" />;
                   }
                 };
 
@@ -208,8 +208,8 @@ export default function Step4LeadCollection({
                     label={field.name}
                     selected
                     rightBadge={
-                      <div className="absolute -top-1 -right-1 h-4 w-4 bg-green-500 rounded-full flex items-center justify-center animate-badge-pop">
-                        <Check className="w-2 h-2 text-white" />
+                      <div className="animate-badge-pop absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-500">
+                        <Check className="h-2 w-2 text-white" />
                       </div>
                     }
                     leftBadge={
@@ -218,13 +218,13 @@ export default function Step4LeadCollection({
                         aria-label={`Remove ${field.name}`}
                         variant="ghost"
                         size="sm"
-                        onClick={(e) => {
+                        onClick={e => {
                           e.stopPropagation();
                           removeCustomField(field.id);
                         }}
-                        className="absolute -top-1 -left-1 h-4 w-4 p-0 bg-red-500 hover:bg-red-600 text-white rounded-full"
+                        className="absolute -top-1 -left-1 h-4 w-4 rounded-full bg-red-500 p-0 text-white hover:bg-red-600"
                       >
-                        <X className="w-2 h-2" />
+                        <X className="h-2 w-2" />
                       </Button>
                     }
                   />
@@ -235,26 +235,26 @@ export default function Step4LeadCollection({
                 variant="outline"
                 size="sm"
                 onClick={() => setShowCustomFieldForm(!showCustomFieldForm)}
-                className="h-12 flex flex-col gap-1 text-xs border-dashed border-2 hover:border-solid animate-scale-in"
+                className="animate-scale-in flex h-12 flex-col gap-1 border-2 border-dashed text-xs hover:border-solid"
               >
-                <Plus className="w-3 h-3" />
+                <Plus className="h-3 w-3" />
                 Custom
               </Button>
             </div>
 
             {showCustomFieldForm && (
-              <div className="p-3 bg-gray-50 rounded-lg space-y-2">
+              <div className="space-y-2 rounded-lg bg-gray-50 p-3">
                 <div className="flex gap-2">
                   <Input
                     placeholder="Field name"
                     value={newFieldName}
-                    onChange={(e) => setNewFieldName(e.target.value)}
+                    onChange={e => setNewFieldName(e.target.value)}
                     className="flex-1 text-xs"
                   />
                   <Select.Root
                     value={newFieldType}
-                    onValueChange={(v) =>
-                      setNewFieldType(v as CustomField["type"])
+                    onValueChange={v =>
+                      setNewFieldType(v as CustomField['type'])
                     }
                   >
                     <Select.Trigger className="w-24 text-xs">
@@ -263,7 +263,7 @@ export default function Step4LeadCollection({
                     <Select.Portal>
                       <Select.Positioner>
                         <Select.Popup>
-                          {fieldTypes.map((type) => (
+                          {fieldTypes.map(type => (
                             <Select.Item
                               key={type.value}
                               value={type.value}

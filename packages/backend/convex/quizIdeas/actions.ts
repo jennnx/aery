@@ -1,15 +1,15 @@
-import { internalAction } from "../_generated/server";
-import { v, type Infer } from "convex/values";
-import { z } from "zod";
-import { zid, zodToConvex } from "convex-helpers/server/zod";
-import { ideationResultZ } from "./validators";
+import { internalAction } from '../_generated/server';
+import { v, type Infer } from 'convex/values';
+import { z } from 'zod';
+import { zid, zodToConvex } from 'convex-helpers/server/zod';
+import { ideationResultZ } from './validators';
 import {
   createResearchPackFetcherPrompt,
   createIdeateQuizPrompt,
-} from "./prompts";
-import { generateObject, generateText, Output } from "ai";
-import { openai, type OpenAIResponsesProviderOptions } from "@ai-sdk/openai";
-import type { Doc } from "../_generated/dataModel";
+} from './prompts';
+import { generateObject, generateText, Output } from 'ai';
+import { openai, type OpenAIResponsesProviderOptions } from '@ai-sdk/openai';
+import type { Doc } from '../_generated/dataModel';
 
 // Minimal schema for the routed research packs result.
 // Using zod so we can reuse in both openai call and convex schema.
@@ -18,8 +18,8 @@ import type { Doc } from "../_generated/dataModel";
 // we define a JSON-Schema-friendly version for the model interaction and then
 // validate/brand with the stricter schema before returning.
 const routingResultSchema = z.object({
-  match_high: z.array(zid("researchPacks")),
-  match_partial: z.array(zid("researchPacks")),
+  match_high: z.array(zid('researchPacks')),
+  match_partial: z.array(zid('researchPacks')),
 });
 
 const routingResultAiSchema = z.object({
@@ -36,10 +36,10 @@ export const routeResearchPacks = internalAction({
     }),
     researchPackSnippets: v.array(
       v.object({
-        id: v.id("researchPacks"),
+        id: v.id('researchPacks'),
         vertical: v.string(),
         businessModel: v.string(),
-      }),
+      })
     ),
   },
   returns: zodToConvex(routingResultSchema),
@@ -53,13 +53,13 @@ export const routeResearchPacks = internalAction({
         primaryGoal: userPreferences.primaryGoal,
         additionalRequests: userPreferences.additionalRequests,
       },
-      researchPackSnippets,
+      researchPackSnippets
     );
 
     // Use a JSON-Schema-friendly schema for the AI call, then validate with the
     // stricter `routingResultSchema` (which uses `zid`) before returning.
     const { object } = await generateObject({
-      model: openai("gpt-5-mini"),
+      model: openai('gpt-5-mini'),
       prompt,
       schema: routingResultAiSchema,
     });
@@ -76,7 +76,7 @@ export const routeResearchPacks = internalAction({
 // Return: exactly three quiz concepts (Best, Runner-up, Creative)
 
 export const filterPack = (
-  pack: Doc<"researchPacks">,
+  pack: Doc<'researchPacks'>
 ): Infer<typeof researchPackSchema> => {
   return {
     _id: pack._id,
@@ -89,15 +89,15 @@ export const filterPack = (
 };
 
 const researchPackSchema = v.object({
-  _id: v.id("researchPacks"),
+  _id: v.id('researchPacks'),
   vertical: v.string(),
   businessModel: v.string(),
   report: v.string(),
   sources: v.array(
-    v.object({ id: v.string(), title: v.string(), url: v.string() }),
+    v.object({ id: v.string(), title: v.string(), url: v.string() })
   ),
   statistics: v.array(
-    v.object({ id: v.string(), text: v.string(), source: v.string() }),
+    v.object({ id: v.string(), text: v.string(), source: v.string() })
   ),
 });
 
@@ -122,11 +122,11 @@ export const ideateQuiz = internalAction({
         primaryGoal: args.userPreferences.primaryGoal,
         additionalRequests: args.userPreferences.additionalRequests,
       },
-      args.researchPacks,
+      args.researchPacks
     );
 
     const { text } = await generateText({
-      model: openai.responses("gpt-5-2025-08-07"),
+      model: openai.responses('gpt-5-2025-08-07'),
       prompt,
       temperature: 0.8,
       experimental_output: Output.object({
@@ -138,11 +138,11 @@ export const ideateQuiz = internalAction({
       providerOptions: {
         openai: {
           user: args.userId,
-          reasoningEffort: "medium",
-          textVerbosity: "low",
+          reasoningEffort: 'medium',
+          textVerbosity: 'low',
         } satisfies OpenAIResponsesProviderOptions,
       },
-      toolChoice: "auto",
+      toolChoice: 'auto',
     });
 
     // Validate and return. The schema enforces dynamicDescription rules.

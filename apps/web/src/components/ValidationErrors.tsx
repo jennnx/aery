@@ -1,14 +1,14 @@
-import { Alert, AlertDescription, AlertTitle } from "@aery/ui/components/alert";
-import { Button } from "@aery/ui/components/button";
-import { Copy } from "lucide-react";
-import { useMemo } from "react";
+import { Alert, AlertDescription, AlertTitle } from '@aery/ui/components/alert';
+import { Button } from '@aery/ui/components/button';
+import { Copy } from 'lucide-react';
+import { useMemo } from 'react';
 
 type Props = {
   errors: string[];
 };
 
 export default function ValidationErrors({ errors }: Props) {
-  const text = useMemo(() => errors.join("\n"), [errors]);
+  const text = useMemo(() => errors.join('\n'), [errors]);
 
   const handleCopy = async () => {
     try {
@@ -32,13 +32,13 @@ export default function ValidationErrors({ errors }: Props) {
         </Button>
       </div>
       <AlertDescription>
-        <ul className="list-disc pl-5 space-y-1">
+        <ul className="list-disc space-y-1 pl-5">
           {errors.map((e, idx) => {
-            const [path, ...rest] = e.split(": ");
-            const message = rest.join(": ") || "";
+            const [path, ...rest] = e.split(': ');
+            const message = rest.join(': ') || '';
             return (
               <li key={idx} className="break-words">
-                <code className="font-mono text-xs bg-muted/40 px-1 py-0.5 rounded">
+                <code className="bg-muted/40 rounded px-1 py-0.5 font-mono text-xs">
                   {path}
                 </code>
                 {message ? <span className="ml-2">{message}</span> : null}

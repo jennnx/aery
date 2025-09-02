@@ -1,11 +1,11 @@
-import { internalQuery, query } from "../_generated/server";
-import { auth, requireAuth } from "./utils";
-import { v } from "convex/values";
+import { internalQuery, query } from '../_generated/server';
+import { auth, requireAuth } from './utils';
+import { v } from 'convex/values';
 
 export const isOnboarded = query({
   args: {},
   returns: v.boolean(),
-  handler: async (ctx) => {
+  handler: async ctx => {
     const user = await requireAuth(ctx);
     return user.isOnboarded;
   },
@@ -16,12 +16,12 @@ export const authState = query({
   returns: v.union(
     v.null(),
     v.object({
-      convexUserId: v.id("users"),
-      activeBusinessProfileId: v.union(v.id("businessProfiles"), v.null()),
+      convexUserId: v.id('users'),
+      activeBusinessProfileId: v.union(v.id('businessProfiles'), v.null()),
       isOnboarded: v.boolean(),
-    }),
+    })
   ),
-  handler: async (ctx) => {
+  handler: async ctx => {
     const user = await auth(ctx);
     if (!user) return null;
     return {
@@ -36,7 +36,7 @@ export const authState = query({
 export const me = internalQuery({
   args: {},
   returns: v.any(),
-  handler: async (ctx) => {
+  handler: async ctx => {
     const user = await requireAuth(ctx);
     return user;
   },

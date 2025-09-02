@@ -1,7 +1,7 @@
 export default function Spinner() {
   return (
-    <div className="flex items-center justify-center min-h-screen">
-      <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+    <div className="flex min-h-screen items-center justify-center">
+      <div className="h-16 w-16 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600"></div>
     </div>
   );
 }

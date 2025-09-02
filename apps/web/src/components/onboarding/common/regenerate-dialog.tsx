@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Button } from "@aery/ui/components/button";
+import { useState } from 'react';
+import { Button } from '@aery/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -7,8 +7,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@aery/ui/components/dialog";
-import { Textarea } from "@aery/ui/components/textarea";
+} from '@aery/ui/components/dialog';
+import { Textarea } from '@aery/ui/components/textarea';
 
 export function RegenerateDialog({
   onStartOver,
@@ -18,17 +18,17 @@ export function RegenerateDialog({
   onRegenerate: (tweak?: string) => void | Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<"start_over" | "regenerate">("regenerate");
-  const [tweak, setTweak] = useState("");
+  const [mode, setMode] = useState<'start_over' | 'regenerate'>('regenerate');
+  const [tweak, setTweak] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   return (
     <>
       <span className="text-xs text-gray-600">
-        Looking for something else?{" "}
+        Looking for something else?{' '}
         <button
           type="button"
-          className="underline text-xs text-gray-700 hover:text-gray-900 cursor-pointer"
+          className="cursor-pointer text-xs text-gray-700 underline hover:text-gray-900"
           onClick={() => setOpen(true)}
         >
           Try again.
@@ -46,21 +46,21 @@ export function RegenerateDialog({
           <div className="space-y-3">
             <div className="flex gap-2">
               <Button
-                variant={mode === "start_over" ? "default" : "outline"}
+                variant={mode === 'start_over' ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setMode("start_over")}
+                onClick={() => setMode('start_over')}
               >
                 Start Over
               </Button>
               <Button
-                variant={mode === "regenerate" ? "default" : "outline"}
+                variant={mode === 'regenerate' ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setMode("regenerate")}
+                onClick={() => setMode('regenerate')}
               >
                 Regenerate with Tweaks
               </Button>
             </div>
-            {mode === "regenerate" && (
+            {mode === 'regenerate' && (
               <div className="space-y-1">
                 <div className="text-xs text-gray-600">
                   Add guidance. This will be appended to your previous
@@ -68,7 +68,7 @@ export function RegenerateDialog({
                 </div>
                 <Textarea
                   value={tweak}
-                  onChange={(e) => setTweak(e.target.value)}
+                  onChange={e => setTweak(e.target.value)}
                   rows={4}
                   className="text-sm"
                   placeholder="e.g., Emphasize B2B channels and SaaS examples"
@@ -84,7 +84,7 @@ export function RegenerateDialog({
             >
               Cancel
             </Button>
-            {mode === "start_over" ? (
+            {mode === 'start_over' ? (
               <Button
                 disabled={submitting}
                 onClick={async () => {
@@ -100,13 +100,13 @@ export function RegenerateDialog({
                 {submitting ? (
                   <>
                     <span
-                      className="inline-block h-4 w-4 rounded-full border border-white/60 border-t-white animate-spin"
+                      className="inline-block h-4 w-4 animate-spin rounded-full border border-white/60 border-t-white"
                       aria-hidden
                     />
                     Working…
                   </>
                 ) : (
-                  "Start Over"
+                  'Start Over'
                 )}
               </Button>
             ) : (
@@ -125,13 +125,13 @@ export function RegenerateDialog({
                 {submitting ? (
                   <>
                     <span
-                      className="inline-block h-4 w-4 rounded-full border border-white/60 border-t-white animate-spin"
+                      className="inline-block h-4 w-4 animate-spin rounded-full border border-white/60 border-t-white"
                       aria-hidden
                     />
                     Regenerating…
                   </>
                 ) : (
-                  "Regenerate"
+                  'Regenerate'
                 )}
               </Button>
             )}

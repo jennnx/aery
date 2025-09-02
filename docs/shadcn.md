@@ -66,14 +66,14 @@ If you run `npx shadcn@canary add login-01`, the CLI will install the `button`, 
 You can import components from the `@aery/ui` package as follows:
 
 ```tsx
-import { Button } from "@aery/ui/components/button";
+import { Button } from '@aery/ui/components/button';
 ```
 
 You can also import hooks and utilities from the `@aery/ui` package.
 
 ```tsx
-import { useTheme } from "@aery/ui/hooks/use-theme";
-import { cn } from "@aery/ui/lib/utils";
+import { useTheme } from '@aery/ui/hooks/use-theme';
+import { cn } from '@aery/ui/lib/utils';
 ```
 
 </Steps>

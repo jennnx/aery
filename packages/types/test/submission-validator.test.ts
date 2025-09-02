@@ -1,51 +1,51 @@
-import { describe, it, expect } from "vitest";
-import { validateSubmissionResult } from "../src/index.js";
+import { describe, it, expect } from 'vitest';
+import { validateSubmissionResult } from '../src/index.js';
 
-describe("validateSubmissionResult", () => {
-  it("accepts ai-predefined with router fields", () => {
+describe('validateSubmissionResult', () => {
+  it('accepts ai-predefined with router fields', () => {
     const result = {
-      mode: "ai-predefined",
-      outcomeId: "o1",
-      outcomeTitle: "A",
-      renderedMarkdown: "...",
-      routerModel: "gpt-xyz",
+      mode: 'ai-predefined',
+      outcomeId: 'o1',
+      outcomeTitle: 'A',
+      renderedMarkdown: '...',
+      routerModel: 'gpt-xyz',
       routerLatencyMs: 100,
-      promptHash: "sha256:abc",
+      promptHash: 'sha256:abc',
       routerTokenUsage: { inputTokens: 10, outputTokens: 5 },
     };
     const res = validateSubmissionResult(result);
     expect(res.ok).toBe(true);
   });
 
-  it("rejects ai-generated with outcomeId fields", () => {
+  it('rejects ai-generated with outcomeId fields', () => {
     const result = {
-      mode: "ai-generated",
-      renderedMarkdown: "...",
-      genModel: "gpt-xyz",
+      mode: 'ai-generated',
+      renderedMarkdown: '...',
+      genModel: 'gpt-xyz',
       genLatencyMs: 100,
-      promptHash: "sha256:abc",
+      promptHash: 'sha256:abc',
       tokenUsage: { inputTokens: 10, outputTokens: 5 },
-      outcomeId: "o1",
+      outcomeId: 'o1',
     } as unknown;
     const res = validateSubmissionResult(result);
     expect(res.ok).toBe(false);
   });
 
-  it("rejects static-predefined missing outcome fields", () => {
+  it('rejects static-predefined missing outcome fields', () => {
     const result = {
-      mode: "static-predefined",
-      renderedMarkdown: "...",
+      mode: 'static-predefined',
+      renderedMarkdown: '...',
     } as unknown;
     const res = validateSubmissionResult(result);
     expect(res.ok).toBe(false);
   });
 
-  it("rejects ai-predefined missing router fields", () => {
+  it('rejects ai-predefined missing router fields', () => {
     const result = {
-      mode: "ai-predefined",
-      outcomeId: "o1",
-      outcomeTitle: "A",
-      renderedMarkdown: "...",
+      mode: 'ai-predefined',
+      outcomeId: 'o1',
+      outcomeTitle: 'A',
+      renderedMarkdown: '...',
     } as unknown;
     const res = validateSubmissionResult(result);
     expect(res.ok).toBe(false);
@@ -53,10 +53,10 @@ describe("validateSubmissionResult", () => {
 
   // Path formatting specifics are validated in format-json-path.test.ts.
 
-  it("rejects ai-generated missing gen fields", () => {
+  it('rejects ai-generated missing gen fields', () => {
     const result = {
-      mode: "ai-generated",
-      renderedMarkdown: "...",
+      mode: 'ai-generated',
+      renderedMarkdown: '...',
     } as unknown;
     const res = validateSubmissionResult(result);
     expect(res.ok).toBe(false);

@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import StepTitle from "@/components/onboarding/common/step-title";
-import KeyboardTip from "@/components/onboarding/common/keyboard-tip";
-import { Textarea } from "@aery/ui/components/textarea";
-import type { StepData } from "@/types/onboarding.types";
-import { useStepState } from "@/hooks/use-step-state";
-import { useKeyboardNavigation } from "@/hooks/use-keyboard-navigation";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import StepTitle from '@/components/onboarding/common/step-title';
+import KeyboardTip from '@/components/onboarding/common/keyboard-tip';
+import { Textarea } from '@aery/ui/components/textarea';
+import type { StepData } from '@/types/onboarding.types';
+import { useStepState } from '@/hooks/use-step-state';
+import { useKeyboardNavigation } from '@/hooks/use-keyboard-navigation';
 
 type Props = {
   data: StepData;
@@ -18,14 +18,14 @@ export default function Step3MatchProduct({
   onValidation,
 }: Props) {
   const [matchMode, setMatchMode] = useStepState(
-    "matchMode",
-    data.matchMode ?? "auto",
-    updateData,
+    'matchMode',
+    data.matchMode ?? 'auto',
+    updateData
   );
   const [matchItems, setMatchItems] = useStepState(
-    "matchItems",
+    'matchItems',
     data.matchItems ?? [],
-    updateData,
+    updateData
   );
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -34,38 +34,38 @@ export default function Step3MatchProduct({
       string | { name?: string; url?: string }
     >;
     return list
-      .map((item) =>
-        typeof item === "string" ? item : (item.url ?? item.name ?? ""),
+      .map(item =>
+        typeof item === 'string' ? item : (item.url ?? item.name ?? '')
       )
       .filter(Boolean)
-      .join("\n");
+      .join('\n');
   }, [matchItems]);
   const [matchInput, setMatchInput] = useState<string>(initialMatchInput);
   const [customTouched, setCustomTouched] = useState<boolean>(false);
 
   const parsedCustomItems = useMemo(() => {
     const lines = matchInput
-      .replace(/\\n/g, "\n")
-      .replace(/\\r/g, "")
+      .replace(/\\n/g, '\n')
+      .replace(/\\r/g, '')
       .split(/\n+/)
-      .map((s) => s.trim())
+      .map(s => s.trim())
       .filter(Boolean)
       .slice(0, 10);
     return lines
-      .map((line) => {
+      .map(line => {
         const looksLikeUrl = /^(https?:\/\/|www\.)/i.test(line);
         if (looksLikeUrl) {
-          return { name: "", url: line } as { name: string; url?: string };
+          return { name: '', url: line } as { name: string; url?: string };
         }
         if (line.length >= 2) {
           return { name: line } as { name: string; url?: string };
         }
-        return { name: "" } as { name: string; url?: string };
+        return { name: '' } as { name: string; url?: string };
       })
       .filter(
-        (it) =>
+        it =>
           (it.url && it.url.length >= 2) ||
-          (it.name && it.name.trim().length >= 2),
+          (it.name && it.name.trim().length >= 2)
       );
   }, [matchInput]);
 
@@ -76,34 +76,34 @@ export default function Step3MatchProduct({
   useEffect(() => {
     if (textareaRef.current) {
       const el = textareaRef.current;
-      el.style.height = "auto";
+      el.style.height = 'auto';
       el.style.height = `${el.scrollHeight}px`;
     }
   }, [matchInput]);
 
   useEffect(() => {
     const valid =
-      matchMode === "auto" ||
-      (matchMode === "custom" && parsedCustomItems.length >= 2);
+      matchMode === 'auto' ||
+      (matchMode === 'custom' && parsedCustomItems.length >= 2);
     onValidation(valid);
   }, [matchMode, parsedCustomItems, onValidation]);
 
   useKeyboardNavigation({
-    options: ["auto", "custom"],
+    options: ['auto', 'custom'],
     selected: matchMode,
-    setSelected: setMatchMode as (val: "auto" | "custom") => void,
+    setSelected: setMatchMode as (val: 'auto' | 'custom') => void,
     onEnter: () => {},
   });
 
   return (
     <>
       <StepTitle html="How should we <strong>pick items</strong>?" />
-      <div className="space-y-3 mb-6">
+      <div className="mb-6 space-y-3">
         <div
-          className={`p-3 border rounded-lg cursor-pointer ${matchMode === "auto" ? "border-gray-900 bg-gray-50" : "hover:border-gray-400"}`}
-          onClick={() => setMatchMode("auto")}
+          className={`cursor-pointer rounded-lg border p-3 ${matchMode === 'auto' ? 'border-gray-900 bg-gray-50' : 'hover:border-gray-400'}`}
+          onClick={() => setMatchMode('auto')}
           role="radio"
-          aria-checked={matchMode === "auto"}
+          aria-checked={matchMode === 'auto'}
           tabIndex={0}
         >
           <div className="text-sm text-gray-900">
@@ -114,10 +114,10 @@ export default function Step3MatchProduct({
           </div>
         </div>
         <div
-          className={`p-3 border rounded-lg cursor-pointer ${matchMode === "custom" ? "border-gray-900 bg-gray-50" : "hover:border-gray-400"}`}
-          onClick={() => setMatchMode("custom")}
+          className={`cursor-pointer rounded-lg border p-3 ${matchMode === 'custom' ? 'border-gray-900 bg-gray-50' : 'hover:border-gray-400'}`}
+          onClick={() => setMatchMode('custom')}
           role="radio"
-          aria-checked={matchMode === "custom"}
+          aria-checked={matchMode === 'custom'}
           tabIndex={0}
         >
           <div className="text-sm text-gray-900">I’ll provide my list</div>
@@ -127,14 +127,14 @@ export default function Step3MatchProduct({
         </div>
       </div>
 
-      {matchMode === "custom" && (
+      {matchMode === 'custom' && (
         <div className="space-y-2">
           <KeyboardTip text="Type one per line. Use a product URL if applicable; otherwise enter the plan/product name." />
           <Textarea
             ref={textareaRef}
             className="text-sm"
             value={matchInput}
-            onChange={(e) => setMatchInput(e.target.value)}
+            onChange={e => setMatchInput(e.target.value)}
             onBlur={() => setCustomTouched(true)}
             rows={3}
           />

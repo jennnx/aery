@@ -1,25 +1,25 @@
-import { v } from "convex/values";
-import { internalMutation, mutation } from "../_generated/server";
-import type { MutationCtx } from "../_generated/server";
-import { requireAuth } from "../users/utils";
-import type { Id } from "../_generated/dataModel";
-import { workflow, vWorkflowId } from "../workflow";
-import { internal } from "../_generated/api";
+import { v } from 'convex/values';
+import { internalMutation, mutation } from '../_generated/server';
+import type { MutationCtx } from '../_generated/server';
+import { requireAuth } from '../users/utils';
+import type { Id } from '../_generated/dataModel';
+import { workflow, vWorkflowId } from '../workflow';
+import { internal } from '../_generated/api';
 
 export const _updateProfilingStatus = internalMutation({
   args: {
-    businessProfileId: v.id("businessProfiles"),
+    businessProfileId: v.id('businessProfiles'),
     profilingState: v.union(
-      v.literal("idle"),
-      v.literal("running"),
-      v.literal("success"),
-      v.literal("error"),
+      v.literal('idle'),
+      v.literal('running'),
+      v.literal('success'),
+      v.literal('error')
     ),
     profilingStep: v.union(
-      v.literal("classifying"),
-      v.literal("researching"),
-      v.literal("summarizing"),
-      v.null(),
+      v.literal('classifying'),
+      v.literal('researching'),
+      v.literal('summarizing'),
+      v.null()
     ),
   },
   handler: async (ctx, args) => {
@@ -32,23 +32,23 @@ export const _updateProfilingStatus = internalMutation({
 });
 
 export const abortProfiling = mutation({
-  args: { businessProfileId: v.id("businessProfiles") },
+  args: { businessProfileId: v.id('businessProfiles') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const doc = await ctx.db.get(args.businessProfileId);
     if (!doc || doc.userId !== user.userId) {
-      throw new Error("Not found");
+      throw new Error('Not found');
     }
     // Cancel the workflow if present
     if (doc.profilingWorkflowId) {
       await workflow.cancel(
         ctx,
-        doc.profilingWorkflowId as unknown as typeof vWorkflowId.type,
+        doc.profilingWorkflowId as unknown as typeof vWorkflowId.type
       );
     }
     // Mark as idle so UI reflects immediately
     await ctx.db.patch(args.businessProfileId, {
-      profilingState: "idle",
+      profilingState: 'idle',
       profilingStep: null,
       profilingWorkflowId: null,
     });
@@ -58,7 +58,7 @@ export const abortProfiling = mutation({
 
 export const setActiveBusinessProfile = mutation({
   args: {
-    businessProfileId: v.id("businessProfiles"),
+    businessProfileId: v.id('businessProfiles'),
   },
   handler: async (ctx, args) => {
     const { businessProfileId } = args;
@@ -86,10 +86,10 @@ export const createBusinessProfile = mutation({
     const user = await requireAuth(ctx);
     // If there is already a running profiling job for this user, return that profile id
     const existing = await ctx.db
-      .query("businessProfiles")
-      .withIndex("by_user_id", (q) => q.eq("userId", user.userId))
+      .query('businessProfiles')
+      .withIndex('by_user_id', q => q.eq('userId', user.userId))
       .collect();
-    const running = existing.find((p) => p.profilingState === "running");
+    const running = existing.find(p => p.profilingState === 'running');
     if (running) {
       return running._id;
     }
@@ -97,7 +97,7 @@ export const createBusinessProfile = mutation({
       ctx,
       user,
       args.name,
-      args.websiteUrl,
+      args.websiteUrl
     );
 
     if (!args.startProfiling) {
@@ -105,13 +105,13 @@ export const createBusinessProfile = mutation({
     }
 
     if (!args.websiteUrl) {
-      throw new Error("Website URL is required to profile a business");
+      throw new Error('Website URL is required to profile a business');
     }
 
     // Mark as running before starting the workflow
     await ctx.db.patch(id, {
-      profilingState: "running",
-      profilingStep: "classifying",
+      profilingState: 'running',
+      profilingStep: 'classifying',
       profilingWorkflowId: null,
     });
 
@@ -122,7 +122,7 @@ export const createBusinessProfile = mutation({
         businessProfileId: id,
         name: args.name,
         websiteUrl: args.websiteUrl,
-      },
+      }
     );
 
     await ctx.db.patch(id, { profilingWorkflowId: workflowId });
@@ -137,19 +137,19 @@ export const _createBusinessProfile = async (
   // Looser user types so easier when we create new entities.
   user: {
     userId: string;
-    convexId: Id<"users">;
+    convexId: Id<'users'>;
     email: string;
     first_name: string | null;
     last_name: string | null;
   },
   businessProfileName?: string,
-  websiteUrl?: string,
+  websiteUrl?: string
 ) => {
-  const businessProfileId = await ctx.db.insert("businessProfiles", {
+  const businessProfileId = await ctx.db.insert('businessProfiles', {
     userId: user.userId,
     name: businessProfileName ?? generateName(user),
-    websiteUrl: websiteUrl ?? "",
-    profilingState: "idle",
+    websiteUrl: websiteUrl ?? '',
+    profilingState: 'idle',
     profilingStep: null,
     profilingWorkflowId: null,
     isDeleted: false,
@@ -180,7 +180,7 @@ const generateName = (user: {
 
 export const saveBusinessResearchAndSummary = internalMutation({
   args: {
-    businessProfileId: v.id("businessProfiles"),
+    businessProfileId: v.id('businessProfiles'),
     research: v.string(),
     summary: v.string(),
   },

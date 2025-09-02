@@ -1,21 +1,21 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 // Quiz goal
 export const OnboardingGoalSchema = z.enum([
-  "generate-leads",
-  "match-product",
-  "generate-buzz",
-  "determine-eligibility",
+  'generate-leads',
+  'match-product',
+  'generate-buzz',
+  'determine-eligibility',
 ]);
 export type OnboardingGoal = z.infer<typeof OnboardingGoalSchema>;
 
 // Lead field ids supported by the UI
 export const LeadFieldIdSchema = z.enum([
-  "email",
-  "firstName",
-  "lastName",
-  "phone",
-  "address",
+  'email',
+  'firstName',
+  'lastName',
+  'phone',
+  'address',
 ]);
 export type LeadFieldId = z.infer<typeof LeadFieldIdSchema>;
 
@@ -23,7 +23,7 @@ export type LeadFieldId = z.infer<typeof LeadFieldIdSchema>;
 export const CustomFieldSchema = z.object({
   id: z.string(),
   name: z.string(),
-  type: z.enum(["text", "email", "tel", "number"]),
+  type: z.enum(['text', 'email', 'tel', 'number']),
 });
 export type CustomField = z.infer<typeof CustomFieldSchema>;
 
@@ -31,12 +31,12 @@ export type CustomField = z.infer<typeof CustomFieldSchema>;
 export const MatchItemSchema = z
   .object({ name: z.string().optional(), url: z.string().optional() })
   .superRefine((val, ctx) => {
-    const nameOk = typeof val.name === "string" && val.name.trim().length >= 2;
-    const urlOk = typeof val.url === "string" && val.url.trim().length >= 2;
+    const nameOk = typeof val.name === 'string' && val.name.trim().length >= 2;
+    const urlOk = typeof val.url === 'string' && val.url.trim().length >= 2;
     if (!nameOk && !urlOk) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Each match item must include a name or url",
+        message: 'Each match item must include a name or url',
       });
     }
   });
@@ -46,7 +46,7 @@ export type MatchItem = z.infer<typeof MatchItemSchema>;
 const OnboardingBase = {
   quizIdea: z.string().optional(),
   primaryGoal: OnboardingGoalSchema.optional(),
-  matchMode: z.enum(["auto", "custom"]).optional(),
+  matchMode: z.enum(['auto', 'custom']).optional(),
   matchItems: z.array(MatchItemSchema).optional(),
   eligibilityTarget: z.string().optional(),
   eligibilityRules: z.string().optional(),
@@ -82,41 +82,41 @@ function onboardingFinalRefine(val: unknown, ctx: z.RefinementCtx) {
     customFields?: unknown[];
   };
 
-  if (v.primaryGoal === "match-product") {
+  if (v.primaryGoal === 'match-product') {
     if (!v.matchMode) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["matchMode"],
-        message: "matchMode is required for match-product",
+        path: ['matchMode'],
+        message: 'matchMode is required for match-product',
       });
     }
-    if (v.matchMode === "custom") {
+    if (v.matchMode === 'custom') {
       const count = (v.matchItems ?? []).length;
       if (count < 2) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ["matchItems"],
-          message: "Provide at least 2 items when matchMode is custom",
+          path: ['matchItems'],
+          message: 'Provide at least 2 items when matchMode is custom',
         });
       }
     }
   }
-  if (v.primaryGoal === "determine-eligibility") {
+  if (v.primaryGoal === 'determine-eligibility') {
     if (!v.eligibilityTarget || v.eligibilityTarget.trim().length === 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["eligibilityTarget"],
-        message: "eligibilityTarget is required for determine-eligibility",
+        path: ['eligibilityTarget'],
+        message: 'eligibilityTarget is required for determine-eligibility',
       });
     }
   }
   // If goal is generate-leads, lead collection must be enabled
-  if (v.primaryGoal === "generate-leads") {
+  if (v.primaryGoal === 'generate-leads') {
     if (!v.leadCollectionEnabled) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["leadCollectionEnabled"],
-        message: "leadCollection must be enabled for generate-leads goal",
+        path: ['leadCollectionEnabled'],
+        message: 'leadCollection must be enabled for generate-leads goal',
       });
     }
   }
@@ -127,9 +127,9 @@ function onboardingFinalRefine(val: unknown, ctx: z.RefinementCtx) {
     if (numLeadFields + numCustom < 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["leadFields"],
+        path: ['leadFields'],
         message:
-          "At least one lead field or custom field is required when lead collection is enabled",
+          'At least one lead field or custom field is required when lead collection is enabled',
       });
     }
   }

@@ -1,12 +1,12 @@
-import { v } from "convex/values";
-import { workflow } from "../workflow";
-import { internal } from "../_generated/api";
-import { mutation } from "../_generated/server";
+import { v } from 'convex/values';
+import { workflow } from '../workflow';
+import { internal } from '../_generated/api';
+import { mutation } from '../_generated/server';
 
 // for now, websiteurl is required.
 export const profilingWorkflow = workflow.define({
   args: {
-    businessProfileId: v.id("businessProfiles"),
+    businessProfileId: v.id('businessProfiles'),
     name: v.string(),
     websiteUrl: v.string(),
   },
@@ -18,9 +18,9 @@ export const profilingWorkflow = workflow.define({
       internal.businessProfiles.mutations._updateProfilingStatus,
       {
         businessProfileId,
-        profilingState: "running",
-        profilingStep: "classifying",
-      },
+        profilingState: 'running',
+        profilingStep: 'classifying',
+      }
     );
 
     const category = await step.runAction(
@@ -28,7 +28,7 @@ export const profilingWorkflow = workflow.define({
       {
         name,
         websiteUrl,
-      },
+      }
     );
 
     // Switch to researching before running
@@ -36,9 +36,9 @@ export const profilingWorkflow = workflow.define({
       internal.businessProfiles.mutations._updateProfilingStatus,
       {
         businessProfileId,
-        profilingState: "running",
-        profilingStep: "researching",
-      },
+        profilingState: 'running',
+        profilingStep: 'researching',
+      }
     );
     const research = await step.runAction(
       internal.businessProfiles.actions.researchBusinessProfile,
@@ -46,7 +46,7 @@ export const profilingWorkflow = workflow.define({
         name,
         websiteUrl,
         category,
-      },
+      }
     );
 
     // Switch to summarizing before running
@@ -54,15 +54,15 @@ export const profilingWorkflow = workflow.define({
       internal.businessProfiles.mutations._updateProfilingStatus,
       {
         businessProfileId,
-        profilingState: "running",
-        profilingStep: "summarizing",
-      },
+        profilingState: 'running',
+        profilingStep: 'summarizing',
+      }
     );
     const summary = await step.runAction(
       internal.businessProfiles.actions.summarizeBusinessProfile,
       {
         research: research,
-      },
+      }
     );
 
     await step.runMutation(
@@ -71,23 +71,23 @@ export const profilingWorkflow = workflow.define({
         businessProfileId,
         research: research,
         summary: summary,
-      },
+      }
     );
 
     await step.runMutation(
       internal.businessProfiles.mutations._updateProfilingStatus,
       {
         businessProfileId,
-        profilingState: "success",
-        profilingStep: "summarizing",
-      },
+        profilingState: 'success',
+        profilingStep: 'summarizing',
+      }
     );
   },
 });
 
 export const startProfilingWorkflow = mutation({
   args: {
-    businessProfileId: v.id("businessProfiles"),
+    businessProfileId: v.id('businessProfiles'),
     name: v.string(),
     websiteUrl: v.string(),
   },
@@ -100,7 +100,7 @@ export const startProfilingWorkflow = mutation({
         businessProfileId,
         name,
         websiteUrl,
-      },
+      }
     );
   },
 });

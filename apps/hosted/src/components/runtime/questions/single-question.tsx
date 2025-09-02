@@ -1,9 +1,9 @@
-import * as React from "react";
-import type { Question, SingleAnswer } from "@aery/types";
-import { validateAnswerForQuestion } from "@aery/types";
+import * as React from 'react';
+import type { Question, SingleAnswer } from '@aery/types';
+import { validateAnswerForQuestion } from '@aery/types';
 
 type Props = {
-  question: Extract<Question, { type: "single" }>;
+  question: Extract<Question, { type: 'single' }>;
   value: SingleAnswer | null;
   onChange: (val: SingleAnswer | null) => void;
 };
@@ -16,7 +16,7 @@ export default function SingleQuestion({ question, value, onChange }: Props) {
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-2">
-        {question.options.map((opt) => {
+        {question.options.map(opt => {
           const id = `${question.id}-${opt.id}`;
           const checked = value === opt.id;
           return (

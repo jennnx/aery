@@ -1,5 +1,5 @@
-import { Label } from "@aery/ui/components/label";
-import { Switch } from "@aery/ui/components/switch";
+import { Label } from '@aery/ui/components/label';
+import { Switch } from '@aery/ui/components/switch';
 
 type SettingsSwitchProps = {
   id?: string;
@@ -23,13 +23,13 @@ export default function SettingsSwitch({
   switchClassName,
 }: SettingsSwitchProps) {
   const switchProps =
-    typeof checked === "boolean"
+    typeof checked === 'boolean'
       ? { checked }
       : { defaultChecked: defaultChecked as boolean | undefined };
 
   return (
     <div className="flex items-center justify-between">
-      <Label htmlFor={id} className={labelClassName ?? "text-sm font-medium"}>
+      <Label htmlFor={id} className={labelClassName ?? 'text-sm font-medium'}>
         {label}
       </Label>
       <Switch

@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
-import { useDebounce } from "@uidotdev/usehooks";
-import { useQuizDraftStore, storageKey } from "@/hooks/use-quiz-draft-store";
-import { writeLocalSnapshot } from "@/hooks/draft-snapshot";
+import { useEffect, useRef } from 'react';
+import { useDebounce } from '@uidotdev/usehooks';
+import { useQuizDraftStore, storageKey } from '@/hooks/use-quiz-draft-store';
+import { writeLocalSnapshot } from '@/hooks/draft-snapshot';
 
 const LOCAL_SAVE_DEBOUNCE_MS = 3000;
 const CLOUD_SAVE_DELAY_MS = 10000;
@@ -14,9 +14,9 @@ const CLOUD_SAVE_DELAY_MS = 10000;
  * - Uses useDebounce on a small watched object to keep the effect simple and resilient to ref changes.
  */
 export function useQuizPersistence() {
-  const draft = useQuizDraftStore((s) => s.draft);
-  const dirty = useQuizDraftStore((s) => s.dirty);
-  const quizId = useQuizDraftStore((s) => s.quizId);
+  const draft = useQuizDraftStore(s => s.draft);
+  const dirty = useQuizDraftStore(s => s.dirty);
+  const quizId = useQuizDraftStore(s => s.quizId);
   const setState = useQuizDraftStore.setState;
 
   const cloudTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -24,11 +24,11 @@ export function useQuizPersistence() {
   const saveLocalSnapshot = () => {
     const st = useQuizDraftStore.getState();
     if (!st.quizId || !st.draft) return;
-    setState({ status: "saving" });
+    setState({ status: 'saving' });
     try {
       const now = Date.now();
-      writeLocalSnapshot(storageKey(st.quizId), st.draft, now, "local");
-      setState({ status: "saved", dirty: false, lastSavedAt: now });
+      writeLocalSnapshot(storageKey(st.quizId), st.draft, now, 'local');
+      setState({ status: 'saved', dirty: false, lastSavedAt: now });
 
       // Clear existing cloud timer
       if (cloudTimerRef.current) {
@@ -41,14 +41,14 @@ export function useQuizPersistence() {
         useQuizDraftStore.getState().forceSave();
       }, CLOUD_SAVE_DELAY_MS);
     } catch (e) {
-      console.debug("Local save failed", e);
-      setState({ status: "error", error: "Local save failed" });
+      console.debug('Local save failed', e);
+      setState({ status: 'error', error: 'Local save failed' });
     }
   };
 
   const debounced = useDebounce(
     { draft, dirty, quizId },
-    LOCAL_SAVE_DEBOUNCE_MS,
+    LOCAL_SAVE_DEBOUNCE_MS
   );
 
   useEffect(() => {

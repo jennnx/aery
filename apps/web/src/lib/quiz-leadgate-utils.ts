@@ -1,6 +1,6 @@
-import type { QuizDraftPayload } from "@aery/types";
+import type { QuizDraftPayload } from '@aery/types';
 
-export type LeadGateFields = Array<"email" | "name" | "phone">;
+export type LeadGateFields = Array<'email' | 'name' | 'phone'>;
 export type LeadGateConfig = {
   enabled: boolean;
   required: boolean;
@@ -11,12 +11,12 @@ export type LeadGateConfig = {
 };
 
 export function getLeadGateConfig(
-  draft: QuizDraftPayload | null,
+  draft: QuizDraftPayload | null
 ): LeadGateConfig {
   const lg = draft?.C?.leadGate as Partial<LeadGateConfig> | undefined;
   const rawIdx = lg?.leadGateShowBeforeIndex;
   const idx =
-    typeof rawIdx === "number" && Number.isFinite(rawIdx)
+    typeof rawIdx === 'number' && Number.isFinite(rawIdx)
       ? Math.max(0, Math.floor(rawIdx))
       : null;
   return {
@@ -25,7 +25,7 @@ export function getLeadGateConfig(
     fields: Array.isArray(lg?.fields)
       ? (lg!.fields.filter(
           (f): f is LeadGateFields[number] =>
-            f === "email" || f === "name" || f === "phone",
+            f === 'email' || f === 'name' || f === 'phone'
         ) as LeadGateFields)
       : [],
     leadGateShowBeforeIndex: idx,

@@ -1,5 +1,5 @@
-import { Routes, Route, Navigate } from "react-router";
-import RuntimeQuiz from "@/pages/runtime-quiz";
+import { Routes, Route, Navigate } from 'react-router';
+import RuntimeQuiz from '@/pages/runtime-quiz';
 
 function App() {
   return (

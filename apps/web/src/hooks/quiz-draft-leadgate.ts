@@ -1,9 +1,9 @@
-import type { QuizDraftPayload } from "@aery/types";
+import type { QuizDraftPayload } from '@aery/types';
 import {
   getLeadGateConfig,
   type LeadGateConfig,
   type LeadGateFields,
-} from "@/lib/quiz-leadgate-utils";
+} from '@/lib/quiz-leadgate-utils';
 // No store import here; set/get are injected by the store
 
 export type LeadGateSliceActions = {
@@ -25,24 +25,24 @@ type DraftShape = {
 
 export type CreateLeadGateSlice = (
   set: (fn: (state: DraftShape) => void) => void,
-  get: () => DraftShape,
+  get: () => DraftShape
 ) => LeadGateSliceActions;
 
 export const createLeadGateSlice: CreateLeadGateSlice = (set, get) => {
   const updateLeadGate = (
     updater:
       | Partial<LeadGateConfig>
-      | ((prev: LeadGateConfig) => Partial<LeadGateConfig> | LeadGateConfig),
+      | ((prev: LeadGateConfig) => Partial<LeadGateConfig> | LeadGateConfig)
   ): void => {
-    set((state) => {
+    set(state => {
       const d = state.draft;
       if (!d) return;
       const prev = getLeadGateConfig(d);
       const patch =
-        typeof updater === "function"
+        typeof updater === 'function'
           ? (
               updater as (
-                p: LeadGateConfig,
+                p: LeadGateConfig
               ) => Partial<LeadGateConfig> | LeadGateConfig
             )(prev)
           : updater;
@@ -52,17 +52,17 @@ export const createLeadGateSlice: CreateLeadGateSlice = (set, get) => {
         C: { ...(d.C ?? {}), leadGate: next },
       } as QuizDraftPayload;
       state.dirty = true;
-      state.status = "idle";
+      state.status = 'idle';
       state.error = undefined;
     });
   };
 
   return {
-    setLeadGateEnabled: (enabled) => updateLeadGate({ enabled }),
-    setLeadGateRequired: (required) => updateLeadGate({ required }),
-    setLeadGateFields: (fields) =>
+    setLeadGateEnabled: enabled => updateLeadGate({ enabled }),
+    setLeadGateRequired: required => updateLeadGate({ required }),
+    setLeadGateFields: fields =>
       updateLeadGate({ fields: Array.from(new Set(fields)) as LeadGateFields }),
-    setLeadGateShowBeforeIndex: (index) => {
+    setLeadGateShowBeforeIndex: index => {
       if (index === null) {
         updateLeadGate({ leadGateShowBeforeIndex: null });
         return;
@@ -75,20 +75,20 @@ export const createLeadGateSlice: CreateLeadGateSlice = (set, get) => {
       const safe = Math.max(0, Math.min(Math.floor(index), qLen - 1));
       updateLeadGate({ leadGateShowBeforeIndex: safe });
     },
-    setLeadGateMarketingConsentRequired: (required) =>
-      updateLeadGate((prev) => ({
+    setLeadGateMarketingConsentRequired: required =>
+      updateLeadGate(prev => ({
         marketingConsent: {
-          label: prev.marketingConsent?.label ?? "",
+          label: prev.marketingConsent?.label ?? '',
           required,
         },
       })),
-    setLeadGateMarketingConsentLabel: (label) =>
-      updateLeadGate((prev) => ({
+    setLeadGateMarketingConsentLabel: label =>
+      updateLeadGate(prev => ({
         marketingConsent: {
           label,
           required: prev.marketingConsent?.required ?? false,
         },
       })),
-    setLeadGatePrivacyLink: (url) => updateLeadGate({ privacyLink: url }),
+    setLeadGatePrivacyLink: url => updateLeadGate({ privacyLink: url }),
   };
 };

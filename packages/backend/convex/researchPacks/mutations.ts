@@ -1,6 +1,6 @@
-import { mutation } from "../_generated/server";
-import { v } from "convex/values";
-import stringify from "fast-json-stable-stringify";
+import { mutation } from '../_generated/server';
+import { v } from 'convex/values';
+import stringify from 'fast-json-stable-stringify';
 
 const ResearchSource = v.object({
   id: v.string(),
@@ -38,21 +38,20 @@ export const upsertMany = mutation({
     for (const pack of args.packs) {
       // Use compiledAt index then filter for exact vertical + businessModel match
       const candidates = await ctx.db
-        .query("researchPacks")
-        .withIndex("by_compiled_at", (q) => q.eq("compiledAt", pack.compiledAt))
+        .query('researchPacks')
+        .withIndex('by_compiled_at', q => q.eq('compiledAt', pack.compiledAt))
         .collect();
 
       const existing = candidates.find(
-        (c) =>
-          c.vertical === pack.vertical &&
-          c.businessModel === pack.businessModel,
+        c =>
+          c.vertical === pack.vertical && c.businessModel === pack.businessModel
       );
 
       if (!existing) {
-        await ctx.db.insert("researchPacks", pack);
+        await ctx.db.insert('researchPacks', pack);
         inserted += 1;
         messages.push(
-          `[INSERT] ${pack.vertical} | ${pack.businessModel} | ${pack.compiledAt}`,
+          `[INSERT] ${pack.vertical} | ${pack.businessModel} | ${pack.compiledAt}`
         );
         continue;
       }
@@ -71,7 +70,7 @@ export const upsertMany = mutation({
       if (prevCanonical === nextCanonical) {
         skipped += 1;
         messages.push(
-          `[SKIP]   ${pack.vertical} | ${pack.businessModel} | ${pack.compiledAt} (no changes)`,
+          `[SKIP]   ${pack.vertical} | ${pack.businessModel} | ${pack.compiledAt} (no changes)`
         );
         continue;
       }
@@ -79,7 +78,7 @@ export const upsertMany = mutation({
       await ctx.db.patch(existing._id, pack);
       updated += 1;
       messages.push(
-        `[UPDATE] ${pack.vertical} | ${pack.businessModel} | ${pack.compiledAt}`,
+        `[UPDATE] ${pack.vertical} | ${pack.businessModel} | ${pack.compiledAt}`
       );
     }
 

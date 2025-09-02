@@ -1,6 +1,6 @@
 // prompts.ts
-import type { BusinessCategory } from "./constants";
-import { CATEGORIES } from "./constants";
+import type { BusinessCategory } from './constants';
+import { CATEGORIES } from './constants';
 
 /* =========================
  * Classification Prompt
@@ -177,21 +177,21 @@ Style & Output:
  * - Appends variables (name, url, category) at the END for caching.
  * ========================= */
 
-const CATEGORY_QUESTION_MAP: Record<BusinessCategory["slug"], string> = {
+const CATEGORY_QUESTION_MAP: Record<BusinessCategory['slug'], string> = {
   saas: SAAS_QUESTIONS,
-  "e-commerce_or_physical-goods": ECOM_PHYSICAL_QUESTIONS,
-  "professional-services": PROSERV_QUESTIONS,
-  "content-creator_infoproduct": CREATOR_QUESTIONS,
+  'e-commerce_or_physical-goods': ECOM_PHYSICAL_QUESTIONS,
+  'professional-services': PROSERV_QUESTIONS,
+  'content-creator_infoproduct': CREATOR_QUESTIONS,
   platform_marketplace: PLATFORM_QUESTIONS,
-  "non-profit_government_other": NPGO_QUESTIONS,
+  'non-profit_government_other': NPGO_QUESTIONS,
 };
 
 export const buildWebSearchAgentPrompt = (
   name: string,
   url: string,
-  category: BusinessCategory["slug"],
+  category: BusinessCategory['slug']
 ) => {
-  const categoryQuestions = CATEGORY_QUESTION_MAP[category] ?? "";
+  const categoryQuestions = CATEGORY_QUESTION_MAP[category] ?? '';
 
   const body = [
     commonWebSearchHeaderPrompt(name, url).trim(),
@@ -199,7 +199,7 @@ export const buildWebSearchAgentPrompt = (
     commonWebSearchFooterPrompt.trim(),
   ]
     .filter(Boolean)
-    .join("\n\n");
+    .join('\n\n');
 
   // Append variables LAST for better token caching
   const tail = `

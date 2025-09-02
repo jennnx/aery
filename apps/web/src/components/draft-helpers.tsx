@@ -1,9 +1,9 @@
-import { useCallback, useMemo } from "react";
-import type { QuizDraftPayload } from "@aery/types";
-import { Button } from "@aery/ui/components/button";
-import { Card } from "@aery/ui/components/card";
-import { toast } from "@aery/ui/components/sonner";
-import { generateSampleQuestions } from "../data/sample-questions";
+import { useCallback, useMemo } from 'react';
+import type { QuizDraftPayload } from '@aery/types';
+import { Button } from '@aery/ui/components/button';
+import { Card } from '@aery/ui/components/card';
+import { toast } from '@aery/ui/components/sonner';
+import { generateSampleQuestions } from '../data/sample-questions';
 
 type DraftHelpersProps = {
   state: QuizDraftPayload | null;
@@ -27,21 +27,21 @@ export default function DraftHelpers({
   storageKey,
 }: DraftHelpersProps) {
   const onAutofillMinimal = useCallback(async () => {
-    const publisher = publishedBy ?? "dev";
+    const publisher = publishedBy ?? 'dev';
     setState({
       Q: generateSampleQuestions(),
-      L: { results: { mode: "ai-generated" } },
+      L: { results: { mode: 'ai-generated' } },
       C: {
-        brandColor: "#4F46E5",
-        welcome: { title: "Welcome!", bodyMarkdown: "Let's get started." },
+        brandColor: '#4F46E5',
+        welcome: { title: 'Welcome!', bodyMarkdown: "Let's get started." },
       },
       results: {
         aiGenerated: {
           prompt: {
             system:
-              "You are a concise assistant who writes short, friendly results.",
+              'You are a concise assistant who writes short, friendly results.',
             userTemplate:
-              "Using {answers} and {goal}, write a short personalized result.",
+              'Using {answers} and {goal}, write a short personalized result.',
           },
         },
       },
@@ -49,7 +49,7 @@ export default function DraftHelpers({
         version: 1,
         publishedAt: Date.now(),
         publishedBy: publisher,
-        goal: "generate-leads",
+        goal: 'generate-leads',
       },
     });
   }, [publishedBy, setState]);
@@ -58,7 +58,7 @@ export default function DraftHelpers({
     try {
       return JSON.stringify(state ?? {}, null, 2);
     } catch {
-      return "{}";
+      return '{}';
     }
   }, [state]);
 
@@ -73,7 +73,7 @@ export default function DraftHelpers({
       } | null;
       if (!parsed) return null;
       return {
-        source: parsed.source ?? "unknown",
+        source: parsed.source ?? 'unknown',
         updatedAt: parsed.updatedAt ?? null,
         payloadBytes: parsed.payload
           ? new Blob([JSON.stringify(parsed.payload)]).size
@@ -85,7 +85,7 @@ export default function DraftHelpers({
   }, [storageKey]);
 
   return (
-    <div className="mb-4 rounded-md border border-border/60 p-4">
+    <div className="border-border/60 mb-4 rounded-md border p-4">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium">Temporary: Draft helpers</h2>
         <div className="flex items-center gap-2">
@@ -102,7 +102,7 @@ export default function DraftHelpers({
             variant="secondary"
             onClick={() => {
               void navigator.clipboard.writeText(draftJson);
-              toast.success("Draft JSON copied");
+              toast.success('Draft JSON copied');
             }}
           >
             Copy JSON
@@ -111,45 +111,45 @@ export default function DraftHelpers({
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <Card className="p-3">
-          <div className="text-xs text-muted-foreground mb-2">Draft state</div>
-          <div className="text-sm space-y-1">
+          <div className="text-muted-foreground mb-2 text-xs">Draft state</div>
+          <div className="space-y-1 text-sm">
             <div>
               <span className="font-medium">Status:</span> {status}
             </div>
             <div>
-              <span className="font-medium">Dirty:</span>{" "}
-              {dirty ? "true" : "false"}
+              <span className="font-medium">Dirty:</span>{' '}
+              {dirty ? 'true' : 'false'}
             </div>
             <div>
-              <span className="font-medium">Last saved:</span>{" "}
-              {lastSavedAt ? new Date(lastSavedAt).toLocaleString() : "—"}
+              <span className="font-medium">Last saved:</span>{' '}
+              {lastSavedAt ? new Date(lastSavedAt).toLocaleString() : '—'}
             </div>
           </div>
         </Card>
         <Card className="p-3">
-          <div className="text-xs text-muted-foreground mb-2">
+          <div className="text-muted-foreground mb-2 text-xs">
             Local snapshot
           </div>
-          <div className="text-sm space-y-1">
+          <div className="space-y-1 text-sm">
             <div>
-              <span className="font-medium">Source:</span>{" "}
-              {localMeta?.source ?? "—"}
+              <span className="font-medium">Source:</span>{' '}
+              {localMeta?.source ?? '—'}
             </div>
             <div>
-              <span className="font-medium">Updated:</span>{" "}
+              <span className="font-medium">Updated:</span>{' '}
               {localMeta?.updatedAt
                 ? new Date(localMeta.updatedAt).toLocaleString()
-                : "—"}
+                : '—'}
             </div>
             <div>
-              <span className="font-medium">Payload size:</span>{" "}
-              {localMeta ? `${localMeta.payloadBytes} bytes` : "—"}
+              <span className="font-medium">Payload size:</span>{' '}
+              {localMeta ? `${localMeta.payloadBytes} bytes` : '—'}
             </div>
           </div>
         </Card>
       </div>
       <div className="mt-3">
-        <pre className="text-xs max-h-96 overflow-auto whitespace-pre-wrap break-words">
+        <pre className="max-h-96 overflow-auto text-xs break-words whitespace-pre-wrap">
           {draftJson}
         </pre>
       </div>

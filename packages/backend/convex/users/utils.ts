@@ -1,6 +1,6 @@
-import type { GenericId } from "convex/values";
-import type { Doc } from "../_generated/dataModel";
-import type { QueryCtx } from "../_generated/server";
+import type { GenericId } from 'convex/values';
+import type { Doc } from '../_generated/dataModel';
+import type { QueryCtx } from '../_generated/server';
 
 /**
  * WorkOS user identity with custom claims from our JWT
@@ -18,8 +18,8 @@ export type WorkOSIdentity = {
 /** A `User` type for convenience & more natural use in our codebase */
 export type User = WorkOSIdentity & {
   userId: string;
-  convexId: GenericId<"users">;
-} & Pick<Doc<"users">, "activeBusinessProfileId" | "isOnboarded">;
+  convexId: GenericId<'users'>;
+} & Pick<Doc<'users'>, 'activeBusinessProfileId' | 'isOnboarded'>;
 
 /**
  * @param ctx - The query context
@@ -34,10 +34,8 @@ export const auth = async (ctx: QueryCtx): Promise<User | null> => {
 
   // We are guarnateed this user to exist
   const convexUser = await ctx.db
-    .query("users")
-    .withIndex("by_workos_user_id", (q) =>
-      q.eq("workosUserId", identity.subject),
-    )
+    .query('users')
+    .withIndex('by_workos_user_id', q => q.eq('workosUserId', identity.subject))
     .first();
 
   if (!convexUser) {
@@ -64,12 +62,12 @@ export const auth = async (ctx: QueryCtx): Promise<User | null> => {
  * @returns The WorkOS user or throws an error if not authenticated
  */
 export const requireAuth = async (
-  ctx: QueryCtx,
-): Promise<User & { convexId: GenericId<"users"> }> => {
+  ctx: QueryCtx
+): Promise<User & { convexId: GenericId<'users'> }> => {
   const user = await auth(ctx);
   if (!user || !user.convexId) {
-    throw new Error("Unauthorized");
+    throw new Error('Unauthorized');
   }
 
-  return user as User & { convexId: GenericId<"users"> };
+  return user as User & { convexId: GenericId<'users'> };
 };

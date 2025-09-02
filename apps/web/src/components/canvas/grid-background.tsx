@@ -1,10 +1,10 @@
-import { useId } from "react";
+import { useId } from 'react';
 
 export default function GridBackground() {
   const patternId = useId();
   return (
     <div
-      className="absolute inset-0 opacity-30 pointer-events-none"
+      className="pointer-events-none absolute inset-0 opacity-30"
       aria-hidden="true"
     >
       <svg

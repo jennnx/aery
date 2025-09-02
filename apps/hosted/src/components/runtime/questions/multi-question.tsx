@@ -1,9 +1,9 @@
-import * as React from "react";
-import type { MultiAnswer, Question } from "@aery/types";
-import { validateAnswerForQuestion } from "@aery/types";
+import * as React from 'react';
+import type { MultiAnswer, Question } from '@aery/types';
+import { validateAnswerForQuestion } from '@aery/types';
 
 type Props = {
-  question: Extract<Question, { type: "multi" }>;
+  question: Extract<Question, { type: 'multi' }>;
   value: MultiAnswer | null;
   onChange: (val: MultiAnswer | null) => void;
 };
@@ -26,7 +26,7 @@ export default function MultiQuestion({ question, value, onChange }: Props) {
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-2">
-        {question.options.map((opt) => {
+        {question.options.map(opt => {
           const id = `${question.id}-${opt.id}`;
           const checked = selected.has(opt.id);
           return (

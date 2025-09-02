@@ -1,11 +1,11 @@
-import { useEffect, useRef } from "react";
-import type { Id } from "@aery/backend/_generated/dataModel";
-import type { QuizDraftPayload } from "@aery/types";
-import { useQuizDraftStore, storageKey } from "@/hooks/use-quiz-draft-store";
-import { readLocalSnapshot } from "@/hooks/draft-snapshot";
-import { createDefaultDraft } from "@/lib/create-default-draft";
-import { useQuery } from "convex/react";
-import { api } from "@aery/backend/_generated/api";
+import { useEffect, useRef } from 'react';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import type { QuizDraftPayload } from '@aery/types';
+import { useQuizDraftStore, storageKey } from '@/hooks/use-quiz-draft-store';
+import { readLocalSnapshot } from '@/hooks/draft-snapshot';
+import { createDefaultDraft } from '@/lib/create-default-draft';
+import { useQuery } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
 
 /**
  * Initialize the draft store from either localStorage (if fresher) or the server payload.
@@ -13,12 +13,12 @@ import { api } from "@aery/backend/_generated/api";
  * - Idempotent per mount: guarded by a local ref to avoid HMR flicker.
  * - Writes a local snapshot when hydrating from the server to seed cache.
  */
-export function useHydrateDraft(quizId: Id<"quizzes">) {
+export function useHydrateDraft(quizId: Id<'quizzes'>) {
   // Data + store
-  const init = useQuizDraftStore((s) => s.init);
-  const storeQuizId = useQuizDraftStore((s) => s.quizId);
-  const storeHasDraft = useQuizDraftStore((s) => s.draft !== null);
-  const hydratedForQuizIdRef = useRef<Id<"quizzes"> | null>(null);
+  const init = useQuizDraftStore(s => s.init);
+  const storeQuizId = useQuizDraftStore(s => s.quizId);
+  const storeHasDraft = useQuizDraftStore(s => s.draft !== null);
+  const hydratedForQuizIdRef = useRef<Id<'quizzes'> | null>(null);
   const serverResponse = useQuery(api.quizzes.queries.getDraft, { quizId });
 
   useEffect(() => {
@@ -43,22 +43,22 @@ export function useHydrateDraft(quizId: Id<"quizzes">) {
     const serverUpdatedAt = serverResponse?.updatedAt ?? 0;
     const localIsNewer = (local?.updatedAt ?? 0) > serverUpdatedAt;
 
-    let source: "local" | "server" | null = null;
+    let source: 'local' | 'server' | null = null;
 
     if (localIsNewer && local?.payload) {
-      source = "local";
+      source = 'local';
     } else if (serverResponse?.payload) {
-      source = "server";
+      source = 'server';
     } else {
       source = null;
     }
 
     let chosen: QuizDraftPayload;
     switch (source) {
-      case "local":
+      case 'local':
         chosen = local!.payload;
         break;
-      case "server":
+      case 'server':
         chosen = serverResponse!.payload;
         break;
       default:
@@ -69,9 +69,9 @@ export function useHydrateDraft(quizId: Id<"quizzes">) {
       quizId,
       payload: chosen,
       lastSavedAt:
-        source === "local"
+        source === 'local'
           ? local!.updatedAt
-          : source === "server"
+          : source === 'server'
             ? serverResponse!.updatedAt
             : new Date().getTime(),
       hydratedFrom: source,

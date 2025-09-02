@@ -1,7 +1,7 @@
 // Pure validator for quiz Release payloads.
 // Exports a function safe to call from Convex mutations (no DB access).
 
-import { validateReleasePayload as sharedValidate } from "@aery/types";
+import { validateReleasePayload as sharedValidate } from '@aery/types';
 
 export type ValidationResult = ReturnType<typeof sharedValidate>;
 

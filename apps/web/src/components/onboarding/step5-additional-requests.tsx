@@ -1,8 +1,8 @@
-import { useCallback, useEffect } from "react";
-import { Textarea } from "@aery/ui/components/textarea";
-import StepTitle from "@/components/onboarding/common/step-title";
-import { useStepState } from "@/hooks/use-step-state";
-import type { StepData } from "@/types/onboarding.types";
+import { useCallback, useEffect } from 'react';
+import { Textarea } from '@aery/ui/components/textarea';
+import StepTitle from '@/components/onboarding/common/step-title';
+import { useStepState } from '@/hooks/use-step-state';
+import type { StepData } from '@/types/onboarding.types';
 
 type Props = {
   data: StepData;
@@ -16,9 +16,9 @@ export default function Step5AdditionalRequests({
   onValidation,
 }: Props) {
   const [textInput, setTextInput] = useStepState(
-    "additionalRequests",
-    data.additionalRequests ?? "",
-    updateData,
+    'additionalRequests',
+    data.additionalRequests ?? '',
+    updateData
   );
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function Step5AdditionalRequests({
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       setTextInput(e.target.value);
     },
-    [setTextInput],
+    [setTextInput]
   );
 
   return (
@@ -40,7 +40,7 @@ export default function Step5AdditionalRequests({
           placeholder="Tell us about any specific features, integrations, or requirements you have in mind..."
           value={textInput}
           onChange={handleChange}
-          className="min-h-24 text-sm resize-none"
+          className="min-h-24 resize-none text-sm"
         />
       </div>
     </>

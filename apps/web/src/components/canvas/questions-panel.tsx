@@ -1,6 +1,6 @@
-import { Card } from "@aery/ui/components/card";
-import Menu from "@aery/ui/components/dropdown-menu";
-import { Badge } from "@aery/ui/components/badge";
+import { Card } from '@aery/ui/components/card';
+import Menu from '@aery/ui/components/dropdown-menu';
+import { Badge } from '@aery/ui/components/badge';
 import {
   Circle,
   BarChart3,
@@ -8,18 +8,18 @@ import {
   Hash,
   GripVertical,
   CheckSquare,
-} from "lucide-react";
-import type { Question } from "@aery/types";
-import { useMemo } from "react";
-import { useQuizDraftStore } from "@/hooks/use-quiz-draft-store";
-import { useCanvasStore } from "@/hooks/use-canvas-store";
+} from 'lucide-react';
+import type { Question } from '@aery/types';
+import { useMemo } from 'react';
+import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+import { useCanvasStore } from '@/hooks/use-canvas-store';
 
 function getQuestionTypeIcon(q: Question) {
-  if (q.type === "multi" || q.type === "single")
+  if (q.type === 'multi' || q.type === 'single')
     return <CheckSquare className="h-3 w-3" />;
-  if (q.type === "likert") return <BarChart3 className="h-3 w-3" />;
-  if (q.type === "shortText")
-    return q.subtype === "number" ? (
+  if (q.type === 'likert') return <BarChart3 className="h-3 w-3" />;
+  if (q.type === 'shortText')
+    return q.subtype === 'number' ? (
       <Hash className="h-3 w-3" />
     ) : (
       <Type className="h-3 w-3" />
@@ -28,28 +28,28 @@ function getQuestionTypeIcon(q: Question) {
 }
 
 function getQuestionTypeLabel(q: Question) {
-  if (q.type === "multi" || q.type === "single") return "Multiple Choice";
-  if (q.type === "likert") return "Number Scale";
-  if (q.type === "shortText") return q.subtype === "number" ? "Number" : "Text";
-  return "Unknown";
+  if (q.type === 'multi' || q.type === 'single') return 'Multiple Choice';
+  if (q.type === 'likert') return 'Number Scale';
+  if (q.type === 'shortText') return q.subtype === 'number' ? 'Number' : 'Text';
+  return 'Unknown';
 }
 
 export default function QuestionsPanel() {
-  const draft = useQuizDraftStore((s) => s.draft);
-  const addQuestion = useQuizDraftStore((s) => s.addQuestion);
-  const selectQuestion = useCanvasStore((s) => s.selectQuestion);
-  const jumpToBuildQuestion = useCanvasStore((s) => s.jumpToBuildQuestion);
-  const jumpToLeads = useCanvasStore((s) => s.jumpToLeads);
-  const selectedQuestionId = useCanvasStore((s) => s.selectedQuestionId);
-  const activeTab = useCanvasStore((s) => s.activeTab);
-  const isLeads = activeTab === "leads";
+  const draft = useQuizDraftStore(s => s.draft);
+  const addQuestion = useQuizDraftStore(s => s.addQuestion);
+  const selectQuestion = useCanvasStore(s => s.selectQuestion);
+  const jumpToBuildQuestion = useCanvasStore(s => s.jumpToBuildQuestion);
+  const jumpToLeads = useCanvasStore(s => s.jumpToLeads);
+  const selectedQuestionId = useCanvasStore(s => s.selectedQuestionId);
+  const activeTab = useCanvasStore(s => s.activeTab);
+  const isLeads = activeTab === 'leads';
   const leadGate = draft?.C?.leadGate;
   const questions: Array<Question> = useMemo(() => draft?.Q ?? [], [draft]);
 
-  type Item = { kind: "question"; question: Question } | { kind: "lead" };
+  type Item = { kind: 'question'; question: Question } | { kind: 'lead' };
   const items: Array<Item> = useMemo(() => {
-    const arr: Array<Item> = questions.map((q) => ({
-      kind: "question",
+    const arr: Array<Item> = questions.map(q => ({
+      kind: 'question',
       question: q,
     }));
     {
@@ -58,36 +58,36 @@ export default function QuestionsPanel() {
         idxRaw === null
           ? arr.length
           : Math.max(0, Math.min(arr.length, Number(idxRaw)));
-      arr.splice(insertAt, 0, { kind: "lead" });
+      arr.splice(insertAt, 0, { kind: 'lead' });
     }
     return arr;
   }, [questions, leadGate?.leadGateShowBeforeIndex]);
 
-  const handleAdd = (type: "single" | "multi" | "likert" | "shortText") => {
+  const handleAdd = (type: 'single' | 'multi' | 'likert' | 'shortText') => {
     const id = addQuestion(type);
     if (id) selectQuestion(id);
   };
 
   return (
-    <Card className="w-80 bg-white/95 backdrop-blur shadow-lg border-0 flex flex-col relative z-10">
+    <Card className="relative z-10 flex w-80 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
       <div className="flex-1 overflow-y-auto p-2">
         {items.map((item, idx) => {
-          if (item.kind === "lead") {
+          if (item.kind === 'lead') {
             return (
               <div
                 key="lead-gate"
-                className={`group flex items-center gap-2 p-3 rounded-lg mb-2 transition-colors ${
+                className={`group mb-2 flex items-center gap-2 rounded-lg p-3 transition-colors ${
                   isLeads
-                    ? "bg-pink-50 border border-pink-200"
-                    : "bg-white hover:bg-gray-50"
+                    ? 'border border-pink-200 bg-pink-50'
+                    : 'bg-white hover:bg-gray-50'
                 }`}
                 onClick={() => {
                   if (!isLeads) jumpToLeads();
                 }}
               >
                 <GripVertical className="h-4 w-4 text-gray-400" />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex items-center gap-2">
                     <span className="text-xs font-medium text-gray-500">
                       Lead Capture
                     </span>
@@ -97,7 +97,7 @@ export default function QuestionsPanel() {
                       </Badge>
                     )}
                   </div>
-                  <p className="text-sm truncate text-gray-700">
+                  <p className="truncate text-sm text-gray-700">
                     Lead gate will appear here
                   </p>
                 </div>
@@ -106,17 +106,16 @@ export default function QuestionsPanel() {
           }
           const question = item.question;
           const questionNumber =
-            items.slice(0, idx).filter((it) => it.kind === "question").length +
-            1;
+            items.slice(0, idx).filter(it => it.kind === 'question').length + 1;
           const selected = !isLeads && selectedQuestionId === question.id;
           return (
             <div
               key={question.id}
-              className={`group flex items-center gap-2 p-3 rounded-lg mb-2 ${
+              className={`group mb-2 flex items-center gap-2 rounded-lg p-3 ${
                 selected
-                  ? "bg-blue-50 border border-blue-200"
-                  : "hover:bg-gray-50"
-              } ${isLeads ? "cursor-default" : "cursor-pointer"}`}
+                  ? 'border border-blue-200 bg-blue-50'
+                  : 'hover:bg-gray-50'
+              } ${isLeads ? 'cursor-default' : 'cursor-pointer'}`}
               onClick={() => {
                 if (isLeads) {
                   // Jump to Build tab focused on this question
@@ -127,8 +126,8 @@ export default function QuestionsPanel() {
               }}
             >
               <GripVertical className="h-4 w-4 text-gray-400" />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex items-center gap-2">
                   <span className="text-xs font-medium text-gray-500">
                     Q{questionNumber}
                   </span>
@@ -138,12 +137,12 @@ export default function QuestionsPanel() {
                     </Badge>
                   )}
                 </div>
-                <p className="text-sm truncate">
+                <p className="truncate text-sm">
                   {question.prompt?.trim()
                     ? question.prompt
-                    : "Untitled question"}
+                    : 'Untitled question'}
                 </p>
-                <div className="flex items-center gap-1 mt-1">
+                <div className="mt-1 flex items-center gap-1">
                   <div className="text-gray-400">
                     {getQuestionTypeIcon(question)}
                   </div>
@@ -156,14 +155,14 @@ export default function QuestionsPanel() {
           );
         })}
       </div>
-      <div className="p-2 border-t border-gray-100 relative">
+      <div className="relative border-t border-gray-100 p-2">
         <Menu.Root>
-          <Menu.Trigger className="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-input bg-background px-3 py-2 text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 w-full gap-2">
+          <Menu.Trigger className="border-input bg-background ring-offset-background hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring inline-flex w-full items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50">
             Add Question
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner
-              className="outline-none z-50 w-[var(--anchor-width)]"
+              className="z-50 w-[var(--anchor-width)] outline-none"
               side="top"
               align="center"
               positionMethod="fixed"
@@ -171,13 +170,13 @@ export default function QuestionsPanel() {
             >
               <Menu.Popup>
                 {/* By default, multiple choice questions should allow only one selection */}
-                <Menu.Item onClick={() => handleAdd("single")}>
+                <Menu.Item onClick={() => handleAdd('single')}>
                   Multiple Choice
                 </Menu.Item>
-                <Menu.Item onClick={() => handleAdd("likert")}>
+                <Menu.Item onClick={() => handleAdd('likert')}>
                   Number Scale
                 </Menu.Item>
-                <Menu.Item onClick={() => handleAdd("shortText")}>
+                <Menu.Item onClick={() => handleAdd('shortText')}>
                   Short Text
                 </Menu.Item>
               </Menu.Popup>

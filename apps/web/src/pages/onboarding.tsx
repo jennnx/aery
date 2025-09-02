@@ -1,23 +1,23 @@
-import Step0BusinessInfo from "@/components/onboarding/step0-business-info";
-import Step1QuizIdea from "@/components/onboarding/step1-quiz-idea";
-import Step2PrimaryGoal from "@/components/onboarding/step2-primary-goal";
-import Step3MatchProduct from "@/components/onboarding/step3-match-product";
-import Step3Eligibility from "@/components/onboarding/step3-eligibility";
-import Step4LeadCollection from "@/components/onboarding/step4-lead-collection";
-import Step5AdditionalRequests from "@/components/onboarding/step5-additional-requests";
-import { BottomNav } from "../components/onboarding/common/bottom-nav";
-import { TopBar } from "../components/onboarding/common/top-bar";
-import { useOnboardingController } from "../hooks/use-onboarding-controller";
-import { OnboardingStepDataSchema } from "@aery/types";
-import { useEffect, useMemo, useState } from "react";
-import { useMutation } from "convex/react";
-import { api } from "@aery/backend/_generated/api";
-import type { Id } from "@aery/backend/_generated/dataModel";
-import { IdeationPolling } from "@/components/onboarding/ideation-polling";
-import { IdeationResults } from "@/components/onboarding/ideation-results";
-import { useIdeation } from "@/hooks/use-ideation";
-import { useLocation } from "react-router";
-import { toast } from "@aery/ui/components/sonner";
+import Step0BusinessInfo from '@/components/onboarding/step0-business-info';
+import Step1QuizIdea from '@/components/onboarding/step1-quiz-idea';
+import Step2PrimaryGoal from '@/components/onboarding/step2-primary-goal';
+import Step3MatchProduct from '@/components/onboarding/step3-match-product';
+import Step3Eligibility from '@/components/onboarding/step3-eligibility';
+import Step4LeadCollection from '@/components/onboarding/step4-lead-collection';
+import Step5AdditionalRequests from '@/components/onboarding/step5-additional-requests';
+import { BottomNav } from '../components/onboarding/common/bottom-nav';
+import { TopBar } from '../components/onboarding/common/top-bar';
+import { useOnboardingController } from '../hooks/use-onboarding-controller';
+import { OnboardingStepDataSchema } from '@aery/types';
+import { useEffect, useMemo, useState } from 'react';
+import { useMutation } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import { IdeationPolling } from '@/components/onboarding/ideation-polling';
+import { IdeationResults } from '@/components/onboarding/ideation-results';
+import { useIdeation } from '@/hooks/use-ideation';
+import { useLocation } from 'react-router';
+import { toast } from '@aery/ui/components/sonner';
 
 export default function Onboarding() {
   const { state, progress, actions } = useOnboardingController();
@@ -32,14 +32,14 @@ export default function Onboarding() {
   } = actions;
 
   const startIdeation = useMutation(
-    api.quizIdeas.workflows.startIdeateQuzWorkflow,
+    api.quizIdeas.workflows.startIdeateQuzWorkflow
   );
   const restartIdeation = useMutation(api.quizIdeas.workflows.restartIdeation);
 
   // Safe Convex arg typing: pass undefined to skip calling the query
-  const profileId: Id<"businessProfiles"> | undefined = useMemo(() => {
+  const profileId: Id<'businessProfiles'> | undefined = useMemo(() => {
     const v = data.businessProfileId;
-    return v ? (v as Id<"businessProfiles">) : undefined;
+    return v ? (v as Id<'businessProfiles'>) : undefined;
   }, [data.businessProfileId]);
   const location = useLocation();
 
@@ -51,9 +51,9 @@ export default function Onboarding() {
     progressPercent: ideationProgress,
   } = useIdeation(
     profileId,
-    new URLSearchParams(location.search).get("ideationId") as
-      | Id<"quizIdeations">
-      | undefined,
+    new URLSearchParams(location.search).get('ideationId') as
+      | Id<'quizIdeations'>
+      | undefined
   );
 
   const [suppressIdeation, setSuppressIdeation] = useState(false);
@@ -63,7 +63,7 @@ export default function Onboarding() {
     if (isSubmitting) return;
     const validatedData = OnboardingStepDataSchema.safeParse(data);
     if (!validatedData.success) {
-      toast.error("Some fields are invalid. Please review and try again.");
+      toast.error('Some fields are invalid. Please review and try again.');
       return;
     }
     setSuppressIdeation(false);
@@ -71,7 +71,7 @@ export default function Onboarding() {
       setIsSubmitting(true);
       await startIdeation({ preferences: validatedData.data });
     } catch {
-      toast.error("Failed to start ideation. Please try again.");
+      toast.error('Failed to start ideation. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -92,9 +92,9 @@ export default function Onboarding() {
       eligibilityRules: undefined,
       leadCollectionEnabled: true,
       leadCollectionOptional: false,
-      leadFields: ["email"],
+      leadFields: ['email'],
       customFields: [],
-      additionalRequests: "",
+      additionalRequests: '',
     });
     setSuppressIdeation(true);
     setCurrentStep(2);
@@ -104,8 +104,8 @@ export default function Onboarding() {
     if (!profileId) return;
     await restartIdeation({
       businessProfileId: profileId,
-      mode: "regenerate",
-      tweak: (tweak ?? "").trim() || undefined,
+      mode: 'regenerate',
+      tweak: (tweak ?? '').trim() || undefined,
     });
     setSuppressIdeation(false);
   };
@@ -151,7 +151,7 @@ export default function Onboarding() {
           />
         );
       case 4:
-        if (data.primaryGoal === "match-product") {
+        if (data.primaryGoal === 'match-product') {
           return (
             <Step3MatchProduct
               data={data}
@@ -160,7 +160,7 @@ export default function Onboarding() {
             />
           );
         }
-        if (data.primaryGoal === "determine-eligibility") {
+        if (data.primaryGoal === 'determine-eligibility') {
           return (
             <Step3Eligibility
               data={data}
@@ -195,14 +195,14 @@ export default function Onboarding() {
   const showingIdeationResults = isFinished && !suppressIdeation;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="flex min-h-screen flex-col bg-gray-50">
       <TopBar />
       <div
         className={
-          "flex-1 " +
+          'flex-1 ' +
           (showingIdeationResults
-            ? "px-0"
-            : "flex items-center justify-center px-6")
+            ? 'px-0'
+            : 'flex items-center justify-center px-6')
         }
       >
         {showingIdeationResults ? (

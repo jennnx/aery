@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import type { StepData } from "@/types/onboarding.types";
+import { useState, useEffect } from 'react';
+import type { StepData } from '@/types/onboarding.types';
 
 /**
  * A custom hook that manages the state of a single field within a larger
@@ -17,7 +17,7 @@ import type { StepData } from "@/types/onboarding.types";
 export function useStepState<K extends keyof StepData>(
   key: K,
   initialValue: StepData[K],
-  updateData: (newData: Partial<StepData>) => void,
+  updateData: (newData: Partial<StepData>) => void
 ) {
   const [localValue, setLocalValue] = useState(initialValue);
 

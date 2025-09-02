@@ -1,7 +1,7 @@
 import type {
   OnboardingStepDataInProgress as StepData,
   OnboardingGoal as QuizGoal,
-} from "@aery/types";
+} from '@aery/types';
 
 export type { StepData, QuizGoal };
 

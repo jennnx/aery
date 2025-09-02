@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import type { QuizReleasePayload, Question } from "@aery/types";
+import { create } from 'zustand';
+import type { QuizReleasePayload, Question } from '@aery/types';
 
 type SingleAnswer = string;
 type MultiAnswer = Array<string>;
@@ -14,7 +14,7 @@ export type Answer =
   | ShortTextTextAnswer
   | ShortTextNumberAnswer;
 
-export type RuntimePhase = "welcome" | "inProgress" | "leadGate" | "result";
+export type RuntimePhase = 'welcome' | 'inProgress' | 'leadGate' | 'result';
 
 type QuizRuntimeState = {
   payload: QuizReleasePayload | null;
@@ -40,7 +40,7 @@ type QuizRuntimeActions = {
 export type QuizRuntimeStore = QuizRuntimeState & QuizRuntimeActions;
 
 function buildInitialAnswers(
-  payload: QuizReleasePayload,
+  payload: QuizReleasePayload
 ): Array<Answer | null> {
   return Array.from({ length: payload.Q.length }, () => null);
 }
@@ -63,11 +63,11 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
   completedAt: null,
   leadGateCompleted: false,
 
-  initialize: (payload) => {
+  initialize: payload => {
     const hasWelcome = Boolean(payload.C?.welcome);
     set({
       payload,
-      phase: hasWelcome ? "welcome" : "inProgress",
+      phase: hasWelcome ? 'welcome' : 'inProgress',
       currentIndex: 0,
       answers: buildInitialAnswers(payload),
       startedAt: hasWelcome ? null : Date.now(),
@@ -86,10 +86,10 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
       lgIdx === 0
     ) {
       // Show lead gate before first question
-      set({ phase: "leadGate", currentIndex: 0, startedAt: Date.now() });
+      set({ phase: 'leadGate', currentIndex: 0, startedAt: Date.now() });
       return;
     }
-    set({ phase: "inProgress", currentIndex: 0, startedAt: Date.now() });
+    set({ phase: 'inProgress', currentIndex: 0, startedAt: Date.now() });
   },
 
   setAnswer: (index, answer) => {
@@ -104,7 +104,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
     const { payload, phase, currentIndex } = state;
     if (!payload) return;
 
-    if (phase === "inProgress") {
+    if (phase === 'inProgress') {
       const lastIndex = payload.Q.length - 1;
       const nextIndex = currentIndex + 1;
       // If we have more questions and the lead gate is positioned before nextIndex, show it
@@ -115,7 +115,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
         lgIdx !== null &&
         nextIndex === lgIdx
       ) {
-        set({ phase: "leadGate", currentIndex: lgIdx });
+        set({ phase: 'leadGate', currentIndex: lgIdx });
         return;
       }
       if (currentIndex < lastIndex) {
@@ -128,20 +128,20 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
         !state.leadGateCompleted &&
         lgIdx === null
       ) {
-        set({ phase: "leadGate" });
+        set({ phase: 'leadGate' });
       } else {
-        set({ phase: "result", completedAt: Date.now() });
+        set({ phase: 'result', completedAt: Date.now() });
       }
       return;
     }
 
-    if (phase === "leadGate") {
+    if (phase === 'leadGate') {
       // Default continue handler moves to result if we were at end, otherwise back to question at currentIndex
       const lastIndex = payload.Q.length - 1;
       if (get().currentIndex > lastIndex) {
-        set({ phase: "result", completedAt: Date.now() });
+        set({ phase: 'result', completedAt: Date.now() });
       } else {
-        set({ phase: "inProgress" });
+        set({ phase: 'inProgress' });
       }
     }
   },
@@ -149,32 +149,32 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
   back: () => {
     const state = get();
     const { phase, currentIndex, payload } = state;
-    if (phase === "inProgress") {
+    if (phase === 'inProgress') {
       if (currentIndex > 0) {
         set({ currentIndex: currentIndex - 1 });
         return;
       }
-      set({ phase: "welcome" });
+      set({ phase: 'welcome' });
       return;
     }
-    if (phase === "leadGate") {
+    if (phase === 'leadGate') {
       if (!payload) return;
       const lgIdx = leadGateIndex(payload);
       if (lgIdx === 0) {
-        set({ phase: "welcome" });
+        set({ phase: 'welcome' });
         return;
       }
       const target = Math.max(
         0,
-        Math.min(currentIndex - 1, payload.Q.length - 1),
+        Math.min(currentIndex - 1, payload.Q.length - 1)
       );
-      set({ phase: "inProgress", currentIndex: target });
+      set({ phase: 'inProgress', currentIndex: target });
       return;
     }
-    if (phase === "result") {
+    if (phase === 'result') {
       if (payload) {
         set({
-          phase: "inProgress",
+          phase: 'inProgress',
           currentIndex: payload.Q.length - 1,
           completedAt: null,
         });
@@ -191,9 +191,9 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
     // Mark completed so we don't re-enter the gate
     set({ leadGateCompleted: true });
     if (lgIdx === null || state.currentIndex > lastIndex) {
-      set({ phase: "result", completedAt: Date.now() });
+      set({ phase: 'result', completedAt: Date.now() });
     } else {
-      set({ phase: "inProgress" });
+      set({ phase: 'inProgress' });
     }
   },
 
@@ -205,9 +205,9 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
     const payload = state.payload;
     const lastIndex = payload.Q.length - 1;
     if (leadGateIndex(payload) === null || state.currentIndex > lastIndex) {
-      set({ phase: "result", completedAt: Date.now() });
+      set({ phase: 'result', completedAt: Date.now() });
     } else {
-      set({ phase: "inProgress" });
+      set({ phase: 'inProgress' });
     }
   },
 
@@ -226,7 +226,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
 
 export function getCurrentQuestion(
   payload: QuizReleasePayload | null,
-  index: number,
+  index: number
 ): Question | null {
   if (!payload) return null;
   const q = payload.Q[index];

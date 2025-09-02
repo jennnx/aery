@@ -1,34 +1,34 @@
-import { CheckCircle, AlertTriangle } from "lucide-react";
-import { useQuizDraftStore } from "@/hooks/use-quiz-draft-store";
-import { useStoreWithEqualityFn } from "zustand/traditional";
-import { shallow } from "zustand/shallow";
+import { CheckCircle, AlertTriangle } from 'lucide-react';
+import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+import { useStoreWithEqualityFn } from 'zustand/traditional';
+import { shallow } from 'zustand/shallow';
 
 export default function SaveStatus() {
   const { hasDraft, status, dirty, lastSavedAt } = useStoreWithEqualityFn(
     useQuizDraftStore,
-    (s) => ({
+    s => ({
       hasDraft: s.draft !== null,
       status: s.status,
       dirty: s.dirty,
       lastSavedAt: s.lastSavedAt,
     }),
-    shallow,
+    shallow
   );
 
   if (!hasDraft) {
     return null;
   }
 
-  if (status === "saving") {
+  if (status === 'saving') {
     return (
       <div className="flex items-center gap-1" role="status" aria-live="polite">
-        <div className="h-2 w-2 bg-amber-500 rounded-full animate-pulse" />
+        <div className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
         <span className="text-xs text-amber-600">Saving...</span>
       </div>
     );
   }
 
-  if (status === "error") {
+  if (status === 'error') {
     return (
       <div
         className="flex items-center gap-1"
@@ -44,7 +44,7 @@ export default function SaveStatus() {
   if (dirty) {
     return (
       <div className="flex items-center gap-1" role="status" aria-live="polite">
-        <div className="h-2 w-2 bg-amber-500 rounded-full" />
+        <div className="h-2 w-2 rounded-full bg-amber-500" />
         <span className="text-xs text-amber-600">Unsaved changes</span>
       </div>
     );
@@ -55,7 +55,7 @@ export default function SaveStatus() {
       <CheckCircle className="h-3 w-3 text-green-500" />
       <span className="text-xs text-green-600">
         Saved
-        {lastSavedAt ? ` • ${new Date(lastSavedAt).toLocaleTimeString()}` : ""}
+        {lastSavedAt ? ` • ${new Date(lastSavedAt).toLocaleTimeString()}` : ''}
       </span>
     </div>
   );

@@ -1,8 +1,8 @@
-import GridBackground from "@/components/canvas/grid-background";
-import TopFloatingBar from "@/components/canvas/top-floating-bar";
-import QuestionsPanel from "@/components/canvas/questions-panel";
-import PreviewPanel from "@/components/canvas/preview-panel";
-import DetailsPanel from "@/components/canvas/details-panel";
+import GridBackground from '@/components/canvas/grid-background';
+import TopFloatingBar from '@/components/canvas/top-floating-bar';
+import QuestionsPanel from '@/components/canvas/questions-panel';
+import PreviewPanel from '@/components/canvas/preview-panel';
+import DetailsPanel from '@/components/canvas/details-panel';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;
@@ -14,13 +14,13 @@ export default function CanvasShell({
   publishDisabled,
 }: Props) {
   return (
-    <main className="h-screen w-full bg-slate-50 relative overflow-hidden">
+    <main className="relative h-screen w-full overflow-hidden bg-slate-50">
       <GridBackground />
       <TopFloatingBar
         onPublishClick={onPublishClick}
         publishDisabled={publishDisabled}
       />
-      <div className="pt-20 pb-4 px-4 h-full flex gap-4">
+      <div className="flex h-full gap-4 px-4 pt-20 pb-4">
         <QuestionsPanel />
         <PreviewPanel />
         <DetailsPanel />

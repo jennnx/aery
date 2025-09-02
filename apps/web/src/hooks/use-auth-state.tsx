@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { useMutation, useQuery } from "convex/react";
-import { api } from "@aery/backend/_generated/api";
-import type { Id } from "@aery/backend/_generated/dataModel";
-import { useAuth } from "@workos-inc/authkit-react";
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import { useAuth } from '@workos-inc/authkit-react';
 
 type WorkOSUser = {
   id: string;
@@ -29,8 +29,8 @@ export function useAuthState(): {
   isLoading: boolean;
   isAuthenticated: boolean;
   user: WorkOSUser | null;
-  convexUserId: Id<"users"> | null;
-  activeBusinessProfileId: Id<"businessProfiles"> | null;
+  convexUserId: Id<'users'> | null;
+  activeBusinessProfileId: Id<'businessProfiles'> | null;
   isOnboarded: boolean;
 } {
   const { isLoading: workosLoading, user } = useAuth();
@@ -65,7 +65,7 @@ export function useAuthState(): {
     setIsSyncing(true);
     void syncUser()
       .catch((err: unknown) => {
-        console.error("syncUser failed", err);
+        console.error('syncUser failed', err);
       })
       .finally(() => {
         // Always clear in-flight flag to allow future retries and prevent memory growth
@@ -74,8 +74,8 @@ export function useAuthState(): {
       });
   }, [workosLoading, user, authState, syncUser]);
 
-  const convexUserId: Id<"users"> | null = authState?.convexUserId ?? null;
-  const activeBusinessProfileId: Id<"businessProfiles"> | null =
+  const convexUserId: Id<'users'> | null = authState?.convexUserId ?? null;
+  const activeBusinessProfileId: Id<'businessProfiles'> | null =
     authState?.activeBusinessProfileId ?? null;
   const isOnboarded: boolean = authState?.isOnboarded ?? false;
 

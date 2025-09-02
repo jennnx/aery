@@ -1,9 +1,9 @@
-import { useEffect } from "react";
-import { useQuizDraftStore } from "@/hooks/use-quiz-draft-store";
-import type { Id } from "@aery/backend/_generated/dataModel";
-import type { QuizDraftPayload } from "@aery/types";
-import { useMutation } from "convex/react";
-import { api } from "@aery/backend/_generated/api";
+import { useEffect } from 'react';
+import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import type { QuizDraftPayload } from '@aery/types';
+import { useMutation } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
 
 /**
  * Registers the Convex saver with the draft store and wires lifecycle.
@@ -15,7 +15,7 @@ import { api } from "@aery/backend/_generated/api";
  */
 export function useRegisterSaver() {
   const upsertMutation = useMutation(api.quizzes.mutations.upsertDraft);
-  const registerSaver = useQuizDraftStore((s) => s.registerSaver);
+  const registerSaver = useQuizDraftStore(s => s.registerSaver);
 
   useEffect(() => {
     registerSaver(
@@ -23,11 +23,11 @@ export function useRegisterSaver() {
         quizId,
         payload,
       }: {
-        quizId: Id<"quizzes">;
+        quizId: Id<'quizzes'>;
         payload: QuizDraftPayload;
       }) => {
         return await upsertMutation({ quizId, payload });
-      },
+      }
     );
   }, [registerSaver, upsertMutation]);
 }

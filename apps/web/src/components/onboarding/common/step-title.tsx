@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 type StepTitleProps = {
   html: string;
@@ -7,7 +7,7 @@ type StepTitleProps = {
 export default function StepTitle({ html }: StepTitleProps) {
   return (
     <h1
-      className="text-2xl font-normal text-gray-900 mb-8 leading-relaxed animate-fade-up"
+      className="animate-fade-up mb-8 text-2xl leading-relaxed font-normal text-gray-900"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

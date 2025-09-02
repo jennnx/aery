@@ -1,13 +1,13 @@
-import { query } from "../_generated/server";
-import { requireAuth } from "../users/utils";
-import { v } from "convex/values";
-import type { Id } from "../_generated/dataModel";
+import { query } from '../_generated/server';
+import { requireAuth } from '../users/utils';
+import { v } from 'convex/values';
+import type { Id } from '../_generated/dataModel';
 
 // Returns the ideation job for the current user scoped to a business profile
 export const getIdeationStatus = query({
   args: {
-    businessProfileId: v.union(v.id("businessProfiles"), v.null()),
-    ideationId: v.union(v.id("quizIdeations"), v.null()),
+    businessProfileId: v.union(v.id('businessProfiles'), v.null()),
+    ideationId: v.union(v.id('quizIdeations'), v.null()),
   },
   handler: async (ctx, args) => {
     const me = await requireAuth(ctx);
@@ -25,14 +25,14 @@ export const getIdeationStatus = query({
       } as const;
     }
     if (args.businessProfileId === null) return null;
-    const businessProfileId: Id<"businessProfiles"> = args.businessProfileId;
+    const businessProfileId: Id<'businessProfiles'> = args.businessProfileId;
 
     const row = await ctx.db
-      .query("quizIdeations")
-      .withIndex("by_user_and_profile", (q) =>
-        q.eq("userId", me.userId).eq("businessProfileId", businessProfileId),
+      .query('quizIdeations')
+      .withIndex('by_user_and_profile', q =>
+        q.eq('userId', me.userId).eq('businessProfileId', businessProfileId)
       )
-      .order("desc")
+      .order('desc')
       .first();
 
     if (!row) return null;

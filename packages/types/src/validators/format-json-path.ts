@@ -1,10 +1,10 @@
 export function formatJsonPath(
-  segments: ReadonlyArray<string | number>,
+  segments: ReadonlyArray<string | number>
 ): string {
-  if (segments.length === 0) return "$";
-  let path = "$";
+  if (segments.length === 0) return '$';
+  let path = '$';
   for (const segment of segments) {
-    if (typeof segment === "number") {
+    if (typeof segment === 'number') {
       path += `[${segment}]`;
       continue;
     }
@@ -13,7 +13,7 @@ export function formatJsonPath(
     if (isIdentifier) {
       path += `.${segment}`;
     } else {
-      const escaped = segment.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const escaped = segment.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       path += `['${escaped}']`;
     }
   }

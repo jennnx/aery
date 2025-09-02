@@ -1,4 +1,4 @@
-import * as React from "react";
+import * as React from 'react';
 import type {
   Answer,
   LikertAnswer,
@@ -7,11 +7,11 @@ import type {
   ShortTextNumberAnswer,
   ShortTextTextAnswer,
   SingleAnswer,
-} from "@aery/types";
-import SingleQuestion from "./single-question";
-import MultiQuestion from "./multi-question";
-import LikertQuestion from "./likert-question";
-import ShortTextQuestion from "./short-text-question";
+} from '@aery/types';
+import SingleQuestion from './single-question';
+import MultiQuestion from './multi-question';
+import LikertQuestion from './likert-question';
+import ShortTextQuestion from './short-text-question';
 
 type Props = {
   question: Question;
@@ -20,7 +20,7 @@ type Props = {
 };
 
 export default function QuestionBody({ question, value, onChange }: Props) {
-  if (question.type === "single") {
+  if (question.type === 'single') {
     return (
       <SingleQuestion
         question={question}
@@ -29,7 +29,7 @@ export default function QuestionBody({ question, value, onChange }: Props) {
       />
     );
   }
-  if (question.type === "multi") {
+  if (question.type === 'multi') {
     return (
       <MultiQuestion
         question={question}
@@ -38,7 +38,7 @@ export default function QuestionBody({ question, value, onChange }: Props) {
       />
     );
   }
-  if (question.type === "likert") {
+  if (question.type === 'likert') {
     return (
       <LikertQuestion
         question={question}
@@ -47,7 +47,7 @@ export default function QuestionBody({ question, value, onChange }: Props) {
       />
     );
   }
-  if (question.type === "shortText") {
+  if (question.type === 'shortText') {
     return (
       <ShortTextQuestion
         question={question}

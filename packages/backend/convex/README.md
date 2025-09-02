@@ -11,7 +11,7 @@ Recommended usage:
 Use the Draft lifecycle + publish/activate APIs under `quizzes/`:
 
 ```ts
-import { api } from "./_generated/api";
+import { api } from './_generated/api';
 
 // Queries
 const draft = await ctx.runQuery(api.quizzes.queries.getDraft, { quizId });
@@ -38,14 +38,14 @@ const activateRes = await ctx.runMutation(
   {
     quizId,
     releaseId,
-  },
+  }
 );
 ```
 
 Runtime submissions can also be validated (optional) using:
 
 ```ts
-import { validateSubmissionResult } from "@aery/types";
+import { validateSubmissionResult } from '@aery/types';
 ```
 
 The shared package `@aery/types` is the single source of truth for data shape and business rules. Keep Convex-side schemas permissive on `payload` (use `v.any()`) while relying on the TS validator to block invalid data. `publishDraft` performs strict validation via `validateReleasePayload` before inserting a Release.
@@ -61,19 +61,19 @@ The shared package `@aery/types` is the single source of truth for data shape an
 Example:
 
 ```ts
-import { query } from "../_generated/server";
-import { v } from "convex/values";
-import { requireAuth } from "../users/utils";
+import { query } from '../_generated/server';
+import { v } from 'convex/values';
+import { requireAuth } from '../users/utils';
 
 export const getDraft = query({
-  args: { quizId: v.id("quizzes") },
+  args: { quizId: v.id('quizzes') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await ctx.db.get(args.quizId);
-    if (!quiz || quiz.userId !== user.userId) throw new Error("Not found");
+    if (!quiz || quiz.userId !== user.userId) throw new Error('Not found');
     return await ctx.db
-      .query("quizDrafts")
-      .withIndex("by_quiz_id", (q) => q.eq("quizId", args.quizId))
+      .query('quizDrafts')
+      .withIndex('by_quiz_id', q => q.eq('quizId', args.quizId))
       .first();
   },
 });
@@ -88,8 +88,8 @@ A query function that takes two arguments looks like:
 
 ```ts
 // convex/myFunctions.ts
-import { query } from "./_generated/server";
-import { v } from "convex/values";
+import { query } from './_generated/server';
+import { v } from 'convex/values';
 
 export const myQueryFunction = query({
   // Validators for arguments.
@@ -102,7 +102,7 @@ export const myQueryFunction = query({
   handler: async (ctx, args) => {
     // Read the database as many times as you need here.
     // See https://docs.convex.dev/database/reading-data.
-    const documents = await ctx.db.query("tablename").collect();
+    const documents = await ctx.db.query('tablename').collect();
 
     // Arguments passed from the client are properties of the args object.
     console.log(args.first, args.second);
@@ -119,7 +119,7 @@ Using this query function in a React component looks like:
 ```ts
 const data = useQuery(api.myFunctions.myQueryFunction, {
   first: 10,
-  second: "hello",
+  second: 'hello',
 });
 ```
 
@@ -127,8 +127,8 @@ A mutation function looks like:
 
 ```ts
 // convex/myFunctions.ts
-import { mutation } from "./_generated/server";
-import { v } from "convex/values";
+import { mutation } from './_generated/server';
+import { v } from 'convex/values';
 
 export const myMutationFunction = mutation({
   // Validators for arguments.
@@ -143,7 +143,7 @@ export const myMutationFunction = mutation({
     // Mutations can also read from the database like queries.
     // See https://docs.convex.dev/database/writing-data.
     const message = { body: args.first, author: args.second };
-    const id = await ctx.db.insert("messages", message);
+    const id = await ctx.db.insert('messages', message);
 
     // Optionally, return a value from your mutation.
     return await ctx.db.get(id);
@@ -157,11 +157,11 @@ Using this mutation function in a React component looks like:
 const mutation = useMutation(api.myFunctions.myMutationFunction);
 function handleButtonPress() {
   // fire and forget, the most common way to use mutations
-  mutation({ first: "Hello!", second: "me" });
+  mutation({ first: 'Hello!', second: 'me' });
   // OR
   // use the result once the mutation has completed
-  mutation({ first: "Hello!", second: "me" }).then((result) =>
-    console.log(result),
+  mutation({ first: 'Hello!', second: 'me' }).then(result =>
+    console.log(result)
   );
 }
 ```

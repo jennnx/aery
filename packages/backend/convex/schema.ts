@@ -1,13 +1,13 @@
-import { defineSchema, defineTable } from "convex/server";
-import { v } from "convex/values";
+import { defineSchema, defineTable } from 'convex/server';
+import { v } from 'convex/values';
 
 export default defineSchema({
   // As much as possible, use WorkOS as source of truth. Only use user table for saving things like config and preferences.
   users: defineTable({
     workosUserId: v.string(),
-    activeBusinessProfileId: v.union(v.id("businessProfiles"), v.null()),
+    activeBusinessProfileId: v.union(v.id('businessProfiles'), v.null()),
     isOnboarded: v.boolean(),
-  }).index("by_workos_user_id", ["workosUserId"]),
+  }).index('by_workos_user_id', ['workosUserId']),
 
   // Business profile management
   businessProfiles: defineTable({
@@ -20,16 +20,16 @@ export default defineSchema({
 
     // Profiling status
     profilingState: v.union(
-      v.literal("idle"),
-      v.literal("running"),
-      v.literal("success"),
-      v.literal("error"),
+      v.literal('idle'),
+      v.literal('running'),
+      v.literal('success'),
+      v.literal('error')
     ),
     profilingStep: v.union(
-      v.literal("classifying"),
-      v.literal("researching"),
-      v.literal("summarizing"),
-      v.null(),
+      v.literal('classifying'),
+      v.literal('researching'),
+      v.literal('summarizing'),
+      v.null()
     ),
     profilingWorkflowId: v.union(v.string(), v.null()),
 
@@ -57,7 +57,7 @@ export default defineSchema({
     //   voice: v.optional(v.string()), // primary voice and tone
 
     isDeleted: v.boolean(),
-  }).index("by_user_id", ["userId"]),
+  }).index('by_user_id', ['userId']),
 
   researchPacks: defineTable({
     vertical: v.string(),
@@ -68,30 +68,30 @@ export default defineSchema({
         id: v.string(),
         title: v.string(),
         url: v.string(),
-      }),
+      })
     ),
     statistics: v.array(
       v.object({
         id: v.string(),
         text: v.string(),
         source: v.string(),
-      }),
+      })
     ),
     report: v.string(),
-  }).index("by_compiled_at", ["compiledAt"]),
+  }).index('by_compiled_at', ['compiledAt']),
 
   // Quiz Ideation jobs (workflow tracking + results)
   quizIdeations: defineTable({
     userId: v.string(),
-    businessProfileId: v.id("businessProfiles"),
+    businessProfileId: v.id('businessProfiles'),
     // Workflow status
     state: v.union(
-      v.literal("idle"),
-      v.literal("running"),
-      v.literal("success"),
-      v.literal("error"),
+      v.literal('idle'),
+      v.literal('running'),
+      v.literal('success'),
+      v.literal('error')
     ),
-    step: v.union(v.literal("routing"), v.literal("ideating"), v.null()),
+    step: v.union(v.literal('routing'), v.literal('ideating'), v.null()),
     workflowId: v.union(v.string(), v.null()),
     // Last used preferences for regeneration flows
     preferences: v.any(),
@@ -101,74 +101,74 @@ export default defineSchema({
         concepts: v.array(
           v.object({
             slot: v.union(
-              v.literal("best"),
-              v.literal("runner_up"),
-              v.literal("creative"),
+              v.literal('best'),
+              v.literal('runner_up'),
+              v.literal('creative')
             ),
             title: v.string(),
             description: v.string(),
             isDynamic: v.boolean(),
             dynamicDescription: v.union(v.string(), v.null()),
             supportingStat: v.object({ text: v.string(), source: v.string() }),
-          }),
+          })
         ),
-      }),
+      })
     ),
-  }).index("by_user_and_profile", ["userId", "businessProfileId"]),
+  }).index('by_user_and_profile', ['userId', 'businessProfileId']),
 
   // Main quiz table
   quizzes: defineTable({
     title: v.string(),
 
-    businessProfileId: v.id("businessProfiles"),
+    businessProfileId: v.id('businessProfiles'),
     userId: v.string(),
     // Public-facing identifier for hosted runtime
     slug: v.string(),
     // Link to the ideation that produced this quiz (append-only elsewhere)
     createdFromIdeation: v.optional(
       v.object({
-        ideationId: v.id("quizIdeations"),
+        ideationId: v.id('quizIdeations'),
         slot: v.union(
-          v.literal("best"),
-          v.literal("runner_up"),
-          v.literal("creative"),
+          v.literal('best'),
+          v.literal('runner_up'),
+          v.literal('creative')
         ),
-      }),
+      })
     ),
 
     // Active immutable release used by the runtime (null if none activated)
     // Quiz-Release is 1-to-N but there exists at most one active release per quiz.
-    activeReleaseId: v.union(v.id("quizReleases"), v.null()),
+    activeReleaseId: v.union(v.id('quizReleases'), v.null()),
   })
-    .index("by_business_profile", ["businessProfileId"])
-    .index("by_user", ["userId"])
-    .index("by_user_and_profile", ["userId", "businessProfileId"])
-    .index("by_slug", ["slug"])
-    .index("by_active_release", ["activeReleaseId"]),
+    .index('by_business_profile', ['businessProfileId'])
+    .index('by_user', ['userId'])
+    .index('by_user_and_profile', ['userId', 'businessProfileId'])
+    .index('by_slug', ['slug'])
+    .index('by_active_release', ['activeReleaseId']),
 
   // Editor Drafts (mutable, autosaved). Stores the working payload.
   quizDrafts: defineTable({
-    quizId: v.id("quizzes"),
+    quizId: v.id('quizzes'),
     updatedAt: v.number(),
     updatedBy: v.string(),
     payload: v.any(),
-  }).index("by_quiz", ["quizId"]),
+  }).index('by_quiz', ['quizId']),
 
   // Immutable Releases (published snapshots). Runtime reads these only.
   quizReleases: defineTable({
-    quizId: v.id("quizzes"),
+    quizId: v.id('quizzes'),
     version: v.number(),
     publishedAt: v.number(),
     publishedBy: v.string(),
     payload: v.any(),
   })
-    .index("by_quiz", ["quizId"])
-    .index("by_quiz_version", ["quizId", "version"]),
+    .index('by_quiz', ['quizId'])
+    .index('by_quiz_version', ['quizId', 'version']),
 
   // Runtime submissions (persisted per respondent)
   submissions: defineTable({
-    quizId: v.id("quizzes"),
-    releaseId: v.id("quizReleases"),
+    quizId: v.id('quizzes'),
+    releaseId: v.id('quizReleases'),
     createdAt: v.number(),
     clientSessionId: v.optional(v.string()),
     answers: v.array(v.any()),
@@ -181,9 +181,9 @@ export default defineSchema({
     // are optional and populated according to the selected mode.
     result: v.object({
       mode: v.union(
-        v.literal("static-predefined"),
-        v.literal("ai-predefined"),
-        v.literal("ai-generated"),
+        v.literal('static-predefined'),
+        v.literal('ai-predefined'),
+        v.literal('ai-generated')
       ),
       outcomeId: v.optional(v.string()),
       outcomeTitle: v.optional(v.string()),
@@ -194,7 +194,7 @@ export default defineSchema({
       promptHash: v.optional(v.string()),
     }),
     productPick: v.optional(
-      v.object({ productId: v.string(), why: v.optional(v.string()) }),
+      v.object({ productId: v.string(), why: v.optional(v.string()) })
     ),
     metrics: v.object({
       startedAt: v.number(),
@@ -203,17 +203,17 @@ export default defineSchema({
       nQuestionsAnswered: v.number(),
     }),
   })
-    .index("by_quiz", ["quizId"])
-    .index("by_release", ["releaseId"])
-    .index("by_created_at", ["createdAt"])
-    .index("by_quiz_and_created_at", ["quizId", "createdAt"])
-    .index("by_release_and_created_at", ["releaseId", "createdAt"]),
+    .index('by_quiz', ['quizId'])
+    .index('by_release', ['releaseId'])
+    .index('by_created_at', ['createdAt'])
+    .index('by_quiz_and_created_at', ['quizId', 'createdAt'])
+    .index('by_release_and_created_at', ['releaseId', 'createdAt']),
 
   // Leads (PII/consent) stored separately; references submission
   leads: defineTable({
-    quizId: v.id("quizzes"),
-    releaseId: v.id("quizReleases"),
-    submissionId: v.id("submissions"),
+    quizId: v.id('quizzes'),
+    releaseId: v.id('quizReleases'),
+    submissionId: v.id('submissions'),
     createdAt: v.number(),
     email: v.optional(v.string()),
     name: v.optional(v.string()),
@@ -222,16 +222,16 @@ export default defineSchema({
     privacyLink: v.optional(v.string()),
     consentAt: v.optional(v.number()),
   })
-    .index("by_quiz_and_created_at", ["quizId", "createdAt"])
-    .index("by_submission_and_created_at", ["submissionId", "createdAt"])
-    .index("by_submission", ["submissionId"]),
+    .index('by_quiz_and_created_at', ['quizId', 'createdAt'])
+    .index('by_submission_and_created_at', ['submissionId', 'createdAt'])
+    .index('by_submission', ['submissionId']),
 
   quizChats: defineTable({
-    quizId: v.id("quizzes"),
+    quizId: v.id('quizzes'),
     isActive: v.boolean(),
   })
-    .index("by_quiz", ["quizId"])
-    .index("by_active", ["isActive"]),
+    .index('by_quiz', ['quizId'])
+    .index('by_active', ['isActive']),
 
   // Chat messages - AI SDK v5 compatible
   chatMessages: defineTable({
@@ -242,8 +242,8 @@ export default defineSchema({
     // Additional database fields for querying/indexing
     isSystemMessage: v.boolean(),
     partialMessage: v.boolean(),
-    quizChatId: v.id("quizChats"),
-  }).index("by_quiz_chat", ["quizChatId"]),
+    quizChatId: v.id('quizChats'),
+  }).index('by_quiz_chat', ['quizChatId']),
 
   // Health check table
   health: defineTable({

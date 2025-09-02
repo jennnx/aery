@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback } from 'react';
 
 type KeyboardNavProps<T> = {
   options: T[];
@@ -32,8 +32,8 @@ export function useKeyboardNavigation<T extends string>({
       const key = e.key.toUpperCase();
 
       // For letter keys A, B, C...
-      if (key.length === 1 && key >= "A" && key <= "Z") {
-        const optionIndex = key.charCodeAt(0) - "A".charCodeAt(0);
+      if (key.length === 1 && key >= 'A' && key <= 'Z') {
+        const optionIndex = key.charCodeAt(0) - 'A'.charCodeAt(0);
         if (optionIndex >= 0 && optionIndex < options.length) {
           setSelected(options[optionIndex]!);
           e.preventDefault();
@@ -43,12 +43,12 @@ export function useKeyboardNavigation<T extends string>({
 
       // For Arrow keys
       const currentIndex = selected ? options.indexOf(selected) : -1;
-      if (e.key === "ArrowDown") {
+      if (e.key === 'ArrowDown') {
         const nextIndex =
           currentIndex === -1 ? 0 : (currentIndex + 1) % options.length;
         setSelected(options[nextIndex]!);
         e.preventDefault();
-      } else if (e.key === "ArrowUp") {
+      } else if (e.key === 'ArrowUp') {
         const prevIndex =
           currentIndex <= 0
             ? options.length - 1
@@ -57,18 +57,18 @@ export function useKeyboardNavigation<T extends string>({
         e.preventDefault();
       }
 
-      if (e.key === "Enter") {
+      if (e.key === 'Enter') {
         if (selected) {
           onEnter();
           e.preventDefault();
         }
       }
     },
-    [options, selected, setSelected, onEnter],
+    [options, selected, setSelected, onEnter]
   );
 
   useEffect(() => {
-    window.addEventListener("keydown", handleKeyPress);
-    return () => window.removeEventListener("keydown", handleKeyPress);
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
   }, [handleKeyPress]);
 }
