@@ -2,7 +2,7 @@ import { Card } from '@aery/ui/components/card';
 import { Button } from '@aery/ui/components/button';
 import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
 import { Avatar, AvatarFallback } from '@aery/ui/components/avatar';
-import { Sparkles, Eye, Upload, ChevronRight } from 'lucide-react';
+import { Eye, Upload, ChevronRight } from 'lucide-react';
 import { useCanvasStore } from '@/hooks/use-canvas-store';
 import SaveStatus from '@/components/canvas/save-status';
 

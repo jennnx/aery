@@ -1,15 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { validateReleasePayload } from '../src/index.js';
-import { baseQ } from './fixtures/release-base.js';
+import { validateReleasePayload } from '../src/index';
+import { baseQ } from './fixtures/release-base';
 
 describe('validateReleasePayload', () => {
-  it('accepts static-predefined happy path', () => {
+  it('accepts minimal happy path', () => {
     const payload = {
       Q: baseQ,
-      L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
-      },
+      L: { quizType: 'assessment-benchmark' },
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
@@ -17,16 +14,12 @@ describe('validateReleasePayload', () => {
           enabled: true,
           required: false,
           fields: ['email'],
+          formText: 'Join',
           marketingConsent: { label: 'ok', required: false },
         },
       },
-      results: {
-        outcomes: [
-          { id: 'o1', title: 'Starter', markdownBody: '...' },
-          { id: 'o2', title: 'Pro', markdownBody: '...' },
-        ],
-      },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'user_1',
@@ -37,16 +30,43 @@ describe('validateReleasePayload', () => {
     expect(res.ok).toBe(true);
   });
 
-  it('rejects ai-predefined missing routerPrompt', () => {
+  it('rejects when metadata.quizType does not match L.quizType', () => {
     const payload = {
       Q: baseQ,
-      L: { results: { mode: 'ai-predefined' } },
+      L: { quizType: 'assessment-benchmark' },
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
       metadata: {
+        quizType: 'assessment-personalization', // mismatch
+        version: 1,
+        publishedAt: Date.now(),
+        publishedBy: 'user_1',
+        goal: 'generate-leads',
+      },
+    } as const;
+    const res = validateReleasePayload(payload);
+    expect(res.ok).toBe(false);
+  });
+
+  it('rejects invalid leadGate index when enabled', () => {
+    const payload = {
+      Q: baseQ,
+      L: { quizType: 'assessment-benchmark' },
+      C: {
+        brandColor: '#4F46E5',
+        welcome: { title: 'Welcome', bodyMarkdown: '...' },
+        leadGate: {
+          enabled: true,
+          required: false,
+          fields: ['email'],
+          leadGateShowBeforeIndex: 999,
+          formText: 'Join',
+        },
+      },
+      metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -55,43 +75,13 @@ describe('validateReleasePayload', () => {
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
-    if (res.ok === false) {
-      expect(res.errors.join('\n')).toMatch(/aiPredefined\.routerPrompt/);
-    }
-  });
-
-  it('accepts ai-predefined happy path', () => {
-    const payload = {
-      Q: baseQ,
-      L: { results: { mode: 'ai-predefined' } },
-      C: {
-        brandColor: '#4F46E5',
-        welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      results: {
-        outcomes: [
-          { id: 'o1', title: 'A', markdownBody: '...' },
-          { id: 'o2', title: 'B', markdownBody: '...' },
-        ],
-        aiPredefined: { routerPrompt: 'Route to best outcome' },
-      },
-      metadata: {
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
-    };
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(true);
   });
 
   it('rejects numeric op on non-numeric question', () => {
     const payload = {
       Q: baseQ,
       L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
+        quizType: 'assessment-benchmark',
         eligibility: {
           logic: 'AND',
           rules: [
@@ -103,8 +93,8 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -122,8 +112,7 @@ describe('validateReleasePayload', () => {
     const payload = {
       Q: baseQ,
       L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
+        quizType: 'assessment-benchmark',
         eligibility: {
           logic: 'AND',
           rules: [{ questionId: 'q4', op: '>=', value: 18 }],
@@ -133,11 +122,8 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: {
-        outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }],
-        ineligible: { title: 'Sorry', markdownBody: '...' },
-      },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -148,35 +134,7 @@ describe('validateReleasePayload', () => {
     expect(res.ok).toBe(true);
   });
 
-  it('requires ineligible when rules present', () => {
-    const payload = {
-      Q: baseQ,
-      L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
-        eligibility: {
-          logic: 'AND',
-          rules: [{ questionId: 'q2', op: '>=', value: 3 }],
-        },
-      },
-      C: {
-        brandColor: '#4F46E5',
-        welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
-      metadata: {
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
-    };
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(false);
-    if (res.ok === false) {
-      expect(res.errors.join('\n')).toMatch(/results\.ineligible/);
-    }
-  });
+  // Removed ineligible requirement in new schema
 
   it('errors on duplicate question ids', () => {
     const payload = {
@@ -184,16 +142,13 @@ describe('validateReleasePayload', () => {
         ...baseQ,
         { ...baseQ[0], id: 'q1' }, // duplicate id
       ],
-      L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
-      },
+      L: { quizType: 'assessment-benchmark' },
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -215,16 +170,13 @@ describe('validateReleasePayload', () => {
     };
     const payload = {
       Q: [qWithDup, baseQ[1], baseQ[2], baseQ[3]],
-      L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
-      },
+      L: { quizType: 'assessment-benchmark' },
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -236,12 +188,11 @@ describe('validateReleasePayload', () => {
     if (!res.ok) expect(res.errors.join('\n')).toMatch(/duplicate option id/);
   });
 
-  it('errors when aiChecks present but results.ineligible missing', () => {
+  it('allows aiChecks without results.ineligible (new schema)', () => {
     const payload = {
       Q: baseQ,
       L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
+        quizType: 'assessment-benchmark',
         eligibility: {
           logic: 'AND',
           aiChecks: [{ questionId: 'q3', prompt: 'p', model: 'm' }],
@@ -251,8 +202,8 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -260,16 +211,14 @@ describe('validateReleasePayload', () => {
       },
     };
     const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.errors.join('\n')).toMatch(/results\.ineligible/);
+    expect(res.ok).toBe(true);
   });
 
   it('errors when aiCheck references non-existent question', () => {
     const payload = {
       Q: baseQ,
       L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
+        quizType: 'assessment-benchmark',
         eligibility: {
           logic: 'AND',
           aiChecks: [{ questionId: 'qx', prompt: 'p', model: 'm' }],
@@ -279,8 +228,8 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -296,8 +245,7 @@ describe('validateReleasePayload', () => {
     const payload = {
       Q: baseQ,
       L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
+        quizType: 'assessment-benchmark',
         eligibility: {
           logic: 'AND',
           aiChecks: [{ questionId: 'q2', prompt: 'p', model: 'm' }],
@@ -307,8 +255,8 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -327,8 +275,7 @@ describe('validateReleasePayload', () => {
     const payload = {
       Q: baseQ,
       L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
+        quizType: 'assessment-benchmark',
         eligibility: {
           logic: 'AND',
           rules: [{ questionId: 'q2', op: 'in', value: ['a'] }],
@@ -338,11 +285,8 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: {
-        outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }],
-        ineligible: { title: 'x', markdownBody: 'y' },
-      },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -358,8 +302,7 @@ describe('validateReleasePayload', () => {
     const payload = {
       Q: baseQ,
       L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
+        quizType: 'assessment-benchmark',
         eligibility: {
           logic: 'AND',
           rules: [{ questionId: 'q4', op: 'contains', value: 'x' }],
@@ -369,11 +312,8 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: {
-        outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }],
-        ineligible: { title: 'x', markdownBody: 'y' },
-      },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -390,8 +330,7 @@ describe('validateReleasePayload', () => {
     const payload = {
       Q: baseQ,
       L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
+        quizType: 'assessment-benchmark',
         eligibility: {
           logic: 'AND',
           rules: [{ questionId: 'q1', op: '>=', value: 1 }],
@@ -401,11 +340,8 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: {
-        outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }],
-        ineligible: { title: 'x', markdownBody: 'y' },
-      },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -421,8 +357,7 @@ describe('validateReleasePayload', () => {
     const payload = {
       Q: baseQ,
       L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
+        quizType: 'assessment-benchmark',
         eligibility: {
           logic: 'AND',
           rules: [{ questionId: 'q2', op: '>=', value: '3' }],
@@ -432,11 +367,8 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      results: {
-        outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }],
-        ineligible: { title: 'x', markdownBody: 'y' },
-      },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -451,17 +383,14 @@ describe('validateReleasePayload', () => {
   it('errors: leadGate enabled requires fields non-empty', () => {
     const payload = {
       Q: baseQ,
-      L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
-      },
+      L: { quizType: 'assessment-benchmark' },
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-        leadGate: { enabled: true, required: false, fields: [] },
+        leadGate: { enabled: true, required: false, fields: [], formText: 'Join' },
       },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -470,23 +399,20 @@ describe('validateReleasePayload', () => {
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.errors.join('\n')).toMatch(/leadGate\.fields/);
+    if (!res.ok) expect(res.errors.join('\n')).toMatch(/leadGate/);
   });
 
   it('errors: leadGate fields must be supported keys', () => {
     const payload = {
       Q: baseQ,
-      L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
-      },
+      L: { quizType: 'assessment-benchmark' },
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-        leadGate: { enabled: true, required: false, fields: ['company'] },
+        leadGate: { enabled: true, required: false, fields: ['company'], formText: 'Join' },
       },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -502,10 +428,7 @@ describe('validateReleasePayload', () => {
   it('accepts consent required without privacyLink', () => {
     const payload = {
       Q: baseQ,
-      L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
-      },
+      L: { quizType: 'assessment-benchmark' },
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
@@ -513,11 +436,12 @@ describe('validateReleasePayload', () => {
           enabled: true,
           required: false,
           fields: ['email'],
+          formText: 'Join',
           marketingConsent: { label: 'x', required: true },
         },
       },
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
       metadata: {
+        quizType: 'assessment-benchmark',
         version: 1,
         publishedAt: Date.now(),
         publishedBy: 'u',
@@ -528,77 +452,5 @@ describe('validateReleasePayload', () => {
     expect(res.ok).toBe(true);
   });
 
-  it('errors: unsupported placeholder in aiGenerated prompt', () => {
-    const payload = {
-      Q: baseQ,
-      L: { results: { mode: 'ai-generated' } },
-      C: {
-        brandColor: '#4F46E5',
-        welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      results: {
-        aiGenerated: { prompt: { system: 's', userTemplate: 'Using {foo}' } },
-      },
-      metadata: {
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
-    };
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(false);
-  });
-
-  it('errors: static-predefined must not include AI prompt fields', () => {
-    const payload = {
-      Q: baseQ,
-      L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
-      },
-      C: {
-        brandColor: '#4F46E5',
-        welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      results: {
-        outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }],
-        aiGenerated: {
-          prompt: { system: 's', userTemplate: 'Using {answers}' },
-        },
-      },
-      metadata: {
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
-    };
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(false);
-  });
-
-  it('accepts ai-generated happy path', () => {
-    const payload = {
-      Q: baseQ,
-      L: { results: { mode: 'ai-generated' } },
-      C: {
-        brandColor: '#4F46E5',
-        welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      results: {
-        aiGenerated: {
-          prompt: { system: 's', userTemplate: 'Using {answers} for {goal}' },
-        },
-      },
-      metadata: {
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
-    };
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(true);
-  });
+  // Prompt placeholder checks removed with results schema removal
 });

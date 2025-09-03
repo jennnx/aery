@@ -1,12 +1,11 @@
-import type { QuizDraftPayload, ResultsMode } from '@aery/types';
+import type { QuizDraftPayload, QuizType } from '@aery/types';
 
-export function createDefaultDraft(opts?: {
-  mode?: ResultsMode;
+export function createDefaultDraft(opts: {
+  quizType: QuizType;
 }): QuizDraftPayload {
-  const mode: ResultsMode = opts?.mode ?? 'ai-predefined';
   const draft = {
     Q: [],
-    L: { results: { mode } },
+    L: { quizType: opts.quizType },
     C: {},
   } satisfies QuizDraftPayload;
   return draft;

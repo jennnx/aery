@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
+import type { QuizType } from '@aery/types';
 import { useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
+
+const DEFAULT_QUIZ_TYPE: QuizType = 'assessment-benchmark';
 
 export type IdeationConcept = {
   slot: 'best' | 'runner_up' | 'creative';
   title: string;
   description: string;
-  isDynamic: boolean;
-  dynamicDescription: string | null;
+  quizType: QuizType;
   supportingStat: { text: string; source: string };
 };
 
@@ -38,12 +40,7 @@ export function useIdeation(
       slot: c.slot as IdeationConcept['slot'],
       title: c.title ?? '',
       description: c.description ?? '',
-      isDynamic: c.isDynamic ?? false,
-      dynamicDescription:
-        typeof c.dynamicDescription === 'string' ||
-        c.dynamicDescription === null
-          ? c.dynamicDescription
-          : null,
+      quizType: c.quizType ?? DEFAULT_QUIZ_TYPE,
       supportingStat: {
         text: c.supportingStat?.text ?? '',
         source: c.supportingStat?.source ?? '',

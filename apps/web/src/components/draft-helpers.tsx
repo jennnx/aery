@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import type { QuizDraftPayload } from '@aery/types';
+import type { QuizDraftPayload, QuizType } from '@aery/types';
 import { Button } from '@aery/ui/components/button';
 import { Card } from '@aery/ui/components/card';
 import { toast } from '@aery/ui/components/sonner';
@@ -28,24 +28,16 @@ export default function DraftHelpers({
 }: DraftHelpersProps) {
   const onAutofillMinimal = useCallback(async () => {
     const publisher = publishedBy ?? 'dev';
+    const quizType: QuizType = 'assessment-benchmark';
     setState({
       Q: generateSampleQuestions(),
-      L: { results: { mode: 'ai-generated' } },
+      L: { quizType },
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome!', bodyMarkdown: "Let's get started." },
       },
-      results: {
-        aiGenerated: {
-          prompt: {
-            system:
-              'You are a concise assistant who writes short, friendly results.',
-            userTemplate:
-              'Using {answers} and {goal}, write a short personalized result.',
-          },
-        },
-      },
       metadata: {
+        quizType,
         version: 1,
         publishedAt: Date.now(),
         publishedBy: publisher,

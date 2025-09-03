@@ -32,7 +32,7 @@ export default function Onboarding() {
   } = actions;
 
   const startIdeation = useMutation(
-    api.quizIdeas.workflows.startIdeateQuzWorkflow
+    api.quizIdeas.workflows.startIdeateQuizWorkflow
   );
   const restartIdeation = useMutation(api.quizIdeas.workflows.restartIdeation);
 

@@ -1,4 +1,5 @@
 import type { ResearchPackSnippet } from '../researchPacks/utils';
+import { QUIZ_TYPE_LABELS } from '@aery/types';
 
 type UserPreferenceSnippet = {
   primaryGoal: string; // e.g. "Generate Leads" | "Match Product" | "Viral Buzz" | "Qualify" (free text allowed)
@@ -92,6 +93,10 @@ const formatResearchPacks = (packs: IdeateRoutedPack[]): string => {
   return st;
 };
 
+const QUIZ_TYPE_UNION = Object.keys(QUIZ_TYPE_LABELS)
+  .map(t => `"${t}"`)
+  .join(' | ');
+
 export const createIdeateQuizPrompt = (
   businessProfileResearch: string,
   userPreferences: IdeatePreferencesSnippet,
@@ -143,32 +148,20 @@ ${noPacksResearch}
 It will be helpful for you to understand what kind of quizzes Aery's AI Quiz Maker supports.
 Aery's Quizzes are composed of a welcome page, a set of questions (and answers), potentially a lead form, and the results.
 Questions can either be multiple choice or free-form.
-And "Results" is either
-  - a statically-generated HTML Page / Markdown Document / PDF
-  - a dynamically-generated HTML Page / Markdown Document / PDF that our AI generates on-the-fly via sending a pre-defined prompt, along with the user's answers, to OpenAI's API.
-Aery does *not* support custom-javascript quizzes like those involving a map, a custom game, and so on.
 Your goal is to create the *quiz best-suited for the user's business and goals* given the supporting research.
+Results should be generated appropriately for the selected quizType.
+Do not assume all results are dynamic; use rules, matching, or computation as fits the quizType.
 </QuizGuidance>
 
-<DynamicResultGuidance>
-As mentioned above, a quiz's results can either be static, or dynamically generated at runtime via a LLM.
-When a concept would benefit heavily from hyperpersonalization, recommend a dynamic quiz.
-  - For example: personalized regimen, tailored action plan, nuanced diagnostic write‑up, hyper-personalized rhetoric
-When a concise, prewritten result (e.g., a small set of predefined outcomes) is sufficient and will not materially benefit from per‑user generation, stick with a static quiz.
-
-You can indicate your recommendation via the \`isDynamic\` field in the output JSON.
-</DynamicResultGuidance>
-
 <OutputSchema>
-Output strictly as JSON with the following shape:
+Output strictly as JSON with the following shape (no code fences):
 {
   "concepts": [
     {
       "slot": "best" | "runner_up" | "creative",
       "title": string,                      // under 10 words; self-explanatory and specific
       "description": string,                // 1 sentence explaining the quiz
-      "isDynamic": boolean,                 // true if this concept should use AI to generate a unique result per user; else false
-      "dynamicDescription": string | null   // If \`isDynamic == true\`, a super-short description of what the AI will create
+      "quizType": ${QUIZ_TYPE_UNION},
       "supportingStat": {                   // 1 sentence + URL source
         "text": string,                     // e.g., "Personality quizzes increase conversion by 74% in beauty"
         "source": string                    // URL
@@ -199,10 +192,6 @@ Output strictly as JSON with the following shape:
     - e.g.) "Search traffic for 'ethically-sourced coffee' rose 135% in 2024. Creating a quiz covering this topic will help you stand out."
     - wrong) "Quizzes convert better than static PDFs" (too generic)
     - wrong) "Octave.ai said Purple saw a 155% lift in signups with Sleep Matcher" (Do not use citations — drop the "Octave.ai said" part.)
-- dynamicDescription: Required string when \`isDynamic\` is true. \`null\` otherwise.
-  - A VERY brief 5-12 word explanation on how the quiz will use AI in an interesting/beneficial way to drive conversions 
-    - If natural, try to use the phrase 'with AI'
-    - e.g. "Create a truly custom workout plan for your users with AI"
 - Make sure to heavily lean in to the research, as well as taking into account the business's unique strengths.
 - Do not reference this prompt or include analysis prose outside JSON.
 </Guidelines>

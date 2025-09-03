@@ -728,6 +728,5 @@ Notes:
 
 - One draft per quiz enforced in code by querying `quizDrafts` with `.unique()` on the `by_quiz` index and always using upserts. Convex indexes do not provide DB-level uniqueness.
 - Concurrency: clients should save via `upsertDraft`, read back via `getDraft`, then pass that exact `updatedAt` as `expectedUpdatedAt` to `publishDraft`. The server compares for equality and rejects on mismatch.
-- Default Draft `L.results.mode = "ai-predefined"`.
 - `publishDraft` strictly validates via `validateReleasePayload` and rejects if payload is identical to the latest release.
 - `publishDraft` also activates the newly created release.

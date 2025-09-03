@@ -1,6 +1,9 @@
 import { internalMutation, mutation } from '../_generated/server';
 import { workflow } from '../workflow';
-import { userPreferencesValidator } from './validators';
+import {
+  userPreferencesValidator,
+  ideationResultValidator,
+} from './validators';
 import { internal } from '../_generated/api';
 import { toSnippet } from '../researchPacks/utils';
 import { isProfiled } from '../businessProfiles/utils';
@@ -18,12 +21,19 @@ import { filterPack } from './actions';
 //  2) Grab the right set of ResearchPacks via the router prompt
 //  3) Make an LLM query to actually do the ideation
 //  4) Save and return the result
-export const ideateQuzWorkflow = workflow.define({
+export const ideateQuizWorkflow = workflow.define({
   args: {
     // Required knobs collected from onboarding/editor
     preferences: userPreferencesValidator,
     userId: v.string(),
     ideationId: v.id('quizIdeations'),
+  },
+  workpoolOptions: {
+    defaultRetryBehavior: {
+      maxAttempts: 3,
+      initialBackoffMs: 1000,
+      base: 2,
+    },
   },
   handler: async (step, args) => {
     // Job record was created before starting the workflow. Use ideationId throughout.
@@ -152,7 +162,7 @@ export const ideateQuzWorkflow = workflow.define({
 });
 
 // Small helper to kick off the workflow
-export const startIdeateQuzWorkflow = mutation({
+export const startIdeateQuizWorkflow = mutation({
   args: {
     preferences: userPreferencesValidator,
   },
@@ -171,7 +181,7 @@ export const startIdeateQuzWorkflow = mutation({
     );
     const workflowId = await workflow.start(
       ctx,
-      internal.quizIdeas.workflows.ideateQuzWorkflow,
+      internal.quizIdeas.workflows.ideateQuizWorkflow,
       {
         preferences: args.preferences,
         userId: me.userId,
@@ -241,22 +251,7 @@ export const _updateIdeationStatusById = internalMutation({
 export const _completeIdeationJobById = internalMutation({
   args: {
     ideationId: v.id('quizIdeations'),
-    result: v.object({
-      concepts: v.array(
-        v.object({
-          slot: v.union(
-            v.literal('best'),
-            v.literal('runner_up'),
-            v.literal('creative')
-          ),
-          title: v.string(),
-          description: v.string(),
-          isDynamic: v.boolean(),
-          dynamicDescription: v.union(v.string(), v.null()),
-          supportingStat: v.object({ text: v.string(), source: v.string() }),
-        })
-      ),
-    }),
+    result: ideationResultValidator,
   },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -319,7 +314,7 @@ export const restartIdeation = mutation({
     // Start workflow with updated preferences targeting the new row
     const workflowId = await workflow.start(
       ctx,
-      internal.quizIdeas.workflows.ideateQuzWorkflow,
+      internal.quizIdeas.workflows.ideateQuizWorkflow,
       {
         preferences: newPrefs,
         userId: me.userId,

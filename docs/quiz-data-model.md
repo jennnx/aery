@@ -78,11 +78,8 @@ Top-level (conceptual) structure:
 
 > **Notes**
 >
-> - `results.outcomes[]` exists for **Static-Predefined** and **AI-Predefined**.
-> - `results.aiGenerated.prompt` exists for **AI-Generated**.
-> - `results.ineligible` is **required** whenever any eligibility rules are configured.
-> - `scoring` is required only when `results.mode = "static-predefined"` and MUST NOT be present for AI modes.
-> - `results.outcomes[]` MUST NOT be defined for `results.mode = "ai-generated"`.
+> - New: `L.quizType` defines the quiz category (assessment-benchmark, diagnostic, product-plan-matcher, eligibility, personality-quiz, calculator-estimator).
+> - Results are dynamic by default; legacy `results.*` fields have been removed.
 > - `metadata.goal` must be one of: `generate-leads`, `match-product`, `generate-buzz`, `determine-eligibility`.
 
 ---
@@ -608,15 +605,11 @@ Publishing must **fail** unless all applicable checks pass:
 
 - Results mode
 
-  - `results.mode` ∈ { `static-predefined`, `ai-predefined`, `ai-generated` }
-  - If `static-predefined` ⇒ `scoring.mode` present (`majority` | `points`)
+  - `L.quizType` is required and determines authoring/runtime flows.
 
 - Outcomes & prompts
 
-  - `static-predefined` ⇒ `results.outcomes.length > 0`
-  - `ai-predefined` ⇒ `results.outcomes.length > 0` AND `results.aiPredefined.routerPrompt` present
-  - `ai-generated` ⇒ `results.aiGenerated.prompt` present
-  - Allowed placeholders only in prompts: `{answers}`, `{businessProfile}`, `{goal}`, `{products}`, `{eligibilityRules}`
+  - Legacy result-mode specific constraints removed.
   - Prompt character length ≤ configured max (e.g., 20k chars)
   - Mode/result shape alignment:
     - `static-predefined`: submission `result.mode` is `static-predefined`; must NOT include router/gen fields
@@ -625,8 +618,7 @@ Publishing must **fail** unless all applicable checks pass:
   - Scoring constraints:
     - `static-predefined`: `scoring.mode` is required
     - `ai-predefined`, `ai-generated`: `scoring` MUST NOT be present
-  - Outcomes constraints:
-    - `ai-generated`: `results.outcomes` MUST NOT be defined
+  - Outcomes constraints removed with legacy result modes.
 
 - Questions
 
@@ -641,7 +633,7 @@ Publishing must **fail** unless all applicable checks pass:
 
 - Eligibility
 
-  - If any `eligibility.rules` present ⇒ `results.ineligible` must be present
+  - If any `eligibility.rules` present ⇒ Authors should provide clear ineligible UX copy in their dynamic result template (implementation detail TBD).
   - All `rules[].op` ∈ { `=`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `contains` }
   - If any `eligibility.aiChecks` present ⇒ each item references a `shortText` question, and includes `prompt` + `model`
 

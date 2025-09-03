@@ -23,7 +23,6 @@ export type ReleaseValidationResult =
  * - All error strings begin with a path prefix and a colon, for example:
  *   - `$.Q[0].options[2].id: duplicate option id 'opt_a'`
  *   - `$.L.eligibility.rules[1]: 'in' is only allowed for single/multi questions`
- *   - `$.results.ineligible: required when any eligibility rules or aiChecks are configured`
  * - Paths use a simplified JSONPath: `$` is the root, `.` separates object fields, `[n]` indexes into arrays
  * - Non-identifier object keys are quoted and escaped, e.g., $['foo-bar'] or $['a.b']
  *
@@ -127,17 +126,6 @@ export function validateReleasePayload(
       const elig = val.L.eligibility;
       const rules: unknown = elig.rules ?? [];
       const aiChecks: unknown = elig.aiChecks ?? [];
-
-      const rulesIsNonEmpty = Array.isArray(rules) && rules.length > 0;
-      const aiChecksIsNonEmpty = Array.isArray(aiChecks) && aiChecks.length > 0;
-      if (
-        (rulesIsNonEmpty || aiChecksIsNonEmpty) &&
-        !val?.results?.ineligible
-      ) {
-        errors.push(
-          '$.results.ineligible: required when any eligibility rules or aiChecks are configured'
-        );
-      }
 
       // Build a lookup of question by id and type for operator compatibility checks
       const questionById: Record<string, unknown> = {};

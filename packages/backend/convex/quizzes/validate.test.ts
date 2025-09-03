@@ -17,10 +17,16 @@ const baseQ = [
 const baseC = {
   brandColor: '#4F46E5',
   welcome: { title: 'Welcome', bodyMarkdown: '...' },
-  leadGate: { enabled: true, required: false, fields: ['email'] },
+  leadGate: {
+    enabled: true,
+    required: false,
+    fields: ['email'],
+    formText: 'Join',
+  },
 };
 
 const baseMeta = {
+  quizType: 'assessment-benchmark',
   version: 1,
   publishedAt: Date.now(),
   publishedBy: 'u',
@@ -28,101 +34,32 @@ const baseMeta = {
 };
 
 describe('backend/convex/quizzes/validate', () => {
-  it('happy path: static-predefined', () => {
+  it('happy path: minimal', () => {
     const payload = {
       Q: baseQ,
-      L: {
-        results: { mode: 'static-predefined' },
-        scoring: { mode: 'majority' },
-      },
+      L: { quizType: 'assessment-benchmark' },
       C: baseC,
-      results: {
-        outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }],
-      },
       metadata: baseMeta,
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(true);
   });
 
-  it('happy path: ai-predefined', () => {
+  // Migrated to quizType discriminator; legacy mode-specific tests removed
+
+  it('fails: leadGate index out of range', () => {
     const payload = {
       Q: baseQ,
-      L: { results: { mode: 'ai-predefined' } },
-      C: baseC,
-      results: {
-        outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }],
-        aiPredefined: { routerPrompt: 'Given answers...' },
+      L: { quizType: 'assessment-benchmark' },
+      C: {
+        ...baseC,
+        leadGate: { ...baseC.leadGate, leadGateShowBeforeIndex: 10 },
       },
       metadata: baseMeta,
-    };
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(true);
-  });
-
-  it('happy path: ai-generated', () => {
-    const payload = {
-      Q: baseQ,
-      L: { results: { mode: 'ai-generated' } },
-      C: baseC,
-      results: {
-        aiGenerated: {
-          prompt: {
-            system: 'You are...',
-            userTemplate: 'Using {answers} and {goal}...',
-          },
-        },
-      },
-      metadata: baseMeta,
-    };
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(true);
-  });
-
-  it('fails: static-predefined missing outcomes/scoring', () => {
-    const payload = {
-      Q: baseQ,
-      L: { results: { mode: 'static-predefined' } },
-      C: baseC,
-      results: {},
-      metadata: baseMeta,
-    };
+    } as const;
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.errors.join('\n')).toMatch(
-        /outcomes required|scoring is required/
-      );
-    }
   });
 
-  it('fails: ai-predefined missing routerPrompt', () => {
-    const payload = {
-      Q: baseQ,
-      L: { results: { mode: 'ai-predefined' } },
-      C: baseC,
-      results: { outcomes: [{ id: 'o1', title: 'A', markdownBody: '...' }] },
-      metadata: baseMeta,
-    };
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.errors.join('\n')).toMatch(/aiPredefined\.routerPrompt/);
-    }
-  });
-
-  it('fails: ai-generated missing prompt', () => {
-    const payload = {
-      Q: baseQ,
-      L: { results: { mode: 'ai-generated' } },
-      C: baseC,
-      results: {},
-      metadata: baseMeta,
-    };
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(false);
-    if (!res.ok) {
-      expect(res.errors.join('\n')).toMatch(/aiGenerated\.prompt/);
-    }
-  });
+  // Removed AI prompt requirement tests
 });

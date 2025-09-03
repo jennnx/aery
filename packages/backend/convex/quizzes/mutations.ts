@@ -1,9 +1,14 @@
 import { mutation } from '../_generated/server';
 import { v } from 'convex/values';
-import { QuizDraftPayloadSchema, validateReleasePayload } from '@aery/types';
+import {
+  QuizDraftPayloadSchema,
+  validateReleasePayload,
+  QuizTypeSchema,
+} from '@aery/types';
 import { requireAuth } from '../users/utils';
 import stringify from 'fast-json-stable-stringify';
 import type { Id } from '../_generated/dataModel';
+import { zodOutputToConvex } from 'convex-helpers/server/zod';
 
 // Upsert the single draft for a quiz (autosave target)
 export const upsertDraft = mutation({
@@ -94,9 +99,9 @@ export const createMinimalQuiz = mutation({
         v.literal('runner_up'),
         v.literal('creative')
       ),
-      isDynamic: v.boolean(),
       ideationId: v.id('quizIdeations'),
     }),
+    quizType: zodOutputToConvex(QuizTypeSchema),
   },
   returns: v.id('quizzes'),
   handler: async (ctx, args) => {
@@ -121,7 +126,6 @@ export const createMinimalQuiz = mutation({
       slugCandidate = `${baseSlug}-${suffix}`;
     }
 
-    // Insert quiz first (no draftId field in schema; rely on 1:1 via draft index)
     const quizId = await ctx.db.insert('quizzes', {
       title: args.title.trim(),
       businessProfileId: args.businessProfileId,
@@ -137,11 +141,7 @@ export const createMinimalQuiz = mutation({
     const minimalDraft = {
       Q: [],
       L: {
-        results: {
-          mode: args.idea.isDynamic
-            ? ('ai-generated' as const)
-            : ('static-predefined' as const),
-        },
+        quizType: args.quizType,
       },
       C: {},
       metadata: { source: 'onboarding' },

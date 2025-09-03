@@ -15,39 +15,53 @@ import { z } from 'zod';
 import { CustomFieldSchema } from './shared';
 
 // Enums / literals
-export const ResultsModeSchema = z.enum([
-  'static-predefined',
-  'ai-predefined',
-  'ai-generated',
+// Quiz types (high-level categories) replacing legacy result-type taxonomy
+export const QuizTypeSchema = z.enum([
+  'assessment-benchmark',
+  'diagnostic',
+  'product-plan-matcher',
+  'eligibility',
+  'personality-quiz',
+  'calculator-estimator',
 ]);
-export type ResultsMode = z.infer<typeof ResultsModeSchema>;
+
+export type QuizType = z.infer<typeof QuizTypeSchema>;
+
+export const QUIZ_TYPE_LABELS = {
+  'assessment-benchmark': 'Assessment / Benchmark',
+  diagnostic: 'Diagnostic (Problem Finder)',
+  'product-plan-matcher': 'Product/Plan Matcher',
+  eligibility: 'Eligibility',
+  'personality-quiz': 'Personality Quiz',
+  'calculator-estimator': 'Calculator / Estimator',
+} as const satisfies Record<QuizType, string>;
+
+// Legacy ResultsMode removed as part of AER-74 migration.
 
 export const ScoringModeSchema = z.enum(['majority', 'points']);
 export type ScoringMode = z.infer<typeof ScoringModeSchema>;
 
-// Placeholder allowlist for prompts in docs/quiz-data-model.md
-// Extended to include {result} for lead scoring and other templates per spec.
-const AllowedPlaceholderSchema = z.enum([
+const allowedPromptTokensBase = [
   'answers',
   'businessProfile',
   'goal',
   'products',
   'eligibilityRules',
   'result',
-]);
+] as const;
 
-// Utility: validate placeholders in a template string like "Using {answers} ..."
-export const UserTemplateSchema = z
-  .string()
-  .max(20000)
-  .refine((s: string) => {
-    const matches: Array<string> = [...s.matchAll(/\{([^}]+)\}/g)].map(
-      m => m[1] ?? ''
-    );
-    return matches.every(m =>
-      (AllowedPlaceholderSchema.options as ReadonlyArray<string>).includes(m)
-    );
-  }, 'Unsupported placeholder detected in userTemplate');
+const createUserTemplateSchema = (allowed: ReadonlyArray<string>) =>
+  z
+    .string()
+    .max(20000)
+    .refine((s: string) => {
+      const matches = [...s.matchAll(/\{([^}]+)\}/g)].map(m => m[1] ?? '');
+      return matches.every(m => (allowed as ReadonlyArray<string>).includes(m));
+    }, 'Unsupported placeholder detected in userTemplate');
+
+export const UserTemplateSchema = createUserTemplateSchema(
+  allowedPromptTokensBase
+);
 
 // Questions
 const QuestionBaseSchema = z.object({
@@ -87,19 +101,7 @@ const MultiQuestionSchema = QuestionBaseSchema.extend({
       minSelections: z.number().min(0).optional(),
       maxSelections: z.number().min(0).optional(),
     })
-    .superRefine((v, ctx) => {
-      if (
-        v.minSelections !== undefined &&
-        v.maxSelections !== undefined &&
-        v.maxSelections < v.minSelections
-      ) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['maxSelections'],
-          message: 'maxSelections must be >= minSelections',
-        });
-      }
-    }),
+    .default({}),
   options: z
     .array(
       z.object({
@@ -176,7 +178,8 @@ const LikertQuestionSchema = QuestionBaseSchema.extend({
           message: 'Likert max must be >= min',
         });
       }
-    }),
+    })
+    .default({}),
 });
 
 // Short text now supports subtypes to simplify numeric vs text handling
@@ -198,7 +201,8 @@ const ShortTextQuestionSchema = QuestionBaseSchema.extend({
     })
     .superRefine(() => {
       // subtype coupling validated at the question level below
-    }),
+    })
+    .default({}),
   placeholder: z.string().optional(),
 }).superRefine((q, ctx) => {
   if (q.subtype === 'text') {
@@ -308,28 +312,8 @@ export const EligibilitySchema = z.object({
 
 export const ScoringSchema = z.object({ mode: ScoringModeSchema });
 
-export const ResultsConfigSchema = z.object({
-  outcomes: z
-    .array(
-      z.object({ id: z.string(), title: z.string(), markdownBody: z.string() })
-    )
-    .optional(),
-  ineligible: z
-    .object({ title: z.string(), markdownBody: z.string() })
-    .optional(),
-  aiPredefined: z.object({ routerPrompt: z.string() }).optional(),
-  aiGenerated: z
-    .object({
-      prompt: z.object({
-        system: z.string(),
-        userTemplate: UserTemplateSchema,
-      }),
-    })
-    .optional(),
-});
-
 export const LogicSchema = z.object({
-  results: z.object({ mode: ResultsModeSchema }),
+  quizType: QuizTypeSchema,
   scoring: ScoringSchema.optional(),
   eligibility: EligibilitySchema.optional(),
 });
@@ -339,9 +323,17 @@ export const LeadGateSchema = z
   .object({
     enabled: z.boolean(),
     required: z.boolean(),
-    // Built-in selectable fields; "fullName" added and "name" replaced.
+    // Built-in selectable fields; "name" restored for back-compat.
     fields: z.array(
-      z.enum(['email', 'firstName', 'lastName', 'fullName', 'phone', 'address'])
+      z.enum([
+        'email',
+        'name',
+        'firstName',
+        'lastName',
+        'fullName',
+        'phone',
+        'address',
+      ])
     ),
     // Lead form headline/label shown above inputs
     formText: z
@@ -367,7 +359,13 @@ export const LeadGateSchema = z
     (lg: {
       enabled: boolean;
       fields: Array<
-        'email' | 'firstName' | 'lastName' | 'fullName' | 'phone' | 'address'
+        | 'email'
+        | 'name'
+        | 'firstName'
+        | 'lastName'
+        | 'fullName'
+        | 'phone'
+        | 'address'
       >;
       customFields?: Array<unknown>;
     }) =>
@@ -387,12 +385,24 @@ export const LeadScoringSchema = z.object({
     .refine(v => v.max > v.min, {
       message: 'leadScoring.scale.max must be greater than scale.min',
     }),
-  prompt: z.object({ system: z.string(), userTemplate: UserTemplateSchema }),
+  prompt: z.object({
+    system: z.string(),
+    userTemplate: createUserTemplateSchema([
+      ...allowedPromptTokensBase,
+      'min',
+      'max',
+    ]),
+  }),
   model: z.string(),
 });
 
 export const ConfigSchema = z.object({
-  brandColor: z.string(),
+  brandColor: z
+    .string()
+    .regex(
+      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
+      'brandColor must be a hex color'
+    ),
   welcome: z.object({ title: z.string(), bodyMarkdown: z.string() }),
   leadGate: LeadGateSchema.optional(),
   loading: LoadingSchema.optional(),
@@ -452,11 +462,13 @@ export const QuizDraftPayloadSchema = z.object({
     // Looser in draft: allow omissions; enforcement happens at publish using release schema
   }),
   C: ConfigSchema.partial(),
-  results: ResultsConfigSchema.optional(),
   products: z.array(ProductSchema).optional(),
   sources: z.array(SourceSchema).optional(),
-  // Metadata is strictly-typed in the release schema, left intentionally loose in draft.
-  metadata: z.object({}).passthrough().optional(),
+  // Metadata is strictly-typed in the release schema; in draft allow partial with optional quizType.
+  metadata: z
+    .object({ quizType: QuizTypeSchema.optional() })
+    .passthrough()
+    .optional(),
 });
 
 export type QuizDraftPayload = z.infer<typeof QuizDraftPayloadSchema>;
@@ -465,32 +477,12 @@ export const QuizReleasePayloadSchema = z
   .object({
     // Q — ordered questions; must be non-empty for a Release
     Q: z.array(QuestionSchema).min(1),
-    L: LogicSchema.superRefine(
-      (
-        val: { results: { mode: ResultsMode }; scoring?: unknown },
-        ctx: z.RefinementCtx
-      ) => {
-        const mode: ResultsMode = val.results.mode;
-        if (mode === 'static-predefined') {
-          if (!val.scoring)
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: 'scoring is required for static-predefined',
-            });
-        } else {
-          if (val.scoring)
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: 'scoring must not be present for AI modes',
-            });
-        }
-      }
-    ),
+    L: LogicSchema,
     C: ConfigSchema,
-    results: ResultsConfigSchema,
     products: z.array(ProductSchema).optional(),
     sources: z.array(SourceSchema).optional(),
     metadata: z.object({
+      quizType: QuizTypeSchema,
       version: z.number().int(),
       publishedAt: z.number().int(),
       publishedBy: z.string(),
@@ -505,63 +497,25 @@ export const QuizReleasePayloadSchema = z
   .superRefine(
     (
       val: {
-        L: { results: { mode: ResultsMode } };
-        results: {
-          outcomes?: Array<unknown> | undefined;
-          aiPredefined?: unknown;
-          aiGenerated?: unknown;
-        };
         Q: Array<unknown>;
+        L: { quizType: QuizType };
         C: {
           leadGate?: {
             enabled?: boolean;
             leadGateShowBeforeIndex?: number | null;
           };
         };
+        metadata: { quizType: QuizType };
       },
       ctx: z.RefinementCtx
     ) => {
-      const mode: ResultsMode = val.L.results.mode;
-      const outcomes = val.results.outcomes;
-      const aiPre = val.results.aiPredefined;
-      const aiGen = val.results.aiGenerated;
-      if (mode === 'static-predefined') {
-        if (!outcomes || outcomes.length === 0)
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'outcomes required for static-predefined',
-          });
-        if (aiPre || aiGen)
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'AI prompt fields not allowed for static-predefined',
-          });
+      if (val.L.quizType !== val.metadata.quizType) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['metadata', 'quizType'],
+          message: 'metadata.quizType must match L.quizType',
+        });
       }
-      if (mode === 'ai-predefined') {
-        if (!outcomes || outcomes.length === 0)
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'outcomes required for ai-predefined',
-          });
-        if (!aiPre)
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'aiPredefined.routerPrompt required for ai-predefined',
-          });
-      }
-      if (mode === 'ai-generated') {
-        if (outcomes)
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'outcomes must not be defined for ai-generated',
-          });
-        if (!aiGen)
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: 'aiGenerated.prompt required for ai-generated',
-          });
-      }
-
       // Lead gate placement validation: when enabled, index must be within [0, Q.length - 1],
       // unless it is null (default => after last question).
       const lead = val.C.leadGate;
@@ -592,42 +546,20 @@ export const SubmissionResultBaseSchema = z.object({
   cacheHit: z.boolean().optional(),
 });
 
-export const StaticPredefinedResultSchema = SubmissionResultBaseSchema.extend({
-  mode: z.literal('static-predefined'),
-  outcomeId: z.string(),
-  outcomeTitle: z.string(),
-  scoringDetails: z
-    .object({ mode: ScoringModeSchema, scores: z.record(z.number()) })
-    .optional(),
-}).strict();
+export const GeneratedSubmissionResultSchema =
+  SubmissionResultBaseSchema.extend({
+    genModel: z.string().optional(),
+    genLatencyMs: z.number().optional(),
+    promptHash: z.string().optional(),
+    tokenUsage: z
+      .object({ inputTokens: z.number(), outputTokens: z.number() })
+      .optional(),
+    productPick: z
+      .object({ productId: z.string(), why: z.string() })
+      .optional(),
+  }).strict();
 
-export const AIPredefinedResultSchema = SubmissionResultBaseSchema.extend({
-  mode: z.literal('ai-predefined'),
-  outcomeId: z.string(),
-  outcomeTitle: z.string(),
-  routerModel: z.string(),
-  routerLatencyMs: z.number(),
-  promptHash: z.string(),
-  routerTokenUsage: z.object({
-    inputTokens: z.number(),
-    outputTokens: z.number(),
-  }),
-}).strict();
-
-export const AIGeneratedResultSchema = SubmissionResultBaseSchema.extend({
-  mode: z.literal('ai-generated'),
-  genModel: z.string(),
-  genLatencyMs: z.number(),
-  promptHash: z.string(),
-  tokenUsage: z.object({ inputTokens: z.number(), outputTokens: z.number() }),
-  productPick: z.object({ productId: z.string(), why: z.string() }).optional(),
-}).strict();
-
-export const SubmissionResultSchema = z.discriminatedUnion('mode', [
-  StaticPredefinedResultSchema,
-  AIPredefinedResultSchema,
-  AIGeneratedResultSchema,
-]);
+export const SubmissionResultSchema = GeneratedSubmissionResultSchema;
 export type SubmissionResult = z.infer<typeof SubmissionResultSchema>;
 
 // Re-exports for validators

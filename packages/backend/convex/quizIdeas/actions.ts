@@ -1,7 +1,7 @@
 import { internalAction } from '../_generated/server';
 import { v, type Infer } from 'convex/values';
 import { z } from 'zod';
-import { zid, zodToConvex } from 'convex-helpers/server/zod';
+import { zid, zodOutputToConvex, zodToConvex } from 'convex-helpers/server/zod';
 import { ideationResultZ } from './validators';
 import {
   createResearchPackFetcherPrompt,
@@ -114,8 +114,8 @@ export const ideateQuiz = internalAction({
       match_partial: v.array(researchPackSchema),
     }),
   },
-  returns: zodToConvex(ideationResultZ),
-  handler: async (ctx, args) => {
+  returns: zodOutputToConvex(ideationResultZ),
+  handler: async (_ctx, args) => {
     const prompt = createIdeateQuizPrompt(
       args.businessProfileResearch,
       {
@@ -145,7 +145,6 @@ export const ideateQuiz = internalAction({
       toolChoice: 'auto',
     });
 
-    // Validate and return. The schema enforces dynamicDescription rules.
     return ideationResultZ.parse(JSON.parse(text));
   },
 });

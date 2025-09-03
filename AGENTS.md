@@ -71,7 +71,7 @@ As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by Sept
 
 #### Shared Packages
 
-- **`@aery/types`**: Single source of truth for Quiz schemas and validators (Zod). Models: Questions (single/multi/likert/shortText with subtype text/number), Logic (`results.mode`, scoring, eligibility with ops and optional AI checks), Config (brand color, welcome, lead‑gate placement/consent, loading, optional lead scoring). Provides:
+- **`@aery/types`**: Single source of truth for Quiz schemas and validators (Zod). Models: Questions (single/multi/likert/shortText with subtype text/number), Logic (`quizType`, scoring, eligibility with ops and optional AI checks), Config (brand color, welcome, lead‑gate placement/consent, loading, optional lead scoring). Provides:
   - `QuizDraftPayloadSchema` (loose, editor use) vs `QuizReleasePayloadSchema` (strict, runtime). Mode‑specific invariants enforced at publish.
   - `validateReleasePayload`, `validateSubmissionResult`, `validateAnswerForQuestion`, `isQuestionSkippable`.
   - Onboarding types (`OnboardingStepDataSchema`).

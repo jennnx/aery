@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
+import { ideationResultValidator } from './quizIdeas/validators';
 
 export default defineSchema({
   // As much as possible, use WorkOS as source of truth. Only use user table for saving things like config and preferences.
@@ -96,24 +97,7 @@ export default defineSchema({
     // Last used preferences for regeneration flows
     preferences: v.any(),
     // Result payload (stored once finished)
-    result: v.optional(
-      v.object({
-        concepts: v.array(
-          v.object({
-            slot: v.union(
-              v.literal('best'),
-              v.literal('runner_up'),
-              v.literal('creative')
-            ),
-            title: v.string(),
-            description: v.string(),
-            isDynamic: v.boolean(),
-            dynamicDescription: v.union(v.string(), v.null()),
-            supportingStat: v.object({ text: v.string(), source: v.string() }),
-          })
-        ),
-      })
-    ),
+    result: v.optional(ideationResultValidator),
   }).index('by_user_and_profile', ['userId', 'businessProfileId']),
 
   // Main quiz table
@@ -177,22 +161,15 @@ export default defineSchema({
       pass: v.boolean(),
       reasons: v.optional(v.array(v.string())),
     }),
-    // Discriminated union by `mode` (see docs/quiz-data-model.md). Fields other than `mode`
-    // are optional and populated according to the selected mode.
-    result: v.object({
-      mode: v.union(
-        v.literal('static-predefined'),
-        v.literal('ai-predefined'),
-        v.literal('ai-generated')
-      ),
-      outcomeId: v.optional(v.string()),
-      outcomeTitle: v.optional(v.string()),
-      renderedMarkdown: v.optional(v.string()),
-      model: v.optional(v.string()),
-      latencyMs: v.optional(v.number()),
-      cacheHit: v.optional(v.boolean()),
-      promptHash: v.optional(v.string()),
-    }),
+    result: v.optional(
+      v.object({
+        renderedMarkdown: v.optional(v.string()),
+        model: v.optional(v.string()),
+        latencyMs: v.optional(v.number()),
+        cacheHit: v.optional(v.boolean()),
+        promptHash: v.optional(v.string()),
+      })
+    ),
     productPick: v.optional(
       v.object({ productId: v.string(), why: v.optional(v.string()) })
     ),
@@ -217,7 +194,11 @@ export default defineSchema({
     createdAt: v.number(),
     email: v.optional(v.string()),
     name: v.optional(v.string()),
+    firstName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
+    fullName: v.optional(v.string()),
     phone: v.optional(v.string()),
+    address: v.optional(v.string()),
     marketingConsent: v.boolean(),
     privacyLink: v.optional(v.string()),
     consentAt: v.optional(v.number()),
