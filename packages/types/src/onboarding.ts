@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CustomFieldSchema } from './shared';
+import { zid } from 'convex-helpers/server/zod';
 
 // Quiz goal
 export const OnboardingGoalSchema = z.enum([
@@ -135,7 +136,7 @@ function onboardingFinalRefine(val: unknown, ctx: z.RefinementCtx) {
 export const OnboardingStepDataSchema = z
   .object({
     ...OnboardingBase,
-    businessProfileId: z.string(),
+    businessProfileId: zid('businessProfiles'),
     primaryGoal: OnboardingGoalSchema, // required here
   })
   .superRefine(onboardingFinalRefine);

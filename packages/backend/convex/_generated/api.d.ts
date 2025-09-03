@@ -31,6 +31,7 @@ import type * as researchPacks_utils from "../researchPacks/utils.js";
 import type * as users_mutations from "../users/mutations.js";
 import type * as users_queries from "../users/queries.js";
 import type * as users_utils from "../users/utils.js";
+import type * as utils_zod from "../utils/zod.js";
 import type * as workflow from "../workflow.js";
 
 import type {
@@ -71,6 +72,7 @@ declare const fullApi: ApiFromModules<{
   "users/mutations": typeof users_mutations;
   "users/queries": typeof users_queries;
   "users/utils": typeof users_utils;
+  "utils/zod": typeof utils_zod;
   workflow: typeof workflow;
 }>;
 declare const fullApiWithMounts: typeof fullApi;

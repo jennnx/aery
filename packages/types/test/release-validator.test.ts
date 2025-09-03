@@ -387,7 +387,12 @@ describe('validateReleasePayload', () => {
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-        leadGate: { enabled: true, required: false, fields: [], formText: 'Join' },
+        leadGate: {
+          enabled: true,
+          required: false,
+          fields: [],
+          formText: 'Join',
+        },
       },
       metadata: {
         quizType: 'assessment-benchmark',
@@ -409,7 +414,12 @@ describe('validateReleasePayload', () => {
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-        leadGate: { enabled: true, required: false, fields: ['company'], formText: 'Join' },
+        leadGate: {
+          enabled: true,
+          required: false,
+          fields: ['company'],
+          formText: 'Join',
+        },
       },
       metadata: {
         quizType: 'assessment-benchmark',
