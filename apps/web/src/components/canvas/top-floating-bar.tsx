@@ -90,19 +90,11 @@ export default function TopFloatingBar({
 
       <Card className="border-0 bg-white/95 px-4 py-2 shadow-lg backdrop-blur">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="gap-2">
-            <Sparkles className="h-4 w-4" />
-            AI Chat
-          </Button>
-          <Button variant="ghost" size="sm" aria-label="Preview">
+          <Button variant="outline" size="sm" aria-label="Preview">
             <Eye className="h-4 w-4" />
+            Preview
           </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={onPublishClick}
-            disabled={publishDisabled}
-          >
+          <Button size="sm" onClick={onPublishClick} disabled={publishDisabled}>
             <Upload className="h-4 w-4" />
             Publish
           </Button>
