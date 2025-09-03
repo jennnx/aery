@@ -1,17 +1,25 @@
 import { z } from 'zod';
-import { QuizTypeSchema } from '@aery/types';
-import { zodOutputToConvex } from 'convex-helpers/server/zod';
+import { v } from 'convex/values';
 import {
   OnboardingStepDataSchema,
   OnboardingStepDataInProgressSchema,
+  QuizTypeSchema,
 } from '@aery/types';
+import { quizTypeV } from '../quizzes/validators';
 
 // Export Zod schemas for reuse server-side
 export const userPreferencesZ = OnboardingStepDataSchema;
 export const userPreferencesInProgressZ = OnboardingStepDataInProgressSchema;
 
-// Convert to Convex validator for any existing call sites that expect `v.*` validator
-export const userPreferencesValidator = zodOutputToConvex(userPreferencesZ);
+/**
+ * Convex validator matching `userPreferencesZ`.
+ * Keep this in sync with the Zod schema above.
+ */
+export const userPreferencesV = v.object({
+  businessProfileId: v.id('businessProfiles'),
+  primaryGoal: v.string(),
+  additionalRequests: v.optional(v.string()),
+});
 
 export type UserPreferences = z.infer<typeof userPreferencesZ>;
 
@@ -29,8 +37,29 @@ export const ideationConceptZ = z.object({
   }),
 });
 
+const ideationConceptV = v.object({
+  slot: v.union(
+    v.literal('best'),
+    v.literal('runner_up'),
+    v.literal('creative')
+  ),
+  title: v.string(),
+  description: v.string(),
+  quizType: quizTypeV,
+  supportingStat: v.object({
+    text: v.string(),
+    source: v.string(),
+  }),
+});
+
 export const ideationResultZ = z.object({
   concepts: z.array(ideationConceptZ).min(3).max(3),
 });
 
-export const ideationResultValidator = zodOutputToConvex(ideationResultZ);
+/**
+ * Convex validator matching `ideationResultZ`.
+ * Keep this in sync with the Zod schema above.
+ */
+export const ideationResultV = v.object({
+  concepts: v.array(ideationConceptV),
+});

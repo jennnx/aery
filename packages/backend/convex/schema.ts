@@ -1,6 +1,6 @@
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
-import { ideationResultValidator } from './quizIdeas/validators';
+import { ideationResultV } from './quizIdeas/validators';
 
 export default defineSchema({
   // As much as possible, use WorkOS as source of truth. Only use user table for saving things like config and preferences.
@@ -97,7 +97,7 @@ export default defineSchema({
     // Last used preferences for regeneration flows
     preferences: v.any(),
     // Result payload (stored once finished)
-    result: v.optional(ideationResultValidator),
+    result: v.optional(ideationResultV),
   }).index('by_user_and_profile', ['userId', 'businessProfileId']),
 
   // Main quiz table

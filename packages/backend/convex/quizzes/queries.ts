@@ -1,21 +1,22 @@
-import { query } from '../_generated/server';
-import { v } from 'convex/values';
+import { z } from 'zod';
+import { zid } from 'convex-helpers/server/zod';
 import { requireAuth } from '../users/utils';
 import { validateReleasePayload } from '../quizzes/validate';
-import { quizDraftPayloadValidator } from './validators';
+import { quizDraftPayloadZ } from './validators';
+import { zQuery } from '../utils/zod';
 
 // Return the single draft for a quiz, or null if none exists.
 // Shape: { draftId, payload, updatedAt } | null
-export const getDraft = query({
-  args: { quizId: v.id('quizzes') },
-  returns: v.union(
-    v.object({
-      draftId: v.id('quizDrafts'),
-      payload: quizDraftPayloadValidator,
-      updatedAt: v.number(),
+export const getDraft = zQuery({
+  args: { quizId: zid('quizzes') },
+  returns: z.union([
+    z.object({
+      draftId: zid('quizDrafts'),
+      payload: quizDraftPayloadZ,
+      updatedAt: z.number(),
     }),
-    v.null()
-  ),
+    z.null(),
+  ]),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await ctx.db.get(args.quizId);
@@ -39,15 +40,15 @@ export const getDraft = query({
 });
 
 // List quizzes for the current user's active business profile (descending by creation time)
-export const listForActiveProfile = query({
+export const listForActiveProfile = zQuery({
   args: {},
-  returns: v.array(
-    v.object({
-      _id: v.id('quizzes'),
-      _creationTime: v.number(),
-      title: v.string(),
-      businessProfileId: v.id('businessProfiles'),
-      activeReleaseId: v.union(v.id('quizReleases'), v.null()),
+  returns: z.array(
+    z.object({
+      _id: zid('quizzes'),
+      _creationTime: z.number(),
+      title: z.string(),
+      businessProfileId: zid('businessProfiles'),
+      activeReleaseId: z.union([zid('quizReleases'), z.null()]),
     })
   ),
   handler: async ctx => {
@@ -76,16 +77,16 @@ export const listForActiveProfile = query({
 });
 
 // List releases for a quiz (descending by version) and include the activeReleaseId
-export const listReleasesForQuiz = query({
-  args: { quizId: v.id('quizzes') },
-  returns: v.object({
-    activeReleaseId: v.union(v.id('quizReleases'), v.null()),
-    releases: v.array(
-      v.object({
-        _id: v.id('quizReleases'),
-        version: v.number(),
-        publishedAt: v.number(),
-        publishedBy: v.string(),
+export const listReleasesForQuiz = zQuery({
+  args: { quizId: zid('quizzes') },
+  returns: z.object({
+    activeReleaseId: z.union([zid('quizReleases'), z.null()]),
+    releases: z.array(
+      z.object({
+        _id: zid('quizReleases'),
+        version: z.number(),
+        publishedAt: z.number(),
+        publishedBy: z.string(),
       })
     ),
   }),
@@ -116,18 +117,18 @@ export const listReleasesForQuiz = query({
 
 // Public runtime query: load release payload by quiz slug
 // Returns { quizId, releaseId, payload } or null if not published/not found
-export const getRuntimeReleaseBySlug = query({
-  args: { slug: v.optional(v.string()) },
-  returns: v.union(
-    v.object({
-      quizId: v.id('quizzes'),
-      title: v.string(),
-      slug: v.string(),
-      releaseId: v.id('quizReleases'),
-      payload: v.any(),
+export const getRuntimeReleaseBySlug = zQuery({
+  args: { slug: z.string().optional() },
+  returns: z.union([
+    z.object({
+      quizId: zid('quizzes'),
+      title: z.string(),
+      slug: z.string(),
+      releaseId: zid('quizReleases'),
+      payload: z.unknown(),
     }),
-    v.null()
-  ),
+    z.null(),
+  ]),
   handler: async (ctx, args) => {
     const slug = args.slug;
     if (!slug) return null;

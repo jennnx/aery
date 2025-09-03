@@ -1,13 +1,14 @@
-import { query } from '../_generated/server';
+import { z } from 'zod';
+import { zid } from 'convex-helpers/server/zod';
 import { requireAuth } from '../users/utils';
-import { v } from 'convex/values';
 import type { Id } from '../_generated/dataModel';
+import { zQuery } from '../utils/zod';
 
 // Returns the ideation job for the current user scoped to a business profile
-export const getIdeationStatus = query({
+export const getIdeationStatus = zQuery({
   args: {
-    businessProfileId: v.union(v.id('businessProfiles'), v.null()),
-    ideationId: v.union(v.id('quizIdeations'), v.null()),
+    businessProfileId: z.union([zid('businessProfiles'), z.null()]),
+    ideationId: z.union([zid('quizIdeations'), z.null()]),
   },
   handler: async (ctx, args) => {
     const me = await requireAuth(ctx);

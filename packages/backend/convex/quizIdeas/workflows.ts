@@ -1,19 +1,20 @@
-import { internalMutation, mutation } from '../_generated/server';
 import { workflow } from '../workflow';
 import {
-  userPreferencesValidator,
-  ideationResultValidator,
+  userPreferencesV,
+  userPreferencesZ,
+  ideationResultZ,
 } from './validators';
 import { internal } from '../_generated/api';
 import { toSnippet } from '../researchPacks/utils';
 import { isProfiled } from '../businessProfiles/utils';
 import type { Doc, Id } from '../_generated/dataModel';
 import type { ProfiledBusinessProfile } from '../businessProfiles/utils';
-import { ideationResultZ } from './validators';
-import type { z } from 'zod';
-import { v } from 'convex/values';
+import { z } from 'zod';
 import { requireAuth } from '../users/utils';
 import { filterPack } from './actions';
+import { zInternalMutation, zMutation } from '../utils/zod';
+import { zid } from 'convex-helpers/server/zod';
+import { v } from 'convex/values';
 
 // High-level workflow to ideate quiz concepts for a user's business
 // Steps:
@@ -24,7 +25,7 @@ import { filterPack } from './actions';
 export const ideateQuizWorkflow = workflow.define({
   args: {
     // Required knobs collected from onboarding/editor
-    preferences: userPreferencesValidator,
+    preferences: userPreferencesV,
     userId: v.string(),
     ideationId: v.id('quizIdeations'),
   },
@@ -162,9 +163,9 @@ export const ideateQuizWorkflow = workflow.define({
 });
 
 // Small helper to kick off the workflow
-export const startIdeateQuizWorkflow = mutation({
+export const startIdeateQuizWorkflow = zMutation({
   args: {
-    preferences: userPreferencesValidator,
+    preferences: userPreferencesZ,
   },
   handler: async (ctx, args) => {
     // Authenticate the caller and capture a trusted userId for the workflow
@@ -198,13 +199,13 @@ export const startIdeateQuizWorkflow = mutation({
 });
 
 // Internal mutations used by the workflow to track status and results
-export const _createIdeationJob = internalMutation({
+export const _createIdeationJob = zInternalMutation({
   args: {
-    userId: v.string(),
-    businessProfileId: v.id('businessProfiles'),
-    preferences: v.optional(v.any()),
+    userId: z.string(),
+    businessProfileId: zid('businessProfiles'),
+    preferences: userPreferencesZ,
   },
-  returns: v.id('quizIdeations'),
+  returns: zid('quizIdeations'),
   handler: async (ctx, args) => {
     const id = await ctx.db.insert('quizIdeations', {
       userId: args.userId,
@@ -212,48 +213,43 @@ export const _createIdeationJob = internalMutation({
       state: 'running',
       step: 'routing',
       workflowId: null,
-      preferences: args.preferences ?? null,
+      preferences: args.preferences,
     });
     return id;
   },
 });
 
-export const _setWorkflowId = internalMutation({
+export const _setWorkflowId = zInternalMutation({
   args: {
-    ideationId: v.id('quizIdeations'),
-    workflowId: v.string(),
+    ideationId: zid('quizIdeations'),
+    workflowId: z.string(),
   },
-  returns: v.null(),
+  returns: z.null(),
   handler: async (ctx, args) => {
     await ctx.db.patch(args.ideationId, { workflowId: args.workflowId });
     return null;
   },
 });
 
-export const _updateIdeationStatusById = internalMutation({
+export const _updateIdeationStatusById = zInternalMutation({
   args: {
-    ideationId: v.id('quizIdeations'),
-    state: v.union(
-      v.literal('idle'),
-      v.literal('running'),
-      v.literal('success'),
-      v.literal('error')
-    ),
-    step: v.union(v.literal('routing'), v.literal('ideating'), v.null()),
+    ideationId: zid('quizIdeations'),
+    state: z.enum(['idle', 'running', 'success', 'error']),
+    step: z.union([z.literal('routing'), z.literal('ideating'), z.null()]),
   },
-  returns: v.null(),
+  returns: z.null(),
   handler: async (ctx, args) => {
     await ctx.db.patch(args.ideationId, { state: args.state, step: args.step });
     return null;
   },
 });
 
-export const _completeIdeationJobById = internalMutation({
+export const _completeIdeationJobById = zInternalMutation({
   args: {
-    ideationId: v.id('quizIdeations'),
-    result: ideationResultValidator,
+    ideationId: zid('quizIdeations'),
+    result: ideationResultZ,
   },
-  returns: v.null(),
+  returns: z.null(),
   handler: async (ctx, args) => {
     await ctx.db.patch(args.ideationId, {
       state: 'success',
@@ -265,11 +261,11 @@ export const _completeIdeationJobById = internalMutation({
 });
 
 // Public mutation to restart ideation using last preferences or tweaks
-export const restartIdeation = mutation({
+export const restartIdeation = zMutation({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    mode: v.union(v.literal('start_over'), v.literal('regenerate')),
-    tweak: v.optional(v.string()),
+    businessProfileId: zid('businessProfiles'),
+    mode: z.enum(['start_over', 'regenerate']),
+    tweak: z.string().optional(),
   },
   handler: async (ctx, args) => {
     const me = await requireAuth(ctx);

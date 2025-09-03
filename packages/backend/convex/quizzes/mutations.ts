@@ -1,37 +1,37 @@
-import { mutation } from '../_generated/server';
-import { v } from 'convex/values';
+import { z } from 'zod';
+import { zid } from 'convex-helpers/server/zod';
 import {
   QuizDraftPayloadSchema,
-  validateReleasePayload,
   QuizTypeSchema,
+  validateReleasePayload,
 } from '@aery/types';
 import { requireAuth } from '../users/utils';
 import stringify from 'fast-json-stable-stringify';
 import type { Id } from '../_generated/dataModel';
-import { zodOutputToConvex } from 'convex-helpers/server/zod';
+import { zMutation } from '../utils/zod';
 
 // Upsert the single draft for a quiz (autosave target)
-export const upsertDraft = mutation({
+export const upsertDraft = zMutation({
   args: {
-    quizId: v.id('quizzes'),
-    payload: v.any(),
+    quizId: zid('quizzes'),
+    payload: z.unknown(),
   },
-  returns: v.union(
-    v.object({
-      ok: v.literal(true),
-      draftId: v.id('quizDrafts'),
-      updatedAt: v.number(),
+  returns: z.union([
+    z.object({
+      ok: z.literal(true),
+      draftId: zid('quizDrafts'),
+      updatedAt: z.number(),
     }),
-    v.object({
-      ok: v.literal(false),
-      code: v.string(),
-      message: v.optional(v.string()),
-      errors: v.optional(v.array(v.string())),
-      issues: v.optional(
-        v.array(v.object({ path: v.string(), message: v.string() }))
-      ),
-    })
-  ),
+    z.object({
+      ok: z.literal(false),
+      code: z.string(),
+      message: z.string().optional(),
+      errors: z.array(z.string()).optional(),
+      issues: z
+        .array(z.object({ path: z.string(), message: z.string() }))
+        .optional(),
+    }),
+  ]),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await ctx.db.get(args.quizId);
@@ -88,22 +88,18 @@ export const upsertDraft = mutation({
 });
 
 // Create a brand new minimal quiz and its blank draft; return the quiz id
-export const createMinimalQuiz = mutation({
+export const createMinimalQuiz = zMutation({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    title: v.string(),
+    businessProfileId: zid('businessProfiles'),
+    title: z.string(),
     // Persist the chosen idea for future generation steps
-    idea: v.object({
-      slot: v.union(
-        v.literal('best'),
-        v.literal('runner_up'),
-        v.literal('creative')
-      ),
-      ideationId: v.id('quizIdeations'),
+    idea: z.object({
+      slot: z.enum(['best', 'runner_up', 'creative']),
+      ideationId: zid('quizIdeations'),
     }),
-    quizType: zodOutputToConvex(QuizTypeSchema),
+    quizType: QuizTypeSchema,
   },
-  returns: v.id('quizzes'),
+  returns: zid('quizzes'),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     // Create a unique slug for hosted runtime from the title
@@ -196,27 +192,27 @@ function _assertCreatedFromIdeationImmutable(
 }
 
 // Publish Draft -> Release, validate strictly, reject if identical to previous release
-export const publishDraft = mutation({
+export const publishDraft = zMutation({
   args: {
-    quizId: v.id('quizzes'),
-    expectedUpdatedAt: v.optional(v.number()),
+    quizId: zid('quizzes'),
+    expectedUpdatedAt: z.number().optional(),
   },
-  returns: v.union(
-    v.object({
-      ok: v.literal(true),
-      releaseId: v.id('quizReleases'),
-      version: v.number(),
+  returns: z.union([
+    z.object({
+      ok: z.literal(true),
+      releaseId: zid('quizReleases'),
+      version: z.number(),
     }),
-    v.object({
-      ok: v.literal(false),
-      code: v.string(),
-      message: v.optional(v.string()),
-      errors: v.optional(v.array(v.string())),
-      issues: v.optional(
-        v.array(v.object({ path: v.string(), message: v.string() }))
-      ),
-    })
-  ),
+    z.object({
+      ok: z.literal(false),
+      code: z.string(),
+      message: z.string().optional(),
+      errors: z.array(z.string()).optional(),
+      issues: z
+        .array(z.object({ path: z.string(), message: z.string() }))
+        .optional(),
+    }),
+  ]),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await ctx.db.get(args.quizId);
@@ -305,19 +301,19 @@ export const publishDraft = mutation({
 });
 
 // Activate a specific release for a quiz
-export const activateRelease = mutation({
+export const activateRelease = zMutation({
   args: {
-    quizId: v.id('quizzes'),
-    releaseId: v.id('quizReleases'),
+    quizId: zid('quizzes'),
+    releaseId: zid('quizReleases'),
   },
-  returns: v.union(
-    v.object({ ok: v.literal(true) }),
-    v.object({
-      ok: v.literal(false),
-      code: v.string(),
-      message: v.optional(v.string()),
-    })
-  ),
+  returns: z.union([
+    z.object({ ok: z.literal(true) }),
+    z.object({
+      ok: z.literal(false),
+      code: z.string(),
+      message: z.string().optional(),
+    }),
+  ]),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
 

@@ -1,7 +1,6 @@
-import { internalAction } from '../_generated/server';
-import { v, type Infer } from 'convex/values';
 import { z } from 'zod';
-import { zid, zodOutputToConvex, zodToConvex } from 'convex-helpers/server/zod';
+import { zid } from 'convex-helpers/server/zod';
+import { zInternalAction } from '../utils/zod';
 import { ideationResultZ } from './validators';
 import {
   createResearchPackFetcherPrompt,
@@ -27,22 +26,22 @@ const routingResultAiSchema = z.object({
   match_partial: z.array(z.string()),
 });
 
-export const routeResearchPacks = internalAction({
+export const routeResearchPacks = zInternalAction({
   args: {
-    businessProfileResearch: v.string(),
-    userPreferences: v.object({
-      primaryGoal: v.string(),
-      additionalRequests: v.optional(v.string()),
+    businessProfileResearch: z.string(),
+    userPreferences: z.object({
+      primaryGoal: z.string(),
+      additionalRequests: z.string().optional(),
     }),
-    researchPackSnippets: v.array(
-      v.object({
-        id: v.id('researchPacks'),
-        vertical: v.string(),
-        businessModel: v.string(),
+    researchPackSnippets: z.array(
+      z.object({
+        id: zid('researchPacks'),
+        vertical: z.string(),
+        businessModel: z.string(),
       })
     ),
   },
-  returns: zodToConvex(routingResultSchema),
+  returns: routingResultSchema,
   handler: async (_ctx, args) => {
     const { businessProfileResearch, userPreferences, researchPackSnippets } =
       args;
@@ -77,7 +76,7 @@ export const routeResearchPacks = internalAction({
 
 export const filterPack = (
   pack: Doc<'researchPacks'>
-): Infer<typeof researchPackSchema> => {
+): z.infer<typeof researchPackSchema> => {
   return {
     _id: pack._id,
     vertical: pack.vertical,
@@ -88,33 +87,33 @@ export const filterPack = (
   };
 };
 
-const researchPackSchema = v.object({
-  _id: v.id('researchPacks'),
-  vertical: v.string(),
-  businessModel: v.string(),
-  report: v.string(),
-  sources: v.array(
-    v.object({ id: v.string(), title: v.string(), url: v.string() })
+const researchPackSchema = z.object({
+  _id: zid('researchPacks'),
+  vertical: z.string(),
+  businessModel: z.string(),
+  report: z.string(),
+  sources: z.array(
+    z.object({ id: z.string(), title: z.string(), url: z.string() })
   ),
-  statistics: v.array(
-    v.object({ id: v.string(), text: v.string(), source: v.string() })
+  statistics: z.array(
+    z.object({ id: z.string(), text: z.string(), source: z.string() })
   ),
 });
 
-export const ideateQuiz = internalAction({
+export const ideateQuiz = zInternalAction({
   args: {
-    userId: v.string(),
-    businessProfileResearch: v.string(),
-    userPreferences: v.object({
-      primaryGoal: v.string(),
-      additionalRequests: v.optional(v.string()),
+    userId: z.string(),
+    businessProfileResearch: z.string(),
+    userPreferences: z.object({
+      primaryGoal: z.string(),
+      additionalRequests: z.string().optional(),
     }),
-    researchPacks: v.object({
-      match_high: v.array(researchPackSchema),
-      match_partial: v.array(researchPackSchema),
+    researchPacks: z.object({
+      match_high: z.array(researchPackSchema),
+      match_partial: z.array(researchPackSchema),
     }),
   },
-  returns: zodOutputToConvex(ideationResultZ),
+  returns: ideationResultZ,
   handler: async (_ctx, args) => {
     const prompt = createIdeateQuizPrompt(
       args.businessProfileResearch,
