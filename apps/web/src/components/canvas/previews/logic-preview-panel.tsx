@@ -1,188 +1,154 @@
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import type { QuizDraftPayload, Question } from '@aery/types';
 import { useCanvasStore } from '@/hooks/use-canvas-store';
-import { Select } from '@aery/ui/components/select';
-import { Switch } from '@aery/ui/components/switch';
-import { useQuizDraftStore as useDraftStore } from '@/hooks/use-quiz-draft-store';
+import { Button } from '@aery/ui/components/button';
+import { Input } from '@aery/ui/components/input';
+import { Textarea } from '@aery/ui/components/textarea';
+import { Plus, Trash2 } from 'lucide-react';
+import { useEffect } from 'react';
 
 export default function LogicPreviewPanel() {
   const quizType = useQuizDraftStore(s => s.draft?.L?.quizType);
-  const logicFocus = useCanvasStore(s => s.logicFocus);
-  const draft = useDraftStore(s => s.draft);
-
-  const setOptionOutcome = useDraftStore(s => s.setOptionOutcome);
-  const setOptionShortCircuit = useDraftStore(s => s.setOptionShortCircuit);
-  const focusedQuestion: Question | null = (() => {
-    if (quizType !== 'eligibility') return null;
-    if (logicFocus?.kind === 'question') {
-      const id = logicFocus.id;
-      const list = (draft?.Q ?? []);
-      return list.find(q => q.id === id) ?? null;
-    }
-    return null;
-  })();
-
-  if (quizType !== 'product-plan-matcher' && quizType !== 'eligibility') {
-    return (
-      <section
-        aria-label="Logic preview"
-        className="w-full max-w-md text-center text-gray-500"
-      >
-        <p data-testid="logic-preview-empty">
-          Nothing to preview yet. (Quiz type: {quizType ?? 'unknown'})
-        </p>
-      </section>
-    );
+  switch (quizType) {
+    case 'product-plan-matcher':
+      return <PlanMatcherPreview />;
+    case 'eligibility':
+      return <EligibilityPreview />;
+    default:
+      return <EmptyLogicPreview quizType={quizType ?? 'unknown'} />;
   }
+}
 
-  if (quizType === 'product-plan-matcher') {
-    const L = draft?.L;
-    const products = L?.quizType === 'product-plan-matcher' ? (L.products ?? []) : [];
-    const aiRouter = L?.quizType === 'product-plan-matcher' ? (L.aiRouter ?? { mode: 'default' }) : { mode: 'default' };
-    return (
-      <section
-        aria-label="Logic preview"
-        className="w-full max-w-md space-y-4 text-left"
-      >
-        <div className="space-y-3">
-          {products.map(p => (
-            <div key={p.id} className="rounded border p-3">
-              <div className="font-medium">{p.name}</div>
-              <p className="text-sm text-gray-600">{p.description}</p>
+function EmptyLogicPreview({ quizType }: { quizType: string }) {
+  return (
+    <section aria-label="Logic preview" className="w-full max-w-md text-center text-gray-500">
+      <p data-testid="logic-preview-empty">Nothing to preview yet. (Quiz type: {quizType})</p>
+    </section>
+  );
+}
+
+function PlanMatcherPreview() {
+  const draft = useQuizDraftStore(s => s.draft);
+  const L = draft?.L;
+  const products = L?.quizType === 'product-plan-matcher' ? (L.products ?? []) : [];
+  const aiRouter = L?.quizType === 'product-plan-matcher' ? (L.aiRouter ?? { mode: 'default' }) : { mode: 'default' };
+  return (
+    <section aria-label="Logic preview" className="w-full max-w-md space-y-4 text-left">
+      <div className="space-y-3">
+        {products.map(p => (
+          <div key={p.id} className="rounded border p-3">
+            <div className="font-medium">{p.name}</div>
+            <p className="text-sm text-gray-600">{p.description}</p>
+          </div>
+        ))}
+      </div>
+      {aiRouter.mode === 'custom' && (
+        <p className="text-xs text-gray-500">Custom prompt: {aiRouter.prompt}</p>
+      )}
+    </section>
+  );
+}
+
+function EligibilityPreview() {
+  const draft = useQuizDraftStore(s => s.draft);
+  const focus = useCanvasStore(s => s.logicFocus);
+  const setFocusResults = useCanvasStore(s => s.focusLogicResults);
+  const outcomes = draft?.L?.quizType === 'eligibility' ? (draft.L.outcomes ?? []) : [];
+  const setOutcomes = useQuizDraftStore(s => s.setEligibilityOutcomes);
+  const aiRouter = draft?.L?.quizType === 'eligibility' ? (draft.L.aiRouter ?? { mode: 'default' }) : { mode: 'default' };
+  const setAIRouter = useQuizDraftStore(s => s.setEligibilityAIRouter);
+  const setOptionOutcome = useQuizDraftStore(s => s.setOptionOutcome);
+
+  // Ensure results are the only focusable/highlighted entity in logic mode
+  useEffect(() => {
+    if (focus?.kind !== 'results') setFocusResults();
+  }, [focus?.kind, setFocusResults]);
+
+  const handleAddOutcome = () => {
+    const id = `outcome-${Date.now()}`;
+    setOutcomes([...(outcomes ?? []), { id, name: 'New Result' }]);
+  };
+
+  const handleRenameOutcome = (id: string, name: string) => {
+    const next = (outcomes ?? []).map(o => (o.id === id ? { ...o, name } : o));
+    setOutcomes(next);
+  };
+
+  const handleRemoveOutcome = (id: string) => {
+    // Clear references across all questions first
+    const questions = draft?.Q ?? [];
+    questions.forEach(q => {
+      if (q.type === 'single' || q.type === 'multi') {
+        q.options.forEach((opt, idx) => {
+          if (opt.outcomeId === id) setOptionOutcome(q.id, idx, null);
+        });
+      }
+    });
+    // Then remove the outcome itself
+    const next = (outcomes ?? []).filter(o => o.id !== id);
+    setOutcomes(next);
+  };
+
+  return (
+    <section aria-label="Logic preview" className="w-full max-w-md space-y-6 text-left">
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-medium">Results</div>
+          <Button size="icon" variant="ghost" className="h-6 w-6" onClick={handleAddOutcome} aria-label="Add result" title="Add result">
+            <Plus className="h-3 w-3" />
+          </Button>
+        </div>
+        <div className="space-y-2">
+          {(outcomes ?? []).map(o => (
+            <div key={o.id} className="flex items-center gap-2 rounded border p-2">
+              <Input value={o.name} onChange={e => handleRenameOutcome(o.id, e.target.value)} placeholder="Result name" />
+              <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleRemoveOutcome(o.id)} aria-label="Delete result" title="Delete result">
+                <Trash2 className="h-3 w-3" />
+              </Button>
             </div>
           ))}
         </div>
-        {aiRouter.mode === 'custom' && (
-          <p className="text-xs text-gray-500">
-            Custom prompt: {aiRouter.prompt}
-          </p>
-        )}
-      </section>
-    );
-  }
+      </div>
 
-  // Eligibility preview
-  return (
-    <section
-      aria-label="Logic preview"
-      className="w-full max-w-md space-y-4 text-left"
-    >
-      {logicFocus?.kind === 'results' ? (
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <div className="text-sm font-medium">Results</div>
-            <div className="space-y-2">
-              {(() => {
-                const L = draft?.L;
-                const outcomes = L?.quizType === 'eligibility' ? (L.outcomes ?? []) : [];
-                return outcomes;
-              })().map(o => (
-                <div key={o.id} className="rounded border p-3">
-                  <div className="font-medium">{o.name}</div>
-                  {o.description ? (
-                    <p className="text-sm text-gray-600">{o.description}</p>
-                  ) : null}
-                  <p className="mt-1 text-xs text-gray-500">
-                    id: <code>{o.id}</code>
-                  </p>
-                </div>
-              ))}
+      <div className="space-y-2">
+        <div className="text-sm font-medium">Decision Making</div>
+        <div className="text-xs text-gray-600">Briefly: choose how AI routes answers to a result.</div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant={aiRouter.mode === 'default' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setAIRouter({ mode: 'default' })}
+          >
+            Default
+          </Button>
+          <span className="text-xs text-gray-500">Let Aery's AI intelligently select the best result.</span>
+        </div>
+        <div className="flex items-start gap-2">
+          <Button
+            variant={aiRouter.mode === 'custom' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setAIRouter({ mode: 'custom', prompt: aiRouter.mode === 'custom' ? aiRouter.prompt : '' })}
+          >
+            Custom
+          </Button>
+          <div className="flex-1 text-xs text-gray-500">
+            Specify rules on how to route to a result. When selected, provide a prompt below.
+          </div>
+        </div>
+
+        {aiRouter.mode === 'custom' && (
+          <div className="space-y-2 rounded border p-3">
+            <Textarea
+              placeholder="Describe how AI should route answers to outcomes. You can reference questions and outcomes by numbers, names, or plain English."
+              value={aiRouter.mode === 'custom' ? aiRouter.prompt : ''}
+              onChange={e => setAIRouter({ mode: 'custom', prompt: e.target.value })}
+            />
+            <div className="text-xs text-gray-600">
+              The AI will be passed this prompt, the list of questions, the list of answers to your questions, and the available outcomes. You can refer to questions and outcomes by numbers, their name or text, or in plain English.
             </div>
           </div>
-          {(() => {
-            const L = draft?.L;
-            const router = L?.quizType === 'eligibility' ? (L.aiRouter ?? { mode: 'default' }) : { mode: 'default' };
-            return router.mode === 'custom';
-          })() && (
-            <div className="rounded border p-3">
-              <div className="text-sm font-medium">AI Router Prompt</div>
-              <p className="mt-1 text-xs text-gray-600">
-                {(() => {
-                  const L = draft?.L;
-                  const router = L?.quizType === 'eligibility' ? (L.aiRouter ?? { mode: 'default' }) : { mode: 'default' };
-                  return router.mode === 'custom' ? router.prompt : '';
-                })()}
-              </p>
-            </div>
-          )}
-        </div>
-      ) : focusedQuestion ? (
-        <div className="space-y-4">
-          <div className="text-sm font-medium">Map answers to outcomes</div>
-          {focusedQuestion.type === 'single' || focusedQuestion.type === 'multi' ? (
-            <div className="space-y-3">
-              {focusedQuestion.options.map((opt, idx) => (
-                <div key={opt.id} className="rounded border p-3">
-                  <div className="mb-2 text-sm font-medium">{opt.label}</div>
-                  <div className="flex items-center gap-3">
-                    <div className="w-56">
-                      <Select.Root
-                        value={opt.outcomeId ?? ''}
-                        onValueChange={(val: string) => setOptionOutcome(focusedQuestion.id, idx, val || null)}
-                      >
-                        <Select.Trigger>
-                          <Select.Value>
-                            {(value: string) => (
-                              <span>
-                                {value
-                                  ? (() => {
-                                      const L = draft?.L;
-                                      const outcomes = L?.quizType === 'eligibility' ? (L.outcomes ?? []) : [];
-                                      const found = outcomes.find(o => o.id === value);
-                                      return found ? found.name : 'Unknown outcome';
-                                    })()
-                                  : 'Pass through to AI'}
-                              </span>
-                            )}
-                          </Select.Value>
-                        </Select.Trigger>
-                        <Select.Portal>
-                          <Select.Positioner
-                            className="z-[9999] outline-none select-none"
-                            side="bottom"
-                            align="center"
-                            sideOffset={8}
-                            positionMethod="absolute"
-                          >
-                            <Select.Popup>
-                              <Select.Item value="">Pass through to AI</Select.Item>
-                              {(() => {
-                                const L = draft?.L;
-                                const outcomes = L?.quizType === 'eligibility' ? (L.outcomes ?? []) : [];
-                                return outcomes;
-                              })().map(o => (
-                                <Select.Item key={o.id} value={o.id}>
-                                  {o.name}
-                                </Select.Item>
-                              ))}
-                            </Select.Popup>
-                          </Select.Positioner>
-                        </Select.Portal>
-                      </Select.Root>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={Boolean(opt.shortCircuit)}
-                        onCheckedChange={v => setOptionShortCircuit(focusedQuestion.id, idx, v)}
-                        id={`sc-${opt.id}`}
-                      />
-                      <label htmlFor={`sc-${opt.id}`} className="text-xs text-gray-600">
-                        End quiz early when selected
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-sm text-gray-600">
-              Rule editor for this question type coming soon.
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="text-sm text-gray-600">Select a question from the left to map its answers to outcomes.</div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

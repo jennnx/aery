@@ -166,13 +166,8 @@ export default function QuestionsPanel() {
               } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
               onClick={() => {
                 if (!isBuild) {
-                  const quizType = draft?.L?.quizType;
-                  if (activeTab === 'logic' && quizType === 'eligibility') {
-                    useCanvasStore.getState().focusLogicQuestion(question.id);
-                  } else {
-                    // Jump to Build tab focused on this question
-                    jumpToBuildQuestion(question.id);
-                  }
+                  // Always route to Build tab focused on this question when not already in Build
+                  jumpToBuildQuestion(question.id);
                 } else {
                   selectQuestion(question.id);
                 }

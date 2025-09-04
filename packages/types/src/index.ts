@@ -394,7 +394,6 @@ export const EligibilityOutcomeSchema = z.object({
     .refine(s => /\S/.test(s), {
       message: 'name must contain at least one non-whitespace character',
     }),
-  description: z.string().optional(),
 });
 export type EligibilityOutcome = z.infer<typeof EligibilityOutcomeSchema>;
 
