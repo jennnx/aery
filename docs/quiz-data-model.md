@@ -59,14 +59,7 @@ Top-level (conceptual) structure:
   },
   "sources": [
     { "url": "https://...", "why": "…", "title": "Mayo Clinic", "snippet": "…" }
-  ],
-  "metadata": {
-    "quizType": "product-plan-matcher",
-    "version": 3,
-    "publishedAt": 1733702400000,
-    "publishedBy": "user_123",
-    "goal": "match-product" // one of: generate-leads | match-product | generate-buzz | determine-eligibility
-  }
+  ]
 }
 ```
 
@@ -74,7 +67,6 @@ Top-level (conceptual) structure:
 >
 > - New: `L.quizType` defines the quiz category (currently only `product-plan-matcher`; future types like assessment-benchmark or eligibility will add their own logic schemas).
 > - Results are dynamic by default; legacy `results.*` fields have been removed.
-> - `metadata.goal` must be one of: `generate-leads`, `match-product`, `generate-buzz`, `determine-eligibility`.
 
 ---
 
@@ -404,7 +396,7 @@ type QuizResult =
 
 Publish-time invariants by mode:
 
-- `static-predefined`: `outcomeId`, `outcomeTitle`, `renderedMarkdown` required; no router/gen metadata allowed.
+- `static-predefined`: `outcomeId`, `outcomeTitle`, `renderedMarkdown` required; no router/gen fields allowed.
 - `ai-predefined`: `outcomeId`, `outcomeTitle`, `renderedMarkdown`, `routerModel`, `routerLatencyMs`, `promptHash`, `routerTokenUsage` required; no `genModel` fields.
 - `ai-generated`: `renderedMarkdown`, `genModel`, `genLatencyMs`, `promptHash`, `tokenUsage` required; must NOT include `outcomeId`/`outcomeTitle`.
 
@@ -543,8 +535,8 @@ Stored separately from the Release.
 ```
 
 - **Static-Predefined**: must include `mode: "static-predefined"`, `outcomeId`, `outcomeTitle`, `renderedMarkdown`.
-- **AI-Predefined**: must include `mode: "ai-predefined"`, `outcomeId`, `outcomeTitle`, `renderedMarkdown` plus router metadata (`routerModel`, `routerLatencyMs`, `promptHash`, `routerTokenUsage`).
-- **AI-Generated**: must include `mode: "ai-generated"`, `renderedMarkdown` plus generation metadata (`genModel`, `genLatencyMs`, `promptHash`, `tokenUsage`); no `outcomeId`.
+- **AI-Predefined**: must include `mode: "ai-predefined"`, `outcomeId`, `outcomeTitle`, `renderedMarkdown` plus router fields (`routerModel`, `routerLatencyMs`, `promptHash`, `routerTokenUsage`).
+- **AI-Generated**: must include `mode: "ai-generated"`, `renderedMarkdown` plus generation fields (`genModel`, `genLatencyMs`, `promptHash`, `tokenUsage`); no `outcomeId`.
 
 Notes:
 
@@ -642,9 +634,7 @@ Publishing must **fail** unless all applicable checks pass:
   - If `enabled` ⇒ `leadGateShowBeforeIndex` ∈ `[0, Q.length - 1]` or `null` (for “after last”)
   - Email/phone formats validated (RFC 5322-lite / E.164-lite)
 
-- Metadata
-
-  - `metadata.goal` ∈ { `generate-leads`, `match-product`, `generate-buzz`, `determine-eligibility` }
+- Quiz goal must be one of: `generate-leads`, `match-product`, `generate-buzz`, `determine-eligibility`
 
 - Products (optional)
 

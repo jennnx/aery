@@ -49,10 +49,10 @@ Lead scoring (optional): When configured in `C.leadScoring`, the runtime can com
 
 ## V — Release (Version Snapshot)
 
-An **immutable snapshot**: `V = {Q, L, C, results?, products?, sources?, metadata}`.  
+An **immutable snapshot**: `V = {Q, L, C, results?, products?, sources?}`.  
 Exactly one **Active Release** is served in v0.
 
-Release metadata includes a quiz goal, one of:
+Release includes a quiz goal, one of:
 
 - `generate-leads` — capture contact info before/after result
 - `match-product` — route to a best-fit product or plan

@@ -20,14 +20,12 @@ export default function DraftHelpers({
   state,
   setState,
   disabled,
-  publishedBy,
   dirty,
   status,
   lastSavedAt,
   storageKey,
 }: DraftHelpersProps) {
   const onAutofillMinimal = useCallback(async () => {
-    const publisher = publishedBy ?? 'dev';
     const quizType: QuizType = 'product-plan-matcher';
     setState({
       Q: generateSampleQuestions(),
@@ -36,15 +34,8 @@ export default function DraftHelpers({
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome!', bodyMarkdown: "Let's get started." },
       },
-      metadata: {
-        quizType,
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: publisher,
-        goal: 'generate-leads',
-      },
     });
-  }, [publishedBy, setState]);
+  }, [setState]);
 
   const draftJson = useMemo(() => {
     try {

@@ -532,11 +532,6 @@ export const QuizDraftPayloadSchema = z.object({
   L: LogicDraftSchema,
   C: ConfigSchema.partial(),
   sources: z.array(SourceSchema).optional(),
-  // Metadata is strictly-typed in the release schema; in draft allow partial with optional quizType.
-  metadata: z
-    .object({ quizType: QuizTypeSchema.optional() })
-    .passthrough()
-    .optional(),
 });
 
 export type QuizDraftPayload = z.infer<typeof QuizDraftPayloadSchema>;
@@ -548,18 +543,6 @@ export const QuizReleasePayloadSchema = z
     L: LogicSchema,
     C: ConfigSchema,
     sources: z.array(SourceSchema).optional(),
-    metadata: z.object({
-      quizType: QuizTypeSchema,
-      version: z.number().int(),
-      publishedAt: z.number().int(),
-      publishedBy: z.string(),
-      goal: z.enum([
-        'generate-leads',
-        'match-product',
-        'generate-buzz',
-        'determine-eligibility',
-      ]),
-    }),
   })
   .superRefine(
     (
@@ -572,18 +555,9 @@ export const QuizReleasePayloadSchema = z
             leadGateShowBeforeIndex?: number | null;
           };
         };
-        metadata: { quizType: QuizType };
       },
       ctx: z.RefinementCtx
     ) => {
-      if (val.L.quizType !== val.metadata.quizType) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['metadata', 'quizType'],
-          message: 'metadata.quizType must match L.quizType',
-        });
-      }
-      // Lead gate placement validation: when enabled, index must be within [0, Q.length - 1],
       // unless it is null (default => after last question).
       const lead = val.C.leadGate;
       if (lead?.enabled) {

@@ -25,21 +25,12 @@ const baseC = {
   },
 };
 
-const baseMeta = {
-  quizType: 'assessment-benchmark',
-  version: 1,
-  publishedAt: Date.now(),
-  publishedBy: 'u',
-  goal: 'generate-leads' as const,
-};
-
 describe('backend/convex/quizzes/validate', () => {
   it('happy path: minimal', () => {
     const payload = {
       Q: baseQ,
       L: { quizType: 'assessment-benchmark' },
       C: baseC,
-      metadata: baseMeta,
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(true);
@@ -55,11 +46,8 @@ describe('backend/convex/quizzes/validate', () => {
         ...baseC,
         leadGate: { ...baseC.leadGate, leadGateShowBeforeIndex: 10 },
       },
-      metadata: baseMeta,
     } as const;
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
   });
-
-  // Removed AI prompt requirement tests
 });

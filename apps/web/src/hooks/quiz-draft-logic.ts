@@ -27,18 +27,17 @@ export const createLogicSlice = (set => ({
     set(state => {
       const d = state.draft;
       if (!d) return;
-      const current = d.L?.quizType ?? d.metadata?.quizType;
+      const current = d.L?.quizType;
       if (current === quizType) return;
       const nextL = {
         ...(d.L ?? {}),
         quizType,
-      } as unknown as QuizDraftPayload['L'];
-      const nextMetadata = { ...(d.metadata ?? {}), quizType };
+      };
       state.draft = {
         ...d,
+        // @ts-expect-error We are currently working on adding more supported quiz types, will get an error until they are all added.
         L: nextL,
-        metadata: nextMetadata,
-      } as QuizDraftPayload;
+      };
       state.dirty = true;
       state.status = 'idle';
       state.error = undefined;
@@ -48,8 +47,8 @@ export const createLogicSlice = (set => ({
     set(state => {
       const d = state.draft;
       if (!d || d.L?.quizType !== 'product-plan-matcher') return;
-      const nextL = { ...(d.L ?? {}), products } as QuizDraftPayload['L'];
-      state.draft = { ...d, L: nextL } as QuizDraftPayload;
+      const nextL = { ...(d.L ?? {}), products };
+      state.draft = { ...d, L: nextL };
       state.dirty = true;
       state.status = 'idle';
       state.error = undefined;

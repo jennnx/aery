@@ -71,8 +71,6 @@ export const setActiveBusinessProfile = mutation({
   },
 });
 
-// Draft/Release lifecycle for quizzes lives under `quizzes/queries.ts` and `quizzes/mutations.ts`.
-
 /**
  * Creates a new business profile for the user.
  */

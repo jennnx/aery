@@ -316,15 +316,12 @@ export default crons;
 
 - Convex includes file storage for large files like images, videos, and PDFs.
 - The `ctx.storage.getUrl()` method returns a signed URL for a given file. It returns `null` if the file doesn't exist.
-- Do NOT use the deprecated `ctx.storage.getMetadata` call for loading a file's metadata.
-
-                    Instead, query the `_storage` system table. For example, you can use `ctx.db.system.get` to get an `Id<"_storage">`.
 
 ```
 import { query } from "./_generated/server";
 import { Id } from "./_generated/dataModel";
 
-type FileMetadata = {
+type FileInfo = {
     _id: Id<"_storage">;
     _creationTime: number;
     contentType?: string;
@@ -336,8 +333,8 @@ export const exampleQuery = query({
     args: { fileId: v.id("_storage") },
     returns: v.null();
     handler: async (ctx, args) => {
-        const metadata: FileMetadata | null = await ctx.db.system.get(args.fileId);
-        console.log(metadata);
+        const fileInfo: FileInfo | null = await ctx.db.system.get(args.fileId);
+        console.log(fileInfo);
         return null;
     },
 });

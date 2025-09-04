@@ -140,7 +140,6 @@ export const createMinimalQuiz = zMutation({
         quizType: args.quizType,
       },
       C: {},
-      metadata: { source: 'onboarding' },
     } as const;
 
     // Validate the draft shape with the shared schema

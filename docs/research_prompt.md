@@ -83,7 +83,7 @@ For example:
 ## Operating Rules
 
 - Favor recency (last 3–5 years) where possible; older seminal pieces are fine if still relevant.
-- Be concrete; include full URLs and citation metadata for every cited item in the `Source Appendix`. Do NOT use your built-in source/references tool syntax; it will not render correctly. Instead, use the Source Format guide below.
+- Be concrete; include full URLs and citation information for every cited item in the `Source Appendix`. Do NOT use your built-in source/references tool syntax; it will not render correctly. Instead, use the Source Format guide below.
 - It’s OK to include both vendor case studies and independent sources; label them clearly.
 - If something is unknown or unsupported, leave it out—**do not guess**.
 

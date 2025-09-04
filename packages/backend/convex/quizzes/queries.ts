@@ -1,22 +1,24 @@
 import { z } from 'zod';
-import { zid } from 'convex-helpers/server/zod';
+import { zid, zodToConvex } from 'convex-helpers/server/zod';
 import { requireAuth } from '../users/utils';
 import { validateReleasePayload } from '../quizzes/validate';
-import { quizDraftPayloadZ } from './validators';
 import { zQuery } from '../utils/zod';
+import { QuizDraftPayloadSchema } from '@aery/types';
+import { query } from '../_generated/server';
+import { v } from 'convex/values';
 
 // Return the single draft for a quiz, or null if none exists.
 // Shape: { draftId, payload, updatedAt } | null
-export const getDraft = zQuery({
-  args: { quizId: zid('quizzes') },
-  returns: z.union([
-    z.object({
-      draftId: zid('quizDrafts'),
-      payload: quizDraftPayloadZ,
-      updatedAt: z.number(),
+export const getDraft = query({
+  args: { quizId: v.id('quizzes') },
+  returns: v.union(
+    v.object({
+      draftId: v.id('quizDrafts'),
+      payload: zodToConvex(QuizDraftPayloadSchema),
+      updatedAt: v.number(),
     }),
-    z.null(),
-  ]),
+    v.null()
+  ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await ctx.db.get(args.quizId);
@@ -31,9 +33,12 @@ export const getDraft = zQuery({
 
     if (!draft) return null;
 
+    // Must explicitly parse here because `zodToConvex` does not perform refine logic in validation
+    const payload = QuizDraftPayloadSchema.parse(draft.payload);
+
     return {
       draftId: draft._id,
-      payload: draft.payload,
+      payload,
       updatedAt: draft.updatedAt,
     };
   },

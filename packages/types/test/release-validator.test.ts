@@ -18,36 +18,9 @@ describe('validateReleasePayload', () => {
           marketingConsent: { label: 'ok', required: false },
         },
       },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'user_1',
-        goal: 'generate-leads',
-      },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(true);
-  });
-
-  it('rejects when metadata.quizType does not match L.quizType', () => {
-    const payload = {
-      Q: baseQ,
-      L: { quizType: 'assessment-benchmark' },
-      C: {
-        brandColor: '#4F46E5',
-        welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      metadata: {
-        quizType: 'assessment-personalization', // mismatch
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'user_1',
-        goal: 'generate-leads',
-      },
-    } as const;
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(false);
   });
 
   it('rejects invalid leadGate index when enabled', () => {
@@ -64,13 +37,6 @@ describe('validateReleasePayload', () => {
           leadGateShowBeforeIndex: 999,
           formText: 'Join',
         },
-      },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
       },
     };
     const res = validateReleasePayload(payload);
@@ -92,13 +58,6 @@ describe('validateReleasePayload', () => {
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
       },
     };
     const res = validateReleasePayload(payload);
@@ -122,13 +81,6 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(true);
@@ -146,13 +98,6 @@ describe('validateReleasePayload', () => {
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
       },
     };
     const res = validateReleasePayload(payload);
@@ -175,13 +120,6 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
@@ -202,13 +140,6 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(true);
@@ -227,13 +158,6 @@ describe('validateReleasePayload', () => {
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
       },
     };
     const res = validateReleasePayload(payload);
@@ -254,13 +178,6 @@ describe('validateReleasePayload', () => {
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
       },
     };
     const res = validateReleasePayload(payload);
@@ -285,13 +202,6 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
@@ -311,13 +221,6 @@ describe('validateReleasePayload', () => {
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
       },
     };
     const res = validateReleasePayload(payload);
@@ -340,13 +243,6 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
@@ -366,13 +262,6 @@ describe('validateReleasePayload', () => {
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-      },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
       },
     };
     const res = validateReleasePayload(payload);
@@ -394,13 +283,6 @@ describe('validateReleasePayload', () => {
           formText: 'Join',
         },
       },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
-      },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
@@ -420,13 +302,6 @@ describe('validateReleasePayload', () => {
           fields: ['company'],
           formText: 'Join',
         },
-      },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
       },
     };
     const res = validateReleasePayload(payload);
@@ -449,13 +324,6 @@ describe('validateReleasePayload', () => {
           formText: 'Join',
           marketingConsent: { label: 'x', required: true },
         },
-      },
-      metadata: {
-        quizType: 'assessment-benchmark',
-        version: 1,
-        publishedAt: Date.now(),
-        publishedBy: 'u',
-        goal: 'generate-leads',
       },
     };
     const res = validateReleasePayload(payload);

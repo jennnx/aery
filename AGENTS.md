@@ -67,7 +67,7 @@ As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by Sept
   - `queries.getDraft`, `listForActiveProfile`, `listReleasesForQuiz`, `getRuntimeReleaseBySlug` (validates Release before serving).
   - `mutations.upsertDraft`: validates draft shape (shared Zod), ensures single draft per quiz, canonical equality guard (no timestamp bump on no‑op), avoids publish race.
   - `mutations.publishDraft`: strict Release validation (`@aery/types`), detects identical content via canonical JSON, computes next version, sets `activeReleaseId`.
-  - `mutations.createMinimalQuiz`: creates `quizzes` + initial `quizDraft` from ideation metadata; marks user onboarded.
+  - `mutations.createMinimalQuiz`: creates `quizzes` + initial `quizDraft` from ideation results; marks user onboarded.
 
 #### Shared Packages
 
