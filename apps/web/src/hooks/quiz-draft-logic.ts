@@ -7,6 +7,7 @@ import type {
 
 export type LogicSliceActions = {
   setQuizType: (quizType: QuizType) => void;
+  resetLogicForQuizType: (quizType: QuizType) => void;
   setPlanMatcherProducts: (products: PlanMatcherProduct[]) => void;
   setPlanMatcherAIRouter: (router: PlanMatcherAIRouter) => void;
 };
@@ -29,15 +30,35 @@ export const createLogicSlice = (set => ({
       if (!d) return;
       const current = d.L?.quizType;
       if (current === quizType) return;
-      const nextL = {
-        ...(d.L ?? {}),
-        quizType,
-      };
-      state.draft = {
-        ...d,
-        // @ts-expect-error We are currently working on adding more supported quiz types, will get an error until they are all added.
-        L: nextL,
-      };
+      // Only set the type flag; caller may reset fully via resetLogicForQuizType.
+      const nextL = { ...(d.L ?? {}), quizType } as QuizDraftPayload['L'];
+      state.draft = { ...d, L: nextL } as QuizDraftPayload;
+      state.dirty = true;
+      state.status = 'idle';
+      state.error = undefined;
+    });
+  },
+  resetLogicForQuizType: quizType => {
+    set(state => {
+      const d = state.draft;
+      if (!d) return;
+      let nextL: QuizDraftPayload['L'];
+      if (quizType === 'product-plan-matcher') {
+        nextL = {
+          // Casting to the draft union; fields will be validated at publish.
+          quizType: 'product-plan-matcher',
+          products: [],
+          aiRouter: { mode: 'default' },
+        } as unknown as QuizDraftPayload['L'];
+      } else if (quizType === 'assessment-benchmark') {
+        nextL = {
+          quizType: 'assessment-benchmark',
+        } as unknown as QuizDraftPayload['L'];
+      } else {
+        // For not-yet-implemented types, preserve the discriminant only.
+        nextL = { quizType } as unknown as QuizDraftPayload['L'];
+      }
+      state.draft = { ...d, L: nextL } as QuizDraftPayload;
       state.dirty = true;
       state.status = 'idle';
       state.error = undefined;

@@ -3,7 +3,7 @@ import { Input } from '@aery/ui/components/input';
 import SettingsSwitch from '@/components/common/settings-switch';
 import { Select } from '@aery/ui/components/select';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import LeadFieldGrid from '@/components/canvas/details/lead-field-grid';
+import LeadFieldGrid from '@/components/canvas/settings/lead-field-grid';
 import type { LeadGateFields } from '@/lib/quiz-leadgate-utils';
 import type { CustomField } from '@aery/types';
 

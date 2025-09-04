@@ -5,12 +5,12 @@ import SettingsSwitch from '@/components/common/settings-switch';
 import { Select } from '@aery/ui/components/select';
 import type { Question } from '@aery/types';
 import { useCanvasStore } from '@/hooks/use-canvas-store';
-import LeadGateSettings from '@/components/canvas/details/lead-gate-settings';
-import LogicSettings from '@/components/canvas/details/logic-settings';
-import SingleSettings from './details/single-settings';
-import MultiSettings from './details/multi-settings';
-import ShortTextSettings from './details/short-text-settings';
-import LikertSettings from './details/likert-settings';
+import LeadGateSettings from '@/components/canvas/settings/lead-gate-settings';
+import LogicSettings from '@/components/canvas/settings/logic-settings';
+import SingleSettings from './settings/single-settings';
+import MultiSettings from './settings/multi-settings';
+import ShortTextSettings from './settings/short-text-settings';
+import LikertSettings from './settings/likert-settings';
 import {
   useQuizDraftStore,
   useSelectedQuestion,

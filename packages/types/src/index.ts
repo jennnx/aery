@@ -36,6 +36,16 @@ export const QUIZ_TYPE_LABELS = {
   'calculator-estimator': 'Calculator / Estimator',
 } as const satisfies Record<QuizType, string>;
 
+// Short labels for compact UIs
+export const QUIZ_TYPE_SHORT_LABELS = {
+  'assessment-benchmark': 'Assessment',
+  diagnostic: 'Diagnostic',
+  'product-plan-matcher': 'Matcher',
+  eligibility: 'Eligibility',
+  'personality-quiz': 'Personality',
+  'calculator-estimator': 'Calculator',
+} as const satisfies Record<QuizType, string>;
+
 // Legacy ResultsMode removed as part of AER-74 migration.
 
 export const ScoringModeSchema = z.enum(['majority', 'points']);

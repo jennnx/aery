@@ -1,0 +1,7 @@
+---
+description: General codebase context
+globs:
+alwaysApply: true
+---
+
+Always read the `AGENTS.md` file in full before starting any work.
