@@ -48,18 +48,16 @@ export default defineConfig({
 - UI mode:
   - `pnpm --filter web test:ui`
 
-### Testing the `useQuizDraft` hook
+### Testing the draft editor
 
 Recommended plan:
 
 1. Render a test component that calls `useQuizDraft(quizId)` and exposes state and status.
 2. Mock Convex hooks (`useQuery`, `useMutation`) to control `getDraft` and `upsertDraft` responses.
-3. Assertions:
-   - Hydrates initial state from server (or localStorage when newer).
-   - After local edits, a debounced local snapshot is written (~10s) without server calls.
-   - Server autosave runs on the 30s tick, sets status to `saving` then `saved`, updates `lastSavedAt`, and clears `dirty`.
+3. Assertions (server-only autosave):
+   - Hydrates initial state from server `getDraft`.
+   - After local edits, a 3s debounce triggers a cloud `forceSave()`; on success sets status to `saved`, updates `lastSavedAt`, and clears `dirty`.
    - Validation errors from `upsertDraft` set `status = "error"` and preserve `dirty`.
-   - Transient errors trigger retries with backoff without blocking typing.
-   - `forceSave()` triggers an immediate save and sets `saved` on success.
+   - `forceSave()` can be called explicitly before publishing; pass returned `updatedAt` to `publishDraft.expectedUpdatedAt`.
 
 Use Vitest timers (`vi.useFakeTimers()` / `vi.advanceTimersByTime`) to assert debounce/autosave, and `vi.spyOn` to intercept Convex calls.

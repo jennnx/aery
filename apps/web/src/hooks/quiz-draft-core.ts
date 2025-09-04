@@ -1,8 +1,6 @@
 import type { Id } from '@aery/backend/_generated/dataModel';
 import type { QuizDraftPayload } from '@aery/types';
 import { QuizDraftPayloadSchema } from '@aery/types';
-import { writeLocalSnapshot } from '@/hooks/draft-snapshot';
-import { storageKey } from '@/lib/draft-storage';
 
 export type DraftStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -29,7 +27,6 @@ export type CoreSliceActions = {
     quizId: Id<'quizzes'>;
     payload: QuizDraftPayload;
     lastSavedAt?: number;
-    hydratedFrom?: 'server' | 'local' | null;
   }) => void;
   setStatePatch: (patch: Partial<QuizDraftPayload>) => void;
   registerSaver: (fn: SaveFn) => void;
@@ -52,7 +49,7 @@ export const createCoreSlice: CreateCoreSlice = (set, get) => ({
   dirty: false,
   lastSavedAt: undefined,
 
-  init: ({ quizId, payload, lastSavedAt, hydratedFrom }) => {
+  init: ({ quizId, payload, lastSavedAt }) => {
     set(state => {
       state.quizId = quizId as CoreSliceState['quizId'];
       state.draft = payload as CoreSliceState['draft'];
@@ -61,15 +58,6 @@ export const createCoreSlice: CreateCoreSlice = (set, get) => ({
       state.status = 'idle';
       state.error = undefined;
     });
-
-    if (hydratedFrom !== 'local') {
-      writeLocalSnapshot(
-        storageKey(quizId),
-        payload,
-        lastSavedAt ?? Date.now(),
-        (hydratedFrom ?? 'server') as 'local' | 'server'
-      );
-    }
   },
 
   setStatePatch: patch => {
@@ -132,7 +120,6 @@ export const createCoreSlice: CreateCoreSlice = (set, get) => ({
           state.status = 'saved';
           state.error = undefined;
         });
-        writeLocalSnapshot(storageKey(quizId), draft, res.updatedAt, 'server');
         return { success: true, updatedAt: res.updatedAt } as const;
       }
       set(state => {
@@ -165,12 +152,7 @@ export const createCoreSlice: CreateCoreSlice = (set, get) => ({
       state.lastSavedAt = updatedAt;
     });
     if (quizId) {
-      writeLocalSnapshot(
-        storageKey(quizId),
-        payload,
-        updatedAt ?? Date.now(),
-        'server'
-      );
+      // no-op; server is the source of truth
     }
   },
 });

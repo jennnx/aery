@@ -12,8 +12,6 @@ import { createLeadGateSlice } from '@/hooks/quiz-draft-leadgate';
 import type { LogicSliceActions } from '@/hooks/quiz-draft-logic';
 import { createLogicSlice } from '@/hooks/quiz-draft-logic';
 
-export { storageKey } from '@/lib/draft-storage';
-
 export type DraftStoreState = CoreSliceState;
 export type DraftStoreActions = CoreSliceActions &
   QuestionsSliceActions &

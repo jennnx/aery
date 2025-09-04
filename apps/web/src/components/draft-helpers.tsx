@@ -13,7 +13,6 @@ type DraftHelpersProps = {
   dirty: boolean;
   status: string;
   lastSavedAt?: number;
-  storageKey: string;
 };
 
 export default function DraftHelpers({
@@ -23,7 +22,6 @@ export default function DraftHelpers({
   dirty,
   status,
   lastSavedAt,
-  storageKey,
 }: DraftHelpersProps) {
   const onAutofillMinimal = useCallback(async () => {
     const quizType: QuizType = 'product-plan-matcher';
@@ -45,27 +43,7 @@ export default function DraftHelpers({
     }
   }, [state]);
 
-  const localMeta = useMemo(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as {
-        payload?: unknown;
-        updatedAt?: number;
-        source?: string;
-      } | null;
-      if (!parsed) return null;
-      return {
-        source: parsed.source ?? 'unknown',
-        updatedAt: parsed.updatedAt ?? null,
-        payloadBytes: parsed.payload
-          ? new Blob([JSON.stringify(parsed.payload)]).size
-          : 0,
-      };
-    } catch {
-      return null;
-    }
-  }, [storageKey]);
+  // local snapshot panel removed (server-only autosave)
 
   return (
     <div className="border-border/60 mb-4 rounded-md border p-4">
@@ -109,27 +87,7 @@ export default function DraftHelpers({
             </div>
           </div>
         </Card>
-        <Card className="p-3">
-          <div className="text-muted-foreground mb-2 text-xs">
-            Local snapshot
-          </div>
-          <div className="space-y-1 text-sm">
-            <div>
-              <span className="font-medium">Source:</span>{' '}
-              {localMeta?.source ?? '—'}
-            </div>
-            <div>
-              <span className="font-medium">Updated:</span>{' '}
-              {localMeta?.updatedAt
-                ? new Date(localMeta.updatedAt).toLocaleString()
-                : '—'}
-            </div>
-            <div>
-              <span className="font-medium">Payload size:</span>{' '}
-              {localMeta ? `${localMeta.payloadBytes} bytes` : '—'}
-            </div>
-          </div>
-        </Card>
+        {/* Local snapshot panel removed (server is source of truth) */}
       </div>
       <div className="mt-3">
         <pre className="max-h-96 overflow-auto text-xs break-words whitespace-pre-wrap">
