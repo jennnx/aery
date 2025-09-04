@@ -53,7 +53,7 @@ const allowedPromptTokensBase = [
 const createUserTemplateSchema = (allowed: ReadonlyArray<string>) =>
   z
     .string()
-    .max(20000)
+    .max(4000)
     .refine((s: string) => {
       const matches = [...s.matchAll(/\{([^}]+)\}/g)].map(m => m[1] ?? '');
       return matches.every(m => (allowed as ReadonlyArray<string>).includes(m));
@@ -300,7 +300,7 @@ export const EligibilityRuleSchema = z.object({
 
 export const AICheckSchema = z.object({
   questionId: z.string(),
-  prompt: z.string(),
+  prompt: z.string().max(4000),
   model: z.string(),
 });
 
@@ -312,11 +312,82 @@ export const EligibilitySchema = z.object({
 
 export const ScoringSchema = z.object({ mode: ScoringModeSchema });
 
-export const LogicSchema = z.object({
-  quizType: QuizTypeSchema,
-  scoring: ScoringSchema.optional(),
-  eligibility: EligibilitySchema.optional(),
+export const PlanMatcherProductSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z
+    .string()
+    .min(1)
+    .refine(s => /\S/.test(s), {
+      message: 'description must contain at least one non-whitespace character',
+    }),
+  url: z.string().url().optional(),
+  imageUrl: z.string().url().optional(),
 });
+export type PlanMatcherProduct = z.infer<typeof PlanMatcherProductSchema>;
+
+export const PlanMatcherAIRouterSchema = z.discriminatedUnion('mode', [
+  z.object({ mode: z.literal('default') }),
+  z.object({
+    mode: z.literal('custom'),
+    prompt: z
+      .string()
+      .min(1)
+      .max(4000)
+      .refine(s => /\S/.test(s), {
+        message: 'prompt must contain at least one non-whitespace character',
+      }),
+  }),
+]);
+export type PlanMatcherAIRouter = z.infer<typeof PlanMatcherAIRouterSchema>;
+
+export const PlanMatcherLogicSchema = z.object({
+  quizType: z.literal('product-plan-matcher'),
+  products: z
+    .array(PlanMatcherProductSchema)
+    .min(1)
+    .superRefine((prods, ctx) => {
+      const ids = new Set<string>();
+      prods.forEach((p, idx) => {
+        if (ids.has(p.id)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `duplicate product id "${p.id}"`,
+            path: [idx, 'id'],
+          });
+        }
+        ids.add(p.id);
+      });
+    }),
+  aiRouter: PlanMatcherAIRouterSchema,
+});
+export type PlanMatcherLogic = z.infer<typeof PlanMatcherLogicSchema>;
+// Future logic schemas will be added to this union, e.g.:
+// const EligibilityLogicSchema = z.object({ quizType: z.literal('eligibility'), ... });
+const AssessmentBenchmarkLogicSchema = z.object({
+  quizType: z.literal('assessment-benchmark'),
+  // TODO: implement assessment-benchmark logic
+});
+
+export const LogicSchema = z.discriminatedUnion('quizType', [
+  PlanMatcherLogicSchema,
+  AssessmentBenchmarkLogicSchema, // temporary placeholder for tests
+  // EligibilityLogicSchema,
+]);
+
+const PlanMatcherLogicDraftSchema = PlanMatcherLogicSchema.extend({
+  products: PlanMatcherLogicSchema.shape.products.optional(),
+  aiRouter: PlanMatcherLogicSchema.shape.aiRouter.optional(),
+});
+
+const AssessmentBenchmarkLogicDraftSchema = AssessmentBenchmarkLogicSchema;
+
+// Future draft schemas belong here too
+export const LogicDraftSchema = z.discriminatedUnion('quizType', [
+  PlanMatcherLogicDraftSchema,
+  AssessmentBenchmarkLogicDraftSchema, // temporary placeholder for tests
+  // EligibilityLogicSchema,
+]);
 
 // Config (C)
 export const LeadGateSchema = z
@@ -386,7 +457,7 @@ export const LeadScoringSchema = z.object({
       message: 'leadScoring.scale.max must be greater than scale.min',
     }),
   prompt: z.object({
-    system: z.string(),
+    system: z.string().max(4000),
     userTemplate: createUserTemplateSchema([
       ...allowedPromptTokensBase,
       'min',
@@ -413,7 +484,7 @@ export const ConfigSchema = z.object({
 const BaseProductSchema = z.object({
   id: z.string(),
   name: z.string(),
-  shortDescription: z.string().optional(),
+  description: z.string(),
   imageUrl: z.string().url().optional(),
   tags: z.array(z.string()).optional(),
 });
@@ -458,11 +529,8 @@ export type Source = z.infer<typeof SourceSchema>;
 // - Release: immutable snapshot used at runtime; enforces publish-time invariants (e.g., outcomes/prompt presence per mode).
 export const QuizDraftPayloadSchema = z.object({
   Q: z.array(QuestionSchema),
-  L: LogicSchema.extend({
-    // Looser in draft: allow omissions; enforcement happens at publish using release schema
-  }),
+  L: LogicDraftSchema,
   C: ConfigSchema.partial(),
-  products: z.array(ProductSchema).optional(),
   sources: z.array(SourceSchema).optional(),
   // Metadata is strictly-typed in the release schema; in draft allow partial with optional quizType.
   metadata: z
@@ -479,7 +547,6 @@ export const QuizReleasePayloadSchema = z
     Q: z.array(QuestionSchema).min(1),
     L: LogicSchema,
     C: ConfigSchema,
-    products: z.array(ProductSchema).optional(),
     sources: z.array(SourceSchema).optional(),
     metadata: z.object({
       quizType: QuizTypeSchema,

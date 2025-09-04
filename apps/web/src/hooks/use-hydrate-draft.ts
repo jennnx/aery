@@ -37,10 +37,8 @@ export function useHydrateDraft(quizId: Id<'quizzes'>) {
     // undefined == loading, null == resolved and no server data
     if (serverResponse === undefined) return;
     // Require quizType to create a valid default draft. If server/local absent,
-    // fall back to a safe explicit default (assessment-benchmark).
-    const DEFAULT_DRAFT: QuizDraftPayload = createDefaultDraft({
-      quizType: 'assessment-benchmark',
-    });
+    // fall back to a safe explicit default (product-plan-matcher).
+    const DEFAULT_DRAFT: QuizDraftPayload = createDefaultDraft();
 
     const local = readLocalSnapshot(storageKey(quizId));
 

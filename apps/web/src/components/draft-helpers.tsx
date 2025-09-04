@@ -28,7 +28,7 @@ export default function DraftHelpers({
 }: DraftHelpersProps) {
   const onAutofillMinimal = useCallback(async () => {
     const publisher = publishedBy ?? 'dev';
-    const quizType: QuizType = 'assessment-benchmark';
+    const quizType: QuizType = 'product-plan-matcher';
     setState({
       Q: generateSampleQuestions(),
       L: { quizType },

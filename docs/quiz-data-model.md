@@ -6,7 +6,7 @@ Source of truth for payloads, validation, and runtime behavior. Linear quizzes o
 
 ## Lifecycle
 
-- **Draft** (mutable): editor auto-saves a monolithic payload `{ Q, L, C, results?, products?, sources? }`.
+- **Draft** (mutable): editor auto-saves a monolithic payload `{ Q, L, C, sources? }`.
 - **Publish** (verb): snapshot Draft → **Release** (immutable, versioned).
 - **Activate** (verb): set the quiz’s `activeReleaseId` that the runtime serves.
 - **Runtime** reads the **Active Release** only.
@@ -24,17 +24,22 @@ Top-level (conceptual) structure:
 
 ```json
 {
-  "Q": [ /* ordered questions */ ],
+  "Q": [
+    /* ordered questions */
+  ],
   "L": {
-    "results": { "mode": "static-predefined" | "ai-predefined" | "ai-generated" },
-    "scoring": { "mode": "majority" | "points" },
-    "eligibility": {
-      "logic": "AND" | "OR",
-      "rules": [
-        { "questionId": "q5", "op": ">=", "value": 18 },
-        { "questionId": "q7", "op": "in", "value": ["US", "CA"] }
-      ]
-    }
+    "quizType": "product-plan-matcher",
+    "products": [
+      {
+        "id": "p1",
+        "name": "Pro Plan",
+        "description": "Advanced features",
+        "url": "https://...",
+        "imageUrl": "https://..."
+      }
+    ],
+    "aiRouter": { "mode": "default" }
+    // or: { "mode": "custom", "prompt": "Use {answers}, {businessProfile}, {goal}, {products} to pick the best product..." }
   },
   "C": {
     "brandColor": "#4F46E5",
@@ -44,41 +49,30 @@ Top-level (conceptual) structure:
       "required": false,
       "fields": ["email", "name"],
       "leadGateShowBeforeIndex": 2,
-      "marketingConsent": { "label": "I agree to receive updates", "required": false },
+      "marketingConsent": {
+        "label": "I agree to receive updates",
+        "required": false
+      },
       "privacyLink": "https://example.com/privacy"
     },
     "loading": { "aiCopy": "Cooking up your personalized result…" }
   },
-  "results": {
-    "outcomes": [
-      { "id": "o1", "title": "Starter Plan", "markdownBody": "..." },
-      { "id": "o2", "title": "Pro Plan",     "markdownBody": "..." }
-    ],
-    "ineligible": { "title": "Sorry…", "markdownBody": "You don't qualify because…" },
-    "aiPredefined": { "routerPrompt": "Given answers and outcomes, pick the best…" },
-    "aiGenerated": {
-      "prompt": {
-        "system": "You are an expert advisor...",
-        "userTemplate": "Using {answers}, {businessProfile}, and {goal}, write a report..."
-      }
-    }
-  },
-  "products": [],
   "sources": [
     { "url": "https://...", "why": "…", "title": "Mayo Clinic", "snippet": "…" }
   ],
   "metadata": {
+    "quizType": "product-plan-matcher",
     "version": 3,
     "publishedAt": 1733702400000,
     "publishedBy": "user_123",
-    "goal": "generate-leads" // one of: generate-leads | match-product | generate-buzz | determine-eligibility
+    "goal": "match-product" // one of: generate-leads | match-product | generate-buzz | determine-eligibility
   }
 }
 ```
 
 > **Notes**
 >
-> - New: `L.quizType` defines the quiz category (assessment-benchmark, diagnostic, product-plan-matcher, eligibility, personality-quiz, calculator-estimator).
+> - New: `L.quizType` defines the quiz category (currently only `product-plan-matcher`; future types like assessment-benchmark or eligibility will add their own logic schemas).
 > - Results are dynamic by default; legacy `results.*` fields have been removed.
 > - `metadata.goal` must be one of: `generate-leads`, `match-product`, `generate-buzz`, `determine-eligibility`.
 
@@ -316,26 +310,29 @@ Token placeholders allowed in `userTemplate`: `{answers}`, `{businessProfile}`, 
 
 ---
 
-## Products (optional, inline; v0 TBD)
+## PlanMatcher Products (inline in `L`; v0)
 
-For product-match goals, we **inline** a lightweight list (cap \~50). Shape is intentionally flexible for v0. Products help generate an outcome `O`. For predefined modes, authors may also provide per-product output templates.
+For Plan Matcher quizzes, authors define products inside the `L` logic block. Each quiz must include at least one product. Shape is intentionally flexible for v0.
 
 ```json
 {
-  "products": [
-    {
-      "id": "p1",
-      "name": "Pro Plan",
-      "shortDescription": "Advanced features",
-      "price": 49,
-      "billingCycle": "monthly",
-      "ctaUrl": ""
-    }
-  ]
+  "L": {
+    "quizType": "product-plan-matcher",
+    "products": [
+      {
+        "id": "p1",
+        "name": "Pro Plan",
+        "description": "Advanced features",
+        "url": "https://example.com/pro",
+        "imageUrl": "https://cdn.example.com/pro.png"
+      }
+    ],
+    "aiRouter": { "mode": "default" }
+  }
 }
 ```
 
-In **AI-Predefined** or **AI-Generated**, the model can pick a single best product and produce a short “why”. For **Static-Predefined** or **AI-Predefined**, authors may also define per-product output templates used to render result Markdown.
+At runtime the model can pick a single best product and produce a short “why”. Future versions may add per-product output templates.
 
 ---
 
@@ -639,7 +636,7 @@ Publishing must **fail** unless all applicable checks pass:
 
 - Lead gate
 
-  - `leadGate.fields` ⊆ { `email`, `name`, `phone` }
+  - `leadGate.fields` ⊆ { `email`, `name`, `firstName`, `lastName`, `fullName`, `phone`, `address` }
   - `marketingConsent` is boolean; `privacyLink` optional
   - If `enabled` ⇒ `fields.length > 0`
   - If `enabled` ⇒ `leadGateShowBeforeIndex` ∈ `[0, Q.length - 1]` or `null` (for “after last”)

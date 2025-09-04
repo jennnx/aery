@@ -4,7 +4,7 @@ import { useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 
-const DEFAULT_QUIZ_TYPE: QuizType = 'assessment-benchmark';
+const DEFAULT_QUIZ_TYPE: QuizType = 'product-plan-matcher';
 
 export type IdeationConcept = {
   slot: 'best' | 'runner_up' | 'creative';

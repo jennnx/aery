@@ -40,10 +40,7 @@ export const useQuizDraftStore = create<DraftStore>()(
       set as SliceSet<DraftStore>,
       get as SliceGet<DraftStore>
     ),
-    ...createLogicSlice(
-      set as SliceSet<DraftStore>,
-      get as SliceGet<DraftStore>
-    ),
+    ...createLogicSlice(set as SliceSet<DraftStore>),
   }))
 );
 
