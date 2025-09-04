@@ -379,10 +379,29 @@ const AssessmentBenchmarkLogicSchema = z.object({
   // TODO: implement assessment-benchmark logic
 });
 
+const DiagnosticLogicSchema = z.object({
+  quizType: z.literal('diagnostic'),
+});
+
+const EligibilityLogicSchema = z.object({
+  quizType: z.literal('eligibility'),
+});
+
+const PersonalityQuizLogicSchema = z.object({
+  quizType: z.literal('personality-quiz'),
+});
+
+const CalculatorEstimatorLogicSchema = z.object({
+  quizType: z.literal('calculator-estimator'),
+});
+
 export const LogicSchema = z.discriminatedUnion('quizType', [
   PlanMatcherLogicSchema,
   AssessmentBenchmarkLogicSchema, // temporary placeholder for tests
-  // EligibilityLogicSchema,
+  DiagnosticLogicSchema,
+  EligibilityLogicSchema,
+  PersonalityQuizLogicSchema,
+  CalculatorEstimatorLogicSchema,
 ]);
 
 const PlanMatcherLogicDraftSchema = PlanMatcherLogicSchema.extend({
@@ -392,11 +411,22 @@ const PlanMatcherLogicDraftSchema = PlanMatcherLogicSchema.extend({
 
 const AssessmentBenchmarkLogicDraftSchema = AssessmentBenchmarkLogicSchema;
 
+const DiagnosticLogicDraftSchema = DiagnosticLogicSchema;
+
+const EligibilityLogicDraftSchema = EligibilityLogicSchema;
+
+const PersonalityQuizLogicDraftSchema = PersonalityQuizLogicSchema;
+
+const CalculatorEstimatorLogicDraftSchema = CalculatorEstimatorLogicSchema;
+
 // Future draft schemas belong here too
 export const LogicDraftSchema = z.discriminatedUnion('quizType', [
   PlanMatcherLogicDraftSchema,
   AssessmentBenchmarkLogicDraftSchema, // temporary placeholder for tests
-  // EligibilityLogicSchema,
+  DiagnosticLogicDraftSchema,
+  EligibilityLogicDraftSchema,
+  PersonalityQuizLogicDraftSchema,
+  CalculatorEstimatorLogicDraftSchema,
 ]);
 
 // Config (C)
