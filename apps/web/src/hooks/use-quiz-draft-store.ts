@@ -9,13 +9,16 @@ import type { QuestionsSliceActions } from '@/hooks/quiz-draft-questions';
 import { createQuestionsSlice } from '@/hooks/quiz-draft-questions';
 import type { LeadGateSliceActions } from '@/hooks/quiz-draft-leadgate';
 import { createLeadGateSlice } from '@/hooks/quiz-draft-leadgate';
+import type { LogicSliceActions } from '@/hooks/quiz-draft-logic';
+import { createLogicSlice } from '@/hooks/quiz-draft-logic';
 
 export { storageKey } from '@/lib/draft-storage';
 
 export type DraftStoreState = CoreSliceState;
 export type DraftStoreActions = CoreSliceActions &
   QuestionsSliceActions &
-  LeadGateSliceActions;
+  LeadGateSliceActions &
+  LogicSliceActions;
 
 type DraftStore = DraftStoreState & DraftStoreActions;
 
@@ -34,6 +37,10 @@ export const useQuizDraftStore = create<DraftStore>()(
       get as SliceGet<DraftStore>
     ),
     ...createLeadGateSlice(
+      set as SliceSet<DraftStore>,
+      get as SliceGet<DraftStore>
+    ),
+    ...createLogicSlice(
       set as SliceSet<DraftStore>,
       get as SliceGet<DraftStore>
     ),

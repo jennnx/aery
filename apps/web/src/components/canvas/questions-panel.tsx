@@ -43,6 +43,7 @@ export default function QuestionsPanel() {
   const selectedQuestionId = useCanvasStore(s => s.selectedQuestionId);
   const activeTab = useCanvasStore(s => s.activeTab);
   const isLeads = activeTab === 'leads';
+  const isBuild = activeTab === 'build';
   const leadGate = draft?.C?.leadGate;
   const questions: Array<Question> = useMemo(() => draft?.Q ?? [], [draft]);
 
@@ -107,7 +108,7 @@ export default function QuestionsPanel() {
           const question = item.question;
           const questionNumber =
             items.slice(0, idx).filter(it => it.kind === 'question').length + 1;
-          const selected = !isLeads && selectedQuestionId === question.id;
+          const selected = isBuild && selectedQuestionId === question.id;
           return (
             <div
               key={question.id}
@@ -115,9 +116,9 @@ export default function QuestionsPanel() {
                 selected
                   ? 'border border-blue-200 bg-blue-50'
                   : 'hover:bg-gray-50'
-              } ${isLeads ? 'cursor-default' : 'cursor-pointer'}`}
+              } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
               onClick={() => {
-                if (isLeads) {
+                if (!isBuild) {
                   // Jump to Build tab focused on this question
                   jumpToBuildQuestion(question.id);
                 } else {

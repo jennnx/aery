@@ -6,6 +6,7 @@ import { Select } from '@aery/ui/components/select';
 import type { Question } from '@aery/types';
 import { useCanvasStore } from '@/hooks/use-canvas-store';
 import LeadGateSettings from '@/components/canvas/details/lead-gate-settings';
+import LogicSettings from '@/components/canvas/details/logic-settings';
 import SingleSettings from './details/single-settings';
 import MultiSettings from './details/multi-settings';
 import ShortTextSettings from './details/short-text-settings';
@@ -140,10 +141,13 @@ export default function DetailsPanel() {
   const question = useSelectedQuestion();
   const activeTab = useCanvasStore(s => s.activeTab);
   const isLeads = activeTab === 'leads';
+  const isLogic = activeTab === 'logic';
   return (
     <Card className="w-96 overflow-y-auto border-0 bg-white/95 p-4 shadow-lg backdrop-blur">
       {isLeads ? (
         <LeadGateSettings />
+      ) : isLogic ? (
+        <LogicSettings />
       ) : !question ? (
         <EmptyState />
       ) : (
