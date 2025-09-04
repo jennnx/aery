@@ -3,6 +3,8 @@ import type {
   PlanMatcherProduct,
   QuizDraftPayload,
   QuizType,
+  EligibilityAIRouter,
+  EligibilityOutcome,
 } from '@aery/types';
 
 export type LogicSliceActions = {
@@ -10,6 +12,9 @@ export type LogicSliceActions = {
   resetLogicForQuizType: (quizType: QuizType) => void;
   setPlanMatcherProducts: (products: PlanMatcherProduct[]) => void;
   setPlanMatcherAIRouter: (router: PlanMatcherAIRouter) => void;
+  // Eligibility
+  setEligibilityOutcomes: (outcomes: EligibilityOutcome[]) => void;
+  setEligibilityAIRouter: (router: EligibilityAIRouter) => void;
 };
 
 type DraftShape = {
@@ -31,8 +36,8 @@ export const createLogicSlice = (set => ({
       const current = d.L?.quizType;
       if (current === quizType) return;
       // Only set the type flag; caller may reset fully via resetLogicForQuizType.
-      const nextL = { ...(d.L ?? {}), quizType } as QuizDraftPayload['L'];
-      state.draft = { ...d, L: nextL } as QuizDraftPayload;
+      const nextDraft: QuizDraftPayload = { ...d, L: { ...(d.L ?? {}), quizType } };
+      state.draft = nextDraft;
       state.dirty = true;
       state.status = 'idle';
       state.error = undefined;
@@ -42,23 +47,33 @@ export const createLogicSlice = (set => ({
     set(state => {
       const d = state.draft;
       if (!d) return;
-      let nextL: QuizDraftPayload['L'];
-      if (quizType === 'product-plan-matcher') {
-        nextL = {
-          // Casting to the draft union; fields will be validated at publish.
-          quizType: 'product-plan-matcher',
-          products: [],
-          aiRouter: { mode: 'default' },
-        } as unknown as QuizDraftPayload['L'];
-      } else if (quizType === 'assessment-benchmark') {
-        nextL = {
-          quizType: 'assessment-benchmark',
-        } as unknown as QuizDraftPayload['L'];
-      } else {
-        // For not-yet-implemented types, preserve the discriminant only.
-        nextL = { quizType } as unknown as QuizDraftPayload['L'];
-      }
-      state.draft = { ...d, L: nextL } as QuizDraftPayload;
+      const nextDraft: QuizDraftPayload =
+        quizType === 'product-plan-matcher'
+          ? {
+              ...d,
+              L: {
+                quizType: 'product-plan-matcher',
+                products: [],
+                aiRouter: { mode: 'default' },
+              },
+            }
+          : quizType === 'assessment-benchmark'
+            ? { ...d, L: { quizType: 'assessment-benchmark' } }
+            : quizType === 'eligibility'
+              ? {
+                  ...d,
+                  L: {
+                    quizType: 'eligibility',
+                    outcomes: [
+                      { id: 'eligible', name: 'Eligible' },
+                      { id: 'ineligible', name: 'Ineligible' },
+                    ],
+                    aiRouter: { mode: 'default' },
+                    questionOverrides: [],
+                  },
+                }
+              : { ...d, L: { quizType } };
+      state.draft = nextDraft;
       state.dirty = true;
       state.status = 'idle';
       state.error = undefined;
@@ -67,9 +82,9 @@ export const createLogicSlice = (set => ({
   setPlanMatcherProducts: products => {
     set(state => {
       const d = state.draft;
-      if (!d || d.L?.quizType !== 'product-plan-matcher') return;
-      const nextL = { ...(d.L ?? {}), products };
-      state.draft = { ...d, L: nextL };
+      const currentL = d?.L;
+      if (!d || currentL?.quizType !== 'product-plan-matcher') return;
+      state.draft = { ...d, L: { ...currentL, products } };
       state.dirty = true;
       state.status = 'idle';
       state.error = undefined;
@@ -78,12 +93,31 @@ export const createLogicSlice = (set => ({
   setPlanMatcherAIRouter: router => {
     set(state => {
       const d = state.draft;
-      if (!d || d.L?.quizType !== 'product-plan-matcher') return;
-      const nextL = {
-        ...(d.L ?? {}),
-        aiRouter: router,
-      } as QuizDraftPayload['L'];
-      state.draft = { ...d, L: nextL } as QuizDraftPayload;
+      const currentL = d?.L;
+      if (!d || currentL?.quizType !== 'product-plan-matcher') return;
+      state.draft = { ...d, L: { ...currentL, aiRouter: router } };
+      state.dirty = true;
+      state.status = 'idle';
+      state.error = undefined;
+    });
+  },
+  setEligibilityOutcomes: outcomes => {
+    set(state => {
+      const d = state.draft;
+      const currentL = d?.L;
+      if (!d || currentL?.quizType !== 'eligibility') return;
+      state.draft = { ...d, L: { ...currentL, outcomes } };
+      state.dirty = true;
+      state.status = 'idle';
+      state.error = undefined;
+    });
+  },
+  setEligibilityAIRouter: router => {
+    set(state => {
+      const d = state.draft;
+      const currentL = d?.L;
+      if (!d || currentL?.quizType !== 'eligibility') return;
+      state.draft = { ...d, L: { ...currentL, aiRouter: router } };
       state.dirty = true;
       state.status = 'idle';
       state.error = undefined;

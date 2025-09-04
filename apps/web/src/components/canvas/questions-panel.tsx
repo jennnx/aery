@@ -13,6 +13,7 @@ import type { Question } from '@aery/types';
 import { useMemo } from 'react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useCanvasStore } from '@/hooks/use-canvas-store';
+import { Award, SquareTerminal } from 'lucide-react';
 
 function getQuestionTypeIcon(q: Question) {
   if (q.type === 'multi' || q.type === 'single')
@@ -47,7 +48,10 @@ export default function QuestionsPanel() {
   const leadGate = draft?.C?.leadGate;
   const questions: Array<Question> = useMemo(() => draft?.Q ?? [], [draft]);
 
-  type Item = { kind: 'question'; question: Question } | { kind: 'lead' };
+  type Item =
+    | { kind: 'question'; question: Question }
+    | { kind: 'lead' }
+    | { kind: 'results' };
   const items: Array<Item> = useMemo(() => {
     const arr: Array<Item> = questions.map(q => ({
       kind: 'question',
@@ -61,6 +65,8 @@ export default function QuestionsPanel() {
           : Math.max(0, Math.min(arr.length, Number(idxRaw)));
       arr.splice(insertAt, 0, { kind: 'lead' });
     }
+    // Always show Results as the final pseudo-item for logic flows
+    arr.push({ kind: 'results' });
     return arr;
   }, [questions, leadGate?.leadGateShowBeforeIndex]);
 
@@ -73,6 +79,47 @@ export default function QuestionsPanel() {
     <Card className="relative z-10 flex w-80 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
       <div className="flex-1 overflow-y-auto p-2">
         {items.map((item, idx) => {
+          if (item.kind === 'results') {
+            const isLogic = activeTab === 'logic';
+            const quizType = draft?.L?.quizType;
+            const isEligibility = quizType === 'eligibility';
+            return (
+              <div
+                key="results"
+                className={`group mb-2 flex items-center gap-2 rounded-lg p-3 transition-colors ${
+                  isLogic && isEligibility
+                    ? 'border border-emerald-200 bg-emerald-50'
+                    : 'bg-white hover:bg-gray-50'
+                }`}
+                onClick={() => {
+                  if (!isLogic) {
+                    useCanvasStore.getState().setActiveTab('logic');
+                  }
+                  if (isEligibility) {
+                    useCanvasStore.getState().focusLogicResults();
+                  }
+                }}
+              >
+                <GripVertical className="h-4 w-4 text-gray-400" />
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex items-center gap-2">
+                    <span className="text-xs font-medium text-gray-500">
+                      Results
+                    </span>
+                    {!isEligibility && (
+                      <Badge variant="outline" className="text-xs">
+                        {draft?.L?.quizType ?? 'unknown'}
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="truncate text-sm text-gray-700">
+                    Configure outcomes and AI routing
+                  </p>
+                </div>
+                <Award className="h-4 w-4 text-emerald-500" />
+              </div>
+            );
+          }
           if (item.kind === 'lead') {
             return (
               <div
@@ -119,8 +166,13 @@ export default function QuestionsPanel() {
               } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
               onClick={() => {
                 if (!isBuild) {
-                  // Jump to Build tab focused on this question
-                  jumpToBuildQuestion(question.id);
+                  const quizType = draft?.L?.quizType;
+                  if (activeTab === 'logic' && quizType === 'eligibility') {
+                    useCanvasStore.getState().focusLogicQuestion(question.id);
+                  } else {
+                    // Jump to Build tab focused on this question
+                    jumpToBuildQuestion(question.id);
+                  }
                 } else {
                   selectQuestion(question.id);
                 }

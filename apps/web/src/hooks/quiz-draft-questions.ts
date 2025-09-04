@@ -27,6 +27,16 @@ export type QuestionsSliceActions = {
   addOption: (questionId: string, label?: string) => void;
   removeOption: (questionId: string, index: number) => void;
   updateOptionLabel: (questionId: string, index: number, label: string) => void;
+  setOptionOutcome: (
+    questionId: string,
+    index: number,
+    outcomeId: string | null
+  ) => void;
+  setOptionShortCircuit: (
+    questionId: string,
+    index: number,
+    shortCircuit: boolean
+  ) => void;
   setMinSelections: (questionId: string, value: number) => void;
   setMaxSelections: (questionId: string, value: number) => void;
   setLikertMin: (questionId: string, value: number) => void;
@@ -228,6 +238,24 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
       withSingleOrMulti(questionId, q => {
         q.options = q.options.map((o, i) =>
           i === index ? { ...o, label } : o
+        );
+      });
+    },
+
+    setOptionOutcome: (questionId, index, outcomeId) => {
+      withSingleOrMulti(questionId, q => {
+        q.options = q.options.map((o, i) =>
+          i === index
+            ? { ...o, outcomeId: outcomeId ?? undefined }
+            : o
+        );
+      });
+    },
+
+    setOptionShortCircuit: (questionId, index, shortCircuit) => {
+      withSingleOrMulti(questionId, q => {
+        q.options = q.options.map((o, i) =>
+          i === index ? { ...o, shortCircuit } : o
         );
       });
     },

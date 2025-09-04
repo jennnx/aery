@@ -97,6 +97,7 @@ const SingleQuestionSchema = QuestionBaseSchema.extend({
             message: 'label must contain at least one non-whitespace character',
           }),
         outcomeId: z.string().optional(),
+        shortCircuit: z.boolean().optional(),
         points: z.record(z.number()).optional(),
       })
     )
@@ -123,6 +124,7 @@ const MultiQuestionSchema = QuestionBaseSchema.extend({
             message: 'label must contain at least one non-whitespace character',
           }),
         outcomeId: z.string().optional(),
+        shortCircuit: z.boolean().optional(),
         points: z.record(z.number()).optional(),
       })
     )
@@ -383,8 +385,54 @@ const DiagnosticLogicSchema = z.object({
   quizType: z.literal('diagnostic'),
 });
 
+// Eligibility logic (authoring + runtime)
+export const EligibilityOutcomeSchema = z.object({
+  id: z.string(),
+  name: z
+    .string()
+    .min(1)
+    .refine(s => /\S/.test(s), {
+      message: 'name must contain at least one non-whitespace character',
+    }),
+  description: z.string().optional(),
+});
+export type EligibilityOutcome = z.infer<typeof EligibilityOutcomeSchema>;
+
+export const EligibilityAIRouterSchema = z.discriminatedUnion('mode', [
+  z.object({ mode: z.literal('default') }),
+  z.object({
+    mode: z.literal('custom'),
+    prompt: z
+      .string()
+      .min(1)
+      .max(4000)
+      .refine(s => /\S/.test(s), {
+        message: 'prompt must contain at least one non-whitespace character',
+      }),
+  }),
+]);
+export type EligibilityAIRouter = z.infer<typeof EligibilityAIRouterSchema>;
+
+export const EligibilityQuestionOverrideRuleSchema = z.object({
+  op: EligibilityRuleOpSchema,
+  value: z.union([z.string(), z.number(), z.array(z.string())]),
+  outcomeId: z.string(),
+  shortCircuit: z.boolean().optional(),
+});
+
+export const EligibilityQuestionOverrideSchema = z.object({
+  questionId: z.string(),
+  rules: z.array(EligibilityQuestionOverrideRuleSchema),
+});
+
 const EligibilityLogicSchema = z.object({
   quizType: z.literal('eligibility'),
+  outcomes: z
+    .array(EligibilityOutcomeSchema)
+    .min(1, { message: 'at least one outcome must be defined' }),
+  aiRouter: EligibilityAIRouterSchema,
+  // Optional per-question override rules used for non-choice questions or complex mappings
+  questionOverrides: z.array(EligibilityQuestionOverrideSchema).default([]),
 });
 
 const PersonalityQuizLogicSchema = z.object({
@@ -413,7 +461,10 @@ const AssessmentBenchmarkLogicDraftSchema = AssessmentBenchmarkLogicSchema;
 
 const DiagnosticLogicDraftSchema = DiagnosticLogicSchema;
 
-const EligibilityLogicDraftSchema = EligibilityLogicSchema;
+const EligibilityLogicDraftSchema = EligibilityLogicSchema.extend({
+  outcomes: EligibilityLogicSchema.shape.outcomes.optional(),
+  aiRouter: EligibilityLogicSchema.shape.aiRouter.optional(),
+});
 
 const PersonalityQuizLogicDraftSchema = PersonalityQuizLogicSchema;
 

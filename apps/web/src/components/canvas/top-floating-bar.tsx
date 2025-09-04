@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback } from '@aery/ui/components/avatar';
 import { Eye, Upload, ChevronRight } from 'lucide-react';
 import { useCanvasStore } from '@/hooks/use-canvas-store';
 import SaveStatus from '@/components/canvas/save-status';
+import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;
@@ -17,6 +18,8 @@ export default function TopFloatingBar({
 }: Props) {
   const activeTab = useCanvasStore(s => s.activeTab);
   const setActiveTab = useCanvasStore(s => s.setActiveTab);
+  const focusLogicResults = useCanvasStore(s => s.focusLogicResults);
+  const quizType = useQuizDraftStore(s => s.draft?.L?.quizType);
 
   return (
     <div className="absolute top-4 right-4 left-4 z-10 flex items-center justify-between">
@@ -55,6 +58,9 @@ export default function TopFloatingBar({
               v === 'settings'
             ) {
               setActiveTab(v);
+              if (v === 'logic' && quizType === 'eligibility') {
+                focusLogicResults();
+              }
             }
           }}
           className="p-1"
