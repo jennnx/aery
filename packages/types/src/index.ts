@@ -49,6 +49,12 @@ export const QUIZ_TYPE_SHORT_LABELS = {
   'calculator-estimator': 'Calculator',
 } as const satisfies Record<QuizType, string>;
 
+// Quiz types that are on the roadmap but not yet supported for publishing
+export const UNSUPPORTED_QUIZ_TYPES: ReadonlyArray<QuizType> = [
+  'personality-quiz',
+  'calculator-estimator',
+] as const;
+
 // Legacy ResultsMode removed as part of AER-74 migration.
 
 export const ScoringModeSchema = z.enum(['majority', 'points']);
@@ -771,6 +777,15 @@ export const QuizReleasePayloadSchema = z
       },
       ctx: z.RefinementCtx
     ) => {
+      // Block publishing for not-yet-supported quiz types
+      if (UNSUPPORTED_QUIZ_TYPES.includes(val.L.quizType)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['L', 'quizType'],
+          message: 'This quiz type is coming soon and cannot be published yet.',
+        });
+      }
+
       // Lead-gate placement bounds when enabled (unless null => after last question)
       const lead = val.C.leadGate;
       if (lead?.enabled) {

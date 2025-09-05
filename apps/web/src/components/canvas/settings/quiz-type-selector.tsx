@@ -6,10 +6,14 @@ import {
 } from '@aery/ui/components/popover';
 import { Label } from '@aery/ui/components/label';
 import { cn } from '@aery/ui/lib/utils';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import type { QuizType } from '@aery/types';
-import { QUIZ_TYPE_LABELS, QUIZ_TYPE_SHORT_LABELS } from '@aery/types';
+import {
+  QUIZ_TYPE_LABELS,
+  QUIZ_TYPE_SHORT_LABELS,
+  UNSUPPORTED_QUIZ_TYPES,
+} from '@aery/types';
 import {
   BarChart3,
   Stethoscope,
@@ -17,7 +21,18 @@ import {
   CheckCircle2,
   Sparkles,
   Calculator,
+  Clock,
 } from 'lucide-react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@aery/ui/components/tooltip';
+
+//
+// Component-local helpers
+//
 
 type OptionMeta = {
   title: string;
@@ -67,6 +82,65 @@ const ICONS: Record<QuizType, React.ComponentType<{ className?: string }>> = {
   'calculator-estimator': Calculator,
 };
 
+function QuizTypeOption({
+  type,
+  active,
+  disabled,
+  meta,
+  onPick,
+}: {
+  type: QuizType;
+  active: boolean;
+  disabled: boolean;
+  meta: OptionMeta;
+  onPick: (t: QuizType) => void;
+}) {
+  const Icon = ICONS[type];
+  return (
+    <TooltipProvider delayDuration={0}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            className={cn(
+              'hover:bg-accent relative overflow-hidden rounded-md border p-3 text-left transition-colors',
+              active && 'ring-primary ring-2',
+              disabled && 'cursor-not-allowed opacity-50'
+            )}
+            onClick={() => {
+              if (!disabled) onPick(type);
+            }}
+            aria-disabled={disabled}
+          >
+            {disabled && (
+              <div className="absolute top-2 right-2">
+                <Clock className="text-muted-foreground h-3 w-3" aria-hidden />
+                <span className="sr-only">Coming soon</span>
+              </div>
+            )}
+            <div className="mb-2 flex items-center gap-2">
+              <Icon className="h-4 w-4" aria-hidden />
+              <div className="text-sm font-medium">{meta.shortTitle}</div>
+            </div>
+            <div className="text-muted-foreground text-xs">
+              {meta.description}
+            </div>
+          </button>
+        </TooltipTrigger>
+        {disabled && (
+          <TooltipContent
+            className="z-[10000]"
+            side="top"
+            align="center"
+            sideOffset={8}
+          >
+            This quiz type is on our roadmap and will be supported soon.
+          </TooltipContent>
+        )}
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
 export function QuizTypeSelector({
   onRequestChange,
 }: {
@@ -81,6 +155,10 @@ export function QuizTypeSelector({
   };
 
   const current = quizType ?? 'product-plan-matcher';
+  const allTypes = useMemo(
+    () => Object.keys(QUIZ_TYPE_LABELS) as Array<QuizType>,
+    []
+  );
 
   return (
     <div className="space-y-2">
@@ -108,36 +186,20 @@ export function QuizTypeSelector({
                 </div>
               </div>
             </div>
-            {/* No explicit action label; card affordance + label suffice */}
           </Card>
         </PopoverTrigger>
         <PopoverContent className="bg-background z-[9999] w-[520px] rounded-lg border p-3 shadow-xl">
           <div className="grid grid-cols-3 gap-2">
-            {(Object.keys(QUIZ_TYPE_LABELS) as Array<QuizType>).map(key => {
-              const meta = OPTIONS[key];
-              const isActive = key === current;
-              return (
-                <button
-                  key={key}
-                  className={cn(
-                    'hover:bg-accent rounded-md border p-3 text-left transition-colors',
-                    isActive && 'ring-primary ring-2'
-                  )}
-                  onClick={() => onPick(key)}
-                >
-                  <div className="mb-2 flex items-center gap-2">
-                    {(() => {
-                      const Icon = ICONS[key];
-                      return <Icon className="h-4 w-4" aria-hidden />;
-                    })()}
-                    <div className="text-sm font-medium">{meta.shortTitle}</div>
-                  </div>
-                  <div className="text-muted-foreground text-xs">
-                    {meta.description}
-                  </div>
-                </button>
-              );
-            })}
+            {allTypes.map(type => (
+              <QuizTypeOption
+                key={type}
+                type={type}
+                active={type === current}
+                disabled={UNSUPPORTED_QUIZ_TYPES.includes(type)}
+                meta={OPTIONS[type]}
+                onPick={onPick}
+              />
+            ))}
           </div>
         </PopoverContent>
       </Popover>
