@@ -1,14 +1,17 @@
 import type { Id } from '@aery/backend/_generated/dataModel';
 import type { QuizDraftPayload } from '@aery/types';
 import { QuizDraftPayloadSchema } from '@aery/types';
+import type { SliceGet, SliceSet } from '@/hooks/quiz-draft-shared';
+import { DraftStatus } from '@/hooks/quiz-draft-shared';
 
-export type DraftStatus = 'idle' | 'saving' | 'saved' | 'error';
+// DraftStatus is shared across slices; import from shared
 
 export type SaveOk = { ok: true; updatedAt: number };
 export type SaveErr = { ok: false; code?: string; message?: string };
 export type SaveFn = (args: {
   quizId: Id<'quizzes'>;
   payload: QuizDraftPayload;
+  expectedUpdatedAt?: number;
 }) => Promise<SaveOk | SaveErr>;
 
 let registeredSaveFn: SaveFn | null = null;
@@ -37,8 +40,8 @@ export type CoreSliceActions = {
 };
 
 export type CreateCoreSlice = (
-  set: (fn: (state: CoreSliceState & CoreSliceActions) => void) => void,
-  get: () => CoreSliceState & CoreSliceActions
+  set: SliceSet<CoreSliceState & CoreSliceActions>,
+  get: SliceGet<CoreSliceState & CoreSliceActions>
 ) => CoreSliceState & CoreSliceActions;
 
 export const createCoreSlice: CreateCoreSlice = (set, get) => ({
@@ -51,9 +54,9 @@ export const createCoreSlice: CreateCoreSlice = (set, get) => ({
 
   init: ({ quizId, payload, lastSavedAt }) => {
     set(state => {
-      state.quizId = quizId as CoreSliceState['quizId'];
-      state.draft = payload as CoreSliceState['draft'];
-      state.lastSavedAt = lastSavedAt ?? Date.now();
+      state.quizId = quizId;
+      state.draft = payload;
+      state.lastSavedAt = lastSavedAt;
       state.dirty = false;
       state.status = 'idle';
       state.error = undefined;
@@ -63,7 +66,8 @@ export const createCoreSlice: CreateCoreSlice = (set, get) => ({
   setStatePatch: patch => {
     set(state => {
       if (!state.draft) return;
-      state.draft = { ...state.draft, ...patch } as QuizDraftPayload;
+      // Avoid cloning whole draft; mutate in place under Immer
+      Object.assign(state.draft, patch);
       state.dirty = true;
       state.status = 'idle';
       state.error = undefined;
@@ -112,9 +116,15 @@ export const createCoreSlice: CreateCoreSlice = (set, get) => ({
       state.error = undefined;
     });
     try {
-      const res = await registeredSaveFn({ quizId, payload: draft });
+      const res = await registeredSaveFn({
+        quizId,
+        payload: draft,
+        expectedUpdatedAt: get().lastSavedAt,
+      });
       if (res.ok) {
         set(state => {
+          // Ignore stale acknowledgements
+          if (state.lastSavedAt && res.updatedAt < state.lastSavedAt) return;
           state.lastSavedAt = res.updatedAt;
           state.dirty = false;
           state.status = 'saved';
@@ -143,16 +153,12 @@ export const createCoreSlice: CreateCoreSlice = (set, get) => ({
   },
 
   resetToServer: (payload, updatedAt) => {
-    const { quizId } = get();
     set(state => {
-      state.draft = payload as CoreSliceState['draft'];
+      state.draft = payload;
       state.dirty = false;
       state.status = 'idle';
       state.error = undefined;
-      state.lastSavedAt = updatedAt;
+      if (typeof updatedAt === 'number') state.lastSavedAt = updatedAt;
     });
-    if (quizId) {
-      // no-op; server is the source of truth
-    }
   },
 });

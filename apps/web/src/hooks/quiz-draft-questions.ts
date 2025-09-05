@@ -11,8 +11,17 @@ import type {
   ShortTextNumberValidation,
   ShortTextTextValidation,
 } from '@/lib/quiz-question-utils';
-// (avoid importing the store here to prevent circular dependencies)
+import { mutateDraft } from '@/hooks/quiz-draft-shared';
+import type {
+  SliceGet,
+  SliceSet,
+  SliceStoreBase,
+} from '@/hooks/quiz-draft-shared';
+// (avoid importing the store itself here to prevent circular dependencies)
 
+/**
+ * Public actions for the Questions slice. Keep names stable; UI relies on them.
+ */
 export type QuestionsSliceActions = {
   addQuestion: (
     kind: 'single' | 'multi' | 'likert' | 'shortText'
@@ -50,33 +59,27 @@ export type QuestionsSliceActions = {
   setNumberInteger: (questionId: string, integer: boolean) => void;
 };
 
-type DraftShape = {
-  draft: { Q?: Array<Question> } | null;
-  dirty: boolean;
-  status: string;
-  error?: string;
-};
-
-export type CreateQuestionsSlice = (
-  set: (fn: (state: DraftShape) => void) => void,
-  get: () => DraftShape
-) => QuestionsSliceActions;
-
-export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
+/**
+ * Factory that builds the Questions slice using the provided set/get from the bound store.
+ * Uses Immer via the bound store and shared helpers for consistent mutation flags.
+ */
+export const createQuestionsSlice = <
+  TState extends SliceStoreBase & {
+    draft: (SliceStoreBase['draft'] & { Q?: Array<Question> }) | null;
+  },
+>(
+  set: SliceSet<TState>,
+  get: SliceGet<TState>
+): QuestionsSliceActions => {
   // Local helper to mutate a specific question using the slice's set/get
   const withQuestion = (
     questionId: string,
     fn: (q: Question) => void
   ): void => {
-    set(state => {
-      const d = state.draft;
-      if (!d) return;
-      const q = (d.Q ?? []).find((x: Question) => x.id === questionId);
+    mutateDraft(set, (state, draft) => {
+      const q = (draft.Q ?? []).find((x: Question) => x.id === questionId);
       if (!q) return;
       fn(q);
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   };
 
@@ -94,18 +97,10 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
 
   return {
     addQuestion: kind => {
-      const { draft } = get();
-      if (!draft) return null;
+      if (!get().draft) return null;
       const id = generateQuestionId();
-      set(state => {
-        if (!state.draft) return;
-        state.draft.Q = [
-          ...(state.draft.Q ?? []),
-          createDefaultQuestion(kind, id),
-        ];
-        state.dirty = true;
-        state.status = 'idle';
-        state.error = undefined;
+      mutateDraft(set, (state, draft) => {
+        draft.Q = [...(draft.Q ?? []), createDefaultQuestion(kind, id)];
       });
       return id;
     },
@@ -123,14 +118,10 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
     },
 
     updateQuestionType: (questionId, target, opts) => {
-      set(state => {
-        const ds = state.draft;
-        if (!ds) return;
-        const idx = (ds.Q ?? []).findIndex(
-          (q: Question) => q.id === questionId
-        );
+      mutateDraft(set, (state, draft) => {
+        const idx = (draft.Q ?? []).findIndex(q => q.id === questionId);
         if (idx < 0) return;
-        const q = (ds.Q ?? [])[idx]! as Question;
+        const q = (draft.Q ?? [])[idx]!;
 
         const carry = {
           id: q.id,
@@ -140,65 +131,66 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
         } as const;
 
         if (target === 'single' || target === 'multi') {
-          const existingOptions: Array<{ id: string; label: string }> =
+          const existingOptions: Array<{
+            id: string;
+            label: string;
+            outcomeId?: string;
+            shortCircuit?: boolean;
+          }> =
             isSingle(q) || isMulti(q)
-              ? q.options.map(o => ({ id: o.id, label: o.label }))
+              ? q.options.map(o => ({
+                  id: o.id,
+                  label: o.label,
+                  outcomeId: o.outcomeId,
+                  shortCircuit: o.shortCircuit,
+                }))
               : [
-                  { id: `${Date.now()}-1`, label: 'Option 1' },
-                  { id: `${Date.now()}-2`, label: 'Option 2' },
+                  { id: generateQuestionId(), label: 'Option 1' },
+                  { id: generateQuestionId(), label: 'Option 2' },
                 ];
           if (target === 'multi' || opts?.multiple) {
-            const maxSelections = Math.max(
-              1,
-              Math.min(existingOptions.length, 2)
-            );
-            (ds.Q ?? [])[idx] = {
+            const cap = existingOptions.length;
+            const maxSelections = cap === 0 ? 0 : Math.max(1, Math.min(cap, 2));
+            (draft.Q ?? [])[idx] = {
               ...carry,
               type: 'multi',
               validation: { minSelections: 0, maxSelections },
               options: existingOptions,
-            } as Question;
+            };
           } else {
-            (ds.Q ?? [])[idx] = {
+            (draft.Q ?? [])[idx] = {
               ...carry,
               type: 'single',
               options: existingOptions,
-            } as Question;
+            };
           }
         } else if (target === 'likert') {
-          (ds.Q ?? [])[idx] = {
+          (draft.Q ?? [])[idx] = {
             ...carry,
             type: 'likert',
             validation: { min: 1, max: 5 },
-          } as Question;
+          };
         } else if (target === 'shortText') {
-          const asText: Question = {
+          (draft.Q ?? [])[idx] = {
             ...carry,
             type: 'shortText',
             subtype: 'text',
             validation: { minLength: 0, maxLength: 280 },
-          } as Question;
-          (ds.Q ?? [])[idx] = asText;
+          };
         }
-        state.dirty = true;
-        state.status = 'idle';
-        state.error = undefined;
       });
     },
 
     addOption: (questionId, label = 'Option') => {
       withSingleOrMulti(questionId, q => {
-        const optId =
-          typeof crypto !== 'undefined' && 'randomUUID' in crypto
-            ? (crypto as unknown as { randomUUID: () => string }).randomUUID()
-            : generateQuestionId();
+        const optId = generateQuestionId();
         q.options = [...q.options, { id: optId, label }];
         if (isMulti(q)) {
           const cap = q.options.length;
-          const max = Math.max(
-            1,
-            Math.min(q.validation?.maxSelections ?? cap, cap)
-          );
+          const max =
+            cap === 0
+              ? 0
+              : Math.max(1, Math.min(q.validation?.maxSelections ?? cap, cap));
           const min = Math.max(
             0,
             Math.min(q.validation?.minSelections ?? 0, max)
@@ -217,10 +209,10 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
         q.options = q.options.filter((_, i) => i !== index);
         if (isMulti(q)) {
           const cap = q.options.length;
-          const max = Math.max(
-            1,
-            Math.min(q.validation?.maxSelections ?? cap, cap)
-          );
+          const max =
+            cap === 0
+              ? 0
+              : Math.max(1, Math.min(q.validation?.maxSelections ?? cap, cap));
           const min = Math.max(
             0,
             Math.min(q.validation?.minSelections ?? 0, max)
@@ -279,7 +271,8 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
       withQuestion(questionId, q => {
         if (!isMulti(q)) return;
         const cap = q.options.length;
-        const max = Math.max(1, Math.min(Math.floor(value), cap));
+        const max =
+          cap === 0 ? 0 : Math.max(1, Math.min(Math.floor(value), cap));
         const min = Math.max(
           0,
           Math.min(Math.floor(q.validation?.minSelections ?? 0), max)
@@ -317,9 +310,7 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
       withQuestion(questionId, q => {
         if (!isShortText(q)) return;
         q.subtype = subtype;
-        const v =
-          (q as unknown as { validation?: Record<string, unknown> })
-            .validation ?? {};
+        const v = q.validation ?? {};
         q.validation =
           subtype === 'text'
             ? {
@@ -339,17 +330,15 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
       withQuestion(questionId, q => {
         if (!isShortText(q) || q.subtype !== 'text') return;
         const min = Math.max(0, Math.floor(value));
+        const prev = q.validation ?? {};
         const max = Math.max(
           min,
-          Math.floor(
-            (q as unknown as { validation?: { maxLength?: number } }).validation
-              ?.maxLength ?? 280
-          )
+          Math.floor((prev.maxLength as number | undefined) ?? 280)
         );
         const nextValidation: ShortTextTextValidation = {
-          ...(q.validation as Partial<ShortTextTextValidation>),
           minLength: min,
           maxLength: max,
+          pattern: prev.pattern as string | undefined,
         };
         q.validation = nextValidation;
       });
@@ -359,20 +348,15 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
       withQuestion(questionId, q => {
         if (!isShortText(q) || q.subtype !== 'text') return;
         const max = Math.max(0, Math.floor(value));
+        const prev = q.validation ?? {};
         const min = Math.max(
           0,
-          Math.min(
-            Math.floor(
-              (q as unknown as { validation?: { minLength?: number } })
-                .validation?.minLength ?? 0
-            ),
-            max
-          )
+          Math.min(Math.floor((prev.minLength as number | undefined) ?? 0), max)
         );
         const nextValidation: ShortTextTextValidation = {
-          ...(q.validation as Partial<ShortTextTextValidation>),
           minLength: min,
           maxLength: max,
+          pattern: prev.pattern as string | undefined,
         };
         q.validation = nextValidation;
       });
@@ -381,11 +365,15 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
     setTextPattern: (questionId, pattern) => {
       withQuestion(questionId, q => {
         if (!isShortText(q) || q.subtype !== 'text') return;
-        const current = q.validation as Partial<ShortTextTextValidation>;
+        const current = q.validation ?? {};
         const min =
-          typeof current.minLength === 'number' ? current.minLength : 0;
+          typeof current.minLength === 'number'
+            ? (current.minLength as number)
+            : 0;
         const max =
-          typeof current.maxLength === 'number' ? current.maxLength : 280;
+          typeof current.maxLength === 'number'
+            ? (current.maxLength as number)
+            : 280;
         const nextValidation: ShortTextTextValidation = {
           minLength: min,
           maxLength: max,
@@ -398,18 +386,16 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
     setNumberMinValue: (questionId, value) => {
       withQuestion(questionId, q => {
         if (!isShortText(q) || q.subtype !== 'number') return;
-        const currentMax = (
-          q as unknown as { validation?: { maxValue?: number } }
-        ).validation?.maxValue;
+        const currentMax = q.validation?.maxValue;
         const min = typeof value === 'number' ? value : undefined;
         const max =
           typeof currentMax === 'number' && typeof min === 'number'
             ? Math.max(min, currentMax)
             : currentMax;
         const nextValidation: ShortTextNumberValidation = {
-          ...(q.validation as Partial<ShortTextNumberValidation>),
           minValue: min,
           maxValue: max,
+          integer: q.validation?.integer,
         };
         q.validation = nextValidation;
       });
@@ -418,18 +404,16 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
     setNumberMaxValue: (questionId, value) => {
       withQuestion(questionId, q => {
         if (!isShortText(q) || q.subtype !== 'number') return;
-        const currentMin = (
-          q as unknown as { validation?: { minValue?: number } }
-        ).validation?.minValue;
+        const currentMin = q.validation?.minValue;
         const max = typeof value === 'number' ? value : undefined;
         const min =
           typeof currentMin === 'number' && typeof max === 'number'
             ? Math.min(currentMin, max)
             : currentMin;
         const nextValidation: ShortTextNumberValidation = {
-          ...(q.validation as Partial<ShortTextNumberValidation>),
           minValue: min,
           maxValue: max,
+          integer: q.validation?.integer,
         };
         q.validation = nextValidation;
       });
@@ -439,7 +423,8 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
       withQuestion(questionId, q => {
         if (!isShortText(q) || q.subtype !== 'number') return;
         const nextValidation: ShortTextNumberValidation = {
-          ...(q.validation as Partial<ShortTextNumberValidation>),
+          minValue: q.validation?.minValue,
+          maxValue: q.validation?.maxValue,
           integer,
         };
         q.validation = nextValidation;

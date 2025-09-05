@@ -12,6 +12,9 @@ import type {
   AssessmentBenchmarkBenchmark,
 } from '@aery/types';
 import { LogicDraftSchema } from '@aery/types';
+import { mutateDraft } from '@/hooks/quiz-draft-shared';
+
+const MAX_BENCHMARKS = 8 as const;
 
 export type LogicSliceActions = {
   setQuizType: (quizType: QuizType) => void;
@@ -47,74 +50,106 @@ export type LogicSliceActions = {
   removeEligibilityRule: (questionId: string, ruleIndex: number) => void;
 };
 
-type DraftShape = {
-  draft: QuizDraftPayload | null;
-  dirty: boolean;
-  status: string;
-  error?: string;
-};
-
-export type CreateLogicSlice = (
-  set: (fn: (state: DraftShape) => void) => void
-) => LogicSliceActions;
-
-export const createLogicSlice = (set => ({
+/**
+ * Factory that builds the Logic slice using the provided set.
+ */
+export const createLogicSlice = (
+  set: (
+    fn: (state: {
+      draft: QuizDraftPayload | null;
+      dirty: boolean;
+      status: string;
+      error?: string;
+    }) => void
+  ) => void
+): LogicSliceActions => ({
   setQuizType: quizType => {
-    set(state => {
-      const d = state.draft;
-      if (!d) return;
+    mutateDraft(set, (state, d) => {
       const current = d.L?.quizType;
       if (current === quizType) return;
-      // Only set the type flag; caller may reset fully via resetLogicForQuizType.
       const baseL = d.L ?? {};
       let nextL: QuizDraftPayload['L'];
-      if (quizType === 'eligibility') {
-        nextL = {
-          quizType: 'eligibility',
-          outcomes: (d.L?.quizType === 'eligibility' && d.L.outcomes) || [
-            { id: 'eligible', name: 'Eligible' },
-            { id: 'ineligible', name: 'Ineligible' },
-          ],
-          aiRouter: (d.L?.quizType === 'eligibility' && d.L.aiRouter) || {
-            mode: 'default',
-          },
-          questionOverrides:
-            (d.L?.quizType === 'eligibility' && d.L.questionOverrides) || [],
-        };
-      } else if (quizType === 'product-plan-matcher') {
-        nextL = {
-          quizType: 'product-plan-matcher',
-          products:
-            d.L?.quizType === 'product-plan-matcher' ? d.L.products : [],
-          aiRouter:
-            (d.L?.quizType === 'product-plan-matcher' && d.L.aiRouter) ||
-            ({ mode: 'default' } as const),
-        };
-      } else if (quizType === 'assessment-benchmark') {
-        const prev = d.L?.quizType === 'assessment-benchmark' ? d.L : undefined;
-        const parsed = LogicDraftSchema.parse({
-          quizType: 'assessment-benchmark',
-          benchmarks: prev?.benchmarks,
-          outputTemplate: prev?.outputTemplate,
-          synthesisPrompt: prev?.synthesisPrompt,
-        }) as Extract<
-          QuizDraftPayload['L'],
-          { quizType: 'assessment-benchmark' }
-        >;
-        nextL = parsed;
-      } else {
-        nextL = { ...baseL, quizType } as QuizDraftPayload['L'];
+      switch (quizType) {
+        case 'eligibility': {
+          nextL = {
+            quizType: 'eligibility',
+            outcomes: (d.L?.quizType === 'eligibility' && d.L.outcomes) || [
+              { id: 'eligible', name: 'Eligible' },
+              { id: 'ineligible', name: 'Ineligible' },
+            ],
+            aiRouter:
+              (d.L?.quizType === 'eligibility' && d.L.aiRouter) ||
+              ({ mode: 'default' } as const),
+            questionOverrides:
+              (d.L?.quizType === 'eligibility' && d.L.questionOverrides) || [],
+          } as const;
+          break;
+        }
+        case 'product-plan-matcher': {
+          nextL = {
+            quizType: 'product-plan-matcher',
+            products:
+              d.L?.quizType === 'product-plan-matcher' ? d.L.products : [],
+            aiRouter:
+              (d.L?.quizType === 'product-plan-matcher' && d.L.aiRouter) ||
+              ({ mode: 'default' } as const),
+          } as const;
+          break;
+        }
+        case 'assessment-benchmark': {
+          const prev =
+            d.L?.quizType === 'assessment-benchmark' ? d.L : undefined;
+          const candidate = {
+            quizType: 'assessment-benchmark',
+            benchmarks: prev?.benchmarks,
+            outputTemplate: prev?.outputTemplate,
+            synthesisPrompt: prev?.synthesisPrompt,
+          } as const;
+          const result = LogicDraftSchema.safeParse(candidate);
+          nextL = (result.success
+            ? result.data
+            : {
+                quizType: 'assessment-benchmark',
+                benchmarks: [],
+                synthesisPrompt: undefined,
+                outputTemplate: 'scorecard-table',
+              }) as Extract<
+            QuizDraftPayload['L'],
+            { quizType: 'assessment-benchmark' }
+          >;
+          break;
+        }
+        case 'diagnostic': {
+          nextL = { quizType: 'diagnostic' } as const as Extract<
+            QuizDraftPayload['L'],
+            { quizType: 'diagnostic' }
+          >;
+          break;
+        }
+        case 'personality-quiz': {
+          nextL = { quizType: 'personality-quiz' } as const as Extract<
+            QuizDraftPayload['L'],
+            { quizType: 'personality-quiz' }
+          >;
+          break;
+        }
+        case 'calculator-estimator': {
+          nextL = { quizType: 'calculator-estimator' } as const as Extract<
+            QuizDraftPayload['L'],
+            { quizType: 'calculator-estimator' }
+          >;
+          break;
+        }
+        default: {
+          const _exhaustive: never = quizType;
+          return _exhaustive;
+        }
       }
       state.draft = { ...d, L: nextL };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   },
   resetLogicForQuizType: quizType => {
-    set(state => {
-      const d = state.draft;
-      if (!d) return;
+    mutateDraft(set, (state, d) => {
       const nextDraft: QuizDraftPayload =
         quizType === 'product-plan-matcher'
           ? {
@@ -122,7 +157,7 @@ export const createLogicSlice = (set => ({
               L: {
                 quizType: 'product-plan-matcher',
                 products: [],
-                aiRouter: { mode: 'default' },
+                aiRouter: { mode: 'default' } as const,
               },
             }
           : quizType === 'assessment-benchmark'
@@ -131,15 +166,24 @@ export const createLogicSlice = (set => ({
                 L: ((): Extract<
                   QuizDraftPayload['L'],
                   { quizType: 'assessment-benchmark' }
-                > =>
-                  LogicDraftSchema.parse({
+                > => {
+                  const result = LogicDraftSchema.safeParse({
                     quizType: 'assessment-benchmark',
-                  }) as Extract<
+                  });
+                  return (result.success
+                    ? result.data
+                    : {
+                        quizType: 'assessment-benchmark',
+                        benchmarks: [],
+                        synthesisPrompt: undefined,
+                        outputTemplate: 'scorecard-table',
+                      }) as Extract<
                     QuizDraftPayload['L'],
                     { quizType: 'assessment-benchmark' }
-                  >)(),
+                  >;
+                })(),
               }
-            : quizType === 'eligibility'
+          : quizType === 'eligibility'
               ? {
                   ...d,
                   L: {
@@ -148,51 +192,44 @@ export const createLogicSlice = (set => ({
                       { id: 'eligible', name: 'Eligible' },
                       { id: 'ineligible', name: 'Ineligible' },
                     ],
-                    aiRouter: { mode: 'default' },
+                    aiRouter: { mode: 'default' } as const,
                     questionOverrides: [],
                   },
                 }
-              : { ...d, L: { quizType } };
+              : quizType === 'diagnostic'
+                ? { ...d, L: { quizType: 'diagnostic' } }
+                : quizType === 'personality-quiz'
+                  ? { ...d, L: { quizType: 'personality-quiz' } }
+                  : quizType === 'calculator-estimator'
+                    ? { ...d, L: { quizType: 'calculator-estimator' } }
+                    : { ...d, L: { quizType } };
       state.draft = nextDraft;
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   },
   setPlanMatcherProducts: products => {
-    set(state => {
-      const d = state.draft;
-      const currentL = d?.L;
-      if (!d || currentL?.quizType !== 'product-plan-matcher') return;
+    mutateDraft(set, (state, d) => {
+      const currentL = d.L;
+      if (currentL?.quizType !== 'product-plan-matcher') return;
       state.draft = { ...d, L: { ...currentL, products } };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   },
   setPlanMatcherAIRouter: router => {
-    set(state => {
-      const d = state.draft;
-      const currentL = d?.L;
-      if (!d || currentL?.quizType !== 'product-plan-matcher') return;
+    mutateDraft(set, (state, d) => {
+      const currentL = d.L;
+      if (currentL?.quizType !== 'product-plan-matcher') return;
       state.draft = { ...d, L: { ...currentL, aiRouter: router } };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   },
   setEligibilityOutcomes: outcomes => {
-    set(state => {
-      const d = state.draft;
-      const currentL = d?.L;
-      if (!d || currentL?.quizType !== 'eligibility') return;
+    mutateDraft(set, (state, d) => {
+      const currentL = d.L;
+      if (currentL?.quizType !== 'eligibility') return;
       const prevIds = new Set((currentL.outcomes ?? []).map(o => o.id));
       const nextIds = new Set(outcomes.map(o => o.id));
       const removed = new Set(
         Array.from(prevIds).filter(id => !nextIds.has(id))
       );
 
-      // Clear option-level outcome references
       const nextQ = (d.Q ?? []).map(q => {
         if (q.type !== 'single' && q.type !== 'multi') return q;
         const options = (q.options ?? []).map(opt =>
@@ -203,7 +240,6 @@ export const createLogicSlice = (set => ({
         return { ...q, options };
       });
 
-      // Clear rule-level outcome references and drop overrides that become empty
       const nextOverrides: EligibilityQuestionOverride[] = (
         currentL.questionOverrides ?? []
       )
@@ -218,27 +254,19 @@ export const createLogicSlice = (set => ({
         Q: nextQ,
         L: { ...currentL, outcomes, questionOverrides: nextOverrides },
       };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   },
   setEligibilityAIRouter: router => {
-    set(state => {
-      const d = state.draft;
-      const currentL = d?.L;
-      if (!d || currentL?.quizType !== 'eligibility') return;
+    mutateDraft(set, (state, d) => {
+      const currentL = d.L;
+      if (currentL?.quizType !== 'eligibility') return;
       state.draft = { ...d, L: { ...currentL, aiRouter: router } };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   },
   // ===== Assessment / Benchmark actions =====
   addBenchmark: () => {
-    set(state => {
-      const d = state.draft;
-      if (!d || (d.L?.quizType ?? '') !== 'assessment-benchmark') return;
+    mutateDraft(set, (state, d) => {
+      if ((d.L?.quizType ?? '') !== 'assessment-benchmark') return;
       type AssessmentBenchmarkLDraft = Extract<
         QuizDraftPayload['L'],
         { quizType: 'assessment-benchmark' }
@@ -247,7 +275,7 @@ export const createLogicSlice = (set => ({
       const bms: AssessmentBenchmarkBenchmark[] = Array.isArray(L.benchmarks)
         ? (L.benchmarks as AssessmentBenchmarkBenchmark[])
         : [];
-      if (bms.length >= 8) return; // enforce UI limit
+      if (bms.length >= MAX_BENCHMARKS) return;
       const id = `bm_${nanoid(8)}`;
       const next: AssessmentBenchmarkBenchmark = {
         id,
@@ -267,15 +295,11 @@ export const createLogicSlice = (set => ({
             L.outputTemplate as AssessmentBenchmarkLogic['outputTemplate'],
         },
       };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   },
   updateBenchmark: benchmark => {
-    set(state => {
-      const draft = state.draft;
-      if (!draft || draft.L?.quizType !== 'assessment-benchmark') return;
+    mutateDraft(set, (state, draft) => {
+      if (draft.L?.quizType !== 'assessment-benchmark') return;
       type AssessmentBenchmarkLDraft = Extract<
         QuizDraftPayload['L'],
         { quizType: 'assessment-benchmark' }
@@ -290,16 +314,12 @@ export const createLogicSlice = (set => ({
         ...draft,
         L: { ...logic, benchmarks: updatedBenchmarks },
       };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   },
   upsertEligibilityOverride: override => {
-    set(state => {
-      const d = state.draft;
-      const currentL = d?.L;
-      if (!d || currentL?.quizType !== 'eligibility') return;
+    mutateDraft(set, (state, d) => {
+      const currentL = d.L;
+      if (currentL?.quizType !== 'eligibility') return;
       const list: EligibilityQuestionOverride[] =
         currentL.questionOverrides ?? [];
       const idx = list.findIndex(o => o.questionId === override.questionId);
@@ -317,32 +337,20 @@ export const createLogicSlice = (set => ({
                 normalizedRules.length > 0 ? normalizedRules : list[idx]!.rules,
             }
           : { ...override, rules: normalizedRules };
-      // Only include merged override if it has at least one rule. If updating and rules become empty, drop the entry.
       const next: EligibilityQuestionOverride[] = (() => {
         const hasRules = (merged.rules ?? []).length > 0;
-        if (idx >= 0) {
-          if (!hasRules) return list.filter((_, i) => i !== idx);
-          return list.map((o, i) => (i === idx ? merged : o));
-        }
-        if (!hasRules) return list;
-        return [...list, merged];
+        if (idx >= 0)
+          return hasRules
+            ? list.map((o, i) => (i === idx ? merged : o))
+            : list.filter((_, i) => i !== idx);
+        return hasRules ? [...list, merged] : list;
       })();
-      state.draft = {
-        ...d,
-        L: {
-          ...currentL,
-          questionOverrides: next,
-        },
-      };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
+      state.draft = { ...d, L: { ...currentL, questionOverrides: next } };
     });
   },
   removeBenchmark: id => {
-    set(state => {
-      const d = state.draft;
-      if (!d || d.L?.quizType !== 'assessment-benchmark') return;
+    mutateDraft(set, (state, d) => {
+      if (d.L?.quizType !== 'assessment-benchmark') return;
       type AssessmentBenchmarkLDraft = Extract<
         QuizDraftPayload['L'],
         { quizType: 'assessment-benchmark' }
@@ -352,34 +360,20 @@ export const createLogicSlice = (set => ({
         []) as AssessmentBenchmarkBenchmark[];
       const next = bms.filter(b => b.id !== id);
       state.draft = { ...d, L: { ...L, benchmarks: next } };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   },
   removeEligibilityOverride: questionId => {
-    set(state => {
-      const d = state.draft;
-      const currentL = d?.L;
-      if (!d || currentL?.quizType !== 'eligibility') return;
+    mutateDraft(set, (state, d) => {
+      const currentL = d.L;
+      if (currentL?.quizType !== 'eligibility') return;
       const list = currentL.questionOverrides ?? [];
       const next = list.filter(o => o.questionId !== questionId);
-      state.draft = {
-        ...d,
-        L: {
-          ...currentL,
-          questionOverrides: next,
-        },
-      };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
+      state.draft = { ...d, L: { ...currentL, questionOverrides: next } };
     });
   },
   assignQuestionToBenchmark: (benchmarkId, questionId) => {
-    set(state => {
-      const d = state.draft;
-      if (!d || d.L?.quizType !== 'assessment-benchmark') return;
+    mutateDraft(set, (state, d) => {
+      if (d.L?.quizType !== 'assessment-benchmark') return;
       type AssessmentBenchmarkLDraft = Extract<
         QuizDraftPayload['L'],
         { quizType: 'assessment-benchmark' }
@@ -395,16 +389,12 @@ export const createLogicSlice = (set => ({
         return { ...b, associatedQuestions: Array.from(setIds) };
       });
       state.draft = { ...d, L: { ...L, benchmarks: next } };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
     });
   },
   addEligibilityRule: (questionId, rule) => {
-    set(state => {
-      const d = state.draft;
-      const currentL = d?.L;
-      if (!d || currentL?.quizType !== 'eligibility') return;
+    mutateDraft(set, (state, d) => {
+      const currentL = d.L;
+      if (currentL?.quizType !== 'eligibility') return;
       const list: EligibilityQuestionOverride[] =
         currentL.questionOverrides ?? [];
       const idx = list.findIndex(o => o.questionId === questionId);
@@ -418,54 +408,34 @@ export const createLogicSlice = (set => ({
         outcomeId: rule.outcomeId ?? fallbackOutcomeId,
         shortCircuit: Boolean(rule.shortCircuit),
       };
-      if (!normalizedRule.outcomeId) return; // cannot add without an outcome
+      if (!normalizedRule.outcomeId) return;
       const rules: EligibilityQuestionOverrideRule[] = [
         ...(base.rules ?? []),
         normalizedRule,
       ];
-      const updated: EligibilityQuestionOverride = {
-        ...base,
-        rules,
-      };
+      const updated: EligibilityQuestionOverride = { ...base, rules };
       const next: EligibilityQuestionOverride[] =
         idx >= 0
           ? list.map((o, i) => (i === idx ? updated : o))
           : [...list, updated];
-      state.draft = {
-        ...d,
-        L: {
-          ...currentL,
-          questionOverrides: next,
-        },
-      };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
+      state.draft = { ...d, L: { ...currentL, questionOverrides: next } };
     });
   },
   setSynthesisPrompt: prompt => {
-    set(state => {
-      const d = state.draft;
-      if (!d || d.L?.quizType !== 'assessment-benchmark') return;
+    mutateDraft(set, (state, d) => {
+      if (d.L?.quizType !== 'assessment-benchmark') return;
       type AssessmentBenchmarkLDraft = Extract<
         QuizDraftPayload['L'],
         { quizType: 'assessment-benchmark' }
       >;
       const L = d.L as AssessmentBenchmarkLDraft;
-      state.draft = {
-        ...d,
-        L: { ...L, synthesisPrompt: prompt },
-      };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
+      state.draft = { ...d, L: { ...L, synthesisPrompt: prompt } };
     });
   },
   updateEligibilityRule: (questionId, ruleIndex, patch) => {
-    set(state => {
-      const d = state.draft;
-      const currentL = d?.L;
-      if (!d || currentL?.quizType !== 'eligibility') return;
+    mutateDraft(set, (state, d) => {
+      const currentL = d.L;
+      if (currentL?.quizType !== 'eligibility') return;
       const list: EligibilityQuestionOverride[] =
         currentL.questionOverrides ?? [];
       const idx = list.findIndex(o => o.questionId === questionId);
@@ -484,48 +454,28 @@ export const createLogicSlice = (set => ({
         (Object.prototype.hasOwnProperty.call(patch, 'outcomeId') &&
           (patch.outcomeId === undefined || patch.outcomeId === '')) ||
         updatedRule.outcomeId === '';
-      if (shouldRemove) {
-        rules.splice(ruleIndex, 1);
-      } else {
-        rules[ruleIndex] = updatedRule;
-      }
+      if (shouldRemove) rules.splice(ruleIndex, 1);
+      else rules[ruleIndex] = updatedRule;
       const updated: EligibilityQuestionOverride = { ...base, rules };
       const next = list.map((o, i) => (i === idx ? updated : o));
-      state.draft = {
-        ...d,
-        L: {
-          ...currentL,
-          questionOverrides: next,
-        },
-      };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
+      state.draft = { ...d, L: { ...currentL, questionOverrides: next } };
     });
   },
   setOutputTemplate: template => {
-    set(state => {
-      const d = state.draft;
-      if (!d || d.L?.quizType !== 'assessment-benchmark') return;
+    mutateDraft(set, (state, d) => {
+      if (d.L?.quizType !== 'assessment-benchmark') return;
       type AssessmentBenchmarkLDraft = Extract<
         QuizDraftPayload['L'],
         { quizType: 'assessment-benchmark' }
       >;
       const L = d.L as AssessmentBenchmarkLDraft;
-      state.draft = {
-        ...d,
-        L: { ...L, outputTemplate: template },
-      };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
+      state.draft = { ...d, L: { ...L, outputTemplate: template } };
     });
   },
   removeEligibilityRule: (questionId, ruleIndex) => {
-    set(state => {
-      const d = state.draft;
-      const currentL = d?.L;
-      if (!d || currentL?.quizType !== 'eligibility') return;
+    mutateDraft(set, (state, d) => {
+      const currentL = d.L;
+      if (currentL?.quizType !== 'eligibility') return;
       const list = currentL.questionOverrides ?? [];
       const idx = list.findIndex(o => o.questionId === questionId);
       if (idx < 0) return;
@@ -537,16 +487,7 @@ export const createLogicSlice = (set => ({
         (rules?.length ?? 0) === 0
           ? list.filter((_, i) => i !== idx)
           : list.map((o, i) => (i === idx ? { ...base, rules } : o));
-      state.draft = {
-        ...d,
-        L: {
-          ...currentL,
-          questionOverrides: next,
-        },
-      };
-      state.dirty = true;
-      state.status = 'idle';
-      state.error = undefined;
+      state.draft = { ...d, L: { ...currentL, questionOverrides: next } };
     });
   },
-})) satisfies CreateLogicSlice;
+});
