@@ -20,6 +20,28 @@ import type {
 // (avoid importing the store itself here to prevent circular dependencies)
 
 /**
+ * Recalculate and clamp the validation block for a multi-select question.
+ * Ensures the following invariants hold:
+ *   0 ≤ minSelections ≤ maxSelections ≤ number of options.
+ * When the question has zero options both bounds resolve to 0.
+ * Optional overrides allow callers to request a new min or max before
+ * clamping (used when the user edits one of the fields directly).
+ */
+function normalizeMultiValidation(
+  q: Extract<Question, { type: 'multi' }>,
+  overrides: { min?: number; max?: number } = {}
+): void {
+  const cap = q.options.length;
+  const rawMin = overrides.min ?? q.validation?.minSelections ?? 0;
+  const rawMax = overrides.max ?? q.validation?.maxSelections ?? cap;
+
+  const max = cap === 0 ? 0 : Math.max(1, Math.min(Math.floor(rawMax), cap));
+  const min = Math.max(0, Math.min(Math.floor(rawMin), max));
+
+  q.validation = { ...q.validation, minSelections: min, maxSelections: max };
+}
+
+/**
  * Public actions for the Questions slice. Keep names stable; UI relies on them.
  */
 export type QuestionsSliceActions = {
@@ -186,20 +208,7 @@ export const createQuestionsSlice = <
         const optId = generateQuestionId();
         q.options = [...q.options, { id: optId, label }];
         if (isMulti(q)) {
-          const cap = q.options.length;
-          const max =
-            cap === 0
-              ? 0
-              : Math.max(1, Math.min(q.validation?.maxSelections ?? cap, cap));
-          const min = Math.max(
-            0,
-            Math.min(q.validation?.minSelections ?? 0, max)
-          );
-          q.validation = {
-            ...q.validation,
-            minSelections: min,
-            maxSelections: max,
-          };
+          normalizeMultiValidation(q);
         }
       });
     },
@@ -208,20 +217,7 @@ export const createQuestionsSlice = <
       withSingleOrMulti(questionId, q => {
         q.options = q.options.filter((_, i) => i !== index);
         if (isMulti(q)) {
-          const cap = q.options.length;
-          const max =
-            cap === 0
-              ? 0
-              : Math.max(1, Math.min(q.validation?.maxSelections ?? cap, cap));
-          const min = Math.max(
-            0,
-            Math.min(q.validation?.minSelections ?? 0, max)
-          );
-          q.validation = {
-            ...q.validation,
-            minSelections: min,
-            maxSelections: max,
-          };
+          normalizeMultiValidation(q);
         }
       });
     },
@@ -253,35 +249,14 @@ export const createQuestionsSlice = <
     setMinSelections: (questionId, value) => {
       withQuestion(questionId, q => {
         if (!isMulti(q)) return;
-        const cap = q.options.length;
-        const min = Math.max(0, Math.min(Math.floor(value), cap));
-        const max = Math.max(
-          min,
-          Math.min(Math.floor(q.validation?.maxSelections ?? cap), cap)
-        );
-        q.validation = {
-          ...q.validation,
-          minSelections: min,
-          maxSelections: max,
-        };
+        normalizeMultiValidation(q, { min: value });
       });
     },
 
     setMaxSelections: (questionId, value) => {
       withQuestion(questionId, q => {
         if (!isMulti(q)) return;
-        const cap = q.options.length;
-        const max =
-          cap === 0 ? 0 : Math.max(1, Math.min(Math.floor(value), cap));
-        const min = Math.max(
-          0,
-          Math.min(Math.floor(q.validation?.minSelections ?? 0), max)
-        );
-        q.validation = {
-          ...q.validation,
-          minSelections: min,
-          maxSelections: max,
-        };
+        normalizeMultiValidation(q, { max: value });
       });
     },
 
