@@ -1,101 +1,137 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { StepData, StepMeta } from '../types/onboarding.types';
 
+/**
+ * All steps in the onboarding flow. Defined outside the hook to avoid
+ * re-creation on each render.
+ */
+const STEP_ID = {
+  BUSINESS: 1,
+  QUIZ_IDEA: 2,
+  PRIMARY_GOAL: 3,
+  EXTRA_DETAILS: 4,
+  LEAD_COLLECTION: 5,
+  ADDITIONAL_REQUESTS: 6,
+} as const;
+
+const ALL_STEPS: ReadonlyArray<StepMeta> = [
+  { id: STEP_ID.BUSINESS, name: 'Business', isOptional: false },
+  { id: STEP_ID.QUIZ_IDEA, name: 'Quiz Idea', isOptional: false },
+  { id: STEP_ID.PRIMARY_GOAL, name: 'Primary Goal', isOptional: false },
+  { id: STEP_ID.EXTRA_DETAILS, name: 'Extra Details', isOptional: false },
+  { id: STEP_ID.LEAD_COLLECTION, name: 'Lead Collection', isOptional: false },
+  { id: STEP_ID.ADDITIONAL_REQUESTS, name: 'Additional Requests', isOptional: true },
+];
+
+/** Determine if step 4 (Extra Details) should be skipped for a goal. */
+const SKIP_EXTRA_DETAILS_GOALS = new Set<NonNullable<StepData['primaryGoal']>>(
+  ['generate-leads', 'generate-buzz'] as const
+);
+function shouldSkipExtraDetails(goal: StepData['primaryGoal'] | undefined) {
+  return !!goal && SKIP_EXTRA_DETAILS_GOALS.has(goal as NonNullable<typeof goal>);
+}
+
+/**
+ * Compute sensible defaults for lead collection settings based on the
+ * selected goal. These values populate step 5 (Lead Collection) when the goal changes.
+ */
+function deriveLeadDefaults(
+  goal: StepData['primaryGoal'] | undefined
+): Partial<Pick<
+  StepData,
+  'leadCollectionEnabled' | 'leadCollectionOptional' | 'leadFields'
+>> {
+  switch (goal) {
+    case 'generate-leads':
+      return {
+        leadCollectionEnabled: true,
+        leadCollectionOptional: false,
+        leadFields: ['email'],
+      };
+    case 'match-product':
+      return {
+        leadCollectionEnabled: true,
+        leadCollectionOptional: true,
+        leadFields: ['email'],
+      };
+    case 'generate-buzz':
+      return {
+        leadCollectionEnabled: false,
+        leadCollectionOptional: true,
+        leadFields: [],
+      };
+    case 'determine-eligibility':
+      return {
+        leadCollectionEnabled: true,
+        leadCollectionOptional: false,
+        leadFields: ['email', 'firstName', 'lastName'],
+      };
+    default:
+      return {};
+  }
+}
+
+/** Get the next step number, accounting for skipped steps. */
+function nextStep(current: number, goal: StepData['primaryGoal'] | undefined) {
+  if (current === STEP_ID.PRIMARY_GOAL && shouldSkipExtraDetails(goal)) return STEP_ID.LEAD_COLLECTION;
+  return Math.min(current + 1, ALL_STEPS.length);
+}
+
+/** Get the previous step number, accounting for skipped steps. */
+function prevStep(current: number, goal: StepData['primaryGoal'] | undefined) {
+  if (current === STEP_ID.LEAD_COLLECTION && shouldSkipExtraDetails(goal)) return STEP_ID.PRIMARY_GOAL;
+  return Math.max(current - 1, STEP_ID.BUSINESS);
+}
+
 export function useOnboardingController(initial?: Partial<StepData>) {
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const [data, setData] = useState<StepData>({
-    leadCollectionEnabled: true,
-    leadCollectionOptional: false,
-    leadFields: ['email'],
-    customFields: [],
-    ...(initial ?? {}),
+  // Initialise with sensible defaults and merge any provided initial data.
+  const [data, setData] = useState<StepData>(() => {
+    const base: StepData = {
+      leadCollectionEnabled: true,
+      leadCollectionOptional: false,
+      leadFields: ['email'],
+      customFields: [],
+      ...(initial ?? {}),
+    };
+    return { ...deriveLeadDefaults(base.primaryGoal), ...base };
   });
   const [isStepValid, setIsStepValid] = useState<boolean>(false);
 
-  const steps: ReadonlyArray<StepMeta> = useMemo(
-    () => [
-      { id: 1, name: 'Business', isOptional: false },
-      { id: 2, name: 'Quiz Idea', isOptional: false },
-      { id: 3, name: 'Primary Goal', isOptional: false },
-      { id: 4, name: 'Extra Details', isOptional: false },
-      { id: 5, name: 'Lead Collection', isOptional: false },
-      { id: 6, name: 'Additional Requests', isOptional: true },
-    ],
-    []
+  const steps = ALL_STEPS;
+
+  const visibleSteps = useMemo(
+    () =>
+      shouldSkipExtraDetails(data.primaryGoal)
+        ? steps.filter(s => s.id !== STEP_ID.EXTRA_DETAILS)
+        : steps,
+    [data.primaryGoal, steps]
   );
 
-  const shouldSkipExtraDetails = useCallback(() => {
-    const goal = data.primaryGoal;
-    return goal === 'generate-leads' || goal === 'generate-buzz';
-  }, [data.primaryGoal]);
-
-  const visibleSteps = useMemo(() => {
-    const base = Array.from(steps);
-    return shouldSkipExtraDetails() ? base.filter(s => s.id !== 4) : base;
-  }, [steps, shouldSkipExtraDetails]);
-
+  /**
+   * Merge new data into the state. When the primary goal changes we also
+   * apply the derived lead collection defaults.
+   */
   const updateData = useCallback((newData: Partial<StepData>) => {
-    setData(prev => ({ ...prev, ...newData }));
+    setData(prev => {
+      if (Object.prototype.hasOwnProperty.call(newData, 'primaryGoal')) {
+        const derived = deriveLeadDefaults(newData.primaryGoal);
+        return { ...prev, ...derived, ...newData };
+        
+      }
+      return { ...prev, ...newData };
+    });
   }, []);
 
-  // Sensible defaults for step 4
-  useEffect(() => {
-    const goal = data.primaryGoal;
-    if (!goal) return;
-
-    let leadCollectionEnabled = true;
-    let leadCollectionOptional = false;
-    let leadFields: Array<string> = ['email'];
-
-    if (goal === 'generate-leads') {
-      leadCollectionEnabled = true;
-      leadCollectionOptional = false;
-      leadFields = ['email']; // required email
-    } else if (goal === 'match-product') {
-      leadCollectionEnabled = true;
-      leadCollectionOptional = true; // optional
-      leadFields = ['email']; // just email
-    } else if (goal === 'generate-buzz') {
-      leadCollectionEnabled = false; // off
-      leadCollectionOptional = true;
-      leadFields = [];
-    } else if (goal === 'determine-eligibility') {
-      leadCollectionEnabled = true;
-      leadCollectionOptional = false; // required
-      leadFields = ['email', 'firstName', 'lastName']; // email and name
-    }
-
-    setData(prev => ({
-      ...prev,
-      leadCollectionEnabled,
-      leadCollectionOptional,
-      leadFields,
-    }));
+  // Advance to the next step
+  const handleContinue = useCallback(() => {
+    setCurrentStep(s => nextStep(s, data.primaryGoal));
   }, [data.primaryGoal]);
 
-  // Go to next step
-  const handleContinue = useCallback(() => {
-    if (currentStep < steps.length) {
-      // Some goals (e.g. generate-leads) skip step 4
-      if (currentStep === 3 && shouldSkipExtraDetails()) {
-        setCurrentStep(5);
-      } else {
-        setCurrentStep(currentStep + 1);
-      }
-    }
-  }, [currentStep, steps.length, shouldSkipExtraDetails]);
-
-  // Go to previous step
+  // Go back to the previous step
   const handleBack = useCallback(() => {
-    if (currentStep > 1) {
-      // Some goals (e.g. generate-leads) skip step 4
-      if (currentStep === 5 && shouldSkipExtraDetails()) {
-        setCurrentStep(3);
-      } else {
-        setCurrentStep(currentStep - 1);
-      }
-    }
-  }, [currentStep, shouldSkipExtraDetails]);
+    setCurrentStep(s => prevStep(s, data.primaryGoal));
+  }, [data.primaryGoal]);
 
   // Validation required to set continue button enabled
   const onStepValidation = useCallback((isValid: boolean) => {
@@ -121,11 +157,12 @@ export function useOnboardingController(initial?: Partial<StepData>) {
     };
   }, [isStepValid, currentStep, steps.length, handleContinue, handleBack]);
 
+  // If the user navigates to step 4 but it should be skipped, jump to step 5.
   useEffect(() => {
-    if (currentStep === 4 && shouldSkipExtraDetails()) {
-      setCurrentStep(5);
+    if (currentStep === STEP_ID.EXTRA_DETAILS && shouldSkipExtraDetails(data.primaryGoal)) {
+      setCurrentStep(STEP_ID.LEAD_COLLECTION);
     }
-  }, [currentStep, shouldSkipExtraDetails]);
+  }, [currentStep, data.primaryGoal]);
 
   useEffect(() => {
     const stepInfo = steps.find(s => s.id === currentStep);
