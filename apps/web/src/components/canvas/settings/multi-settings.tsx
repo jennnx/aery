@@ -4,8 +4,6 @@ import SettingsSwitch from '@/components/common/settings-switch';
 import { Button } from '@aery/ui/components/button';
 import { Trash2 } from 'lucide-react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import { Select } from '@aery/ui/components/select';
-import { Switch } from '@aery/ui/components/switch';
 
 export default function MultiSettings({
   question,
@@ -26,14 +24,12 @@ export default function MultiSettings({
   const addOption = useQuizDraftStore(s => s.addOption);
   const setMinSelections = useQuizDraftStore(s => s.setMinSelections);
   const setMaxSelections = useQuizDraftStore(s => s.setMaxSelections);
-  const draft = useQuizDraftStore(s => s.draft);
-  const setOptionOutcome = useQuizDraftStore(s => s.setOptionOutcome);
-  const setOptionShortCircuit = useQuizDraftStore(s => s.setOptionShortCircuit);
+  // Eligibility routing moved to dedicated section; keep option label and validation here
   return (
     <div className="space-y-4">
       <SettingsSwitch
         label="Allow multiple selections"
-        defaultChecked={true}
+        checked={question.type === 'multi'}
         onCheckedChange={checked =>
           updateQuestionType(question.id, checked ? 'multi' : 'single')
         }
@@ -47,7 +43,9 @@ export default function MultiSettings({
               <div className="flex items-center gap-2">
                 <Input
                   value={option.label}
-                  onChange={e => updateOptionLabel(question.id, idx, e.target.value)}
+                  onChange={e =>
+                    updateOptionLabel(question.id, idx, e.target.value)
+                  }
                   className="flex-1"
                 />
                 <Button
@@ -61,66 +59,6 @@ export default function MultiSettings({
                   <Trash2 className="h-3 w-3" />
                 </Button>
               </div>
-
-              {draft?.L?.quizType === 'eligibility' && (
-                <div className="flex items-center gap-3">
-                  <div className="w-56">
-                    <Select.Root
-                      value={option.outcomeId ?? ''}
-                      onValueChange={(val: string) => setOptionOutcome(question.id, idx, val || null)}
-                    >
-                      <Select.Trigger>
-                        <Select.Value>
-                          {(value: string) => (
-                            <span>
-                              {value
-                                ? (() => {
-                                    const L = draft?.L;
-                                    const outcomes = L?.quizType === 'eligibility' ? (L.outcomes ?? []) : [];
-                                    const found = outcomes.find(o => o.id === value);
-                                    return found ? found.name : 'Unknown result';
-                                  })()
-                                : 'Route with AI'}
-                            </span>
-                          )}
-                        </Select.Value>
-                      </Select.Trigger>
-                      <Select.Portal>
-                        <Select.Positioner
-                          className="z-[9999] outline-none select-none"
-                          side="bottom"
-                          align="center"
-                          sideOffset={8}
-                          positionMethod="absolute"
-                        >
-                          <Select.Popup>
-                            <Select.Item value="">Route with AI</Select.Item>
-                            {(() => {
-                              const L = draft?.L;
-                              const outcomes = L?.quizType === 'eligibility' ? (L.outcomes ?? []) : [];
-                              return outcomes;
-                            })().map(o => (
-                              <Select.Item key={o.id} value={o.id}>
-                                {o.name}
-                              </Select.Item>
-                            ))}
-                          </Select.Popup>
-                        </Select.Positioner>
-                      </Select.Portal>
-                    </Select.Root>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      checked={Boolean((option as any).shortCircuit)}
-                      onCheckedChange={v => setOptionShortCircuit(question.id, idx, v)}
-                      id={`sc-${option.id}`}
-                    />
-                    <label htmlFor={`sc-${option.id}`} className="text-xs text-gray-600">
-                      End quiz early when selected
-                    </label>
-                  </div>
-                </div>
-              )}
             </div>
           ))}
           <Button
@@ -144,7 +82,12 @@ export default function MultiSettings({
             value={question.validation?.minSelections ?? 0}
             onChange={e => {
               const n = Number(e.target.value);
-              setMinSelections(question.id, Number.isNaN(n) ? 0 : n);
+              const currentMax = question.validation?.maxSelections ?? 1;
+              const min = Number.isFinite(n) && n >= 0 ? n : 0;
+              setMinSelections(
+                question.id,
+                Math.min(min, Math.max(0, currentMax))
+              );
             }}
           />
         </div>
@@ -157,8 +100,11 @@ export default function MultiSettings({
             value={question.validation?.maxSelections ?? 1}
             onChange={e => {
               const n = Number(e.target.value);
-              const fallback = question.validation?.maxSelections ?? 1;
-              setMaxSelections(question.id, Number.isNaN(n) ? fallback : n);
+              const raw = Number.isFinite(n)
+                ? n
+                : (question.validation?.maxSelections ?? 1);
+              const min = question.validation?.minSelections ?? 0;
+              setMaxSelections(question.id, Math.max(raw, min));
             }}
           />
         </div>

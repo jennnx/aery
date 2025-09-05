@@ -4,8 +4,6 @@ import { Input } from '@aery/ui/components/input';
 import { Button } from '@aery/ui/components/button';
 import { Trash2 } from 'lucide-react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import { Select } from '@aery/ui/components/select';
-import { Switch } from '@aery/ui/components/switch';
 
 export default function SingleSettings({
   question,
@@ -23,9 +21,7 @@ export default function SingleSettings({
   const updateOptionLabel = useQuizDraftStore(s => s.updateOptionLabel);
   const removeOption = useQuizDraftStore(s => s.removeOption);
   const addOption = useQuizDraftStore(s => s.addOption);
-  const draft = useQuizDraftStore(s => s.draft);
-  const setOptionOutcome = useQuizDraftStore(s => s.setOptionOutcome);
-  const setOptionShortCircuit = useQuizDraftStore(s => s.setOptionShortCircuit);
+  // Eligibility routing moved to dedicated section; keep option label management here only
   return (
     <div className="space-y-4">
       <SettingsSwitch
@@ -46,7 +42,9 @@ export default function SingleSettings({
               <div className="flex items-center gap-2">
                 <Input
                   value={option.label}
-                  onChange={e => updateOptionLabel(question.id, idx, e.target.value)}
+                  onChange={e =>
+                    updateOptionLabel(question.id, idx, e.target.value)
+                  }
                   className="flex-1"
                 />
                 <Button
@@ -60,66 +58,6 @@ export default function SingleSettings({
                   <Trash2 className="h-3 w-3" />
                 </Button>
               </div>
-
-              {draft?.L?.quizType === 'eligibility' && (
-                <div className="flex items-center gap-3">
-                  <div className="w-56">
-                    <Select.Root
-                      value={option.outcomeId ?? ''}
-                      onValueChange={(val: string) => setOptionOutcome(question.id, idx, val || null)}
-                    >
-                      <Select.Trigger>
-                        <Select.Value>
-                          {(value: string) => (
-                            <span>
-                              {value
-                                ? (() => {
-                                    const L = draft?.L;
-                                    const outcomes = L?.quizType === 'eligibility' ? (L.outcomes ?? []) : [];
-                                    const found = outcomes.find(o => o.id === value);
-                                    return found ? found.name : 'Unknown result';
-                                  })()
-                                : 'Route with AI'}
-                            </span>
-                          )}
-                        </Select.Value>
-                      </Select.Trigger>
-                      <Select.Portal>
-                        <Select.Positioner
-                          className="z-[9999] outline-none select-none"
-                          side="bottom"
-                          align="center"
-                          sideOffset={8}
-                          positionMethod="absolute"
-                        >
-                          <Select.Popup>
-                            <Select.Item value="">Route with AI</Select.Item>
-                            {(() => {
-                              const L = draft?.L;
-                              const outcomes = L?.quizType === 'eligibility' ? (L.outcomes ?? []) : [];
-                              return outcomes;
-                            })().map(o => (
-                              <Select.Item key={o.id} value={o.id}>
-                                {o.name}
-                              </Select.Item>
-                            ))}
-                          </Select.Popup>
-                        </Select.Positioner>
-                      </Select.Portal>
-                    </Select.Root>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      checked={Boolean(option.shortCircuit)}
-                      onCheckedChange={v => setOptionShortCircuit(question.id, idx, v)}
-                      id={`sc-${option.id}`}
-                    />
-                    <label htmlFor={`sc-${option.id}`} className="text-xs text-gray-600">
-                      End quiz early when selected
-                    </label>
-                  </div>
-                </div>
-              )}
             </div>
           ))}
           <Button

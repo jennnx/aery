@@ -13,7 +13,7 @@ import type { Question } from '@aery/types';
 import { useMemo } from 'react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useCanvasStore } from '@/hooks/use-canvas-store';
-import { Award, SquareTerminal } from 'lucide-react';
+import { Award } from 'lucide-react';
 
 function getQuestionTypeIcon(q: Question) {
   if (q.type === 'multi' || q.type === 'single')

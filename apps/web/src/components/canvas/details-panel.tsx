@@ -11,6 +11,7 @@ import SingleSettings from './settings/single-settings';
 import MultiSettings from './settings/multi-settings';
 import ShortTextSettings from './settings/short-text-settings';
 import LikertSettings from './settings/likert-settings';
+import { BuildQuestionEligibilitySettings } from '@/components/canvas/settings/logic/eligibility-settings';
 import {
   useQuizDraftStore,
   useSelectedQuestion,
@@ -154,6 +155,9 @@ export default function DetailsPanel() {
         <div className="space-y-4">
           <CommonQuestionSettings question={question} />
           {renderSettings(question)}
+          {useQuizDraftStore.getState().draft?.L?.quizType === 'eligibility' ? (
+            <BuildQuestionEligibilitySettings question={question} />
+          ) : null}
         </div>
       )}
     </Card>

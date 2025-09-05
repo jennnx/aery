@@ -12,12 +12,14 @@
     "test": "turbo run test"
   },
   "devDependencies": {
+    "@types/node": "^22.16.0",
     "@aery/eslint-config": "workspace:*",
     "@aery/typescript-config": "workspace:*",
     "@tailwindcss/vite": "^4.1.11",
     "@testing-library/jest-dom": "^6.6.4",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
+    "eslint": "^9.33.0",
     "jsdom": "^26.1.0",
     "prettier": "^3.5.1",
     "prettier-plugin-tailwindcss": "^0.6.14",
@@ -30,7 +32,6 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@types/node": "^22.16.0",
     "@uidotdev/usehooks": "^2.4.1",
     "convex": "^1.25.4",
     "immer": "^10.1.1",

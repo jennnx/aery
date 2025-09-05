@@ -20,8 +20,13 @@ export default function LogicPreviewPanel() {
 
 function EmptyLogicPreview({ quizType }: { quizType: string }) {
   return (
-    <section aria-label="Logic preview" className="w-full max-w-md text-center text-gray-500">
-      <p data-testid="logic-preview-empty">Nothing to preview yet. (Quiz type: {quizType})</p>
+    <section
+      aria-label="Logic preview"
+      className="w-full max-w-md text-center text-gray-500"
+    >
+      <p data-testid="logic-preview-empty">
+        Nothing to preview yet. (Quiz type: {quizType})
+      </p>
     </section>
   );
 }
@@ -29,10 +34,17 @@ function EmptyLogicPreview({ quizType }: { quizType: string }) {
 function PlanMatcherPreview() {
   const draft = useQuizDraftStore(s => s.draft);
   const L = draft?.L;
-  const products = L?.quizType === 'product-plan-matcher' ? (L.products ?? []) : [];
-  const aiRouter = L?.quizType === 'product-plan-matcher' ? (L.aiRouter ?? { mode: 'default' }) : { mode: 'default' };
+  const products =
+    L?.quizType === 'product-plan-matcher' ? (L.products ?? []) : [];
+  const aiRouter =
+    L?.quizType === 'product-plan-matcher'
+      ? (L.aiRouter ?? { mode: 'default' })
+      : { mode: 'default' };
   return (
-    <section aria-label="Logic preview" className="w-full max-w-md space-y-4 text-left">
+    <section
+      aria-label="Logic preview"
+      className="w-full max-w-md space-y-4 text-left"
+    >
       <div className="space-y-3">
         {products.map(p => (
           <div key={p.id} className="rounded border p-3">
@@ -41,8 +53,10 @@ function PlanMatcherPreview() {
           </div>
         ))}
       </div>
-      {aiRouter.mode === 'custom' && (
-        <p className="text-xs text-gray-500">Custom prompt: {aiRouter.prompt}</p>
+      {aiRouter.mode === 'custom' && 'prompt' in aiRouter && (
+        <p className="text-xs text-gray-500">
+          Custom prompt: {aiRouter.prompt}
+        </p>
       )}
     </section>
   );
@@ -52,9 +66,13 @@ function EligibilityPreview() {
   const draft = useQuizDraftStore(s => s.draft);
   const focus = useCanvasStore(s => s.logicFocus);
   const setFocusResults = useCanvasStore(s => s.focusLogicResults);
-  const outcomes = draft?.L?.quizType === 'eligibility' ? (draft.L.outcomes ?? []) : [];
+  const outcomes =
+    draft?.L?.quizType === 'eligibility' ? (draft.L.outcomes ?? []) : [];
   const setOutcomes = useQuizDraftStore(s => s.setEligibilityOutcomes);
-  const aiRouter = draft?.L?.quizType === 'eligibility' ? (draft.L.aiRouter ?? { mode: 'default' }) : { mode: 'default' };
+  const aiRouter =
+    draft?.L?.quizType === 'eligibility'
+      ? (draft.L.aiRouter ?? { mode: 'default' })
+      : { mode: 'default' };
   const setAIRouter = useQuizDraftStore(s => s.setEligibilityAIRouter);
   const setOptionOutcome = useQuizDraftStore(s => s.setOptionOutcome);
 
@@ -78,7 +96,7 @@ function EligibilityPreview() {
     const questions = draft?.Q ?? [];
     questions.forEach(q => {
       if (q.type === 'single' || q.type === 'multi') {
-        q.options.forEach((opt, idx) => {
+        (q.options ?? []).forEach((opt, idx) => {
           if (opt.outcomeId === id) setOptionOutcome(q.id, idx, null);
         });
       }
@@ -89,19 +107,43 @@ function EligibilityPreview() {
   };
 
   return (
-    <section aria-label="Logic preview" className="w-full max-w-md space-y-6 text-left">
+    <section
+      aria-label="Logic preview"
+      className="w-full max-w-md space-y-6 text-left"
+    >
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <div className="text-sm font-medium">Results</div>
-          <Button size="icon" variant="ghost" className="h-6 w-6" onClick={handleAddOutcome} aria-label="Add result" title="Add result">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-6 w-6"
+            onClick={handleAddOutcome}
+            aria-label="Add result"
+            title="Add result"
+          >
             <Plus className="h-3 w-3" />
           </Button>
         </div>
         <div className="space-y-2">
           {(outcomes ?? []).map(o => (
-            <div key={o.id} className="flex items-center gap-2 rounded border p-2">
-              <Input value={o.name} onChange={e => handleRenameOutcome(o.id, e.target.value)} placeholder="Result name" />
-              <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleRemoveOutcome(o.id)} aria-label="Delete result" title="Delete result">
+            <div
+              key={o.id}
+              className="flex items-center gap-2 rounded border p-2"
+            >
+              <Input
+                value={o.name}
+                onChange={e => handleRenameOutcome(o.id, e.target.value)}
+                placeholder="Result name"
+              />
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8"
+                onClick={() => handleRemoveOutcome(o.id)}
+                aria-label="Delete result"
+                title="Delete result"
+              >
                 <Trash2 className="h-3 w-3" />
               </Button>
             </div>
@@ -111,7 +153,9 @@ function EligibilityPreview() {
 
       <div className="space-y-2">
         <div className="text-sm font-medium">Decision Making</div>
-        <div className="text-xs text-gray-600">Briefly: choose how AI routes answers to a result.</div>
+        <div className="text-xs text-gray-600">
+          Briefly: choose how AI routes answers to a result.
+        </div>
 
         <div className="flex items-center gap-2">
           <Button
@@ -121,18 +165,29 @@ function EligibilityPreview() {
           >
             Default
           </Button>
-          <span className="text-xs text-gray-500">Let Aery's AI intelligently select the best result.</span>
+          <span className="text-xs text-gray-500">
+            Let Aery's AI intelligently select the best result.
+          </span>
         </div>
         <div className="flex items-start gap-2">
           <Button
             variant={aiRouter.mode === 'custom' ? 'default' : 'outline'}
             size="sm"
-            onClick={() => setAIRouter({ mode: 'custom', prompt: aiRouter.mode === 'custom' ? aiRouter.prompt : '' })}
+            onClick={() =>
+              setAIRouter({
+                mode: 'custom',
+                prompt:
+                  aiRouter.mode === 'custom' && 'prompt' in aiRouter
+                    ? aiRouter.prompt
+                    : '',
+              })
+            }
           >
             Custom
           </Button>
           <div className="flex-1 text-xs text-gray-500">
-            Specify rules on how to route to a result. When selected, provide a prompt below.
+            Specify rules on how to route to a result. When selected, provide a
+            prompt below.
           </div>
         </div>
 
@@ -140,11 +195,20 @@ function EligibilityPreview() {
           <div className="space-y-2 rounded border p-3">
             <Textarea
               placeholder="Describe how AI should route answers to outcomes. You can reference questions and outcomes by numbers, names, or plain English."
-              value={aiRouter.mode === 'custom' ? aiRouter.prompt : ''}
-              onChange={e => setAIRouter({ mode: 'custom', prompt: e.target.value })}
+              value={
+                aiRouter.mode === 'custom' && 'prompt' in aiRouter
+                  ? aiRouter.prompt
+                  : ''
+              }
+              onChange={e =>
+                setAIRouter({ mode: 'custom', prompt: e.target.value })
+              }
             />
             <div className="text-xs text-gray-600">
-              The AI will be passed this prompt, the list of questions, the list of answers to your questions, and the available outcomes. You can refer to questions and outcomes by numbers, their name or text, or in plain English.
+              The AI will be passed this prompt, the list of questions, the list
+              of answers to your questions, and the available outcomes. You can
+              refer to questions and outcomes by numbers, their name or text, or
+              in plain English.
             </div>
           </div>
         )}

@@ -5,7 +5,6 @@ import type { QuizType } from '@aery/types';
 import { QuizTypeSelector } from './quiz-type-selector';
 import { PlanMatcherSettings } from './logic/plan-matcher-settings';
 import ConfirmQuizTypeDialog from './confirm-quiz-type-dialog';
-import { EligibilitySettings } from './logic/eligibility-settings';
 
 export default function LogicSettings() {
   const quizType = useQuizDraftStore(s => s.draft?.L?.quizType);
@@ -24,7 +23,6 @@ export default function LogicSettings() {
       <QuizTypeSelector onRequestChange={requestChange} />
 
       {quizType === 'product-plan-matcher' && <PlanMatcherSettings />}
-      {quizType === 'eligibility' && <EligibilitySettings />}
 
       <ConfirmQuizTypeDialog
         open={dialogOpen}

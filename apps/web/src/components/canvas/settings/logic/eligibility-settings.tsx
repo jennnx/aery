@@ -1,9 +1,324 @@
+import { useMemo } from 'react';
+import { Label } from '@aery/ui/components/label';
+import { Select } from '@aery/ui/components/select';
+import { Button } from '@aery/ui/components/button';
+import { Input } from '@aery/ui/components/input';
+import { Switch } from '@aery/ui/components/switch';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+import type { Question } from '@aery/types';
 
-export function EligibilitySettings() {
-  const quizType = useQuizDraftStore(s => s.draft?.L?.quizType);
-  if (quizType !== 'eligibility') return null;
-  // Outcomes and AI routing have moved to the Logic Preview panel.
-  return null;
+const NUMERIC_OPS = ['=', '!=', '>', '>=', '<', '<='] as const;
+type NumOp = (typeof NUMERIC_OPS)[number];
+
+// Local type definitions matching the schemas from @aery/types
+type EligibilityRule = {
+  op: NumOp;
+  value: string | number | string[];
+  outcomeId?: string;
+  shortCircuit?: boolean;
+};
+
+type EligibilityQuestionOverride = {
+  questionId: string;
+  rules: EligibilityRule[];
+};
+
+type MCOption = {
+  id: string;
+  label: string;
+  outcomeId?: string | null;
+  shortCircuit?: boolean;
+};
+type NumRuleUI = EligibilityRule;
+type EligibilityOverrideUI = EligibilityQuestionOverride;
+
+function OptionRow({
+  questionId,
+  optionIndex,
+  optionLabel,
+}: {
+  questionId: string;
+  optionIndex: number;
+  optionLabel: string;
+}) {
+  const draft = useQuizDraftStore(s => s.draft);
+  const setOptionOutcome = useQuizDraftStore(s => s.setOptionOutcome);
+  const setOptionShortCircuit = useQuizDraftStore(s => s.setOptionShortCircuit);
+  const q = useMemo(
+    () => (draft?.Q ?? []).find(q => q.id === questionId),
+    [draft, questionId]
+  );
+  const option = useMemo(() => {
+    if (!q || (q.type !== 'single' && q.type !== 'multi')) return null;
+    const opts = (q.options ?? []) as MCOption[];
+    return opts[optionIndex] ?? null;
+  }, [q, optionIndex]);
+  const outcomes = useMemo(() => {
+    const L = draft?.L;
+    return L?.quizType === 'eligibility' ? (L.outcomes ?? []) : [];
+  }, [draft]);
+  if (!q || !option) return null;
+  return (
+    <div className="flex items-center justify-between gap-3 rounded border p-2">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="truncate text-sm text-gray-700">
+          When {optionLabel} is selected,
+        </div>
+        <div className="w-56 flex-shrink-0">
+          <Select.Root
+            value={option.outcomeId ?? ''}
+            onValueChange={(val: string) =>
+              setOptionOutcome(questionId, optionIndex, val || null)
+            }
+          >
+            <Select.Trigger>
+              <Select.Value>
+                {(value: string) => (
+                  <span>
+                    {value
+                      ? (outcomes.find(o => o.id === value)?.name ??
+                        'Unknown result')
+                      : 'continue with the quiz'}
+                  </span>
+                )}
+              </Select.Value>
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner
+                className="z-[9999] outline-none select-none"
+                side="bottom"
+                align="center"
+                sideOffset={8}
+                positionMethod="absolute"
+              >
+                <Select.Popup>
+                  <Select.Item value="">continue with the quiz</Select.Item>
+                  {outcomes.map(o => (
+                    <Select.Item key={o.id} value={o.id}>
+                      go to the {o.name} result page
+                    </Select.Item>
+                  ))}
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <Switch
+          checked={Boolean(option?.shortCircuit)}
+          onCheckedChange={v =>
+            setOptionShortCircuit(questionId, optionIndex, Boolean(v))
+          }
+          id={`sc-${questionId}-${optionIndex}`}
+        />
+        <label
+          htmlFor={`sc-${questionId}-${optionIndex}`}
+          className="text-xs text-gray-600"
+        >
+          End quiz early
+        </label>
+      </div>
+    </div>
+  );
 }
 
+function NumberRuleEditor({ questionId }: { questionId: string }) {
+  const addRule = useQuizDraftStore(s => s.addEligibilityRule);
+  const updateRule = useQuizDraftStore(s => s.updateEligibilityRule);
+  const removeRule = useQuizDraftStore(s => s.removeEligibilityRule);
+  const draft = useQuizDraftStore(s => s.draft);
+  const outcomes = useMemo(() => {
+    const L = draft?.L;
+    return L?.quizType === 'eligibility' ? (L.outcomes ?? []) : [];
+  }, [draft]);
+  const overrides = useMemo((): EligibilityOverrideUI[] => {
+    const L = draft?.L;
+    if (L?.quizType !== 'eligibility') return [];
+    return L.questionOverrides ?? [];
+  }, [draft]);
+  const current: EligibilityOverrideUI | undefined = overrides.find(
+    o => o.questionId === questionId
+  );
+  const rules: NumRuleUI[] = current?.rules ?? [];
+  return (
+    <div className="space-y-2">
+      {rules.map((rule, idx) => (
+        <div
+          key={idx}
+          className="grid grid-cols-12 items-center gap-2 rounded border p-2"
+        >
+          <div className="col-span-3">
+            <Label className="mb-1 block text-xs font-medium">Condition</Label>
+            <Select.Root
+              value={String(rule.op)}
+              onValueChange={(val: string) =>
+                updateRule(questionId, idx, { op: val as NumOp })
+              }
+            >
+              <Select.Trigger>
+                <Select.Value />
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner
+                  className="z-[9999] outline-none select-none"
+                  side="bottom"
+                  align="center"
+                  sideOffset={8}
+                  positionMethod="absolute"
+                >
+                  <Select.Popup>
+                    <Select.Item value="=">equals</Select.Item>
+                    <Select.Item value=">">greater than</Select.Item>
+                    <Select.Item value=">=">
+                      greater than or equal to
+                    </Select.Item>
+                    <Select.Item value="<">less than</Select.Item>
+                    <Select.Item value="<=">less than or equal to</Select.Item>
+                    <Select.Item value="!=">not equal to</Select.Item>
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </div>
+          <div className="col-span-3">
+            <Label className="mb-1 block text-xs font-medium">Value</Label>
+            <Input
+              type="number"
+              step="any"
+              value={typeof rule.value === 'number' ? rule.value : 0}
+              onChange={e => {
+                const v = Number(e.target.value);
+                updateRule(questionId, idx, {
+                  value: Number.isFinite(v)
+                    ? v
+                    : typeof rule.value === 'number'
+                      ? rule.value
+                      : 0,
+                });
+              }}
+            />
+          </div>
+          <div className="col-span-4">
+            <Label className="mb-1 block text-xs font-medium">Then</Label>
+            <Select.Root
+              value={String(rule.outcomeId ?? '')}
+              onValueChange={(val: string) =>
+                updateRule(questionId, idx, { outcomeId: val || undefined })
+              }
+            >
+              <Select.Trigger>
+                <Select.Value>
+                  {(value: string) => (
+                    <span>
+                      {value
+                        ? (outcomes.find(o => o.id === value)?.name ??
+                          'Unknown result')
+                        : 'continue with the quiz'}
+                    </span>
+                  )}
+                </Select.Value>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner
+                  className="z-[9999] outline-none select-none"
+                  side="bottom"
+                  align="center"
+                  sideOffset={8}
+                  positionMethod="absolute"
+                >
+                  <Select.Popup>
+                    <Select.Item value="">continue with the quiz</Select.Item>
+                    {outcomes.map(o => (
+                      <Select.Item key={o.id} value={o.id}>
+                        go to the {o.name} result page
+                      </Select.Item>
+                    ))}
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </div>
+          <div className="col-span-2 flex items-center gap-2">
+            <Switch
+              checked={Boolean(rule.shortCircuit)}
+              onCheckedChange={v =>
+                updateRule(questionId, idx, { shortCircuit: v })
+              }
+              id={`sc-${questionId}-${idx}`}
+            />
+            <label
+              htmlFor={`sc-${questionId}-${idx}`}
+              className="text-xs text-gray-600"
+            >
+              End quiz early
+            </label>
+          </div>
+          <div className="col-span-12 flex justify-end">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => removeRule(questionId, idx)}
+            >
+              Remove
+            </Button>
+          </div>
+        </div>
+      ))}
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() =>
+          addRule(questionId, { op: '>' as const, value: 0, shortCircuit: false })
+        }
+      >
+        Add condition
+      </Button>
+    </div>
+  );
+}
+
+export function BuildQuestionEligibilitySettings({
+  question,
+}: {
+  question: Question;
+}) {
+  const draft = useQuizDraftStore(s => s.draft);
+  const quizType = draft?.L?.quizType;
+  if (quizType !== 'eligibility') return null;
+
+  return (
+    <div className="space-y-3">
+      <div className="text-xs font-semibold text-gray-500">
+        Eligibility Settings
+      </div>
+
+      {question.type === 'single' || question.type === 'multi' ? (
+        <div className="space-y-2">
+          {(question.options ?? []).map((opt, idx) => (
+            <OptionRow
+              key={opt.id}
+              questionId={question.id}
+              optionIndex={idx}
+              optionLabel={opt.label}
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {question.type === 'shortText' && question.subtype === 'number' ? (
+        <NumberRuleEditor questionId={question.id} />
+      ) : null}
+
+      {question.type === 'likert' ? (
+        <NumberRuleEditor questionId={question.id} />
+      ) : null}
+
+      {question.type === 'shortText' && question.subtype === 'text' ? (
+        <div className="text-xs text-gray-600">
+          No eligibility rules for short text.
+        </div>
+      ) : null}
+    </div>
+  );
+}

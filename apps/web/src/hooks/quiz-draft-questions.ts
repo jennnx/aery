@@ -245,9 +245,7 @@ export const createQuestionsSlice: CreateQuestionsSlice = (set, get) => {
     setOptionOutcome: (questionId, index, outcomeId) => {
       withSingleOrMulti(questionId, q => {
         q.options = q.options.map((o, i) =>
-          i === index
-            ? { ...o, outcomeId: outcomeId ?? undefined }
-            : o
+          i === index ? { ...o, outcomeId: outcomeId ?? undefined } : o
         );
       });
     },

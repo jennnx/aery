@@ -4,7 +4,10 @@ export type CanvasTab = 'build' | 'logic' | 'leads' | 'settings';
 
 // When in logic tab and quizType=eligibility, we allow focusing either the overall
 // results configuration or a specific question's logic mapping.
-export type LogicFocus = { kind: 'results' } | { kind: 'question'; id: string } | null;
+export type LogicFocus =
+  | { kind: 'results' }
+  | { kind: 'question'; id: string }
+  | null;
 
 type CanvasUiState = {
   activeTab: CanvasTab;
@@ -44,6 +47,8 @@ export const useCanvasStore = create<CanvasStore>(set => ({
   jumpToBuildQuestion: id =>
     set({ activeTab: 'build', selectedQuestionId: id }),
   jumpToLeads: () => set({ activeTab: 'leads' }),
-  focusLogicResults: () => set({ activeTab: 'logic', logicFocus: { kind: 'results' } }),
-  focusLogicQuestion: id => set({ activeTab: 'logic', logicFocus: { kind: 'question', id } }),
+  focusLogicResults: () =>
+    set({ activeTab: 'logic', logicFocus: { kind: 'results' } }),
+  focusLogicQuestion: id =>
+    set({ activeTab: 'logic', logicFocus: { kind: 'question', id } }),
 }));
