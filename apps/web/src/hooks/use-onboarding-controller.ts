@@ -20,15 +20,22 @@ const ALL_STEPS: ReadonlyArray<StepMeta> = [
   { id: STEP_ID.PRIMARY_GOAL, name: 'Primary Goal', isOptional: false },
   { id: STEP_ID.EXTRA_DETAILS, name: 'Extra Details', isOptional: false },
   { id: STEP_ID.LEAD_COLLECTION, name: 'Lead Collection', isOptional: false },
-  { id: STEP_ID.ADDITIONAL_REQUESTS, name: 'Additional Requests', isOptional: true },
+  {
+    id: STEP_ID.ADDITIONAL_REQUESTS,
+    name: 'Additional Requests',
+    isOptional: true,
+  },
 ];
 
 /** Determine if step 4 (Extra Details) should be skipped for a goal. */
-const SKIP_EXTRA_DETAILS_GOALS = new Set<NonNullable<StepData['primaryGoal']>>(
-  ['generate-leads', 'generate-buzz'] as const
-);
+const SKIP_EXTRA_DETAILS_GOALS = new Set<NonNullable<StepData['primaryGoal']>>([
+  'generate-leads',
+  'generate-buzz',
+] as const);
 function shouldSkipExtraDetails(goal: StepData['primaryGoal'] | undefined) {
-  return !!goal && SKIP_EXTRA_DETAILS_GOALS.has(goal as NonNullable<typeof goal>);
+  return (
+    !!goal && SKIP_EXTRA_DETAILS_GOALS.has(goal as NonNullable<typeof goal>)
+  );
 }
 
 /**
@@ -37,10 +44,12 @@ function shouldSkipExtraDetails(goal: StepData['primaryGoal'] | undefined) {
  */
 function deriveLeadDefaults(
   goal: StepData['primaryGoal'] | undefined
-): Partial<Pick<
-  StepData,
-  'leadCollectionEnabled' | 'leadCollectionOptional' | 'leadFields'
->> {
+): Partial<
+  Pick<
+    StepData,
+    'leadCollectionEnabled' | 'leadCollectionOptional' | 'leadFields'
+  >
+> {
   switch (goal) {
     case 'generate-leads':
       return {
@@ -73,13 +82,15 @@ function deriveLeadDefaults(
 
 /** Get the next step number, accounting for skipped steps. */
 function nextStep(current: number, goal: StepData['primaryGoal'] | undefined) {
-  if (current === STEP_ID.PRIMARY_GOAL && shouldSkipExtraDetails(goal)) return STEP_ID.LEAD_COLLECTION;
+  if (current === STEP_ID.PRIMARY_GOAL && shouldSkipExtraDetails(goal))
+    return STEP_ID.LEAD_COLLECTION;
   return Math.min(current + 1, ALL_STEPS.length);
 }
 
 /** Get the previous step number, accounting for skipped steps. */
 function prevStep(current: number, goal: StepData['primaryGoal'] | undefined) {
-  if (current === STEP_ID.LEAD_COLLECTION && shouldSkipExtraDetails(goal)) return STEP_ID.PRIMARY_GOAL;
+  if (current === STEP_ID.LEAD_COLLECTION && shouldSkipExtraDetails(goal))
+    return STEP_ID.PRIMARY_GOAL;
   return Math.max(current - 1, STEP_ID.BUSINESS);
 }
 
@@ -117,7 +128,6 @@ export function useOnboardingController(initial?: Partial<StepData>) {
       if (Object.prototype.hasOwnProperty.call(newData, 'primaryGoal')) {
         const derived = deriveLeadDefaults(newData.primaryGoal);
         return { ...prev, ...derived, ...newData };
-        
       }
       return { ...prev, ...newData };
     });
@@ -159,7 +169,10 @@ export function useOnboardingController(initial?: Partial<StepData>) {
 
   // If the user navigates to step 4 but it should be skipped, jump to step 5.
   useEffect(() => {
-    if (currentStep === STEP_ID.EXTRA_DETAILS && shouldSkipExtraDetails(data.primaryGoal)) {
+    if (
+      currentStep === STEP_ID.EXTRA_DETAILS &&
+      shouldSkipExtraDetails(data.primaryGoal)
+    ) {
       setCurrentStep(STEP_ID.LEAD_COLLECTION);
     }
   }, [currentStep, data.primaryGoal]);

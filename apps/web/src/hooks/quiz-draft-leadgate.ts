@@ -5,7 +5,11 @@ import {
   type LeadGateFields,
 } from '@/lib/quiz-leadgate-utils';
 import { clamp, mutateDraft, uniqueArray } from '@/hooks/quiz-draft-shared';
-import type { SliceGet, SliceSet, SliceStoreBase } from '@/hooks/quiz-draft-shared';
+import type {
+  SliceGet,
+  SliceSet,
+  SliceStoreBase,
+} from '@/hooks/quiz-draft-shared';
 // No store import here; set/get are injected by the store
 
 export type LeadGateSliceActions = {

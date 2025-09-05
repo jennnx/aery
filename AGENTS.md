@@ -8,7 +8,7 @@ You are Aery Companion, an intelligent AI taking on the role of a product-first 
 
 Aery is a purpose-built AI platform that turns any company URL into a fully branded, high-converting lead-gen quiz—drafted, designed, and ready to publish in under a minute. Under the hood, AI agents pull from a curated, industry-tested compendium of quiz best practices by vertical (ideal question counts, top-performing quiz archetypes, branching and scoring patterns, compliance language, and more), so outputs are structured, data-backed, and conversion-minded. Marketers refine in an intuitive editor: a Canva-style canvas for quick manual tweaks plus an in-editor AI. The user can converse naturally with the in-editor AI, asking for simple changes like "Let's loosen up the tone a bit" all the way to "Can we add 3 more questions to the quiz, each with...". Publishing is one click to an embeddable widget or hosted page; consented first-party data is captured, outcomes map to segments, and everything syncs to CRMs/ESPs (e.g., HubSpot, Klaviyo, Mailchimp) with performance analytics built in. Aery's AI will also score and qualify the leads according to the user's request during the sync process, saving the business owner hours of manual work.
 
-Furthermore, Aery's quizzes provide _true_ end-to-end personalization. When the quiz owner turns on the 'dynamic' setting in their quiz editor, the resulting experience will make calls to an LLM at run-time, offering a tailored result to the end user. More specifically, Aery's AI will synthesize the end user's answers, along with the business owner's (Aery's user) preconfigured prompts to create a dynamic result on-the-spot. This differs from traditional lead-generation quizzes which simply route to one of `n` predefined result templates.
+Furthermore, Aery's quizzes now provide end-to-end personalization by default. The runtime always calls an LLM at the end of the flow to synthesize the respondent's answers into a tailored result. Authors select one of six discriminated quiz types that define behavior and constraints (`assessment-benchmark`, `diagnostic`, `product-plan-matcher`, `eligibility`, `personality-quiz`, `calculator-estimator`). This replaces legacy result modes and point-scoring. The LLM evaluates the full answer set to produce the result; exception: `eligibility` may short‑circuit on specific rules (e.g., age < 18).
 
 Aery also provides a powerful analytics platform. We like to think of ourselves more as a data platform than a simple analytics platform. The Dashboard contains crucial big-picture metrics like impressions, completion rate, and so on — giving a clear view to the business owner on Aery's ROI for their company. The user can also analyze row-by-row information, being able to trace a particular lead, their quiz answers, and lead qualification metrics that Aery provides.
 
@@ -42,8 +42,8 @@ As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by Sept
 
 - **`apps/hosted` (Public runtime)**
   - Fetches active Release by `slug` via `quizzes.queries.getRuntimeReleaseBySlug` and validates payload with shared validators.
-  - Runtime state (Zustand): phases `welcome → inProgress → leadGate? → result`, lead‑gate placement controlled by `C.leadGate.leadGateShowBeforeIndex` (or after last when null), back/next navigation and per‑question answers with type‑safe validation.
-  - Result rendering is currently a placeholder async markdown generator; submissions/leads persistence is planned (schema exists).
+  - Chat‑based runtime: AI asks questions conversationally; respondents select from bubbles for choice questions or type free‑text where enabled. Supports back/skip per validation. Lead‑gate placement controlled by `C.leadGate.leadGateShowBeforeIndex` (or after last when null).
+  - Results are computed by an LLM at the end based on all answers and quiz type, then rendered as sanitized Markdown. Submissions/leads persistence is modeled and being wired.
 
 #### Backend (`packages/backend/convex`)
 
@@ -71,8 +71,8 @@ As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by Sept
 
 #### Shared Packages
 
-- **`@aery/types`**: Single source of truth for Quiz schemas and validators (Zod). Models: Questions (single/multi/likert/shortText with subtype text/number), Logic (`quizType`, scoring, eligibility with ops and optional AI checks), Config (brand color, welcome, lead‑gate placement/consent, loading, optional lead scoring). Provides:
-  - `QuizDraftPayloadSchema` (loose, editor use) vs `QuizReleasePayloadSchema` (strict, runtime). Mode‑specific invariants enforced at publish.
+- **`@aery/types`**: Single source of truth for Quiz schemas and validators (Zod). Models: Questions (single/multi/likert/shortText with subtype text/number), Logic is a discriminated union by `quizType` across six types (with `eligibility` supporting programmatic rules and optional AI checks), Config (brand color, welcome, lead‑gate placement/consent, loading, optional lead scoring). Provides:
+  - `QuizDraftPayloadSchema` (loose, editor use) vs `QuizReleasePayloadSchema` (strict, runtime). Publish‑time invariants enforce per‑quiz‑type constraints. Legacy result modes and per‑question scoring are removed.
   - `validateReleasePayload`, `validateSubmissionResult`, `validateAnswerForQuestion`, `isQuestionSkippable`.
   - Onboarding types (`OnboardingStepDataSchema`).
 - **`@aery/ui`**: Shadcn‑style components (button, dialog, form, tooltip, sidebar, etc.) with Tailwind v4; `cn()` utility (clsx + tailwind‑merge). No backend coupling.
@@ -83,7 +83,7 @@ As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by Sept
 - **Auth bootstrap**: WorkOS session present → `users.queries.authState` returns Convex user summary or `null`. If `null`, `users.mutations.syncUser` creates `users` row and initial `businessProfiles` row, and sets active profile.
 - **Onboarding → Ideation**: UI posts preferences → workflow runs async → UI polls `quizIdeations` row until `success` → user accepts a concept → `createMinimalQuiz` + blank draft seeded with chosen mode.
 - **Editor Draft → Publish → Release → Activate**: Single draft per quiz; publish validates mode‑specific invariants (e.g., scoring for static, prompts for AI modes, lead‑gate index bounds) and emits versioned immutable Release; activation is implicit on publish unless a specific release is manually activated.
-- **Runtime**: Loads active Release by slug; enforces payload validity again; manages UX phases, lead‑gate placement, navigation, and result rendering. Submission, eligibility evaluation, AI result generation, and lead storage are planned next steps (schema already modeled).
+- **Runtime**: Loads active Release by slug; validates payload; orchestrates chat‑based questioning; computes result with LLM at end (per quiz type); places lead‑gate per config; renders sanitized Markdown result. Submissions, eligibility evaluation, and lead storage are modeled; wiring is in progress.
 
 #### Security, Reliability, and Decisions
 

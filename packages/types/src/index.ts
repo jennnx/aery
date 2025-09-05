@@ -777,7 +777,9 @@ export const QuizReleasePayloadSchema = z
         const idx = lead.leadGateShowBeforeIndex ?? null;
         if (idx !== null) {
           const qLen = Array.isArray(val.Q) ? val.Q.length : 0;
-          if (!(Number.isInteger(idx) && idx >= 0 && idx <= Math.max(0, qLen - 1))) {
+          if (
+            !(Number.isInteger(idx) && idx >= 0 && idx <= Math.max(0, qLen - 1))
+          ) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
               path: ['C', 'leadGate', 'leadGateShowBeforeIndex'],
@@ -790,7 +792,8 @@ export const QuizReleasePayloadSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['C', 'leadGate', 'required'],
-          message: 'leadGate.required cannot be true when leadGate.enabled is false',
+          message:
+            'leadGate.required cannot be true when leadGate.enabled is false',
         });
       }
 

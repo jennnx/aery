@@ -1,6 +1,6 @@
 # Quiz Data Model (v0)
 
-Source of truth for payloads, validation, and runtime behavior. Linear quizzes only (no branching) with three result strategies: **Static-Predefined**, **AI-Predefined**, **AI-Generated**.
+Source of truth for payloads, validation, and runtime behavior. Linear quizzes with six discriminated quiz types. Results are always computed by an LLM at runtime from the full answer set (legacy result modes/scoring removed).
 
 ---
 
@@ -14,7 +14,7 @@ Source of truth for payloads, validation, and runtime behavior. Linear quizzes o
 Notes (v0):
 
 - A single Draft exists per quiz (one-to-one). Draft is created automatically when a quiz is created.
-- Default Draft result mode is `ai-predefined`.
+- Result computation is always LLM‑based at runtime.
 
 ---
 
@@ -37,9 +37,7 @@ Top-level (conceptual) structure:
         "url": "https://...",
         "imageUrl": "https://..."
       }
-    ],
-    "aiRouter": { "mode": "default" }
-    // or: { "mode": "custom", "prompt": "Use {answers}, {businessProfile}, {goal}, {products} to pick the best product..." }
+    ]
   },
   "C": {
     "brandColor": "#4F46E5",
@@ -65,8 +63,8 @@ Top-level (conceptual) structure:
 
 > **Notes**
 >
-> - New: `L.quizType` defines the quiz category (currently only `product-plan-matcher`; future types like assessment-benchmark or eligibility will add their own logic schemas).
-> - Results are dynamic by default; legacy `results.*` fields have been removed.
+> - `L.quizType` defines the quiz category. Supported types: `assessment-benchmark`, `diagnostic`, `product-plan-matcher`, `eligibility`, `personality-quiz`, `calculator-estimator` (MVP: all except `personality-quiz` and `calculator-estimator` are enabled).
+> - Results are dynamic at runtime; legacy `results.*` fields are removed.
 
 ---
 
@@ -164,21 +162,13 @@ Types supported: **single**, **multi**, **likert** (1–5), **shortText**. Every
 
 ## Logic (`L`)
 
-### Result mode
+The Logic layer is a discriminated union by `quizType` defining per‑type constraints and fields. Supported types: `product-plan-matcher`, `assessment-benchmark`, `diagnostic`, `eligibility`, `personality-quiz`, `calculator-estimator`.
 
-```json
-{ "results": { "mode": "static-predefined" | "ai-predefined" | "ai-generated" } }
-```
-
-### Scoring (Static-Predefined only)
-
-```json
-{ "scoring": { "mode": "majority" | "points" } }
-```
-
-- **majority**: count selected options’ `outcomeId` hits; highest wins
-- **points**: sum `points[outcomeId]` across selected options; highest wins
-- **Ties**: first by author order in `results.outcomes[]`
+- `product-plan-matcher`: inline `products[]`; runtime LLM selects the best product and a short “why”.
+- `assessment-benchmark`: defines benchmarks, synthesis prompt, and output template. Runtime LLM synthesizes a scorecard‑style result.
+- `diagnostic`: free‑form analysis; runtime LLM outputs prioritized problems and recommendations.
+- `eligibility`: supports programmatic rules and optional AI checks; may short‑circuit to ineligible.
+- `personality-quiz`, `calculator-estimator`: defined in schema for future; disabled in MVP.
 
 ### Eligibility (programmatic + AI)
 
@@ -205,7 +195,7 @@ Supported ops: `=`, `!=`, `>`, `>=`, `<`, `<=`, `in` (membership for select answ
 
 AI checks are only allowed for `shortText` questions. Each AI check must reference a valid `questionId` and include both `prompt` and `model`.
 
-If any eligibility (programmatic or AI) is configured, `results.ineligible` must be present. When AI marks a respondent as ineligible, the reason should be surfaced via templating in the ineligible result.
+If eligibility is configured, authoring should provide ineligible copy for the runtime render. When AI marks a respondent as ineligible, surface a concise reason.
 
 ---
 
@@ -218,7 +208,7 @@ If any eligibility (programmatic or AI) is configured, `results.ineligible` must
   "leadGate": {
     "enabled": true,
     "required": false,
-    "fields": ["email", "name"],
+    "fields": ["email", "name", "phone"],
     "marketingConsent": {
       "label": "I agree to receive updates",
       "required": false
@@ -249,56 +239,13 @@ Notes:
 
 ---
 
-## Results Content (`results`)
+## Result Content
 
-### Outcomes (Predefined modes)
-
-```json
-{
-  "outcomes": [
-    { "id": "o1", "title": "Starter", "markdownBody": "…" },
-    { "id": "o2", "title": "Pro", "markdownBody": "…" }
-  ]
-}
-```
-
-### Ineligible result
-
-```json
-{
-  "ineligible": {
-    "title": "Sorry…",
-    "markdownBody": "You don't qualify because…"
-  }
-}
-```
-
-### AI-Predefined (router)
-
-```json
-{
-  "aiPredefined": {
-    "routerPrompt": "Given answers and outcomes, choose the best…"
-  }
-}
-```
-
-Fallback: If routing fails or is low-confidence, select the first outcome.
-
-### AI-Generated (free-form)
-
-```json
-{
-  "aiGenerated": {
-    "prompt": {
-      "system": "You are an expert advisor…",
-      "userTemplate": "Using {answers}, {businessProfile}, and {goal}, write a report…"
-    }
-  }
-}
-```
-
-Token placeholders allowed in `userTemplate`: `{answers}`, `{businessProfile}`, `{goal}`, `{products}`, `{eligibilityRules}`. Any placeholder outside this allowlist MUST cause publish to fail and report which token is invalid, e.g., `Unsupported placeholder '{foo}' in userTemplate`.
+- Runtime generates sanitized Markdown based on quiz type rules/prompts.
+- For `product-plan-matcher`, include `{ productId, why }` selection in result metadata.
+- Token placeholders must be from scoped allowlists:
+  - Result‑generation prompts: `{answers}`, `{businessProfile}`, `{goal}`, `{products}`, `{eligibilityRules}` (note: `{result}` is NOT allowed here to avoid circular dependencies).
+  - Lead‑scoring prompts: `{answers}`, `{goal}`, `{result}`, `{min}`, `{max}`.
 
 ---
 
@@ -318,8 +265,7 @@ For Plan Matcher quizzes, authors define products inside the `L` logic block. Ea
         "url": "https://example.com/pro",
         "imageUrl": "https://cdn.example.com/pro.png"
       }
-    ],
-    "aiRouter": { "mode": "default" }
+    ]
   }
 }
 ```
@@ -347,148 +293,24 @@ Optional citations/rationale to power “we included this because…” UX later
 
 ---
 
-## Result Modes: Type Definitions
-
-Define all possible result payloads explicitly as a discriminated union by `mode`.
-
-Conceptual TypeScript (documentation-only; implementation may vary):
+## SubmissionResult (conceptual)
 
 ```ts
-type BaseResult = {
+type SubmissionResult = {
   renderedMarkdown: string;
   cacheHit?: boolean;
-};
-
-type StaticPredefinedResult = BaseResult & {
-  mode: 'static-predefined';
-  outcomeId: string;
-  outcomeTitle: string;
-  scoringDetails?: {
-    mode: 'majority' | 'points';
-    scores: Record<string, number>;
-  };
-};
-
-type AIPredefinedResult = BaseResult & {
-  mode: 'ai-predefined';
-  outcomeId: string;
-  outcomeTitle: string;
-  routerModel: string;
-  routerLatencyMs: number;
-  promptHash: string;
-  routerTokenUsage: { inputTokens: number; outputTokens: number };
-};
-
-type AIGeneratedResult = BaseResult & {
-  mode: 'ai-generated';
-  genModel: string;
-  genLatencyMs: number;
-  promptHash: string;
-  tokenUsage: { inputTokens: number; outputTokens: number };
+  genModel?: string;
+  genLatencyMs?: number;
+  promptHash?: string;
+  tokenUsage?: { inputTokens: number; outputTokens: number };
   productPick?: { productId: string; why: string };
 };
-
-type QuizResult =
-  | StaticPredefinedResult
-  | AIPredefinedResult
-  | AIGeneratedResult;
 ```
 
-Publish-time invariants by mode:
-
-- `static-predefined`: `outcomeId`, `outcomeTitle`, `renderedMarkdown` required; no router/gen fields allowed.
-- `ai-predefined`: `outcomeId`, `outcomeTitle`, `renderedMarkdown`, `routerModel`, `routerLatencyMs`, `promptHash`, `routerTokenUsage` required; no `genModel` fields.
-- `ai-generated`: `renderedMarkdown`, `genModel`, `genLatencyMs`, `promptHash`, `tokenUsage` required; must NOT include `outcomeId`/`outcomeTitle`.
-
-#### Examples
-
-1. Static-Predefined
-
-Release (excerpt):
+Example result fragment:
 
 ```json
 {
-  "L": {
-    "results": { "mode": "static-predefined" },
-    "scoring": { "mode": "majority" }
-  },
-  "results": {
-    "outcomes": [
-      { "id": "o1", "title": "Starter", "markdownBody": "…" },
-      { "id": "o2", "title": "Pro", "markdownBody": "…" }
-    ]
-  }
-}
-```
-
-Submission `result` (shape):
-
-```json
-{
-  "mode": "static-predefined",
-  "outcomeId": "o2",
-  "outcomeTitle": "Pro",
-  "renderedMarkdown": "## You are Pro…"
-}
-```
-
-2. AI-Predefined
-
-Release (excerpt):
-
-```json
-{
-  "L": { "results": { "mode": "ai-predefined" } },
-  "results": {
-    "outcomes": [
-      { "id": "o1", "title": "Starter", "markdownBody": "…" },
-      { "id": "o2", "title": "Pro", "markdownBody": "…" }
-    ],
-    "aiPredefined": {
-      "routerPrompt": "Given answers and outcomes, choose the best…"
-    }
-  }
-}
-```
-
-Submission `result` (shape):
-
-```json
-{
-  "mode": "ai-predefined",
-  "outcomeId": "o2",
-  "outcomeTitle": "Pro",
-  "renderedMarkdown": "## You are Pro…",
-  "routerModel": "gpt-xyz",
-  "routerLatencyMs": 820,
-  "promptHash": "sha256:…",
-  "routerTokenUsage": { "inputTokens": 1234, "outputTokens": 456 }
-}
-```
-
-3. AI-Generated
-
-Release (excerpt):
-
-```json
-{
-  "L": { "results": { "mode": "ai-generated" } },
-  "results": {
-    "aiGenerated": {
-      "prompt": {
-        "system": "You are an expert advisor…",
-        "userTemplate": "Using {answers} and {goal}, write a report…"
-      }
-    }
-  }
-}
-```
-
-Submission `result` (shape):
-
-```json
-{
-  "mode": "ai-generated",
   "renderedMarkdown": "## Your tailored plan…",
   "genModel": "gpt-xyz",
   "genLatencyMs": 930,
@@ -514,17 +336,14 @@ Stored separately from the Release.
   "answersHash": "sha256:…",
   "eligibility": { "pass": true, "reasons": [] },
   "result": {
-    "mode": "ai-predefined",
-    "outcomeId": "o2",
-    "outcomeTitle": "Pro Plan",
-    "renderedMarkdown": "## You are Pro…",
-    "routerModel": "gpt-xyz",
-    "routerLatencyMs": 820,
+    "renderedMarkdown": "## Your tailored recommendation…",
+    "genModel": "gpt-xyz",
+    "genLatencyMs": 820,
     "cacheHit": true,
     "promptHash": "sha256:…",
-    "routerTokenUsage": { "inputTokens": 1234, "outputTokens": 456 }
+    "tokenUsage": { "inputTokens": 1234, "outputTokens": 456 },
+    "productPick": { "productId": "p1", "why": "Best fit for teams" }
   },
-  "productPick": { "productId": "p1", "why": "Best fit for teams" },
   "metrics": {
     "startedAt": 1733702100000,
     "completedAt": 1733702400000,
@@ -534,13 +353,7 @@ Stored separately from the Release.
 }
 ```
 
-- **Static-Predefined**: must include `mode: "static-predefined"`, `outcomeId`, `outcomeTitle`, `renderedMarkdown`.
-- **AI-Predefined**: must include `mode: "ai-predefined"`, `outcomeId`, `outcomeTitle`, `renderedMarkdown` plus router fields (`routerModel`, `routerLatencyMs`, `promptHash`, `routerTokenUsage`).
-- **AI-Generated**: must include `mode: "ai-generated"`, `renderedMarkdown` plus generation fields (`genModel`, `genLatencyMs`, `promptHash`, `tokenUsage`); no `outcomeId`.
-
-Notes:
-
-- `result.mode` is a required discriminator on every submission; other fields are populated per mode.
+// Legacy result modes are removed. All submissions use the single SubmissionResult shape above.
 
 ### Cache-Key Computation
 
@@ -580,7 +393,7 @@ Stored separately from the Submission.
 
 Notes:
 
-- Allowed fields are limited to `{ email, name, phone }` in v0.
+- Allowed fields in v0: `{ email, name, phone }`.
 - `name` is free-form in v0; if structured names are needed later, optional `firstName`/`lastName`/`fullName` fields can be added without breaking changes.
 - `marketingConsent` is required boolean; `privacyLink` optional.
 - `consentAt` is an epoch ms timestamp when consent was given.
@@ -592,22 +405,13 @@ Notes:
 
 Publishing must **fail** unless all applicable checks pass:
 
-- Results mode
-
-  - `L.quizType` is required and determines authoring/runtime flows.
+- `L.quizType` is required and determines authoring/runtime flows.
 
 - Outcomes & prompts
 
   - Legacy result-mode specific constraints removed.
   - Prompt character length ≤ configured max (e.g., 20k chars)
-  - Mode/result shape alignment:
-    - `static-predefined`: submission `result.mode` is `static-predefined`; must NOT include router/gen fields
-    - `ai-predefined`: submission `result.mode` is `ai-predefined`; must include router fields
-    - `ai-generated`: submission `result.mode` is `ai-generated`; must NOT include `outcomeId`/`outcomeTitle`
-  - Scoring constraints:
-    - `static-predefined`: `scoring.mode` is required
-    - `ai-predefined`, `ai-generated`: `scoring` MUST NOT be present
-  - Outcomes constraints removed with legacy result modes.
+  - Logic/result alignment is governed by `quizType`; no legacy result modes or router fields.
 
 - Questions
 
@@ -628,7 +432,7 @@ Publishing must **fail** unless all applicable checks pass:
 
 - Lead gate
 
-  - `leadGate.fields` ⊆ { `email`, `name`, `firstName`, `lastName`, `fullName`, `phone`, `address` }
+  - `leadGate.fields` ⊆ { `email`, `name`, `phone` } // v0
   - `marketingConsent` is boolean; `privacyLink` optional
   - If `enabled` ⇒ `fields.length > 0`
   - If `enabled` ⇒ `leadGateShowBeforeIndex` ∈ `[0, Q.length - 1]` or `null` (for “after last”)
@@ -645,11 +449,10 @@ Publishing must **fail** unless all applicable checks pass:
 
 ## Runtime UX Decisions (v0)
 
-- **No** progress “x of n” label.
-- **Back** button enabled; optional questions can be skipped if validation permits.
-- AI modes show a **fun loading screen**.
-- Results render as **Markdown** (nice default typography; no structured blocks yet).
-  - Rendered Markdown must be sanitized/allowlisted before display (HTML disabled) to prevent XSS, especially for AI-generated content.
+- Chat‑based interface: AI poses questions; users reply with bubbles for select questions or free‑text if enabled.
+- Back button enabled; optional questions can be skipped if validation permits.
+- Fun loading screen while LLM computes.
+- Results render as Markdown; sanitized/allowlisted (HTML disabled) to prevent XSS.
 
 ---
 
@@ -660,8 +463,8 @@ Publishing must **fail** unless all applicable checks pass:
 
   - `aery_quiz_started` (quizId, releaseId, slug, nQuestions)
   - `aery_question_answered` (questionId, index, type, timeSinceStartMs) — **exactly once per question**
-  - `aery_lead_submitted` (fieldsCollected\[], required, consentGiven, resultType) + `identify(email)`
-  - `aery_quiz_completed` (completionMs, leadCaptured, resultType, outcomeId?, eligible)
+  - `aery_lead_submitted` (fieldsCollected\[], required, consentGiven, quizType, hasProductPick) + `identify(email)`
+  - `aery_quiz_completed` (completionMs, leadCaptured, quizType, productId?, eligible)
 
 - `VITE_DISABLE_ANALYTICS=1` disables analytics in tests/dev.
 

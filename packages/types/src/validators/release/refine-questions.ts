@@ -29,7 +29,9 @@ export function refineQuestions(
 
     // Unique option ids within each single/multi question
     const qType = typeof q.type === 'string' ? q.type : undefined;
-    const options = Array.isArray(q.options) ? (q.options as ReadonlyArray<unknown>) : undefined;
+    const options = Array.isArray(q.options)
+      ? (q.options as ReadonlyArray<unknown>)
+      : undefined;
     if ((qType === 'single' || qType === 'multi') && options) {
       const seenOptionIds = new Set<string>();
       for (let j = 0; j < options.length; j++) {
@@ -50,4 +52,3 @@ export function refineQuestions(
     }
   }
 }
-

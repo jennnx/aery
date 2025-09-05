@@ -8,13 +8,22 @@ export function refineEligibility(
   val: { Q: ReadonlyArray<unknown>; L?: unknown },
   ctx: z.RefinementCtx
 ): void {
-  const elig = isRecord(val.L) && isRecord((val.L as Record<string, unknown>).eligibility)
-    ? ((val.L as Record<string, unknown>).eligibility as Record<string, unknown>)
-    : undefined;
+  const elig =
+    isRecord(val.L) && isRecord((val.L as Record<string, unknown>).eligibility)
+      ? ((val.L as Record<string, unknown>).eligibility as Record<
+          string,
+          unknown
+        >)
+      : undefined;
   if (!elig) return;
 
-  // Build map questionId -> { type, subtype? }
-  const questionById: Record<string, { type?: unknown; subtype?: unknown; optionIds?: ReadonlySet<string> }> = {};
+  // Build map questionId -> { type, subtype?, optionIds? }
+  type QInfo = {
+    type?: unknown;
+    subtype?: unknown;
+    optionIds?: ReadonlySet<string>;
+  };
+  const questionById: Record<string, QInfo> = {};
   if (Array.isArray(val.Q)) {
     for (const q of val.Q) {
       if (isRecord(q) && typeof q.id === 'string') {
@@ -27,8 +36,9 @@ export function refineEligibility(
         if ((type === 'single' || type === 'multi') && opts) {
           const set = new Set<string>();
           for (const opt of opts) {
-            if (typeof (opt as Record<string, unknown>)?.id === 'string') {
-              set.add(((opt as Record<string, unknown>).id as string));
+            const id = (opt as Record<string, unknown>).id;
+            if (typeof id === 'string') {
+              set.add(id);
             }
           }
           optionIds = set;
@@ -88,7 +98,11 @@ export function refineEligibility(
       });
       return;
     }
-    const qType = q.type as undefined | 'single' | 'multi' | 'likert' | 'shortText';
+    const qt = typeof q.type === 'string' ? q.type : undefined;
+    const qType =
+      qt === 'single' || qt === 'multi' || qt === 'likert' || qt === 'shortText'
+        ? qt
+        : undefined;
     const qSubtype = q.subtype as undefined | 'text' | 'number';
 
     if (r.op === 'in') {
@@ -172,4 +186,3 @@ export function refineEligibility(
     }
   });
 }
-
