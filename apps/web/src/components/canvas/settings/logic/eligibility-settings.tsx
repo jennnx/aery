@@ -5,22 +5,55 @@ import { Button } from '@aery/ui/components/button';
 import { Input } from '@aery/ui/components/input';
 import { Switch } from '@aery/ui/components/switch';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import type { Question } from '@aery/types';
+import type {
+  Question,
+  EligibilityQuestionOverride,
+  EligibilityQuestionOverrideRule,
+} from '@aery/types';
 
-const NUMERIC_OPS = ['=', '!=', '>', '>=', '<', '<='] as const;
-type NumOp = (typeof NUMERIC_OPS)[number];
+export function EligibilitySettings() {
+  // Placeholder panel (question-level editor is below)
+  return (
+    <div className="text-xs text-gray-600">
+      Configure per-question eligibility in each question's settings below.
+    </div>
+  );
+}
 
-// Local type definitions matching the schemas from @aery/types
-type EligibilityRule = {
+type NumOp = '=' | '!=' | '>' | '>=' | '<' | '<=';
+
+function isNumOp(op: EligibilityQuestionOverrideRule['op']): op is NumOp {
+  return (
+    op === '=' ||
+    op === '!=' ||
+    op === '>' ||
+    op === '>=' ||
+    op === '<' ||
+    op === '<='
+  );
+}
+
+function toNumOp(val: string): NumOp {
+  if (
+    val === '=' ||
+    val === '!=' ||
+    val === '>' ||
+    val === '>=' ||
+    val === '<' ||
+    val === '<='
+  ) {
+    return val;
+  }
+  return '>';
+}
+
+// Local UI facades narrowed for number-based editors
+type EligibilityRuleNum = Pick<
+  EligibilityQuestionOverrideRule,
+  'op' | 'value' | 'outcomeId' | 'shortCircuit'
+> & {
   op: NumOp;
-  value: string | number | string[];
-  outcomeId?: string;
-  shortCircuit?: boolean;
-};
-
-type EligibilityQuestionOverride = {
-  questionId: string;
-  rules: EligibilityRule[];
+  value: number | string | string[];
 };
 
 type MCOption = {
@@ -29,7 +62,7 @@ type MCOption = {
   outcomeId?: string | null;
   shortCircuit?: boolean;
 };
-type NumRuleUI = EligibilityRule;
+type NumRuleUI = EligibilityRuleNum;
 type EligibilityOverrideUI = EligibilityQuestionOverride;
 
 function OptionRow({
@@ -68,7 +101,7 @@ function OptionRow({
           <Select.Root
             value={option.outcomeId ?? ''}
             onValueChange={(val: string) =>
-              setOptionOutcome(questionId, optionIndex, val || null)
+              setOptionOutcome(questionId, optionIndex, val || undefined)
             }
           >
             <Select.Trigger>
@@ -140,12 +173,16 @@ function NumberRuleEditor({ questionId }: { questionId: string }) {
   const current: EligibilityOverrideUI | undefined = overrides.find(
     o => o.questionId === questionId
   );
-  const rules: NumRuleUI[] = current?.rules ?? [];
+  const rulesWithOrig = (current?.rules ?? [])
+    .map((r, origIdx) => ({ rule: r, origIdx }))
+    .filter((x): x is { rule: NumRuleUI; origIdx: number } =>
+      isNumOp(x.rule.op)
+    );
   return (
     <div className="space-y-2">
-      {rules.map((rule, idx) => (
+      {rulesWithOrig.map(({ rule, origIdx }) => (
         <div
-          key={idx}
+          key={origIdx}
           className="grid grid-cols-12 items-center gap-2 rounded border p-2"
         >
           <div className="col-span-3">
@@ -153,7 +190,7 @@ function NumberRuleEditor({ questionId }: { questionId: string }) {
             <Select.Root
               value={String(rule.op)}
               onValueChange={(val: string) =>
-                updateRule(questionId, idx, { op: val as NumOp })
+                updateRule(questionId, origIdx, { op: toNumOp(val) })
               }
             >
               <Select.Trigger>
@@ -189,7 +226,7 @@ function NumberRuleEditor({ questionId }: { questionId: string }) {
               value={typeof rule.value === 'number' ? rule.value : 0}
               onChange={e => {
                 const v = Number(e.target.value);
-                updateRule(questionId, idx, {
+                updateRule(questionId, origIdx, {
                   value: Number.isFinite(v)
                     ? v
                     : typeof rule.value === 'number'
@@ -204,7 +241,7 @@ function NumberRuleEditor({ questionId }: { questionId: string }) {
             <Select.Root
               value={String(rule.outcomeId ?? '')}
               onValueChange={(val: string) =>
-                updateRule(questionId, idx, { outcomeId: val || undefined })
+                updateRule(questionId, origIdx, { outcomeId: val || undefined })
               }
             >
               <Select.Trigger>
@@ -243,12 +280,12 @@ function NumberRuleEditor({ questionId }: { questionId: string }) {
             <Switch
               checked={Boolean(rule.shortCircuit)}
               onCheckedChange={v =>
-                updateRule(questionId, idx, { shortCircuit: v })
+                updateRule(questionId, origIdx, { shortCircuit: v })
               }
-              id={`sc-${questionId}-${idx}`}
+              id={`sc-${questionId}-${origIdx}`}
             />
             <label
-              htmlFor={`sc-${questionId}-${idx}`}
+              htmlFor={`sc-${questionId}-${origIdx}`}
               className="text-xs text-gray-600"
             >
               End quiz early
@@ -258,7 +295,7 @@ function NumberRuleEditor({ questionId }: { questionId: string }) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => removeRule(questionId, idx)}
+              onClick={() => removeRule(questionId, origIdx)}
             >
               Remove
             </Button>
@@ -269,7 +306,11 @@ function NumberRuleEditor({ questionId }: { questionId: string }) {
         variant="outline"
         size="sm"
         onClick={() =>
-          addRule(questionId, { op: '>' as const, value: 0, shortCircuit: false })
+          addRule(questionId, {
+            op: '>' as const,
+            value: 0,
+            shortCircuit: false,
+          })
         }
       >
         Add condition

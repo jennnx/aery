@@ -7,7 +7,6 @@ import {
 } from '@aery/types';
 import { requireAuth } from '../users/utils';
 import stringify from 'fast-json-stable-stringify';
-import type { Id } from '../_generated/dataModel';
 import { zMutation } from '../utils/zod';
 
 // Upsert the single draft for a quiz (autosave target)
@@ -144,7 +143,7 @@ export const createMinimalQuiz = zMutation({
 
     // Validate the draft shape with the shared schema
     const parsed = QuizDraftPayloadSchema.parse(minimalDraft);
-    const _draftId = await ctx.db.insert('quizDrafts', {
+    await ctx.db.insert('quizDrafts', {
       quizId: quizId,
       updatedAt: Date.now(),
       updatedBy: user.userId,
@@ -156,41 +155,8 @@ export const createMinimalQuiz = zMutation({
     return quizId;
   },
 });
-
-// Helper guard to enforce immutability of createdFromIdeation on quiz updates
-// Not needed now, but use when we create a patch path for quiz updates
-function _assertCreatedFromIdeationImmutable(
-  existing: {
-    createdFromIdeation?: {
-      ideationId: Id<'quizIdeations'>;
-      slot: 'best' | 'runner_up' | 'creative';
-    } | null;
-  },
-  next?: {
-    createdFromIdeation?: {
-      ideationId: Id<'quizIdeations'>;
-      slot: 'best' | 'runner_up' | 'creative';
-    } | null;
-  }
-) {
-  if (!next || next.createdFromIdeation === undefined) return;
-  const was = existing.createdFromIdeation ?? null;
-  const will = next.createdFromIdeation ?? null;
-  if (was === null && will !== null) {
-    // Allow only during initial creation; not via update paths
-    throw new Error(
-      'IMMUTABLE_FIELD: createdFromIdeation cannot be set via update'
-    );
-  }
-  const same = JSON.stringify(was) === JSON.stringify(will);
-  if (!same) {
-    throw new Error(
-      'IMMUTABLE_FIELD: createdFromIdeation cannot be changed once set'
-    );
-  }
-}
-
 // Publish Draft -> Release, validate strictly, reject if identical to previous release
+//
 export const publishDraft = zMutation({
   args: {
     quizId: zid('quizzes'),

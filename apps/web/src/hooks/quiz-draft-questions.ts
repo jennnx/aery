@@ -30,7 +30,7 @@ export type QuestionsSliceActions = {
   setOptionOutcome: (
     questionId: string,
     index: number,
-    outcomeId: string | null
+    outcomeId: string | undefined
   ) => void;
   setOptionShortCircuit: (
     questionId: string,

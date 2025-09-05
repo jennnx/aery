@@ -28,7 +28,6 @@ export default function LogicSettings() {
       {quizType === 'assessment-benchmark' && <AssessmentSettings />}
       {quizType === 'eligibility' && <EligibilitySettings />}
 
-
       <ConfirmQuizTypeDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}

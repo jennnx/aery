@@ -76,7 +76,9 @@ describe('assessment-benchmark validation', () => {
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
     if (!res.ok)
-      expect(res.errors.join('\n')).toMatch(/associatedQuestions.*does not exist/);
+      expect(res.errors.join('\n')).toMatch(
+        /associatedQuestions.*does not exist/
+      );
   });
 
   it('errors without synthesisPrompt', () => {
@@ -91,7 +93,7 @@ describe('assessment-benchmark validation', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
-    } as any;
+    } as const;
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.errors.join('\n')).toMatch(/synthesisPrompt/);
@@ -106,7 +108,10 @@ describe('assessment-benchmark validation', () => {
         synthesisPrompt: 'p',
         outputTemplate: 'scorecard-table' as const,
       },
-      C: { brandColor: '#4F46E5', welcome: { title: 't', bodyMarkdown: '...' } },
+      C: {
+        brandColor: '#4F46E5',
+        welcome: { title: 't', bodyMarkdown: '...' },
+      },
     } as const;
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
@@ -122,10 +127,12 @@ describe('assessment-benchmark validation', () => {
         synthesisPrompt: 'p',
         outputTemplate: 'scorecard-table' as const,
       },
-      C: { brandColor: '#4F46E5', welcome: { title: 't', bodyMarkdown: '...' } },
+      C: {
+        brandColor: '#4F46E5',
+        welcome: { title: 't', bodyMarkdown: '...' },
+      },
     } as const;
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
   });
 });
-

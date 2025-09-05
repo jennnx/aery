@@ -77,7 +77,6 @@ export function validateReleasePayload(
       const path = formatJsonPath(issue.path as Array<string | number>);
       errors.push(`${path}: ${issue.message}`);
     }
-    // Continue to try to extract more errors from partial data where possible
   }
 
   // Work with best-effort typed value when structural parse failed
@@ -126,7 +125,9 @@ export function validateReleasePayload(
       const bms: unknown = val?.L?.benchmarks ?? [];
       const count = Array.isArray(bms) ? bms.length : 0;
       if (!Array.isArray(bms) || count < 3) {
-        errors.push(`$.L.benchmarks: must include at least 3 benchmarks (found ${count})`);
+        errors.push(
+          `$.L.benchmarks: must include at least 3 benchmarks (found ${count})`
+        );
       }
       if (Array.isArray(bms)) {
         const seen = new Set<string>();
@@ -146,7 +147,10 @@ export function validateReleasePayload(
         const validQIds = new Set<string>(
           Array.isArray(val?.Q)
             ? (val.Q as unknown[])
-                .filter((q): q is { id: string } => !!q && typeof (q as { id?: unknown }).id === 'string')
+                .filter(
+                  (q): q is { id: string } =>
+                    !!q && typeof (q as { id?: unknown }).id === 'string'
+                )
                 .map(q => q.id)
             : []
         );
@@ -158,6 +162,12 @@ export function validateReleasePayload(
           const seenAQ = new Set<string>();
           for (let j = 0; j < aq.length; j++) {
             const qid = aq[j];
+            if (typeof qid !== 'string' || !/\S/.test(qid)) {
+              errors.push(
+                `$.L.benchmarks[${i}].associatedQuestions[${j}]: must be a non-empty string`
+              );
+              continue;
+            }
             if (seenAQ.has(qid)) {
               errors.push(
                 `$.L.benchmarks[${i}].associatedQuestions[${j}]: duplicate reference to question '${qid}'`

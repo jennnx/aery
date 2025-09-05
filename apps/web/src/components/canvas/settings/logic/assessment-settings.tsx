@@ -27,9 +27,7 @@ export function AssessmentSettings() {
   const isAssessment = quizType === 'assessment-benchmark';
   const benchmarks = isAssessment ? (L?.benchmarks ?? []) : [];
   const synthesisPrompt = isAssessment ? (L?.synthesisPrompt ?? '') : '';
-  const outputTemplate = isAssessment
-    ? (L?.outputTemplate ?? 'scorecard-table')
-    : 'scorecard-table';
+  const outputTemplate = isAssessment ? (L?.outputTemplate as string) : '';
 
   const addBenchmark = useQuizDraftStore(s => s.addBenchmark);
   const updateBenchmark = useQuizDraftStore(s => s.updateBenchmark);
@@ -110,18 +108,33 @@ export function AssessmentSettings() {
 
         <div className="space-y-2">
           {benchmarks.map(b => (
-            <div key={b.id} className="flex items-center justify-between rounded border p-2">
+            <div
+              key={b.id}
+              className="flex items-center justify-between rounded border p-2"
+            >
               <div className="min-w-0">
-                <div className="truncate text-sm font-medium">{b.name || 'Untitled'}</div>
+                <div className="truncate text-sm font-medium">
+                  {b.name || 'Untitled'}
+                </div>
                 <div className="text-muted-foreground truncate text-xs">
-                  Q linked: {b.associatedQuestions?.length ?? 0} • Range {b.scoringRange?.min ?? 0}-{b.scoringRange?.max ?? 10} • Rubric {b.rubric?.mode}
+                  Q linked: {b.associatedQuestions?.length ?? 0} • Range{' '}
+                  {b.scoringRange?.min ?? 0}-{b.scoringRange?.max ?? 10} •
+                  Rubric {b.rubric?.mode}
                 </div>
               </div>
               <div className="flex shrink-0 gap-2">
-                <Button size="sm" variant="outline" onClick={() => handleEdit(b)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleEdit(b)}
+                >
                   Edit
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => handleRemove(b.id)}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleRemove(b.id)}
+                >
                   Remove
                 </Button>
               </div>
@@ -138,7 +151,8 @@ export function AssessmentSettings() {
           onChange={e => setSynthesisPrompt(e.target.value)}
         />
         <div className="text-xs text-gray-600">
-          This prompt guides how the LLM compiles benchmark scores into a personalized narrative.
+          This prompt guides how the LLM compiles benchmark scores into a
+          personalized narrative.
         </div>
       </div>
 
@@ -151,7 +165,7 @@ export function AssessmentSettings() {
           }
         >
           <Select.Trigger aria-label="Output template">
-            <Select.Value placeholder="Select output" />
+            <Select.Value />
           </Select.Trigger>
           <Select.Portal>
             <Select.Positioner
@@ -172,7 +186,9 @@ export function AssessmentSettings() {
             </Select.Positioner>
           </Select.Portal>
         </Select.Root>
-        <div className="text-xs text-gray-600">Preview shows a sample rendering.</div>
+        <div className="text-xs text-gray-600">
+          Preview shows a sample rendering.
+        </div>
       </div>
 
       <EditBenchmarkModal
@@ -187,9 +203,11 @@ export function AssessmentSettings() {
             return;
           }
           if ((b.associatedQuestions?.length ?? 0) === 0) {
-            toast('Tip: Link at least one question for better scoring. You can still save without links.');
+            toast(
+              'Tip: Link at least one question for better scoring. You can still save without links.'
+            );
           }
-          updateBenchmark(b.id, b);
+          updateBenchmark(b);
           setModalOpen(false);
         }}
         onAssignQuestion={(bId, qId) => assignQuestionToBenchmark(bId, qId)}
@@ -291,20 +309,28 @@ function EditBenchmarkModal({
                   onClick={() =>
                     setField('rubric', {
                       mode: 'custom',
-                      prompt: b.rubric.mode === 'custom' ? b.rubric.prompt ?? '' : '',
+                      prompt:
+                        b.rubric.mode === 'custom'
+                          ? (b.rubric.prompt ?? '')
+                          : '',
                     })
                   }
                 >
-                Custom Prompt
+                  Custom Prompt
                 </Button>
               </div>
               {b.rubric.mode === 'custom' && (
                 <Textarea
                   className="mt-2"
                   placeholder="Enter custom scoring prompt for this benchmark"
-                  value={b.rubric.mode === 'custom' ? b.rubric.prompt ?? '' : ''}
+                  value={
+                    b.rubric.mode === 'custom' ? (b.rubric.prompt ?? '') : ''
+                  }
                   onChange={e =>
-                    setField('rubric', { mode: 'custom', prompt: e.target.value })
+                    setField('rubric', {
+                      mode: 'custom',
+                      prompt: e.target.value,
+                    })
                   }
                 />
               )}
@@ -316,7 +342,10 @@ function EditBenchmarkModal({
               {questionOptions.map(q => {
                 const isLinked = (b.associatedQuestions ?? []).includes(q.id);
                 return (
-                  <div key={q.id} className="flex items-center justify-between rounded border p-2">
+                  <div
+                    key={q.id}
+                    className="flex items-center justify-between rounded border p-2"
+                  >
                     <div className="min-w-0 truncate text-sm">{q.label}</div>
                     <Button
                       size="sm"
@@ -343,4 +372,3 @@ function EditBenchmarkModal({
 }
 
 export default AssessmentSettings;
-

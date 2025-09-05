@@ -113,6 +113,7 @@ As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by Sept
 - Refactor aggressively. As a general rule of thumb, files shuoldn't be more than 500 lines of code unless there's a good reason to keep it colocated.
 - Good refactoring example: Say there's a Settings Panel component. It has a tab/area for Account Management, another for Notifications, another for privacy. Even if they're all shown on one page, keep them in separate files.
 - Similarly, say there's a `Preview` panel that shows different things based on the quiz type. Rather than having big chunks of `quizType === foo && ....` code, prefer a switch statement that routes to individual components.
+- Never, EVER, use the `any` type. If you're not sure how to type something, ask. Or try a different approach entirely.
 
 #### Final Guidelines
 

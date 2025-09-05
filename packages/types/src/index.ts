@@ -553,18 +553,23 @@ const PlanMatcherLogicDraftSchema = PlanMatcherLogicSchema.extend({
 });
 
 // Draft: relaxed constraints for authoring (allow partial/incomplete items)
-const AssessmentBenchmarkBenchmarkDraftSchema = AssessmentBenchmarkBenchmarkSchema.extend({
-  name: z.string().optional(),
-  description: z.string().optional(),
-  associatedQuestions: z.array(z.string()).optional().default([]),
-  scoringRange: AssessmentBenchmarkBenchmarkSchema.shape.scoringRange.optional(),
-  rubric: AssessmentBenchmarkRubricSchema.optional(),
-});
+const AssessmentBenchmarkBenchmarkDraftSchema =
+  AssessmentBenchmarkBenchmarkSchema.extend({
+    name: z.string().optional(),
+    description: z.string().optional(),
+    associatedQuestions: z.array(z.string()).optional().default([]),
+    scoringRange:
+      AssessmentBenchmarkBenchmarkSchema.shape.scoringRange.optional(),
+    rubric: AssessmentBenchmarkRubricSchema.optional(),
+  });
 
 const AssessmentBenchmarkLogicDraftSchema = z.object({
   quizType: z.literal('assessment-benchmark'),
   // Allow 0..8 during drafting; max aligns with UI cap
-  benchmarks: z.array(AssessmentBenchmarkBenchmarkDraftSchema).max(8).optional(),
+  benchmarks: z
+    .array(AssessmentBenchmarkBenchmarkDraftSchema)
+    .max(8)
+    .optional(),
   synthesisPrompt: z.string().max(4000).optional(),
   outputTemplate: AssessmentBenchmarkLogicSchema.shape.outputTemplate
     .optional()
