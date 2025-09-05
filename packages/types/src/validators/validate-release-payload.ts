@@ -119,7 +119,69 @@ export function validateReleasePayload(
       }
     }
 
-    // 2c) Eligibility rules and aiChecks constraints
+    // 2c) Assessment-Benchmark specifics
+    const isAssessment = val?.L?.quizType === 'assessment-benchmark';
+    if (isAssessment) {
+      // Ensure benchmarks exist and have unique ids (structural Zod already checks uniqueness, but surface friendly messages)
+      const bms: unknown = val?.L?.benchmarks ?? [];
+      const count = Array.isArray(bms) ? bms.length : 0;
+      if (!Array.isArray(bms) || count < 3) {
+        errors.push(`$.L.benchmarks: must include at least 3 benchmarks (found ${count})`);
+      }
+      if (Array.isArray(bms)) {
+        const seen = new Set<string>();
+        for (let i = 0; i < bms.length; i++) {
+          const b = bms[i] as { id?: string; associatedQuestions?: string[] };
+          if (typeof b?.id === 'string') {
+            if (seen.has(b.id)) {
+              errors.push(
+                `$.L.benchmarks[${i}].id: duplicate benchmark id '${b.id}'`
+              );
+            } else {
+              seen.add(b.id);
+            }
+          }
+        }
+        // Validate that associatedQuestions reference valid question ids
+        const validQIds = new Set<string>(
+          Array.isArray(val?.Q)
+            ? (val.Q as unknown[])
+                .filter((q): q is { id: string } => !!q && typeof (q as { id?: unknown }).id === 'string')
+                .map(q => q.id)
+            : []
+        );
+        for (let i = 0; i < bms.length; i++) {
+          const b = bms[i] as { associatedQuestions?: unknown };
+          const aq = Array.isArray(b?.associatedQuestions)
+            ? (b.associatedQuestions as string[])
+            : [];
+          const seenAQ = new Set<string>();
+          for (let j = 0; j < aq.length; j++) {
+            const qid = aq[j];
+            if (seenAQ.has(qid)) {
+              errors.push(
+                `$.L.benchmarks[${i}].associatedQuestions[${j}]: duplicate reference to question '${qid}'`
+              );
+              continue;
+            }
+            seenAQ.add(qid);
+            if (!validQIds.has(qid)) {
+              errors.push(
+                `$.L.benchmarks[${i}].associatedQuestions[${j}]: '${qid}' does not exist in Q`
+              );
+            }
+          }
+        }
+      }
+
+      // Require non-empty synthesisPrompt
+      const syn = val?.L?.synthesisPrompt;
+      if (!(typeof syn === 'string' && /\S/.test(syn))) {
+        errors.push('$.L.synthesisPrompt: required for assessment-benchmark');
+      }
+    }
+
+    // 2d) Eligibility rules and aiChecks constraints (applies across modes when present)
     const hasEligibility =
       Boolean(val?.L?.eligibility) && typeof val.L.eligibility === 'object';
     if (hasEligibility) {

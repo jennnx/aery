@@ -309,6 +309,7 @@ export const EligibilityRuleSchema = z.object({
   op: EligibilityRuleOpSchema,
   value: z.union([z.string(), z.number(), z.array(z.string())]),
 });
+export type EligibilityRule = z.infer<typeof EligibilityRuleSchema>;
 
 export const AICheckSchema = z.object({
   questionId: z.string(),
@@ -376,10 +377,99 @@ export const PlanMatcherLogicSchema = z.object({
 export type PlanMatcherLogic = z.infer<typeof PlanMatcherLogicSchema>;
 // Future logic schemas will be added to this union, e.g.:
 // const EligibilityLogicSchema = z.object({ quizType: z.literal('eligibility'), ... });
-const AssessmentBenchmarkLogicSchema = z.object({
-  quizType: z.literal('assessment-benchmark'),
-  // TODO: implement assessment-benchmark logic
+
+// Assessment / Benchmark
+export const AssessmentBenchmarkRubricSchema = z.discriminatedUnion('mode', [
+  z.object({ mode: z.literal('default') }),
+  z.object({
+    mode: z.literal('custom'),
+    prompt: z
+      .string()
+      .min(1)
+      .max(4000)
+      .refine(s => /\S/.test(s), {
+        message: 'prompt must contain at least one non-whitespace character',
+      }),
+  }),
+]);
+
+export type AssessmentBenchmarkRubric = z.infer<
+  typeof AssessmentBenchmarkRubricSchema
+>;
+
+export const AssessmentBenchmarkBenchmarkSchema = z.object({
+  id: z.string(),
+  name: z
+    .string()
+    .min(1)
+    .refine(s => /\S/.test(s), {
+      message: 'name must contain at least one non-whitespace character',
+    }),
+  description: z.string().optional(),
+  associatedQuestions: z
+    .array(z.string())
+    .refine(arr => new Set(arr).size === arr.length, {
+      message: 'associatedQuestions must be unique',
+    })
+    .default([]),
+  scoringRange: z
+    .object({ min: z.number().finite(), max: z.number().finite() })
+    .refine(v => v.max > v.min, {
+      message: 'scoringRange.max must be greater than scoringRange.min',
+    }),
+  rubric: AssessmentBenchmarkRubricSchema.default({ mode: 'default' }),
 });
+
+export type AssessmentBenchmarkBenchmark = z.infer<
+  typeof AssessmentBenchmarkBenchmarkSchema
+>;
+
+const OutputTemplatePresetSchema = z.enum(['scorecard-table', 'bar-chart']);
+
+export const AssessmentBenchmarkLogicSchema = z.object({
+  quizType: z.literal('assessment-benchmark'),
+  benchmarks: z
+    .array(AssessmentBenchmarkBenchmarkSchema)
+    .min(3)
+    .max(8)
+    .superRefine((bms, ctx) => {
+      const ids = new Set<string>();
+      bms.forEach((b, idx) => {
+        if (ids.has(b.id)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `duplicate benchmark id "${b.id}"`,
+            path: [idx, 'id'],
+          });
+        }
+        ids.add(b.id);
+      });
+    }),
+  synthesisPrompt: z
+    .string()
+    .min(1)
+    .max(4000)
+    .refine(s => /\S/.test(s), {
+      message:
+        'synthesisPrompt must contain at least one non-whitespace character',
+    }),
+  // Allow presets or a custom markdown template
+  outputTemplate: z.union([
+    OutputTemplatePresetSchema,
+    z
+      .string()
+      .min(1)
+      .max(8000)
+      .refine(s => /\S/.test(s), {
+        message: 'outputTemplate must be a non-empty string',
+      }),
+  ]),
+  // Optional nested eligibility rules used across modes (authoring convenience)
+  eligibility: EligibilitySchema.optional(),
+});
+export type AssessmentBenchmarkLogic = z.infer<
+  typeof AssessmentBenchmarkLogicSchema
+>;
 
 const DiagnosticLogicSchema = z.object({
   quizType: z.literal('diagnostic'),
@@ -418,11 +508,17 @@ export const EligibilityQuestionOverrideRuleSchema = z.object({
   outcomeId: z.string(),
   shortCircuit: z.boolean().optional(),
 });
+export type EligibilityQuestionOverrideRule = z.infer<
+  typeof EligibilityQuestionOverrideRuleSchema
+>;
 
 export const EligibilityQuestionOverrideSchema = z.object({
   questionId: z.string(),
   rules: z.array(EligibilityQuestionOverrideRuleSchema),
 });
+export type EligibilityQuestionOverride = z.infer<
+  typeof EligibilityQuestionOverrideSchema
+>;
 
 const EligibilityLogicSchema = z.object({
   quizType: z.literal('eligibility'),
@@ -444,7 +540,7 @@ const CalculatorEstimatorLogicSchema = z.object({
 
 export const LogicSchema = z.discriminatedUnion('quizType', [
   PlanMatcherLogicSchema,
-  AssessmentBenchmarkLogicSchema, // temporary placeholder for tests
+  AssessmentBenchmarkLogicSchema,
   DiagnosticLogicSchema,
   EligibilityLogicSchema,
   PersonalityQuizLogicSchema,
@@ -456,7 +552,25 @@ const PlanMatcherLogicDraftSchema = PlanMatcherLogicSchema.extend({
   aiRouter: PlanMatcherLogicSchema.shape.aiRouter.optional(),
 });
 
-const AssessmentBenchmarkLogicDraftSchema = AssessmentBenchmarkLogicSchema;
+// Draft: relaxed constraints for authoring (allow partial/incomplete items)
+const AssessmentBenchmarkBenchmarkDraftSchema = AssessmentBenchmarkBenchmarkSchema.extend({
+  name: z.string().optional(),
+  description: z.string().optional(),
+  associatedQuestions: z.array(z.string()).optional().default([]),
+  scoringRange: AssessmentBenchmarkBenchmarkSchema.shape.scoringRange.optional(),
+  rubric: AssessmentBenchmarkRubricSchema.optional(),
+});
+
+const AssessmentBenchmarkLogicDraftSchema = z.object({
+  quizType: z.literal('assessment-benchmark'),
+  // Allow 0..8 during drafting; max aligns with UI cap
+  benchmarks: z.array(AssessmentBenchmarkBenchmarkDraftSchema).max(8).optional(),
+  synthesisPrompt: z.string().max(4000).optional(),
+  outputTemplate: AssessmentBenchmarkLogicSchema.shape.outputTemplate
+    .optional()
+    .default('scorecard-table'),
+  eligibility: EligibilitySchema.optional(),
+});
 
 const DiagnosticLogicDraftSchema = DiagnosticLogicSchema;
 
@@ -472,7 +586,7 @@ const CalculatorEstimatorLogicDraftSchema = CalculatorEstimatorLogicSchema;
 // Future draft schemas belong here too
 export const LogicDraftSchema = z.discriminatedUnion('quizType', [
   PlanMatcherLogicDraftSchema,
-  AssessmentBenchmarkLogicDraftSchema, // temporary placeholder for tests
+  AssessmentBenchmarkLogicDraftSchema,
   DiagnosticLogicDraftSchema,
   EligibilityLogicDraftSchema,
   PersonalityQuizLogicDraftSchema,

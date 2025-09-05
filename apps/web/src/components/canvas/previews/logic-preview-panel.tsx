@@ -11,6 +11,8 @@ export default function LogicPreviewPanel() {
   switch (quizType) {
     case 'product-plan-matcher':
       return <PlanMatcherPreview />;
+    case 'assessment-benchmark':
+      return <AssessmentPreview />;
     case 'eligibility':
       return <EligibilityPreview />;
     default:
@@ -212,6 +214,57 @@ function EligibilityPreview() {
             </div>
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+function AssessmentPreview() {
+  const draft = useQuizDraftStore(s => s.draft);
+  const L = draft?.L;
+  const isAssessment = L?.quizType === 'assessment-benchmark';
+  const benchmarks = isAssessment ? ((L as any).benchmarks ?? []) : [];
+  const synthesisPrompt = isAssessment ? ((L as any).synthesisPrompt ?? '') : '';
+  const outputTemplate = isAssessment ? ((L as any).outputTemplate ?? 'scorecard-table') : 'scorecard-table';
+  if (!isAssessment) return <EmptyLogicPreview quizType={draft?.L?.quizType ?? 'unknown'} />;
+
+  const hasAny = (benchmarks?.length ?? 0) > 0;
+  if (!hasAny) {
+    return (
+      <section aria-label="Logic preview" className="w-full max-w-md text-center text-gray-500">
+        <p>Add at least 3 benchmarks to preview</p>
+      </section>
+    );
+  }
+
+  // Simple mock of output
+  const overall = 82;
+  return (
+    <section aria-label="Logic preview" className="w-full max-w-md space-y-4 text-left">
+      <div className="space-y-3">
+        {benchmarks.map((b: any) => (
+          <div key={b.id} className="rounded border p-3">
+            <div className="font-medium">{b.name || 'Untitled'}</div>
+            {b.description ? (
+              <p className="text-sm text-gray-600">{b.description}</p>
+            ) : null}
+            <p className="text-xs text-gray-500">
+              {b.associatedQuestions?.length ?? 0} linked question(s) • Range {b.scoringRange?.min ?? 0}-{b.scoringRange?.max ?? 10} • Rubric {b.rubric?.mode}
+            </p>
+          </div>
+        ))}
+      </div>
+      {synthesisPrompt ? (
+        <p className="text-xs text-gray-500 truncate">Synthesis: {synthesisPrompt}</p>
+      ) : null}
+      <div className="rounded border p-3">
+        <div className="mb-2 text-sm font-medium">Sample Output ({outputTemplate})</div>
+        <div className="text-sm">
+          Overall Score: {overall} / 100
+          <div className="mt-1 text-xs text-gray-600">
+            This is a mock preview. Final output is generated at runtime.
+          </div>
+        </div>
       </div>
     </section>
   );
