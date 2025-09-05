@@ -13,8 +13,87 @@ import type {
 } from '@aery/types';
 import { LogicDraftSchema } from '@aery/types';
 import { mutateDraft } from '@/hooks/quiz-draft-shared';
+import type { SliceSet, SliceStoreBase } from '@/hooks/quiz-draft-shared';
 
 const MAX_BENCHMARKS = 8 as const;
+
+/**
+ * Build a default logic configuration for the provided quiz type.
+ * When `prev` is supplied and matches the requested type, some fields
+ * are preserved to avoid blowing away user input during type switches.
+ */
+function buildLogicForType(
+  quizType: QuizType,
+  prev?: QuizDraftPayload['L']
+): QuizDraftPayload['L'] {
+  switch (quizType) {
+    case 'eligibility':
+      return {
+        quizType: 'eligibility',
+        outcomes: (prev?.quizType === 'eligibility' && prev.outcomes) || [
+          { id: 'eligible', name: 'Eligible' },
+          { id: 'ineligible', name: 'Ineligible' },
+        ],
+        aiRouter:
+          (prev?.quizType === 'eligibility' && prev.aiRouter) ||
+          ({ mode: 'default' } as const),
+        questionOverrides:
+          (prev?.quizType === 'eligibility' && prev.questionOverrides) || [],
+      } as const;
+    case 'product-plan-matcher':
+      return {
+        quizType: 'product-plan-matcher',
+        products:
+          prev?.quizType === 'product-plan-matcher' ? prev.products : [],
+        aiRouter:
+          (prev?.quizType === 'product-plan-matcher' && prev.aiRouter) ||
+          ({ mode: 'default' } as const),
+      } as const;
+    case 'assessment-benchmark': {
+      const prevBenchmarks =
+        prev?.quizType === 'assessment-benchmark' ? prev.benchmarks : undefined;
+      const candidate = {
+        quizType: 'assessment-benchmark',
+        benchmarks: prevBenchmarks,
+        outputTemplate:
+          prev?.quizType === 'assessment-benchmark'
+            ? prev.outputTemplate
+            : undefined,
+        synthesisPrompt:
+          prev?.quizType === 'assessment-benchmark'
+            ? prev.synthesisPrompt
+            : undefined,
+      } as const;
+      const result = LogicDraftSchema.safeParse(candidate);
+      return (
+        result.success
+          ? result.data
+          : {
+              quizType: 'assessment-benchmark',
+              benchmarks: [],
+              synthesisPrompt: undefined,
+              outputTemplate: 'scorecard-table',
+            }
+      ) as Extract<QuizDraftPayload['L'], { quizType: 'assessment-benchmark' }>;
+    }
+    case 'diagnostic':
+      return {
+        quizType: 'diagnostic',
+      } as Extract<QuizDraftPayload['L'], { quizType: 'diagnostic' }>;
+    case 'personality-quiz':
+      return {
+        quizType: 'personality-quiz',
+      } as Extract<QuizDraftPayload['L'], { quizType: 'personality-quiz' }>;
+    case 'calculator-estimator':
+      return {
+        quizType: 'calculator-estimator',
+      } as Extract<QuizDraftPayload['L'], { quizType: 'calculator-estimator' }>;
+    default: {
+      const _exhaustive: never = quizType;
+      return _exhaustive;
+    }
+  }
+}
 
 export type LogicSliceActions = {
   setQuizType: (quizType: QuizType) => void;
@@ -53,156 +132,25 @@ export type LogicSliceActions = {
 /**
  * Factory that builds the Logic slice using the provided set.
  */
-export const createLogicSlice = (
-  set: (
-    fn: (state: {
-      draft: QuizDraftPayload | null;
-      dirty: boolean;
-      status: string;
-      error?: string;
-    }) => void
-  ) => void
+export const createLogicSlice = <TState extends SliceStoreBase>(
+  set: SliceSet<TState>
 ): LogicSliceActions => ({
   setQuizType: quizType => {
     mutateDraft(set, (state, d) => {
       const current = d.L?.quizType;
       if (current === quizType) return;
-      const baseL = d.L ?? {};
-      let nextL: QuizDraftPayload['L'];
-      switch (quizType) {
-        case 'eligibility': {
-          nextL = {
-            quizType: 'eligibility',
-            outcomes: (d.L?.quizType === 'eligibility' && d.L.outcomes) || [
-              { id: 'eligible', name: 'Eligible' },
-              { id: 'ineligible', name: 'Ineligible' },
-            ],
-            aiRouter:
-              (d.L?.quizType === 'eligibility' && d.L.aiRouter) ||
-              ({ mode: 'default' } as const),
-            questionOverrides:
-              (d.L?.quizType === 'eligibility' && d.L.questionOverrides) || [],
-          } as const;
-          break;
-        }
-        case 'product-plan-matcher': {
-          nextL = {
-            quizType: 'product-plan-matcher',
-            products:
-              d.L?.quizType === 'product-plan-matcher' ? d.L.products : [],
-            aiRouter:
-              (d.L?.quizType === 'product-plan-matcher' && d.L.aiRouter) ||
-              ({ mode: 'default' } as const),
-          } as const;
-          break;
-        }
-        case 'assessment-benchmark': {
-          const prev =
-            d.L?.quizType === 'assessment-benchmark' ? d.L : undefined;
-          const candidate = {
-            quizType: 'assessment-benchmark',
-            benchmarks: prev?.benchmarks,
-            outputTemplate: prev?.outputTemplate,
-            synthesisPrompt: prev?.synthesisPrompt,
-          } as const;
-          const result = LogicDraftSchema.safeParse(candidate);
-          nextL = (result.success
-            ? result.data
-            : {
-                quizType: 'assessment-benchmark',
-                benchmarks: [],
-                synthesisPrompt: undefined,
-                outputTemplate: 'scorecard-table',
-              }) as Extract<
-            QuizDraftPayload['L'],
-            { quizType: 'assessment-benchmark' }
-          >;
-          break;
-        }
-        case 'diagnostic': {
-          nextL = { quizType: 'diagnostic' } as const as Extract<
-            QuizDraftPayload['L'],
-            { quizType: 'diagnostic' }
-          >;
-          break;
-        }
-        case 'personality-quiz': {
-          nextL = { quizType: 'personality-quiz' } as const as Extract<
-            QuizDraftPayload['L'],
-            { quizType: 'personality-quiz' }
-          >;
-          break;
-        }
-        case 'calculator-estimator': {
-          nextL = { quizType: 'calculator-estimator' } as const as Extract<
-            QuizDraftPayload['L'],
-            { quizType: 'calculator-estimator' }
-          >;
-          break;
-        }
-        default: {
-          const _exhaustive: never = quizType;
-          return _exhaustive;
-        }
-      }
+      // Rebuild logic slice for the new type while preserving compatible fields.
+      const nextL = buildLogicForType(quizType, d.L ?? undefined);
       state.draft = { ...d, L: nextL };
     });
   },
   resetLogicForQuizType: quizType => {
     mutateDraft(set, (state, d) => {
-      const nextDraft: QuizDraftPayload =
-        quizType === 'product-plan-matcher'
-          ? {
-              ...d,
-              L: {
-                quizType: 'product-plan-matcher',
-                products: [],
-                aiRouter: { mode: 'default' } as const,
-              },
-            }
-          : quizType === 'assessment-benchmark'
-            ? {
-                ...d,
-                L: ((): Extract<
-                  QuizDraftPayload['L'],
-                  { quizType: 'assessment-benchmark' }
-                > => {
-                  const result = LogicDraftSchema.safeParse({
-                    quizType: 'assessment-benchmark',
-                  });
-                  return (result.success
-                    ? result.data
-                    : {
-                        quizType: 'assessment-benchmark',
-                        benchmarks: [],
-                        synthesisPrompt: undefined,
-                        outputTemplate: 'scorecard-table',
-                      }) as Extract<
-                    QuizDraftPayload['L'],
-                    { quizType: 'assessment-benchmark' }
-                  >;
-                })(),
-              }
-          : quizType === 'eligibility'
-              ? {
-                  ...d,
-                  L: {
-                    quizType: 'eligibility',
-                    outcomes: [
-                      { id: 'eligible', name: 'Eligible' },
-                      { id: 'ineligible', name: 'Ineligible' },
-                    ],
-                    aiRouter: { mode: 'default' } as const,
-                    questionOverrides: [],
-                  },
-                }
-              : quizType === 'diagnostic'
-                ? { ...d, L: { quizType: 'diagnostic' } }
-                : quizType === 'personality-quiz'
-                  ? { ...d, L: { quizType: 'personality-quiz' } }
-                  : quizType === 'calculator-estimator'
-                    ? { ...d, L: { quizType: 'calculator-estimator' } }
-                    : { ...d, L: { quizType } };
+      // Discard existing logic and replace with fresh defaults.
+      const nextDraft: QuizDraftPayload = {
+        ...d,
+        L: buildLogicForType(quizType),
+      };
       state.draft = nextDraft;
     });
   },

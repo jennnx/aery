@@ -2,7 +2,7 @@ import type { Id } from '@aery/backend/_generated/dataModel';
 import type { QuizDraftPayload } from '@aery/types';
 import { QuizDraftPayloadSchema } from '@aery/types';
 import type { SliceGet, SliceSet } from '@/hooks/quiz-draft-shared';
-import { DraftStatus } from '@/hooks/quiz-draft-shared';
+import type { DraftStatus } from '@/hooks/quiz-draft-shared';
 
 // DraftStatus is shared across slices; import from shared
 
