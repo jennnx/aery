@@ -12,6 +12,9 @@
  * - C (Config): presentation settings (brand color, welcome, lead gate, etc.)
  */
 import { z } from 'zod';
+import { refineQuestions } from './validators/release/refine-questions';
+import { refineEligibility } from './validators/release/refine-eligibility';
+import { refineAssessment } from './validators/release/refine-assessment';
 import { CustomFieldSchema } from './shared';
 
 // Enums / literals
@@ -761,21 +764,20 @@ export const QuizReleasePayloadSchema = z
         C: {
           leadGate?: {
             enabled?: boolean;
+            required?: boolean;
             leadGateShowBeforeIndex?: number | null;
           };
         };
       },
       ctx: z.RefinementCtx
     ) => {
-      // unless it is null (default => after last question).
+      // Lead-gate placement bounds when enabled (unless null => after last question)
       const lead = val.C.leadGate;
       if (lead?.enabled) {
         const idx = lead.leadGateShowBeforeIndex ?? null;
         if (idx !== null) {
           const qLen = Array.isArray(val.Q) ? val.Q.length : 0;
-          if (
-            !(Number.isInteger(idx) && idx >= 0 && idx <= Math.max(0, qLen - 1))
-          ) {
+          if (!(Number.isInteger(idx) && idx >= 0 && idx <= Math.max(0, qLen - 1))) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
               path: ['C', 'leadGate', 'leadGateShowBeforeIndex'],
@@ -784,7 +786,18 @@ export const QuizReleasePayloadSchema = z
             });
           }
         }
+      } else if (lead?.required) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['C', 'leadGate', 'required'],
+          message: 'leadGate.required cannot be true when leadGate.enabled is false',
+        });
       }
+
+      // Cross-field checks, organized by concern
+      refineQuestions(val, ctx);
+      refineAssessment(val, ctx);
+      refineEligibility(val, ctx);
     }
   );
 
