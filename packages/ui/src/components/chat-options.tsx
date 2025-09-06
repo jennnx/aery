@@ -1,0 +1,82 @@
+import * as React from 'react';
+import { Button } from './button';
+import { cn } from '../lib/utils';
+
+export type ChatOption = {
+  id: string;
+  label: string;
+  letter?: string;
+};
+
+export interface ChatOptionsProps extends React.HTMLAttributes<HTMLDivElement> {
+  options: ReadonlyArray<ChatOption>;
+  selectedId?: string | null;
+  disabled?: boolean;
+  orientation?: 'vertical' | 'grid';
+  onSelect?: (option: ChatOption) => void;
+}
+
+const letterForIndex = (index: number): string => {
+  // Excel-style base-26 sequence: A..Z, AA..AZ, BA...
+  let n = index;
+  let s = '';
+  while (n >= 0) {
+    s = String.fromCharCode(65 + (n % 26)) + s;
+    n = Math.floor(n / 26) - 1;
+  }
+  return s;
+};
+
+/**
+ * ChatOptions renders a set of tappable answer options optimized for chat UIs.
+ * It is keyboard‑accessible and works for both vertical lists and simple grids.
+ */
+const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
+  (
+    { options, selectedId, disabled, orientation = 'vertical', className, onSelect, ...props },
+    ref
+  ) => {
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          orientation === 'grid'
+            ? 'grid grid-cols-1 gap-3 sm:grid-cols-2'
+            : 'flex flex-col gap-3',
+          className
+        )}
+        {...props}
+      >
+        {options.map((opt, idx) => {
+          const isSelected = selectedId === opt.id;
+          const letter = opt.letter ?? letterForIndex(idx);
+          return (
+            <Button
+              key={opt.id}
+              type="button"
+              disabled={disabled}
+              data-selected={isSelected}
+              aria-pressed={isSelected}
+              variant={isSelected ? 'secondary' : 'outline'}
+              className={cn(
+                'h-auto w-full justify-start gap-3 rounded-2xl px-4 py-4 text-left',
+                'data-[selected=true]:ring-1 data-[selected=true]:ring-ring'
+              )}
+              onClick={() => onSelect?.(opt)}
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent font-medium text-accent-foreground">
+                {letter}
+              </span>
+              <span className="text-sm">{opt.label}</span>
+            </Button>
+          );
+        })}
+      </div>
+    );
+  }
+);
+
+ChatOptions.displayName = 'ChatOptions';
+
+export { ChatOptions };
+
