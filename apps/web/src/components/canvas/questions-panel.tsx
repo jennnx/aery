@@ -45,7 +45,7 @@ export default function QuestionsPanel() {
   const activeTab = useCanvasStore(s => s.activeTab);
   const isLeads = activeTab === 'leads';
   const isBuild = activeTab === 'build';
-  const leadGate = draft?.C?.leadGate;
+  const lead = draft?.C?.lead;
   const questions: Array<Question> = useMemo(() => draft?.Q ?? [], [draft]);
 
   type Item =
@@ -57,18 +57,11 @@ export default function QuestionsPanel() {
       kind: 'question',
       question: q,
     }));
-    {
-      const idxRaw = leadGate?.leadGateShowBeforeIndex ?? null;
-      const insertAt =
-        idxRaw === null
-          ? arr.length
-          : Math.max(0, Math.min(arr.length, Number(idxRaw)));
-      arr.splice(insertAt, 0, { kind: 'lead' });
-    }
+    arr.push({ kind: 'lead' });
     // Always show Results as the final pseudo-item for logic flows
     arr.push({ kind: 'results' });
     return arr;
-  }, [questions, leadGate?.leadGateShowBeforeIndex]);
+  }, [questions]);
 
   const handleAdd = (type: 'single' | 'multi' | 'likert' | 'shortText') => {
     const id = addQuestion(type);
@@ -121,9 +114,12 @@ export default function QuestionsPanel() {
             );
           }
           if (item.kind === 'lead') {
+            const hasFields =
+              (lead?.fields?.length ?? 0) > 0 ||
+              (lead?.customFields?.length ?? 0) > 0;
             return (
               <div
-                key="lead-gate"
+                key="lead"
                 className={`group mb-2 flex items-center gap-2 rounded-lg p-3 transition-colors ${
                   isLeads
                     ? 'border border-pink-200 bg-pink-50'
@@ -137,16 +133,16 @@ export default function QuestionsPanel() {
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex items-center gap-2">
                     <span className="text-xs font-medium text-gray-500">
-                      Lead Capture
+                      Lead Collection
                     </span>
-                    {leadGate?.enabled ? null : (
+                    {!hasFields ? (
                       <Badge variant="outline" className="text-xs">
-                        Disabled
+                        No fields
                       </Badge>
-                    )}
+                    ) : null}
                   </div>
                   <p className="truncate text-sm text-gray-700">
-                    Lead gate will appear here
+                    Lead info collected via chat
                   </p>
                 </div>
               </div>

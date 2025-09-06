@@ -9,7 +9,7 @@
  * Quick glossary:
  * - Q (Questions): ordered list of question objects the respondent answers
  * - L (Logic): rules and prompts that turn answers into a result
- * - C (Config): presentation settings (brand color, welcome, lead gate, etc.)
+ * - C (Config): presentation settings (brand color, welcome, lead collection, etc.)
  */
 import { z } from 'zod';
 import { refineQuestions } from './validators/release/refine-questions';
@@ -493,8 +493,7 @@ export const DiagnosticThemeSchema = z.object({
     .string()
     .min(1)
     .refine(s => /\S/.test(s), {
-      message:
-        'description must contain at least one non-whitespace character',
+      message: 'description must contain at least one non-whitespace character',
     }),
   examples: z.array(z.string()).optional(),
 });
@@ -650,60 +649,28 @@ export const LogicDraftSchema = z.discriminatedUnion('quizType', [
 ]);
 
 // Config (C)
-export const LeadGateSchema = z
+export const LeadSchema = z
   .object({
-    enabled: z.boolean(),
-    required: z.boolean(),
-    // Built-in selectable fields; "name" restored for back-compat.
+    // Built-in selectable fields
     fields: z.array(
-      z.enum([
-        'email',
-        'name',
-        'firstName',
-        'lastName',
-        'fullName',
-        'phone',
-        'address',
-      ])
+      z.enum(['email', 'firstName', 'lastName', 'fullName', 'phone', 'address'])
     ),
-    // Lead form headline/label shown above inputs
-    formText: z
-      .string()
-      .min(1)
-      .refine(s => /\S/.test(s), {
-        message: 'formText must contain at least one non-whitespace character',
-      }),
     // Optional custom fields supplied by authors
     customFields: z.array(CustomFieldSchema).optional(),
-    // Placement control: show the lead gate before the question at this zero-based index.
-    // Use JSON-safe sentinel: null means "after the final question" (default).
-    // When provided, must be an integer in [0, Q.length - 1] (validated at publish), or null.
-    leadGateShowBeforeIndex: z
-      .union([z.number().int().min(0), z.null()])
-      .default(null),
     marketingConsent: z
       .object({ label: z.string(), required: z.boolean() })
       .optional(),
     privacyLink: z.string().url().optional(),
   })
   .refine(
-    (lg: {
-      enabled: boolean;
+    (lead: {
       fields: Array<
-        | 'email'
-        | 'name'
-        | 'firstName'
-        | 'lastName'
-        | 'fullName'
-        | 'phone'
-        | 'address'
+        'email' | 'firstName' | 'lastName' | 'fullName' | 'phone' | 'address'
       >;
       customFields?: Array<unknown>;
-    }) =>
-      !lg.enabled || lg.fields.length > 0 || (lg.customFields?.length ?? 0) > 0,
+    }) => lead.fields.length > 0 || (lead.customFields?.length ?? 0) > 0,
     {
-      message:
-        'leadGate must include at least one built-in field or custom field when enabled',
+      message: 'lead must include at least one built-in field or custom field',
     }
   );
 
@@ -735,7 +702,7 @@ export const ConfigSchema = z.object({
       'brandColor must be a hex color'
     ),
   welcome: z.object({ title: z.string(), bodyMarkdown: z.string() }),
-  leadGate: LeadGateSchema.optional(),
+  lead: LeadSchema.optional(),
   loading: LoadingSchema.optional(),
   leadScoring: LeadScoringSchema.optional(),
 });
@@ -782,7 +749,7 @@ export type Source = z.infer<typeof SourceSchema>;
 // Draft/Release payloads
 // Q — Question set (ordered). See `QuestionSchema` for shape.
 // L — Logic layer that maps answers to a result (modes, scoring, eligibility, prompts).
-// C — Configuration for presentation (branding, welcome copy, optional lead gate & lead scoring).
+// C — Configuration for presentation (branding, welcome copy, lead collection, optional lead scoring).
 //
 // Draft vs Release:
 // - Draft: working copy while authoring; allows partial config (C is partial, results optional) and looser invariants.
@@ -809,13 +776,7 @@ export const QuizReleasePayloadSchema = z
       val: {
         Q: Array<unknown>;
         L: { quizType: QuizType };
-        C: {
-          leadGate?: {
-            enabled?: boolean;
-            required?: boolean;
-            leadGateShowBeforeIndex?: number | null;
-          };
-        };
+        C: Record<string, unknown>;
       },
       ctx: z.RefinementCtx
     ) => {
@@ -825,32 +786,6 @@ export const QuizReleasePayloadSchema = z
           code: z.ZodIssueCode.custom,
           path: ['L', 'quizType'],
           message: 'This quiz type is coming soon and cannot be published yet.',
-        });
-      }
-
-      // Lead-gate placement bounds when enabled (unless null => after last question)
-      const lead = val.C.leadGate;
-      if (lead?.enabled) {
-        const idx = lead.leadGateShowBeforeIndex ?? null;
-        if (idx !== null) {
-          const qLen = Array.isArray(val.Q) ? val.Q.length : 0;
-          if (
-            !(Number.isInteger(idx) && idx >= 0 && idx <= Math.max(0, qLen - 1))
-          ) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              path: ['C', 'leadGate', 'leadGateShowBeforeIndex'],
-              message:
-                'leadGateShowBeforeIndex must be an integer within [0, Q.length - 1] when leadGate.enabled is true, or null (after last question)',
-            });
-          }
-        }
-      } else if (lead?.required) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['C', 'leadGate', 'required'],
-          message:
-            'leadGate.required cannot be true when leadGate.enabled is false',
         });
       }
 

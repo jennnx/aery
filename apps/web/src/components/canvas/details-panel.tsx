@@ -5,7 +5,7 @@ import SettingsSwitch from '@/components/common/settings-switch';
 import { Select } from '@aery/ui/components/select';
 import type { Question } from '@aery/types';
 import { useCanvasStore } from '@/hooks/use-canvas-store';
-import LeadGateSettings from '@/components/canvas/settings/lead-gate-settings';
+import LeadSettings from '@/components/canvas/settings/lead-settings';
 import LogicSettings from '@/components/canvas/settings/logic-settings';
 import SingleSettings from './settings/single-settings';
 import MultiSettings from './settings/multi-settings';
@@ -146,7 +146,7 @@ export default function DetailsPanel() {
   return (
     <Card className="w-96 overflow-y-auto border-0 bg-white/95 p-4 shadow-lg backdrop-blur">
       {isLeads ? (
-        <LeadGateSettings />
+        <LeadSettings />
       ) : isLogic ? (
         <LogicSettings />
       ) : !question ? (

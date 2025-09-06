@@ -42,11 +42,8 @@ Top-level (conceptual) structure:
   "C": {
     "brandColor": "#4F46E5",
     "welcome": { "title": "Welcome!", "bodyMarkdown": "..." },
-    "leadGate": {
-      "enabled": true,
-      "required": false,
+    "lead": {
       "fields": ["email", "name"],
-      "leadGateShowBeforeIndex": 2,
       "marketingConsent": {
         "label": "I agree to receive updates",
         "required": false
@@ -205,9 +202,7 @@ If eligibility is configured, authoring should provide ineligible copy for the r
 {
   "brandColor": "#4F46E5",
   "welcome": { "title": "Welcome!", "bodyMarkdown": "Short intro…" },
-  "leadGate": {
-    "enabled": true,
-    "required": false,
+  "lead": {
     "fields": ["email", "name", "phone"],
     "marketingConsent": {
       "label": "I agree to receive updates",
@@ -230,10 +225,6 @@ If eligibility is configured, authoring should provide ineligible copy for the r
 
 Notes:
 
-- Lead gate placement: `leadGate.leadGateShowBeforeIndex: number | null` controls where the capture form appears in the flow.
-  - Zero-based index; shown before `Q[index]` when a finite integer is provided.
-  - `null` (default) means after the final question (i.e., before results).
-  - Publish-time validation: when `leadGate.enabled` is true, the index must be either an integer within `[0, Q.length - 1]` or `null`.
 - Minimal theming (brand color only) in v0.
 - Lead scoring configuration lives in the immutable Release payload (`V.C.leadScoring`). The runtime may compute and persist a score after a submission is finalized; schema storage is out of scope for v0 and may be added later.
 
@@ -430,12 +421,11 @@ Publishing must **fail** unless all applicable checks pass:
   - All `rules[].op` ∈ { `=`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `contains` }
   - If any `eligibility.aiChecks` present ⇒ each item references a `shortText` question, and includes `prompt` + `model`
 
-- Lead gate
+- Lead collection
 
-  - `leadGate.fields` ⊆ { `email`, `name`, `phone` } // v0
+  - `lead.fields` ⊆ { `email`, `name`, `phone` } // v0
   - `marketingConsent` is boolean; `privacyLink` optional
-  - If `enabled` ⇒ `fields.length > 0`
-  - If `enabled` ⇒ `leadGateShowBeforeIndex` ∈ `[0, Q.length - 1]` or `null` (for “after last”)
+  - Requires at least one built-in or custom field
   - Email/phone formats validated (RFC 5322-lite / E.164-lite)
 
 - Quiz goal must be one of: `generate-leads`, `match-product`, `generate-buzz`, `determine-eligibility`

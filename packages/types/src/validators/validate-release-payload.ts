@@ -79,7 +79,9 @@ export function validateReleasePayload(
 
   // Run cross-field refinements that need custom logic
   const issues: z.ZodIssue[] = [];
-  refineDiagnostic(struct.data, { addIssue: issue => issues.push(issue) });
+  refineDiagnostic(struct.data, {
+    addIssue: issue => issues.push(issue as z.ZodIssue),
+  });
 
   if (issues.length === 0) return { ok: true };
   const errors: Array<string> = issues.map(issue => {

@@ -15,11 +15,11 @@ import {
   X,
 } from 'lucide-react';
 import type { CustomField } from '@aery/types';
-import type { LeadGateFields } from '@/lib/quiz-leadgate-utils';
+import type { LeadFields } from '@/lib/quiz-lead-utils';
 
 type Props = {
-  selected: LeadGateFields;
-  onToggle: (field: LeadGateFields[number]) => void;
+  selected: LeadFields;
+  onToggle: (field: LeadFields[number]) => void;
   customFields: Array<CustomField>;
   onAddCustomField: (field: CustomField) => void;
   onRemoveCustomField: (id: string) => void;

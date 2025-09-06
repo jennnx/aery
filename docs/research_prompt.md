@@ -26,7 +26,7 @@ Definition: a “quiz pattern” is a widely used, repeatable **quiz concept** (
 - **Pattern:** short name (e.g. "Routine Finder, Subscription Plan Matcher, Medical Eligibility Checker, etc.")
 - **Why it often works here:** concrete reasons tied to buyer friction/psychology
 - **When it fits / When it fails:** honest fit criteria and anti-fit cases
-- **Shape notes:** typical question length, common question types, tone, lead-gate placement
+- **Shape notes:** typical question length, common question types, tone
 - **Question primitives (pattern-specific):** 5–12 common question primitives this pattern uses. For example, a "Night Routine Finder" pattern might use "Classify Skin Type" and "List Skin Concerns" as question primitives. Add an example question for each primitive.
 - **References:** for each representative brand or source, annotate it using our `Source Reference` notation below.
 

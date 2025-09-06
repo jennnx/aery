@@ -17,19 +17,22 @@ const baseQ = [
 const baseC = {
   brandColor: '#4F46E5',
   welcome: { title: 'Welcome', bodyMarkdown: '...' },
-  leadGate: {
-    enabled: true,
-    required: false,
-    fields: ['email'],
-    formText: 'Join',
-  },
+};
+
+const baseL = {
+  quizType: 'diagnostic' as const,
+  themes: [
+    { id: 't1', name: 'A', description: 'd' },
+    { id: 't2', name: 'B', description: 'd' },
+    { id: 't3', name: 'C', description: 'd' },
+  ],
 };
 
 describe('backend/convex/quizzes/validate', () => {
   it('happy path: minimal', () => {
     const payload = {
       Q: baseQ,
-      L: { quizType: 'assessment-benchmark' },
+      L: baseL,
       C: baseC,
     };
     const res = validateReleasePayload(payload);
@@ -37,17 +40,4 @@ describe('backend/convex/quizzes/validate', () => {
   });
 
   // Migrated to quizType discriminator; legacy mode-specific tests removed
-
-  it('fails: leadGate index out of range', () => {
-    const payload = {
-      Q: baseQ,
-      L: { quizType: 'assessment-benchmark' },
-      C: {
-        ...baseC,
-        leadGate: { ...baseC.leadGate, leadGateShowBeforeIndex: 10 },
-      },
-    } as const;
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(false);
-  });
 });

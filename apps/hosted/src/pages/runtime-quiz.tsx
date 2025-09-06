@@ -12,7 +12,6 @@ import QuestionBody from '@/components/runtime/questions/question-body';
 import ResultStage from '@/components/runtime/result-stage';
 
 export default function RuntimeQuiz() {
-  const [leadName, setLeadName] = React.useState('');
   const { slug } = useParams();
   const data = useQuery(
     api.quizzes.queries.getRuntimeReleaseBySlug,
@@ -31,8 +30,6 @@ export default function RuntimeQuiz() {
   const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
   const next = useQuizRuntimeStore(s => s.next);
   const back = useQuizRuntimeStore(s => s.back);
-  const skipLeadGate = useQuizRuntimeStore(s => s.skipLeadGate);
-  const completeLeadGate = useQuizRuntimeStore(s => s.completeLeadGate);
 
   // Initialize when the active release changes (stable by releaseId).
   const releaseId = data?.releaseId;
@@ -116,65 +113,6 @@ export default function RuntimeQuiz() {
           <pre className="overflow-auto rounded bg-gray-50 p-2 text-xs">
             {JSON.stringify(currentAnswer)}
           </pre>
-        </div>
-      </div>
-    );
-  }
-
-  if (phase === 'leadGate') {
-    const required = Boolean(payload?.C?.leadGate?.required);
-    return (
-      <div className="mx-auto max-w-2xl p-6">
-        <h1 className="text-2xl font-bold">Lead capture</h1>
-        <p className="mt-2 text-gray-700">Please enter your name.</p>
-        <div className="mt-4">
-          <label
-            htmlFor="lead-name"
-            className="mb-1 block text-sm font-medium text-gray-700"
-          >
-            Name{required ? <span className="ml-1 text-red-500">*</span> : null}
-          </label>
-          <input
-            type="text"
-            id="lead-name"
-            name="name"
-            autoComplete="name"
-            autoFocus
-            aria-required={required}
-            className="w-full rounded border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            placeholder="Your name"
-            value={leadName}
-            onChange={e => setLeadName(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && (!required || leadName.trim() !== '')) {
-                e.preventDefault();
-                completeLeadGate();
-              }
-            }}
-          />
-        </div>
-        <div className="mt-6 flex gap-2">
-          <button
-            className="inline-flex items-center rounded bg-gray-100 px-4 py-2 text-gray-900 hover:bg-gray-200"
-            onClick={back}
-          >
-            Back
-          </button>
-          {!required ? (
-            <button
-              className="inline-flex items-center rounded bg-gray-100 px-4 py-2 text-gray-900 hover:bg-gray-200"
-              onClick={skipLeadGate}
-            >
-              Skip
-            </button>
-          ) : null}
-          <button
-            className="inline-flex items-center rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-            onClick={completeLeadGate}
-            disabled={required && leadName.trim() === ''}
-          >
-            Continue
-          </button>
         </div>
       </div>
     );

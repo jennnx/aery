@@ -37,7 +37,7 @@ What the respondent sees at the end (usually Markdown). Formally: `O = f(A, L)`.
 
 ## C — Configuration (Presentation)
 
-Non-logic presentation settings: brand color, welcome/title copy, **lead gate** config (fields, consent, privacy link), dynamic loading screen copy, and optional **lead scoring** configuration used post-submission to produce a lead score.
+Non-logic presentation settings: brand color, welcome/title copy, **lead collection** config (fields/columns, consent, privacy link), dynamic loading screen copy, and optional **lead scoring** configuration used post-submission to produce a lead score.
 
 ## R — Renderer (Runtime)
 
@@ -88,7 +88,7 @@ Two axes: **how we choose** and **what we show**.
 
 ## Runtime Flow (end-user)
 
-**Welcome** → **Q₁…Qₙ** → (**Lead Gate?**) → **Result**  
+**Welcome** → **Q₁…Qₙ** → **Result**
 Notes:
 
 - Linear only (no branching) for v0

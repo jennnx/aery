@@ -48,37 +48,14 @@ describe('validateReleasePayload', () => {
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-        leadGate: {
-          enabled: true,
-          required: false,
+        lead: {
           fields: ['email'],
-          formText: 'Join',
           marketingConsent: { label: 'ok', required: false },
         },
       },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(true);
-  });
-
-  it('rejects invalid leadGate index when enabled', () => {
-    const payload = {
-      Q: baseQ,
-      L: validAssessmentL(),
-      C: {
-        brandColor: '#4F46E5',
-        welcome: { title: 'Welcome', bodyMarkdown: '...' },
-        leadGate: {
-          enabled: true,
-          required: false,
-          fields: ['email'],
-          leadGateShowBeforeIndex: 999,
-          formText: 'Join',
-        },
-      },
-    };
-    const res = validateReleasePayload(payload);
-    expect(res.ok).toBe(false);
   });
 
   it('rejects numeric op on non-numeric question', () => {
@@ -307,45 +284,38 @@ describe('validateReleasePayload', () => {
     if (!res.ok) expect(res.errors.join('\n')).toMatch(/must be a number/);
   });
 
-  it('errors: leadGate enabled requires fields non-empty', () => {
+  it('errors: lead requires fields non-empty', () => {
     const payload = {
       Q: baseQ,
       L: validAssessmentL(),
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-        leadGate: {
-          enabled: true,
-          required: false,
+        lead: {
           fields: [],
-          formText: 'Join',
         },
       },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.errors.join('\n')).toMatch(/leadGate/);
+    if (!res.ok) expect(res.errors.join('\n')).toMatch(/lead/);
   });
 
-  it('errors: leadGate fields must be supported keys', () => {
+  it('errors: lead fields must be supported keys', () => {
     const payload = {
       Q: baseQ,
       L: validAssessmentL(),
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-        leadGate: {
-          enabled: true,
-          required: false,
+        lead: {
           fields: ['company'],
-          formText: 'Join',
         },
       },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
-    if (!res.ok)
-      expect(res.errors.join('\n')).toMatch(/C\.leadGate\.fields\[0\]/);
+    if (!res.ok) expect(res.errors.join('\n')).toMatch(/C\.lead\.fields\[0\]/);
   });
 
   it('accepts consent required without privacyLink', () => {
@@ -355,11 +325,8 @@ describe('validateReleasePayload', () => {
       C: {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
-        leadGate: {
-          enabled: true,
-          required: false,
+        lead: {
           fields: ['email'],
-          formText: 'Join',
           marketingConsent: { label: 'x', required: true },
         },
       },

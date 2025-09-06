@@ -42,7 +42,7 @@ As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by Sept
 
 - **`apps/hosted` (Public runtime)**
   - Fetches active Release by `slug` via `quizzes.queries.getRuntimeReleaseBySlug` and validates payload with shared validators.
-  - Chat‑based runtime: AI asks questions conversationally; respondents select from bubbles for choice questions or type free‑text where enabled. Supports back/skip per validation. Lead‑gate placement controlled by `C.leadGate.leadGateShowBeforeIndex` (or after last when null).
+  - Chat‑based runtime: AI asks questions conversationally; respondents select from bubbles for choice questions or type free‑text where enabled. Supports back/skip per validation. Lead columns defined in `C.lead` are collected conversationally.
   - Results are computed by an LLM at the end based on all answers and quiz type, then rendered as sanitized Markdown. Submissions/leads persistence is modeled and being wired.
 
 #### Backend (`packages/backend/convex`)
