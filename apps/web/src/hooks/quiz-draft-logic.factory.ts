@@ -67,9 +67,21 @@ export function buildLogicForType(
       ) as Extract<QuizDraftPayload['L'], { quizType: 'assessment-benchmark' }>;
     }
     case 'diagnostic':
-      return {
-        quizType: 'diagnostic',
-      } as Extract<QuizDraftPayload['L'], { quizType: 'diagnostic' }>;
+      return ((): Extract<QuizDraftPayload['L'], { quizType: 'diagnostic' }> => {
+        const candidate = {
+          quizType: 'diagnostic' as const,
+          themes:
+            prev?.quizType === 'diagnostic'
+              ? Array.from(new Map((prev.themes ?? []).map(t => [t.id, t])).values())
+              : [],
+          instruction:
+            prev?.quizType === 'diagnostic' ? prev.instruction : undefined,
+        };
+        const res = LogicDraftSchema.safeParse(candidate);
+        return res.success
+          ? res.data
+          : ({ quizType: 'diagnostic', themes: [], instruction: undefined } as const);
+      })();
     case 'personality-quiz':
       return {
         quizType: 'personality-quiz',

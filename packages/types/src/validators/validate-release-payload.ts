@@ -1,4 +1,6 @@
 import { QuizReleasePayloadSchema } from '../index';
+import { refineDiagnostic } from './release/refine-diagnostic';
+import { z } from 'zod';
 import { formatJsonPath } from './format-json-path';
 
 export type ReleaseValidationResult =
@@ -64,12 +66,25 @@ export type ReleaseValidationResult =
 export function validateReleasePayload(
   payload: unknown
 ): ReleaseValidationResult {
-  const parsed = QuizReleasePayloadSchema.safeParse(payload);
-  if (parsed.success) return { ok: true };
-  const errors: Array<string> = [];
-  for (const issue of parsed.error.issues) {
-    const path = formatJsonPath(issue.path as Array<string | number>);
-    errors.push(`${path}: ${issue.message}`);
+  // First run structural validation
+  const struct = QuizReleasePayloadSchema.safeParse(payload);
+  if (!struct.success) {
+    const errors: Array<string> = [];
+    for (const issue of struct.error.issues) {
+      const path = formatJsonPath(issue.path as Array<string | number>);
+      errors.push(`${path}: ${issue.message}`);
+    }
+    return { ok: false, errors };
   }
+
+  // Run cross-field refinements that need custom logic
+  const issues: z.ZodIssue[] = [];
+  refineDiagnostic(struct.data, { addIssue: issue => issues.push(issue) });
+
+  if (issues.length === 0) return { ok: true };
+  const errors: Array<string> = issues.map(issue => {
+    const path = formatJsonPath(issue.path as Array<string | number>);
+    return `${path}: ${issue.message}`;
+  });
   return { ok: false, errors };
 }

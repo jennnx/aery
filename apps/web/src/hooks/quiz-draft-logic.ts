@@ -13,6 +13,7 @@ import type {
   EligibilityQuestionOverrideRule,
   AssessmentBenchmarkLogic,
   AssessmentBenchmarkBenchmark,
+  DiagnosticTheme,
 } from '@aery/types';
 import { mutateDraft } from '@/hooks/quiz-draft-shared';
 import type { SliceSet, SliceStoreBase } from '@/hooks/quiz-draft-shared';
@@ -27,6 +28,9 @@ export type LogicSliceActions = {
   resetLogicForQuizType: (quizType: QuizType) => void;
   setPlanMatcherProducts: (products: PlanMatcherProduct[]) => void;
   setPlanMatcherAIRouter: (router: PlanMatcherAIRouter) => void;
+  // Diagnostic
+  setDiagnosticThemes: (themes: DiagnosticTheme[]) => void;
+  setDiagnosticInstruction: (instruction?: string) => void;
   // Eligibility
   setEligibilityOutcomes: (outcomes: EligibilityOutcome[]) => void;
   setEligibilityAIRouter: (router: EligibilityAIRouter) => void;
@@ -65,6 +69,7 @@ export const createLogicSlice = <TState extends SliceStoreBase>(
 ): LogicSliceActions => ({
   ...createGeneralLogicActions(set),
   ...createPlanMatcherActions(set),
+  ...createDiagnosticActions(set),
   ...createEligibilityActions(set),
   ...createAssessmentBenchmarkActions(set),
 });
@@ -94,6 +99,34 @@ function createGeneralLogicActions<TState extends SliceStoreBase>(
   } satisfies Pick<
     LogicSliceActions,
     'setQuizType' | 'resetLogicForQuizType'
+  >;
+}
+
+// ---- Diagnostic actions ----
+function createDiagnosticActions<TState extends SliceStoreBase>(
+  set: SliceSet<TState>
+) {
+  return {
+    setDiagnosticThemes: (themes: DiagnosticTheme[]) => {
+      mutateDraft(set, (state, d) => {
+        const L = d.L;
+        if (L?.quizType !== 'diagnostic') return;
+        const unique = Array.from(new Map(themes.map(t => [t.id, t])).values());
+        const nextThemes = unique.slice(0, 7);
+        state.draft = { ...d, L: { ...L, themes: nextThemes } } as QuizDraftPayload;
+      });
+    },
+    setDiagnosticInstruction: (instruction?: string) => {
+      mutateDraft(set, (state, d) => {
+        const L = d.L;
+        if (L?.quizType !== 'diagnostic') return;
+        const nextInstruction = (instruction ?? '').slice(0, 4000).trim() || undefined;
+        state.draft = { ...d, L: { ...L, instruction: nextInstruction } } as QuizDraftPayload;
+      });
+    },
+  } satisfies Pick<
+    LogicSliceActions,
+    'setDiagnosticThemes' | 'setDiagnosticInstruction'
   >;
 }
 

@@ -7,6 +7,7 @@ import { PlanMatcherSettings } from './logic/plan-matcher-settings';
 import ConfirmQuizTypeDialog from './confirm-quiz-type-dialog';
 import { EligibilitySettings } from './logic/eligibility-settings';
 import { AssessmentSettings } from './logic/assessment-settings';
+import { DiagnosticSettings } from './logic/diagnostic-settings';
 
 export default function LogicSettings() {
   const quizType = useQuizDraftStore(s => s.draft?.L?.quizType);
@@ -26,6 +27,7 @@ export default function LogicSettings() {
 
       {quizType === 'product-plan-matcher' && <PlanMatcherSettings />}
       {quizType === 'assessment-benchmark' && <AssessmentSettings />}
+      {quizType === 'diagnostic' && <DiagnosticSettings />}
       {quizType === 'eligibility' && <EligibilitySettings />}
 
       <ConfirmQuizTypeDialog

@@ -480,9 +480,41 @@ export type AssessmentBenchmarkLogic = z.infer<
   typeof AssessmentBenchmarkLogicSchema
 >;
 
-const DiagnosticLogicSchema = z.object({
-  quizType: z.literal('diagnostic'),
+// Diagnostic (Problem Finder)
+export const DiagnosticThemeSchema = z.object({
+  id: z.string(),
+  name: z
+    .string()
+    .min(1)
+    .refine(s => /\S/.test(s), {
+      message: 'name must contain at least one non-whitespace character',
+    }),
+  description: z
+    .string()
+    .min(1)
+    .refine(s => /\S/.test(s), {
+      message:
+        'description must contain at least one non-whitespace character',
+    }),
+  examples: z.array(z.string()).optional(),
 });
+export type DiagnosticTheme = z.infer<typeof DiagnosticThemeSchema>;
+
+export const DiagnosticLogicSchema = z.object({
+  quizType: z.literal('diagnostic'),
+  themes: z
+    .array(DiagnosticThemeSchema)
+    .min(3, { message: 'must include between 3 and 7 themes' })
+    .max(7, { message: 'must include between 3 and 7 themes' }),
+  instruction: z
+    .string()
+    .max(4000)
+    .refine(s => /\S/.test(s), {
+      message: 'instruction must contain at least one non-whitespace character',
+    })
+    .optional(),
+});
+export type DiagnosticLogic = z.infer<typeof DiagnosticLogicSchema>;
 
 // Eligibility logic (authoring + runtime)
 export const EligibilityOutcomeSchema = z.object({
@@ -586,7 +618,17 @@ const AssessmentBenchmarkLogicDraftSchema = z.object({
   eligibility: EligibilitySchema.optional(),
 });
 
-const DiagnosticLogicDraftSchema = DiagnosticLogicSchema;
+// Draft version: relaxed, all optional, allow 0..7 themes and partial theme items
+const DiagnosticThemeDraftSchema = DiagnosticThemeSchema.extend({
+  name: z.string().optional(),
+  description: z.string().optional(),
+  examples: z.array(z.string()).optional(),
+});
+const DiagnosticLogicDraftSchema = z.object({
+  quizType: z.literal('diagnostic'),
+  themes: z.array(DiagnosticThemeDraftSchema).max(7).optional(),
+  instruction: z.string().max(4000).optional(),
+});
 
 const EligibilityLogicDraftSchema = EligibilityLogicSchema.extend({
   outcomes: EligibilityLogicSchema.shape.outcomes.optional(),
