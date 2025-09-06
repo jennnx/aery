@@ -700,8 +700,9 @@ export const ConfigSchema = z.object({
     .regex(
       /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
       'brandColor must be a hex color'
-    ),
-  welcome: z.object({ title: z.string(), bodyMarkdown: z.string() }),
+    )
+    .optional(),
+  welcome: z.object({ title: z.string(), bodyMarkdown: z.string() }).optional(),
   lead: LeadSchema.optional(),
   loading: LoadingSchema.optional(),
   leadScoring: LeadScoringSchema.optional(),

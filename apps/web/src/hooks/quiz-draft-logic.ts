@@ -89,17 +89,13 @@ function createGeneralLogicActions<TState extends SliceStoreBase>(
     },
     resetLogicForQuizType: (quizType: QuizType) => {
       mutateDraft(set, (state, d) => {
-        const nextDraft: QuizDraftPayload = {
+        state.draft = {
           ...d,
           L: buildLogicForType(quizType),
         };
-        state.draft = nextDraft;
       });
     },
-  } satisfies Pick<
-    LogicSliceActions,
-    'setQuizType' | 'resetLogicForQuizType'
-  >;
+  } satisfies Pick<LogicSliceActions, 'setQuizType' | 'resetLogicForQuizType'>;
 }
 
 // ---- Diagnostic actions ----
@@ -113,15 +109,16 @@ function createDiagnosticActions<TState extends SliceStoreBase>(
         if (L?.quizType !== 'diagnostic') return;
         const unique = Array.from(new Map(themes.map(t => [t.id, t])).values());
         const nextThemes = unique.slice(0, 7);
-        state.draft = { ...d, L: { ...L, themes: nextThemes } } as QuizDraftPayload;
+        state.draft = { ...d, L: { ...L, themes: nextThemes } };
       });
     },
     setDiagnosticInstruction: (instruction?: string) => {
       mutateDraft(set, (state, d) => {
         const L = d.L;
         if (L?.quizType !== 'diagnostic') return;
-        const nextInstruction = (instruction ?? '').slice(0, 4000).trim() || undefined;
-        state.draft = { ...d, L: { ...L, instruction: nextInstruction } } as QuizDraftPayload;
+        const nextInstruction =
+          (instruction ?? '').slice(0, 4000).trim() || undefined;
+        state.draft = { ...d, L: { ...L, instruction: nextInstruction } };
       });
     },
   } satisfies Pick<
@@ -363,9 +360,7 @@ function createAssessmentBenchmarkActions<TState extends SliceStoreBase>(
           { quizType: 'assessment-benchmark' }
         >;
         const L = d.L as AssessmentBenchmarkLDraft;
-        const bms: AssessmentBenchmarkBenchmark[] = Array.isArray(L.benchmarks)
-          ? (L.benchmarks as AssessmentBenchmarkBenchmark[])
-          : [];
+        const bms = Array.isArray(L.benchmarks) ? L.benchmarks : [];
         if (bms.length >= MAX_BENCHMARKS) return;
         const id = `bm_${nanoid(8)}`;
         const next: AssessmentBenchmarkBenchmark = {
@@ -396,9 +391,7 @@ function createAssessmentBenchmarkActions<TState extends SliceStoreBase>(
           { quizType: 'assessment-benchmark' }
         >;
         const logic = draft.L as AssessmentBenchmarkLDraft;
-        const benchmarkList: AssessmentBenchmarkBenchmark[] = (
-          logic.benchmarks ?? []
-        ) as AssessmentBenchmarkBenchmark[];
+        const benchmarkList = logic.benchmarks ?? [];
         const updatedBenchmarks = benchmarkList.map(bm => {
           if (bm.id !== benchmark.id) return bm;
           // Preserve existing id even if incoming payload contains an id
@@ -420,9 +413,7 @@ function createAssessmentBenchmarkActions<TState extends SliceStoreBase>(
           { quizType: 'assessment-benchmark' }
         >;
         const L = d.L as AssessmentBenchmarkLDraft;
-        const bms: AssessmentBenchmarkBenchmark[] = (
-          L.benchmarks ?? []
-        ) as AssessmentBenchmarkBenchmark[];
+        const bms = L.benchmarks ?? [];
         const next = bms.map(b => {
           if (b.id !== benchmarkId) return b;
           const setIds = new Set<string>(b.associatedQuestions ?? []);
@@ -441,9 +432,7 @@ function createAssessmentBenchmarkActions<TState extends SliceStoreBase>(
           { quizType: 'assessment-benchmark' }
         >;
         const L = d.L as AssessmentBenchmarkLDraft;
-        const bms: AssessmentBenchmarkBenchmark[] = (
-          L.benchmarks ?? []
-        ) as AssessmentBenchmarkBenchmark[];
+        const bms = L.benchmarks ?? [];
         const next = bms.filter(b => b.id !== id);
         state.draft = { ...d, L: { ...L, benchmarks: next } };
       });
@@ -482,4 +471,3 @@ function createAssessmentBenchmarkActions<TState extends SliceStoreBase>(
     | 'setOutputTemplate'
   >;
 }
-

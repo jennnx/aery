@@ -6,7 +6,7 @@ export interface ChatMessageProps extends React.HTMLAttributes<HTMLDivElement> {
   variant: 'assistant' | 'user';
   /** Prefer children; `content` kept as a convenience fallback. */
   children?: React.ReactNode;
-  content?: React.ReactNode;
+  content?: string;
   /** Optional image URL to render under the message bubble */
   imageSrc?: string;
   /** Alt text for the optional image (use empty string if decorative) */
@@ -18,9 +18,9 @@ export interface ChatMessageProps extends React.HTMLAttributes<HTMLDivElement> {
 const AssistantAvatar = () => (
   <div
     aria-hidden="true"
-    className="mr-3 mt-2 h-8 w-8 flex-shrink-0 rounded-full border border-border bg-accent/70 flex items-center justify-center"
+    className="border-border bg-accent/70 mt-2 mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border"
   >
-    <Sparkles className="h-4 w-4 text-accent-foreground" />
+    <Sparkles className="text-accent-foreground h-4 w-4" />
   </div>
 );
 
@@ -29,7 +29,19 @@ const AssistantAvatar = () => (
  * It supports optional message images that appear beneath the bubble.
  */
 const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
-  ({ variant, children, content, imageSrc, imageAlt, className, showAvatar = true, ...props }, ref) => {
+  (
+    {
+      variant,
+      children,
+      content,
+      imageSrc,
+      imageAlt,
+      className,
+      showAvatar = true,
+      ...props
+    },
+    ref
+  ) => {
     const isUser = variant === 'user';
     const body = children ?? content;
     return (
@@ -37,21 +49,26 @@ const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
         ref={ref}
         data-variant={variant}
         aria-live={!isUser ? 'polite' : undefined}
-        className={cn('animate-in fade-in duration-300 flex items-start', isUser ? 'justify-end' : 'justify-start', className)}
+        className={cn(
+          'animate-in fade-in flex items-start duration-300',
+          isUser ? 'justify-end' : 'justify-start',
+          className
+        )}
         {...props}
       >
         {!isUser && showAvatar && <AssistantAvatar />}
         <div
           className={cn(
             'max-w-[80%] rounded-2xl px-4 py-3',
-            isUser ? 'ml-4 bg-primary text-primary-foreground' : 'mr-4 bg-secondary text-secondary-foreground'
+            isUser
+              ? 'bg-primary text-primary-foreground ml-4'
+              : 'bg-secondary text-secondary-foreground mr-4'
           )}
         >
           <div className="text-sm leading-relaxed" dir="auto">
             {body}
           </div>
           {imageSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={imageSrc}
               alt={typeof imageAlt === 'string' ? imageAlt : ''}
@@ -69,4 +86,3 @@ const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
 ChatMessage.displayName = 'ChatMessage';
 
 export { ChatMessage };
-

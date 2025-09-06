@@ -25,4 +25,3 @@ const ChatSendButton = React.forwardRef<HTMLButtonElement, ChatSendButtonProps>(
 ChatSendButton.displayName = 'ChatSendButton';
 
 export { ChatSendButton };
-

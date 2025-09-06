@@ -2,26 +2,29 @@ import * as React from 'react';
 import { Sparkles } from 'lucide-react';
 import { cn } from '../lib/utils';
 
-export interface ChatThinkingProps extends React.HTMLAttributes<HTMLDivElement> {}
+export type ChatThinkingProps = React.HTMLAttributes<HTMLDivElement>;
 
 const ChatThinking = React.forwardRef<HTMLDivElement, ChatThinkingProps>(
   ({ className, ...rest }, ref) => {
     return (
       <div
         ref={ref}
-        className={cn('flex items-start justify-start animate-in fade-in duration-300', className)}
+        className={cn(
+          'animate-in fade-in flex items-start justify-start duration-300',
+          className
+        )}
         role="status"
         aria-live="polite"
         aria-label="Thinking"
         {...rest}
       >
-        <div className="mr-3 mt-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-border bg-accent">
-          <Sparkles className="h-4 w-4 text-accent-foreground" />
+        <div className="border-border bg-accent mt-2 mr-3 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border">
+          <Sparkles className="text-accent-foreground h-4 w-4" />
         </div>
-        <div className="flex items-center gap-1 rounded-2xl bg-secondary px-4 py-3 text-secondary-foreground">
-          <span className="h-2 w-2 animate-bounce rounded-full bg-secondary-foreground/70 [animation-delay:0ms]" />
-          <span className="h-2 w-2 animate-bounce rounded-full bg-secondary-foreground/70 [animation-delay:120ms]" />
-          <span className="h-2 w-2 animate-bounce rounded-full bg-secondary-foreground/70 [animation-delay:240ms]" />
+        <div className="bg-secondary text-secondary-foreground flex items-center gap-1 rounded-2xl px-4 py-3">
+          <span className="bg-secondary-foreground/70 h-2 w-2 animate-bounce rounded-full [animation-delay:0ms]" />
+          <span className="bg-secondary-foreground/70 h-2 w-2 animate-bounce rounded-full [animation-delay:120ms]" />
+          <span className="bg-secondary-foreground/70 h-2 w-2 animate-bounce rounded-full [animation-delay:240ms]" />
         </div>
       </div>
     );
@@ -31,4 +34,3 @@ const ChatThinking = React.forwardRef<HTMLDivElement, ChatThinkingProps>(
 ChatThinking.displayName = 'ChatThinking';
 
 export { ChatThinking };
-

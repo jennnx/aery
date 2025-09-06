@@ -8,7 +8,8 @@ export type ChatOption = {
   letter?: string;
 };
 
-export interface ChatOptionsProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface ChatOptionsProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelect'> {
   options: ReadonlyArray<ChatOption>;
   selectedId?: string | null;
   disabled?: boolean;
@@ -33,7 +34,15 @@ const letterForIndex = (index: number): string => {
  */
 const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
   (
-    { options, selectedId, disabled, orientation = 'vertical', className, onSelect, ...props },
+    {
+      options,
+      selectedId,
+      disabled,
+      orientation = 'vertical',
+      className,
+      onSelect,
+      ...props
+    },
     ref
   ) => {
     return (
@@ -60,11 +69,11 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
               variant={isSelected ? 'secondary' : 'outline'}
               className={cn(
                 'h-auto w-full justify-start gap-3 rounded-2xl px-4 py-4 text-left',
-                'data-[selected=true]:ring-1 data-[selected=true]:ring-ring'
+                'data-[selected=true]:ring-ring data-[selected=true]:ring-1'
               )}
               onClick={() => onSelect?.(opt)}
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent font-medium text-accent-foreground">
+              <span className="bg-accent text-accent-foreground flex h-7 w-7 items-center justify-center rounded-full font-medium">
                 {letter}
               </span>
               <span className="text-sm">{opt.label}</span>
@@ -79,4 +88,3 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
 ChatOptions.displayName = 'ChatOptions';
 
 export { ChatOptions };
-

@@ -90,27 +90,56 @@ describe('diagnostic logic validation', () => {
     if (!res.ok) expect(res.errors.join('\n')).toMatch(/duplicate theme id/);
   });
 
+  it('accepts when Config omits optional fields (brandColor, welcome)', () => {
+    const payload = {
+      Q: baseQ,
+      L: validDiagnosticL(3),
+      C: {},
+    } as const;
+    const res = validateReleasePayload(payload);
+    expect(res.ok).toBe(true);
+  });
+
   it('accepts non-empty or omitted instruction; rejects whitespace-only instruction', () => {
     const ok = validateReleasePayload({
       Q: baseQ,
-      L: { quizType: 'diagnostic', themes: [makeTheme('a'), makeTheme('b'), makeTheme('c')], instruction: 'ok' },
-      C: { brandColor: '#4F46E5', welcome: { title: 'Welcome', bodyMarkdown: '...' } },
+      L: {
+        quizType: 'diagnostic',
+        themes: [makeTheme('a'), makeTheme('b'), makeTheme('c')],
+        instruction: 'ok',
+      },
+      C: {
+        brandColor: '#4F46E5',
+        welcome: { title: 'Welcome', bodyMarkdown: '...' },
+      },
     });
     expect(ok.ok).toBe(true);
 
     const omitted = validateReleasePayload({
       Q: baseQ,
-      L: { quizType: 'diagnostic', themes: [makeTheme('a'), makeTheme('b'), makeTheme('c')] },
-      C: { brandColor: '#4F46E5', welcome: { title: 'Welcome', bodyMarkdown: '...' } },
+      L: {
+        quizType: 'diagnostic',
+        themes: [makeTheme('a'), makeTheme('b'), makeTheme('c')],
+      },
+      C: {
+        brandColor: '#4F46E5',
+        welcome: { title: 'Welcome', bodyMarkdown: '...' },
+      },
     });
     expect(omitted.ok).toBe(true);
 
     const bad = validateReleasePayload({
       Q: baseQ,
-      L: { quizType: 'diagnostic', themes: [makeTheme('a'), makeTheme('b'), makeTheme('c')], instruction: '   ' },
-      C: { brandColor: '#4F46E5', welcome: { title: 'Welcome', bodyMarkdown: '...' } },
+      L: {
+        quizType: 'diagnostic',
+        themes: [makeTheme('a'), makeTheme('b'), makeTheme('c')],
+        instruction: '   ',
+      },
+      C: {
+        brandColor: '#4F46E5',
+        welcome: { title: 'Welcome', bodyMarkdown: '...' },
+      },
     });
     expect(bad.ok).toBe(false);
   });
 });
-

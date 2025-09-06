@@ -21,7 +21,10 @@ export function DiagnosticThemesModal({
   onOpenChange: (open: boolean) => void;
 }) {
   const current = useQuizDraftStore(s => {
-    type DiagnosticLDraft = Extract<QuizDraftPayload['L'], { quizType: 'diagnostic' }>;
+    type DiagnosticLDraft = Extract<
+      QuizDraftPayload['L'],
+      { quizType: 'diagnostic' }
+    >;
     const L = s.draft?.L as DiagnosticLDraft | undefined;
     return L?.quizType === 'diagnostic' ? (L.themes ?? []) : [];
   }) as DiagnosticTheme[];
@@ -40,36 +43,46 @@ export function DiagnosticThemesModal({
     ]);
   }, []);
 
-  const update = useCallback(
-    (idx: number, field: keyof DiagnosticTheme, value: unknown) => {
+  const updateName = useCallback((idx: number, name: string) => {
+    setLocal(prev => {
+      const next = [...prev];
+      next[idx] = { ...next[idx]!, name };
+      return next;
+    });
+  }, []);
+
+  const updateDescription = useCallback((idx: number, description: string) => {
+    setLocal(prev => {
+      const next = [...prev];
+      next[idx] = { ...next[idx]!, description };
+      return next;
+    });
+  }, []);
+
+  const updateExamples = useCallback(
+    (idx: number, examples: Array<string> | undefined) => {
       setLocal(prev => {
         const next = [...prev];
-        next[idx] = { ...next[idx], [field]: value } as DiagnosticTheme;
+        next[idx] = { ...next[idx]!, examples };
         return next;
       });
     },
     []
   );
 
-  const remove = useCallback(
-    (idx: number) => {
-      setLocal(prev => prev.filter((_, i) => i !== idx));
-    },
-    []
-  );
+  const remove = useCallback((idx: number) => {
+    setLocal(prev => prev.filter((_, i) => i !== idx));
+  }, []);
 
-  const move = useCallback(
-    (idx: number, dir: -1 | 1) => {
-      setLocal(prev => {
-        const next = [...prev];
-        const j = idx + dir;
-        if (j < 0 || j >= next.length) return prev;
-        [next[idx], next[j]] = [next[j]!, next[idx]!];
-        return next;
-      });
-    },
-    []
-  );
+  const move = useCallback((idx: number, dir: -1 | 1) => {
+    setLocal(prev => {
+      const next = [...prev];
+      const j = idx + dir;
+      if (j < 0 || j >= next.length) return prev;
+      [next[idx], next[j]] = [next[j]!, next[idx]!];
+      return next;
+    });
+  }, []);
 
   const handleSave = useCallback(() => {
     setThemes(local);
@@ -87,12 +100,24 @@ export function DiagnosticThemesModal({
             {local.map((t, idx) => (
               <Card key={t.id} className="space-y-3 p-4">
                 <div className="flex items-center justify-between">
-                  <div className="text-xs font-medium text-gray-600">Theme {idx + 1}</div>
+                  <div className="text-xs font-medium text-gray-600">
+                    Theme {idx + 1}
+                  </div>
                   <div className="space-x-2">
-                    <Button variant="ghost" size="sm" onClick={() => move(idx, -1)}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => move(idx, -1)}
+                      disabled={idx === 0}
+                    >
                       Up
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => move(idx, 1)}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => move(idx, 1)}
+                      disabled={idx === local.length - 1}
+                    >
                       Down
                     </Button>
                   </div>
@@ -100,21 +125,20 @@ export function DiagnosticThemesModal({
                 <Input
                   placeholder="Name"
                   value={t.name}
-                  onChange={e => update(idx, 'name', e.target.value)}
+                  onChange={e => updateName(idx, e.target.value)}
                 />
                 <Textarea
                   placeholder="One-line description"
                   value={t.description}
-                  onChange={e => update(idx, 'description', e.target.value)}
+                  onChange={e => updateDescription(idx, e.target.value)}
                   rows={2}
                 />
                 <Textarea
                   placeholder="Examples (optional, one per line)"
                   value={(t.examples ?? []).join('\n')}
                   onChange={e =>
-                    update(
+                    updateExamples(
                       idx,
-                      'examples',
                       e.target.value
                         .split('\n')
                         .map(s => s.trim())
@@ -133,14 +157,24 @@ export function DiagnosticThemesModal({
             ))}
           </div>
           <div className="flex items-center justify-between">
-            <Button variant="secondary" onClick={addTheme} disabled={local.length >= 7}>
+            <Button
+              variant="secondary"
+              onClick={addTheme}
+              disabled={local.length >= 7}
+            >
               Add Theme
             </Button>
-            <div className="text-xs text-gray-600">3–7 required to publish.</div>
+            <div className="text-xs text-gray-600">
+              3–7 required to publish.
+            </div>
           </div>
           {(() => {
             const ids = new Set(local.map(t => t.id));
-            const canSave = local.length >= 3 && local.length <= 7 && ids.size === local.length;
+            const canSave =
+              local.length >= 3 &&
+              local.length <= 7 &&
+              ids.size === local.length &&
+              local.every(t => t.name.trim().length > 0);
             return (
               <div className="flex justify-end gap-2">
                 <Button variant="ghost" onClick={() => onOpenChange(false)}>
@@ -157,4 +191,3 @@ export function DiagnosticThemesModal({
     </Dialog>
   );
 }
-

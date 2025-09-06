@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { cn } from '../lib/utils';
 
-export interface ChatContainerProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface ChatContainerProps
+  extends React.HTMLAttributes<HTMLDivElement> {
   /**
    * Optional fixed height. If omitted, the container will expand to its parent.
    * When provided, internal scroll areas are sized accordingly.
@@ -20,11 +21,24 @@ export interface ChatContainerProps extends React.HTMLAttributes<HTMLDivElement>
  * - internal scrollable messages region and sticky input footer slot
  */
 const ChatContainer = React.forwardRef<HTMLDivElement, ChatContainerProps>(
-  ({ className, heightClassName, showBackground = false, backgroundImageUrl, children, ...props }, ref) => {
+  (
+    {
+      className,
+      heightClassName,
+      showBackground = false,
+      backgroundImageUrl,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     return (
       <div
         ref={ref}
-        className={cn('relative flex min-h-screen items-center justify-center bg-background p-4', className)}
+        className={cn(
+          'bg-background relative flex min-h-screen items-center justify-center p-4',
+          className
+        )}
         {...props}
       >
         {showBackground && (
@@ -50,7 +64,7 @@ const ChatContainer = React.forwardRef<HTMLDivElement, ChatContainerProps>(
         <div
           className={cn(
             'relative z-10 flex w-full max-w-2xl flex-col',
-            heightClassName ?? 'min-h-[70vh] max-h-[85vh]'
+            heightClassName ?? 'max-h-[85vh] min-h-[70vh]'
           )}
         >
           {children}
@@ -63,4 +77,3 @@ const ChatContainer = React.forwardRef<HTMLDivElement, ChatContainerProps>(
 ChatContainer.displayName = 'ChatContainer';
 
 export { ChatContainer };
-

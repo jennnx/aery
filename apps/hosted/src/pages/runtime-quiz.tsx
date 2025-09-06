@@ -3,13 +3,24 @@ import { useParams } from 'react-router';
 import { useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { QuizReleasePayload, Question } from '@aery/types';
-import { validateAnswerForQuestion, isQuestionSkippable } from '@aery/types';
+import {
+  validateAnswerForQuestion,
+  isQuestionSkippable,
+  NumberInputSchema,
+} from '@aery/types';
 import {
   useQuizRuntimeStore,
   getCurrentQuestion,
+  type Answer,
 } from '@/state/use-quiz-runtime';
-import QuestionBody from '@/components/runtime/questions/question-body';
 import ResultStage from '@/components/runtime/result-stage';
+import { ChatContainer } from '@aery/ui/components/chat-container';
+import { ChatMessage } from '@aery/ui/components/chat-message';
+import { ChatOptions, type ChatOption } from '@aery/ui/components/chat-options';
+import { ChatInput } from '@aery/ui/components/chat-input';
+import { ChatSendButton } from '@aery/ui/components/chat-send-button';
+import { Button } from '@aery/ui/components/button';
+import { ChatThinking } from '@aery/ui/components/chat-thinking';
 
 export default function RuntimeQuiz() {
   const { slug } = useParams();
@@ -31,6 +42,25 @@ export default function RuntimeQuiz() {
   const next = useQuizRuntimeStore(s => s.next);
   const back = useQuizRuntimeStore(s => s.back);
 
+  // Local UI state for short-text input of the current question
+  const [shortTextRaw, setShortTextRaw] = React.useState<string>('');
+
+  const currentQuestion: Question | null = React.useMemo(() => {
+    if (!payload || phase !== 'inProgress') return null;
+    return getCurrentQuestion(payload, currentIndex);
+  }, [payload, phase, currentIndex]);
+
+  React.useEffect(() => {
+    if (currentQuestion?.type === 'shortText') {
+      const existing = answers[currentIndex];
+      setShortTextRaw(
+        existing === null || existing === undefined ? '' : String(existing)
+      );
+    } else {
+      setShortTextRaw('');
+    }
+  }, [currentQuestion, answers, currentIndex]);
+
   // Initialize when the active release changes (stable by releaseId).
   const releaseId = data?.releaseId;
   React.useEffect(() => {
@@ -40,11 +70,12 @@ export default function RuntimeQuiz() {
 
   if (data === undefined) {
     return (
-      <div className="mx-auto max-w-2xl space-y-2 p-6">
-        <div className="h-6 w-40 animate-pulse rounded bg-gray-200" />
-        <div className="h-4 w-full animate-pulse rounded bg-gray-100" />
-        <div className="h-4 w-5/6 animate-pulse rounded bg-gray-100" />
-      </div>
+      <ChatContainer showBackground>
+        <div className="flex-1 space-y-4">
+          <ChatThinking />
+          <ChatMessage variant="assistant">Loading quiz…</ChatMessage>
+        </div>
+      </ChatContainer>
     );
   }
 
@@ -57,64 +88,242 @@ export default function RuntimeQuiz() {
     );
   }
 
+  // Helpers to render chat history and composer
+  const formatAnswerForDisplay = (
+    question: Question,
+    answer: Answer
+  ): string => {
+    if (question.type === 'single') {
+      const opt = question.options.find(o => o.id === answer);
+      return opt ? opt.label : String(answer);
+    }
+    if (question.type === 'multi') {
+      const selected = new Set(
+        Array.isArray(answer) ? (answer as Array<string>) : []
+      );
+      const labels = question.options
+        .filter(o => selected.has(o.id))
+        .map(o => o.label);
+      return labels.join(', ');
+    }
+    if (question.type === 'likert') {
+      return String(answer);
+    }
+    if (question.type === 'shortText') {
+      return String(answer);
+    }
+    return String(answer);
+  };
+
+  const renderHistory = () => {
+    if (!payload) return null;
+    const nodes: Array<React.ReactNode> = [];
+    const upto = phase === 'inProgress' ? currentIndex : payload.Q.length;
+    for (let i = 0; i < upto; i += 1) {
+      const q = payload.Q[i];
+      if (!q) continue;
+      nodes.push(
+        <ChatMessage key={`q-${q.id}`} variant="assistant">
+          <div className="font-medium">{q.prompt}</div>
+          {q.hintText ? (
+            <div className="text-muted-foreground mt-1 text-xs">
+              {q.hintText}
+            </div>
+          ) : null}
+        </ChatMessage>
+      );
+      const ans = answers[i];
+      if (ans !== null && ans !== undefined) {
+        nodes.push(
+          <ChatMessage key={`a-${q.id}`} variant="user">
+            {formatAnswerForDisplay(q, ans as Answer)}
+          </ChatMessage>
+        );
+      }
+    }
+    return nodes;
+  };
+
+  const renderComposer = () => {
+    if (!payload || phase !== 'inProgress') return null;
+    const q = currentQuestion as Question;
+    if (!q) return null;
+
+    // Single choice: render options; auto-advance on select
+    if (q.type === 'single') {
+      const options: Array<ChatOption> = (q?.options ?? []).map(o => ({
+        id: o.id,
+        label: o.label,
+      }));
+      const onPick = (opt: ChatOption) => {
+        setAnswer(currentIndex, opt.id);
+        next();
+      };
+      return (
+        <div className="flex items-center gap-3">
+          <div className="flex-1">
+            <ChatOptions options={options} onSelect={onPick} />
+          </div>
+          {isQuestionSkippable(q) ? (
+            <Button variant="ghost" onClick={next} className="shrink-0">
+              Skip
+            </Button>
+          ) : null}
+        </div>
+      );
+    }
+
+    // Multi choice: toggles with continue
+    if (q.type === 'multi') {
+      const selectedArr = (answers[currentIndex] as Array<string> | null) ?? [];
+      const selectedSet = new Set(selectedArr);
+      const options: Array<ChatOption> = (q?.options ?? []).map(o => ({
+        id: o.id,
+        label: o.label,
+      }));
+      const toggle = (opt: ChatOption) => {
+        const nextSet = new Set(selectedSet);
+        if (nextSet.has(opt.id)) nextSet.delete(opt.id);
+        else nextSet.add(opt.id);
+        const nextArr = Array.from(nextSet);
+        setAnswer(
+          currentIndex,
+          nextArr.length === 0 ? null : (nextArr as unknown as Answer)
+        );
+      };
+      const canContinue = (() => {
+        const arr = (answers[currentIndex] as Array<string> | null) ?? [];
+        if (arr.length === 0) return isQuestionSkippable(q);
+        const result = validateAnswerForQuestion(q, arr);
+        return result.valid;
+      })();
+      const onContinue = () => {
+        next();
+      };
+      return (
+        <div className="flex w-full items-end gap-3">
+          <div className="flex-1">
+            <ChatOptions options={options} onSelect={toggle} />
+          </div>
+          <ChatSendButton onClick={onContinue} disabled={!canContinue} />
+        </div>
+      );
+    }
+
+    // Likert: numbers as options; auto-advance on pick
+    if (q.type === 'likert') {
+      const min = q?.validation?.min ?? 1;
+      const max = q?.validation?.max ?? 5;
+      const options: Array<ChatOption> = Array.from(
+        { length: max - min + 1 },
+        (_, i) => {
+          const n = min + i;
+          return { id: String(n), label: String(n) };
+        }
+      );
+      const onPick = (opt: ChatOption) => {
+        setAnswer(currentIndex, Number(opt.id) as unknown as Answer);
+        next();
+      };
+      return (
+        <div className="flex items-center gap-3">
+          <div className="flex-1">
+            <ChatOptions
+              options={options}
+              onSelect={onPick}
+              orientation="grid"
+            />
+          </div>
+          {isQuestionSkippable(q) ? (
+            <Button variant="ghost" onClick={next} className="shrink-0">
+              Skip
+            </Button>
+          ) : null}
+        </div>
+      );
+    }
+
+    // Short text: input + send; validate before enabling
+    if (q.type === 'shortText') {
+      const computeValue = (): string | number | null => {
+        if (q.subtype === 'text')
+          return shortTextRaw.length === 0 ? null : shortTextRaw;
+        if (shortTextRaw.trim() === '') return null;
+        const parsed = NumberInputSchema.safeParse(shortTextRaw);
+        if (parsed.success && isFinite(parsed.data as number))
+          return parsed.data as number;
+        return null;
+      };
+      const val = computeValue();
+      const isValid = (() => {
+        if (val === null) return isQuestionSkippable(q);
+        const result = validateAnswerForQuestion(q, val as never);
+        return result.valid;
+      })();
+      const onSubmit = () => {
+        const value = computeValue();
+        if (value === null) {
+          if (isQuestionSkippable(q)) next();
+          return;
+        }
+        setAnswer(currentIndex, value as unknown as Answer);
+        next();
+      };
+      return (
+        <div className="flex items-center gap-3">
+          <ChatInput
+            value={shortTextRaw}
+            onChange={e => setShortTextRaw(e.target.value)}
+            placeholder={q.placeholder ?? 'Type your answer'}
+            onKeyDown={e => {
+              const ne = e.nativeEvent as KeyboardEvent;
+              if (ne && typeof ne.isComposing === 'boolean' && ne.isComposing)
+                return;
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                onSubmit();
+              }
+            }}
+          />
+          <ChatSendButton onClick={onSubmit} disabled={!isValid} />
+        </div>
+      );
+    }
+
+    return null;
+  };
+
   // Phases
   if (phase === 'inProgress' && payload) {
-    const q: Question | null = getCurrentQuestion(payload, currentIndex);
+    const q = getCurrentQuestion(payload, currentIndex) as Question;
     if (!q) return null;
-    const currentAnswer = answers[currentIndex] ?? null;
     return (
-      <div className="mx-auto max-w-2xl p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <button
-            className="text-blue-600 hover:underline disabled:text-gray-400"
+      <ChatContainer showBackground>
+        <div className="mb-3 flex items-center justify-between">
+          <Button
+            variant="ghost"
             onClick={back}
             disabled={currentIndex === 0 && payload.C?.welcome !== undefined}
           >
             Back
-          </button>
-          <div className="text-sm text-gray-500">Question</div>
+          </Button>
+          <div className="text-muted-foreground text-xs">
+            Question {currentIndex + 1} of {payload.Q.length}
+          </div>
         </div>
-
-        <h2 className="text-xl font-semibold">{q.prompt}</h2>
-        {q.hintText ? (
-          <p className="mt-1 text-sm text-gray-600">{q.hintText}</p>
-        ) : null}
-
-        <div className="mt-4">
-          <QuestionBody
-            question={q}
-            value={currentAnswer}
-            onChange={val => setAnswer(currentIndex, val)}
-          />
+        <div className="flex-1 space-y-4 overflow-y-auto pr-1">
+          {renderHistory()}
+          <ChatMessage variant="assistant">
+            <div className="font-medium">{q.prompt}</div>
+            {q.hintText ? (
+              <div className="text-muted-foreground mt-1 text-xs">
+                {q.hintText}
+              </div>
+            ) : null}
+          </ChatMessage>
         </div>
-
-        <div className="mt-6 flex gap-2">
-          <button
-            className="inline-flex items-center rounded bg-gray-100 px-4 py-2 text-gray-900 hover:bg-gray-200"
-            onClick={() => setAnswer(currentIndex, null)}
-          >
-            Clear
-          </button>
-          <button
-            className="inline-flex items-center rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-            onClick={next}
-            disabled={
-              currentAnswer === null
-                ? !isQuestionSkippable(q)
-                : !validateAnswerForQuestion(q, currentAnswer).valid
-            }
-          >
-            Next
-          </button>
-        </div>
-
-        <div className="mt-6">
-          <div className="text-sm text-gray-500">Debug answer</div>
-          <pre className="overflow-auto rounded bg-gray-50 p-2 text-xs">
-            {JSON.stringify(currentAnswer)}
-          </pre>
-        </div>
-      </div>
+        <div className="mt-4">{renderComposer()}</div>
+      </ChatContainer>
     );
   }
 
@@ -125,23 +334,24 @@ export default function RuntimeQuiz() {
 
   const welcome = payload?.C?.welcome;
   return (
-    <div className="mx-auto max-w-2xl p-6">
-      {welcome ? (
-        <>
-          <h1 className="mb-2 text-2xl font-bold">{welcome.title}</h1>
-          <p className="whitespace-pre-wrap text-gray-700">
-            {welcome.bodyMarkdown}
-          </p>
-          <button
-            className="mt-4 inline-flex items-center rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-            onClick={start}
-          >
-            Start
-          </button>
-        </>
-      ) : (
-        <h1 className="text-2xl font-bold">Welcome</h1>
-      )}
-    </div>
+    <ChatContainer showBackground>
+      <div className="flex-1 space-y-4 overflow-y-auto">
+        <ChatMessage variant="assistant">
+          {welcome ? (
+            <div>
+              <div className="text-lg font-semibold">{welcome.title}</div>
+              <div className="text-muted-foreground mt-1 text-sm whitespace-pre-wrap">
+                {welcome.bodyMarkdown}
+              </div>
+            </div>
+          ) : (
+            <div className="text-lg font-semibold">Welcome</div>
+          )}
+        </ChatMessage>
+      </div>
+      <div className="mt-4">
+        <Button onClick={start}>Start</Button>
+      </div>
+    </ChatContainer>
   );
 }

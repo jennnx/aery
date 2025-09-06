@@ -14,7 +14,9 @@ const ChatInput = React.forwardRef<HTMLInputElement, ChatInputProps>(
         ref={ref}
         className={cn(
           'placeholder:text-muted-foreground',
-          condensed ? 'h-12 rounded-2xl px-4 text-base' : 'h-14 rounded-2xl px-5 text-base',
+          condensed
+            ? 'h-12 rounded-2xl px-4 text-base'
+            : 'h-14 rounded-2xl px-5 text-base',
           className
         )}
         {...props}
@@ -26,4 +28,3 @@ const ChatInput = React.forwardRef<HTMLInputElement, ChatInputProps>(
 ChatInput.displayName = 'ChatInput';
 
 export { ChatInput };
-
