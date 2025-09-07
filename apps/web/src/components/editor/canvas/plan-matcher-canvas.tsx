@@ -4,26 +4,39 @@ import { Card } from '@aery/ui/components/card';
 import { Textarea } from '@aery/ui/components/textarea';
 import { useState } from 'react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import type { PlanMatcherAIRouter, PlanMatcherProduct } from '@aery/types';
-import { PlanMatcherEditModal } from './plan-matcher-edit-modal';
+import type { PlanMatcherProduct } from '@aery/types';
+import { PlanMatcherEditModal } from '@/components/editor/settings/logic/plan-matcher-edit-modal';
 
-export function PlanMatcherSettings() {
-  const products = useQuizDraftStore(s =>
-    s.draft?.L?.quizType === 'product-plan-matcher'
-      ? (s.draft.L.products ?? [])
-      : []
-  ) as PlanMatcherProduct[];
-  const aiRouter = useQuizDraftStore(s =>
-    s.draft?.L?.quizType === 'product-plan-matcher'
-      ? (s.draft.L.aiRouter ?? { mode: 'default' })
-      : { mode: 'default' }
-  ) as PlanMatcherAIRouter;
+// Preserve referential equality when quiz type differs
+const EMPTY_PRODUCTS: ReadonlyArray<PlanMatcherProduct> = Object.freeze([]);
+const DEFAULT_AI_ROUTER = { mode: 'default' } as const;
+
+export default function PlanMatcherCanvas() {
+  const products = useQuizDraftStore(s => {
+    const L = s.draft?.L;
+    return L?.quizType === 'product-plan-matcher'
+      ? (L.products ?? EMPTY_PRODUCTS)
+      : EMPTY_PRODUCTS;
+  }) as ReadonlyArray<PlanMatcherProduct>;
+  const aiRouter = useQuizDraftStore(s => {
+    const L = s.draft?.L;
+    return L?.quizType === 'product-plan-matcher'
+      ? (L.aiRouter ?? DEFAULT_AI_ROUTER)
+      : DEFAULT_AI_ROUTER;
+  });
   const setAIRouter = useQuizDraftStore(s => s.setPlanMatcherAIRouter);
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [savedPrompt, setSavedPrompt] = useState<string>('');
 
   return (
-    <div className="space-y-6">
+    <section
+      aria-labelledby="plan-matcher-canvas-heading"
+      className="w-full max-w-md space-y-6 text-left"
+    >
+      <h2 id="plan-matcher-canvas-heading" className="sr-only">
+        Logic canvas — Plan/Products
+      </h2>
       <div className="space-y-2">
         <Label className="text-sm font-medium">Products</Label>
         <Card
@@ -56,7 +69,10 @@ export function PlanMatcherSettings() {
           <Button
             variant={aiRouter.mode === 'default' ? 'default' : 'outline'}
             size="sm"
-            onClick={() => setAIRouter({ mode: 'default' })}
+            onClick={() => {
+              if (aiRouter.mode === 'custom') setSavedPrompt(aiRouter.prompt);
+              setAIRouter({ mode: 'default' } as const);
+            }}
           >
             Default
           </Button>
@@ -66,8 +82,9 @@ export function PlanMatcherSettings() {
             onClick={() =>
               setAIRouter({
                 mode: 'custom',
-                prompt: aiRouter.mode === 'custom' ? aiRouter.prompt : '',
-              })
+                prompt:
+                  aiRouter.mode === 'custom' ? aiRouter.prompt : savedPrompt,
+              } as const)
             }
           >
             Custom Prompt
@@ -78,12 +95,14 @@ export function PlanMatcherSettings() {
             className="mt-2"
             placeholder="Enter custom prompt"
             value={aiRouter.mode === 'custom' ? aiRouter.prompt : ''}
-            onChange={e =>
-              setAIRouter({ mode: 'custom', prompt: e.target.value })
-            }
+            onChange={e => {
+              const v = e.target.value;
+              setSavedPrompt(v);
+              setAIRouter({ mode: 'custom', prompt: v } as const);
+            }}
           />
         )}
       </div>
-    </div>
+    </section>
   );
 }

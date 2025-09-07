@@ -3,11 +3,11 @@ import { useParams } from 'react-router';
 import { useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import CanvasShell from '@/components/canvas/canvas-shell';
+import EditorShell from '@/components/editor/editor-shell';
 import PublishSuccessModal from '@/components/PublishSuccessModal';
 import { toast } from '@aery/ui/components/sonner';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import { useCanvasStore } from '@/hooks/use-canvas-store';
+import { useEditorStore } from '@/hooks/use-editor-store';
 import { useQuizPersistence } from '@/hooks/use-quiz-persistence';
 import { useHydrateDraft } from '@/hooks/use-hydrate-draft';
 import { useRegisterSaver } from '@/hooks/use-register-saver';
@@ -35,8 +35,8 @@ export default function QuizEditorPage() {
   const forceSave = useQuizDraftStore(s => s.forceSave);
   const draft = useQuizDraftStore(s => s.draft);
   const questions = useMemo(() => draft?.Q ?? [], [draft]);
-  const selectedId = useCanvasStore(s => s.selectedQuestionId);
-  const selectQuestion = useCanvasStore(s => s.selectQuestion);
+  const selectedId = useEditorStore(s => s.selectedQuestionId);
+  const selectQuestion = useEditorStore(s => s.selectQuestion);
 
   const publishDraftMutation = useMutation(api.quizzes.mutations.publishDraft);
 
@@ -102,7 +102,7 @@ export default function QuizEditorPage() {
 
   return (
     <div className="min-h-screen">
-      <CanvasShell
+      <EditorShell
         onPublishClick={onPublishClick}
         publishDisabled={submitting || status === 'saving'}
       />

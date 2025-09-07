@@ -1,73 +1,53 @@
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import { useCanvasStore } from '@/hooks/use-canvas-store';
+import { useEditorStore } from '@/hooks/use-editor-store';
 import { Button } from '@aery/ui/components/button';
 import { Input } from '@aery/ui/components/input';
 import { Textarea } from '@aery/ui/components/textarea';
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect } from 'react';
+import PlanMatcherCanvas from '@/components/editor/canvas/plan-matcher-canvas';
+import DiagnosticCanvas from '@/components/editor/canvas/diagnostic-canvas';
+import type {
+  AssessmentBenchmarkBenchmark,
+  AssessmentBenchmarkLogic,
+  QuizDraftPayload,
+} from '@aery/types';
 
-export default function LogicPreviewPanel() {
+export default function LogicCanvas() {
   const quizType = useQuizDraftStore(s => s.draft?.L?.quizType);
   switch (quizType) {
     case 'product-plan-matcher':
-      return <PlanMatcherPreview />;
+      return <PlanMatcherCanvas />;
     case 'assessment-benchmark':
-      return <AssessmentPreview />;
+      return <AssessmentCanvas />;
+    case 'diagnostic':
+      return <DiagnosticCanvas />;
     case 'eligibility':
       return <EligibilityPreview />;
     default:
-      return <EmptyLogicPreview quizType={quizType ?? 'unknown'} />;
+      return <EmptyLogicCanvas quizType={quizType ?? 'unknown'} />;
   }
 }
 
-function EmptyLogicPreview({ quizType }: { quizType: string }) {
+function EmptyLogicCanvas({ quizType }: { quizType: string }) {
   return (
     <section
-      aria-label="Logic preview"
+      aria-label="Logic canvas"
       className="w-full max-w-md text-center text-gray-500"
     >
-      <p data-testid="logic-preview-empty">
+      <p data-testid="logic-canvas-empty">
         Nothing to preview yet. (Quiz type: {quizType})
       </p>
     </section>
   );
 }
 
-function PlanMatcherPreview() {
-  const draft = useQuizDraftStore(s => s.draft);
-  const L = draft?.L;
-  const products =
-    L?.quizType === 'product-plan-matcher' ? (L.products ?? []) : [];
-  const aiRouter =
-    L?.quizType === 'product-plan-matcher'
-      ? (L.aiRouter ?? { mode: 'default' })
-      : { mode: 'default' };
-  return (
-    <section
-      aria-label="Logic preview"
-      className="w-full max-w-md space-y-4 text-left"
-    >
-      <div className="space-y-3">
-        {products.map(p => (
-          <div key={p.id} className="rounded border p-3">
-            <div className="font-medium">{p.name}</div>
-            <p className="text-sm text-gray-600">{p.description}</p>
-          </div>
-        ))}
-      </div>
-      {aiRouter.mode === 'custom' && 'prompt' in aiRouter && (
-        <p className="text-xs text-gray-500">
-          Custom prompt: {aiRouter.prompt}
-        </p>
-      )}
-    </section>
-  );
-}
+// migrated to dedicated file
 
 function EligibilityPreview() {
   const draft = useQuizDraftStore(s => s.draft);
-  const focus = useCanvasStore(s => s.logicFocus);
-  const setFocusResults = useCanvasStore(s => s.focusLogicResults);
+  const focus = useEditorStore(s => s.logicFocus);
+  const setFocusResults = useEditorStore(s => s.focusLogicResults);
   const outcomes =
     draft?.L?.quizType === 'eligibility' ? (draft.L.outcomes ?? []) : [];
   const setOutcomes = useQuizDraftStore(s => s.setEligibilityOutcomes);
@@ -110,7 +90,7 @@ function EligibilityPreview() {
 
   return (
     <section
-      aria-label="Logic preview"
+      aria-label="Logic canvas"
       className="w-full max-w-md space-y-6 text-left"
     >
       <div className="space-y-2">
@@ -219,66 +199,148 @@ function EligibilityPreview() {
   );
 }
 
-function AssessmentPreview() {
+function AssessmentCanvas() {
   const draft = useQuizDraftStore(s => s.draft);
   const L = draft?.L;
   const isAssessment = L?.quizType === 'assessment-benchmark';
   const benchmarks = isAssessment ? (L.benchmarks ?? []) : [];
   const synthesisPrompt = isAssessment ? (L.synthesisPrompt ?? '') : '';
+  const setSynthesisPrompt = useQuizDraftStore(s => s.setSynthesisPrompt);
+  const setOutputTemplate = useQuizDraftStore(s => s.setOutputTemplate);
+  const addBenchmark = useQuizDraftStore(s => s.addBenchmark);
+  const updateBenchmark = useQuizDraftStore(s => s.updateBenchmark);
+  const removeBenchmark = useQuizDraftStore(s => s.removeBenchmark);
+  // const assignQuestionToBenchmark = useQuizDraftStore(
+  //   s => s.assignQuestionToBenchmark
+  // );
   if (!isAssessment)
-    return <EmptyLogicPreview quizType={draft?.L?.quizType ?? 'unknown'} />;
+    return <EmptyLogicCanvas quizType={draft?.L?.quizType ?? 'unknown'} />;
   const outputTemplate = L.outputTemplate;
 
-  const hasMin = (benchmarks?.length ?? 0) >= 3;
-  if (!hasMin) {
-    return (
-      <section
-        aria-label="Logic preview"
-        className="w-full max-w-md text-center text-gray-500"
-      >
-        <p>Add at least 3 benchmarks to preview</p>
-      </section>
-    );
-  }
-
-  // Simple mock of output
-  const overall = 82;
   return (
     <section
-      aria-label="Logic preview"
+      aria-label="Logic canvas"
       className="w-full max-w-md space-y-4 text-left"
     >
-      <div className="space-y-3">
+      <AssessmentEditor
+        benchmarks={benchmarks}
+        synthesisPrompt={synthesisPrompt}
+        outputTemplate={String(outputTemplate)}
+        onAddBenchmark={addBenchmark}
+        onEditBenchmark={(bDraft: Benchmark) => {
+          const full: AssessmentBenchmarkBenchmark = {
+            id: bDraft.id,
+            name: bDraft.name ?? '',
+            description: bDraft.description ?? '',
+            associatedQuestions: bDraft.associatedQuestions ?? [],
+            scoringRange: bDraft.scoringRange ?? { min: 0, max: 10 },
+            rubric: bDraft.rubric ?? { mode: 'default' },
+          };
+          updateBenchmark(full);
+        }}
+        onRemoveBenchmark={removeBenchmark}
+        onChangePrompt={setSynthesisPrompt}
+        onChangeTemplate={setOutputTemplate}
+      />
+    </section>
+  );
+}
+
+type AssessmentLDraft = Extract<
+  QuizDraftPayload['L'],
+  { quizType: 'assessment-benchmark' }
+>;
+type Benchmark = NonNullable<
+  NonNullable<AssessmentLDraft['benchmarks']>[number]
+>;
+
+function AssessmentEditor({
+  benchmarks,
+  synthesisPrompt,
+  outputTemplate,
+  onAddBenchmark,
+  onEditBenchmark,
+  onRemoveBenchmark,
+  onChangePrompt,
+  onChangeTemplate,
+}: {
+  benchmarks: Benchmark[];
+  synthesisPrompt: string;
+  outputTemplate: string;
+  onAddBenchmark: () => void;
+  onEditBenchmark: (b: Benchmark) => void;
+  onRemoveBenchmark: (id: string) => void;
+  onChangePrompt: (prompt: string) => void;
+  onChangeTemplate: (t: AssessmentBenchmarkLogic['outputTemplate']) => void;
+}) {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="text-sm font-medium">Benchmarks</div>
+        <Button size="sm" variant="secondary" onClick={onAddBenchmark}>
+          Add Benchmark
+        </Button>
+      </div>
+      <div className="space-y-2">
         {benchmarks.map(b => (
           <div key={b.id} className="rounded border p-3">
-            <div className="font-medium">{b.name || 'Untitled'}</div>
-            {b.description ? (
-              <p className="text-sm text-gray-600">{b.description}</p>
-            ) : null}
-            <p className="text-xs text-gray-500">
-              {b.associatedQuestions?.length ?? 0} linked question(s) • Range{' '}
+            <div className="mb-1 flex items-center justify-between">
+              <Input
+                value={b.name || ''}
+                onChange={e => onEditBenchmark({ ...b, name: e.target.value })}
+                placeholder="Name"
+              />
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => onRemoveBenchmark(b.id)}
+              >
+                <Trash2 className="h-3 w-3" />
+              </Button>
+            </div>
+            <Textarea
+              value={b.description ?? ''}
+              onChange={e =>
+                onEditBenchmark({ ...b, description: e.target.value })
+              }
+              placeholder="Description (optional)"
+            />
+            <div className="text-xs text-gray-600">
+              Questions linked: {b.associatedQuestions?.length ?? 0} • Range{' '}
               {b.scoringRange?.min ?? 0}-{b.scoringRange?.max ?? 10} • Rubric{' '}
               {b.rubric?.mode}
-            </p>
+            </div>
           </div>
         ))}
       </div>
-      {synthesisPrompt ? (
-        <p className="truncate text-xs text-gray-500">
-          Synthesis: {synthesisPrompt}
-        </p>
-      ) : null}
-      <div className="rounded border p-3">
-        <div className="mb-2 text-sm font-medium">
-          Sample Output ({outputTemplate})
-        </div>
-        <div className="text-sm">
-          Overall Score: {overall} / 100
-          <div className="mt-1 text-xs text-gray-600">
-            This is a mock preview. Final output is generated at runtime.
-          </div>
+
+      <div className="space-y-2">
+        <div className="text-sm font-medium">Synthesis Prompt</div>
+        <Textarea
+          placeholder="Synthesize benchmark scores into a scorecard..."
+          value={synthesisPrompt}
+          onChange={e => onChangePrompt(e.target.value)}
+        />
+        <div className="text-xs text-gray-600">
+          This guides how the LLM compiles scores.
         </div>
       </div>
-    </section>
+
+      <div className="space-y-2">
+        <div className="text-sm font-medium">Output</div>
+        <Input
+          placeholder="scorecard-table"
+          value={outputTemplate}
+          onChange={e =>
+            onChangeTemplate(
+              e.target.value as AssessmentBenchmarkLogic['outputTemplate']
+            )
+          }
+        />
+        <div className="text-xs text-gray-600">
+          Simple preset or custom template.
+        </div>
+      </div>
+    </div>
   );
 }

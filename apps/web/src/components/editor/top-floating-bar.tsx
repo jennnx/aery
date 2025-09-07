@@ -3,8 +3,8 @@ import { Button } from '@aery/ui/components/button';
 import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
 import { Avatar, AvatarFallback } from '@aery/ui/components/avatar';
 import { Eye, Upload, ChevronRight } from 'lucide-react';
-import { useCanvasStore } from '@/hooks/use-canvas-store';
-import SaveStatus from '@/components/canvas/save-status';
+import { useEditorStore } from '@/hooks/use-editor-store';
+import SaveStatus from '@/components/editor/save-status';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 
 type Props = {
@@ -16,9 +16,9 @@ export default function TopFloatingBar({
   onPublishClick,
   publishDisabled,
 }: Props) {
-  const activeTab = useCanvasStore(s => s.activeTab);
-  const setActiveTab = useCanvasStore(s => s.setActiveTab);
-  const focusLogicResults = useCanvasStore(s => s.focusLogicResults);
+  const activeTab = useEditorStore(s => s.activeTab);
+  const setActiveTab = useEditorStore(s => s.setActiveTab);
+  const focusLogicResults = useEditorStore(s => s.focusLogicResults);
   const quizType = useQuizDraftStore(s => s.draft?.L?.quizType);
 
   return (
@@ -51,21 +51,20 @@ export default function TopFloatingBar({
         <Tabs
           value={activeTab}
           onValueChange={v => {
-            if (
-              v === 'build' ||
-              v === 'logic' ||
-              v === 'leads' ||
-              v === 'settings'
-            ) {
-              setActiveTab(v);
-              if (v === 'logic' && quizType === 'eligibility') {
+            if (v === 'build' || v === 'logic' || v === 'leads') {
+              if (v === 'leads') {
+                useEditorStore.getState().jumpToLeads();
+              } else if (v === 'logic' && quizType === 'eligibility') {
+                // Also switches tab to 'logic'
                 focusLogicResults();
+              } else {
+                setActiveTab(v);
               }
             }
           }}
           className="p-1"
         >
-          <TabsList className="grid w-full grid-cols-4 bg-transparent">
+          <TabsList className="grid w-full grid-cols-3 bg-transparent">
             <TabsTrigger
               value="build"
               className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
@@ -83,12 +82,6 @@ export default function TopFloatingBar({
               className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
             >
               Leads
-            </TabsTrigger>
-            <TabsTrigger
-              value="settings"
-              className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
-            >
-              Settings
             </TabsTrigger>
           </TabsList>
         </Tabs>

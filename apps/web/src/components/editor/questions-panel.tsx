@@ -12,7 +12,7 @@ import {
 import type { Question } from '@aery/types';
 import { useMemo } from 'react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import { useCanvasStore } from '@/hooks/use-canvas-store';
+import { useEditorStore } from '@/hooks/use-editor-store';
 import { Award } from 'lucide-react';
 
 function getQuestionTypeIcon(q: Question) {
@@ -38,11 +38,11 @@ function getQuestionTypeLabel(q: Question) {
 export default function QuestionsPanel() {
   const draft = useQuizDraftStore(s => s.draft);
   const addQuestion = useQuizDraftStore(s => s.addQuestion);
-  const selectQuestion = useCanvasStore(s => s.selectQuestion);
-  const jumpToBuildQuestion = useCanvasStore(s => s.jumpToBuildQuestion);
-  const jumpToLeads = useCanvasStore(s => s.jumpToLeads);
-  const selectedQuestionId = useCanvasStore(s => s.selectedQuestionId);
-  const activeTab = useCanvasStore(s => s.activeTab);
+  const selectQuestion = useEditorStore(s => s.selectQuestion);
+  const jumpToBuildQuestion = useEditorStore(s => s.jumpToBuildQuestion);
+  const jumpToLeads = useEditorStore(s => s.jumpToLeads);
+  const selectedQuestionId = useEditorStore(s => s.selectedQuestionId);
+  const activeTab = useEditorStore(s => s.activeTab);
   const isLeads = activeTab === 'leads';
   const isBuild = activeTab === 'build';
   const lead = draft?.C?.lead;
@@ -84,12 +84,27 @@ export default function QuestionsPanel() {
                     ? 'border border-emerald-200 bg-emerald-50'
                     : 'bg-white hover:bg-gray-50'
                 }`}
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   if (!isLogic) {
-                    useCanvasStore.getState().setActiveTab('logic');
+                    if (isEligibility) {
+                      useEditorStore.getState().focusLogicResults(); // also sets tab
+                    } else {
+                      useEditorStore.getState().setActiveTab('logic');
+                    }
                   }
-                  if (isEligibility) {
-                    useCanvasStore.getState().focusLogicResults();
+                }}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (!isLogic) {
+                      if (isEligibility) {
+                        useEditorStore.getState().focusLogicResults();
+                      } else {
+                        useEditorStore.getState().setActiveTab('logic');
+                      }
+                    }
                   }
                 }}
               >
@@ -125,8 +140,16 @@ export default function QuestionsPanel() {
                     ? 'border border-pink-200 bg-pink-50'
                     : 'bg-white hover:bg-gray-50'
                 }`}
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   if (!isLeads) jumpToLeads();
+                }}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (!isLeads) jumpToLeads();
+                  }
                 }}
               >
                 <GripVertical className="h-4 w-4 text-gray-400" />
@@ -160,11 +183,21 @@ export default function QuestionsPanel() {
                   ? 'border border-blue-200 bg-blue-50'
                   : 'hover:bg-gray-50'
               } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
+              role={isBuild ? 'button' : undefined}
+              tabIndex={isBuild ? 0 : -1}
+              aria-current={selected ? 'true' : undefined}
               onClick={() => {
                 if (!isBuild) {
                   // Always route to Build tab focused on this question when not already in Build
                   jumpToBuildQuestion(question.id);
                 } else {
+                  selectQuestion(question.id);
+                }
+              }}
+              onKeyDown={e => {
+                if (!isBuild) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
                   selectQuestion(question.id);
                 }
               }}

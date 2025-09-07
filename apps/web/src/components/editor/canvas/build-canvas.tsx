@@ -3,11 +3,7 @@ import { Input } from '@aery/ui/components/input';
 import { Button } from '@aery/ui/components/button';
 import type { Question } from '@aery/types';
 
-export default function BuildPreviewPanel({
-  question,
-}: {
-  question: Question;
-}) {
+export function BuildCanvas({ question }: { question: Question }) {
   const q = question;
   const isShortText = q.type === 'shortText';
   const isSingle = q.type === 'single' && 'options' in q;
@@ -17,16 +13,23 @@ export default function BuildPreviewPanel({
     <div className="w-full max-w-md">
       <div className="mb-6">
         <Label className="mb-4 block text-lg">
-          {q.prompt?.trim() ? q.prompt : 'Untitled question'}
+          {(q.prompt?.trim() ?? '') || 'Untitled question'}
           {q.required && <span className="ml-1 text-red-500">*</span>}
         </Label>
 
         {isSingle && (
-          <div className="space-y-3">
+          <div className="space-y-3" role="list">
             {(q as Extract<Question, { type: 'single' }>).options.map(
               option => (
-                <div key={option.id} className="flex items-center space-x-3">
-                  <div className="h-4 w-4 rounded-full border-2 border-gray-300" />
+                <div
+                  key={option.id}
+                  className="flex items-center space-x-3"
+                  role="listitem"
+                >
+                  <div
+                    className="h-4 w-4 rounded-full border-2 border-gray-300"
+                    aria-hidden="true"
+                  />
                   <span>{option.label}</span>
                 </div>
               )
@@ -45,7 +48,11 @@ export default function BuildPreviewPanel({
                   (likert.validation as { max?: number })?.max ?? 5;
                 const start = Math.min(rawMin, rawMax);
                 const end = Math.max(rawMin, rawMax);
-                const count = Math.max(0, end - start + 1);
+                const MAX_POINTS = 11 as const;
+                const count = Math.min(
+                  MAX_POINTS,
+                  Math.max(0, end - start + 1)
+                );
                 return Array.from({ length: count }, (_, i) => start + i);
               })().map(value => (
                 <div key={value} className="flex flex-col items-center gap-2">
@@ -63,10 +70,17 @@ export default function BuildPreviewPanel({
         )}
 
         {isMulti && (
-          <div className="space-y-3">
+          <div className="space-y-3" role="list">
             {(q as Extract<Question, { type: 'multi' }>).options.map(option => (
-              <div key={option.id} className="flex items-center space-x-3">
-                <div className="h-4 w-4 rounded border-2 border-gray-300" />
+              <div
+                key={option.id}
+                className="flex items-center space-x-3"
+                role="listitem"
+              >
+                <div
+                  className="h-4 w-4 rounded border-2 border-gray-300"
+                  aria-hidden="true"
+                />
                 <span>{option.label}</span>
               </div>
             ))}
@@ -94,7 +108,7 @@ export default function BuildPreviewPanel({
         )}
       </div>
 
-      <Button className="w-full" disabled aria-disabled="true">
+      <Button className="w-full" type="button" disabled aria-disabled="true">
         Continue
       </Button>
     </div>

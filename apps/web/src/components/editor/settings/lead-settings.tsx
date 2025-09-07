@@ -2,31 +2,52 @@ import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
 import SettingsSwitch from '@/components/common/settings-switch';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import LeadFieldGrid from '@/components/canvas/settings/lead-field-grid';
+import LeadFieldGrid from '@/components/editor/settings/lead-field-grid';
 import type { LeadFields } from '@/lib/quiz-lead-utils';
 import type { CustomField } from '@aery/types';
+import { useCallback, useMemo } from 'react';
+import { shallow } from 'zustand/shallow';
 
-export default function LeadSettings() {
-  const draft = useQuizDraftStore(s => s.draft);
-  const setFields = useQuizDraftStore(s => s.setLeadFields);
-  const setConsentRequired = useQuizDraftStore(
-    s => s.setLeadMarketingConsentRequired
+export function LeadSettings() {
+  const {
+    lead,
+    setLeadFields: setFields,
+    setLeadMarketingConsentRequired: setConsentRequired,
+    setLeadMarketingConsentLabel: setConsentLabel,
+    setLeadPrivacyLink: setPrivacyLink,
+    addLeadCustomField: addCustomField,
+    removeLeadCustomField: removeCustomField,
+  } = useQuizDraftStore(
+    s => ({
+      lead: s.draft?.C?.lead,
+      setLeadFields: s.setLeadFields,
+      setLeadMarketingConsentRequired: s.setLeadMarketingConsentRequired,
+      setLeadMarketingConsentLabel: s.setLeadMarketingConsentLabel,
+      setLeadPrivacyLink: s.setLeadPrivacyLink,
+      addLeadCustomField: s.addLeadCustomField,
+      removeLeadCustomField: s.removeLeadCustomField,
+    }),
+    shallow
   );
-  const setConsentLabel = useQuizDraftStore(
-    s => s.setLeadMarketingConsentLabel
+
+  const toggleField = useCallback(
+    (field: LeadFields[number]) => {
+      const current = (lead?.fields ?? []) as LeadFields;
+      const has = current.includes(field);
+      const next = has ? current.filter(f => f !== field) : [...current, field];
+      setFields(next);
+    },
+    [lead?.fields, setFields]
   );
-  const setPrivacyLink = useQuizDraftStore(s => s.setLeadPrivacyLink);
-  const addCustomField = useQuizDraftStore(s => s.addLeadCustomField);
-  const removeCustomField = useQuizDraftStore(s => s.removeLeadCustomField);
 
-  const lead = draft?.C?.lead;
-
-  function toggleField(field: LeadFields[number]) {
-    const current = (lead?.fields ?? []) as LeadFields;
-    const has = current.includes(field);
-    const next = has ? current.filter(f => f !== field) : [...current, field];
-    setFields(next);
-  }
+  const selected = useMemo(
+    () => (lead?.fields ?? []) as LeadFields,
+    [lead?.fields]
+  );
+  const custom = useMemo(
+    () => (lead?.customFields ?? []) as Array<CustomField>,
+    [lead?.customFields]
+  );
 
   return (
     <div className="space-y-4">
@@ -39,9 +60,9 @@ export default function LeadSettings() {
       <div>
         <Label className="mb-1 block text-sm font-medium">Fields</Label>
         <LeadFieldGrid
-          selected={(lead?.fields ?? []) as LeadFields}
+          selected={selected}
           onToggle={toggleField}
-          customFields={(lead?.customFields ?? []) as Array<CustomField>}
+          customFields={custom}
           onAddCustomField={addCustomField}
           onRemoveCustomField={removeCustomField}
         />

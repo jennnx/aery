@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { useMemo } from 'react';
 import type { Question } from '@aery/types';
-import { useCanvasStore } from '@/hooks/use-canvas-store';
+import { useEditorStore } from '@/hooks/use-editor-store';
 import type { CoreSliceActions, CoreSliceState } from '@/hooks/quiz-draft-core';
 import { createCoreSlice } from '@/hooks/quiz-draft-core';
 import type { QuestionsSliceActions } from '@/hooks/quiz-draft-questions';
@@ -37,10 +37,10 @@ export const useQuizDraftStore = create<DraftStore>()(
   }))
 );
 
-// Derived selector: memoized selected question combining canvas + draft stores
+// Derived selector: memoized selected question combining editor + draft stores
 export function useSelectedQuestion(): Question | null {
   const questions = useQuizDraftStore(s => s.draft?.Q ?? []);
-  const selectedId = useCanvasStore(s => s.selectedQuestionId);
+  const selectedId = useEditorStore(s => s.selectedQuestionId);
   return useMemo(
     () => questions.find(q => q.id === selectedId) ?? null,
     [questions, selectedId]

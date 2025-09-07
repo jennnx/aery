@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
-export type CanvasTab = 'build' | 'logic' | 'leads' | 'settings';
+export const EDITOR_TABS = ['build', 'logic', 'leads'] as const;
+export type EditorTab = (typeof EDITOR_TABS)[number];
 
 // When in logic tab and quizType=eligibility, we allow focusing either the overall
 // results configuration or a specific question's logic mapping.
@@ -9,16 +10,16 @@ export type LogicFocus =
   | { kind: 'question'; id: string }
   | null;
 
-type CanvasUiState = {
-  activeTab: CanvasTab;
+type EditorUiState = {
+  activeTab: EditorTab;
   selectedQuestionId: string | null;
   leftPanelWidthPx: number;
   rightPanelWidthPx: number;
   logicFocus: LogicFocus;
 };
 
-type CanvasUiActions = {
-  setActiveTab: (tab: CanvasTab) => void;
+type EditorUiActions = {
+  setActiveTab: (tab: EditorTab) => void;
   selectQuestion: (id: string | null) => void;
   setLeftPanelWidth: (px: number) => void;
   setRightPanelWidth: (px: number) => void;
@@ -28,19 +29,23 @@ type CanvasUiActions = {
   focusLogicQuestion: (id: string) => void;
 };
 
-export type CanvasStore = CanvasUiState & CanvasUiActions;
+export type EditorStore = EditorUiState & EditorUiActions;
 
 const clampPx = (px: number, min = 240, max = 1200, fallback = 320) =>
   Number.isFinite(px) ? Math.min(max, Math.max(min, px)) : fallback;
 
-export const useCanvasStore = create<CanvasStore>(set => ({
+export const useEditorStore = create<EditorStore>(set => ({
   activeTab: 'build',
   selectedQuestionId: null,
   leftPanelWidthPx: 320,
   rightPanelWidthPx: 320,
   logicFocus: null,
 
-  setActiveTab: tab => set({ activeTab: tab }),
+  setActiveTab: tab =>
+    set(s => ({
+      activeTab: tab,
+      logicFocus: tab === 'logic' ? s.logicFocus : null,
+    })),
   selectQuestion: id => set({ selectedQuestionId: id }),
   setLeftPanelWidth: px => set({ leftPanelWidthPx: clampPx(px) }),
   setRightPanelWidth: px => set({ rightPanelWidthPx: clampPx(px) }),
@@ -48,7 +53,7 @@ export const useCanvasStore = create<CanvasStore>(set => ({
     set({ activeTab: 'build', selectedQuestionId: id }),
   jumpToLeads: () => set({ activeTab: 'leads' }),
   focusLogicResults: () =>
-    set({ activeTab: 'logic', logicFocus: { kind: 'results' } }),
+    set({ activeTab: 'logic', logicFocus: { kind: 'results' } as const }),
   focusLogicQuestion: id =>
-    set({ activeTab: 'logic', logicFocus: { kind: 'question', id } }),
+    set({ activeTab: 'logic', logicFocus: { kind: 'question', id } as const }),
 }));

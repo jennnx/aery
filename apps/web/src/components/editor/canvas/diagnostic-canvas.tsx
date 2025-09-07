@@ -1,32 +1,29 @@
-import { useState } from 'react';
 import { Card } from '@aery/ui/components/card';
 import { Button } from '@aery/ui/components/button';
 import { Label } from '@aery/ui/components/label';
 import { Textarea } from '@aery/ui/components/textarea';
+import { useState } from 'react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import type { QuizDraftPayload } from '@aery/types';
-import { DiagnosticThemesModal } from './diagnostic-themes-modal';
+import type { DiagnosticLogic } from '@aery/types';
+import { DiagnosticThemesModal } from '@/components/editor/settings/logic/diagnostic-themes-modal';
 
-type DiagnosticLDraft = Extract<
-  QuizDraftPayload['L'],
-  { quizType: 'diagnostic' }
->;
-const isDiagnosticL = (
-  l: QuizDraftPayload['L'] | undefined
-): l is DiagnosticLDraft => l?.quizType === 'diagnostic';
-
-export function DiagnosticSettings() {
+export default function DiagnosticCanvas() {
   const draft = useQuizDraftStore(s => s.draft);
   const setInstruction = useQuizDraftStore(s => s.setDiagnosticInstruction);
   const [open, setOpen] = useState(false);
-  const L = draft?.L;
-  if (!isDiagnosticL(L)) return null;
-  const DL = L;
-  const instruction: string = DL.instruction ?? '';
-  const themeCount = DL.themes?.length ?? 0;
+  const L = draft?.L as DiagnosticLogic | undefined;
+  if (L?.quizType !== 'diagnostic') return null;
+  const instruction: string = L.instruction ?? '';
+  const themeCount = L.themes?.length ?? 0;
 
   return (
-    <div className="space-y-4">
+    <section
+      aria-labelledby="diagnostic-canvas-heading"
+      className="w-full max-w-md space-y-4 text-left"
+    >
+      <h2 id="diagnostic-canvas-heading" className="sr-only">
+        Logic canvas — Diagnostic
+      </h2>
       <div className="text-xs font-semibold text-gray-500">
         Diagnostic Settings
       </div>
@@ -67,6 +64,6 @@ export function DiagnosticSettings() {
       </Card>
 
       <DiagnosticThemesModal open={open} onOpenChange={setOpen} />
-    </div>
+    </section>
   );
 }
