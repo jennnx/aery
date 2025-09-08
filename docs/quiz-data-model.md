@@ -67,14 +67,14 @@ Top-level (conceptual) structure:
 
 ## Questions (`Q`)
 
-Types supported: **single**, **multi**, **likert** (1–5), **shortText**. Every question has `required: boolean`, optional `hintText?: string`. The `validation` object is optional and type-specific (defaults apply when omitted).
+Types supported: **single**, **multi**, **likert** (1–5), **text**, **number**. Every question has `required: boolean`, optional `hintText?: string`. The `validation` object is optional and type-specific (defaults apply when omitted).
 
 ### Common fields
 
 ```json
 {
   "id": "q1",
-  "type": "single" | "multi" | "likert" | "shortText",
+  "type": "single" | "multi" | "likert" | "text" | "number",
   "prompt": "Question text…",
   "required": true,
   // validation is optional and type-specific; defaults apply when omitted
@@ -127,26 +127,33 @@ Types supported: **single**, **multi**, **likert** (1–5), **shortText**. Every
 }
 ```
 
-### Short text
+### Text / Number
 
-```json
+````json
 {
   "id": "q5",
-  "type": "shortText",
-  "subtype": "text", // or "number"
+  "type": "text",
   "prompt": "Describe your goal:",
   "hintText": "A short sentence is fine",
   "required": false,
   "validation": {
-    // when subtype==="text"
     "minLength": 0,
     "maxLength": 280,
     "pattern": ".*"
-    // when subtype==="number": use numeric bounds (e.g., minValue/maxValue, integer)
   },
   "placeholder": "e.g., …"
 }
-```
+
+```json
+{
+  "id": "q6",
+  "type": "number",
+  "prompt": "Enter age",
+  "required": false,
+  "validation": { "minValue": 0, "maxValue": 120, "integer": true },
+  "placeholder": "e.g., 25"
+}
+````
 
 **Scoring fields (optional for v0):**
 
@@ -188,9 +195,9 @@ The Logic layer is a discriminated union by `quizType` defining per‑type const
 }
 ```
 
-Supported ops: `=`, `!=`, `>`, `>=`, `<`, `<=`, `in` (membership for select answers), `contains` (substring for shortText).
+Supported ops: `=`, `!=`, `>`, `>=`, `<`, `<=`, `in` (membership for select answers), `contains` (substring for text).
 
-AI checks are only allowed for `shortText` questions. Each AI check must reference a valid `questionId` and include both `prompt` and `model`.
+AI checks are only allowed for `text` questions. Each AI check must reference a valid `questionId` and include both `prompt` and `model`.
 
 If eligibility is configured, authoring should provide ineligible copy for the runtime render. When AI marks a respondent as ineligible, surface a concise reason.
 
@@ -410,7 +417,7 @@ Publishing must **fail** unless all applicable checks pass:
   - If present, `validation` must be valid for the question type; when absent, runtime defaults apply
   - `single`/`multi` have `options[]` non-empty; `multi.validation.maxSelections` ≥ `minSelections`
   - If provided, `likert.validation.min` ≤ `likert.validation.max` and within [1,5] (defaults: 1–5)
-  - `shortText.validation.maxLength` ≥ `minLength`
+  - `text.validation.maxLength` ≥ `minLength`
   - All `question.id` values are unique; all `option.id` values are unique within their question
   - If `multi.required` is true ⇒ `minSelections >= 1`
   - All select `option.label` values must be at least 1 character
@@ -419,7 +426,7 @@ Publishing must **fail** unless all applicable checks pass:
 
   - If any `eligibility.rules` present ⇒ Authors should provide clear ineligible UX copy in their dynamic result template (implementation detail TBD).
   - All `rules[].op` ∈ { `=`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `contains` }
-  - If any `eligibility.aiChecks` present ⇒ each item references a `shortText` question, and includes `prompt` + `model`
+  - If any `eligibility.aiChecks` present ⇒ each item references a `text` question, and includes `prompt` + `model`
 
 - Lead collection
 

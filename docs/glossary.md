@@ -7,7 +7,7 @@ This glossary defines the core concepts we use across the editor, backend, and r
 ## Q — Question Set
 
 The ordered list of all quiz steps: `Q = {q₁, q₂, …, qₙ}`.  
-Each `qᵢ` includes the **prompt**, optional `hintText`, **answer model** (single | multi | likert | shortText), **options** (for select types), `required: boolean`, and a **required** type-specific `validation` object.
+Each `qᵢ` includes the **prompt**, optional `hintText**, **answer model** (single | multi | likert | text | number), **options** (for select types), `required: boolean`, and a **required** type-specific `validation` object.
 
 ## A — Answers (per respondent)
 

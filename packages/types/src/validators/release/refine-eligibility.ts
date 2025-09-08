@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { isRecord } from './_shared';
 
 // Validations that require access to Q and L.eligibility simultaneously.
-// - aiChecks must reference an existing shortText question
+// - aiChecks must reference an existing text question
 // - rules operator/type compatibility and numeric value type checking
 export function refineEligibility(
   val: { Q: ReadonlyArray<unknown>; L?: unknown },
@@ -17,10 +17,9 @@ export function refineEligibility(
       : undefined;
   if (!elig) return;
 
-  // Build map questionId -> { type, subtype?, optionIds? }
+  // Build map questionId -> { type, optionIds? }
   type QInfo = {
     type?: unknown;
-    subtype?: unknown;
     optionIds?: ReadonlySet<string>;
   };
   const questionById: Record<string, QInfo> = {};
@@ -28,7 +27,6 @@ export function refineEligibility(
     for (const q of val.Q) {
       if (isRecord(q) && typeof q.id === 'string') {
         const type = (q as Record<string, unknown>).type;
-        const subtype = (q as Record<string, unknown>).subtype;
         let optionIds: ReadonlySet<string> | undefined;
         const opts = Array.isArray((q as Record<string, unknown>).options)
           ? ((q as Record<string, unknown>).options as ReadonlyArray<unknown>)
@@ -43,7 +41,7 @@ export function refineEligibility(
           }
           optionIds = set;
         }
-        questionById[q.id] = { type, subtype, optionIds };
+        questionById[q.id] = { type, optionIds };
       }
     }
   }
@@ -60,7 +58,7 @@ export function refineEligibility(
     value: z.union([z.string(), z.number(), z.array(z.string())]),
   });
 
-  // aiChecks
+  // aiChecks: only allowed for free-text questions
   const aiChecks = Array.isArray(elig.aiChecks) ? elig.aiChecks : [];
   aiChecks.forEach((chk, idx) => {
     const parsed = LocalAICheckSchema.safeParse(chk);
@@ -74,11 +72,11 @@ export function refineEligibility(
       });
       return;
     }
-    if (q.type !== 'shortText') {
+    if (q.type !== 'text') {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['L', 'eligibility', 'aiChecks', idx, 'questionId'],
-        message: 'must reference a shortText question',
+        message: 'must reference a text question',
       });
     }
   });
@@ -100,10 +98,13 @@ export function refineEligibility(
     }
     const qt = typeof q.type === 'string' ? q.type : undefined;
     const qType =
-      qt === 'single' || qt === 'multi' || qt === 'likert' || qt === 'shortText'
+      qt === 'single' ||
+      qt === 'multi' ||
+      qt === 'likert' ||
+      qt === 'text' ||
+      qt === 'number'
         ? qt
         : undefined;
-    const qSubtype = q.subtype as undefined | 'text' | 'number';
 
     if (r.op === 'in') {
       if (!(qType === 'single' || qType === 'multi')) {
@@ -150,11 +151,11 @@ export function refineEligibility(
     }
 
     if (r.op === 'contains') {
-      if (!(qType === 'shortText' && qSubtype === 'text')) {
+      if (!(qType === 'text')) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['L', 'eligibility', 'rules', rIdx],
-          message: "'contains' is only allowed for shortText(text) questions",
+          message: "'contains' is only allowed for text questions",
         });
       }
       if (!(typeof r.value === 'string' && /\S/.test(r.value))) {
@@ -168,12 +169,12 @@ export function refineEligibility(
 
     if (['>', '>=', '<', '<='].includes(r.op)) {
       const isLikert = qType === 'likert';
-      const isNumericShort = qType === 'shortText' && qSubtype === 'number';
-      if (!(isLikert || isNumericShort)) {
+      const isNumeric = qType === 'number';
+      if (!(isLikert || isNumeric)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['L', 'eligibility', 'rules', rIdx],
-          message: `numeric operator '${r.op}' requires likert or shortText(number) question`,
+          message: `numeric operator '${r.op}' requires likert or number question`,
         });
       }
       if (typeof r.value !== 'number') {

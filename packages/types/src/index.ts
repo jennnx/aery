@@ -85,7 +85,7 @@ export const UserTemplateSchema = createUserTemplateSchema(
 // Questions
 const QuestionBaseSchema = z.object({
   id: z.string(),
-  type: z.enum(['single', 'multi', 'likert', 'shortText']),
+  type: z.enum(['single', 'multi', 'likert', 'text', 'number']),
   prompt: z.string(),
   hintText: z.string().optional(),
   required: z.boolean(),
@@ -203,101 +203,75 @@ const LikertQuestionSchema = QuestionBaseSchema.extend({
     .default({}),
 });
 
-// Short text now supports subtypes to simplify numeric vs text handling
-// subtype = "text" uses string length/pattern validation
-// subtype = "number" uses numeric min/max (optionally integer)
-const ShortTextQuestionSchema = QuestionBaseSchema.extend({
-  type: z.literal('shortText'),
-  subtype: z.enum(['text', 'number']),
+// Text question
+const TextQuestionSchema = QuestionBaseSchema.extend({
+  type: z.literal('text'),
   validation: z
     .object({
-      // For subtype "text"
       minLength: z.number().int().min(0).optional(),
       maxLength: z.number().int().min(0).optional(),
       pattern: z.string().optional(),
-      // For subtype "number"
+    })
+    .default({})
+    .superRefine((v, ctx) => {
+      if (
+        v.minLength !== undefined &&
+        v.maxLength !== undefined &&
+        v.maxLength < v.minLength
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['maxLength'],
+          message: 'validation.maxLength must be >= validation.minLength',
+        });
+      }
+      if (v.pattern !== undefined) {
+        try {
+          void new RegExp(v.pattern);
+        } catch {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['pattern'],
+            message: 'validation.pattern must be a valid regular expression',
+          });
+        }
+      }
+    }),
+  placeholder: z.string().optional(),
+});
+
+// Number question
+const NumberQuestionSchema = QuestionBaseSchema.extend({
+  type: z.literal('number'),
+  validation: z
+    .object({
       minValue: z.number().optional(),
       maxValue: z.number().optional(),
       integer: z.boolean().optional(),
     })
-    .superRefine(() => {
-      // subtype coupling validated at the question level below
-    })
-    .default({}),
-  placeholder: z.string().optional(),
-}).superRefine((q, ctx) => {
-  if (q.subtype === 'text') {
-    // Only check relationship if both bounds provided
-    if (
-      q.validation.minLength !== undefined &&
-      q.validation.maxLength !== undefined &&
-      q.validation.maxLength < q.validation.minLength
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['validation', 'maxLength'],
-        message: 'validation.maxLength must be >= validation.minLength',
-      });
-    }
-    // Validate that provided pattern compiles
-    if (q.validation.pattern !== undefined) {
-      try {
-        void new RegExp(q.validation.pattern);
-      } catch {
+    .default({})
+    .superRefine((v, ctx) => {
+      if (
+        v.minValue !== undefined &&
+        v.maxValue !== undefined &&
+        v.maxValue < v.minValue
+      ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ['validation', 'pattern'],
-          message: 'validation.pattern must be a valid regular expression',
+          path: ['maxValue'],
+          message: 'validation.maxValue must be >= validation.minValue',
         });
       }
-    }
-    // Disallow number-only fields for text subtype
-    if (
-      q.validation.minValue !== undefined ||
-      q.validation.maxValue !== undefined ||
-      q.validation.integer !== undefined
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['validation'],
-        message:
-          'shortText(text) must not include numeric validation fields (minValue, maxValue, integer)',
-      });
-    }
-  } else if (q.subtype === 'number') {
-    // numeric subtype: ensure numeric fields are coherent
-    if (
-      q.validation.minValue !== undefined &&
-      q.validation.maxValue !== undefined &&
-      q.validation.maxValue < q.validation.minValue
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['validation', 'maxValue'],
-        message: 'validation.maxValue must be >= validation.minValue',
-      });
-    }
-    // Disallow text-only fields for number subtype
-    if (
-      q.validation.minLength !== undefined ||
-      q.validation.maxLength !== undefined ||
-      q.validation.pattern !== undefined
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['validation'],
-        message:
-          'shortText(number) must not include text validation fields (minLength, maxLength, pattern)',
-      });
-    }
-  }
+    }),
+  placeholder: z.string().optional(),
 });
 
 export const QuestionSchema = z.union([
   SingleQuestionSchema,
   MultiQuestionSchema,
   LikertQuestionSchema,
-  ShortTextQuestionSchema,
+  TextQuestionSchema,
+  NumberQuestionSchema,
 ]);
 export type Question = z.infer<typeof QuestionSchema>;
 
@@ -831,8 +805,8 @@ export type {
   SingleAnswer,
   MultiAnswer,
   LikertAnswer,
-  ShortTextTextAnswer,
-  ShortTextNumberAnswer,
+  TextAnswer,
+  NumberAnswer,
   AnswerValidation,
 } from './validators/validate-answer';
 export {

@@ -18,16 +18,14 @@ export const baseQ = [
   },
   {
     id: 'q3',
-    type: 'shortText',
-    subtype: 'text',
+    type: 'text',
     prompt: 'Say something',
     required: false,
     validation: { minLength: 0, maxLength: 280 },
   },
   {
     id: 'q4',
-    type: 'shortText',
-    subtype: 'number',
+    type: 'number',
     prompt: 'Enter age',
     required: false,
     validation: { minValue: 0, maxValue: 120, integer: true },

@@ -1,72 +1,43 @@
 import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
-import { Select } from '@aery/ui/components/select';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+
+type TextQuestionLike = {
+  id: string;
+  type: 'text';
+  validation:
+    | {
+        minLength?: number;
+        maxLength?: number;
+        pattern?: string;
+      }
+    | undefined;
+};
+
+type NumberQuestionLike = {
+  id: string;
+  type: 'number';
+  validation:
+    | {
+        minValue?: number;
+        maxValue?: number;
+        integer?: boolean;
+      }
+    | undefined;
+};
 
 export default function ShortTextSettings({
   question,
 }: {
-  question: {
-    id: string;
-    type: 'shortText';
-    subtype: 'text' | 'number';
-    validation:
-      | {
-          minLength?: number;
-          maxLength?: number;
-          pattern?: string;
-          minValue?: number;
-          maxValue?: number;
-          integer?: boolean;
-        }
-      | undefined;
-  };
+  question: TextQuestionLike | NumberQuestionLike;
 }) {
-  const setShortTextSubtype = useQuizDraftStore(s => s.setShortTextSubtype);
   const setTextMinLength = useQuizDraftStore(s => s.setTextMinLength);
   const setTextMaxLength = useQuizDraftStore(s => s.setTextMaxLength);
   const setNumberMinValue = useQuizDraftStore(s => s.setNumberMinValue);
   const setNumberMaxValue = useQuizDraftStore(s => s.setNumberMaxValue);
   return (
     <div className="space-y-4">
-      <div>
-        <Label className="mb-2 block text-sm font-medium">Subtype</Label>
-        <Select.Root
-          key={question.id}
-          value={question.subtype}
-          onValueChange={(val: 'text' | 'number') =>
-            setShortTextSubtype(question.id, val)
-          }
-        >
-          <Select.Trigger>
-            <Select.Value>
-              {(value: string) => (
-                <span>
-                  {typeof value === 'string'
-                    ? value.charAt(0).toUpperCase() + value.slice(1)
-                    : 'Select a value'}
-                </span>
-              )}
-            </Select.Value>
-          </Select.Trigger>
-          <Select.Portal>
-            <Select.Positioner
-              className="z-[9999] outline-none select-none"
-              side="bottom"
-              align="center"
-              sideOffset={8}
-              positionMethod="absolute"
-            >
-              <Select.Popup>
-                <Select.Item value="text">Text</Select.Item>
-                <Select.Item value="number">Number</Select.Item>
-              </Select.Popup>
-            </Select.Positioner>
-          </Select.Portal>
-        </Select.Root>
-      </div>
-
-      {question.subtype === 'text' ? (
+      {question.type === 'text' ? (
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label className="mb-2 block text-sm font-medium">Min length</Label>

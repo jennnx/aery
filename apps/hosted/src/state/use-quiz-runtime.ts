@@ -4,15 +4,15 @@ import type { QuizReleasePayload, Question } from '@aery/types';
 type SingleAnswer = string;
 type MultiAnswer = Array<string>;
 type LikertAnswer = number;
-type ShortTextTextAnswer = string;
-type ShortTextNumberAnswer = number;
+type TextAnswer = string;
+type NumberAnswer = number;
 
 export type Answer =
   | SingleAnswer
   | MultiAnswer
   | LikertAnswer
-  | ShortTextTextAnswer
-  | ShortTextNumberAnswer;
+  | TextAnswer
+  | NumberAnswer;
 
 export type RuntimePhase = 'welcome' | 'inProgress' | 'result';
 

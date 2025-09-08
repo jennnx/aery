@@ -5,14 +5,14 @@ import type { Question } from '../index';
 export type SingleAnswer = string;
 export type MultiAnswer = Array<string>;
 export type LikertAnswer = number;
-export type ShortTextTextAnswer = string;
-export type ShortTextNumberAnswer = number;
+export type TextAnswer = string;
+export type NumberAnswer = number;
 export type Answer =
   | SingleAnswer
   | MultiAnswer
   | LikertAnswer
-  | ShortTextTextAnswer
-  | ShortTextNumberAnswer;
+  | TextAnswer
+  | NumberAnswer;
 
 export type AnswerValidation = {
   valid: boolean;
@@ -25,7 +25,7 @@ export type AnswerValidation = {
  * Notes per type:
  * - single: optional when required === false
  * - multi: optional when required === false and minSelections === 0
- * - likert, shortText: optional when required === false
+ * - likert, text, number: optional when required === false
  */
 export function isQuestionSkippable(q: Question): boolean {
   if (q.type === 'single') {
@@ -34,7 +34,7 @@ export function isQuestionSkippable(q: Question): boolean {
   if (q.type === 'multi') {
     return !q.required && (q.validation?.minSelections ?? 0) === 0;
   }
-  if (q.type === 'likert' || q.type === 'shortText') {
+  if (q.type === 'likert' || q.type === 'text' || q.type === 'number') {
     return !q.required;
   }
   return false;
@@ -138,53 +138,54 @@ export function validateAnswerForQuestion(
     return { valid: true, normalized: value };
   }
 
-  if (q.type === 'shortText') {
-    if (q.subtype === 'text') {
-      const value: unknown = answer;
-      if (typeof value !== 'string')
-        return { valid: false, normalized: null, error: 'Enter text' };
-      // Normalize empty string to null for optional questions
-      if (value.length === 0) {
-        if (isQuestionSkippable(q)) return { valid: true, normalized: null };
-        return {
-          valid: false,
-          normalized: null,
-          error: 'This question is required',
-        };
-      }
-      const minLength = q.validation?.minLength;
-      const maxLength = q.validation?.maxLength;
-      const pattern = q.validation?.pattern;
-      if (minLength !== undefined && value.length < minLength)
-        return {
-          valid: false,
-          normalized: null,
-          error: `Must be at least ${minLength} characters`,
-        };
-      if (maxLength !== undefined && value.length > maxLength)
-        return {
-          valid: false,
-          normalized: null,
-          error: `Must be at most ${maxLength} characters`,
-        };
-      if (pattern) {
-        let re: RegExp;
-        try {
-          re = new RegExp(pattern);
-        } catch {
-          return { valid: false, normalized: null, error: 'Invalid pattern' };
-        }
-        if (!re.test(value))
-          return {
-            valid: false,
-            normalized: null,
-            error: 'Does not match required format',
-          };
-      }
-      return { valid: true, normalized: value };
+  if (q.type === 'text') {
+    const value: unknown = answer;
+    if (typeof value !== 'string')
+      return { valid: false, normalized: null, error: 'Enter text' };
+    // Normalize empty (or whitespace-only) to null for optional questions
+    const s = value.trim();
+    if (s.length === 0) {
+      if (isQuestionSkippable(q)) return { valid: true, normalized: null };
+      return {
+        valid: false,
+        normalized: null,
+        error: 'This question is required',
+      };
     }
+    const minLength = q.validation?.minLength;
+    const maxLength = q.validation?.maxLength;
+    const pattern = q.validation?.pattern;
+    if (minLength !== undefined && s.length < minLength)
+      return {
+        valid: false,
+        normalized: null,
+        error: `Must be at least ${minLength} characters`,
+      };
+    if (maxLength !== undefined && s.length > maxLength)
+      return {
+        valid: false,
+        normalized: null,
+        error: `Must be at most ${maxLength} characters`,
+      };
+    if (pattern) {
+      let re: RegExp;
+      try {
+        // Anchor to full match to avoid unintended substring matches
+        re = new RegExp(`^(?:${pattern})$`);
+      } catch {
+        return { valid: false, normalized: null, error: 'Invalid pattern' };
+      }
+      if (!re.test(s))
+        return {
+          valid: false,
+          normalized: null,
+          error: 'Does not match required format',
+        };
+    }
+    return { valid: true, normalized: s };
+  }
 
-    // subtype === 'number'
+  if (q.type === 'number') {
     const value: unknown = answer;
     if (typeof value !== 'number' || !Number.isFinite(value))
       return { valid: false, normalized: null, error: 'Enter a number' };

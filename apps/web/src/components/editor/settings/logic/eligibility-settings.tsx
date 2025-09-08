@@ -347,7 +347,7 @@ export function BuildQuestionEligibilitySettings({
         </div>
       ) : null}
 
-      {question.type === 'shortText' && question.subtype === 'number' ? (
+      {question.type === 'number' ? (
         <NumberRuleEditor questionId={question.id} />
       ) : null}
 
@@ -355,9 +355,9 @@ export function BuildQuestionEligibilitySettings({
         <NumberRuleEditor questionId={question.id} />
       ) : null}
 
-      {question.type === 'shortText' && question.subtype === 'text' ? (
+      {question.type === 'text' ? (
         <div className="text-xs text-gray-600">
-          No eligibility rules for short text.
+          No eligibility rules for text.
         </div>
       ) : null}
     </div>

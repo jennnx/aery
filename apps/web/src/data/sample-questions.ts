@@ -55,8 +55,7 @@ export function generateSampleQuestions(): Array<Question> {
 
   const q4: Question = {
     id: 'q4',
-    type: 'shortText',
-    subtype: 'text',
+    type: 'text',
     prompt: `Briefly describe your top ${faker.hacker.noun()} goal`,
     hintText: faker.helpers.maybe(() => 'A short sentence is fine', {
       probability: 0.5,
@@ -84,8 +83,7 @@ export function generateSampleQuestions(): Array<Question> {
 
   const q6: Question = {
     id: 'q6',
-    type: 'shortText',
-    subtype: 'number',
+    type: 'number',
     prompt: `What is your monthly budget (USD) for ${faker.company.buzzNoun()}?`,
     hintText: faker.helpers.maybe(() => 'Enter a whole number', {
       probability: 0.5,

@@ -4,12 +4,13 @@ import {
   generateQuestionId,
   isLikert,
   isMulti,
-  isShortText,
+  isText,
+  isNumber,
   isSingle,
 } from '@/lib/quiz-question-utils';
 import type {
-  ShortTextNumberValidation,
-  ShortTextTextValidation,
+  NumberValidation,
+  TextValidation,
 } from '@/lib/quiz-question-utils';
 import { mutateDraft } from '@/hooks/quiz-draft-shared';
 import type {
@@ -46,13 +47,13 @@ function normalizeMultiValidation(
  */
 export type QuestionsSliceActions = {
   addQuestion: (
-    kind: 'single' | 'multi' | 'likert' | 'shortText'
+    kind: 'single' | 'multi' | 'likert' | 'text' | 'number'
   ) => string | null;
   updatePrompt: (questionId: string, prompt: string) => void;
   setOptional: (questionId: string, optional: boolean) => void;
   updateQuestionType: (
     questionId: string,
-    target: 'single' | 'multi' | 'likert' | 'shortText',
+    target: 'single' | 'multi' | 'likert' | 'text' | 'number',
     options?: { multiple?: boolean }
   ) => void;
   addOption: (questionId: string, label?: string) => void;
@@ -72,7 +73,6 @@ export type QuestionsSliceActions = {
   setMaxSelections: (questionId: string, value: number) => void;
   setLikertMin: (questionId: string, value: number) => void;
   setLikertMax: (questionId: string, value: number) => void;
-  setShortTextSubtype: (questionId: string, subtype: 'text' | 'number') => void;
   setTextMinLength: (questionId: string, value: number) => void;
   setTextMaxLength: (questionId: string, value: number) => void;
   setTextPattern: (questionId: string, pattern: string | undefined) => void;
@@ -192,12 +192,17 @@ export const createQuestionsSlice = <
             type: 'likert',
             validation: { min: 1, max: 5 },
           };
-        } else if (target === 'shortText') {
+        } else if (target === 'text') {
           (draft.Q ?? [])[idx] = {
             ...carry,
-            type: 'shortText',
-            subtype: 'text',
+            type: 'text',
             validation: { minLength: 0, maxLength: 280 },
+          };
+        } else if (target === 'number') {
+          (draft.Q ?? [])[idx] = {
+            ...carry,
+            type: 'number',
+            validation: { minValue: 0, maxValue: 100, integer: false },
           };
         }
       });
@@ -281,36 +286,16 @@ export const createQuestionsSlice = <
       });
     },
 
-    setShortTextSubtype: (questionId, subtype) => {
-      withQuestion(questionId, q => {
-        if (!isShortText(q)) return;
-        q.subtype = subtype;
-        const v = q.validation ?? {};
-        q.validation =
-          subtype === 'text'
-            ? {
-                minLength: (v.minLength as number | undefined) ?? 0,
-                maxLength: (v.maxLength as number | undefined) ?? 280,
-                pattern: v.pattern as string | undefined,
-              }
-            : {
-                minValue: (v.minValue as number | undefined) ?? 0,
-                maxValue: (v.maxValue as number | undefined) ?? 100,
-                integer: (v.integer as boolean | undefined) ?? false,
-              };
-      });
-    },
-
     setTextMinLength: (questionId, value) => {
       withQuestion(questionId, q => {
-        if (!isShortText(q) || q.subtype !== 'text') return;
+        if (!isText(q)) return;
         const min = Math.max(0, Math.floor(value));
         const prev = q.validation ?? {};
         const max = Math.max(
           min,
           Math.floor((prev.maxLength as number | undefined) ?? 280)
         );
-        const nextValidation: ShortTextTextValidation = {
+        const nextValidation: TextValidation = {
           minLength: min,
           maxLength: max,
           pattern: prev.pattern as string | undefined,
@@ -321,14 +306,14 @@ export const createQuestionsSlice = <
 
     setTextMaxLength: (questionId, value) => {
       withQuestion(questionId, q => {
-        if (!isShortText(q) || q.subtype !== 'text') return;
+        if (!isText(q)) return;
         const max = Math.max(0, Math.floor(value));
         const prev = q.validation ?? {};
         const min = Math.max(
           0,
           Math.min(Math.floor((prev.minLength as number | undefined) ?? 0), max)
         );
-        const nextValidation: ShortTextTextValidation = {
+        const nextValidation: TextValidation = {
           minLength: min,
           maxLength: max,
           pattern: prev.pattern as string | undefined,
@@ -339,7 +324,7 @@ export const createQuestionsSlice = <
 
     setTextPattern: (questionId, pattern) => {
       withQuestion(questionId, q => {
-        if (!isShortText(q) || q.subtype !== 'text') return;
+        if (!isText(q)) return;
         const current = q.validation ?? {};
         const min =
           typeof current.minLength === 'number'
@@ -349,7 +334,7 @@ export const createQuestionsSlice = <
           typeof current.maxLength === 'number'
             ? (current.maxLength as number)
             : 280;
-        const nextValidation: ShortTextTextValidation = {
+        const nextValidation: TextValidation = {
           minLength: min,
           maxLength: max,
           pattern,
@@ -360,14 +345,20 @@ export const createQuestionsSlice = <
 
     setNumberMinValue: (questionId, value) => {
       withQuestion(questionId, q => {
-        if (!isShortText(q) || q.subtype !== 'number') return;
+        if (!isNumber(q)) return;
         const currentMax = q.validation?.maxValue;
-        const min = typeof value === 'number' ? value : undefined;
+        const min =
+          typeof value === 'number' && Number.isFinite(value)
+            ? value
+            : undefined;
         const max =
-          typeof currentMax === 'number' && typeof min === 'number'
+          typeof currentMax === 'number' &&
+          Number.isFinite(currentMax) &&
+          typeof min === 'number' &&
+          Number.isFinite(min)
             ? Math.max(min, currentMax)
             : currentMax;
-        const nextValidation: ShortTextNumberValidation = {
+        const nextValidation: NumberValidation = {
           minValue: min,
           maxValue: max,
           integer: q.validation?.integer,
@@ -378,14 +369,20 @@ export const createQuestionsSlice = <
 
     setNumberMaxValue: (questionId, value) => {
       withQuestion(questionId, q => {
-        if (!isShortText(q) || q.subtype !== 'number') return;
+        if (!isNumber(q)) return;
         const currentMin = q.validation?.minValue;
-        const max = typeof value === 'number' ? value : undefined;
+        const max =
+          typeof value === 'number' && Number.isFinite(value)
+            ? value
+            : undefined;
         const min =
-          typeof currentMin === 'number' && typeof max === 'number'
+          typeof currentMin === 'number' &&
+          Number.isFinite(currentMin) &&
+          typeof max === 'number' &&
+          Number.isFinite(max)
             ? Math.min(currentMin, max)
             : currentMin;
-        const nextValidation: ShortTextNumberValidation = {
+        const nextValidation: NumberValidation = {
           minValue: min,
           maxValue: max,
           integer: q.validation?.integer,
@@ -396,8 +393,8 @@ export const createQuestionsSlice = <
 
     setNumberInteger: (questionId, integer) => {
       withQuestion(questionId, q => {
-        if (!isShortText(q) || q.subtype !== 'number') return;
-        const nextValidation: ShortTextNumberValidation = {
+        if (!isNumber(q)) return;
+        const nextValidation: NumberValidation = {
           minValue: q.validation?.minValue,
           maxValue: q.validation?.maxValue,
           integer,

@@ -1,14 +1,19 @@
 import { Label } from '@aery/ui/components/label';
-import { Input } from '@aery/ui/components/input';
 import { Button } from '@aery/ui/components/button';
 import type { Question } from '@aery/types';
+import { SingleQuestionPreview } from './types/single-question-preview';
+import { MultiQuestionPreview } from './types/multi-question-preview';
+import { LikertQuestionPreview } from './types/likert-question-preview';
+import { TextQuestionPreview } from './types/text-question-preview';
+import { NumberQuestionPreview } from './types/number-question-preview';
 
 export function BuildCanvas({ question }: { question: Question }) {
   const q = question;
-  const isShortText = q.type === 'shortText';
-  const isSingle = q.type === 'single' && 'options' in q;
-  const isMulti = q.type === 'multi' && 'options' in q;
-  const isLikert = q.type === 'likert' && 'validation' in q;
+  const isText = q.type === 'text';
+  const isNumber = q.type === 'number';
+  const isSingle = q.type === 'single';
+  const isMulti = q.type === 'multi';
+  const isLikert = q.type === 'likert';
   return (
     <div className="w-full max-w-md">
       <div className="mb-6">
@@ -18,92 +23,31 @@ export function BuildCanvas({ question }: { question: Question }) {
         </Label>
 
         {isSingle && (
-          <div className="space-y-3" role="list">
-            {(q as Extract<Question, { type: 'single' }>).options.map(
-              option => (
-                <div
-                  key={option.id}
-                  className="flex items-center space-x-3"
-                  role="listitem"
-                >
-                  <div
-                    className="h-4 w-4 rounded-full border-2 border-gray-300"
-                    aria-hidden="true"
-                  />
-                  <span>{option.label}</span>
-                </div>
-              )
-            )}
-          </div>
+          <SingleQuestionPreview
+            question={q as Extract<Question, { type: 'single' }>}
+          />
         )}
 
         {isLikert && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              {(() => {
-                const likert = q as Extract<Question, { type: 'likert' }>;
-                const rawMin =
-                  (likert.validation as { min?: number })?.min ?? 1;
-                const rawMax =
-                  (likert.validation as { max?: number })?.max ?? 5;
-                const start = Math.min(rawMin, rawMax);
-                const end = Math.max(rawMin, rawMax);
-                const MAX_POINTS = 11 as const;
-                const count = Math.min(
-                  MAX_POINTS,
-                  Math.max(0, end - start + 1)
-                );
-                return Array.from({ length: count }, (_, i) => start + i);
-              })().map(value => (
-                <div key={value} className="flex flex-col items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-gray-300">
-                    <span className="text-sm">{value}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 flex justify-between text-xs text-gray-500">
-              <span>Strongly Disagree</span>
-              <span>Strongly Agree</span>
-            </div>
-          </div>
+          <LikertQuestionPreview
+            question={q as Extract<Question, { type: 'likert' }>}
+          />
         )}
 
         {isMulti && (
-          <div className="space-y-3" role="list">
-            {(q as Extract<Question, { type: 'multi' }>).options.map(option => (
-              <div
-                key={option.id}
-                className="flex items-center space-x-3"
-                role="listitem"
-              >
-                <div
-                  className="h-4 w-4 rounded border-2 border-gray-300"
-                  aria-hidden="true"
-                />
-                <span>{option.label}</span>
-              </div>
-            ))}
-          </div>
+          <MultiQuestionPreview
+            question={q as Extract<Question, { type: 'multi' }>}
+          />
         )}
 
-        {isShortText && (
-          <Input
-            type={
-              (q as Extract<Question, { type: 'shortText' }>).subtype ===
-              'number'
-                ? 'number'
-                : 'text'
-            }
-            placeholder={
-              (q as Extract<Question, { type: 'shortText' }>).subtype ===
-              'number'
-                ? 'Enter a number...'
-                : 'Enter your answer...'
-            }
-            className="w-full"
-            readOnly
-            aria-readonly="true"
+        {isText && (
+          <TextQuestionPreview
+            question={q as Extract<Question, { type: 'text' }>}
+          />
+        )}
+        {isNumber && (
+          <NumberQuestionPreview
+            question={q as Extract<Question, { type: 'number' }>}
           />
         )}
       </div>

@@ -42,8 +42,8 @@ export default function RuntimeQuiz() {
   const next = useQuizRuntimeStore(s => s.next);
   const back = useQuizRuntimeStore(s => s.back);
 
-  // Local UI state for short-text input of the current question
-  const [shortTextRaw, setShortTextRaw] = React.useState<string>('');
+  // Local UI state for text/number input of the current question
+  const [inputRaw, setInputRaw] = React.useState<string>('');
 
   const currentQuestion: Question | null = React.useMemo(() => {
     if (!payload || phase !== 'inProgress') return null;
@@ -51,13 +51,16 @@ export default function RuntimeQuiz() {
   }, [payload, phase, currentIndex]);
 
   React.useEffect(() => {
-    if (currentQuestion?.type === 'shortText') {
+    if (
+      currentQuestion?.type === 'text' ||
+      currentQuestion?.type === 'number'
+    ) {
       const existing = answers[currentIndex];
-      setShortTextRaw(
+      setInputRaw(
         existing === null || existing === undefined ? '' : String(existing)
       );
     } else {
-      setShortTextRaw('');
+      setInputRaw('');
     }
   }, [currentQuestion, answers, currentIndex]);
 
@@ -109,7 +112,7 @@ export default function RuntimeQuiz() {
     if (question.type === 'likert') {
       return String(answer);
     }
-    if (question.type === 'shortText') {
+    if (question.type === 'text' || question.type === 'number') {
       return String(answer);
     }
     return String(answer);
@@ -243,13 +246,12 @@ export default function RuntimeQuiz() {
       );
     }
 
-    // Short text: input + send; validate before enabling
-    if (q.type === 'shortText') {
+    // Text/Number: input + send; validate before enabling
+    if (q.type === 'text' || q.type === 'number') {
       const computeValue = (): string | number | null => {
-        if (q.subtype === 'text')
-          return shortTextRaw.length === 0 ? null : shortTextRaw;
-        if (shortTextRaw.trim() === '') return null;
-        const parsed = NumberInputSchema.safeParse(shortTextRaw);
+        if (q.type === 'text') return inputRaw.length === 0 ? null : inputRaw;
+        if (inputRaw.trim() === '') return null;
+        const parsed = NumberInputSchema.safeParse(inputRaw);
         if (parsed.success && isFinite(parsed.data as number))
           return parsed.data as number;
         return null;
@@ -272,8 +274,8 @@ export default function RuntimeQuiz() {
       return (
         <div className="flex items-center gap-3">
           <ChatInput
-            value={shortTextRaw}
-            onChange={e => setShortTextRaw(e.target.value)}
+            value={inputRaw}
+            onChange={e => setInputRaw(e.target.value)}
             placeholder={q.placeholder ?? 'Type your answer'}
             onKeyDown={e => {
               const ne = e.nativeEvent as KeyboardEvent;

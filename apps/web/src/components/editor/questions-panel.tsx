@@ -19,19 +19,16 @@ function getQuestionTypeIcon(q: Question) {
   if (q.type === 'multi' || q.type === 'single')
     return <CheckSquare className="h-3 w-3" />;
   if (q.type === 'likert') return <BarChart3 className="h-3 w-3" />;
-  if (q.type === 'shortText')
-    return q.subtype === 'number' ? (
-      <Hash className="h-3 w-3" />
-    ) : (
-      <Type className="h-3 w-3" />
-    );
+  if (q.type === 'number') return <Hash className="h-3 w-3" />;
+  if (q.type === 'text') return <Type className="h-3 w-3" />;
   return <Circle className="h-3 w-3" />;
 }
 
 function getQuestionTypeLabel(q: Question) {
   if (q.type === 'multi' || q.type === 'single') return 'Multiple Choice';
   if (q.type === 'likert') return 'Number Scale';
-  if (q.type === 'shortText') return q.subtype === 'number' ? 'Number' : 'Text';
+  if (q.type === 'number') return 'Number';
+  if (q.type === 'text') return 'Text';
   return 'Unknown';
 }
 
@@ -63,7 +60,9 @@ export default function QuestionsPanel() {
     return arr;
   }, [questions]);
 
-  const handleAdd = (type: 'single' | 'multi' | 'likert' | 'shortText') => {
+  const handleAdd = (
+    type: 'single' | 'multi' | 'likert' | 'text' | 'number'
+  ) => {
     const id = addQuestion(type);
     if (id) selectQuestion(id);
   };
@@ -240,7 +239,7 @@ export default function QuestionsPanel() {
 }
 
 type AddQuestionMenuProps = {
-  onAdd: (type: 'single' | 'multi' | 'likert' | 'shortText') => void;
+  onAdd: (type: 'single' | 'multi' | 'likert' | 'text' | 'number') => void;
 };
 
 function AddQuestionMenu({ onAdd }: AddQuestionMenuProps) {
@@ -282,14 +281,26 @@ function AddQuestionMenu({ onAdd }: AddQuestionMenuProps) {
                 </div>
               </div>
             </Menu.Item>
-            <Menu.Item onClick={() => onAdd('shortText')}>
+            <Menu.Item onClick={() => onAdd('text')}>
               <div className="flex items-center gap-2 py-1.5">
                 <div className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white">
                   <Type className="h-4 w-4 text-violet-600" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-sm font-medium text-gray-900">
-                    Short Text
+                    Text
+                  </span>
+                </div>
+              </div>
+            </Menu.Item>
+            <Menu.Item onClick={() => onAdd('number')}>
+              <div className="flex items-center gap-2 py-1.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white">
+                  <Hash className="h-4 w-4 text-violet-600" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium text-gray-900">
+                    Number
                   </span>
                 </div>
               </div>

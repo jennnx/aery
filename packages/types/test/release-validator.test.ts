@@ -66,7 +66,7 @@ describe('validateReleasePayload', () => {
         eligibility: {
           logic: 'AND',
           rules: [
-            { questionId: 'q3', op: '>=', value: 18 }, // q3 is shortText(text)
+            { questionId: 'q3', op: '>=', value: 18 }, // q3 is text
           ],
         },
       },
@@ -82,7 +82,7 @@ describe('validateReleasePayload', () => {
     }
   });
 
-  it('accepts numeric op on shortText(number)', () => {
+  it('accepts numeric op on number question', () => {
     const payload = {
       Q: baseQ,
       L: {
@@ -180,7 +180,7 @@ describe('validateReleasePayload', () => {
     if (!res.ok) expect(res.errors.join('\n')).toMatch(/does not exist in Q/);
   });
 
-  it('errors when aiCheck references non-shortText question', () => {
+  it('errors when aiCheck references non-text question', () => {
     const payload = {
       Q: baseQ,
       L: {
@@ -198,9 +198,7 @@ describe('validateReleasePayload', () => {
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
     if (!res.ok)
-      expect(res.errors.join('\n')).toMatch(
-        /must reference a shortText question/
-      );
+      expect(res.errors.join('\n')).toMatch(/must reference a text question/);
   });
 
   it("errors: 'in' operator on likert", () => {
@@ -223,7 +221,7 @@ describe('validateReleasePayload', () => {
     if (!res.ok) expect(res.errors.join('\n')).toMatch(/'in' is only allowed/);
   });
 
-  it("errors: 'contains' on shortText(number)", () => {
+  it("errors: 'contains' on number question", () => {
     const payload = {
       Q: baseQ,
       L: {
@@ -240,8 +238,7 @@ describe('validateReleasePayload', () => {
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
-    if (!res.ok)
-      expect(res.errors.join('\n')).toMatch(/contains.*shortText\(text\)/);
+    if (!res.ok) expect(res.errors.join('\n')).toMatch(/contains.*text/);
   });
 
   it('errors: numeric op on single-select', () => {
