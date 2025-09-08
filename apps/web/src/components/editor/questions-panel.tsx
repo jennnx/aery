@@ -219,11 +219,11 @@ export default function QuestionsPanel() {
                     ? question.prompt
                     : 'Untitled question'}
                 </p>
-                <div className="mt-1 flex items-center gap-1">
-                  <div className="text-gray-400">
+                <div className="mt-1 flex items-center gap-2">
+                  <div className="flex h-5 w-5 items-center justify-center rounded border border-gray-200 bg-white text-gray-500">
                     {getQuestionTypeIcon(question)}
                   </div>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-gray-600">
                     {getQuestionTypeLabel(question)}
                   </span>
                 </div>
@@ -233,34 +233,70 @@ export default function QuestionsPanel() {
         })}
       </div>
       <div className="relative border-t border-gray-100 p-2">
-        <Menu.Root>
-          <Menu.Trigger className="border-input bg-background ring-offset-background hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring inline-flex w-full items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50">
-            Add Question
-          </Menu.Trigger>
-          <Menu.Portal>
-            <Menu.Positioner
-              className="z-50 w-[var(--anchor-width)] outline-none"
-              side="top"
-              align="center"
-              positionMethod="fixed"
-              sideOffset={8}
-            >
-              <Menu.Popup>
-                {/* By default, multiple choice questions should allow only one selection */}
-                <Menu.Item onClick={() => handleAdd('single')}>
-                  Multiple Choice
-                </Menu.Item>
-                <Menu.Item onClick={() => handleAdd('likert')}>
-                  Number Scale
-                </Menu.Item>
-                <Menu.Item onClick={() => handleAdd('shortText')}>
-                  Short Text
-                </Menu.Item>
-              </Menu.Popup>
-            </Menu.Positioner>
-          </Menu.Portal>
-        </Menu.Root>
+        <AddQuestionMenu onAdd={handleAdd} />
       </div>
     </Card>
+  );
+}
+
+type AddQuestionMenuProps = {
+  onAdd: (type: 'single' | 'multi' | 'likert' | 'shortText') => void;
+};
+
+function AddQuestionMenu({ onAdd }: AddQuestionMenuProps) {
+  return (
+    <Menu.Root>
+      <Menu.Trigger className="border-input bg-background ring-offset-background hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring inline-flex w-full items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50">
+        Add Question
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner
+          className="z-50 w-[var(--anchor-width)] outline-none"
+          side="top"
+          align="center"
+          positionMethod="fixed"
+          sideOffset={8}
+        >
+          <Menu.Popup>
+            <Menu.Item onClick={() => onAdd('single')}>
+              <div className="flex items-center gap-2 py-1.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white">
+                  <CheckSquare className="h-4 w-4 text-blue-600" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium text-gray-900">
+                    Multiple Choice
+                  </span>
+                </div>
+              </div>
+            </Menu.Item>
+            <Menu.Item onClick={() => onAdd('likert')}>
+              <div className="flex items-center gap-2 py-1.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white">
+                  <BarChart3 className="h-4 w-4 text-amber-600" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium text-gray-900">
+                    Number Scale
+                  </span>
+                </div>
+              </div>
+            </Menu.Item>
+            <Menu.Item onClick={() => onAdd('shortText')}>
+              <div className="flex items-center gap-2 py-1.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white">
+                  <Type className="h-4 w-4 text-violet-600" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium text-gray-900">
+                    Short Text
+                  </span>
+                </div>
+              </div>
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }

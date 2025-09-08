@@ -1,0 +1,185 @@
+---
+description: This rule should be read when building new UI components, layouts, or asked to style something beautifully. It contains a list of helper resources for beautiful UI-styling.
+alwaysApply: false
+---
+
+## UI components: guidance for LLM contributors
+
+AI models are excellent at writing code, but they are not yet great at crafting polished, production‑quality UI. In this project, the most reliable path is to leverage professionally designed, paid component libraries and blocks, then integrate and adapt them to our needs.
+
+### The one big rule
+
+- **STOP and ask the user before adding any new UI component.** We often have a licensed, production‑ready component available. Do not reinvent a complex component from scratch. Instead:
+  - Tell the user exactly which component you want and from which source (by name and category below).
+  - Ask the user to provide the code (or license‑approved snippet) so you can integrate it.
+  - Prefer this workflow over hand‑rolling design and polish yourself.
+
+We already ship many primitives and composites in the shared `packages/ui` package. If you need something new or more polished, ask first. We have more components at our disposal than are currently checked into the repo.
+
+### How to request a component (template)
+
+- "I’d like to use TailwindPlus → Pricing Sections → Pricing Sections (12), variant X. Please grab the code and I’ll integrate it into `packages/ui` and wire it up here: <file>"
+- "Can we use ShadcnBlocks → testimonial27? Please share the code for variant Y; I’ll adapt props and states to match our types."
+
+---
+
+## Available component sources
+
+Below is the inventory of components/blocks we can pull from. If you want to use any of these, tell the user which one you want. Again, do not implement from scratch unless explicitly directed.
+
+### TailwindPlus
+
+#### Sections
+
+- Hero Sections (12)
+- Feature Sections (15)
+- CTA Sections (11)
+- Bento Grids (3)
+- Pricing Sections (12)
+- Header Sections (8)
+- Newsletter Sections (6)
+- Stats (8)
+- Testimonials (8)
+- Blog Sections (7)
+- Contact Sections (7)
+- Team Sections (9)
+- Content Sections (7)
+- Logo Clouds (6)
+- FAQs (7)
+- Footers (7)
+
+#### Elements
+
+- Headers (11)
+- Flyout Menus (7)
+- Banners (13)
+
+#### Feedback
+
+- 404 Pages (5)
+
+#### Application Shells
+
+- Stacked Layouts (9)
+- Sidebar Layouts (8)
+- Multi-Column Layouts (6)
+
+#### Headings
+
+- Page Headings (9)
+- Card Headings (6)
+- Section Headings (10)
+
+#### Data Display
+
+- Description Lists (6)
+- Stats (5)
+- Calendars (8)
+
+#### Lists
+
+- Stacked Lists (15)
+- Tables (19)
+- Grid Lists (7)
+- Feeds (3)
+
+#### Forms
+
+- Form Layouts (4)
+- Input Groups (21)
+- Select Menus (7)
+- Sign-in and Registration (4)
+- Textareas (5)
+- Radio Groups (12)
+- Checkboxes (4)
+- Toggles (5)
+- Action Panels (8)
+- Comboboxes (4)
+
+#### Feedback
+
+- Alerts (6)
+- Empty States (6)
+
+#### Navigation
+
+- Navbars (11)
+- Pagination (3)
+- Tabs (9)
+- Vertical Navigation (6)
+- Sidebar Navigation (5)
+- Breadcrumbs (4)
+- Progress Bars (8)
+- Command Palettes (8)
+
+#### Overlays
+
+- Modal Dialogs (6)
+- Drawers (12)
+- Notifications (6)
+
+#### Elements
+
+- Avatars (11)
+- Badges (16)
+- Dropdowns (5)
+- Buttons (8)
+- Button Groups (5)
+
+#### Layout
+
+- Containers (5)
+- Cards (10)
+- List Containers (7)
+- Media Objects (8)
+- Dividers (8)
+
+### ShadcnBlocks
+
+These are curated “blocks” (preconfigured compositions), not just low‑level components. Prefer using them when you need fully designed sections.
+
+- hero158
+- feature265
+- footer15
+- content4
+- testimonial27
+- pricing33
+- login7
+- logos11
+- about8
+- banner6
+- bento8
+- blog20
+- blogpost6
+- careers8
+- casestudies6
+- casestudy3
+- changelog7
+- chatinput2
+- community7
+- compare8
+- component3
+- contact12
+- cta24
+- download5
+- faq15
+- gallery45
+- integration16
+- list2
+- navbar10
+- product2
+- resource1
+- resources4
+- services13
+- signup10
+- stats17
+- team10
+- timeline13
+- waitlist2
+
+---
+
+## Integration notes
+
+- When the user provides a component/block, integrate it into `packages/ui` where appropriate, exported with consistent prop typing and no `any` types. Use kebab‑case for new file names.
+- Keep styling consistent with Tailwind v4 and our existing `@aery/ui` conventions. Avoid over‑customization up front; land the baseline design first, then iterate.
