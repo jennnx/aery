@@ -1,25 +1,31 @@
+import { Label } from '@aery/ui/components/label';
 import type { Question } from '@aery/types';
+import SettingsSwitch from '@/components/common/settings-switch';
+import { OptionListEditor } from '@/components/editor/canvas/option-list-editor';
+import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 
 export function SingleQuestionEditor({
   question,
 }: {
   question: Extract<Question, { type: 'single' }>;
 }) {
+  const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
+
   return (
-    <div className="space-y-3" role="list">
-      {question.options.map(option => (
-        <div
-          key={option.id}
-          className="flex items-center space-x-3"
-          role="listitem"
-        >
-          <div
-            className="h-4 w-4 rounded-full border-2 border-gray-300"
-            aria-hidden="true"
-          />
-          <span>{option.label}</span>
-        </div>
-      ))}
+    <div className="space-y-4">
+      <SettingsSwitch
+        id={`allow-multi-${question.id}`}
+        label="Allow multiple selections"
+        defaultChecked={false}
+        onCheckedChange={checked =>
+          updateQuestionType(question.id, checked ? 'multi' : 'single')
+        }
+      />
+
+      <div>
+        <Label className="mb-2 block text-sm font-medium">Answer Options</Label>
+        <OptionListEditor questionId={question.id} options={question.options} />
+      </div>
     </div>
   );
 }

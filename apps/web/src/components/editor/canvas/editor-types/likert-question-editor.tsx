@@ -1,10 +1,15 @@
+import { Label } from '@aery/ui/components/label';
+import { Input } from '@aery/ui/components/input';
 import type { Question } from '@aery/types';
+import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 
 export function LikertQuestionEditor({
   question,
 }: {
   question: Extract<Question, { type: 'likert' }>;
 }) {
+  const setLikertMin = useQuizDraftStore(s => s.setLikertMin);
+  const setLikertMax = useQuizDraftStore(s => s.setLikertMax);
   const rawMin = question.validation?.min ?? 1;
   const rawMax = question.validation?.max ?? 5;
   const start = Math.min(rawMin, rawMax);
@@ -13,7 +18,42 @@ export function LikertQuestionEditor({
   const count = Math.min(MAX_POINTS, Math.max(0, end - start + 1));
   const values = Array.from({ length: count }, (_, i) => start + i);
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Label className="mb-2 block text-sm font-medium">Min</Label>
+          <Input
+            type="number"
+            value={question.validation?.min ?? 1}
+            min={1}
+            max={question.validation?.max ?? 5}
+            step={1}
+            onChange={e => {
+              const n = Number.parseInt(e.target.value, 10);
+              const max = question.validation?.max ?? 5;
+              const next = Number.isFinite(n) ? n : 1;
+              setLikertMin(question.id, Math.min(next, max));
+            }}
+          />
+        </div>
+        <div>
+          <Label className="mb-2 block text-sm font-medium">Max</Label>
+          <Input
+            type="number"
+            value={question.validation?.max ?? 5}
+            min={question.validation?.min ?? 1}
+            max={(question.validation?.min ?? 1) + (MAX_POINTS - 1)}
+            step={1}
+            onChange={e => {
+              const n = Number.parseInt(e.target.value, 10);
+              const min = question.validation?.min ?? 1;
+              const upper = min + (MAX_POINTS - 1);
+              const next = Number.isFinite(n) ? n : 5;
+              setLikertMax(question.id, Math.min(Math.max(next, min), upper));
+            }}
+          />
+        </div>
+      </div>
       <div className="flex items-center justify-between">
         {values.map(value => (
           <div key={value} className="flex flex-col items-center gap-2">
