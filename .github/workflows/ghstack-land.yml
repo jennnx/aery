@@ -1,0 +1,162 @@
+name: ghstack land
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'PR URL or number to land (optional when dispatching)'
+        required: false
+        type: string
+
+# These affect only the default GITHUB_TOKEN, but it's good hygiene
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ghstack-land
+  cancel-in-progress: false
+
+jobs:
+  ghstack_land:
+    if: >
+      (github.event_name == 'workflow_dispatch') ||
+      (
+        github.event_name == 'issue_comment' &&
+        github.event.issue.pull_request != null &&
+        contains(github.event.comment.body, '/land')
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v1
+        id: app-token
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.PRIVATE_KEY }}
+
+      - name: Add reaction to comment (if comment-triggered)
+        if: ${{ github.event_name == 'issue_comment' }}
+        run: |
+          COMMENT_ID="${{ github.event.comment.id }}"
+          REPO="${{ github.repository }}"
+          curl -sS -X POST \
+            -H "Authorization: token ${{ steps.app-token.outputs.token }}" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/$REPO/issues/comments/$COMMENT_ID/reactions" \
+            -d '{"content":"rocket"}' >/dev/null
+        # (uses the App token; make sure the App has Issues: RW)
+
+      - name: Determine PR target
+        id: pick
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            ARG="${{ inputs.pr }}"
+          else
+            BODY="${{ github.event.comment.body }}"
+            # strip command prefix; keep the argument if present
+            ARG="$(echo "$BODY" | sed -E 's|^/(ghstack[ -])?land[[:space:]]*||')"
+          fi
+
+          if [[ -z "${ARG:-}" ]]; then
+            # default to the PR this comment is on
+            PR_NUMBER="${{ github.event.issue.number }}"
+            PR_URL="${{ github.server_url }}/${{ github.repository }}/pull/$PR_NUMBER"
+          else
+            if [[ "$ARG" =~ ^[0-9]+$ ]]; then
+              PR_NUMBER="$ARG"
+              PR_URL="${{ github.server_url }}/${{ github.repository }}/pull/$PR_NUMBER"
+            else
+              # assume full URL
+              PR_URL="$ARG"
+              # extract number for convenience
+              PR_NUMBER="$(echo "$PR_URL" | sed -nE 's|.*/pull/([0-9]+).*|\1|p')"
+            fi
+          fi
+
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
+          echo "Landing: $PR_URL"
+
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: '0.6.9'
+
+      # Optional: remove this step if you don't actually have the script
+      # - name: Check Current CI Status
+      #   if: ${{ steps.check-force.outputs.force_flag == '' }}
+      #   run: |
+      #     uv pip install --system requests
+      #     .github/workflows/scripts/ghstack-perm-check.py ${{ steps.pick.outputs.pr_number }} <branch> ${{ github.repository }}
+      #   env:
+      #     GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+
+      - name: Check if force flag is present and has reason
+        id: check-force
+        run: |
+          COMMENT="${{ github.event_name == 'issue_comment' && github.event.comment.body || '' }}"
+          if [[ "$COMMENT" == *"--force"* ]]; then
+            REASON=$(echo "$COMMENT" | sed -n 's/.*--force\s*\(.*\)/\1/p' | xargs)
+            if [[ -z "$REASON" ]]; then
+              echo "::error::Force flag requires a reason. Use: /land --force <reason>"
+              exit 1
+            else
+              echo "force_flag=--force" >> $GITHUB_OUTPUT
+              echo "force_reason=$REASON" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "force_flag=" >> $GITHUB_OUTPUT
+            echo "force_reason=" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Log Force Landing
+        if: ${{ steps.check-force.outputs.force_flag != '' && github.event_name == 'issue_comment' }}
+        run: |
+          gh pr comment "${{ steps.pick.outputs.pr_url }}" --body "⚠️ **Force landing** initiated by @${{ github.event.comment.user.login }} with reason: ${{ steps.check-force.outputs.force_reason }}"
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+
+      - name: Install ghstack
+        run: uv pip install --system ghstack==0.11.0
+
+      - name: Configure ghstack
+        shell: bash
+        run: |
+          {
+            echo "[ghstack]"
+            echo "github_url = github.com"
+            echo "github_oauth = $GITHUB_TOKEN"
+            echo "github_username = jly-x"
+            echo "remote_name = origin"
+          } > "$HOME/.ghstackrc"
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+
+      - name: Land It!
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Python: $(python --version)"
+          echo "ghstack: $(python -c 'import ghstack, importlib.metadata as m; print(m.version(\"ghstack\"))')"
+          if ! ghstack land "${{ steps.pick.outputs.pr_url }}" ${{ steps.check-force.outputs.force_flag }}; then
+            gh pr comment "${{ steps.pick.outputs.pr_url }}" --body "❌ Failed to land with ghstack. See run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            exit 1
+          else
+            gh pr comment "${{ steps.pick.outputs.pr_url }}" --body "✅ Landed via ghstack. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
