@@ -21,19 +21,10 @@ concurrency:
 
 jobs:
   land:
-    if: >
-      (github.event_name == 'workflow_dispatch') ||
-      (
-        github.event_name == 'issue_comment' &&
-        github.event.issue.pull_request != null &&
-        (
-          contains(github.event.comment.body, '/land') ||
-          contains(github.event.comment.body, '/ghstack land')
-        )
-      )
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && github.event.issue.pull_request != null && (contains(github.event.comment.body, '/land') || contains(github.event.comment.body, '/ghstack land'))) }}
     runs-on: ubuntu-latest
     steps:
-      - name: Add reaction (comment trigger only)
+      - name: 'Add reaction (comment trigger only)'
         if: ${{ github.event_name == 'issue_comment' }}
         run: |
           gh api repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions \
@@ -41,7 +32,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Determine PR target
+      - name: 'Determine PR target'
         id: pick
         shell: bash
         run: |
@@ -87,20 +78,20 @@ jobs:
           token: ${{ github.token }}
           fetch-depth: 0
 
-      - name: Setup Python
+      - name: 'Setup Python'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Setup uv
+      - name: 'Setup uv'
         uses: astral-sh/setup-uv@v5
         with:
           version: '0.6.9'
 
-      - name: Install ghstack
+      - name: 'Install ghstack'
         run: uv pip install --system ghstack==0.11.0
 
-      - name: Configure ghstack
+      - name: 'Configure ghstack'
         shell: bash
         run: |
           {
@@ -113,7 +104,7 @@ jobs:
         env:
           GHSTACK_TOKEN: ${{ secrets.GHSTACK_TOKEN }}
 
-      - name: Preflight: show PR state
+      - name: 'Preflight: show PR state'
         run: |
           gh pr view "${{ steps.pick.outputs.pr_url }}" \
             --json number,state,mergeable,mergeStateStatus,baseRefName,headRefName,reviewDecision,isDraft \
@@ -121,7 +112,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GHSTACK_TOKEN }}
 
-      - name: Preflight: show ghstack version (fixed quoting)
+      - name: 'Preflight: show ghstack version'
         run: |
           python - <<'PY'
           import importlib.metadata as m
@@ -131,7 +122,7 @@ jobs:
               print("ghstack version lookup failed:", e)
           PY
 
-      - name: Land with verbose debug (use PyGithub console logs)
+      - name: 'Land with verbose debug (PyGithub console logs)'
         env:
           GHSTACK_TOKEN: ${{ secrets.GHSTACK_TOKEN }}
         run: |
@@ -169,9 +160,8 @@ jobs:
               raise
           PY
 
-      # Optional last-resort fallback: native GitHub merge (NO stack logic).
-      - name: Fallback: try native squash merge
-        if: failure()
+      - name: 'Fallback: try native squash merge'
+        if: ${{ failure() }}
         env:
           GH_TOKEN: ${{ secrets.GHSTACK_TOKEN }}
         run: |
