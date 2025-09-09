@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       pr:
-        description: "PR URL or number to land (optional when dispatching)"
-        required: false
+        description: "PR URL or number to land (required for manual runs)"
+        required: true
         type: string
 
 permissions:
@@ -26,7 +26,10 @@ jobs:
       (
         github.event_name == 'issue_comment' &&
         github.event.issue.pull_request != null &&
-        contains(github.event.comment.body, '/land')
+        (
+          contains(github.event.comment.body, '/land') ||
+          contains(github.event.comment.body, '/ghstack land')
+        )
       )
     runs-on: ubuntu-latest
     steps:
@@ -47,12 +50,19 @@ jobs:
             ARG="${{ inputs.pr }}"
           else
             BODY="${{ github.event.comment.body }}"
-            ARG="$(echo "$BODY" | sed -E 's|^/(ghstack[ -])?land[[:space:]]*||')"
+            # strip command prefix: '/land' or '/ghstack land'
+            ARG="$(echo "$BODY" | sed -E 's|^/(ghstack[[:space:]]+)?land[[:space:]]*||')"
           fi
 
           if [[ -z "${ARG:-}" ]]; then
-            PR_NUMBER="${{ github.event.issue.number }}"
-            PR_URL="${{ github.server_url }}/${{ github.repository }}/pull/$PR_NUMBER"
+            # default to the PR this comment is on (for issue_comment events)
+            if [[ "${{ github.event_name }}" == "issue_comment" ]]; then
+              PR_NUMBER="${{ github.event.issue.number }}"
+              PR_URL="${{ github.server_url }}/${{ github.repository }}/pull/$PR_NUMBER"
+            else
+              echo "::error::PR argument is required for manual runs."
+              exit 1
+            fi
           else
             if [[ "$ARG" =~ ^[0-9]+$ ]]; then
               PR_NUMBER="$ARG"
@@ -60,23 +70,30 @@ jobs:
             else
               PR_URL="$ARG"
               PR_NUMBER="$(echo "$PR_URL" | sed -nE 's|.*/pull/([0-9]+).*|\1|p')"
+              if [[ -z "$PR_NUMBER" ]]; then
+                echo "::error::Could not parse PR number from '$ARG'"
+                exit 1
+              fi
             fi
           fi
 
           echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
           echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
-          echo "Landing: $PR_URL"
+          echo "Landing target: $PR_URL"
 
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           token: ${{ github.token }}
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - uses: astral-sh/setup-uv@v5
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
         with:
           version: '0.6.9'
 
@@ -89,24 +106,75 @@ jobs:
           {
             echo "[ghstack]"
             echo "github_url = github.com"
-            echo "github_oauth = $GITHUB_TOKEN"
+            echo "github_oauth = $GHSTACK_TOKEN"
             echo "github_username = jly-x"
             echo "remote_name = origin"
           } > "$HOME/.ghstackrc"
         env:
-          GITHUB_TOKEN: ${{ secrets.GHSTACK_TOKEN }}
+          GHSTACK_TOKEN: ${{ secrets.GHSTACK_TOKEN }}
 
-      - name: Land It!
-        shell: bash
+      - name: Preflight: show PR state
         run: |
-          set -euo pipefail
-          echo "Python: $(python --version)"
-          echo "ghstack: $(python -c 'import importlib.metadata as m; print(m.version(\"ghstack\"))')"
-          if ! ghstack land "${{ steps.pick.outputs.pr_url }}"; then
-            gh pr comment "${{ steps.pick.outputs.pr_url }}" --body "❌ Failed to land with ghstack. See run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            exit 1
-          else
-            gh pr comment "${{ steps.pick.outputs.pr_url }}" --body "✅ Landed via ghstack. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          fi
+          gh pr view "${{ steps.pick.outputs.pr_url }}" \
+            --json number,state,mergeable,mergeStateStatus,baseRefName,headRefName,reviewDecision,isDraft \
+            -q .
         env:
-          GITHUB_TOKEN: ${{ secrets.GHSTACK_TOKEN }}
+          GH_TOKEN: ${{ secrets.GHSTACK_TOKEN }}
+
+      - name: Preflight: show ghstack version (fixed quoting)
+        run: |
+          python - <<'PY'
+          import importlib.metadata as m
+          try:
+              print("ghstack:", m.version("ghstack"))
+          except Exception as e:
+              print("ghstack version lookup failed:", e)
+          PY
+
+      - name: Land with verbose debug (use PyGithub console logs)
+        env:
+          GHSTACK_TOKEN: ${{ secrets.GHSTACK_TOKEN }}
+        run: |
+          python - <<PY
+          import os, sys
+          import github
+          import ghstack.__main__ as main
+          import ghstack.github_utils as utils
+
+          # Enable low-level request/response logging (URLs, status codes, bodies)
+          github.enable_console_debug_logging()
+
+          token = os.environ.get("GHSTACK_TOKEN") or os.environ.get("GITHUB_TOKEN")
+          if not token:
+              print("No token provided", file=sys.stderr); sys.exit(2)
+
+          # Add retry/backoff if available
+          kw = {}
+          try:
+              from github import GithubRetry
+              kw["retry"] = GithubRetry(total=8, backoff_factor=2)
+          except Exception:
+              pass
+
+          gh = github.Github(login_or_token=token, **kw)
+
+          # Force ghstack to use our client (with debug/retry)
+          utils.get_github = lambda *_a, **_k: gh
+
+          # Run: ghstack land <PR_URL>
+          sys.argv = ["ghstack", "land", "${{ steps.pick.outputs.pr_url }}"]
+          try:
+              main.main()
+          except SystemExit as e:
+              raise
+          PY
+
+      # Optional last-resort fallback: native GitHub merge (NO stack logic).
+      - name: Fallback: try native squash merge
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GHSTACK_TOKEN }}
+        run: |
+          set -e
+          echo "ghstack failed; attempting native squash merge as fallback…"
+          gh pr merge "${{ steps.pick.outputs.pr_url }}" --squash --auto=false || true
