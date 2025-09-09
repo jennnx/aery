@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aery/quiz-ui": "workspace:*",
     "@tailwindcss/vite": "^4.1.11",
     "@aery/types": "workspace:*",
     "@aery/ui": "workspace:*",

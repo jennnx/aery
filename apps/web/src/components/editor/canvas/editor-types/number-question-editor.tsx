@@ -1,7 +1,7 @@
 import { Input } from '@aery/ui/components/input';
 import type { Question } from '@aery/types';
 
-export function NumberQuestionPreview({
+export function NumberQuestionEditor({
   question,
 }: {
   question: Extract<Question, { type: 'number' }>;

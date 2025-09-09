@@ -13,10 +13,13 @@ const ChatInput = React.forwardRef<HTMLInputElement, ChatInputProps>(
       <Input
         ref={ref}
         className={cn(
-          'placeholder:text-muted-foreground',
-          condensed
-            ? 'h-12 rounded-2xl px-4 text-base'
-            : 'h-14 rounded-2xl px-5 text-base',
+          // Placeholder and text colors from our CSS variables
+          'placeholder:text-muted-foreground text-foreground bg-background border-border',
+          // Shape and spacing (rounded-full pill)
+          'rounded-full text-base',
+          condensed ? 'px-6 py-4' : 'px-7 py-5',
+          // Smooth focus visuals using ring variables (no hard-coded colors)
+          'focus-visible:ring-ring focus-visible:ring-offset-background transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
           className
         )}
         {...props}

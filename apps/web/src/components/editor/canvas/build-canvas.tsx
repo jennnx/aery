@@ -1,11 +1,11 @@
 import { Label } from '@aery/ui/components/label';
-import { Button } from '@aery/ui/components/button';
 import type { Question } from '@aery/types';
-import { SingleQuestionPreview } from './types/single-question-preview';
-import { MultiQuestionPreview } from './types/multi-question-preview';
-import { LikertQuestionPreview } from './types/likert-question-preview';
-import { TextQuestionPreview } from './types/text-question-preview';
-import { NumberQuestionPreview } from './types/number-question-preview';
+import { SingleQuestionEditor } from './editor-types/single-question-editor';
+import { MultiQuestionEditor } from './editor-types/multi-question-editor';
+import { LikertQuestionEditor } from './editor-types/likert-question-editor';
+import { TextQuestionEditor } from './editor-types/text-question-editor';
+import { NumberQuestionEditor } from './editor-types/number-question-editor';
+import { BuildPreview } from './build-preview';
 
 export function BuildCanvas({ question }: { question: Question }) {
   const q = question;
@@ -15,46 +15,24 @@ export function BuildCanvas({ question }: { question: Question }) {
   const isMulti = q.type === 'multi';
   const isLikert = q.type === 'likert';
   return (
-    <div className="w-full max-w-md">
-      <div className="mb-6">
+    <div className="flex h-full w-full gap-8 overflow-y-auto md:gap-16">
+      {/* Editor & Configuration */}
+      <div className="h-full flex-1">
         <Label className="mb-4 block text-lg">
           {(q.prompt?.trim() ?? '') || 'Untitled question'}
           {q.required && <span className="ml-1 text-red-500">*</span>}
         </Label>
 
-        {isSingle && (
-          <SingleQuestionPreview
-            question={q as Extract<Question, { type: 'single' }>}
-          />
-        )}
-
-        {isLikert && (
-          <LikertQuestionPreview
-            question={q as Extract<Question, { type: 'likert' }>}
-          />
-        )}
-
-        {isMulti && (
-          <MultiQuestionPreview
-            question={q as Extract<Question, { type: 'multi' }>}
-          />
-        )}
-
-        {isText && (
-          <TextQuestionPreview
-            question={q as Extract<Question, { type: 'text' }>}
-          />
-        )}
-        {isNumber && (
-          <NumberQuestionPreview
-            question={q as Extract<Question, { type: 'number' }>}
-          />
-        )}
+        {isSingle && <SingleQuestionEditor question={q} />}
+        {isLikert && <LikertQuestionEditor question={q} />}
+        {isMulti && <MultiQuestionEditor question={q} />}
+        {isText && <TextQuestionEditor question={q} />}
+        {isNumber && <NumberQuestionEditor question={q} />}
       </div>
-
-      <Button className="w-full" type="button" disabled aria-disabled="true">
-        Continue
-      </Button>
+      {/* Preview */}
+      <div className="my-auto h-[90%] w-full max-w-[40%] flex-shrink-0 rounded-xl border shadow">
+        <BuildPreview question={q} />
+      </div>
     </div>
   );
 }

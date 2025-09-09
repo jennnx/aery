@@ -1,6 +1,6 @@
 import type { Question } from '@aery/types';
 
-export function SingleQuestionPreview({
+export function SingleQuestionEditor({
   question,
 }: {
   question: Extract<Question, { type: 'single' }>;

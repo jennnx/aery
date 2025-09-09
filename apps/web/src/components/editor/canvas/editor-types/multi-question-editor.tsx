@@ -1,6 +1,6 @@
 import type { Question } from '@aery/types';
 
-export function MultiQuestionPreview({
+export function MultiQuestionEditor({
   question,
 }: {
   question: Extract<Question, { type: 'multi' }>;

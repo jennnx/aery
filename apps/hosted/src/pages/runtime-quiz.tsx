@@ -16,11 +16,11 @@ import {
 import ResultStage from '@/components/runtime/result-stage';
 import { ChatContainer } from '@aery/ui/components/chat-container';
 import { ChatMessage } from '@aery/ui/components/chat-message';
-import { ChatOptions, type ChatOption } from '@aery/ui/components/chat-options';
-import { ChatInput } from '@aery/ui/components/chat-input';
-import { ChatSendButton } from '@aery/ui/components/chat-send-button';
+import type { ChatOption } from '@aery/ui/components/chat-options';
 import { Button } from '@aery/ui/components/button';
 import { ChatThinking } from '@aery/ui/components/chat-thinking';
+import { QuestionComposer } from '@aery/quiz-ui/components/question-composer';
+import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 
 export default function RuntimeQuiz() {
   const { slug } = useParams();
@@ -152,147 +152,81 @@ export default function RuntimeQuiz() {
     const q = currentQuestion as Question;
     if (!q) return null;
 
-    // Single choice: render options; auto-advance on select
-    if (q.type === 'single') {
-      const options: Array<ChatOption> = (q?.options ?? []).map(o => ({
-        id: o.id,
-        label: o.label,
-      }));
-      const onPick = (opt: ChatOption) => {
-        setAnswer(currentIndex, opt.id);
-        next();
-      };
-      return (
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
-            <ChatOptions options={options} onSelect={onPick} />
-          </div>
-          {isQuestionSkippable(q) ? (
-            <Button variant="ghost" onClick={next} className="shrink-0">
-              Skip
-            </Button>
-          ) : null}
-        </div>
-      );
-    }
+    const allowSkip = isQuestionSkippable(q);
+    const answerForIndex = answers[currentIndex];
 
-    // Multi choice: toggles with continue
-    if (q.type === 'multi') {
+    const model = buildQuestionRenderModel({
+      question: q,
+      answer: answerForIndex,
+      allowSkip,
+      disabled: false,
+    });
+
+    const onPick = (opt: ChatOption) => {
+      if (q.type === 'likert') {
+        setAnswer(currentIndex, Number(opt.id) as unknown as Answer);
+      } else {
+        setAnswer(currentIndex, opt.id as unknown as Answer);
+      }
+      next();
+    };
+
+    const onToggle = (opt: ChatOption) => {
       const selectedArr = (answers[currentIndex] as Array<string> | null) ?? [];
       const selectedSet = new Set(selectedArr);
-      const options: Array<ChatOption> = (q?.options ?? []).map(o => ({
-        id: o.id,
-        label: o.label,
-      }));
-      const toggle = (opt: ChatOption) => {
-        const nextSet = new Set(selectedSet);
-        if (nextSet.has(opt.id)) nextSet.delete(opt.id);
-        else nextSet.add(opt.id);
-        const nextArr = Array.from(nextSet);
-        setAnswer(
-          currentIndex,
-          nextArr.length === 0 ? null : (nextArr as unknown as Answer)
-        );
-      };
-      const canContinue = (() => {
-        const arr = (answers[currentIndex] as Array<string> | null) ?? [];
-        if (arr.length === 0) return isQuestionSkippable(q);
-        const result = validateAnswerForQuestion(q, arr);
-        return result.valid;
-      })();
-      const onContinue = () => {
-        next();
-      };
-      return (
-        <div className="flex w-full items-end gap-3">
-          <div className="flex-1">
-            <ChatOptions options={options} onSelect={toggle} />
-          </div>
-          <ChatSendButton onClick={onContinue} disabled={!canContinue} />
-        </div>
+      if (selectedSet.has(opt.id)) selectedSet.delete(opt.id);
+      else selectedSet.add(opt.id);
+      const nextArr = Array.from(selectedSet);
+      setAnswer(
+        currentIndex,
+        nextArr.length === 0 ? null : (nextArr as unknown as Answer)
       );
-    }
+    };
 
-    // Likert: numbers as options; auto-advance on pick
-    if (q.type === 'likert') {
-      const min = q?.validation?.min ?? 1;
-      const max = q?.validation?.max ?? 5;
-      const options: Array<ChatOption> = Array.from(
-        { length: max - min + 1 },
-        (_, i) => {
-          const n = min + i;
-          return { id: String(n), label: String(n) };
-        }
-      );
-      const onPick = (opt: ChatOption) => {
-        setAnswer(currentIndex, Number(opt.id) as unknown as Answer);
-        next();
-      };
-      return (
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
-            <ChatOptions
-              options={options}
-              onSelect={onPick}
-              orientation="grid"
-            />
-          </div>
-          {isQuestionSkippable(q) ? (
-            <Button variant="ghost" onClick={next} className="shrink-0">
-              Skip
-            </Button>
-          ) : null}
-        </div>
-      );
-    }
+    const onInputChange = (value: string) => {
+      setInputRaw(value);
+    };
 
-    // Text/Number: input + send; validate before enabling
-    if (q.type === 'text' || q.type === 'number') {
-      const computeValue = (): string | number | null => {
-        if (q.type === 'text') return inputRaw.length === 0 ? null : inputRaw;
-        if (inputRaw.trim() === '') return null;
-        const parsed = NumberInputSchema.safeParse(inputRaw);
-        if (parsed.success && isFinite(parsed.data as number))
-          return parsed.data as number;
-        return null;
-      };
-      const val = computeValue();
-      const isValid = (() => {
-        if (val === null) return isQuestionSkippable(q);
-        const result = validateAnswerForQuestion(q, val as never);
-        return result.valid;
-      })();
-      const onSubmit = () => {
-        const value = computeValue();
+    const onSubmit = () => {
+      if (q.type === 'text') {
+        const value = inputRaw.length === 0 ? null : inputRaw;
         if (value === null) {
-          if (isQuestionSkippable(q)) next();
+          if (allowSkip) next();
           return;
         }
+        const result = validateAnswerForQuestion(q, value as never);
+        if (!result.valid) return;
         setAnswer(currentIndex, value as unknown as Answer);
         next();
-      };
-      return (
-        <div className="flex items-center gap-3">
-          <ChatInput
-            value={inputRaw}
-            onChange={e => setInputRaw(e.target.value)}
-            placeholder={q.placeholder ?? 'Type your answer'}
-            onKeyDown={e => {
-              const ne = e.nativeEvent as KeyboardEvent;
-              if (ne && typeof ne.isComposing === 'boolean' && ne.isComposing)
-                return;
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                onSubmit();
-              }
-            }}
-          />
-          <ChatSendButton onClick={onSubmit} disabled={!isValid} />
-        </div>
-      );
-    }
+        return;
+      }
+      if (q.type === 'number') {
+        if (inputRaw.trim() === '') {
+          if (allowSkip) next();
+          return;
+        }
+        const parsed = NumberInputSchema.safeParse(inputRaw);
+        if (!(parsed.success && isFinite(parsed.data as number))) return;
+        const value = parsed.data as number;
+        const result = validateAnswerForQuestion(q, value as never);
+        if (!result.valid) return;
+        setAnswer(currentIndex, value as unknown as Answer);
+        next();
+      }
+    };
 
-    return null;
+    const onSkip = () => next();
+
+    return (
+      <QuestionComposer
+        model={model}
+        onPick={onPick}
+        onToggle={onToggle}
+        onInputChange={onInputChange}
+        onSubmit={onSubmit}
+        onSkip={onSkip}
+      />
+    );
   };
 
   // Phases
@@ -315,14 +249,6 @@ export default function RuntimeQuiz() {
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto pr-1">
           {renderHistory()}
-          <ChatMessage variant="assistant">
-            <div className="font-medium">{q.prompt}</div>
-            {q.hintText ? (
-              <div className="text-muted-foreground mt-1 text-xs">
-                {q.hintText}
-              </div>
-            ) : null}
-          </ChatMessage>
         </div>
         <div className="mt-4">{renderComposer()}</div>
       </ChatContainer>

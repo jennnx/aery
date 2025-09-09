@@ -45,7 +45,7 @@ importers:
         version: 9.33.0
       '@tailwindcss/vite':
         specifier: ^4.1.11
-        version: 4.1.11(vite@7.1.3(@types/node@22.16.0)(jiti@2.4.2)(lightningcss@1.30.1))
+        version: 4.1.11(vite@5.4.19(@types/node@22.16.0)(lightningcss@1.30.1))
       '@testing-library/jest-dom':
         specifier: ^6.6.4
         version: 6.6.4
@@ -94,6 +94,9 @@ importers:
 
   apps/hosted:
     dependencies:
+      '@aery/quiz-ui':
+        specifier: workspace:*
+        version: link:../../packages/quiz-ui
       '@aery/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -179,6 +182,9 @@ importers:
       '@aery/backend':
         specifier: workspace:*
         version: link:../../packages/backend
+      '@aery/quiz-ui':
+        specifier: workspace:*
+        version: link:../../packages/quiz-ui
       '@aery/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -371,6 +377,40 @@ importers:
       typescript-eslint:
         specifier: ^8.24.1
         version: 8.24.1(eslint@9.20.1(jiti@2.4.2))(typescript@5.7.3)
+
+  packages/quiz-ui:
+    dependencies:
+      '@aery/types':
+        specifier: workspace:*
+        version: link:../types
+      '@aery/ui':
+        specifier: workspace:*
+        version: link:../ui
+      react:
+        specifier: 19.1.0
+        version: 19.1.0
+      react-dom:
+        specifier: 19.1.0
+        version: 19.1.0(react@19.1.0)
+    devDependencies:
+      '@aery/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@aery/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/react':
+        specifier: 19.1.8
+        version: 19.1.8
+      '@types/react-dom':
+        specifier: 19.1.6
+        version: 19.1.6(@types/react@19.1.8)
+      eslint:
+        specifier: ^9.20.1
+        version: 9.33.0(jiti@2.4.2)
+      typescript:
+        specifier: 5.7.3
+        version: 5.7.3
 
   packages/types:
     dependencies:
@@ -6902,19 +6942,19 @@ snapshots:
       postcss: 8.5.3
       tailwindcss: 4.0.8
 
+  '@tailwindcss/vite@4.1.11(vite@5.4.19(@types/node@22.16.0)(lightningcss@1.30.1))':
+    dependencies:
+      '@tailwindcss/node': 4.1.11
+      '@tailwindcss/oxide': 4.1.11
+      tailwindcss: 4.1.11
+      vite: 5.4.19(@types/node@22.16.0)(lightningcss@1.30.1)
+
   '@tailwindcss/vite@4.1.11(vite@7.0.6(@types/node@22.16.0)(jiti@2.4.2)(lightningcss@1.30.1))':
     dependencies:
       '@tailwindcss/node': 4.1.11
       '@tailwindcss/oxide': 4.1.11
       tailwindcss: 4.1.11
       vite: 7.0.6(@types/node@22.16.0)(jiti@2.4.2)(lightningcss@1.30.1)
-
-  '@tailwindcss/vite@4.1.11(vite@7.1.3(@types/node@22.16.0)(jiti@2.4.2)(lightningcss@1.30.1))':
-    dependencies:
-      '@tailwindcss/node': 4.1.11
-      '@tailwindcss/oxide': 4.1.11
-      tailwindcss: 4.1.11
-      vite: 7.1.3(@types/node@22.16.0)(jiti@2.4.2)(lightningcss@1.30.1)
 
   '@tailwindcss/vite@4.1.11(vite@7.1.3(@types/node@22.17.0)(jiti@2.4.2)(lightningcss@1.30.1))':
     dependencies:
@@ -7372,14 +7412,6 @@ snapshots:
       magic-string: 0.30.17
     optionalDependencies:
       vite: 5.4.19(@types/node@22.16.0)(lightningcss@1.30.1)
-
-  '@vitest/mocker@2.1.9(vite@5.4.19(@types/node@22.17.0)(lightningcss@1.30.1))':
-    dependencies:
-      '@vitest/spy': 2.1.9
-      estree-walker: 3.0.3
-      magic-string: 0.30.17
-    optionalDependencies:
-      vite: 5.4.19(@types/node@22.17.0)(lightningcss@1.30.1)
 
   '@vitest/mocker@3.2.4(vite@7.1.3(@types/node@22.16.0)(jiti@2.4.2)(lightningcss@1.30.1))':
     dependencies:
@@ -10776,7 +10808,7 @@ snapshots:
   vitest@2.1.9(@types/node@22.17.0)(jsdom@26.1.0)(lightningcss@1.30.1):
     dependencies:
       '@vitest/expect': 2.1.9
-      '@vitest/mocker': 2.1.9(vite@5.4.19(@types/node@22.17.0)(lightningcss@1.30.1))
+      '@vitest/mocker': 2.1.9(vite@5.4.19(@types/node@22.16.0)(lightningcss@1.30.1))
       '@vitest/pretty-format': 2.1.9
       '@vitest/runner': 2.1.9
       '@vitest/snapshot': 2.1.9

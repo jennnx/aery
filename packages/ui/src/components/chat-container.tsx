@@ -12,6 +12,8 @@ export interface ChatContainerProps
   showBackground?: boolean;
   /** Optional URL for a background image. Falls back to a CSS gradient. */
   backgroundImageUrl?: string;
+  /** Optional variant. Defaults to 'default'. */
+  variant?: 'default' | 'contained';
 }
 
 /**
@@ -23,9 +25,10 @@ export interface ChatContainerProps
 const ChatContainer = React.forwardRef<HTMLDivElement, ChatContainerProps>(
   (
     {
+      variant = 'default',
       className,
-      heightClassName,
       showBackground = false,
+      heightClassName,
       backgroundImageUrl,
       children,
       ...props
@@ -36,7 +39,10 @@ const ChatContainer = React.forwardRef<HTMLDivElement, ChatContainerProps>(
       <div
         ref={ref}
         className={cn(
-          'bg-background relative flex min-h-screen items-center justify-center p-4',
+          'bg-background relative flex',
+          variant === 'contained'
+            ? 'h-full min-h-0'
+            : 'min-h-screen items-center justify-center p-4',
           className
         )}
         {...props}
@@ -63,8 +69,9 @@ const ChatContainer = React.forwardRef<HTMLDivElement, ChatContainerProps>(
 
         <div
           className={cn(
-            'relative z-10 flex w-full max-w-2xl flex-col',
-            heightClassName ?? 'max-h-[85vh] min-h-[70vh]'
+            'relative z-10 mx-auto flex h-full w-full max-w-2xl flex-col',
+            variant !== 'contained' && 'max-h-[85vh] min-h-[70vh]',
+            heightClassName
           )}
         >
           {children}

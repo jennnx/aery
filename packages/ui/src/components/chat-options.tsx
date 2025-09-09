@@ -12,6 +12,7 @@ export interface ChatOptionsProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelect'> {
   options: ReadonlyArray<ChatOption>;
   selectedId?: string | null;
+  selectedIds?: ReadonlyArray<string>;
   disabled?: boolean;
   orientation?: 'vertical' | 'grid';
   onSelect?: (option: ChatOption) => void;
@@ -37,6 +38,7 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
     {
       options,
       selectedId,
+      selectedIds,
       disabled,
       orientation = 'vertical',
       className,
@@ -57,7 +59,9 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
         {...props}
       >
         {options.map((opt, idx) => {
-          const isSelected = selectedId === opt.id;
+          const isSelected =
+            (Array.isArray(selectedIds) && selectedIds.includes(opt.id)) ||
+            selectedId === opt.id;
           const letter = opt.letter ?? letterForIndex(idx);
           return (
             <Button
@@ -66,16 +70,16 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
               disabled={disabled}
               data-selected={isSelected}
               aria-pressed={isSelected}
-              variant={isSelected ? 'secondary' : 'outline'}
+              variant="outline"
               className={cn(
-                'h-auto w-full justify-start gap-3 rounded-2xl px-4 py-4 text-left',
-                'data-[selected=true]:ring-ring data-[selected=true]:ring-1'
+                'h-auto w-full justify-start rounded-xl px-4 py-3 text-left transition-transform duration-300 hover:scale-[1.02]',
+                isSelected
+                  ? 'bg-accent text-accent-foreground border-secondary border-2 shadow-sm'
+                  : 'border-border hover:bg-accent hover:text-accent-foreground hover:border-secondary focus-visible:ring-secondary focus-visible:ring-offset-background border-2 bg-transparent focus-visible:ring-2 focus-visible:ring-offset-2'
               )}
               onClick={() => onSelect?.(opt)}
             >
-              <span className="bg-accent text-accent-foreground flex h-7 w-7 items-center justify-center rounded-full font-medium">
-                {letter}
-              </span>
+              <span className="text-primary mr-3 font-medium">{letter}.</span>
               <span className="text-sm">{opt.label}</span>
             </Button>
           );

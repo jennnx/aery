@@ -59,10 +59,10 @@ const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
         {!isUser && showAvatar && <AssistantAvatar />}
         <div
           className={cn(
-            'max-w-[80%] rounded-2xl px-4 py-3',
+            'max-w-[80%] rounded-xl px-4 py-3',
             isUser
               ? 'bg-primary text-primary-foreground ml-4'
-              : 'bg-secondary text-secondary-foreground mr-4'
+              : 'bg-accent text-accent-foreground ring-border mr-4 ring-1'
           )}
         >
           <div className="text-sm leading-relaxed" dir="auto">

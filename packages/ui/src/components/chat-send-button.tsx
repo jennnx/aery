@@ -11,12 +11,13 @@ const ChatSendButton = React.forwardRef<HTMLButtonElement, ChatSendButtonProps>(
     return (
       <Button
         ref={ref}
-        size="icon"
-        aria-label="Send"
-        {...props}
+        size="sm"
+        className="bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-full py-2 transition-all duration-200 hover:scale-105 disabled:hover:scale-100"
         disabled={Boolean(submitting || disabledProp)}
+        onClick={props.onClick}
       >
-        <Send className="h-4 w-4" />
+        <Send className="mr-0 h-4 w-4" />
+        Send
       </Button>
     );
   }

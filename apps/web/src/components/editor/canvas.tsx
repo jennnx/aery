@@ -12,11 +12,6 @@ export default function Canvas() {
 
   return (
     <Card className="flex flex-1 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
-      <div className="flex items-center justify-between p-3">
-        <div className="text-sm font-medium text-gray-600">
-          {isLeads ? 'Leads' : isLogic ? 'Logic' : 'Question Preview'}
-        </div>
-      </div>
       <div className="flex flex-1 items-center justify-center p-6">
         {isLeads ? (
           <div className="text-sm text-gray-500">

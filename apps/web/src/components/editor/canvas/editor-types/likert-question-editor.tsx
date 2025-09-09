@@ -1,6 +1,6 @@
 import type { Question } from '@aery/types';
 
-export function LikertQuestionPreview({
+export function LikertQuestionEditor({
   question,
 }: {
   question: Extract<Question, { type: 'likert' }>;
