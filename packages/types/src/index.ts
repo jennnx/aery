@@ -95,6 +95,7 @@ const SingleQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal('single'),
   // Accept an empty validation object for drafts
   validation: z.object({}).optional(),
+  allowCustomInput: z.boolean().default(false),
   options: z
     .array(
       z.object({
@@ -122,6 +123,7 @@ const MultiQuestionSchema = QuestionBaseSchema.extend({
       maxSelections: z.number().min(0).optional(),
     })
     .default({}),
+  allowCustomInput: z.boolean().default(false),
   options: z
     .array(
       z.object({
@@ -201,11 +203,13 @@ const LikertQuestionSchema = QuestionBaseSchema.extend({
       }
     })
     .default({}),
+  allowCustomInput: z.boolean().default(false),
 });
 
 // Text question
 const TextQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal('text'),
+  allowCustomInput: z.literal(true).default(true),
   validation: z
     .object({
       minLength: z.number().int().min(0).optional(),
@@ -243,6 +247,7 @@ const TextQuestionSchema = QuestionBaseSchema.extend({
 // Number question
 const NumberQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal('number'),
+  allowCustomInput: z.literal(true).default(true),
   validation: z
     .object({
       minValue: z.number().optional(),

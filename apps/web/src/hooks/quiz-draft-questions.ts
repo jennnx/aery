@@ -177,12 +177,14 @@ export const createQuestionsSlice = <
               ...carry,
               type: 'multi',
               validation: { minSelections: 0, maxSelections },
+              allowCustomInput: q.allowCustomInput ?? false,
               options: existingOptions,
             };
           } else {
             (draft.Q ?? [])[idx] = {
               ...carry,
               type: 'single',
+              allowCustomInput: q.allowCustomInput ?? false,
               options: existingOptions,
             };
           }
@@ -191,18 +193,21 @@ export const createQuestionsSlice = <
             ...carry,
             type: 'likert',
             validation: { min: 1, max: 5 },
+            allowCustomInput: false,
           };
         } else if (target === 'text') {
           (draft.Q ?? [])[idx] = {
             ...carry,
             type: 'text',
             validation: { minLength: 0, maxLength: 280 },
+            allowCustomInput: true,
           };
         } else if (target === 'number') {
           (draft.Q ?? [])[idx] = {
             ...carry,
             type: 'number',
             validation: { minValue: 0, maxValue: 100, integer: false },
+            allowCustomInput: true,
           };
         }
       });

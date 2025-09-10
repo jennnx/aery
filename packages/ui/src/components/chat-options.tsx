@@ -11,7 +11,6 @@ export type ChatOption = {
 export interface ChatOptionsProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelect'> {
   options: ReadonlyArray<ChatOption>;
-  selectedId?: string | null;
   selectedIds?: ReadonlyArray<string>;
   disabled?: boolean;
   orientation?: 'vertical' | 'grid';
@@ -37,7 +36,6 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
   (
     {
       options,
-      selectedId,
       selectedIds,
       disabled,
       orientation = 'vertical',
@@ -59,9 +57,9 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
         {...props}
       >
         {options.map((opt, idx) => {
-          const isSelected =
-            (Array.isArray(selectedIds) && selectedIds.includes(opt.id)) ||
-            selectedId === opt.id;
+          const isSelected = Array.isArray(selectedIds)
+            ? selectedIds.includes(opt.id)
+            : false;
           const letter = opt.letter ?? letterForIndex(idx);
           return (
             <Button

@@ -24,6 +24,7 @@ export function generateSampleQuestions(): Array<Question> {
       probability: 0.4,
     }),
     required: true,
+    allowCustomInput: false,
 
     options: generateOptionIds(3).map(id => ({
       id,
@@ -38,6 +39,7 @@ export function generateSampleQuestions(): Array<Question> {
     hintText: 'Pick as many as you like (up to three)',
     required: false,
     validation: { minSelections: 0, maxSelections: 3 },
+    allowCustomInput: false,
     options: generateOptionIds(5).map(id => ({
       id,
       label: faker.company.buzzPhrase(),
@@ -51,6 +53,7 @@ export function generateSampleQuestions(): Array<Question> {
     hintText: '1 = Not at all, 5 = Very likely',
     required: true,
     validation: { min: 1, max: 5 },
+    allowCustomInput: false,
   };
 
   const q4: Question = {
@@ -62,6 +65,7 @@ export function generateSampleQuestions(): Array<Question> {
     }),
     required: false,
     validation: { minLength: 0, maxLength: 280, pattern: '.*' },
+    allowCustomInput: true,
     placeholder: faker.helpers.arrayElement([
       'e.g., Launch campaign in 30 days',
       'e.g., Increase qualified leads',
@@ -74,6 +78,7 @@ export function generateSampleQuestions(): Array<Question> {
     type: 'single',
     prompt: `Which ${faker.commerce.product()} category aligns with your needs?`,
     required: true,
+    allowCustomInput: false,
 
     options: generateOptionIds(4).map(id => ({
       id,
@@ -90,6 +95,7 @@ export function generateSampleQuestions(): Array<Question> {
     }),
     required: true,
     validation: { minValue: 0, maxValue: 100000, integer: true },
+    allowCustomInput: true,
     placeholder: faker.helpers.arrayElement(['500', '1500', '2500', '5000']),
   } as const;
 

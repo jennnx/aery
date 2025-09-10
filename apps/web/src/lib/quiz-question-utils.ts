@@ -44,6 +44,7 @@ export function createDefaultQuestion(
       const q = {
         ...base,
         type: 'single',
+        allowCustomInput: false,
         options: [
           { id: `${id}-a`, label: 'Option A' },
           { id: `${id}-b`, label: 'Option B' },
@@ -56,6 +57,7 @@ export function createDefaultQuestion(
         ...base,
         type: 'multi',
         validation: { minSelections: 0, maxSelections: 2 },
+        allowCustomInput: false,
         options: [
           { id: `${id}-1`, label: 'Option 1' },
           { id: `${id}-2`, label: 'Option 2' },
@@ -68,6 +70,7 @@ export function createDefaultQuestion(
         ...base,
         type: 'likert',
         validation: { min: 1, max: 5 },
+        allowCustomInput: false,
       } satisfies Question;
       return q;
     }
@@ -76,6 +79,7 @@ export function createDefaultQuestion(
         ...base,
         type: 'text',
         validation: { minLength: 0, maxLength: 280 },
+        allowCustomInput: true,
       } satisfies Question;
       return q;
     }
@@ -84,6 +88,7 @@ export function createDefaultQuestion(
         ...base,
         type: 'number',
         validation: { minValue: 0, maxValue: 100, integer: false },
+        allowCustomInput: true,
       } satisfies Question;
       return q;
     }

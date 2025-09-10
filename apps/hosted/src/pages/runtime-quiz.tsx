@@ -11,8 +11,8 @@ import {
 import {
   useQuizRuntimeStore,
   getCurrentQuestion,
-  type Answer,
 } from '@/state/use-quiz-runtime';
+import type { Answer } from '@aery/types';
 import ResultStage from '@/components/runtime/result-stage';
 import { ChatContainer } from '@aery/ui/components/chat-container';
 import { ChatMessage } from '@aery/ui/components/chat-message';
@@ -97,17 +97,29 @@ export default function RuntimeQuiz() {
     answer: Answer
   ): string => {
     if (question.type === 'single') {
-      const opt = question.options.find(o => o.id === answer);
-      return opt ? opt.label : String(answer);
+      if (typeof answer === 'object' && 'source' in answer) {
+        if (answer.source === 'option') {
+          const opt = question.options.find(o => o.id === answer.optionId);
+          return opt ? opt.label : answer.optionId;
+        }
+        return answer.text;
+      }
+      return '';
     }
     if (question.type === 'multi') {
-      const selected = new Set(
-        Array.isArray(answer) ? (answer as Array<string>) : []
-      );
-      const labels = question.options
-        .filter(o => selected.has(o.id))
-        .map(o => o.label);
-      return labels.join(', ');
+      if (Array.isArray(answer)) {
+        const labels: Array<string> = [];
+        for (const entry of answer) {
+          if (entry.source === 'option') {
+            const opt = question.options.find(o => o.id === entry.optionId);
+            labels.push(opt ? opt.label : entry.optionId);
+          } else if (entry.source === 'custom') {
+            labels.push(entry.text);
+          }
+        }
+        return labels.join(', ');
+      }
+      return '';
     }
     if (question.type === 'likert') {
       return String(answer);
@@ -166,17 +178,28 @@ export default function RuntimeQuiz() {
       if (q.type === 'likert') {
         setAnswer(currentIndex, Number(opt.id) as unknown as Answer);
       } else {
-        setAnswer(currentIndex, opt.id as unknown as Answer);
+        setAnswer(currentIndex, {
+          source: 'option',
+          optionId: opt.id,
+        } as unknown as Answer);
       }
       next();
     };
 
     const onToggle = (opt: ChatOption) => {
-      const selectedArr = (answers[currentIndex] as Array<string> | null) ?? [];
-      const selectedSet = new Set(selectedArr);
-      if (selectedSet.has(opt.id)) selectedSet.delete(opt.id);
-      else selectedSet.add(opt.id);
-      const nextArr = Array.from(selectedSet);
+      const current = answers[currentIndex];
+      const selectedArr = (Array.isArray(current) ? current : []) as Array<
+        | { source: 'option'; optionId: string }
+        | { source: 'custom'; text: string }
+      >;
+      const exists = selectedArr.some(
+        e => e.source === 'option' && e.optionId === opt.id
+      );
+      const nextArr = exists
+        ? selectedArr.filter(
+            e => !(e.source === 'option' && e.optionId === opt.id)
+          )
+        : [...selectedArr, { source: 'option', optionId: opt.id }];
       setAnswer(
         currentIndex,
         nextArr.length === 0 ? null : (nextArr as unknown as Answer)

@@ -29,7 +29,7 @@ export function BuildPreview({ question }: BuildPreviewProps) {
       </div>
       <ChatContainer
         variant="contained"
-        className="flex h-full flex-1 rounded-xl py-8"
+        className="flex h-full flex-1 rounded-xl px-4 py-8"
         heightClassName="justify-end"
       >
         <QuestionComposer model={model} />

@@ -2,8 +2,12 @@ import { z } from 'zod';
 import type { Question } from '../index';
 
 // Runtime answer types, exported via index.ts
-export type SingleAnswer = string;
-export type MultiAnswer = Array<string>;
+export type SingleAnswer =
+  | { source: 'option'; optionId: string }
+  | { source: 'custom'; text: string };
+export type MultiAnswer = Array<
+  { source: 'option'; optionId: string } | { source: 'custom'; text: string }
+>;
 export type LikertAnswer = number;
 export type TextAnswer = string;
 export type NumberAnswer = number;
@@ -19,6 +23,71 @@ export type AnswerValidation = {
   normalized: Answer | null;
   error?: string;
 };
+
+// Helpers
+type SingleSourceParsed =
+  | { kind: 'invalid' }
+  | { kind: 'option'; value: string }
+  | { kind: 'custom'; value: string };
+
+function coerceSingleSource(value: unknown): SingleSourceParsed {
+  if (
+    value &&
+    typeof value === 'object' &&
+    'source' in (value as Record<string, unknown>)
+  ) {
+    const v = value as {
+      source: 'option' | 'custom';
+      optionId?: string;
+      text?: string;
+    };
+    if (v.source === 'option' && typeof v.optionId === 'string') {
+      return { kind: 'option', value: v.optionId };
+    }
+    if (v.source === 'custom' && typeof v.text === 'string') {
+      return { kind: 'custom', value: v.text };
+    }
+    return { kind: 'invalid' };
+  }
+  return { kind: 'invalid' };
+}
+
+type MultiEntryParsed =
+  | { kind: 'invalid' }
+  | { kind: 'option'; value: string }
+  | { kind: 'custom'; value: string };
+
+function coerceMultiEntry(value: unknown): MultiEntryParsed {
+  if (
+    value &&
+    typeof value === 'object' &&
+    'source' in (value as Record<string, unknown>)
+  ) {
+    const v = value as {
+      source: 'option' | 'custom';
+      optionId?: string;
+      text?: string;
+    };
+    if (v.source === 'option' && typeof v.optionId === 'string') {
+      return { kind: 'option', value: v.optionId };
+    }
+    if (v.source === 'custom' && typeof v.text === 'string') {
+      return { kind: 'custom', value: v.text };
+    }
+    return { kind: 'invalid' };
+  }
+  return { kind: 'invalid' };
+}
+
+function ensureOption(optionIds: Set<string>, optionId: string): string | null {
+  return optionIds.has(optionId) ? optionId : null;
+}
+
+function normalizeCustomText(text: unknown): string | null {
+  if (typeof text !== 'string') return null;
+  const s = text.trim();
+  return s.length > 0 ? s : null;
+}
 
 /**
  * Whether a question can be skipped (recorded as null) according to spec.
@@ -56,16 +125,36 @@ export function validateAnswerForQuestion(
 
   if (q.type === 'single') {
     const optionIds = new Set(q.options.map(o => o.id));
-    const value: unknown = answer;
-    if (typeof value !== 'string')
+    const parsed = coerceSingleSource(answer);
+    if (parsed.kind === 'invalid')
       return { valid: false, normalized: null, error: 'Pick one option' };
-    if (!optionIds.has(value))
+    if (parsed.kind === 'option') {
+      const id = ensureOption(optionIds, parsed.value);
+      if (!id)
+        return {
+          valid: false,
+          normalized: null,
+          error: 'Invalid option selected',
+        };
+      return { valid: true, normalized: { source: 'option', optionId: id } };
+    }
+    // custom text
+    if (!q.allowCustomInput)
       return {
         valid: false,
         normalized: null,
-        error: 'Invalid option selected',
+        error: 'Custom input not allowed',
       };
-    return { valid: true, normalized: value };
+    const s = normalizeCustomText(parsed.value);
+    if (!s) {
+      if (isQuestionSkippable(q)) return { valid: true, normalized: null };
+      return {
+        valid: false,
+        normalized: null,
+        error: 'This question is required',
+      };
+    }
+    return { valid: true, normalized: { source: 'custom', text: s } };
   }
 
   if (q.type === 'multi') {
@@ -97,28 +186,59 @@ export function validateAnswerForQuestion(
         error: `Select at least ${min}`,
       };
     }
-    for (const v of value) {
-      if (typeof v !== 'string' || !optionIds.has(v))
+    const normalizedValues: Array<
+      | { source: 'option'; optionId: string }
+      | { source: 'custom'; text: string }
+    > = [];
+    for (const raw of value) {
+      const entry = coerceMultiEntry(raw);
+      if (entry.kind === 'invalid')
         return {
           valid: false,
           normalized: null,
           error: 'Invalid option in selection',
         };
+      if (entry.kind === 'option') {
+        const id = ensureOption(optionIds, entry.value);
+        if (!id)
+          return {
+            valid: false,
+            normalized: null,
+            error: 'Invalid option in selection',
+          };
+        normalizedValues.push({ source: 'option', optionId: id });
+        continue;
+      }
+      // custom text
+      if (!q.allowCustomInput)
+        return {
+          valid: false,
+          normalized: null,
+          error: 'Custom input not allowed',
+        };
+      const s = normalizeCustomText(entry.value);
+      if (!s)
+        return {
+          valid: false,
+          normalized: null,
+          error: 'Invalid option in selection',
+        };
+      normalizedValues.push({ source: 'custom', text: s });
     }
     // Apply defaults when not provided
-    if (value.length < min)
+    if (normalizedValues.length < min)
       return {
         valid: false,
         normalized: null,
         error: `Select at least ${min}`,
       };
-    if (value.length > max)
+    if (normalizedValues.length > max)
       return {
         valid: false,
         normalized: null,
         error: `Select no more than ${max}`,
       };
-    return { valid: true, normalized: value };
+    return { valid: true, normalized: normalizedValues };
   }
 
   if (q.type === 'likert') {

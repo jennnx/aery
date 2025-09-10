@@ -1,18 +1,5 @@
 import { create } from 'zustand';
-import type { QuizReleasePayload, Question } from '@aery/types';
-
-type SingleAnswer = string;
-type MultiAnswer = Array<string>;
-type LikertAnswer = number;
-type TextAnswer = string;
-type NumberAnswer = number;
-
-export type Answer =
-  | SingleAnswer
-  | MultiAnswer
-  | LikertAnswer
-  | TextAnswer
-  | NumberAnswer;
+import type { QuizReleasePayload, Question, Answer } from '@aery/types';
 
 export type RuntimePhase = 'welcome' | 'inProgress' | 'result';
 
