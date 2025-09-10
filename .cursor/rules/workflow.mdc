@@ -1,0 +1,7 @@
+---
+description: This document describes our coding workflow in-depth. It has crucial guidance on how to create branches, how to commit changes, and push them for review.
+alwaysApply: false
+---
+
+See `docs/development_workflow.md`.
+This is non-negotiable.

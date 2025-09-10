@@ -45,46 +45,6 @@ As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by Sept
   - Chat‑based runtime: AI asks questions conversationally; respondents select from bubbles for choice questions or type free‑text where enabled. Supports back/skip per validation. Lead columns defined in `C.lead` are collected conversationally.
   - Results are computed by an LLM at the end based on all answers and quiz type, then rendered as sanitized Markdown. Submissions/leads persistence is modeled and being wired.
 
-#### Backend (`packages/backend/convex`)
-
-- **Auth**: WorkOS Custom JWT providers (RS256 JWKS). Canonical user identifier is WorkOS `subject` string (`userId`). Convex `users` table stores app preferences only (e.g., `activeBusinessProfileId`, `isOnboarded`). Auth helpers return both `{ userId, convexId }`. Queries/mutations use `requireAuth`; workflows pass explicit `userId`.
-- **HTTP**: Minimal `httpRouter` with `/test` health endpoint; room for webhooks/integrations.
-- **Workflows**: `@convex-dev/workflow` plugged via `convex.config.ts`. Used for:
-  - Business Profiling: classify → research (web tools: Google) → summarize (Gemini) → persist markdown `research` + `summary`. Status transitions stored on `businessProfiles` with cancel support.
-  - Quiz Ideation: fetch profiled business → route `researchPacks` → LLM ideation → persist to `quizIdeations` (append‑only) and surface to UI.
-- **Core entities (schema highlights)**
-  - `users(workosUserId, activeBusinessProfileId?, isOnboarded)` index by WorkOS id.
-  - `businessProfiles(userId, name, websiteUrl?, profilingState/Step, profilingWorkflowId?, research?, summary?, isDeleted)` index by `userId`.
-  - `researchPacks(vertical, businessModel, compiledAt, sources[], statistics[], report)` index by `compiledAt`.
-  - `quizIdeations(userId, businessProfileId, state/step, workflowId?, preferences, result?)` index by `(userId,businessProfileId)`.
-  - `quizzes(title, businessProfileId, userId, slug, createdFromIdeation?, activeReleaseId?)` indexes: by profile, by user, `(userId,businessProfileId)`, by slug, by activeRelease.
-  - `quizDrafts(quizId, updatedAt, updatedBy, payload)` index by `quizId` (enforces 1:1 draft).
-  - `quizReleases(quizId, version, publishedAt, publishedBy, payload)` indexes: by quiz, `(quizId,version)`.
-  - `submissions(quizId, releaseId, createdAt, clientSessionId?, answers[], answersHash, eligibility, result, productPick?, metrics)` multiple time‑ordered indexes.
-  - `leads(quizId, releaseId, submissionId, createdAt, email?, name?, phone?, marketingConsent, privacyLink?, consentAt?)` indexes by quiz+time and submission.
-  - Chat scaffold: `quizChats`, `chatMessages` (AI SDK v5 compatible) for future conversational UX.
-- **Quizzes module**
-  - `queries.getDraft`, `listForActiveProfile`, `listReleasesForQuiz`, `getRuntimeReleaseBySlug` (validates Release before serving).
-  - `mutations.upsertDraft`: validates draft shape (shared Zod), ensures single draft per quiz, canonical equality guard (no timestamp bump on no‑op), avoids publish race.
-  - `mutations.publishDraft`: strict Release validation (`@aery/types`), detects identical content via canonical JSON, computes next version, sets `activeReleaseId`.
-  - `mutations.createMinimalQuiz`: creates `quizzes` + initial `quizDraft` from ideation results; marks user onboarded.
-
-#### Shared Packages
-
-- **`@aery/types`**: Single source of truth for Quiz schemas and validators (Zod). Models: Questions (single/multi/likert/text/number), Logic is a discriminated union by `quizType` across six types (with `eligibility` supporting programmatic rules and optional AI checks), Config (brand color, welcome, lead‑gate placement/consent, loading, optional lead scoring). Provides:
-  - `QuizDraftPayloadSchema` (loose, editor use) vs `QuizReleasePayloadSchema` (strict, runtime). Publish‑time invariants enforce per‑quiz‑type constraints. Legacy result modes and per‑question scoring are removed.
-  - `validateReleasePayload`, `validateSubmissionResult`, `validateAnswerForQuestion`, `isQuestionSkippable`.
-  - Onboarding types (`OnboardingStepDataSchema`).
-- **`@aery/ui`**: Shadcn‑style components (button, dialog, form, tooltip, sidebar, etc.) with Tailwind v4; `cn()` utility (clsx + tailwind‑merge). No backend coupling.
-- **Config packages**: `eslint-config` (flat, file‑scoped rules), `typescript-config` (base/react/next presets) for consistency.
-
-#### Data Flow & Lifecycle
-
-- **Auth bootstrap**: WorkOS session present → `users.queries.authState` returns Convex user summary or `null`. If `null`, `users.mutations.syncUser` creates `users` row and initial `businessProfiles` row, and sets active profile.
-- **Onboarding → Ideation**: UI posts preferences → workflow runs async → UI polls `quizIdeations` row until `success` → user accepts a concept → `createMinimalQuiz` + blank draft seeded with chosen mode.
-- **Editor Draft → Publish → Release → Activate**: Single draft per quiz; publish validates mode‑specific invariants (e.g., scoring for static, prompts for AI modes, lead‑gate index bounds) and emits versioned immutable Release; activation is implicit on publish unless a specific release is manually activated.
-- **Runtime**: Loads active Release by slug; validates payload; orchestrates chat‑based questioning; computes result with LLM at end (per quiz type); places lead‑gate per config; renders sanitized Markdown result. Submissions, eligibility evaluation, and lead storage are modeled; wiring is in progress.
-
 #### Security, Reliability, and Decisions
 
 - **Auth**: Custom JWT (WorkOS) with RS256; canonical `userId` is WorkOS subject across non‑`users` docs; Convex `Id<'users'>` used for direct references only.
@@ -92,14 +52,6 @@ As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by Sept
 - **Workflows**: Long‑running work isolated; steps call `internal` queries/mutations only; explicit status fields enable idempotent UI polling; cancellation supported.
 - **Draft/Release immutability**: 1:1 draft per quiz (index + unique), releases append‑only; canonical JSON equality prevents accidental duplicate releases; publish guard with `expectedUpdatedAt` prevents races with autosave.
 - **Performance/UX**: Debounced local saves, delayed cloud saves, clear save/publish toasts, skeletons for loading, no progress numerator in runtime (intentional).
-
-#### Notable Gaps / Where to dig in next
-
-- Runtime result computation (AI‑Predefined routing, AI‑Generated content) and persistence of `submissions`/`leads` are stubbed; types and tables exist.
-- Security hardening for hosted Markdown rendering (sanitization/allowlist) should precede GA.
-- ResearchPacks ingestion/update pipeline exists (script + queries); routing/ideation actions depend on LLM providers’ availability and cost controls.
-- Analytics/instrumentation hooks outlined in docs but not wired in code paths yet.
-- A looooot more to come.
 
 #### Key Files to Start From
 
