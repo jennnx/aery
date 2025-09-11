@@ -30,54 +30,23 @@ type SingleSourceParsed =
   | { kind: 'option'; value: string }
   | { kind: 'custom'; value: string };
 
+// Zod schemas for answer shapes to replace manual shape checks
+const SingleAnswerZ = z.discriminatedUnion('source', [
+  z.object({ source: z.literal('option'), optionId: z.string() }),
+  z.object({ source: z.literal('custom'), text: z.string() }),
+]);
+
 function coerceSingleSource(value: unknown): SingleSourceParsed {
-  if (
-    value &&
-    typeof value === 'object' &&
-    'source' in (value as Record<string, unknown>)
-  ) {
-    const v = value as {
-      source: 'option' | 'custom';
-      optionId?: string;
-      text?: string;
-    };
-    if (v.source === 'option' && typeof v.optionId === 'string') {
-      return { kind: 'option', value: v.optionId };
-    }
-    if (v.source === 'custom' && typeof v.text === 'string') {
-      return { kind: 'custom', value: v.text };
-    }
-    return { kind: 'invalid' };
-  }
-  return { kind: 'invalid' };
+  const parsed = SingleAnswerZ.safeParse(value);
+  if (!parsed.success) return { kind: 'invalid' };
+  const a = parsed.data;
+  return a.source === 'option'
+    ? { kind: 'option', value: a.optionId }
+    : { kind: 'custom', value: a.text };
 }
 
-type MultiEntryParsed =
-  | { kind: 'invalid' }
-  | { kind: 'option'; value: string }
-  | { kind: 'custom'; value: string };
-
-function coerceMultiEntry(value: unknown): MultiEntryParsed {
-  if (
-    value &&
-    typeof value === 'object' &&
-    'source' in (value as Record<string, unknown>)
-  ) {
-    const v = value as {
-      source: 'option' | 'custom';
-      optionId?: string;
-      text?: string;
-    };
-    if (v.source === 'option' && typeof v.optionId === 'string') {
-      return { kind: 'option', value: v.optionId };
-    }
-    if (v.source === 'custom' && typeof v.text === 'string') {
-      return { kind: 'custom', value: v.text };
-    }
-    return { kind: 'invalid' };
-  }
-  return { kind: 'invalid' };
-}
+const MultiAnswerEntryZ = SingleAnswerZ;
+const MultiAnswerArrayZ = z.array(MultiAnswerEntryZ);
 
 function ensureOption(optionIds: Set<string>, optionId: string): string | null {
   return optionIds.has(optionId) ? optionId : null;
@@ -159,8 +128,8 @@ export function validateAnswerForQuestion(
 
   if (q.type === 'multi') {
     const optionIds = new Set(q.options.map(o => o.id));
-    const value: unknown = answer;
-    if (!Array.isArray(value))
+    const parsedArray = MultiAnswerArrayZ.safeParse(answer);
+    if (!parsedArray.success)
       return {
         valid: false,
         normalized: null,
@@ -172,7 +141,7 @@ export function validateAnswerForQuestion(
       q.options.length,
       Math.max(min, Number(q.validation?.maxSelections ?? q.options.length))
     );
-    if (value.length === 0) {
+    if (parsedArray.data.length === 0) {
       if (q.required)
         return {
           valid: false,
@@ -190,16 +159,9 @@ export function validateAnswerForQuestion(
       | { source: 'option'; optionId: string }
       | { source: 'custom'; text: string }
     > = [];
-    for (const raw of value) {
-      const entry = coerceMultiEntry(raw);
-      if (entry.kind === 'invalid')
-        return {
-          valid: false,
-          normalized: null,
-          error: 'Invalid option in selection',
-        };
-      if (entry.kind === 'option') {
-        const id = ensureOption(optionIds, entry.value);
+    for (const raw of parsedArray.data) {
+      if (raw.source === 'option') {
+        const id = ensureOption(optionIds, raw.optionId);
         if (!id)
           return {
             valid: false,
@@ -216,7 +178,7 @@ export function validateAnswerForQuestion(
           normalized: null,
           error: 'Custom input not allowed',
         };
-      const s = normalizeCustomText(entry.value);
+      const s = normalizeCustomText(raw.text);
       if (!s)
         return {
           valid: false,
@@ -242,28 +204,24 @@ export function validateAnswerForQuestion(
   }
 
   if (q.type === 'likert') {
-    const value: unknown = answer;
-    if (typeof value !== 'number' || !Number.isFinite(value))
-      return { valid: false, normalized: null, error: 'Choose a number' };
     const min = Number(q.validation?.min ?? 1);
     const max = Number(q.validation?.max ?? 5);
-    if (!Number.isInteger(value))
-      return { valid: false, normalized: null, error: 'Must be an integer' };
-    if (value < min || value > max)
+    const LikertZ = z.number().int().min(min).max(max);
+    const parsed = LikertZ.safeParse(answer);
+    if (!parsed.success)
       return {
         valid: false,
         normalized: null,
         error: `Must be between ${min} and ${max}`,
       };
-    return { valid: true, normalized: value };
+    return { valid: true, normalized: parsed.data };
   }
 
   if (q.type === 'text') {
-    const value: unknown = answer;
-    if (typeof value !== 'string')
+    if (typeof answer !== 'string')
       return { valid: false, normalized: null, error: 'Enter text' };
     // Normalize empty (or whitespace-only) to null for optional questions
-    const s = value.trim();
+    const s = answer.trim();
     if (s.length === 0) {
       if (isQuestionSkippable(q)) return { valid: true, normalized: null };
       return {
@@ -272,61 +230,41 @@ export function validateAnswerForQuestion(
         error: 'This question is required',
       };
     }
+    let TextZ = z.string();
     const minLength = q.validation?.minLength;
     const maxLength = q.validation?.maxLength;
     const pattern = q.validation?.pattern;
-    if (minLength !== undefined && s.length < minLength)
-      return {
-        valid: false,
-        normalized: null,
-        error: `Must be at least ${minLength} characters`,
-      };
-    if (maxLength !== undefined && s.length > maxLength)
-      return {
-        valid: false,
-        normalized: null,
-        error: `Must be at most ${maxLength} characters`,
-      };
+    if (minLength !== undefined) TextZ = TextZ.min(minLength);
+    if (maxLength !== undefined) TextZ = TextZ.max(maxLength);
     if (pattern) {
-      let re: RegExp;
       try {
-        // Anchor to full match to avoid unintended substring matches
-        re = new RegExp(`^(?:${pattern})$`);
+        const re = new RegExp(`^(?:${pattern})$`);
+        TextZ = TextZ.regex(re, 'Does not match required format');
       } catch {
         return { valid: false, normalized: null, error: 'Invalid pattern' };
       }
-      if (!re.test(s))
-        return {
-          valid: false,
-          normalized: null,
-          error: 'Does not match required format',
-        };
     }
-    return { valid: true, normalized: s };
+    const parsed = TextZ.safeParse(s);
+    if (!parsed.success) {
+      const first = parsed.error.issues[0];
+      const msg = first?.message ?? 'Invalid text';
+      return { valid: false, normalized: null, error: msg };
+    }
+    return { valid: true, normalized: parsed.data };
   }
 
   if (q.type === 'number') {
-    const value: unknown = answer;
-    if (typeof value !== 'number' || !Number.isFinite(value))
-      return { valid: false, normalized: null, error: 'Enter a number' };
     const minValue = q.validation?.minValue;
     const maxValue = q.validation?.maxValue;
     const integer = Boolean(q.validation?.integer);
-    if (minValue !== undefined && value < minValue)
-      return {
-        valid: false,
-        normalized: null,
-        error: `Must be at least ${minValue}`,
-      };
-    if (maxValue !== undefined && value > maxValue)
-      return {
-        valid: false,
-        normalized: null,
-        error: `Must be at most ${maxValue}`,
-      };
-    if (integer && !Number.isInteger(value))
-      return { valid: false, normalized: null, error: 'Must be an integer' };
-    return { valid: true, normalized: value };
+    let NumberZ = z.number().finite();
+    if (minValue !== undefined) NumberZ = NumberZ.min(minValue);
+    if (maxValue !== undefined) NumberZ = NumberZ.max(maxValue);
+    if (integer) NumberZ = NumberZ.int();
+    const parsed = NumberZ.safeParse(answer);
+    if (!parsed.success)
+      return { valid: false, normalized: null, error: 'Enter a number' };
+    return { valid: true, normalized: parsed.data };
   }
 
   // Fallback (should never hit with current union)

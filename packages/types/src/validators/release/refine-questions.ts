@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { isRecord } from './_shared';
 
 // Cross-question validations for Release payload
 // - Unique question ids across Q
@@ -12,11 +11,17 @@ export function refineQuestions(
 
   // Unique question ids across Q
   const seenQuestionIds = new Set<string>();
+  // Minimal schemas to avoid circular imports
+  const LocalQuestionIdZ = z.object({ id: z.string() });
+  const LocalChoiceQuestionZ = z.object({
+    type: z.enum(['single', 'multi']),
+    options: z.array(z.object({ id: z.string() })),
+  });
   for (let i = 0; i < val.Q.length; i++) {
     const q = val.Q[i];
-    if (!isRecord(q)) continue;
-    const qId = typeof q.id === 'string' ? q.id : undefined;
-    if (!qId) continue;
+    const idParsed = LocalQuestionIdZ.safeParse(q);
+    if (!idParsed.success) continue;
+    const qId = idParsed.data.id;
     if (seenQuestionIds.has(qId)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -28,27 +33,20 @@ export function refineQuestions(
     }
 
     // Unique option ids within each single/multi question
-    const qType = typeof q.type === 'string' ? q.type : undefined;
-    const options = Array.isArray(q.options)
-      ? (q.options as ReadonlyArray<unknown>)
-      : undefined;
-    if ((qType === 'single' || qType === 'multi') && options) {
+    const choiceParsed = LocalChoiceQuestionZ.safeParse(q);
+    if (choiceParsed.success) {
       const seenOptionIds = new Set<string>();
-      for (let j = 0; j < options.length; j++) {
-        const opt = options[j];
-        if (!isRecord(opt)) continue;
-        const optId = typeof opt.id === 'string' ? opt.id : undefined;
-        if (!optId) continue;
-        if (seenOptionIds.has(optId)) {
+      choiceParsed.data.options.forEach((opt, j) => {
+        if (seenOptionIds.has(opt.id)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ['Q', i, 'options', j, 'id'],
-            message: `duplicate option id '${optId}'`,
+            message: `duplicate option id '${opt.id}'`,
           });
         } else {
-          seenOptionIds.add(optId);
+          seenOptionIds.add(opt.id);
         }
-      }
+      });
     }
   }
 }
