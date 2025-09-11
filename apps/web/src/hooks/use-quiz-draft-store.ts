@@ -38,11 +38,15 @@ export const useQuizDraftStore = create<DraftStore>()(
 );
 
 // Derived selector: memoized selected question combining editor + draft stores
-export function useSelectedQuestion(): Question | null {
+export function useSelectedQuestion(): {
+  question: Question;
+  index: number;
+} | null {
   const questions = useQuizDraftStore(s => s.draft?.Q ?? []);
   const selectedId = useEditorStore(s => s.selectedQuestionId);
-  return useMemo(
-    () => questions.find(q => q.id === selectedId) ?? null,
-    [questions, selectedId]
-  );
+  return useMemo(() => {
+    const selectedIndex = questions.findIndex(q => q.id === selectedId);
+    if (selectedIndex === -1) return null;
+    return { question: questions[selectedIndex]!, index: selectedIndex };
+  }, [questions, selectedId]);
 }
