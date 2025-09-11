@@ -59,7 +59,7 @@ export function QuestionPrompt({ question }: QuestionPromptProps) {
         }}
       >
         <div className="flex w-full items-center gap-1">
-          <span className="truncate text-lg leading-snug font-medium">
+          <span className="text-lg leading-snug font-medium break-words">
             {initialValue}
           </span>
           {question.required && (

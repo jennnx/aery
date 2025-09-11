@@ -22,8 +22,8 @@ export function BuildCanvas({
   const isMulti = q.type === 'multi';
   const isLikert = q.type === 'likert';
   return (
-    <div className="flex h-full w-full justify-between gap-8 md:gap-16">
-      <div className="mx-auto h-full max-w-3xl flex-1">
+    <div className="flex h-full w-full justify-between gap-4 md:gap-8 lg:gap-16">
+      <div className="mx-auto h-full max-w-sm flex-1 overflow-auto md:max-w-xl xl:max-w-2xl">
         {/* Editor & Configuration */}
         <div className="h-full space-y-2">
           <div className="text-muted-foreground mb-2 text-xs font-medium tracking-wide">
