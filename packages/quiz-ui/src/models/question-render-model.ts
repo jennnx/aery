@@ -17,19 +17,10 @@ export type QuestionRenderModel = {
   canSkip: boolean;
   disabled?: boolean;
   allowTyping?: boolean;
+  scale?: { min: number; max: number; leftLabel?: string; rightLabel?: string };
 };
 
-export function buildLikertOptions(
-  min: number,
-  max: number
-): Array<{ id: string; label: string }> {
-  const options: Array<{ id: string; label: string }> = [];
-  for (let n = min; n <= max; n += 1) {
-    const id = String(n);
-    options.push({ id, label: id });
-  }
-  return options;
-}
+// buildLikertOptions removed; Likert now renders as a scale + numeric input
 
 function buildBase(prompt: string, hint: string | undefined) {
   return { prompt, hint };
@@ -146,28 +137,31 @@ function buildLikert(
 ): QuestionRenderModel {
   const min = question.validation?.min ?? 1;
   const max = question.validation?.max ?? 5;
-  // Determine selected option from current answer when valid
-  let selectedId: string | null = null;
-  if (typeof answer === 'number' && Number.isInteger(answer)) {
-    if (answer >= min && answer <= max) {
-      selectedId = String(answer);
-    }
-  }
-  const options = buildLikertOptions(min, max).map(o => ({
-    id: o.id,
-    label: o.label,
-    selected: selectedId === o.id,
-  }));
-  const canSubmit = selectedId !== null || allowSkip;
+  const valueStr =
+    typeof answer === 'number' || typeof answer === 'string'
+      ? String(answer)
+      : '';
+  const trimmed = valueStr.trim();
+  const n = Number(trimmed);
+  const canSubmit =
+    allowSkip || (trimmed.length > 0 && Number.isFinite(n) && n >= min && n <= max);
   return {
     kind: 'likert',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
-    options,
-    input: { value: '', placeholder: 'Type your answer' },
+    input: {
+      value: valueStr,
+      placeholder: `Enter a number between ${min} and ${max}`,
+    },
+    scale: {
+      min,
+      max,
+      leftLabel: question.leftLabel,
+      rightLabel: question.rightLabel,
+    },
     canSubmit,
     canSkip: allowSkip,
     disabled: Boolean(disabled),
-    allowTyping: false,
+    allowTyping: !disabled,
   };
 }
 

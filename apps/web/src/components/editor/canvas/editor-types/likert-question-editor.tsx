@@ -10,6 +10,8 @@ export function LikertQuestionEditor({
 }) {
   const setLikertMin = useQuizDraftStore(s => s.setLikertMin);
   const setLikertMax = useQuizDraftStore(s => s.setLikertMax);
+  const setLeft = useQuizDraftStore(s => s.setLikertLeftLabel);
+  const setRight = useQuizDraftStore(s => s.setLikertRightLabel);
   const rawMin = question.validation?.min ?? 1;
   const rawMax = question.validation?.max ?? 5;
   const start = Math.min(rawMin, rawMax);
@@ -63,9 +65,31 @@ export function LikertQuestionEditor({
           </div>
         ))}
       </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Label className="mb-2 block text-sm font-medium">Left Label</Label>
+          <Input
+            type="text"
+            value={question.leftLabel ?? ''}
+            placeholder="e.g., Strongly Disagree"
+            maxLength={64}
+            onChange={e => setLeft(question.id, e.target.value.trimStart())}
+          />
+        </div>
+        <div>
+          <Label className="mb-2 block text-sm font-medium">Right Label</Label>
+          <Input
+            type="text"
+            value={question.rightLabel ?? ''}
+            placeholder="e.g., Strongly Agree"
+            maxLength={64}
+            onChange={e => setRight(question.id, e.target.value.trimStart())}
+          />
+        </div>
+      </div>
       <div className="mt-2 flex justify-between text-xs text-gray-500">
-        <span>Strongly Disagree</span>
-        <span>Strongly Agree</span>
+        <span>{question.leftLabel ?? 'Left'}</span>
+        <span>{question.rightLabel ?? 'Right'}</span>
       </div>
     </div>
   );

@@ -42,7 +42,7 @@ export default function RuntimeQuiz() {
   const next = useQuizRuntimeStore(s => s.next);
   const back = useQuizRuntimeStore(s => s.back);
 
-  // Local UI state for text/number input of the current question
+  // Local UI state for text/number/likert input of the current question
   const [inputRaw, setInputRaw] = React.useState<string>('');
 
   const currentQuestion: Question | null = React.useMemo(() => {
@@ -53,7 +53,8 @@ export default function RuntimeQuiz() {
   React.useEffect(() => {
     if (
       currentQuestion?.type === 'text' ||
-      currentQuestion?.type === 'number'
+      currentQuestion?.type === 'number' ||
+      currentQuestion?.type === 'likert'
     ) {
       const existing = answers[currentIndex];
       setInputRaw(
@@ -175,15 +176,11 @@ export default function RuntimeQuiz() {
     });
 
     const onPick = (opt: ChatOption) => {
-      if (q.type === 'likert') {
-        setAnswer(currentIndex, Number(opt.id) as unknown as Answer);
-      } else {
-        setAnswer(currentIndex, {
-          source: 'option',
-          optionId: opt.id,
-        } as unknown as Answer);
+      if (q.type === 'single') {
+        const ans: Answer = { source: 'option', optionId: opt.id } as const;
+        setAnswer(currentIndex, ans);
+        next();
       }
-      next();
     };
 
     const onToggle = (opt: ChatOption) => {
@@ -223,7 +220,7 @@ export default function RuntimeQuiz() {
         next();
         return;
       }
-      if (q.type === 'number') {
+      if (q.type === 'number' || q.type === 'likert') {
         if (inputRaw.trim() === '') {
           if (allowSkip) next();
           return;

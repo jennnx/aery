@@ -75,6 +75,8 @@ export type QuestionsSliceActions = {
   setMaxSelections: (questionId: string, value: number) => void;
   setLikertMin: (questionId: string, value: number) => void;
   setLikertMax: (questionId: string, value: number) => void;
+  setLikertLeftLabel: (questionId: string, label: string) => void;
+  setLikertRightLabel: (questionId: string, label: string) => void;
   setTextMinLength: (questionId: string, value: number) => void;
   setTextMaxLength: (questionId: string, value: number) => void;
   setTextPattern: (questionId: string, pattern: string | undefined) => void;
@@ -215,6 +217,8 @@ export const createQuestionsSlice = <
             type: 'likert',
             validation: { min: 1, max: 5 },
             allowCustomInput: false,
+            leftLabel: 'Strongly Disagree',
+            rightLabel: 'Strongly Agree',
           };
         } else if (target === 'text') {
           (draft.Q ?? [])[idx] = {
@@ -309,6 +313,22 @@ export const createQuestionsSlice = <
           Math.min(Math.floor(q.validation?.min ?? 1), max)
         );
         q.validation = { ...q.validation, min, max };
+      });
+    },
+
+    setLikertLeftLabel: (questionId, label) => {
+      withQuestion(questionId, q => {
+        if (!isLikert(q)) return;
+        const v = label.trim();
+        q.leftLabel = v.length ? v : undefined;
+      });
+    },
+
+    setLikertRightLabel: (questionId, label) => {
+      withQuestion(questionId, q => {
+        if (!isLikert(q)) return;
+        const v = label.trim();
+        q.rightLabel = v.length ? v : undefined;
       });
     },
 

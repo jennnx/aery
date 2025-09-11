@@ -71,6 +71,8 @@ export function createDefaultQuestion(
         type: 'likert',
         validation: { min: 1, max: 5 },
         allowCustomInput: false,
+        leftLabel: 'Strongly Disagree',
+        rightLabel: 'Strongly Agree',
       } satisfies Question;
       return q;
     }

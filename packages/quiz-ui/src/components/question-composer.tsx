@@ -8,7 +8,7 @@ import { ChatMessage } from '@aery/ui/components/chat-message';
 
 export type QuestionComposerProps = {
   model: QuestionRenderModel;
-  onPick?: (opt: ChatOption) => void; // single/likert pick
+  onPick?: (opt: ChatOption) => void; // single pick
   onToggle?: (opt: ChatOption) => void; // multi toggle
   onInputChange?: (value: string) => void; // text/number input
   onSubmit?: () => void;
@@ -187,21 +187,34 @@ export function QuestionComposer(props: QuestionComposerProps) {
   };
 
   const renderLikert = () => {
-    const handlePick = (opt: ChatOption) => {
-      if (disabled) return;
-      onPick?.(opt);
-    };
     const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
+    const min = model.scale?.min ?? 1;
+    const max = model.scale?.max ?? 5;
+    const left = model.scale?.leftLabel ?? 'Left';
+    const right = model.scale?.rightLabel ?? 'Right';
+    const MAX_TICKS = 11;
+    const total = Math.max(0, max - min + 1);
+    const tickCount = Math.min(MAX_TICKS, total);
+    const step = tickCount > 1 ? (max - min) / (tickCount - 1) : 0;
+    const values = Array.from({ length: tickCount }, (_, i) =>
+      Math.round((min + i * step) * 100) / 100
+    );
     return (
       <div className="space-y-3">
-        <OptionsBlock
-          options={model.options ?? []}
-          onSelect={handlePick}
-          disabled={disabled}
-          orientation="grid"
-          selectedIds={selectedIds}
-        />
+        <div className="flex items-center justify-between">
+          {values.map(v => (
+            <div key={v} className="flex flex-col items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-gray-300">
+                <span className="text-sm">{v}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-1 flex justify-between text-xs text-gray-500">
+          <span>{left}</span>
+          <span>{right}</span>
+        </div>
         <AnswerInput
           value={model.input?.value ?? ''}
           placeholder={model.input?.placeholder}

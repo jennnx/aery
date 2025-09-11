@@ -177,20 +177,20 @@ const LikertQuestionSchema = QuestionBaseSchema.extend({
     })
     .superRefine((v, ctx) => {
       if (v.min !== undefined) {
-        if (!(v.min >= 1 && v.min <= 5)) {
+        if (!(v.min >= 1)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ['min'],
-            message: 'Likert min must be within [1,5]',
+            message: 'Likert min must be >= 1',
           });
         }
       }
       if (v.max !== undefined) {
-        if (!(v.max >= 1 && v.max <= 5)) {
+        if (!(v.max >= 1)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ['max'],
-            message: 'Likert max must be within [1,5]',
+            message: 'Likert max must be >= 1',
           });
         }
       }
@@ -201,9 +201,34 @@ const LikertQuestionSchema = QuestionBaseSchema.extend({
           message: 'Likert max must be >= min',
         });
       }
+      if (
+        v.min !== undefined &&
+        v.max !== undefined &&
+        v.max - v.min > 10
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['max'],
+          message: 'Likert range must be ≤ 11 points',
+        });
+      }
     })
     .default({}),
   allowCustomInput: z.boolean().default(false),
+  leftLabel: z
+    .string()
+    .max(64)
+    .refine(s => /\S/.test(s), {
+      message: 'leftLabel must contain at least one non-whitespace character',
+    })
+    .optional(),
+  rightLabel: z
+    .string()
+    .max(64)
+    .refine(s => /\S/.test(s), {
+      message: 'rightLabel must contain at least one non-whitespace character',
+    })
+    .optional(),
 });
 
 // Text question

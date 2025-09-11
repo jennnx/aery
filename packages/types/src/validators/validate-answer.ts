@@ -206,7 +206,7 @@ export function validateAnswerForQuestion(
   if (q.type === 'likert') {
     const min = Number(q.validation?.min ?? 1);
     const max = Number(q.validation?.max ?? 5);
-    const LikertZ = z.number().int().min(min).max(max);
+    const LikertZ = z.number().finite().min(min).max(max);
     const parsed = LikertZ.safeParse(answer);
     if (!parsed.success)
       return {

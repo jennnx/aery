@@ -54,6 +54,8 @@ export function generateSampleQuestions(): Array<Question> {
     required: true,
     validation: { min: 1, max: 5 },
     allowCustomInput: false,
+    leftLabel: 'Not at all',
+    rightLabel: 'Very likely',
   };
 
   const q4: Question = {
