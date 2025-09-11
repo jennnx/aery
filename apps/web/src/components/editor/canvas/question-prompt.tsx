@@ -46,7 +46,7 @@ export function QuestionPrompt({ question }: QuestionPromptProps) {
   if (!editing) {
     return (
       <div
-        className="hover:ring-muted-foreground/30 focus:ring-muted-foreground/30 relative -ml-4 flex min-h-[44px] items-center rounded-lg p-4 ring-1 ring-transparent hover:cursor-pointer focus:outline-none"
+        className="hover:bg-muted hover:ring-muted-foreground/30 focus:ring-muted-foreground/30 relative -ml-4 flex min-h-[44px] items-center rounded-lg p-4 ring-1 ring-transparent hover:cursor-pointer focus:outline-none"
         onClick={() => setEditing(true)}
         role="button"
         aria-label="Edit question title"

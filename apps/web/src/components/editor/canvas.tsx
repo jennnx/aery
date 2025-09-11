@@ -12,7 +12,7 @@ export default function Canvas() {
 
   return (
     <Card className="flex flex-1 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
-      <div className="flex flex-1 items-start overflow-auto p-6 md:p-12">
+      <div className="flex flex-1 items-start overflow-auto p-6 md:py-12">
         {isLeads ? (
           <div className="text-sm text-gray-500">
             Lead collection happens automatically during chat.

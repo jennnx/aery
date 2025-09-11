@@ -58,6 +58,8 @@ export type LogicSliceActions = {
     patch: Partial<EligibilityQuestionOverrideRule>
   ) => void;
   removeEligibilityRule: (questionId: string, ruleIndex: number) => void;
+  // Cascade cleanup
+  cleanupReferencesToQuestion: (questionId: string) => void;
 };
 
 /**
@@ -72,6 +74,7 @@ export const createLogicSlice = <TState extends SliceStoreBase>(
   ...createDiagnosticActions(set),
   ...createEligibilityActions(set),
   ...createAssessmentBenchmarkActions(set),
+  ...createCleanupActions(set),
 });
 
 // ---- General logic actions (type switching/reset) ----
@@ -470,4 +473,59 @@ function createAssessmentBenchmarkActions<TState extends SliceStoreBase>(
     | 'setSynthesisPrompt'
     | 'setOutputTemplate'
   >;
+}
+
+// ---- Cleanup actions ----
+function createCleanupActions<TState extends SliceStoreBase>(
+  set: SliceSet<TState>
+) {
+  return {
+    cleanupReferencesToQuestion: (questionId: string) => {
+      mutateDraft(set, (state, d) => {
+        // Clean up question option references (outcomeId, shortCircuit)
+        // This handles cases where options in other questions might reference outcomes
+        // that were tied to the deleted question
+        if (d.Q) {
+          d.Q = d.Q.map(q => {
+            if (q.type !== 'single' && q.type !== 'multi') return q;
+            const options = (q.options ?? []).map(opt => {
+              // Note: We don't directly remove outcomeId references here since
+              // outcomeId typically points to logic outcomes, not question IDs.
+              // However, we could add logic here if needed for specific use cases.
+              return opt;
+            });
+            return { ...q, options };
+          });
+        }
+
+        // Clean up eligibility question overrides
+        if (d.L?.quizType === 'eligibility') {
+          const currentL = d.L;
+          const questionOverrides = (currentL.questionOverrides ?? []).filter(
+            override => override.questionId !== questionId
+          );
+          state.draft = {
+            ...d,
+            L: { ...currentL, questionOverrides },
+          };
+        }
+
+        // Clean up assessment benchmark question associations
+        if (d.L?.quizType === 'assessment-benchmark') {
+          type AssessmentBenchmarkLDraft = Extract<
+            QuizDraftPayload['L'],
+            { quizType: 'assessment-benchmark' }
+          >;
+          const L = d.L as AssessmentBenchmarkLDraft;
+          const benchmarks = (L.benchmarks ?? []).map(benchmark => ({
+            ...benchmark,
+            associatedQuestions: (benchmark.associatedQuestions ?? []).filter(
+              id => id !== questionId
+            ),
+          }));
+          state.draft = { ...d, L: { ...L, benchmarks } };
+        }
+      });
+    },
+  } satisfies Pick<LogicSliceActions, 'cleanupReferencesToQuestion'>;
 }

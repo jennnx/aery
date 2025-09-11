@@ -49,8 +49,10 @@ export type QuestionsSliceActions = {
   addQuestion: (
     kind: 'single' | 'multi' | 'likert' | 'text' | 'number'
   ) => string | null;
+  removeQuestion: (questionId: string) => string | null;
   updatePrompt: (questionId: string, prompt: string) => void;
   setOptional: (questionId: string, optional: boolean) => void;
+  setHintText: (questionId: string, hintText: string | null) => void;
   updateQuestionType: (
     questionId: string,
     target: 'single' | 'multi' | 'likert' | 'text' | 'number',
@@ -127,6 +129,19 @@ export const createQuestionsSlice = <
       return id;
     },
 
+    removeQuestion: questionId => {
+      let removedId: string | null = null;
+      mutateDraft(set, (state, draft) => {
+        const list = draft.Q ?? [];
+        const questionExists = list.some(q => q.id === questionId);
+        if (questionExists) {
+          removedId = questionId;
+          draft.Q = list.filter(q => q.id !== questionId);
+        }
+      });
+      return removedId;
+    },
+
     updatePrompt: (questionId, prompt) => {
       withQuestion(questionId, q => {
         q.prompt = prompt;
@@ -136,6 +151,12 @@ export const createQuestionsSlice = <
     setOptional: (questionId, optional) => {
       withQuestion(questionId, q => {
         q.required = !optional;
+      });
+    },
+
+    setHintText: (questionId, hintText) => {
+      withQuestion(questionId, q => {
+        q.hintText = hintText ?? undefined;
       });
     },
 

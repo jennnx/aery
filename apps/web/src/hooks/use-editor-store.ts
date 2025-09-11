@@ -27,6 +27,7 @@ type EditorUiActions = {
   jumpToLeads: () => void;
   focusLogicResults: () => void;
   focusLogicQuestion: (id: string) => void;
+  clearSelectionIfMatches: (id: string) => void;
 };
 
 export type EditorStore = EditorUiState & EditorUiActions;
@@ -56,4 +57,13 @@ export const useEditorStore = create<EditorStore>(set => ({
     set({ activeTab: 'logic', logicFocus: { kind: 'results' } as const }),
   focusLogicQuestion: id =>
     set({ activeTab: 'logic', logicFocus: { kind: 'question', id } as const }),
+  clearSelectionIfMatches: id =>
+    set(state => ({
+      selectedQuestionId:
+        state.selectedQuestionId === id ? null : state.selectedQuestionId,
+      logicFocus:
+        state.logicFocus?.kind === 'question' && state.logicFocus.id === id
+          ? null
+          : state.logicFocus,
+    })),
 }));

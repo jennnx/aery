@@ -17,7 +17,10 @@ export type DraftStoreState = CoreSliceState;
 export type DraftStoreActions = CoreSliceActions &
   QuestionsSliceActions &
   LeadSliceActions &
-  LogicSliceActions;
+  LogicSliceActions & {
+    // Enhanced actions that coordinate between slices
+    removeQuestionWithCleanup: (questionId: string) => string | null;
+  };
 
 type DraftStore = DraftStoreState & DraftStoreActions;
 
@@ -27,11 +30,25 @@ export const useQuizDraftStore = create<DraftStore>()(
     ...(() => {
       const S = set as SliceSet<DraftStore>;
       const G = get as SliceGet<DraftStore>;
-      return {
+      const slices = {
         ...createCoreSlice(S, G),
         ...createQuestionsSlice<DraftStore>(S, G),
         ...createLeadSlice(S),
         ...createLogicSlice(S),
+      };
+      return {
+        ...slices,
+        // Enhanced action that coordinates question removal with cleanup
+        removeQuestionWithCleanup: (questionId: string) => {
+          const removedId = slices.removeQuestion(questionId);
+          if (removedId) {
+            // Clean up logic references to the removed question
+            slices.cleanupReferencesToQuestion(removedId);
+            // Clear editor selection if it matches the removed question
+            useEditorStore.getState().clearSelectionIfMatches(removedId);
+          }
+          return removedId;
+        },
       };
     })(),
   }))

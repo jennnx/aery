@@ -49,7 +49,8 @@ export function getUIOptionByValue(
   if (!UI_QUESTION_TYPE_OPTIONS.length) {
     throw new Error('UI_QUESTION_TYPE_OPTIONS array cannot be empty');
   }
-  return found ?? UI_QUESTION_TYPE_OPTIONS[0];
+  const [first] = UI_QUESTION_TYPE_OPTIONS;
+  return found ?? first!;
 }
 
 export function coerceToUIValue(value: BackendQuestionType): UIQuestionType {

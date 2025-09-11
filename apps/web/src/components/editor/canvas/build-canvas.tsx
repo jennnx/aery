@@ -7,6 +7,97 @@ import { NumberQuestionEditor } from './editor-types/number-question-editor';
 import { BuildPreview } from './build-preview';
 import { QuestionPrompt } from './question-prompt';
 import { QuestionTypeSelector } from '@/components/editor/question-type-selector';
+import { Label } from '@aery/ui/components/label';
+import { Input } from '@aery/ui/components/input';
+import SettingsSwitch from '@/components/common/settings-switch';
+import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+
+function CommonHeader({ q, index }: { q: Question; index: number }) {
+  return (
+    <div>
+      <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide">{`Question ${index + 1}`}</div>
+      <QuestionPrompt question={q} />
+    </div>
+  );
+}
+
+export function AnswerSection({ q }: { q: Question }) {
+  return (
+    <div className="space-y-8">
+      {/* Question Settings */}
+      <section
+        aria-labelledby="question-settings-heading"
+        className="space-y-4"
+      >
+        <h3 id="question-settings-heading" className="text-base font-semibold">
+          Question Settings
+        </h3>
+        <div className="space-y-3">
+          {/* Question Type row */}
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-medium">Question Type</Label>
+            <QuestionTypeSelector question={q} />
+          </div>
+
+          {/* Enable Hint row */}
+          <EnableHintRow q={q} />
+        </div>
+      </section>
+
+      {/* Answer Settings */}
+      <section aria-labelledby="answer-settings-heading" className="space-y-4">
+        <h3 id="answer-settings-heading" className="text-base font-semibold">
+          Configure Answer
+        </h3>
+        {(() => {
+          switch (q.type) {
+            case 'single':
+              return <SingleQuestionEditor question={q} />;
+            case 'multi':
+              return <MultiQuestionEditor question={q} />;
+            case 'likert':
+              return <LikertQuestionEditor question={q} />;
+            case 'text':
+              return <TextQuestionEditor question={q} />;
+            case 'number':
+              return <NumberQuestionEditor question={q} />;
+          }
+        })()}
+      </section>
+    </div>
+  );
+}
+
+function EnableHintRow({ q }: { q: Question }) {
+  const setHintText = useQuizDraftStore(s => s.setHintText);
+  const enabled = typeof q.hintText !== 'undefined';
+  return (
+    <div className="space-y-3">
+      <SettingsSwitch
+        id={`enable-hint-${q.id}`}
+        label="Enable Hint"
+        checked={enabled}
+        onCheckedChange={checked =>
+          setHintText(q.id, checked ? (q.hintText ?? '') : null)
+        }
+      />
+      {enabled && (
+        <div className="flex items-center justify-between">
+          <Label htmlFor={`hint-text-${q.id}`} className="text-sm font-medium">
+            Hint Text
+          </Label>
+          <Input
+            id={`hint-text-${q.id}`}
+            value={q.hintText ?? ''}
+            onChange={e => setHintText(q.id, e.target.value)}
+            placeholder="Provide a short hint for this question"
+            className="w-64"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function BuildCanvas({
   question,
@@ -16,35 +107,23 @@ export function BuildCanvas({
   index: number;
 }) {
   const q = question;
-  const isText = q.type === 'text';
-  const isNumber = q.type === 'number';
-  const isSingle = q.type === 'single';
-  const isMulti = q.type === 'multi';
-  const isLikert = q.type === 'likert';
+
   return (
-    <div className="flex h-full w-full justify-between gap-4 md:gap-8 lg:gap-16">
-      <div className="mx-auto h-full max-w-sm flex-1 overflow-auto md:max-w-xl xl:max-w-2xl">
-        {/* Editor & Configuration */}
-        <div className="h-full space-y-2">
-          <div className="text-muted-foreground mb-2 text-xs font-medium tracking-wide">
-            {`Question ${index + 1}`}
+    <div className="flex h-full w-full flex-col gap-4 md:gap-6">
+      {/* Two-column content */}
+      <div className="flex min-h-0 flex-1 gap-4 md:gap-6">
+        {/* Main Editor (Left) */}
+        <div className="mx-auto h-full max-w-sm flex-1 overflow-auto px-6 md:max-w-2xl">
+          {/* Common header now inside left editor */}
+          <div className="pb-4">
+            <CommonHeader q={q} index={index} />
           </div>
-          <QuestionPrompt question={q} />
-
-          <div className="mb-4">
-            <QuestionTypeSelector question={q} />
-          </div>
-
-          {isSingle && <SingleQuestionEditor question={q} />}
-          {isLikert && <LikertQuestionEditor question={q} />}
-          {isMulti && <MultiQuestionEditor question={q} />}
-          {isText && <TextQuestionEditor question={q} />}
-          {isNumber && <NumberQuestionEditor question={q} />}
+          <AnswerSection q={q} />
         </div>
-      </div>
-      {/* Preview */}
-      <div className="my-auto h-[90%] w-full max-w-[40%] flex-shrink-0 self-end rounded-xl border shadow">
-        <BuildPreview question={q} />
+        {/* Preview (Right) */}
+        <div className="h-full w-full max-w-[40%] flex-shrink-0 rounded-xl border shadow">
+          <BuildPreview question={q} />
+        </div>
       </div>
     </div>
   );

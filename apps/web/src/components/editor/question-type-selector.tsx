@@ -1,4 +1,3 @@
-import { Label } from '@aery/ui/components/label';
 import { Select } from '@aery/ui/components/select';
 import type { Question } from '@aery/types';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
@@ -15,8 +14,7 @@ export function QuestionTypeSelector({ question }: { question: Question }) {
   const current = getUIOptionByValue(uiValue);
 
   return (
-    <div className="space-y-1">
-      <Label className="block pb-1 text-sm font-medium">Question Type</Label>
+    <div className="flex flex-col justify-between">
       <Select.Root
         value={uiValue}
         onValueChange={(v: UIQuestionType) => {
@@ -24,7 +22,7 @@ export function QuestionTypeSelector({ question }: { question: Question }) {
           updateQuestionType(question.id, val);
         }}
       >
-        <Select.Trigger className="w-56 text-xs">
+        <Select.Trigger className="hover:bg-muted w-56 cursor-pointer rounded text-xs">
           <div className="flex items-center gap-2">
             {(() => {
               const Icon = current.icon;
