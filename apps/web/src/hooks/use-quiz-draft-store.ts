@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { useMemo } from 'react';
@@ -23,6 +25,31 @@ export type DraftStoreActions = CoreSliceActions &
   };
 
 type DraftStore = DraftStoreState & DraftStoreActions;
+
+// Dev-only HMR persistence types for Vite. Persist only data, not actions.
+declare global {
+  interface ImportMetaHot {
+    // Provide strongly typed hot.data field
+    data: {
+      __quizDraftStoreData__?: Pick<
+        DraftStoreState,
+        'quizId' | 'draft' | 'dirty' | 'lastSavedAt'
+      >;
+      // Allow other fields set by Vite/plugins
+      [key: string]: unknown;
+    };
+    // Overload to provide strongly typed data passed to dispose callback
+    dispose(
+      cb: (data: {
+        __quizDraftStoreData__?: Pick<
+          DraftStoreState,
+          'quizId' | 'draft' | 'dirty' | 'lastSavedAt'
+        >;
+        [key: string]: unknown;
+      }) => void
+    ): void;
+  }
+}
 
 export const useQuizDraftStore = create<DraftStore>()(
   immer<DraftStore>((set, get) => ({
@@ -53,6 +80,24 @@ export const useQuizDraftStore = create<DraftStore>()(
     })(),
   }))
 );
+
+// Dev-only: HMR persistence of store DATA to avoid state loss on save.
+if (import.meta.hot) {
+  const saved = import.meta.hot.data.__quizDraftStoreData__;
+  if (saved) {
+    // Merge persisted data into fresh store while preserving latest actions.
+    useQuizDraftStore.setState(state => ({
+      ...state,
+      ...saved,
+      status: 'idle',
+      error: undefined,
+    }));
+  }
+  import.meta.hot.dispose(data => {
+    const { quizId, draft, dirty, lastSavedAt } = useQuizDraftStore.getState();
+    data.__quizDraftStoreData__ = { quizId, draft, dirty, lastSavedAt };
+  });
+}
 
 // Derived selector: memoized selected question combining editor + draft stores
 export function useSelectedQuestion(): {
