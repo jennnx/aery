@@ -270,14 +270,23 @@ export function QuestionComposer(props: QuestionComposerProps) {
       number: renderTextOrNumber,
     };
 
+  const modelHint = React.useMemo(() => {
+    if (!model.hint) return null;
+    return (
+      <div className="text-muted-foreground py-2 text-center text-xs">
+        {model.hint}
+      </div>
+    );
+  }, [model.hint]);
+
   return (
     <div className="w-full space-y-4">
-      <ChatMessage variant="assistant">
-        <div className="font-medium">{model.prompt}</div>
-        {model.hint ? (
-          <div className="text-muted-foreground mt-1 text-xs">{model.hint}</div>
-        ) : null}
-      </ChatMessage>
+      <div className="space-y-1">
+        <ChatMessage variant="assistant">
+          <div className="font-medium">{model.prompt}</div>
+        </ChatMessage>
+        {modelHint}
+      </div>
       {renderers[model.kind]()}
       {footer}
     </div>
