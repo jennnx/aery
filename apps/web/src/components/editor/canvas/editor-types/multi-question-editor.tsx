@@ -17,13 +17,23 @@ export function MultiQuestionEditor({
 
   return (
     <div className="space-y-4">
-      <SettingsSwitch
-        label="Allow multiple selections"
-        checked={question.type === 'multi'}
-        onCheckedChange={checked =>
-          updateQuestionType(question.id, checked ? 'multi' : 'single')
-        }
-      />
+      <div className="space-y-3">
+        <SettingsSwitch
+          label="Allow multiple selections"
+          checked={question.type === 'multi'}
+          onCheckedChange={checked =>
+            updateQuestionType(question.id, checked ? 'multi' : 'single')
+          }
+        />
+        <SettingsSwitch
+          id={`allow-custom-${question.id}`}
+          label="Allow users to enter custom answers"
+          checked={Boolean(question.allowCustomInput)}
+          onCheckedChange={checked =>
+            setAllowCustomInput(question.id, Boolean(checked))
+          }
+        />
+      </div>
 
       <div>
         <Label className="mb-2 block text-sm font-medium">Answer Options</Label>
@@ -78,13 +88,6 @@ export function MultiQuestionEditor({
           />
         </div>
       </div>
-
-      <SettingsSwitch
-        id={`allow-custom-${question.id}`}
-        label="Allow users to type in their own answer"
-        checked={Boolean(question.allowCustomInput)}
-        onCheckedChange={checked => setAllowCustomInput(question.id, checked)}
-      />
     </div>
   );
 }

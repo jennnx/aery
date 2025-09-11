@@ -52,6 +52,7 @@ export type QuestionsSliceActions = {
   removeQuestion: (questionId: string) => string | null;
   updatePrompt: (questionId: string, prompt: string) => void;
   setOptional: (questionId: string, optional: boolean) => void;
+  setAllowCustomInput: (questionId: string, allow: boolean) => void;
   setHintText: (questionId: string, hintText: string | null) => void;
   updateQuestionType: (
     questionId: string,
@@ -160,6 +161,14 @@ export const createQuestionsSlice = <
     setHintText: (questionId, hintText) => {
       withQuestion(questionId, q => {
         q.hintText = hintText ?? undefined;
+      });
+    },
+
+    setAllowCustomInput: (questionId, allow) => {
+      withQuestion(questionId, q => {
+        if (isSingle(q) || isMulti(q)) {
+          q.allowCustomInput = allow;
+        }
       });
     },
 

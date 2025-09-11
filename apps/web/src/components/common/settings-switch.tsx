@@ -10,6 +10,7 @@ type SettingsSwitchProps = {
   disabled?: boolean;
   labelClassName?: string;
   switchClassName?: string;
+  title?: string;
 };
 
 export default function SettingsSwitch({
@@ -21,6 +22,7 @@ export default function SettingsSwitch({
   disabled,
   labelClassName,
   switchClassName,
+  title,
 }: SettingsSwitchProps) {
   const switchProps =
     typeof checked === 'boolean'
@@ -29,7 +31,11 @@ export default function SettingsSwitch({
 
   return (
     <div className="flex items-center justify-between">
-      <Label htmlFor={id} className={labelClassName ?? 'text-sm font-medium'}>
+      <Label
+        htmlFor={id}
+        title={title}
+        className={labelClassName ?? 'text-sm font-medium'}
+      >
         {label}
       </Label>
       <Switch

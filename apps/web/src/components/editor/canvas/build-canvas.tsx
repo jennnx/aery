@@ -22,6 +22,7 @@ function CommonHeader({ q, index }: { q: Question; index: number }) {
 }
 
 export function AnswerSection({ q }: { q: Question }) {
+  const setOptional = useQuizDraftStore(s => s.setOptional);
   return (
     <div className="space-y-8">
       {/* Question Settings */}
@@ -34,10 +35,19 @@ export function AnswerSection({ q }: { q: Question }) {
         </h3>
         <div className="space-y-3">
           {/* Question Type row */}
-          <div className="flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between">
             <Label className="text-sm font-medium">Question Type</Label>
             <QuestionTypeSelector question={q} />
           </div>
+
+          {/* Optional (skip) row */}
+          <SettingsSwitch
+            id={`optional-${q.id}`}
+            label="Optional"
+            title="Users can skip this question"
+            checked={!q.required}
+            onCheckedChange={checked => setOptional(q.id, checked)}
+          />
 
           {/* Enable Hint row */}
           <EnableHintRow q={q} />
@@ -75,7 +85,7 @@ function EnableHintRow({ q }: { q: Question }) {
     <div className="space-y-3">
       <SettingsSwitch
         id={`enable-hint-${q.id}`}
-        label="Enable Hint"
+        label="Provide a hint text"
         checked={enabled}
         onCheckedChange={checked =>
           setHintText(q.id, checked ? (q.hintText ?? '') : null)

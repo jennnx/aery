@@ -93,13 +93,6 @@ export function LikertQuestionEditor({
         <span>{question.leftLabel ?? 'Left'}</span>
         <span>{question.rightLabel ?? 'Right'}</span>
       </div>
-
-      <SettingsSwitch
-        id={`allow-custom-${question.id}`}
-        label="Allow users to type in their own answer"
-        checked={Boolean(question.allowCustomInput)}
-        onCheckedChange={checked => setAllowCustomInput(question.id, checked)}
-      />
     </div>
   );
 }
