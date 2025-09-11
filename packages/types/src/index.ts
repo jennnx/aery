@@ -201,11 +201,7 @@ const LikertQuestionSchema = QuestionBaseSchema.extend({
           message: 'Likert max must be >= min',
         });
       }
-      if (
-        v.min !== undefined &&
-        v.max !== undefined &&
-        v.max - v.min > 10
-      ) {
+      if (v.min !== undefined && v.max !== undefined && v.max - v.min > 10) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['max'],

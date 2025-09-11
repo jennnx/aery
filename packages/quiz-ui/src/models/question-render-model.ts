@@ -144,7 +144,8 @@ function buildLikert(
   const trimmed = valueStr.trim();
   const n = Number(trimmed);
   const canSubmit =
-    allowSkip || (trimmed.length > 0 && Number.isFinite(n) && n >= min && n <= max);
+    allowSkip ||
+    (trimmed.length > 0 && Number.isFinite(n) && n >= min && n <= max);
   return {
     kind: 'likert',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),

@@ -319,16 +319,14 @@ export const createQuestionsSlice = <
     setLikertLeftLabel: (questionId, label) => {
       withQuestion(questionId, q => {
         if (!isLikert(q)) return;
-        const v = label.trim();
-        q.leftLabel = v.length ? v : undefined;
+        q.leftLabel = /\S/.test(label) ? label : undefined;
       });
     },
 
     setLikertRightLabel: (questionId, label) => {
       withQuestion(questionId, q => {
         if (!isLikert(q)) return;
-        const v = label.trim();
-        q.rightLabel = v.length ? v : undefined;
+        q.rightLabel = /\S/.test(label) ? label : undefined;
       });
     },
 

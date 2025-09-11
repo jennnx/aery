@@ -73,7 +73,7 @@ export function LikertQuestionEditor({
             value={question.leftLabel ?? ''}
             placeholder="e.g., Strongly Disagree"
             maxLength={64}
-            onChange={e => setLeft(question.id, e.target.value.trimStart())}
+            onChange={e => setLeft(question.id, e.target.value)}
           />
         </div>
         <div>
@@ -83,7 +83,7 @@ export function LikertQuestionEditor({
             value={question.rightLabel ?? ''}
             placeholder="e.g., Strongly Agree"
             maxLength={64}
-            onChange={e => setRight(question.id, e.target.value.trimStart())}
+            onChange={e => setRight(question.id, e.target.value)}
           />
         </div>
       </div>

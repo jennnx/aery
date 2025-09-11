@@ -197,8 +197,9 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const total = Math.max(0, max - min + 1);
     const tickCount = Math.min(MAX_TICKS, total);
     const step = tickCount > 1 ? (max - min) / (tickCount - 1) : 0;
-    const values = Array.from({ length: tickCount }, (_, i) =>
-      Math.round((min + i * step) * 100) / 100
+    const values = Array.from(
+      { length: tickCount },
+      (_, i) => Math.round((min + i * step) * 100) / 100
     );
     return (
       <div className="space-y-3">
