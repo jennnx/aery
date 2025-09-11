@@ -1,36 +1,17 @@
 import { Card } from '@aery/ui/components/card';
 import Menu from '@aery/ui/components/dropdown-menu';
 import { Badge } from '@aery/ui/components/badge';
-import {
-  Circle,
-  BarChart3,
-  Type,
-  Hash,
-  GripVertical,
-  CheckSquare,
-} from 'lucide-react';
+import { GripVertical } from 'lucide-react';
 import type { Question } from '@aery/types';
 import { useMemo } from 'react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useEditorStore } from '@/hooks/use-editor-store';
 import { Award } from 'lucide-react';
-
-function getQuestionTypeIcon(q: Question) {
-  if (q.type === 'multi' || q.type === 'single')
-    return <CheckSquare className="h-3 w-3" />;
-  if (q.type === 'likert') return <BarChart3 className="h-3 w-3" />;
-  if (q.type === 'number') return <Hash className="h-3 w-3" />;
-  if (q.type === 'text') return <Type className="h-3 w-3" />;
-  return <Circle className="h-3 w-3" />;
-}
-
-function getQuestionTypeLabel(q: Question) {
-  if (q.type === 'multi' || q.type === 'single') return 'Multiple Choice';
-  if (q.type === 'likert') return 'Number Scale';
-  if (q.type === 'number') return 'Number';
-  if (q.type === 'text') return 'Text';
-  return 'Unknown';
-}
+import {
+  UI_QUESTION_TYPE_OPTIONS,
+  coerceToUIValue,
+  getUIOptionByValue,
+} from '@/components/editor/ui-question-type-options';
 
 export default function QuestionsPanel() {
   const draft = useQuizDraftStore(s => s.draft);
@@ -219,12 +200,22 @@ export default function QuestionsPanel() {
                     : 'Untitled question'}
                 </p>
                 <div className="mt-1 flex items-center gap-2">
-                  <div className="flex h-5 w-5 items-center justify-center rounded border border-gray-200 bg-white text-gray-500">
-                    {getQuestionTypeIcon(question)}
-                  </div>
-                  <span className="text-xs text-gray-600">
-                    {getQuestionTypeLabel(question)}
-                  </span>
+                  {(() => {
+                    const opt = getUIOptionByValue(
+                      coerceToUIValue(question.type)
+                    );
+                    const Icon = opt.icon;
+                    return (
+                      <>
+                        <div className="flex h-5 w-5 items-center justify-center rounded border border-gray-200 bg-white text-gray-500">
+                          <Icon className="h-3 w-3" />
+                        </div>
+                        <span className="text-xs text-gray-600">
+                          {opt.label}
+                        </span>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
@@ -257,54 +248,35 @@ function AddQuestionMenu({ onAdd }: AddQuestionMenuProps) {
           sideOffset={8}
         >
           <Menu.Popup>
-            <Menu.Item onClick={() => onAdd('single')}>
-              <div className="flex items-center gap-2 py-1.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white">
-                  <CheckSquare className="h-4 w-4 text-blue-600" />
+            {UI_QUESTION_TYPE_OPTIONS.map(opt => (
+              <Menu.Item
+                key={opt.value}
+                onClick={() =>
+                  onAdd(
+                    (opt.value === 'choice' ? 'single' : opt.value) as
+                      | 'single'
+                      | 'multi'
+                      | 'likert'
+                      | 'text'
+                      | 'number'
+                  )
+                }
+              >
+                <div className="flex items-center gap-2 py-1.5">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white">
+                    {(() => {
+                      const Icon = opt.icon;
+                      return <Icon className={`h-4 w-4 ${opt.iconClass}`} />;
+                    })()}
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium text-gray-900">
+                      {opt.label}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium text-gray-900">
-                    Multiple Choice
-                  </span>
-                </div>
-              </div>
-            </Menu.Item>
-            <Menu.Item onClick={() => onAdd('likert')}>
-              <div className="flex items-center gap-2 py-1.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white">
-                  <BarChart3 className="h-4 w-4 text-amber-600" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium text-gray-900">
-                    Number Scale
-                  </span>
-                </div>
-              </div>
-            </Menu.Item>
-            <Menu.Item onClick={() => onAdd('text')}>
-              <div className="flex items-center gap-2 py-1.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white">
-                  <Type className="h-4 w-4 text-violet-600" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium text-gray-900">
-                    Text
-                  </span>
-                </div>
-              </div>
-            </Menu.Item>
-            <Menu.Item onClick={() => onAdd('number')}>
-              <div className="flex items-center gap-2 py-1.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white">
-                  <Hash className="h-4 w-4 text-violet-600" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium text-gray-900">
-                    Number
-                  </span>
-                </div>
-              </div>
-            </Menu.Item>
+              </Menu.Item>
+            ))}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

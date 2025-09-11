@@ -141,17 +141,14 @@ function QuizTypeOption({
   );
 }
 
-export function QuizTypeSelector({
-  onRequestChange,
-}: {
-  onRequestChange: (next: QuizType) => void;
-}) {
+export function QuizTypeSelector() {
   const quizType = useQuizDraftStore(s => s.draft?.L?.quizType);
+  const setQuizType = useQuizDraftStore(s => s.setQuizType);
   const [open, setOpen] = useState(false);
 
   const onPick = (val: QuizType) => {
     setOpen(false);
-    if (val && val !== quizType) onRequestChange(val);
+    if (val && val !== quizType) setQuizType(val);
   };
 
   const current = quizType ?? 'product-plan-matcher';
@@ -162,7 +159,7 @@ export function QuizTypeSelector({
 
   return (
     <div className="space-y-2">
-      <Label className="text-sm font-medium">Quiz Type</Label>
+      <Label className="block pb-1 text-sm font-medium">Quiz Type</Label>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Card
