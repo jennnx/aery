@@ -10,6 +10,7 @@ export function SingleQuestionEditor({
   question: Extract<Question, { type: 'single' }>;
 }) {
   const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
+  const setAllowCustomInput = useQuizDraftStore(s => s.setAllowCustomInput);
 
   return (
     <div className="space-y-4">
@@ -26,6 +27,13 @@ export function SingleQuestionEditor({
         <Label className="mb-2 block text-sm font-medium">Answer Options</Label>
         <OptionListEditor questionId={question.id} options={question.options} />
       </div>
+
+      <SettingsSwitch
+        id={`allow-custom-${question.id}`}
+        label="Allow users to type in their own answer"
+        checked={Boolean(question.allowCustomInput)}
+        onCheckedChange={checked => setAllowCustomInput(question.id, checked)}
+      />
     </div>
   );
 }

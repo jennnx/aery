@@ -57,12 +57,12 @@ function buildSingle(
   const hasSelection =
     (selectedOptionId !== null && optionIds.has(selectedOptionId)) ||
     (allowCustomInput && valueStr.trim().length > 0);
-  const input = allowCustomInput
-    ? {
-        value: selectedOptionId === null ? valueStr : '',
-        placeholder: 'Type your answer',
-      }
-    : { value: '', placeholder: '' };
+  const input = {
+    value: selectedOptionId === null ? (allowCustomInput ? valueStr : '') : '',
+    placeholder: allowCustomInput
+      ? 'Or enter your own answer'
+      : 'Choose from one of the options above',
+  } as const;
   return {
     kind: 'single',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
@@ -114,9 +114,12 @@ function buildMulti(
   const allowCustomInput = Boolean(question.allowCustomInput);
   const canSubmit =
     selected.size > 0 || (allowCustomInput && hasCustom) || allowSkip;
-  const input = allowCustomInput
-    ? { value: '', placeholder: 'Type your answer' }
-    : { value: '', placeholder: 'Type your answer' };
+  const input = {
+    value: '',
+    placeholder: allowCustomInput
+      ? 'Or enter your own answer'
+      : 'Choose from one of the options above',
+  } as const;
   return {
     kind: 'multi',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
@@ -151,8 +154,10 @@ function buildLikert(
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
     input: {
       value: valueStr,
-      placeholder: `Enter a number between ${min} and ${max}`,
-    },
+      placeholder: question.allowCustomInput
+        ? 'Or enter your own answer'
+        : `Enter a number between ${min} and ${max}`,
+    } as const,
     scale: {
       min,
       max,
@@ -162,7 +167,7 @@ function buildLikert(
     canSubmit,
     canSkip: allowSkip,
     disabled: Boolean(disabled),
-    allowTyping: !disabled,
+    allowTyping: Boolean(question.allowCustomInput) && !disabled,
   };
 }
 

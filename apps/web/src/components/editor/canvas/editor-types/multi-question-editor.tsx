@@ -13,6 +13,7 @@ export function MultiQuestionEditor({
   const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
   const setMinSelections = useQuizDraftStore(s => s.setMinSelections);
   const setMaxSelections = useQuizDraftStore(s => s.setMaxSelections);
+  const setAllowCustomInput = useQuizDraftStore(s => s.setAllowCustomInput);
 
   return (
     <div className="space-y-4">
@@ -77,6 +78,13 @@ export function MultiQuestionEditor({
           />
         </div>
       </div>
+
+      <SettingsSwitch
+        id={`allow-custom-${question.id}`}
+        label="Allow users to type in their own answer"
+        checked={Boolean(question.allowCustomInput)}
+        onCheckedChange={checked => setAllowCustomInput(question.id, checked)}
+      />
     </div>
   );
 }
