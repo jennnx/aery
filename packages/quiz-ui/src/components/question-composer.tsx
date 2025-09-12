@@ -123,7 +123,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
     return (
-      <div className="space-y-3">
+      <div className="space-y-4">
         <OptionsBlock
           options={model.options ?? []}
           onSelect={handlePick}
@@ -158,7 +158,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
     return (
-      <div className="w-full space-y-3">
+      <div className="w-full space-y-4">
         <OptionsBlock
           options={model.options ?? []}
           onSelect={handleToggle}
@@ -200,7 +200,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
       (_, i) => Math.round((min + i * step) * 100) / 100
     );
     return (
-      <div className="space-y-3">
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
           {values.map(v => (
             <div key={v} className="flex flex-col items-center gap-2">
@@ -238,7 +238,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
     return (
-      <div className="space-y-3">
+      <div className="space-y-4">
         <AnswerInput
           value={model.input?.value ?? ''}
           placeholder={model.input?.placeholder}
