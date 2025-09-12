@@ -278,7 +278,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
   }, [model.hint]);
 
   return (
-    <div className="flex h-full w-full flex-col justify-end space-y-4">
+    <div className="flex h-full w-full flex-col justify-end space-y-4 px-2">
       <div className="space-y-1">
         <ChatMessage variant="assistant">
           <div className="font-medium">{model.prompt}</div>

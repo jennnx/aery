@@ -84,7 +84,6 @@ export type QuestionsSliceActions = {
   setNumberMinValue: (questionId: string, value: number | undefined) => void;
   setNumberMaxValue: (questionId: string, value: number | undefined) => void;
   setNumberInteger: (questionId: string, integer: boolean) => void;
-  setAllowCustomInput: (questionId: string, allow: boolean) => void;
 };
 
 /**
@@ -454,14 +453,6 @@ export const createQuestionsSlice = <
           integer,
         };
         q.validation = nextValidation;
-      });
-    },
-
-    setAllowCustomInput: (questionId, allow) => {
-      withQuestion(questionId, q => {
-        if (isSingle(q) || isMulti(q) || isLikert(q)) {
-          q.allowCustomInput = allow;
-        }
       });
     },
   };
