@@ -58,14 +58,6 @@ export function NumberQuestionEditor({
           />
         </div>
       </div>
-
-      <Input
-        type="number"
-        placeholder={question.placeholder ?? 'Enter a number...'}
-        className="w-full"
-        readOnly
-        aria-readonly="true"
-      />
     </div>
   );
 }

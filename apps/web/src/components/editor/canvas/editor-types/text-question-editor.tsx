@@ -58,14 +58,6 @@ export function TextQuestionEditor({
           />
         </div>
       </div>
-
-      <Input
-        type="text"
-        placeholder={question.placeholder ?? 'Enter your answer...'}
-        className="w-full"
-        readOnly
-        aria-readonly="true"
-      />
     </div>
   );
 }

@@ -89,10 +89,6 @@ export function LikertQuestionEditor({
           />
         </div>
       </div>
-      <div className="mt-2 flex justify-between text-xs text-gray-500">
-        <span>{question.leftLabel ?? 'Left'}</span>
-        <span>{question.rightLabel ?? 'Right'}</span>
-      </div>
     </div>
   );
 }

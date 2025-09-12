@@ -18,24 +18,17 @@ export default function QuestionsPanel() {
   const addQuestion = useQuizDraftStore(s => s.addQuestion);
   const selectQuestion = useEditorStore(s => s.selectQuestion);
   const jumpToBuildQuestion = useEditorStore(s => s.jumpToBuildQuestion);
-  const jumpToLeads = useEditorStore(s => s.jumpToLeads);
   const selectedQuestionId = useEditorStore(s => s.selectedQuestionId);
   const activeTab = useEditorStore(s => s.activeTab);
-  const isLeads = activeTab === 'leads';
   const isBuild = activeTab === 'build';
-  const lead = draft?.C?.lead;
   const questions: Array<Question> = useMemo(() => draft?.Q ?? [], [draft]);
 
-  type Item =
-    | { kind: 'question'; question: Question }
-    | { kind: 'lead' }
-    | { kind: 'results' };
+  type Item = { kind: 'question'; question: Question } | { kind: 'results' };
   const items: Array<Item> = useMemo(() => {
     const arr: Array<Item> = questions.map(q => ({
       kind: 'question',
       question: q,
     }));
-    arr.push({ kind: 'lead' });
     // Always show Results as the final pseudo-item for logic flows
     arr.push({ kind: 'results' });
     return arr;
@@ -105,49 +98,6 @@ export default function QuestionsPanel() {
                   </p>
                 </div>
                 <Award className="h-4 w-4 text-emerald-500" />
-              </div>
-            );
-          }
-          if (item.kind === 'lead') {
-            const hasFields =
-              (lead?.fields?.length ?? 0) > 0 ||
-              (lead?.customFields?.length ?? 0) > 0;
-            return (
-              <div
-                key="lead"
-                className={`group mb-2 flex items-center gap-2 rounded-lg p-3 transition-colors ${
-                  isLeads
-                    ? 'border border-pink-200 bg-pink-50'
-                    : 'bg-white hover:bg-gray-50'
-                }`}
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  if (!isLeads) jumpToLeads();
-                }}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    if (!isLeads) jumpToLeads();
-                  }
-                }}
-              >
-                <GripVertical className="h-4 w-4 text-gray-400" />
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex items-center gap-2">
-                    <span className="text-xs font-medium text-gray-500">
-                      Lead Collection
-                    </span>
-                    {!hasFields ? (
-                      <Badge variant="outline" className="text-xs">
-                        No fields
-                      </Badge>
-                    ) : null}
-                  </div>
-                  <p className="truncate text-sm text-gray-700">
-                    Lead info collected via chat
-                  </p>
-                </div>
               </div>
             );
           }
