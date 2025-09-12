@@ -14,8 +14,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@aery/quiz-ui": "workspace:*",
     "@aery/backend": "workspace:*",
+    "@aery/quiz-ui": "workspace:*",
     "@aery/types": "workspace:*",
     "@aery/ui": "workspace:*",
     "@convex-dev/workos": "^0.0.1",
@@ -27,6 +27,7 @@
     "lucide-react": "^0.475.0",
     "nanoid": "^5.1.5",
     "react": "^19.1.0",
+    "react-colorful": "^5.6.1",
     "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
     "react-router": "^7.7.1",

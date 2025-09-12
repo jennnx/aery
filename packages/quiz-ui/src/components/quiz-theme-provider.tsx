@@ -18,8 +18,6 @@ function computeRadiusPx(radius: QuizTheme['radius']): string {
       return '10px';
     case 'lg':
       return '14px';
-    case 'pill':
-      return '9999px';
     default:
       return '10px';
   }
@@ -29,6 +27,7 @@ function computeFontScale(scale: QuizTheme['fontScale']): number {
   if (typeof scale === 'number') return Math.max(0.8, Math.min(1.3, scale));
   if (scale === 'sm') return 0.95;
   if (scale === 'lg') return 1.1;
+  if (scale === 'xl') return 1.2;
   return 1;
 }
 

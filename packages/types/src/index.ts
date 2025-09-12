@@ -17,6 +17,11 @@ import { refineEligibility } from './validators/release/refine-eligibility';
 import { refineAssessment } from './validators/release/refine-assessment';
 import { CustomFieldSchema } from './shared';
 
+// Shared validators
+export const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+export const hex = (label: string) =>
+  z.string().regex(HEX_COLOR_REGEX, `${label} must be a hex color`);
+
 // Enums / literals
 // Quiz types (high-level categories) replacing legacy result-type taxonomy
 export const QuizTypeSchema = z.enum([
@@ -696,47 +701,17 @@ export const LeadScoringSchema = z.object({
 
 // Quiz visual theme
 export const QuizThemeSchema = z.object({
-  primaryColor: z
-    .string()
-    .regex(
-      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
-      'primaryColor must be a hex color'
-    ),
-  primaryForegroundColor: z
-    .string()
-    .regex(
-      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
-      'primaryForegroundColor must be a hex color'
-    )
-    .optional(),
-  textColor: z
-    .string()
-    .regex(
-      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
-      'textColor must be a hex color'
-    ),
-  backgroundColor: z
-    .string()
-    .regex(
-      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
-      'backgroundColor must be a hex color'
-    ),
-  messageBackgroundColor: z
-    .string()
-    .regex(
-      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
-      'messageBackgroundColor must be a hex color'
-    )
-    .optional(),
+  primaryColor: hex('primaryColor'),
+  primaryForegroundColor: hex('primaryForegroundColor').optional(),
+  textColor: hex('textColor'),
+  backgroundColor: hex('backgroundColor'),
+  messageBackgroundColor: hex('messageBackgroundColor').optional(),
   fontFamily: z.string().min(1).max(200),
   fontScale: z.union([
-    z.enum(['sm', 'md', 'lg']),
+    z.enum(['sm', 'md', 'lg', 'xl']),
     z.number().min(0.8).max(1.3),
   ]),
-  radius: z.union([
-    z.enum(['sm', 'md', 'lg', 'pill']),
-    z.number().min(0).max(64),
-  ]),
+  radius: z.union([z.enum(['sm', 'md', 'lg']), z.number().min(0).max(64)]),
 });
 export type QuizTheme = z.infer<typeof QuizThemeSchema>;
 
@@ -753,13 +728,7 @@ export const DEFAULT_QUIZ_THEME: QuizTheme = {
 } as const;
 
 export const ConfigSchema = z.object({
-  brandColor: z
-    .string()
-    .regex(
-      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
-      'brandColor must be a hex color'
-    )
-    .optional(),
+  brandColor: hex('brandColor').optional(),
   welcome: z.object({ title: z.string(), bodyMarkdown: z.string() }).optional(),
   lead: LeadSchema.optional(),
   loading: LoadingSchema.optional(),

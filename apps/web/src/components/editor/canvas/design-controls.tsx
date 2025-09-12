@@ -1,7 +1,7 @@
-import { Input } from '@aery/ui/components/input';
 import { Label } from '@aery/ui/components/label';
 import { Select } from '@aery/ui/components/select';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+import { ColorPickerField } from './color-picker-field';
 
 const FONT_OPTIONS = [
   {
@@ -54,56 +54,36 @@ export default function DesignControls() {
       <div>
         <div className="mb-2 text-sm font-semibold text-slate-700">Colors</div>
         <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label className="mb-1 block text-[12px]">Primary</Label>
-            <Input
-              type="color"
-              value={theme.primaryColor}
-              onChange={e => setPrimary((e.target as HTMLInputElement).value)}
-            />
-          </div>
-          <div>
-            <Label className="mb-1 block text-[12px]">Primary foreground</Label>
-            <Input
-              type="color"
-              value={theme.primaryForegroundColor ?? '#FFFFFF'}
-              onChange={e =>
-                setTheme({
-                  primaryForegroundColor: (e.target as HTMLInputElement).value,
-                })
-              }
-            />
-          </div>
-          <div>
-            <Label className="mb-1 block text-[12px]">Text</Label>
-            <Input
-              type="color"
-              value={theme.textColor}
-              onChange={e => setText((e.target as HTMLInputElement).value)}
-            />
-          </div>
-          <div>
-            <Label className="mb-1 block text-[12px]">Background</Label>
-            <Input
-              type="color"
-              value={theme.backgroundColor}
-              onChange={e =>
-                setBackground((e.target as HTMLInputElement).value)
-              }
-            />
-          </div>
-          <div>
-            <Label className="mb-1 block text-[12px]">Message background</Label>
-            <Input
-              type="color"
-              value={theme.messageBackgroundColor ?? '#F9FAFB'}
-              onChange={e =>
-                setTheme({
-                  messageBackgroundColor: (e.target as HTMLInputElement).value,
-                })
-              }
-            />
-          </div>
+          <ColorPickerField
+            label="Primary"
+            value={theme.primaryColor}
+            placeholder="#RRGGBB"
+            onChange={hex => setPrimary(hex)}
+          />
+          <ColorPickerField
+            label="Primary foreground"
+            value={theme.primaryForegroundColor ?? '#FFFFFF'}
+            placeholder="#RRGGBB"
+            onChange={hex => setTheme({ primaryForegroundColor: hex })}
+          />
+          <ColorPickerField
+            label="Text"
+            value={theme.textColor}
+            placeholder="#RRGGBB"
+            onChange={hex => setText(hex)}
+          />
+          <ColorPickerField
+            label="Background"
+            value={theme.backgroundColor}
+            placeholder="#RRGGBB"
+            onChange={hex => setBackground(hex)}
+          />
+          <ColorPickerField
+            label="Message background"
+            value={theme.messageBackgroundColor ?? '#F9FAFB'}
+            placeholder="#RRGGBB"
+            onChange={hex => setTheme({ messageBackgroundColor: hex })}
+          />
         </div>
       </div>
 
@@ -141,20 +121,21 @@ export default function DesignControls() {
             </Select.Root>
           </div>
           <div>
-            <Label className="mb-1 block text-[12px]">Font scale</Label>
+            <Label className="mb-1 block text-[12px]">Text size</Label>
             <Select.Root
               value={
                 typeof theme.fontScale === 'number' ? 'md' : theme.fontScale
               }
-              onValueChange={(v: 'sm' | 'md' | 'lg') => setFontScale(v)}
+              onValueChange={(v: 'sm' | 'md' | 'lg' | 'xl') => setFontScale(v)}
             >
               <Select.Trigger />
               <Select.Portal>
                 <Select.Positioner>
                   <Select.Popup>
-                    <Select.Item value="sm">sm</Select.Item>
-                    <Select.Item value="md">md</Select.Item>
-                    <Select.Item value="lg">lg</Select.Item>
+                    <Select.Item value="sm">Tiny</Select.Item>
+                    <Select.Item value="md">Default</Select.Item>
+                    <Select.Item value="lg">Large</Select.Item>
+                    <Select.Item value="xl">Huge</Select.Item>
                   </Select.Popup>
                 </Select.Positioner>
               </Select.Portal>
@@ -167,19 +148,18 @@ export default function DesignControls() {
         <div className="mb-2 text-sm font-semibold text-slate-700">Corners</div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label className="mb-1 block text-[12px]">Radius</Label>
+            <Label className="mb-1 block text-[12px]">Corner radius</Label>
             <Select.Root
               value={typeof theme.radius === 'number' ? 'md' : theme.radius}
-              onValueChange={(v: 'sm' | 'md' | 'lg' | 'pill') => setRadius(v)}
+              onValueChange={(v: 'sm' | 'md' | 'lg') => setRadius(v)}
             >
               <Select.Trigger />
               <Select.Portal>
                 <Select.Positioner>
                   <Select.Popup>
-                    <Select.Item value="sm">sm</Select.Item>
-                    <Select.Item value="md">md</Select.Item>
-                    <Select.Item value="lg">lg</Select.Item>
-                    <Select.Item value="pill">pill</Select.Item>
+                    <Select.Item value="sm">Subtle</Select.Item>
+                    <Select.Item value="md">Medium</Select.Item>
+                    <Select.Item value="lg">Rounded</Select.Item>
                   </Select.Popup>
                 </Select.Positioner>
               </Select.Portal>
