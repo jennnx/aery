@@ -4,6 +4,7 @@ import {
   QuizDraftPayloadSchema,
   QuizTypeSchema,
   validateReleasePayload,
+  DEFAULT_QUIZ_THEME,
 } from '@aery/types';
 import { requireAuth } from '../users/utils';
 import stringify from 'fast-json-stable-stringify';
@@ -138,7 +139,9 @@ export const createMinimalQuiz = zMutation({
       L: {
         quizType: args.quizType,
       },
-      C: {},
+      C: {
+        theme: DEFAULT_QUIZ_THEME,
+      },
     } as const;
 
     // Validate the draft shape with the shared schema

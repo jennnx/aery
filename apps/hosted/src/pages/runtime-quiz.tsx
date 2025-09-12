@@ -14,6 +14,7 @@ import {
 } from '@/state/use-quiz-runtime';
 import type { Answer } from '@aery/types';
 import { QuizSurface } from '@aery/quiz-ui/components/quiz-surface';
+import { QuizThemeProvider } from '@aery/quiz-ui/components/quiz-theme-provider';
 import { ChatMessage } from '@aery/ui/components/chat-message';
 import type { ChatOption } from '@aery/ui/components/chat-options';
 import { ChatThinking } from '@aery/ui/components/chat-thinking';
@@ -178,19 +179,21 @@ function InProgressSurface({
   if (!q) return null;
   const allowSkip = isQuestionSkippable(q);
   return (
-    <QuizSurface
-      className="px-4 py-8"
-      content={
-        <Composer
-          question={q}
-          allowSkip={allowSkip}
-          answers={answers}
-          currentIndex={currentIndex}
-          setAnswer={setAnswer}
-          next={next}
-        />
-      }
-    />
+    <QuizThemeProvider theme={payload.C.theme}>
+      <QuizSurface
+        className="px-4 py-8"
+        content={
+          <Composer
+            question={q}
+            allowSkip={allowSkip}
+            answers={answers}
+            currentIndex={currentIndex}
+            setAnswer={setAnswer}
+            next={next}
+          />
+        }
+      />
+    </QuizThemeProvider>
   );
 }
 

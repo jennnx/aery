@@ -14,12 +14,15 @@ import { createLeadSlice } from '@/hooks/quiz-draft-lead';
 import type { LogicSliceActions } from '@/hooks/quiz-draft-logic';
 import { createLogicSlice } from '@/hooks/quiz-draft-logic';
 import type { SliceGet, SliceSet } from '@/hooks/quiz-draft-shared';
+import type { ThemeSliceActions } from './quiz-draft-theme';
+import { createThemeSlice } from './quiz-draft-theme';
 
 export type DraftStoreState = CoreSliceState;
 export type DraftStoreActions = CoreSliceActions &
   QuestionsSliceActions &
   LeadSliceActions &
-  LogicSliceActions & {
+  LogicSliceActions &
+  ThemeSliceActions & {
     // Enhanced actions that coordinate between slices
     removeQuestionWithCleanup: (questionId: string) => string | null;
   };
@@ -62,6 +65,7 @@ export const useQuizDraftStore = create<DraftStore>()(
         ...createQuestionsSlice<DraftStore>(S, G),
         ...createLeadSlice(S),
         ...createLogicSlice(S),
+        ...createThemeSlice(S),
       };
       return {
         ...slices,
@@ -86,7 +90,7 @@ if (import.meta.hot) {
   const saved = import.meta.hot.data.__quizDraftStoreData__;
   if (saved) {
     // Merge persisted data into fresh store while preserving latest actions.
-    useQuizDraftStore.setState(state => ({
+    useQuizDraftStore.setState((state: DraftStore) => ({
       ...state,
       ...saved,
       status: 'idle',
@@ -107,8 +111,13 @@ export function useSelectedQuestion(): {
   const questions = useQuizDraftStore(s => s.draft?.Q ?? []);
   const selectedId = useEditorStore(s => s.selectedQuestionId);
   return useMemo(() => {
-    const selectedIndex = questions.findIndex(q => q.id === selectedId);
+    const selectedIndex = questions.findIndex(
+      (q: Question) => q.id === selectedId
+    );
     if (selectedIndex === -1) return null;
-    return { question: questions[selectedIndex]!, index: selectedIndex };
+    return {
+      question: questions[selectedIndex] as Question,
+      index: selectedIndex,
+    };
   }, [questions, selectedId]);
 }

@@ -2,7 +2,6 @@ import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
 import type { Question } from '@aery/types';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
-import SettingsSwitch from '@/components/common/settings-switch';
 
 export function LikertQuestionEditor({
   question,
@@ -13,7 +12,6 @@ export function LikertQuestionEditor({
   const setLikertMax = useQuizDraftStore(s => s.setLikertMax);
   const setLeft = useQuizDraftStore(s => s.setLikertLeftLabel);
   const setRight = useQuizDraftStore(s => s.setLikertRightLabel);
-  const setAllowCustomInput = useQuizDraftStore(s => s.setAllowCustomInput);
   const rawMin = question.validation?.min ?? 1;
   const rawMax = question.validation?.max ?? 5;
   const start = Math.min(rawMin, rawMax);

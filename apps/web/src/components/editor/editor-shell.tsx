@@ -2,6 +2,7 @@ import GridBackground from '@/components/editor/grid-background';
 import TopFloatingBar from '@/components/editor/top-floating-bar';
 import QuestionsPanel from '@/components/editor/questions-panel';
 import Canvas from '@/components/editor/canvas';
+import { ThemeDebugPanel } from '@/components/editor/theme-debug-panel';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;
@@ -23,6 +24,7 @@ export default function EditorShell({
         <QuestionsPanel />
         <Canvas />
       </div>
+      <ThemeDebugPanel />
     </main>
   );
 }

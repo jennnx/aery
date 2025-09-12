@@ -694,6 +694,64 @@ export const LeadScoringSchema = z.object({
   model: z.string(),
 });
 
+// Quiz visual theme
+export const QuizThemeSchema = z.object({
+  primaryColor: z
+    .string()
+    .regex(
+      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
+      'primaryColor must be a hex color'
+    ),
+  primaryForegroundColor: z
+    .string()
+    .regex(
+      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
+      'primaryForegroundColor must be a hex color'
+    )
+    .optional(),
+  textColor: z
+    .string()
+    .regex(
+      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
+      'textColor must be a hex color'
+    ),
+  backgroundColor: z
+    .string()
+    .regex(
+      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
+      'backgroundColor must be a hex color'
+    ),
+  messageBackgroundColor: z
+    .string()
+    .regex(
+      /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/,
+      'messageBackgroundColor must be a hex color'
+    )
+    .optional(),
+  fontFamily: z.string().min(1).max(200),
+  fontScale: z.union([
+    z.enum(['sm', 'md', 'lg']),
+    z.number().min(0.8).max(1.3),
+  ]),
+  radius: z.union([
+    z.enum(['sm', 'md', 'lg', 'pill']),
+    z.number().min(0).max(64),
+  ]),
+});
+export type QuizTheme = z.infer<typeof QuizThemeSchema>;
+
+export const DEFAULT_QUIZ_THEME: QuizTheme = {
+  primaryColor: '#4F46E5',
+  primaryForegroundColor: '#FFFFFF',
+  textColor: '#111827',
+  backgroundColor: '#FFFFFF',
+  messageBackgroundColor: '#F9FAFB',
+  fontFamily:
+    'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"',
+  fontScale: 'md',
+  radius: 'md',
+} as const;
+
 export const ConfigSchema = z.object({
   brandColor: z
     .string()
@@ -706,6 +764,7 @@ export const ConfigSchema = z.object({
   lead: LeadSchema.optional(),
   loading: LoadingSchema.optional(),
   leadScoring: LeadScoringSchema.optional(),
+  theme: QuizThemeSchema,
 });
 
 // Shared content blocks
@@ -758,7 +817,7 @@ export type Source = z.infer<typeof SourceSchema>;
 export const QuizDraftPayloadSchema = z.object({
   Q: z.array(QuestionSchema),
   L: LogicDraftSchema,
-  C: ConfigSchema.partial(),
+  C: ConfigSchema.partial().extend({ theme: QuizThemeSchema }),
   sources: z.array(SourceSchema).optional(),
 });
 

@@ -201,7 +201,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
     );
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="text-foreground flex items-center justify-between">
           {values.map(v => (
             <div key={v} className="flex flex-col items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-gray-300">
@@ -210,7 +210,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
             </div>
           ))}
         </div>
-        <div className="mt-1 flex justify-between text-xs text-gray-500">
+        <div className="text-muted-foreground mt-1 flex justify-between text-xs">
           <span>{left}</span>
           <span>{right}</span>
         </div>

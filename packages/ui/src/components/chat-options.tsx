@@ -72,8 +72,8 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
               className={cn(
                 'h-auto w-full justify-start rounded-xl px-4 py-3 text-left transition-transform duration-300 hover:scale-[1.02]',
                 isSelected
-                  ? 'bg-accent text-accent-foreground border-secondary border-2 shadow-sm'
-                  : 'border-border hover:bg-accent hover:text-accent-foreground hover:border-secondary focus-visible:ring-secondary focus-visible:ring-offset-background border-2 bg-transparent focus-visible:ring-2 focus-visible:ring-offset-2'
+                  ? 'bg-primary/10 text-foreground border-primary border-2 shadow-sm'
+                  : 'border-border hover:bg-primary/10 hover:text-foreground hover:border-primary focus-visible:ring-primary focus-visible:ring-offset-background border-2 bg-transparent focus-visible:ring-2 focus-visible:ring-offset-2'
               )}
               onClick={() => onSelect?.(opt)}
             >

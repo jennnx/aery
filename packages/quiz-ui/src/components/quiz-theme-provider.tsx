@@ -1,0 +1,63 @@
+import * as React from 'react';
+import type { QuizTheme } from '@aery/types';
+
+export type QuizThemeProviderProps = {
+  theme: QuizTheme;
+  className?: string;
+  children?: React.ReactNode;
+};
+
+function computeRadiusPx(radius: QuizTheme['radius']): string {
+  if (typeof radius === 'number')
+    return `${Math.max(0, Math.min(64, radius))}px`;
+  switch (radius) {
+    case 'sm':
+      return '6px';
+    case 'md':
+      return '10px';
+    case 'lg':
+      return '14px';
+    case 'pill':
+      return '9999px';
+    default:
+      return '10px';
+  }
+}
+
+function computeFontScale(scale: QuizTheme['fontScale']): number {
+  if (typeof scale === 'number') return Math.max(0.8, Math.min(1.3, scale));
+  if (scale === 'sm') return 0.95;
+  if (scale === 'lg') return 1.1;
+  return 1;
+}
+
+export function QuizThemeProvider({
+  theme,
+  className,
+  children,
+}: QuizThemeProviderProps) {
+  const radius = computeRadiusPx(theme.radius);
+  const fontScale = computeFontScale(theme.fontScale);
+  const style: React.CSSProperties = {
+    // Scoped Tailwind design tokens
+    ['--background' as never]: theme.backgroundColor,
+    ['--foreground' as never]: theme.textColor,
+    ['--muted-foreground' as never]: theme.textColor,
+    ['--primary' as never]: theme.primaryColor,
+    ['--primary-foreground' as never]:
+      theme.primaryForegroundColor ?? '#ffffff',
+    ['--card' as never]:
+      theme.messageBackgroundColor ??
+      'color-mix(in oklab, var(--background), black 3%)',
+    ['--card-foreground' as never]: theme.textColor,
+    ['--radius' as never]: radius,
+    fontFamily: theme.fontFamily,
+    fontSize: `calc(1rem * ${fontScale})`,
+  } as React.CSSProperties;
+
+  return (
+    <div className={className} style={style}>
+      {children}
+    </div>
+  );
+}

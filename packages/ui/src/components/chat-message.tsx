@@ -62,7 +62,7 @@ const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
             'max-w-[80%] rounded-xl px-4 py-3',
             isUser
               ? 'bg-primary text-primary-foreground ml-4'
-              : 'bg-accent text-accent-foreground ring-border mr-4 ring-1'
+              : 'bg-card text-card-foreground ring-border mr-4 ring-1'
           )}
         >
           <div className="text-sm leading-relaxed" dir="auto">

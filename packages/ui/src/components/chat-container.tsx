@@ -20,12 +20,16 @@ const ChatContainer = React.forwardRef<HTMLDivElement, ChatContainerProps>(
     return (
       <div
         ref={ref}
-        className={cn('bg-background relative flex', heightClassName ?? 'h-full', className)}
+        className={cn(
+          'bg-background text-foreground relative flex',
+          heightClassName ?? 'h-full',
+          className
+        )}
         {...props}
       >
         <div
           className={cn(
-            'relative z-10 mx-auto flex min-h-0 h-full w-full max-w-2xl flex-col'
+            'relative z-10 mx-auto flex h-full min-h-0 w-full max-w-2xl flex-col'
           )}
         >
           {children}

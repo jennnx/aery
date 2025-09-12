@@ -12,7 +12,7 @@ const ChatSendButton = React.forwardRef<HTMLButtonElement, ChatSendButtonProps>(
       <Button
         ref={ref}
         size="sm"
-        className="bg-secondary hover:bg-secondary/90 text-secondary-foreground rounded-full py-2 transition-all duration-200 hover:scale-105 disabled:hover:scale-100"
+        className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full py-2 transition-all duration-200 hover:scale-105 disabled:hover:scale-100"
         disabled={Boolean(submitting || disabledProp)}
         onClick={props.onClick}
       >
