@@ -1,0 +1,16 @@
+.aery-quiz-theme {
+  font-size: calc(1rem * var(--quiz-font-scale, 1));
+}
+
+.aery-quiz-theme .text-xs,
+.aery-quiz-theme .text-sm,
+.aery-quiz-theme .text-base,
+.aery-quiz-theme .text-lg,
+.aery-quiz-theme .text-xl,
+.aery-quiz-theme .text-2xl,
+.aery-quiz-theme .text-3xl,
+.aery-quiz-theme .text-4xl,
+.aery-quiz-theme .text-5xl,
+.aery-quiz-theme .text-6xl {
+  font-size: inherit;
+}

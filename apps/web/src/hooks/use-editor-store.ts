@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export const EDITOR_TABS = ['build', 'logic', 'leads'] as const;
+export const EDITOR_TABS = ['build', 'design', 'logic', 'leads'] as const;
 export type EditorTab = (typeof EDITOR_TABS)[number];
 
 // When in logic tab and quizType=eligibility, we allow focusing either the overall

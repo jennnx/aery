@@ -3,11 +3,13 @@ import { useEditorStore } from '@/hooks/use-editor-store';
 import { useSelectedQuestion } from '@/hooks/use-quiz-draft-store';
 import { BuildCanvas } from '@/components/editor/canvas/build-canvas';
 import LogicCanvas from '@/components/editor/canvas/logic-canvas';
+import DesignCanvas from './canvas/design-canvas';
 
 export default function Canvas() {
   const activeTab = useEditorStore(s => s.activeTab);
   const selected = useSelectedQuestion();
   const isLeads = activeTab === 'leads';
+  const isDesign = activeTab === 'design';
   const isLogic = activeTab === 'logic';
 
   return (
@@ -17,6 +19,8 @@ export default function Canvas() {
           <div className="text-sm text-gray-500">
             Lead collection happens automatically during chat.
           </div>
+        ) : isDesign ? (
+          <DesignCanvas />
         ) : isLogic ? (
           <LogicCanvas />
         ) : selected ? (

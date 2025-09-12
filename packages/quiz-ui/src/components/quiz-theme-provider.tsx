@@ -1,5 +1,6 @@
 import * as React from 'react';
 import type { QuizTheme } from '@aery/types';
+import '../styles/quiz-typography.css';
 
 export type QuizThemeProviderProps = {
   theme: QuizTheme;
@@ -53,10 +54,15 @@ export function QuizThemeProvider({
     ['--radius' as never]: radius,
     fontFamily: theme.fontFamily,
     fontSize: `calc(1rem * ${fontScale})`,
+    ['--quiz-font-scale' as never]: String(fontScale),
   } as React.CSSProperties;
 
+  const wrapperClassName = className
+    ? `aery-quiz-theme ${className}`
+    : 'aery-quiz-theme';
+
   return (
-    <div className={className} style={style}>
+    <div className={wrapperClassName} style={style}>
       {children}
     </div>
   );

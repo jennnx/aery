@@ -65,7 +65,11 @@ const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
               : 'bg-card text-card-foreground ring-border mr-4 ring-1'
           )}
         >
-          <div className="text-sm leading-relaxed" dir="auto">
+          <div
+            className="text-sm leading-relaxed"
+            style={{ fontSize: 'calc(0.875rem * var(--quiz-font-scale, 1))' }}
+            dir="auto"
+          >
             {body}
           </div>
           {imageSrc ? (

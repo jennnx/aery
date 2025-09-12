@@ -77,8 +77,22 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
               )}
               onClick={() => onSelect?.(opt)}
             >
-              <span className="text-primary mr-3 font-medium">{letter}.</span>
-              <span className="text-sm">{opt.label}</span>
+              <span
+                className="text-primary mr-3 font-medium"
+                style={{
+                  fontSize: 'calc(0.875rem * var(--quiz-font-scale, 1))',
+                }}
+              >
+                {letter}.
+              </span>
+              <span
+                className="text-sm"
+                style={{
+                  fontSize: 'calc(0.875rem * var(--quiz-font-scale, 1))',
+                }}
+              >
+                {opt.label}
+              </span>
             </Button>
           );
         })}

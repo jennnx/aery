@@ -51,7 +51,12 @@ export default function TopFloatingBar({
         <Tabs
           value={activeTab}
           onValueChange={v => {
-            if (v === 'build' || v === 'logic' || v === 'leads') {
+            if (
+              v === 'build' ||
+              v === 'design' ||
+              v === 'logic' ||
+              v === 'leads'
+            ) {
               if (v === 'leads') {
                 useEditorStore.getState().jumpToLeads();
               } else if (v === 'logic' && quizType === 'eligibility') {
@@ -64,12 +69,18 @@ export default function TopFloatingBar({
           }}
           className="p-1"
         >
-          <TabsList className="grid w-full grid-cols-3 bg-transparent">
+          <TabsList className="grid w-full grid-cols-4 bg-transparent">
             <TabsTrigger
               value="build"
               className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
             >
               Build
+            </TabsTrigger>
+            <TabsTrigger
+              value="design"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+            >
+              Design
             </TabsTrigger>
             <TabsTrigger
               value="logic"
