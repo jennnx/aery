@@ -1,9 +1,9 @@
 import * as React from 'react';
 import type { Question } from '@aery/types';
 import { isQuestionSkippable } from '@aery/types';
-import { ChatContainer } from '@aery/ui/components/chat-container';
 import { Badge } from '@aery/ui/components/badge';
 import { QuestionComposer } from '@aery/quiz-ui/components/question-composer';
+import { QuizSurface } from '@aery/quiz-ui/components/quiz-surface';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 
 type BuildPreviewProps = {
@@ -27,13 +27,10 @@ export function BuildPreview({ question }: BuildPreviewProps) {
       <div className="flex flex-shrink-0 justify-end pt-4 pr-4">
         <Badge variant="secondary">Preview</Badge>
       </div>
-      <ChatContainer
-        variant="contained"
+      <QuizSurface
         className="flex h-full flex-1 rounded-xl px-4 py-8"
-        heightClassName="justify-end"
-      >
-        <QuestionComposer model={model} />
-      </ChatContainer>
+        content={<QuestionComposer model={model} />}
+      />
     </div>
   );
 }

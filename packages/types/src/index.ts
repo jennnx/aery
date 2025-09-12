@@ -840,3 +840,5 @@ export {
   validateAnswerForQuestion,
   NumberInputSchema,
 } from './validators/validate-answer';
+
+export { formatAnswerForDisplay } from './validators/format-answer';

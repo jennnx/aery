@@ -13,12 +13,10 @@ export type QuestionComposerProps = {
   onInputChange?: (value: string) => void; // text/number input
   onSubmit?: () => void;
   onSkip?: () => void;
-  footer?: React.ReactNode; // slot for extra controls
 };
 
 export function QuestionComposer(props: QuestionComposerProps) {
-  const { model, onPick, onToggle, onInputChange, onSubmit, onSkip, footer } =
-    props;
+  const { model, onPick, onToggle, onInputChange, onSubmit, onSkip } = props;
   const disabled = Boolean(model.disabled);
   const inputReadOnly = Boolean(model.disabled || !model.allowTyping);
 
@@ -280,7 +278,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
   }, [model.hint]);
 
   return (
-    <div className="w-full space-y-4">
+    <div className="flex h-full w-full flex-col justify-end space-y-4">
       <div className="space-y-1">
         <ChatMessage variant="assistant">
           <div className="font-medium">{model.prompt}</div>
@@ -288,7 +286,6 @@ export function QuestionComposer(props: QuestionComposerProps) {
         {modelHint}
       </div>
       {renderers[model.kind]()}
-      {footer}
     </div>
   );
 }

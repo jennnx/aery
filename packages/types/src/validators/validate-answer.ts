@@ -31,13 +31,13 @@ type SingleSourceParsed =
   | { kind: 'custom'; value: string };
 
 // Zod schemas for answer shapes to replace manual shape checks
-const SingleAnswerZ = z.discriminatedUnion('source', [
+export const SingleAnswerSchema = z.discriminatedUnion('source', [
   z.object({ source: z.literal('option'), optionId: z.string() }),
   z.object({ source: z.literal('custom'), text: z.string() }),
 ]);
 
 function coerceSingleSource(value: unknown): SingleSourceParsed {
-  const parsed = SingleAnswerZ.safeParse(value);
+  const parsed = SingleAnswerSchema.safeParse(value);
   if (!parsed.success) return { kind: 'invalid' };
   const a = parsed.data;
   return a.source === 'option'
@@ -45,8 +45,8 @@ function coerceSingleSource(value: unknown): SingleSourceParsed {
     : { kind: 'custom', value: a.text };
 }
 
-const MultiAnswerEntryZ = SingleAnswerZ;
-const MultiAnswerArrayZ = z.array(MultiAnswerEntryZ);
+const MultiAnswerEntryZ = SingleAnswerSchema;
+export const MultiAnswerSchema = z.array(MultiAnswerEntryZ);
 
 function ensureOption(optionIds: Set<string>, optionId: string): string | null {
   return optionIds.has(optionId) ? optionId : null;
@@ -128,7 +128,7 @@ export function validateAnswerForQuestion(
 
   if (q.type === 'multi') {
     const optionIds = new Set(q.options.map(o => o.id));
-    const parsedArray = MultiAnswerArrayZ.safeParse(answer);
+    const parsedArray = MultiAnswerSchema.safeParse(answer);
     if (!parsedArray.success)
       return {
         valid: false,

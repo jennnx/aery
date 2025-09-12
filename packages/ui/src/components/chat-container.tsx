@@ -8,70 +8,24 @@ export interface ChatContainerProps
    * When provided, internal scroll areas are sized accordingly.
    */
   heightClassName?: string;
-  /** Whether to render the decorative background layer. Defaults to false. */
-  showBackground?: boolean;
-  /** Optional URL for a background image. Falls back to a CSS gradient. */
-  backgroundImageUrl?: string;
-  /** Optional variant. Defaults to 'default'. */
-  variant?: 'default' | 'contained';
 }
 
 /**
  * ChatContainer is a layout primitive that provides a polished chat surface:
- * - background gradient layer (very subtle)
- * - constrained centered column with min/max heights
- * - internal scrollable messages region and sticky input footer slot
+ * - neutral background surface
+ * - centered column with responsive max width
  */
 const ChatContainer = React.forwardRef<HTMLDivElement, ChatContainerProps>(
-  (
-    {
-      variant = 'default',
-      className,
-      showBackground = false,
-      heightClassName,
-      backgroundImageUrl,
-      children,
-      ...props
-    },
-    ref
-  ) => {
+  ({ className, heightClassName, children, ...props }, ref) => {
     return (
       <div
         ref={ref}
-        className={cn(
-          'bg-background relative flex',
-          variant === 'contained'
-            ? 'h-full min-h-0'
-            : 'min-h-screen items-center justify-center p-4',
-          className
-        )}
+        className={cn('bg-background relative flex', heightClassName ?? 'h-full', className)}
         {...props}
       >
-        {showBackground && (
-          <div
-            className="pointer-events-none absolute inset-0 opacity-5"
-            aria-hidden="true"
-            style={
-              backgroundImageUrl
-                ? {
-                    backgroundImage: `url(${backgroundImageUrl})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    backgroundRepeat: 'no-repeat',
-                  }
-                : {
-                    background:
-                      'radial-gradient(1000px 600px at 50% -10%, hsl(var(--muted)), transparent), radial-gradient(800px 400px at 10% 110%, hsl(var(--muted)), transparent)',
-                  }
-            }
-          />
-        )}
-
         <div
           className={cn(
-            'relative z-10 mx-auto flex h-full w-full max-w-2xl flex-col',
-            variant !== 'contained' && 'max-h-[85vh] min-h-[70vh]',
-            heightClassName
+            'relative z-10 mx-auto flex min-h-0 h-full w-full max-w-2xl flex-col'
           )}
         >
           {children}

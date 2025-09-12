@@ -13,48 +13,65 @@ import {
   getCurrentQuestion,
 } from '@/state/use-quiz-runtime';
 import type { Answer } from '@aery/types';
-import ResultStage from '@/components/runtime/result-stage';
-import { ChatContainer } from '@aery/ui/components/chat-container';
+import { QuizSurface } from '@aery/quiz-ui/components/quiz-surface';
 import { ChatMessage } from '@aery/ui/components/chat-message';
 import type { ChatOption } from '@aery/ui/components/chat-options';
-import { Button } from '@aery/ui/components/button';
 import { ChatThinking } from '@aery/ui/components/chat-thinking';
 import { QuestionComposer } from '@aery/quiz-ui/components/question-composer';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 
-export default function RuntimeQuiz() {
-  const { slug } = useParams();
-  const data = useQuery(
-    api.quizzes.queries.getRuntimeReleaseBySlug,
-    slug ? { slug } : { slug: undefined }
+// Helpers
+
+function LoadingSurface() {
+  return (
+    <QuizSurface
+      content={
+        <div className="flex-1 space-y-4">
+          <ChatThinking />
+          <ChatMessage variant="assistant">Loading quiz…</ChatMessage>
+        </div>
+      }
+    />
   );
+}
 
-  // Derive payload type-safely; safe when data is undefined/null
-  const payload = (data && data.payload) as QuizReleasePayload | undefined;
+function NotPublishedSurface() {
+  return (
+    <QuizSurface
+      content={
+        <div className="space-y-2 p-6">
+          <h1 className="text-xl font-semibold">Not published</h1>
+          <p className="text-muted-foreground text-sm">
+            This quiz is not available.
+          </p>
+        </div>
+      }
+    />
+  );
+}
 
-  // Bind to runtime store
-  const phase = useQuizRuntimeStore(s => s.phase);
-  const currentIndex = useQuizRuntimeStore(s => s.currentIndex);
-  const answers = useQuizRuntimeStore(s => s.answers);
-  const initialize = useQuizRuntimeStore(s => s.initialize);
-  const start = useQuizRuntimeStore(s => s.start);
-  const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
-  const next = useQuizRuntimeStore(s => s.next);
-  const back = useQuizRuntimeStore(s => s.back);
-
-  // Local UI state for text/number/likert input of the current question
+function Composer({
+  question,
+  allowSkip,
+  answers,
+  currentIndex,
+  setAnswer,
+  next,
+}: {
+  question: Question;
+  allowSkip: boolean;
+  answers: Array<Answer | null>;
+  currentIndex: number;
+  setAnswer: (index: number, answer: Answer | null) => void;
+  next: () => void;
+}) {
   const [inputRaw, setInputRaw] = React.useState<string>('');
-
-  const currentQuestion: Question | null = React.useMemo(() => {
-    if (!payload || phase !== 'inProgress') return null;
-    return getCurrentQuestion(payload, currentIndex);
-  }, [payload, phase, currentIndex]);
 
   React.useEffect(() => {
     if (
-      currentQuestion?.type === 'text' ||
-      currentQuestion?.type === 'number' ||
-      currentQuestion?.type === 'likert'
+      question.type === 'text' ||
+      question.type === 'number' ||
+      question.type === 'likert'
     ) {
       const existing = answers[currentIndex];
       setInputRaw(
@@ -63,243 +80,169 @@ export default function RuntimeQuiz() {
     } else {
       setInputRaw('');
     }
-  }, [currentQuestion, answers, currentIndex]);
+  }, [question, answers, currentIndex]);
 
-  // Initialize when the active release changes (stable by releaseId).
-  const releaseId = data?.releaseId;
-  React.useEffect(() => {
-    if (payload) initialize(payload);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [releaseId, initialize]);
+  const model = React.useMemo(
+    () =>
+      buildQuestionRenderModel({
+        question,
+        answer: answers[currentIndex],
+        allowSkip,
+        disabled: false,
+      }),
+    [question, answers, currentIndex, allowSkip]
+  );
 
-  if (data === undefined) {
-    return (
-      <ChatContainer showBackground>
-        <div className="flex-1 space-y-4">
-          <ChatThinking />
-          <ChatMessage variant="assistant">Loading quiz…</ChatMessage>
-        </div>
-      </ChatContainer>
-    );
-  }
-
-  if (data === null) {
-    return (
-      <div className="p-6">
-        <h1 className="text-xl font-semibold">Not published</h1>
-        <p className="text-sm text-gray-600">This quiz is not available.</p>
-      </div>
-    );
-  }
-
-  // Helpers to render chat history and composer
-  const formatAnswerForDisplay = (
-    question: Question,
-    answer: Answer
-  ): string => {
+  const onPick = (opt: ChatOption) => {
     if (question.type === 'single') {
-      if (typeof answer === 'object' && 'source' in answer) {
-        if (answer.source === 'option') {
-          const opt = question.options.find(o => o.id === answer.optionId);
-          return opt ? opt.label : answer.optionId;
-        }
-        return answer.text;
-      }
-      return '';
+      const ans: Answer = { source: 'option', optionId: opt.id } as const;
+      setAnswer(currentIndex, ans);
+      next();
     }
-    if (question.type === 'multi') {
-      if (Array.isArray(answer)) {
-        const labels: Array<string> = [];
-        for (const entry of answer) {
-          if (entry.source === 'option') {
-            const opt = question.options.find(o => o.id === entry.optionId);
-            labels.push(opt ? opt.label : entry.optionId);
-          } else if (entry.source === 'custom') {
-            labels.push(entry.text);
-          }
-        }
-        return labels.join(', ');
-      }
-      return '';
-    }
-    if (question.type === 'likert') {
-      return String(answer);
-    }
-    if (question.type === 'text' || question.type === 'number') {
-      return String(answer);
-    }
-    return String(answer);
   };
 
-  const renderHistory = () => {
-    if (!payload) return null;
-    const nodes: Array<React.ReactNode> = [];
-    const upto = phase === 'inProgress' ? currentIndex : payload.Q.length;
-    for (let i = 0; i < upto; i += 1) {
-      const q = payload.Q[i];
-      if (!q) continue;
-      nodes.push(
-        <ChatMessage key={`q-${q.id}`} variant="assistant">
-          <div className="font-medium">{q.prompt}</div>
-          {q.hintText ? (
-            <div className="text-muted-foreground mt-1 text-xs">
-              {q.hintText}
-            </div>
-          ) : null}
-        </ChatMessage>
-      );
-      const ans = answers[i];
-      if (ans !== null && ans !== undefined) {
-        nodes.push(
-          <ChatMessage key={`a-${q.id}`} variant="user">
-            {formatAnswerForDisplay(q, ans as Answer)}
-          </ChatMessage>
-        );
-      }
-    }
-    return nodes;
+  const onToggle = (opt: ChatOption) => {
+    const current = answers[currentIndex];
+    const selectedArr = (Array.isArray(current) ? current : []) as Array<
+      | { source: 'option'; optionId: string }
+      | { source: 'custom'; text: string }
+    >;
+    const exists = selectedArr.some(
+      e => e.source === 'option' && e.optionId === opt.id
+    );
+    const nextArr = exists
+      ? selectedArr.filter(
+          e => !(e.source === 'option' && e.optionId === opt.id)
+        )
+      : [...selectedArr, { source: 'option', optionId: opt.id }];
+    setAnswer(
+      currentIndex,
+      nextArr.length === 0 ? null : (nextArr as unknown as Answer)
+    );
   };
 
-  const renderComposer = () => {
-    if (!payload || phase !== 'inProgress') return null;
-    const q = currentQuestion as Question;
-    if (!q) return null;
-
-    const allowSkip = isQuestionSkippable(q);
-    const answerForIndex = answers[currentIndex];
-
-    const model = buildQuestionRenderModel({
-      question: q,
-      answer: answerForIndex,
-      allowSkip,
-      disabled: false,
-    });
-
-    const onPick = (opt: ChatOption) => {
-      if (q.type === 'single') {
-        const ans: Answer = { source: 'option', optionId: opt.id } as const;
-        setAnswer(currentIndex, ans);
-        next();
-      }
-    };
-
-    const onToggle = (opt: ChatOption) => {
-      const current = answers[currentIndex];
-      const selectedArr = (Array.isArray(current) ? current : []) as Array<
-        | { source: 'option'; optionId: string }
-        | { source: 'custom'; text: string }
-      >;
-      const exists = selectedArr.some(
-        e => e.source === 'option' && e.optionId === opt.id
-      );
-      const nextArr = exists
-        ? selectedArr.filter(
-            e => !(e.source === 'option' && e.optionId === opt.id)
-          )
-        : [...selectedArr, { source: 'option', optionId: opt.id }];
-      setAnswer(
-        currentIndex,
-        nextArr.length === 0 ? null : (nextArr as unknown as Answer)
-      );
-    };
-
-    const onInputChange = (value: string) => {
-      setInputRaw(value);
-    };
-
-    const onSubmit = () => {
-      if (q.type === 'text') {
-        const value = inputRaw.length === 0 ? null : inputRaw;
-        if (value === null) {
-          if (allowSkip) next();
-          return;
-        }
-        const result = validateAnswerForQuestion(q, value as never);
-        if (!result.valid) return;
-        setAnswer(currentIndex, value as unknown as Answer);
-        next();
+  const onSubmit = () => {
+    if (question.type === 'text') {
+      const value = inputRaw.length === 0 ? null : inputRaw;
+      if (value === null) {
+        if (allowSkip) next();
         return;
       }
-      if (q.type === 'number' || q.type === 'likert') {
-        if (inputRaw.trim() === '') {
-          if (allowSkip) next();
-          return;
-        }
-        const parsed = NumberInputSchema.safeParse(inputRaw);
-        if (!(parsed.success && isFinite(parsed.data as number))) return;
-        const value = parsed.data as number;
-        const result = validateAnswerForQuestion(q, value as never);
-        if (!result.valid) return;
-        setAnswer(currentIndex, value as unknown as Answer);
-        next();
+      const result = validateAnswerForQuestion(question, value as never);
+      if (!result.valid) return;
+      setAnswer(currentIndex, result.normalized);
+      next();
+      return;
+    }
+    if (question.type === 'number' || question.type === 'likert') {
+      if (inputRaw.trim() === '') {
+        if (allowSkip) next();
+        return;
       }
-    };
-
-    const onSkip = () => next();
-
-    return (
-      <QuestionComposer
-        model={model}
-        onPick={onPick}
-        onToggle={onToggle}
-        onInputChange={onInputChange}
-        onSubmit={onSubmit}
-        onSkip={onSkip}
-      />
-    );
+      const parsed = NumberInputSchema.safeParse(inputRaw);
+      if (!(parsed.success && isFinite(parsed.data as number))) return;
+      const value = parsed.data as number;
+      const result = validateAnswerForQuestion(question, value as never);
+      if (!result.valid) return;
+      setAnswer(currentIndex, result.normalized);
+      next();
+    }
   };
 
-  // Phases
+  return (
+    <QuestionComposer
+      model={model}
+      onPick={onPick}
+      onToggle={onToggle}
+      onInputChange={setInputRaw}
+      onSubmit={onSubmit}
+      onSkip={next}
+    />
+  );
+}
+
+function InProgressSurface({
+  payload,
+  currentIndex,
+  answers,
+  setAnswer,
+  next,
+}: {
+  payload: QuizReleasePayload;
+  currentIndex: number;
+  answers: Array<Answer | null>;
+  setAnswer: (index: number, answer: Answer | null) => void;
+  next: () => void;
+}) {
+  const q = getCurrentQuestion(payload, currentIndex) as Question;
+  if (!q) return null;
+  const allowSkip = isQuestionSkippable(q);
+  return (
+    <QuizSurface
+      className="px-4 py-8"
+      content={
+        <Composer
+          question={q}
+          allowSkip={allowSkip}
+          answers={answers}
+          currentIndex={currentIndex}
+          setAnswer={setAnswer}
+          next={next}
+        />
+      }
+    />
+  );
+}
+
+export default function RuntimeQuiz() {
+  const { slug } = useParams();
+  const data = useQuery(
+    api.quizzes.queries.getRuntimeReleaseBySlug,
+    slug ? { slug } : { slug: undefined }
+  );
+
+  const payload = (data && data.payload) as QuizReleasePayload | undefined;
+
+  const phase = useQuizRuntimeStore(s => s.phase);
+  const currentIndex = useQuizRuntimeStore(s => s.currentIndex);
+  const answers = useQuizRuntimeStore(s => s.answers);
+  const initialize = useQuizRuntimeStore(s => s.initialize);
+  // const start = useQuizRuntimeStore(s => s.start);
+  const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
+  const next = useQuizRuntimeStore(s => s.next);
+
+  const releaseId = data?.releaseId;
+  const initializedFor = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (releaseId && payload && initializedFor.current !== releaseId) {
+      initialize(payload);
+      initializedFor.current = releaseId;
+    }
+  }, [releaseId, payload, initialize]);
+
+  if (data === undefined) return <LoadingSurface />;
+  if (data === null) return <NotPublishedSurface />;
+
   if (phase === 'inProgress' && payload) {
-    const q = getCurrentQuestion(payload, currentIndex) as Question;
-    if (!q) return null;
     return (
-      <ChatContainer showBackground>
-        <div className="mb-3 flex items-center justify-between">
-          <Button
-            variant="ghost"
-            onClick={back}
-            disabled={currentIndex === 0 && payload.C?.welcome !== undefined}
-          >
-            Back
-          </Button>
-          <div className="text-muted-foreground text-xs">
-            Question {currentIndex + 1} of {payload.Q.length}
-          </div>
-        </div>
-        <div className="flex-1 space-y-4 overflow-y-auto pr-1">
-          {renderHistory()}
-        </div>
-        <div className="mt-4">{renderComposer()}</div>
-      </ChatContainer>
+      <div className="h-screen">
+        <InProgressSurface
+          payload={payload}
+          currentIndex={currentIndex}
+          answers={answers}
+          setAnswer={setAnswer}
+          next={next}
+        />
+      </div>
     );
   }
 
   if (phase === 'result') {
-    if (!payload) return null;
-    return <ResultStage payload={payload} answers={answers} onBack={back} />;
+    // TODO: Implement result surface
+    return <div>unimplemented</div>;
   }
 
-  const welcome = payload?.C?.welcome;
-  return (
-    <ChatContainer showBackground>
-      <div className="flex-1 space-y-4 overflow-y-auto">
-        <ChatMessage variant="assistant">
-          {welcome ? (
-            <div>
-              <div className="text-lg font-semibold">{welcome.title}</div>
-              <div className="text-muted-foreground mt-1 text-sm whitespace-pre-wrap">
-                {welcome.bodyMarkdown}
-              </div>
-            </div>
-          ) : (
-            <div className="text-lg font-semibold">Welcome</div>
-          )}
-        </ChatMessage>
-      </div>
-      <div className="mt-4">
-        <Button onClick={start}>Start</Button>
-      </div>
-    </ChatContainer>
-  );
+  // const welcome = payload?.C?.welcome;
+  // TODO: Implement welcome surface
+  return <div>unimplemented</div>;
 }
