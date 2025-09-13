@@ -88,16 +88,10 @@ export default function DesignControls() {
         <div className="mb-2 text-sm font-semibold text-slate-700">Colors</div>
         <div className="grid grid-cols-2 gap-4">
           <ColorPickerField
-            label="Primary"
-            value={theme.primaryColor}
+            label="Background"
+            value={theme.backgroundColor}
             placeholder="#RRGGBB"
-            onChange={hex => setPrimary(hex)}
-          />
-          <ColorPickerField
-            label="Primary foreground"
-            value={theme.primaryForegroundColor ?? '#FFFFFF'}
-            placeholder="#RRGGBB"
-            onChange={hex => setTheme({ primaryForegroundColor: hex })}
+            onChange={hex => setBackground(hex)}
           />
           <ColorPickerField
             label="Text"
@@ -106,10 +100,16 @@ export default function DesignControls() {
             onChange={hex => setText(hex)}
           />
           <ColorPickerField
-            label="Background"
-            value={theme.backgroundColor}
+            label="Accent"
+            value={theme.primaryColor}
             placeholder="#RRGGBB"
-            onChange={hex => setBackground(hex)}
+            onChange={hex => setPrimary(hex)}
+          />
+          <ColorPickerField
+            label="Accent foreground"
+            value={theme.primaryForegroundColor ?? '#FFFFFF'}
+            placeholder="#RRGGBB"
+            onChange={hex => setTheme({ primaryForegroundColor: hex })}
           />
           <ColorPickerField
             label="Message background"

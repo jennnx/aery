@@ -53,7 +53,7 @@ export function ColorPickerField({
               aria-label={`${label} color`}
               aria-haspopup="dialog"
               aria-expanded={open}
-              className="h-9 w-9 rounded-md border shadow-inner"
+              className="h-9 w-9 flex-shrink-0 rounded-md border shadow-inner"
               style={{ backgroundColor: previewColor }}
             />
           </PopoverTrigger>
