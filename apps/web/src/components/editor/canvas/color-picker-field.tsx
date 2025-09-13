@@ -7,7 +7,6 @@ import {
   PopoverTrigger,
 } from '@aery/ui/components/popover';
 import { HexColorPicker } from 'react-colorful';
-import 'react-colorful/dist/index.css';
 
 type ColorPickerFieldProps = {
   label: string;
