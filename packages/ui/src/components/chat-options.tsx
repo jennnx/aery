@@ -54,6 +54,10 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
             : 'flex flex-col gap-3',
           className
         )}
+        style={{
+          ...(props.style ?? {}),
+          gap: 'calc(0.75rem * var(--quiz-space-scale, 1))',
+        }}
         {...props}
       >
         {options.map((opt, idx) => {

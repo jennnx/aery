@@ -123,7 +123,10 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
     return (
-      <div className="space-y-4">
+      <div
+        className="flex flex-col gap-y-4"
+        style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
+      >
         <OptionsBlock
           options={model.options ?? []}
           onSelect={handlePick}
@@ -158,7 +161,10 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
     return (
-      <div className="w-full space-y-4">
+      <div
+        className="flex w-full flex-col gap-y-4"
+        style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
+      >
         <OptionsBlock
           options={model.options ?? []}
           onSelect={handleToggle}
@@ -200,7 +206,10 @@ export function QuestionComposer(props: QuestionComposerProps) {
       (_, i) => Math.round((min + i * step) * 100) / 100
     );
     return (
-      <div className="space-y-4">
+      <div
+        className="flex flex-col gap-y-4"
+        style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
+      >
         <div className="text-foreground flex items-center justify-between">
           {values.map(v => (
             <div key={v} className="flex flex-col items-center gap-2">
@@ -238,7 +247,10 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
     return (
-      <div className="space-y-4">
+      <div
+        className="flex flex-col gap-y-4"
+        style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
+      >
         <AnswerInput
           value={model.input?.value ?? ''}
           placeholder={model.input?.placeholder}
@@ -278,8 +290,14 @@ export function QuestionComposer(props: QuestionComposerProps) {
   }, [model.hint]);
 
   return (
-    <div className="flex h-full w-full flex-col justify-end space-y-4 px-2">
-      <div className="space-y-1">
+    <div
+      className="flex h-full w-full flex-col justify-end gap-y-4 px-2"
+      style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
+    >
+      <div
+        className="flex flex-col gap-y-1"
+        style={{ rowGap: 'calc(0.25rem * var(--quiz-space-scale, 1))' }}
+      >
         <ChatMessage variant="assistant">
           <div className="font-medium">{model.prompt}</div>
         </ChatMessage>

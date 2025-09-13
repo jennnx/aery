@@ -1,5 +1,6 @@
 .aery-quiz-theme {
   font-size: calc(1rem * var(--quiz-font-scale, 1));
+  --quiz-space-scale: 1;
 }
 
 .aery-quiz-theme .text-xs,

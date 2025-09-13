@@ -38,6 +38,31 @@ export function QuizThemeProvider({
 }: QuizThemeProviderProps) {
   const radius = computeRadiusPx(theme.radius);
   const fontScale = computeFontScale(theme.fontScale);
+  const s = theme.spaceScale;
+
+  let spaceScale: number;
+  if (typeof s === 'number') {
+    spaceScale = Math.max(0.8, Math.min(1.2, s));
+  } else {
+    switch (s) {
+      case 'cozy':
+        spaceScale = 0.9;
+        break;
+      case 'comfy':
+        spaceScale = 1.0;
+        break;
+      case 'roomy':
+        spaceScale = 1.1;
+        break;
+      case 'spacious':
+        spaceScale = 1.2;
+        break;
+      default:
+        spaceScale = 1.0;
+        break;
+    }
+  }
+
   const style: React.CSSProperties = {
     // Scoped Tailwind design tokens
     ['--background' as never]: theme.backgroundColor,
@@ -54,6 +79,7 @@ export function QuizThemeProvider({
     fontFamily: theme.fontFamily,
     fontSize: `calc(1rem * ${fontScale})`,
     ['--quiz-font-scale' as never]: String(fontScale),
+    ['--quiz-space-scale' as never]: String(spaceScale),
   } as React.CSSProperties;
 
   const wrapperClassName = className

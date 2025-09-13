@@ -711,6 +711,12 @@ export const QuizThemeSchema = z.object({
     z.enum(['sm', 'md', 'lg', 'xl']),
     z.number().min(0.8).max(1.3),
   ]),
+  spaceScale: z
+    .union([
+      z.enum(['cozy', 'comfy', 'roomy', 'spacious']),
+      z.number().min(0.8).max(1.3),
+    ])
+    .default('comfy'),
   radius: z.union([z.enum(['sm', 'md', 'lg']), z.number().min(0).max(64)]),
 });
 export type QuizTheme = z.infer<typeof QuizThemeSchema>;
@@ -724,6 +730,7 @@ export const DEFAULT_QUIZ_THEME: QuizTheme = {
   fontFamily:
     'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"',
   fontScale: 'md',
+  spaceScale: 'comfy',
   radius: 'md',
 } as const;
 
