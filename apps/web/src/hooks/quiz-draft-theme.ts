@@ -10,7 +10,7 @@ export type ThemeSliceActions = {
   setThemeBackground: (hex: string) => void;
   setThemeFontFamily: (family: string) => void;
   setThemeFontScale: (scale: QuizTheme['fontScale']) => void;
-  setThemeSpaceScale: (scale: QuizTheme['spaceScale']) => void;
+  setThemeSpaceScale: (scale: number[]) => void;
   setThemeRadius: (radius: QuizTheme['radius']) => void;
   resetTheme: () => void;
 };
@@ -19,7 +19,7 @@ export const createThemeSlice = <TState extends SliceStoreBase>(
   set: SliceSet<TState>
 ): ThemeSliceActions => {
   const updateTheme = (patch: Partial<QuizTheme>): void => {
-    mutateDraft(set, (state, draft) => {
+    mutateDraft(set, (_, draft) => {
       const prev = (draft.C?.theme ?? DEFAULT_QUIZ_THEME) as QuizTheme;
       const next: QuizTheme = { ...prev, ...patch };
       draft.C = { ...(draft.C ?? {}), theme: next } as QuizDraftPayload['C'];

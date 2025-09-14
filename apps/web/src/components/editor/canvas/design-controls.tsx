@@ -4,6 +4,7 @@ import { Slider } from '@aery/ui/components/slider';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { ColorPickerField } from './color-picker-field';
 import { LogoControls } from './logo-controls';
+import { SPACE_MAX, SPACE_MIN } from '@aery/types';
 
 const FONT_OPTIONS = [
   {
@@ -35,37 +36,6 @@ function resolveFontKey(current: string | undefined): string {
   if (!current) return 'inter';
   const found = FONT_OPTIONS.find(opt => opt.value === current);
   return found ? found.key : 'custom';
-}
-
-type SpaceName = 'cozy' | 'comfy' | 'roomy' | 'spacious';
-
-const SPACE_ANCHORS: Record<SpaceName, number> = {
-  cozy: 0.9,
-  comfy: 1.0,
-  roomy: 1.1,
-  spacious: 1.2,
-};
-
-const SPACE_MIN = 0.8;
-const SPACE_MAX = 1.2;
-
-function clampSpace(value: number): number {
-  return Math.min(SPACE_MAX, Math.max(SPACE_MIN, value));
-}
-
-function spaceNameToValue(name: SpaceName): number {
-  return SPACE_ANCHORS[name];
-}
-
-function valueToSpaceName(value: number): SpaceName {
-  const v = clampSpace(value);
-  const t1 = (SPACE_ANCHORS.cozy + SPACE_ANCHORS.comfy) / 2; // 0.95
-  const t2 = (SPACE_ANCHORS.comfy + SPACE_ANCHORS.roomy) / 2; // 1.05
-  const t3 = (SPACE_ANCHORS.roomy + SPACE_ANCHORS.spacious) / 2; // 1.15
-  if (v < t1) return 'cozy';
-  if (v < t2) return 'comfy';
-  if (v < t3) return 'roomy';
-  return 'spacious';
 }
 
 export default function DesignControls() {
@@ -133,7 +103,6 @@ export default function DesignControls() {
         <div className="mb-2 text-sm font-semibold text-slate-700">Density</div>
         <div className="grid grid-cols-1 gap-4">
           <div>
-            <Label className="mb-2 block text-[12px]">Cozy → Spacious</Label>
             <div className="flex items-center gap-3">
               <span className="text-[11px] text-slate-500">Cozy</span>
               <Slider
@@ -141,17 +110,9 @@ export default function DesignControls() {
                 min={SPACE_MIN}
                 max={SPACE_MAX}
                 step={0.05}
-                value={[
-                  clampSpace(
-                    typeof theme.spaceScale === 'number'
-                      ? theme.spaceScale
-                      : spaceNameToValue(theme.spaceScale)
-                  ),
-                ]}
-                onValueChange={(vals: Array<number>) => {
-                  const v = vals?.[0] ?? 1;
-                  // Snap to named buckets via midpoints between anchors
-                  setSpaceScale(valueToSpaceName(v));
+                value={theme.spaceScale}
+                onValueChange={(v: number[]) => {
+                  setSpaceScale(v);
                 }}
                 className="w-full"
               />
