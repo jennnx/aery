@@ -9,6 +9,8 @@ import {
 import { requireAuth } from '../users/utils';
 import stringify from 'fast-json-stable-stringify';
 import { zMutation } from '../utils/zod';
+import { v } from 'convex/values';
+import { mutation } from '../_generated/server';
 
 // Upsert the single draft for a quiz (autosave target)
 export const upsertDraft = zMutation({
@@ -156,6 +158,94 @@ export const createMinimalQuiz = zMutation({
     // Mark user onboarded after first quiz creation
     await ctx.db.patch(user.convexId, { isOnboarded: true });
     return quizId;
+  },
+});
+
+// Save quiz-level logo reference on the draft payload C.logoStorageId (and optionally logoUrl when immediately resolvable)
+export const setQuizLogo = mutation({
+  args: v.union(
+    v.object({ quizId: v.id('quizzes'), storageId: v.id('_storage') }),
+    v.object({ quizId: v.id('quizzes'), url: v.string() })
+  ),
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== user.userId) {
+      throw new Error('Unauthorized');
+    }
+
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    if (!draft) return null;
+
+    const payload = QuizDraftPayloadSchema.parse(draft.payload);
+    const nextC: Record<string, unknown> = { ...(payload.C ?? {}) };
+    if ('storageId' in args) {
+      nextC.logoStorageId = args.storageId;
+      delete nextC.logoUrl; // never persist signed URLs for storage-backed assets
+    } else {
+      nextC.logoUrl = args.url;
+      delete nextC.logoStorageId;
+    }
+    const nextPayload = { ...payload, C: nextC };
+    await ctx.db.patch(draft._id, {
+      payload: nextPayload,
+      updatedAt: Date.now(),
+      updatedBy: user.userId,
+    });
+    return null;
+  },
+});
+
+// Clear quiz-level logo and optionally delete the underlying blob if owned
+export const clearQuizLogo = mutation({
+  args: {
+    quizId: v.id('quizzes'),
+    deleteBlob: v.boolean(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== user.userId) {
+      throw new Error('Unauthorized');
+    }
+
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    if (!draft) return null;
+
+    const payload = QuizDraftPayloadSchema.parse(draft.payload);
+    const storageId = payload.C?.logoStorageId;
+
+    // Clear from draft
+    const nextC = { ...(payload.C ?? {}) };
+    delete nextC.logoStorageId;
+    delete nextC.logoUrl;
+    const next = { ...payload, C: nextC };
+
+    await ctx.db.patch(draft._id, {
+      payload: next,
+      updatedAt: Date.now(),
+      updatedBy: user.userId,
+    });
+
+    // Optionally delete blob if it is not a business profile logo URL reference path
+    if (args.deleteBlob && storageId) {
+      try {
+        await ctx.storage.delete(storageId);
+      } catch {
+        // best-effort cleanup
+      }
+    }
+    return null;
   },
 });
 // Publish Draft -> Release, validate strictly, reject if identical to previous release

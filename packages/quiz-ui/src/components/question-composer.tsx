@@ -8,6 +8,7 @@ import { ChatMessage } from '@aery/ui/components/chat-message';
 
 export type QuestionComposerProps = {
   model: QuestionRenderModel;
+  logoUrl?: string;
   onPick?: (opt: ChatOption) => void; // single pick
   onToggle?: (opt: ChatOption) => void; // multi toggle
   onInputChange?: (value: string) => void; // text/number input
@@ -16,7 +17,8 @@ export type QuestionComposerProps = {
 };
 
 export function QuestionComposer(props: QuestionComposerProps) {
-  const { model, onPick, onToggle, onInputChange, onSubmit, onSkip } = props;
+  const { model, logoUrl, onPick, onToggle, onInputChange, onSubmit, onSkip } =
+    props;
   const disabled = Boolean(model.disabled);
   const inputReadOnly = Boolean(model.disabled || !model.allowTyping);
 
@@ -294,6 +296,18 @@ export function QuestionComposer(props: QuestionComposerProps) {
       className="flex h-full w-full flex-col justify-end gap-y-4 px-2"
       style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
     >
+      {logoUrl ? (
+        <div className="flex items-center justify-center py-2">
+          <img
+            src={logoUrl}
+            alt="Brand logo"
+            className="h-10 object-contain"
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+          />
+        </div>
+      ) : null}
       <div
         className="flex flex-col gap-y-1"
         style={{ rowGap: 'calc(0.25rem * var(--quiz-space-scale, 1))' }}

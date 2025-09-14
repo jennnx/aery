@@ -58,6 +58,7 @@ function Composer({
   currentIndex,
   setAnswer,
   next,
+  logoUrl,
 }: {
   question: Question;
   allowSkip: boolean;
@@ -65,6 +66,7 @@ function Composer({
   currentIndex: number;
   setAnswer: (index: number, answer: Answer | null) => void;
   next: () => void;
+  logoUrl?: string;
 }) {
   const [inputRaw, setInputRaw] = React.useState<string>('');
 
@@ -153,6 +155,7 @@ function Composer({
   return (
     <QuestionComposer
       model={model}
+      logoUrl={logoUrl}
       onPick={onPick}
       onToggle={onToggle}
       onInputChange={setInputRaw}
@@ -190,6 +193,7 @@ function InProgressSurface({
             currentIndex={currentIndex}
             setAnswer={setAnswer}
             next={next}
+            logoUrl={payload.C.logoUrl}
           />
         }
       />

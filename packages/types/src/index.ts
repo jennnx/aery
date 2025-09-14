@@ -740,6 +740,11 @@ export const ConfigSchema = z.object({
   lead: LeadSchema.optional(),
   loading: LoadingSchema.optional(),
   leadScoring: LeadScoringSchema.optional(),
+  // Optional brand logo configuration
+  // logoStorageId stores the Convex storage file id as a string for later URL resolution
+  // logoUrl is a resolved, ephemeral signed URL for runtime/editor display
+  logoStorageId: z.string().optional(),
+  logoUrl: z.string().url().optional(),
   theme: QuizThemeSchema,
 });
 

@@ -1,67 +1,73 @@
 'use client';
 
 import * as React from 'react';
-import * as SliderPrimitive from '@radix-ui/react-slider';
-
 import { cn } from '@aery/ui/lib/utils';
+
+export interface SimpleSliderProps
+  extends Omit<React.ComponentProps<'input'>, 'onChange' | 'type' | 'value'> {
+  value?: Array<number> | number;
+  defaultValue?: number | number[];
+  min?: number;
+  max?: number;
+  step?: number;
+  onValueChange?: (values: Array<number>) => void;
+  orientation?: 'horizontal' | 'vertical';
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+}
 
 function Slider({
   className,
-  defaultValue,
   value,
+  defaultValue,
   min = 0,
   max = 100,
+  step = 1,
+  onValueChange,
+  orientation = 'horizontal',
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
-  const _thumbCount = React.useMemo(
-    () =>
-      Array.isArray(value)
-        ? value.length
-        : typeof value === 'number'
-          ? 1
-          : Array.isArray(defaultValue)
-            ? defaultValue.length
-            : typeof defaultValue === 'number'
-              ? 1
-              : 1,
-    [value, defaultValue]
-  );
+}: SimpleSliderProps) {
+  const isControlled = value !== undefined && value !== null;
+  const current = isControlled
+    ? (Array.isArray(value) ? (value[0] ?? min) : (value as number))
+    : undefined;
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = Number(e.target.value);
+    onValueChange?.([Number.isFinite(v) ? v : min]);
+  };
 
   return (
-    <SliderPrimitive.Root
+    <div
       data-slot="slider"
-      defaultValue={defaultValue}
-      value={value}
-      min={min}
-      max={max}
       className={cn(
-        'relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col',
+        'relative flex items-center select-none',
+        orientation === 'vertical' ? 'h-full min-h-44 w-auto' : 'w-full',
         className
       )}
-      {...props}
     >
-      <SliderPrimitive.Track
-        data-slot="slider-track"
+      <input
+        data-slot="slider-input"
+        type="range"
+        {...(isControlled
+          ? { value: (current ?? min) as number }
+          : {
+              defaultValue: Array.isArray(defaultValue)
+                ? (defaultValue[0] ?? min)
+                : (defaultValue ?? min),
+            })}
+        min={min}
+        max={max}
+        step={step}
+        onChange={handleChange}
         className={cn(
-          'bg-muted relative grow overflow-hidden rounded-full data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5'
+          'cursor-pointer rounded-full accent-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]',
+          orientation === 'vertical'
+            ? 'absolute top-1/2 left-1/2 h-1.5 w-full -translate-x-1/2 -translate-y-1/2 rotate-90'
+            : 'h-1.5 w-full'
         )}
-      >
-        <SliderPrimitive.Range
-          data-slot="slider-range"
-          className={cn(
-            'bg-primary absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full'
-          )}
-        />
-      </SliderPrimitive.Track>
-      {Array.from({ length: _thumbCount }, (_, index) => (
-        <SliderPrimitive.Thumb
-          data-slot="slider-thumb"
-          key={index}
-          aria-label={_thumbCount > 1 ? `Value ${index + 1}` : 'Value'}
-          className="border-primary bg-background ring-ring/50 block size-4 shrink-0 rounded-full border shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
-        />
-      ))}
-    </SliderPrimitive.Root>
+        {...props}
+      />
+    </div>
   );
 }
 

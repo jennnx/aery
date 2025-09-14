@@ -3,6 +3,7 @@ import { Select } from '@aery/ui/components/select';
 import { Slider } from '@aery/ui/components/slider';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { ColorPickerField } from './color-picker-field';
+import { LogoControls } from './logo-controls';
 
 const FONT_OPTIONS = [
   {
@@ -84,6 +85,14 @@ export default function DesignControls() {
 
   return (
     <div className="flex flex-col gap-6">
+      <div>
+        <div className="mb-2 text-sm font-semibold text-slate-700">
+          Brand Logo
+        </div>
+        <div className="grid grid-cols-1 gap-3">
+          <LogoControls />
+        </div>
+      </div>
       <div>
         <div className="mb-2 text-sm font-semibold text-slate-700">Colors</div>
         <div className="grid grid-cols-2 gap-4">

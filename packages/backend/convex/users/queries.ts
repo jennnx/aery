@@ -1,6 +1,7 @@
 import { internalQuery, query } from '../_generated/server';
 import { auth, requireAuth } from './utils';
 import { v } from 'convex/values';
+import type { Id, Doc } from '../_generated/dataModel';
 
 export const isOnboarded = query({
   args: {},
@@ -18,15 +19,27 @@ export const authState = query({
     v.object({
       convexUserId: v.id('users'),
       activeBusinessProfileId: v.union(v.id('businessProfiles'), v.null()),
+      activeBusinessProfile: v.union(v.any(), v.null()),
       isOnboarded: v.boolean(),
     })
   ),
-  handler: async ctx => {
+  handler: async (
+    ctx
+  ): Promise<{
+    convexUserId: Id<'users'>;
+    activeBusinessProfileId: Id<'businessProfiles'> | null;
+    activeBusinessProfile: Doc<'businessProfiles'> | null;
+    isOnboarded: boolean;
+  } | null> => {
     const user = await auth(ctx);
     if (!user) return null;
+    const activeProfile = user.activeBusinessProfileId
+      ? await ctx.db.get(user.activeBusinessProfileId)
+      : null;
     return {
       convexUserId: user.convexId,
       activeBusinessProfileId: user.activeBusinessProfileId,
+      activeBusinessProfile: activeProfile,
       isOnboarded: user.isOnboarded,
     };
   },
