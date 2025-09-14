@@ -12,7 +12,7 @@ describe('validateSubmissionResult', () => {
   });
 
   it('rejects when renderedMarkdown missing', () => {
-    const result = {} as unknown;
+    const result: unknown = {};
     const res = validateSubmissionResult(result);
     expect(res.ok).toBe(false);
   });

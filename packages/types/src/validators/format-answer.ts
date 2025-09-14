@@ -24,7 +24,9 @@ export function formatAnswerForDisplay(
     if (!parsed.success) return '';
     const n = parsed.data;
     if (n.source === 'option') {
-      const opt = question.options.find(o => o.id === n.optionId);
+      const opt = question.options.find(
+        (o: { id: string; label: string }) => o.id === n.optionId
+      );
       return opt ? opt.label : n.optionId;
     }
     return n.text;
@@ -36,7 +38,9 @@ export function formatAnswerForDisplay(
     const labels: Array<string> = [];
     for (const entry of parsed.data) {
       if (entry.source === 'option') {
-        const opt = question.options.find(o => o.id === entry.optionId);
+        const opt = question.options.find(
+          (o: { id: string; label: string }) => o.id === entry.optionId
+        );
         labels.push(opt ? opt.label : entry.optionId);
       } else {
         labels.push(entry.text);
@@ -46,17 +50,36 @@ export function formatAnswerForDisplay(
   }
 
   if (question.type === 'likert') {
-    return String(normalized as number);
+    const value = Number(normalized);
+    // Optional, defensive check for untyped label maps on likert questions
+    const hasLikertLabels = (
+      q: unknown
+    ): q is { labels: Record<number, string> } => {
+      if (typeof q !== 'object' || q === null) return false;
+      const rec = q as Record<string, unknown>;
+      const labelsUnknown = rec.labels;
+      if (typeof labelsUnknown !== 'object' || labelsUnknown === null)
+        return false;
+      const labelsObj = labelsUnknown as Record<string, unknown>;
+      for (const k in labelsObj) {
+        if (Object.prototype.hasOwnProperty.call(labelsObj, k)) {
+          const v = labelsObj[k];
+          if (typeof v !== 'string') return false;
+        }
+      }
+      return true;
+    };
+    const label = hasLikertLabels(question) ? question.labels[value] : undefined;
+    return label ?? String(normalized);
+  }
+  if (question.type === 'number') {
+    return String(normalized);
   }
 
   if (question.type === 'text') {
-    return String(normalized as string);
-  }
-
-  if (question.type === 'number') {
-    return String(normalized as number);
+    return String(normalized);
   }
 
   // Fallback for exhaustive checks
-  return String(normalized as unknown);
+  return String(normalized);
 }

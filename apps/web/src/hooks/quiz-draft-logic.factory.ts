@@ -55,16 +55,15 @@ export function buildLogicForType(
             : undefined,
       } as const;
       const result = LogicDraftSchema.safeParse(candidate);
-      return (
-        result.success
-          ? result.data
-          : {
-              quizType: 'assessment-benchmark',
-              benchmarks: [],
-              synthesisPrompt: undefined,
-              outputTemplate: 'scorecard-table',
-            }
-      ) as Extract<QuizDraftPayload['L'], { quizType: 'assessment-benchmark' }>;
+      if (result.success && result.data.quizType === 'assessment-benchmark') {
+        return result.data;
+      }
+      return {
+        quizType: 'assessment-benchmark',
+        benchmarks: [],
+        synthesisPrompt: undefined,
+        outputTemplate: 'scorecard-table',
+      } as const;
     }
     case 'diagnostic':
       return ((): Extract<
@@ -82,26 +81,24 @@ export function buildLogicForType(
           instruction:
             prev?.quizType === 'diagnostic' ? prev.instruction : undefined,
         };
-        const res = LogicDraftSchema.safeParse(candidate as unknown);
-        return res.success
-          ? (res.data as Extract<
-              QuizDraftPayload['L'],
-              { quizType: 'diagnostic' }
-            >)
-          : ({
-              quizType: 'diagnostic',
-              themes: [],
-              instruction: undefined,
-            } as const);
+        const res = LogicDraftSchema.safeParse(candidate);
+        if (res.success && res.data.quizType === 'diagnostic') {
+          return res.data;
+        }
+        return {
+          quizType: 'diagnostic',
+          themes: [],
+          instruction: undefined,
+        } as const;
       })();
     case 'personality-quiz':
       return {
         quizType: 'personality-quiz',
-      } as Extract<QuizDraftPayload['L'], { quizType: 'personality-quiz' }>;
+      } as const;
     case 'calculator-estimator':
       return {
         quizType: 'calculator-estimator',
-      } as Extract<QuizDraftPayload['L'], { quizType: 'calculator-estimator' }>;
+      } as const;
     default: {
       const _exhaustive: never = quizType;
       return _exhaustive;

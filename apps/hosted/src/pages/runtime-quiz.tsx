@@ -12,7 +12,7 @@ import {
   useQuizRuntimeStore,
   getCurrentQuestion,
 } from '@/state/use-quiz-runtime';
-import type { Answer } from '@aery/types';
+import type { Answer, MultiAnswer } from '@aery/types';
 import { QuizSurface } from '@aery/quiz-ui/components/quiz-surface';
 import { QuizThemeProvider } from '@aery/quiz-ui/components/quiz-theme-provider';
 import { ChatMessage } from '@aery/ui/components/chat-message';
@@ -98,30 +98,25 @@ function Composer({
 
   const onPick = (opt: ChatOption) => {
     if (question.type === 'single') {
-      const ans: Answer = { source: 'option', optionId: opt.id } as const;
+      const ans = { source: 'option', optionId: opt.id } as const;
       setAnswer(currentIndex, ans);
       next();
     }
   };
 
   const onToggle = (opt: ChatOption) => {
+    if (question.type !== 'multi') return;
     const current = answers[currentIndex];
-    const selectedArr = (Array.isArray(current) ? current : []) as Array<
-      | { source: 'option'; optionId: string }
-      | { source: 'custom'; text: string }
-    >;
+    const selectedArr: MultiAnswer = Array.isArray(current) ? current : [];
     const exists = selectedArr.some(
       e => e.source === 'option' && e.optionId === opt.id
     );
-    const nextArr = exists
-      ? selectedArr.filter(
+    const nextArr: MultiAnswer = exists
+      ? (selectedArr.filter(
           e => !(e.source === 'option' && e.optionId === opt.id)
-        )
-      : [...selectedArr, { source: 'option', optionId: opt.id }];
-    setAnswer(
-      currentIndex,
-      nextArr.length === 0 ? null : (nextArr as unknown as Answer)
-    );
+        ) as MultiAnswer)
+      : [...selectedArr, { source: 'option' as const, optionId: opt.id }];
+    setAnswer(currentIndex, nextArr.length === 0 ? null : nextArr);
   };
 
   const onSubmit = () => {
@@ -131,7 +126,7 @@ function Composer({
         if (allowSkip) next();
         return;
       }
-      const result = validateAnswerForQuestion(question, value as never);
+      const result = validateAnswerForQuestion(question, value);
       if (!result.valid) return;
       setAnswer(currentIndex, result.normalized);
       next();
@@ -143,9 +138,10 @@ function Composer({
         return;
       }
       const parsed = NumberInputSchema.safeParse(inputRaw);
-      if (!(parsed.success && isFinite(parsed.data as number))) return;
-      const value = parsed.data as number;
-      const result = validateAnswerForQuestion(question, value as never);
+      if (!parsed.success) return;
+      const value = parsed.data;
+      if (!(typeof value === 'number' && isFinite(value))) return;
+      const result = validateAnswerForQuestion(question, value);
       if (!result.valid) return;
       setAnswer(currentIndex, result.normalized);
       next();
@@ -178,7 +174,7 @@ function InProgressSurface({
   setAnswer: (index: number, answer: Answer | null) => void;
   next: () => void;
 }) {
-  const q = getCurrentQuestion(payload, currentIndex) as Question;
+  const q = getCurrentQuestion(payload, currentIndex);
   if (!q) return null;
   const allowSkip = isQuestionSkippable(q);
   return (
@@ -208,7 +204,7 @@ export default function RuntimeQuiz() {
     slug ? { slug } : { slug: undefined }
   );
 
-  const payload = (data && data.payload) as QuizReleasePayload | undefined;
+  const payload: QuizReleasePayload | undefined = data?.payload;
 
   const phase = useQuizRuntimeStore(s => s.phase);
   const currentIndex = useQuizRuntimeStore(s => s.currentIndex);

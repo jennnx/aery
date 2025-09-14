@@ -5,7 +5,7 @@ import path from 'path';
 
 // https://vite.dev/config/
 // Cast tailwindcss plugin to PluginOption to avoid TS type mismatches across Vite versions
-const tw = tailwindcss() as unknown as PluginOption;
+const tw = tailwindcss() satisfies PluginOption;
 
 export default defineConfig({
   plugins: [tw, react()],
