@@ -5,8 +5,8 @@ import { api } from '@aery/backend/_generated/api';
 import { useDropzone } from 'react-dropzone';
 import type { QuizDraftPayload, QuizTheme } from '@aery/types';
 import { DEFAULT_QUIZ_THEME } from '@aery/types';
-import { useAuthState } from '@/hooks/use-auth-state';
 import type { Id } from '@aery/backend/_generated/dataModel';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 
 export function LogoControls() {
   const draft = useQuizDraftStore(s => s.draft);
@@ -16,10 +16,9 @@ export function LogoControls() {
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
   const setQuizLogo = useMutation(api.quizzes.mutations.setQuizLogo);
   const clearQuizLogo = useMutation(api.quizzes.mutations.clearQuizLogo);
-  const { activeBusinessProfile } = useAuthState();
-  const profileLogoUrl = activeBusinessProfile?.logoUrl ?? null;
-  const currentLogoUrl = draft?.C?.logoUrl ?? '';
-  const currentStorageId = draft?.C?.logoStorageId ?? '';
+  const currentStorageId = draft?.C?.logoStorageId;
+
+  const currentLogoUrl = useStorageUrl(currentStorageId);
 
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -67,7 +66,6 @@ export function LogoControls() {
           theme,
           logoStorageId: storageId,
         };
-        delete nextC.logoUrl;
         setStatePatch({ C: nextC });
       } finally {
         setIsUploading(false);
@@ -100,19 +98,6 @@ export function LogoControls() {
       disabled: isUploading,
     });
 
-  const onUseBusinessProfile = async () => {
-    if (!quizId || !profileLogoUrl) return;
-    await setQuizLogo({ quizId, url: profileLogoUrl });
-    const theme: QuizTheme = draft?.C?.theme ?? DEFAULT_QUIZ_THEME;
-    const nextC: QuizDraftPayload['C'] = {
-      ...(draft?.C ?? { theme }),
-      theme,
-      logoUrl: profileLogoUrl,
-    };
-    delete nextC.logoStorageId;
-    setStatePatch({ C: nextC });
-  };
-
   return (
     <div className="rounded-md border p-3">
       <div className="flex items-center justify-between gap-3">
@@ -142,20 +127,14 @@ export function LogoControls() {
               className="text-xs text-red-600 underline"
               onClick={async () => {
                 if (!quizId) return;
-                // If current logo came from business profile URL, do not delete the blob
-                const cameFromProfile = Boolean(
-                  profileLogoUrl && currentLogoUrl === profileLogoUrl
-                );
                 await clearQuizLogo({
                   quizId,
-                  deleteBlob: !cameFromProfile && Boolean(currentStorageId),
                 });
                 const theme: QuizTheme = draft?.C?.theme ?? DEFAULT_QUIZ_THEME;
                 const nextC: QuizDraftPayload['C'] = {
                   ...(draft?.C ?? { theme }),
                   theme,
                 };
-                delete nextC.logoUrl;
                 delete nextC.logoStorageId;
                 setStatePatch({ C: nextC });
                 if (previewUrl && previewUrl.startsWith('blob:')) {
@@ -193,25 +172,6 @@ export function LogoControls() {
           </div>
         </div>
       </div>
-
-      {profileLogoUrl ? (
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            className="text-primary text-xs underline"
-            onClick={async () => {
-              await onUseBusinessProfile();
-              if (previewUrl && previewUrl.startsWith('blob:')) {
-                URL.revokeObjectURL(previewUrl);
-              }
-              setPreviewUrl(null);
-            }}
-          >
-            Use business profile logo
-          </button>
-          <div />
-        </div>
-      ) : null}
     </div>
   );
 }

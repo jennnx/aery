@@ -17,6 +17,7 @@ export default defineSchema({
     name: v.string(),
 
     logoUrl: v.optional(v.string()),
+    logoStorageId: v.optional(v.id('_storage')),
     websiteUrl: v.optional(v.string()),
 
     // Profiling status

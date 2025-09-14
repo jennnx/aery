@@ -16,6 +16,7 @@ import { refineQuestions } from './validators/release/refine-questions';
 import { refineEligibility } from './validators/release/refine-eligibility';
 import { refineAssessment } from './validators/release/refine-assessment';
 import { CustomFieldSchema } from './shared';
+import { zid } from 'convex-helpers/server/zod';
 
 // Shared validators
 export const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -738,11 +739,7 @@ export const ConfigSchema = z.object({
   lead: LeadSchema.optional(),
   loading: LoadingSchema.optional(),
   leadScoring: LeadScoringSchema.optional(),
-  // Optional brand logo configuration
-  // logoStorageId stores the Convex storage file id as a string for later URL resolution
-  // logoUrl is a resolved, ephemeral signed URL for runtime/editor display
-  logoStorageId: z.string().optional(),
-  logoUrl: z.string().url().optional(),
+  logoStorageId: zid('_storage').optional(),
   theme: QuizThemeSchema,
 });
 

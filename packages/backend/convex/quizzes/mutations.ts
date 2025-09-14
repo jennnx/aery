@@ -163,10 +163,10 @@ export const createMinimalQuiz = zMutation({
 
 // Save quiz-level logo reference on the draft payload C.logoStorageId (and optionally logoUrl when immediately resolvable)
 export const setQuizLogo = mutation({
-  args: v.union(
-    v.object({ quizId: v.id('quizzes'), storageId: v.id('_storage') }),
-    v.object({ quizId: v.id('quizzes'), url: v.string() })
-  ),
+  args: {
+    quizId: v.id('quizzes'),
+    storageId: v.id('_storage'),
+  },
   returns: v.null(),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -183,14 +183,8 @@ export const setQuizLogo = mutation({
     if (!draft) return null;
 
     const payload = QuizDraftPayloadSchema.parse(draft.payload);
-    const nextC: Record<string, unknown> = { ...(payload.C ?? {}) };
-    if ('storageId' in args) {
-      nextC.logoStorageId = args.storageId;
-      delete nextC.logoUrl; // never persist signed URLs for storage-backed assets
-    } else {
-      nextC.logoUrl = args.url;
-      delete nextC.logoStorageId;
-    }
+    const nextC = { ...payload.C };
+    nextC.logoStorageId = args.storageId;
     const nextPayload = { ...payload, C: nextC };
     await ctx.db.patch(draft._id, {
       payload: nextPayload,
@@ -205,7 +199,6 @@ export const setQuizLogo = mutation({
 export const clearQuizLogo = mutation({
   args: {
     quizId: v.id('quizzes'),
-    deleteBlob: v.boolean(),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -228,7 +221,6 @@ export const clearQuizLogo = mutation({
     // Clear from draft
     const nextC = { ...(payload.C ?? {}) };
     delete nextC.logoStorageId;
-    delete nextC.logoUrl;
     const next = { ...payload, C: nextC };
 
     await ctx.db.patch(draft._id, {
@@ -237,8 +229,7 @@ export const clearQuizLogo = mutation({
       updatedBy: user.userId,
     });
 
-    // Optionally delete blob if it is not a business profile logo URL reference path
-    if (args.deleteBlob && storageId) {
+    if (storageId) {
       try {
         await ctx.storage.delete(storageId);
       } catch {

@@ -3,10 +3,9 @@ import { zid, zodToConvex } from 'convex-helpers/server/zod';
 import { requireAuth } from '../users/utils';
 import { validateReleasePayload } from '../quizzes/validate';
 import { zQuery } from '../utils/zod';
-import { QuizDraftPayloadSchema } from '@aery/types';
+import { QuizDraftPayloadSchema, QuizReleasePayloadSchema } from '@aery/types';
 import { query } from '../_generated/server';
 import { v } from 'convex/values';
-import type { Id } from '../_generated/dataModel';
 
 // Return the single draft for a quiz, or null if none exists.
 // Shape: { draftId, payload, updatedAt } | null
@@ -130,8 +129,9 @@ export const getRuntimeReleaseBySlug = zQuery({
       quizId: zid('quizzes'),
       title: z.string(),
       slug: z.string(),
+      logoUrl: z.string().url().optional(),
       releaseId: zid('quizReleases'),
-      payload: z.unknown(),
+      payload: QuizReleasePayloadSchema,
     }),
     z.null(),
   ]),
@@ -152,14 +152,16 @@ export const getRuntimeReleaseBySlug = zQuery({
     if (!release) return null;
     const validation = validateReleasePayload(release.payload);
     if (!validation.ok) return null;
-    // Resolve logo signed URL if present via storage id in C.logoStorageId
-    let payload = QuizDraftPayloadSchema.parse(release.payload);
+
+    const payload = QuizReleasePayloadSchema.parse(release.payload);
+    let logoUrl: string | undefined = undefined;
     try {
-      if (payload?.C?.logoStorageId) {
-        const storageId = payload.C.logoStorageId as Id<'_storage'>;
+      const storageId = payload.C?.logoStorageId;
+      // Get Logo with logo query
+      if (storageId) {
         const url = await ctx.storage.getUrl(storageId);
         if (url) {
-          payload = { ...payload, C: { ...(payload.C ?? {}), logoUrl: url } };
+          logoUrl = url;
         }
       }
     } catch {
@@ -171,6 +173,7 @@ export const getRuntimeReleaseBySlug = zQuery({
       slug: quiz.slug,
       releaseId,
       payload,
+      logoUrl,
     };
   },
 });

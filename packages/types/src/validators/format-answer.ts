@@ -69,7 +69,9 @@ export function formatAnswerForDisplay(
       }
       return true;
     };
-    const label = hasLikertLabels(question) ? question.labels[value] : undefined;
+    const label = hasLikertLabels(question)
+      ? question.labels[value]
+      : undefined;
     return label ?? String(normalized);
   }
   if (question.type === 'number') {

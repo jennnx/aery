@@ -8,6 +8,7 @@ import { QuestionComposer } from '@aery/quiz-ui/components/question-composer';
 import { QuizSurface } from '@aery/quiz-ui/components/quiz-surface';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 
 type BuildPreviewProps = {
   question: Question;
@@ -15,6 +16,8 @@ type BuildPreviewProps = {
 
 export function BuildPreview({ question }: BuildPreviewProps) {
   const theme = useQuizDraftStore(s => s.draft?.C.theme ?? DEFAULT_QUIZ_THEME);
+  const currentStorageId = useQuizDraftStore(s => s.draft?.C.logoStorageId);
+  const currentLogoUrl = useStorageUrl(currentStorageId);
   const model = React.useMemo(
     () =>
       buildQuestionRenderModel({
@@ -35,7 +38,12 @@ export function BuildPreview({ question }: BuildPreviewProps) {
       <QuizThemeProvider theme={theme}>
         <QuizSurface
           className="flex h-full flex-1 rounded-xl px-4 py-8"
-          content={<QuestionComposer model={model} />}
+          content={
+            <QuestionComposer
+              model={model}
+              logoUrl={currentLogoUrl ?? undefined}
+            />
+          }
         />
       </QuizThemeProvider>
     </div>

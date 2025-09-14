@@ -163,12 +163,14 @@ function Composer({
 
 function InProgressSurface({
   payload,
+  logoUrl,
   currentIndex,
   answers,
   setAnswer,
   next,
 }: {
   payload: QuizReleasePayload;
+  logoUrl?: string;
   currentIndex: number;
   answers: Array<Answer | null>;
   setAnswer: (index: number, answer: Answer | null) => void;
@@ -189,7 +191,7 @@ function InProgressSurface({
             currentIndex={currentIndex}
             setAnswer={setAnswer}
             next={next}
-            logoUrl={payload.C.logoUrl}
+            logoUrl={logoUrl}
           />
         }
       />
@@ -204,7 +206,7 @@ export default function RuntimeQuiz() {
     slug ? { slug } : { slug: undefined }
   );
 
-  const payload: QuizReleasePayload | undefined = data?.payload;
+  const payload = data?.payload;
 
   const phase = useQuizRuntimeStore(s => s.phase);
   const currentIndex = useQuizRuntimeStore(s => s.currentIndex);
@@ -231,6 +233,7 @@ export default function RuntimeQuiz() {
       <div className="h-screen">
         <InProgressSurface
           payload={payload}
+          logoUrl={data.logoUrl}
           currentIndex={currentIndex}
           answers={answers}
           setAnswer={setAnswer}

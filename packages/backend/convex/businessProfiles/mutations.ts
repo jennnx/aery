@@ -71,19 +71,34 @@ export const setActiveBusinessProfile = mutation({
   },
 });
 
-export const setBusinessProfileLogo = mutation({
-  args: v.union(
-    v.object({
-      source: v.literal('url'),
-      businessProfileId: v.id('businessProfiles'),
-      logoUrl: v.string(),
-    }),
-    v.object({
-      source: v.literal('storage'),
-      businessProfileId: v.id('businessProfiles'),
-      storageId: v.id('_storage'),
-    })
-  ),
+const deleteCurrentProfileLogos = async (
+  ctx: MutationCtx,
+  businessProfileId: Id<'businessProfiles'>
+) => {
+  const doc = await ctx.db.get(businessProfileId);
+  if (!doc) {
+    return;
+  }
+  // First, attempt to delete the logo from the storage
+  if (doc.logoStorageId) {
+    try {
+      await ctx.storage.delete(doc.logoStorageId);
+    } catch {
+      // best-effort cleanup
+    }
+  }
+  // Then, clear the logoId + any Url from the business profile
+  await ctx.db.patch(businessProfileId, {
+    logoUrl: undefined,
+    logoStorageId: undefined,
+  });
+};
+
+export const setBusinessProfileLogoURL = mutation({
+  args: v.object({
+    businessProfileId: v.id('businessProfiles'),
+    logoUrl: v.string(),
+  }),
   returns: v.null(),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -92,28 +107,41 @@ export const setBusinessProfileLogo = mutation({
       throw new Error('Not found');
     }
 
-    if ('logoUrl' in args) {
-      let url: string | undefined = args.logoUrl;
-      try {
-        const parsed = new URL(url);
-        if (!(parsed.protocol === 'http:' || parsed.protocol === 'https:')) {
-          url = undefined;
-        }
-      } catch {
-        url = undefined;
+    const { logoUrl } = args;
+    try {
+      const parsed = new URL(logoUrl);
+      if (!(parsed.protocol === 'http:' || parsed.protocol === 'https:')) {
+        return null;
       }
-      await ctx.db.patch(args.businessProfileId, {
-        ...(url !== undefined ? { logoUrl: url } : {}),
-      });
+    } catch {
       return null;
     }
 
-    // storageId path
-    const resolved = await ctx.storage.getUrl(args.storageId);
-    await ctx.db.patch(args.businessProfileId, {
-      ...(resolved != null ? { logoUrl: resolved } : {}),
-    });
+    await deleteCurrentProfileLogos(ctx, args.businessProfileId);
+
+    await ctx.db.patch(args.businessProfileId, { logoUrl });
     return null;
+  },
+});
+
+export const setBusinessProfileLogoId = mutation({
+  args: v.object({
+    businessProfileId: v.id('businessProfiles'),
+    storageId: v.id('_storage'),
+  }),
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const doc = await ctx.db.get(args.businessProfileId);
+    if (!doc || doc.userId !== user.userId) {
+      throw new Error('Not found');
+    }
+
+    await deleteCurrentProfileLogos(ctx, args.businessProfileId);
+
+    await ctx.db.patch(args.businessProfileId, {
+      logoStorageId: args.storageId,
+    });
   },
 });
 
