@@ -52,6 +52,29 @@ export default function DesignControls() {
   if (!theme) return null;
 
   const fontKey = resolveFontKey(theme.fontFamily);
+  const fontLabel =
+    FONT_OPTIONS.find(o => o.key === fontKey)?.label ?? 'Custom';
+
+  const textSizeKey: 'sm' | 'md' | 'lg' | 'xl' = (
+    typeof theme.fontScale === 'number' ? 'md' : theme.fontScale
+  ) as 'sm' | 'md' | 'lg' | 'xl';
+  const textSizeLabelMap: Record<'sm' | 'md' | 'lg' | 'xl', string> = {
+    sm: 'Tiny',
+    md: 'Default',
+    lg: 'Large',
+    xl: 'Huge',
+  };
+  const textSizeLabel = textSizeLabelMap[textSizeKey];
+
+  const radiusKey: 'sm' | 'md' | 'lg' = (
+    typeof theme.radius === 'number' ? 'md' : theme.radius
+  ) as 'sm' | 'md' | 'lg';
+  const radiusLabelMap: Record<'sm' | 'md' | 'lg', string> = {
+    sm: 'Subtle',
+    md: 'Medium',
+    lg: 'Rounded',
+  };
+  const radiusLabel = radiusLabelMap[radiusKey];
 
   return (
     <div className="flex flex-col gap-6">
@@ -136,7 +159,10 @@ export default function DesignControls() {
                 if (opt) setFontFamily(opt.value);
               }}
             >
-              <Select.Trigger />
+              <Select.Trigger>
+                <span>{fontLabel}</span>
+                <Select.Icon />
+              </Select.Trigger>
               <Select.Portal>
                 <Select.Positioner>
                   <Select.Popup>
@@ -158,12 +184,13 @@ export default function DesignControls() {
           <div>
             <Label className="mb-1 block text-[12px]">Text size</Label>
             <Select.Root
-              value={
-                typeof theme.fontScale === 'number' ? 'md' : theme.fontScale
-              }
+              value={textSizeKey}
               onValueChange={(v: 'sm' | 'md' | 'lg' | 'xl') => setFontScale(v)}
             >
-              <Select.Trigger />
+              <Select.Trigger>
+                <span>{textSizeLabel}</span>
+                <Select.Icon />
+              </Select.Trigger>
               <Select.Portal>
                 <Select.Positioner>
                   <Select.Popup>
@@ -185,10 +212,13 @@ export default function DesignControls() {
           <div>
             <Label className="mb-1 block text-[12px]">Corner radius</Label>
             <Select.Root
-              value={typeof theme.radius === 'number' ? 'md' : theme.radius}
+              value={radiusKey}
               onValueChange={(v: 'sm' | 'md' | 'lg') => setRadius(v)}
             >
-              <Select.Trigger />
+              <Select.Trigger>
+                <span>{radiusLabel}</span>
+                <Select.Icon />
+              </Select.Trigger>
               <Select.Portal>
                 <Select.Positioner>
                   <Select.Popup>

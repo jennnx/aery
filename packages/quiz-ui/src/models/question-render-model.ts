@@ -18,6 +18,7 @@ export type QuestionRenderModel = {
   disabled?: boolean;
   allowTyping?: boolean;
   scale?: { min: number; max: number; leftLabel?: string; rightLabel?: string };
+  preview: boolean;
 };
 
 // buildLikertOptions removed; Likert now renders as a scale + numeric input
@@ -30,7 +31,8 @@ function buildSingle(
   question: Extract<Question, { type: 'single' }>,
   answer: unknown,
   allowSkip: boolean,
-  disabled: boolean | undefined
+  disabled: boolean | undefined,
+  preview: boolean | undefined
 ): QuestionRenderModel {
   const optionIds = new Set((question.options ?? []).map(o => o.id));
   let valueStr = '';
@@ -72,6 +74,7 @@ function buildSingle(
     canSkip: allowSkip,
     disabled: Boolean(disabled),
     allowTyping: allowCustomInput && !disabled,
+    preview: Boolean(preview),
   };
 }
 
@@ -79,7 +82,8 @@ function buildMulti(
   question: Extract<Question, { type: 'multi' }>,
   answer: unknown,
   allowSkip: boolean,
-  disabled: boolean | undefined
+  disabled: boolean | undefined,
+  preview: boolean | undefined
 ): QuestionRenderModel {
   const selected = new Set<string>();
   let hasCustom = false;
@@ -129,6 +133,7 @@ function buildMulti(
     canSkip: allowSkip,
     disabled: Boolean(disabled),
     allowTyping: allowCustomInput && !disabled,
+    preview: Boolean(preview),
   };
 }
 
@@ -136,7 +141,8 @@ function buildLikert(
   question: Extract<Question, { type: 'likert' }>,
   answer: unknown,
   allowSkip: boolean,
-  disabled: boolean | undefined
+  disabled: boolean | undefined,
+  preview: boolean | undefined
 ): QuestionRenderModel {
   const min = question.validation?.min ?? 1;
   const max = question.validation?.max ?? 5;
@@ -168,6 +174,7 @@ function buildLikert(
     canSkip: allowSkip,
     disabled: Boolean(disabled),
     allowTyping: Boolean(question.allowCustomInput) && !disabled,
+    preview: Boolean(preview),
   };
 }
 
@@ -175,7 +182,8 @@ function buildText(
   question: Extract<Question, { type: 'text' }>,
   answer: unknown,
   allowSkip: boolean,
-  disabled: boolean | undefined
+  disabled: boolean | undefined,
+  preview: boolean | undefined
 ): QuestionRenderModel {
   const value = typeof answer === 'string' ? answer : '';
   return {
@@ -186,6 +194,7 @@ function buildText(
     canSkip: allowSkip,
     disabled: Boolean(disabled),
     allowTyping: !disabled,
+    preview: Boolean(preview),
   };
 }
 
@@ -193,7 +202,8 @@ function buildNumber(
   question: Extract<Question, { type: 'number' }>,
   answer: unknown,
   allowSkip: boolean,
-  disabled: boolean | undefined
+  disabled: boolean | undefined,
+  preview: boolean | undefined
 ): QuestionRenderModel {
   const value =
     typeof answer === 'number' || typeof answer === 'string'
@@ -207,6 +217,7 @@ function buildNumber(
     canSkip: allowSkip,
     disabled: Boolean(disabled),
     allowTyping: !disabled,
+    preview: Boolean(preview),
   };
 }
 
@@ -215,18 +226,19 @@ export function buildQuestionRenderModel(args: {
   answer: unknown;
   allowSkip: boolean;
   disabled?: boolean;
+  preview?: boolean;
 }): QuestionRenderModel {
-  const { question, answer, allowSkip, disabled } = args;
+  const { question, answer, allowSkip, disabled, preview } = args;
   if (question.type === 'single')
-    return buildSingle(question, answer, allowSkip, disabled);
+    return buildSingle(question, answer, allowSkip, disabled, preview);
   if (question.type === 'multi')
-    return buildMulti(question, answer, allowSkip, disabled);
+    return buildMulti(question, answer, allowSkip, disabled, preview);
   if (question.type === 'likert')
-    return buildLikert(question, answer, allowSkip, disabled);
+    return buildLikert(question, answer, allowSkip, disabled, preview);
   if (question.type === 'text')
-    return buildText(question, answer, allowSkip, disabled);
+    return buildText(question, answer, allowSkip, disabled, preview);
   if (question.type === 'number')
-    return buildNumber(question, answer, allowSkip, disabled);
+    return buildNumber(question, answer, allowSkip, disabled, preview);
   return buildText(
     {
       ...(question as Extract<Question, { type: 'text' }>),
@@ -234,6 +246,7 @@ export function buildQuestionRenderModel(args: {
     },
     '',
     allowSkip,
-    disabled
+    disabled,
+    preview
   );
 }

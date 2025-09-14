@@ -6,7 +6,7 @@ import { cn } from '@aery/ui/lib/utils';
 export interface SimpleSliderProps
   extends Omit<React.ComponentProps<'input'>, 'onChange' | 'type' | 'value'> {
   value?: Array<number> | number;
-  defaultValue?: number | number[];
+  defaultValue?: 1;
   min?: number;
   max?: number;
   step?: number;
@@ -29,7 +29,9 @@ function Slider({
 }: SimpleSliderProps) {
   const isControlled = value !== undefined && value !== null;
   const current = isControlled
-    ? (Array.isArray(value) ? (value[0] ?? min) : (value as number))
+    ? Array.isArray(value)
+      ? (value[0] ?? min)
+      : (value as number)
     : undefined;
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const v = Number(e.target.value);
@@ -60,7 +62,7 @@ function Slider({
         step={step}
         onChange={handleChange}
         className={cn(
-          'cursor-pointer rounded-full accent-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]',
+          'cursor-pointer rounded-full accent-[var(--primary)] focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:outline-none',
           orientation === 'vertical'
             ? 'absolute top-1/2 left-1/2 h-1.5 w-full -translate-x-1/2 -translate-y-1/2 rotate-90'
             : 'h-1.5 w-full'

@@ -87,6 +87,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
     canSkip: boolean;
     disabled: boolean;
     canSubmit: boolean;
+    preview: boolean;
     onSkip?: () => void;
     onSubmit?: () => void;
     align?: 'between' | 'end';
@@ -101,9 +102,9 @@ export function QuestionComposer(props: QuestionComposerProps) {
       {props.showSkip && props.canSkip ? (
         <Button
           variant="ghost"
-          onClick={props.onSkip}
+          onClick={props.preview ? undefined : props.onSkip}
           className="shrink-0"
-          disabled={props.disabled}
+          disabled={props.preview ? false : props.disabled}
         >
           Skip
         </Button>
@@ -111,8 +112,8 @@ export function QuestionComposer(props: QuestionComposerProps) {
         <div />
       ) : null}
       <ChatSendButton
-        onClick={props.onSubmit}
-        disabled={props.disabled || !props.canSubmit}
+        onClick={props.preview ? undefined : props.onSubmit}
+        disabled={props.preview ? false : props.disabled || !props.canSubmit}
       />
     </div>
   );
@@ -147,6 +148,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           canSkip={model.canSkip}
           disabled={disabled}
           canSubmit={model.canSubmit}
+          preview={model.preview}
           onSkip={onSkip}
           onSubmit={onSubmit}
           align="between"
@@ -185,6 +187,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           canSkip={false}
           disabled={disabled}
           canSubmit={model.canSubmit}
+          preview={model.preview}
           onSubmit={onSubmit}
           align="end"
         />
@@ -237,6 +240,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           canSkip={model.canSkip}
           disabled={disabled}
           canSubmit={model.canSubmit}
+          preview={model.preview}
           onSkip={onSkip}
           onSubmit={onSubmit}
           align="between"
@@ -265,6 +269,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           canSkip={model.canSkip}
           disabled={disabled}
           canSubmit={model.canSubmit}
+          preview={model.preview}
           onSkip={onSkip}
           onSubmit={onSubmit}
           align="between"

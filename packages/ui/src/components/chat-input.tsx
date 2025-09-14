@@ -16,9 +16,9 @@ const ChatInput = React.forwardRef<HTMLInputElement, ChatInputProps>(
           // Placeholder and text colors from our CSS variables
           'placeholder:text-muted-foreground text-foreground bg-background border-border',
           // Shape and spacing (rounded-full pill)
-          'rounded-full text-base',
+          'rounded-[var(--radius)] text-base',
           // Scale base text size using theme's font scale
-          '[font-size:calc(1rem_*_var(--quiz-font-scale,1))]',
+          '[font-size:calc(1rem_*_var(--quiz-font-scale,1))] placeholder:[font-size:calc(0.8rem_*_var(--quiz-font-scale,1))]',
           condensed ? 'px-6 py-4' : 'px-7 py-5',
           // Smooth focus visuals using ring variables (no hard-coded colors)
           'focus-visible:ring-ring focus-visible:ring-offset-background transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',

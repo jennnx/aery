@@ -22,14 +22,15 @@ export function BuildPreview({ question }: BuildPreviewProps) {
         answer: null,
         allowSkip: isQuestionSkippable(question),
         disabled: false,
+        preview: true,
       }),
     [question]
   );
 
   return (
-    <div className="flex h-full w-full flex-col">
-      <div className="flex flex-shrink-0 justify-end pt-4 pr-4">
-        <Badge variant="secondary">Preview</Badge>
+    <div className="relative flex h-full w-full flex-col">
+      <div className="absolute top-4 right-4 z-10">
+        <Badge variant="default">Preview</Badge>
       </div>
       <QuizThemeProvider theme={theme}>
         <QuizSurface
