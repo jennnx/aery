@@ -12,7 +12,13 @@ export type QuestionRenderModel = {
   prompt: string;
   hint?: string;
   options?: Array<{ id: string; label: string; selected?: boolean }>;
-  input?: { value: string; placeholder?: string };
+  input?: {
+    placeholder?: string;
+    type?: 'text' | 'number';
+    min?: number;
+    max?: number;
+    step?: number | 'any';
+  };
   canSubmit: boolean;
   canSkip: boolean;
   disabled?: boolean;
@@ -60,7 +66,6 @@ function buildSingle(
     (selectedOptionId !== null && optionIds.has(selectedOptionId)) ||
     (allowCustomInput && valueStr.trim().length > 0);
   const input = {
-    value: selectedOptionId === null ? (allowCustomInput ? valueStr : '') : '',
     placeholder: allowCustomInput
       ? 'Or enter your own answer'
       : 'Choose from one of the options above',
@@ -119,7 +124,6 @@ function buildMulti(
   const canSubmit =
     selected.size > 0 || (allowCustomInput && hasCustom) || allowSkip;
   const input = {
-    value: '',
     placeholder: allowCustomInput
       ? 'Or enter your own answer'
       : 'Choose from one of the options above',
@@ -159,7 +163,10 @@ function buildLikert(
     kind: 'likert',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
     input: {
-      value: valueStr,
+      type: 'number',
+      min,
+      max,
+      step: 1,
       placeholder: question.allowCustomInput
         ? 'Or enter your own answer'
         : `Enter a number between ${min} and ${max}`,
@@ -189,7 +196,10 @@ function buildText(
   return {
     kind: 'text',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
-    input: { value, placeholder: question.placeholder ?? 'Type your answer' },
+    input: {
+      type: 'text',
+      placeholder: question.placeholder ?? 'Type your answer',
+    },
     canSubmit: value.trim().length > 0 || allowSkip,
     canSkip: allowSkip,
     disabled: Boolean(disabled),
@@ -212,7 +222,13 @@ function buildNumber(
   return {
     kind: 'number',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
-    input: { value, placeholder: question.placeholder ?? 'Type your answer' },
+    input: {
+      type: 'number',
+      min: question.validation?.minValue,
+      max: question.validation?.maxValue,
+      step: question.validation?.integer ? 1 : 'any',
+      placeholder: question.placeholder ?? 'Type your answer',
+    },
     canSubmit: value.trim().length > 0 || allowSkip,
     canSkip: allowSkip,
     disabled: Boolean(disabled),

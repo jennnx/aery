@@ -81,7 +81,10 @@ const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
               )}
               onClick={() => onSelect?.(opt)}
             >
-              <span aria-hidden="true" className="text-primary mr-3 [font-size:calc(0.8125rem_*_var(--quiz-font-scale,1))] font-medium">
+              <span
+                aria-hidden="true"
+                className="text-primary mr-3 [font-size:calc(0.8125rem_*_var(--quiz-font-scale,1))] font-medium"
+              >
                 {letter}.
               </span>
               <span className="[font-size:calc(1rem_*_var(--quiz-font-scale,1))] break-words">

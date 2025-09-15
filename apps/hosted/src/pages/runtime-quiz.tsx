@@ -152,6 +152,7 @@ function Composer({
     <QuestionComposer
       model={model}
       logoUrl={logoUrl}
+      inputValue={inputRaw}
       onPick={onPick}
       onToggle={onToggle}
       onInputChange={setInputRaw}

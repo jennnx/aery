@@ -6,53 +6,15 @@ import { ChatSendButton } from '@aery/ui/components/chat-send-button';
 import { Button } from '@aery/ui/components/button';
 import { ChatMessage } from '@aery/ui/components/chat-message';
 
-export type QuestionComposerProps = {
-  model: QuestionRenderModel;
-  logoUrl?: string;
-  onPick?: (opt: ChatOption) => void; // single pick
-  onToggle?: (opt: ChatOption) => void; // multi toggle
-  onInputChange?: (value: string) => void; // text/number input
-  onSubmit?: () => void;
-  onSkip?: () => void;
-};
-
-export function QuestionComposer(props: QuestionComposerProps) {
-  const { model, logoUrl, onPick, onToggle, onInputChange, onSubmit, onSkip } =
-    props;
-  const disabled = Boolean(model.disabled);
-  const inputReadOnly = Boolean(model.disabled || !model.allowTyping);
-
-  const selectedIds: ReadonlyArray<string> = React.useMemo(() => {
-    if (!model.options) return [];
-    return model.options.filter(o => o.selected).map(o => o.id);
-  }, [model.options]);
-
-  const createInputChangeHandler =
-    (readOnly: boolean, onChange?: (value: string) => void) =>
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (readOnly) return;
-      onChange?.(e.target.value);
-    };
-
-  const createEnterSubmitKeyDown =
-    (isDisabled: boolean, submit?: () => void) =>
-    (e: React.KeyboardEvent<HTMLInputElement>) => {
-      const ne = e.nativeEvent as KeyboardEvent;
-      if (ne && typeof ne.isComposing === 'boolean' && ne.isComposing) return;
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        if (isDisabled) return;
-        submit?.();
-      }
-    };
-
-  const OptionsBlock = (props: {
-    options: ReadonlyArray<{ id: string; label: string; letter?: string }>;
-    onSelect: (opt: ChatOption) => void;
-    disabled: boolean;
-    orientation?: 'grid' | 'vertical';
-    selectedIds?: ReadonlyArray<string>;
-  }) => (
+// Extracted stateless components to avoid remounting on each parent render
+function OptionsBlock(props: {
+  options: ReadonlyArray<{ id: string; label: string; letter?: string }>;
+  onSelect: (opt: ChatOption) => void;
+  disabled: boolean;
+  orientation?: 'grid' | 'vertical';
+  selectedIds?: ReadonlyArray<string>;
+}) {
+  return (
     <div>
       <ChatOptions
         options={props.options}
@@ -63,19 +25,29 @@ export function QuestionComposer(props: QuestionComposerProps) {
       />
     </div>
   );
+}
 
-  const AnswerInput = (props: {
-    value: string;
-    placeholder?: string;
-    readOnly: boolean;
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-    describedById?: string;
-  }) => (
+function AnswerInput(props: {
+  value: string;
+  placeholder?: string;
+  type?: 'text' | 'number';
+  min?: number;
+  max?: number;
+  step?: number | 'any';
+  readOnly: boolean;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  describedById?: string;
+}) {
+  return (
     <div>
       <ChatInput
         value={props.value}
         onChange={props.onChange}
+        type={props.type}
+        min={props.min}
+        max={props.max}
+        step={props.step as unknown as number | string | undefined}
         placeholder={props.placeholder ?? 'Type your answer'}
         readOnly={props.readOnly}
         onKeyDown={props.onKeyDown}
@@ -83,17 +55,19 @@ export function QuestionComposer(props: QuestionComposerProps) {
       />
     </div>
   );
+}
 
-  const SkipAndSendRow = (props: {
-    showSkip: boolean;
-    canSkip: boolean;
-    disabled: boolean;
-    canSubmit: boolean;
-    preview: boolean;
-    onSkip?: () => void;
-    onSubmit?: () => void;
-    align?: 'between' | 'end';
-  }) => (
+function SkipAndSendRow(props: {
+  showSkip: boolean;
+  canSkip: boolean;
+  disabled: boolean;
+  canSubmit: boolean;
+  preview: boolean;
+  onSkip?: () => void;
+  onSubmit?: () => void;
+  align?: 'between' | 'end';
+}) {
+  return (
     <div
       className={
         props.align === 'end'
@@ -119,14 +93,71 @@ export function QuestionComposer(props: QuestionComposerProps) {
       />
     </div>
   );
+}
+
+export type QuestionComposerProps = {
+  model: QuestionRenderModel;
+  logoUrl?: string;
+  inputValue?: string; // controlled value from parent when provided
+  onPick?: (opt: ChatOption) => void; // single pick
+  onToggle?: (opt: ChatOption) => void; // multi toggle
+  onInputChange?: (value: string) => void; // text/number input
+  onSubmit?: () => void;
+  onSkip?: () => void;
+};
+
+export function QuestionComposer(props: QuestionComposerProps) {
+  const {
+    model,
+    logoUrl,
+    inputValue,
+    onPick,
+    onToggle,
+    onInputChange,
+    onSubmit,
+    onSkip,
+  } = props;
+  const disabled = Boolean(model.disabled);
+  // Allow typing for all kinds except when (single | multi) AND custom input is not allowed.
+  // "allowTyping" is only meaningful for single/multi; for other kinds it may be undefined.
+  const shouldAllowTyping =
+    model.kind === 'single' || model.kind === 'multi'
+      ? Boolean(model.allowTyping)
+      : true;
+  const inputReadOnly = disabled || !shouldAllowTyping;
+
+  const selectedIds: ReadonlyArray<string> = React.useMemo(() => {
+    if (!model.options) return [];
+    return model.options.filter(o => o.selected).map(o => o.id);
+  }, [model.options]);
+
+  const createEnterSubmitKeyDown =
+    (isDisabled: boolean, submit?: () => void) =>
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      const ne = e.nativeEvent as KeyboardEvent;
+      if (ne && typeof ne.isComposing === 'boolean' && ne.isComposing) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (isDisabled) return;
+        submit?.();
+      }
+    };
 
   const renderSingle = () => {
     const handlePick = (opt: ChatOption) => {
       if (disabled) return;
       onPick?.(opt);
     };
-    const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
+    const handleInput = inputReadOnly
+      ? () => {}
+      : (e: React.ChangeEvent<HTMLInputElement>) => {
+          const next = e.target.value;
+          onInputChange?.(next);
+        };
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
+    const inputText = (inputValue ?? '').trim();
+    const canSubmitLocal =
+      Boolean(model.canSubmit) || (shouldAllowTyping && inputText.length > 0);
     return (
       <div
         className="flex flex-col gap-y-4"
@@ -139,8 +170,12 @@ export function QuestionComposer(props: QuestionComposerProps) {
           selectedIds={selectedIds}
         />
         <AnswerInput
-          value={model.input?.value ?? ''}
+          value={inputValue ?? ''}
           placeholder={model.input?.placeholder}
+          type={model.input?.type}
+          min={model.input?.min}
+          max={model.input?.max}
+          step={model.input?.step}
           readOnly={inputReadOnly}
           onChange={handleInput}
           onKeyDown={onKeyDown}
@@ -150,7 +185,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           showSkip
           canSkip={model.canSkip}
           disabled={disabled}
-          canSubmit={model.canSubmit}
+          canSubmit={canSubmitLocal}
           preview={model.preview}
           onSkip={onSkip}
           onSubmit={onSubmit}
@@ -165,8 +200,16 @@ export function QuestionComposer(props: QuestionComposerProps) {
       if (disabled) return;
       onToggle?.(opt);
     };
-    const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
+    const handleInput = inputReadOnly
+      ? () => {}
+      : (e: React.ChangeEvent<HTMLInputElement>) => {
+          const next = e.target.value;
+          onInputChange?.(next);
+        };
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
+    const inputText = (inputValue ?? '').trim();
+    const canSubmitLocal =
+      Boolean(model.canSubmit) || (shouldAllowTyping && inputText.length > 0);
     return (
       <div
         className="flex w-full flex-col gap-y-4"
@@ -179,8 +222,12 @@ export function QuestionComposer(props: QuestionComposerProps) {
           selectedIds={selectedIds}
         />
         <AnswerInput
-          value={model.input?.value ?? ''}
+          value={inputValue ?? ''}
           placeholder={model.input?.placeholder}
+          type={model.input?.type}
+          min={model.input?.min}
+          max={model.input?.max}
+          step={model.input?.step}
           readOnly={inputReadOnly}
           onChange={handleInput}
           onKeyDown={onKeyDown}
@@ -190,7 +237,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           showSkip={false}
           canSkip={false}
           disabled={disabled}
-          canSubmit={model.canSubmit}
+          canSubmit={canSubmitLocal}
           preview={model.preview}
           onSubmit={onSubmit}
           align="end"
@@ -200,8 +247,23 @@ export function QuestionComposer(props: QuestionComposerProps) {
   };
 
   const renderLikert = () => {
-    const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
+    const handleInput = inputReadOnly
+      ? () => {}
+      : (e: React.ChangeEvent<HTMLInputElement>) => {
+          const next = e.target.value;
+          onInputChange?.(next);
+        };
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
+    const inputText = (inputValue ?? '').trim();
+    const num = Number(inputText);
+    const hasNum = inputText.length > 0 && Number.isFinite(num);
+    const minBound = model.input?.min;
+    const maxBound = model.input?.max;
+    const within =
+      hasNum &&
+      (minBound === undefined || num >= minBound) &&
+      (maxBound === undefined || num <= maxBound);
+    const canSubmitLocal = within || model.canSkip;
     const min = model.scale?.min ?? 1;
     const max = model.scale?.max ?? 5;
     const left = model.scale?.leftLabel ?? 'Left';
@@ -233,8 +295,12 @@ export function QuestionComposer(props: QuestionComposerProps) {
           <span>{right}</span>
         </div>
         <AnswerInput
-          value={model.input?.value ?? ''}
+          value={inputValue ?? ''}
           placeholder={model.input?.placeholder}
+          type={model.input?.type}
+          min={model.input?.min}
+          max={model.input?.max}
+          step={model.input?.step}
           readOnly={inputReadOnly}
           onChange={handleInput}
           onKeyDown={onKeyDown}
@@ -244,7 +310,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           showSkip
           canSkip={model.canSkip}
           disabled={disabled}
-          canSubmit={model.canSubmit}
+          canSubmit={canSubmitLocal}
           preview={model.preview}
           onSkip={onSkip}
           onSubmit={onSubmit}
@@ -255,16 +321,41 @@ export function QuestionComposer(props: QuestionComposerProps) {
   };
 
   const renderTextOrNumber = () => {
-    const handleInput = createInputChangeHandler(inputReadOnly, onInputChange);
+    const handleInput = inputReadOnly
+      ? () => {}
+      : (e: React.ChangeEvent<HTMLInputElement>) => {
+          const next = e.target.value;
+          onInputChange?.(next);
+        };
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
+    const inputText = (inputValue ?? '').trim();
+    const isNumKind = model.kind === 'number';
+    let canSubmitLocal = inputText.length > 0 || model.canSkip;
+    if (isNumKind && inputText.length > 0) {
+      const num = Number(inputText);
+      const hasNum = Number.isFinite(num);
+      const min = model.input?.min;
+      const max = model.input?.max;
+      const integerOnly = model.input?.step === 1;
+      const within =
+        hasNum &&
+        (min === undefined || num >= min) &&
+        (max === undefined || num <= max) &&
+        (!integerOnly || Number.isInteger(num));
+      canSubmitLocal = within || model.canSkip;
+    }
     return (
       <div
         className="flex flex-col gap-y-4"
         style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
       >
         <AnswerInput
-          value={model.input?.value ?? ''}
+          value={inputValue ?? ''}
           placeholder={model.input?.placeholder}
+          type={model.input?.type}
+          min={model.input?.min}
+          max={model.input?.max}
+          step={model.input?.step}
           readOnly={inputReadOnly}
           onChange={handleInput}
           onKeyDown={onKeyDown}
@@ -273,7 +364,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           showSkip
           canSkip={model.canSkip}
           disabled={disabled}
-          canSubmit={model.canSubmit}
+          canSubmit={canSubmitLocal}
           preview={model.preview}
           onSkip={onSkip}
           onSubmit={onSubmit}
@@ -296,11 +387,14 @@ export function QuestionComposer(props: QuestionComposerProps) {
   const modelHint = React.useMemo(() => {
     if (!model.hint) return null;
     return (
-      <div id={hintId} className="text-muted-foreground py-2 text-center [font-size:calc(0.9375rem_*_var(--quiz-font-scale,1))]">
+      <div
+        id={hintId}
+        className="text-muted-foreground py-2 text-center [font-size:calc(0.9375rem_*_var(--quiz-font-scale,1))]"
+      >
         {model.hint}
       </div>
     );
-  }, [model.hint]);
+  }, [model.hint, hintId]);
 
   return (
     <div
@@ -325,16 +419,14 @@ export function QuestionComposer(props: QuestionComposerProps) {
       <div className="flex flex-col gap-y-4">
         <div
           className="flex flex-col gap-y-1"
-          style={{ rowGap: 'calc(0.25rem * var(--quiz-space-scale, 1))' }}
+          style={{ rowGap: 'calc(0.75rem * var(--quiz-space-scale, 1))' }}
         >
           <ChatMessage variant="assistant">
             <div className="font-medium">{model.prompt}</div>
           </ChatMessage>
           {modelHint}
         </div>
-        <div className="[margin-top:calc(1rem_*_var(--quiz-space-scale,1))]">
-          {renderers[model.kind]()}
-        </div>
+        <div className="mt-4">{renderers[model.kind]()}</div>
       </div>
     </div>
   );

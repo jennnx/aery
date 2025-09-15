@@ -29,6 +29,7 @@ export function BuildPreview({ question }: BuildPreviewProps) {
       }),
     [question]
   );
+  const [inputRaw, setInputRaw] = React.useState<string>('');
 
   return (
     <div className="relative flex h-full w-full flex-col">
@@ -42,6 +43,8 @@ export function BuildPreview({ question }: BuildPreviewProps) {
             <QuestionComposer
               model={model}
               logoUrl={currentLogoUrl ?? undefined}
+              inputValue={inputRaw}
+              onInputChange={setInputRaw}
             />
           }
         />
