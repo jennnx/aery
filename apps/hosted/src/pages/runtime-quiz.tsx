@@ -230,15 +230,19 @@ export default function RuntimeQuiz() {
 
   if (phase === 'inProgress' && payload) {
     return (
-      <div className="h-screen">
-        <InProgressSurface
-          payload={payload}
-          logoUrl={data.logoUrl}
-          currentIndex={currentIndex}
-          answers={answers}
-          setAnswer={setAnswer}
-          next={next}
-        />
+      <div className="flex h-screen min-h-screen items-center justify-center">
+        <div className="h-screen lg:h-[85dvh] xl:h-[75dvh]">
+          <div className="h-full">
+            <InProgressSurface
+              payload={payload}
+              logoUrl={data.logoUrl}
+              currentIndex={currentIndex}
+              answers={answers}
+              setAnswer={setAnswer}
+              next={next}
+            />
+          </div>
+        </div>
       </div>
     );
   }

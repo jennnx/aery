@@ -16,8 +16,10 @@ const ChatSendButton = React.forwardRef<HTMLButtonElement, ChatSendButtonProps>(
         disabled={Boolean(submitting || disabledProp)}
         onClick={props.onClick}
       >
-        <Send className="mr-0 h-4 w-4" />
-        Send
+        <Send aria-hidden="true" className="mr-1 h-4 w-4" />
+        <span className="[font-size:calc(1rem_*_var(--quiz-font-scale,1))]">
+          Send
+        </span>
       </Button>
     );
   }

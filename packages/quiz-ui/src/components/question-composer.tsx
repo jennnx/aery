@@ -70,6 +70,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
     readOnly: boolean;
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+    describedById?: string;
   }) => (
     <div>
       <ChatInput
@@ -78,6 +79,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
         placeholder={props.placeholder ?? 'Type your answer'}
         readOnly={props.readOnly}
         onKeyDown={props.onKeyDown}
+        aria-describedby={props.describedById}
       />
     </div>
   );
@@ -142,6 +144,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           readOnly={inputReadOnly}
           onChange={handleInput}
           onKeyDown={onKeyDown}
+          describedById={model.hint ? hintId : undefined}
         />
         <SkipAndSendRow
           showSkip
@@ -181,6 +184,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           readOnly={inputReadOnly}
           onChange={handleInput}
           onKeyDown={onKeyDown}
+          describedById={model.hint ? hintId : undefined}
         />
         <SkipAndSendRow
           showSkip={false}
@@ -224,7 +228,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
             </div>
           ))}
         </div>
-        <div className="text-muted-foreground mt-1 flex justify-between text-xs">
+        <div className="text-muted-foreground mt-1 flex justify-between [font-size:calc(0.875rem_*_var(--quiz-font-scale,1))]">
           <span>{left}</span>
           <span>{right}</span>
         </div>
@@ -234,6 +238,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           readOnly={inputReadOnly}
           onChange={handleInput}
           onKeyDown={onKeyDown}
+          describedById={model.hint ? hintId : undefined}
         />
         <SkipAndSendRow
           showSkip
@@ -287,10 +292,11 @@ export function QuestionComposer(props: QuestionComposerProps) {
       number: renderTextOrNumber,
     };
 
+  const hintId = React.useId();
   const modelHint = React.useMemo(() => {
     if (!model.hint) return null;
     return (
-      <div className="text-muted-foreground py-2 text-center text-xs">
+      <div id={hintId} className="text-muted-foreground py-2 text-center [font-size:calc(0.9375rem_*_var(--quiz-font-scale,1))]">
         {model.hint}
       </div>
     );
@@ -298,7 +304,10 @@ export function QuestionComposer(props: QuestionComposerProps) {
 
   return (
     <div
-      className="flex h-full w-full flex-col justify-end gap-y-4 px-2"
+      className={
+        'flex w-full flex-col gap-y-4 px-2 ' +
+        (logoUrl ? 'justify-between' : 'justify-start')
+      }
       style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
     >
       {logoUrl ? (
@@ -313,16 +322,20 @@ export function QuestionComposer(props: QuestionComposerProps) {
           />
         </div>
       ) : null}
-      <div
-        className="flex flex-col gap-y-1"
-        style={{ rowGap: 'calc(0.25rem * var(--quiz-space-scale, 1))' }}
-      >
-        <ChatMessage variant="assistant">
-          <div className="font-medium">{model.prompt}</div>
-        </ChatMessage>
-        {modelHint}
+      <div className="flex flex-col gap-y-4">
+        <div
+          className="flex flex-col gap-y-1"
+          style={{ rowGap: 'calc(0.25rem * var(--quiz-space-scale, 1))' }}
+        >
+          <ChatMessage variant="assistant">
+            <div className="font-medium">{model.prompt}</div>
+          </ChatMessage>
+          {modelHint}
+        </div>
+        <div className="[margin-top:calc(1rem_*_var(--quiz-space-scale,1))]">
+          {renderers[model.kind]()}
+        </div>
       </div>
-      {renderers[model.kind]()}
     </div>
   );
 }

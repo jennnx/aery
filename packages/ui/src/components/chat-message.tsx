@@ -66,8 +66,7 @@ const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
           )}
         >
           <div
-            className="text-sm leading-relaxed"
-            style={{ fontSize: 'calc(0.875rem * var(--quiz-font-scale, 1))' }}
+            className="[font-size:calc(1.0625rem_*_var(--quiz-font-scale,1))] leading-relaxed break-words"
             dir="auto"
           >
             {body}
