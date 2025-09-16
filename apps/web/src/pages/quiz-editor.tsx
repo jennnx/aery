@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
-import { useMutation } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import EditorShell from '@/components/editor/editor-shell';
 import PublishSuccessModal from '@/components/PublishSuccessModal';
+import PublishDialog from '@/components/editor/publish-dialog';
 import { toast } from '@aery/ui/components/sonner';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useEditorStore } from '@/hooks/use-editor-store';
@@ -39,6 +40,9 @@ export default function QuizEditorPage() {
   const selectQuestion = useEditorStore(s => s.selectQuestion);
 
   const publishDraftMutation = useMutation(api.quizzes.mutations.publishDraft);
+  const deactivateMutation = useMutation(api.quizzes.mutations.deactivateQuiz);
+
+  const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -49,7 +53,7 @@ export default function QuizEditorPage() {
 
   const [successOpen, setSuccessOpen] = useState(false);
 
-  const onPublishClick = useCallback(async () => {
+  const onPublish = useCallback(async () => {
     setSubmitting(true);
     try {
       const saved = await forceSave();
@@ -91,6 +95,24 @@ export default function QuizEditorPage() {
     }
   }, [forceSave, publishDraftMutation, quizId]);
 
+  const onDeactivate = useCallback(async () => {
+    setSubmitting(true);
+    try {
+      const res = await deactivateMutation({ quizId });
+      if (res.ok) {
+        toast.success('Quiz turned off');
+      } else {
+        toast.error(res.message ?? res.code ?? 'Failed to deactivate');
+      }
+    } catch {
+      toast.error('Failed to deactivate');
+    } finally {
+      setSubmitting(false);
+    }
+  }, [deactivateMutation, quizId]);
+
+  const [publishOpen, setPublishOpen] = useState(false);
+
   // Ensure a selection exists when questions load or change
   useEffect(() => {
     const first = questions[0];
@@ -103,8 +125,18 @@ export default function QuizEditorPage() {
   return (
     <div className="min-h-screen">
       <EditorShell
-        onPublishClick={onPublishClick}
+        onPublishClick={() => setPublishOpen(true)}
         publishDisabled={submitting || status === 'saving'}
+        isPublished={Boolean(quizMeta && quizMeta.activeReleaseId)}
+      />
+      <PublishDialog
+        open={publishOpen}
+        onOpenChange={setPublishOpen}
+        slug={quizMeta?.slug ?? null}
+        isActive={(quizMeta?.activeReleaseId ?? null) !== null}
+        isSubmitting={submitting}
+        onPublish={onPublish}
+        onDeactivate={onDeactivate}
       />
       <PublishSuccessModal
         open={successOpen}

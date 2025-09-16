@@ -10,11 +10,13 @@ import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 type Props = {
   onPublishClick?: () => void | Promise<void>;
   publishDisabled?: boolean;
+  isPublished?: boolean;
 };
 
 export default function TopFloatingBar({
   onPublishClick,
   publishDisabled,
+  isPublished,
 }: Props) {
   const activeTab = useEditorStore(s => s.activeTab);
   const setActiveTab = useEditorStore(s => s.setActiveTab);
@@ -104,9 +106,14 @@ export default function TopFloatingBar({
             <Eye className="h-4 w-4" />
             Preview
           </Button>
-          <Button size="sm" onClick={onPublishClick} disabled={publishDisabled}>
+          <Button
+            size="sm"
+            onClick={onPublishClick}
+            disabled={publishDisabled}
+            variant={isPublished ? 'secondary' : 'default'}
+          >
             <Upload className="h-4 w-4" />
-            Publish
+            {isPublished ? 'Published' : 'Publish'}
           </Button>
           <Avatar className="h-8 w-8">
             <AvatarFallback className="bg-primary text-primary-foreground">
