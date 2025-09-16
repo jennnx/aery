@@ -9,7 +9,7 @@ import {
 } from '@aery/ui/components/dialog';
 import { Input } from '@aery/ui/components/input';
 import { Label } from '@aery/ui/components/label';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export function EditQuizModal({
   open,
@@ -23,6 +23,9 @@ export function EditQuizModal({
   onTitleChange: (title: string) => void;
 }) {
   const [inputTitle, setTitle] = useState(title);
+  useEffect(() => {
+    setTitle(title);
+  }, [title]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -37,7 +40,7 @@ export function EditQuizModal({
               <Input
                 id="name-1"
                 name="name"
-                defaultValue={title}
+                value={inputTitle}
                 onChange={e => setTitle(e.target.value)}
               />
             </div>

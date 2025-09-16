@@ -50,7 +50,10 @@ const router = createBrowserRouter([
               {
                 path: 'settings',
                 element: <SettingsPage />,
-                handle: { breadcrumb: 'Settings' } as BreadcrumbHandle,
+                handle: {
+                  breadcrumb: 'Settings',
+                  crumbHref: '/settings',
+                } as BreadcrumbHandle,
                 children: [
                   {
                     index: true,
