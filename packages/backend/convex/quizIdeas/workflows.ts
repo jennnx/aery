@@ -26,7 +26,7 @@ export const ideateQuizWorkflow = workflow.define({
   args: {
     // Required knobs collected from onboarding/editor
     preferences: userPreferencesV,
-    userId: v.string(),
+    workosUserId: v.string(),
     ideationId: v.id('quizIdeations'),
   },
   workpoolOptions: {
@@ -55,7 +55,10 @@ export const ideateQuizWorkflow = workflow.define({
 
     const businessProfile: Doc<'businessProfiles'> = await step.runQuery(
       internal.businessProfiles.queries._getBusinessProfileForUser,
-      { businessProfileId: targetBusinessProfileId, userId: args.userId }
+      {
+        businessProfileId: targetBusinessProfileId,
+        workosUserId: args.workosUserId,
+      }
     );
 
     if (!isProfiled(businessProfile)) {
@@ -136,7 +139,7 @@ export const ideateQuizWorkflow = workflow.define({
     const ideation: z.infer<typeof ideationResultZ> = await step.runAction(
       internal.quizIdeas.actions.ideateQuiz,
       {
-        userId: args.userId,
+        workosUserId: args.workosUserId,
         businessProfileResearch: profiledBusinessProfile.research,
         userPreferences: {
           primaryGoal: args.preferences.primaryGoal,
@@ -174,7 +177,7 @@ export const startIdeateQuizWorkflow = zMutation({
     const ideationId = await ctx.runMutation(
       internal.quizIdeas.workflows._createIdeationJob,
       {
-        userId: me.userId,
+        workosUserId: me.workosUserId,
         businessProfileId: args.preferences
           .businessProfileId as Id<'businessProfiles'>,
         preferences: args.preferences,
@@ -185,7 +188,7 @@ export const startIdeateQuizWorkflow = zMutation({
       internal.quizIdeas.workflows.ideateQuizWorkflow,
       {
         preferences: args.preferences,
-        userId: me.userId,
+        workosUserId: me.workosUserId,
         ideationId,
       }
     );
@@ -201,14 +204,14 @@ export const startIdeateQuizWorkflow = zMutation({
 // Internal mutations used by the workflow to track status and results
 export const _createIdeationJob = zInternalMutation({
   args: {
-    userId: z.string(),
+    workosUserId: z.string(),
     businessProfileId: zid('businessProfiles'),
     preferences: userPreferencesZ,
   },
   returns: zid('quizIdeations'),
   handler: async (ctx, args) => {
     const id = await ctx.db.insert('quizIdeations', {
-      userId: args.userId,
+      userId: args.workosUserId,
       businessProfileId: args.businessProfileId,
       state: 'running',
       step: 'routing',
@@ -275,7 +278,7 @@ export const restartIdeation = zMutation({
       .query('quizIdeations')
       .withIndex('by_user_and_profile', q =>
         q
-          .eq('userId', me.userId)
+          .eq('userId', me.workosUserId)
           .eq('businessProfileId', args.businessProfileId)
       )
       .order('desc')
@@ -301,7 +304,7 @@ export const restartIdeation = zMutation({
     const ideationId = await ctx.runMutation(
       internal.quizIdeas.workflows._createIdeationJob,
       {
-        userId: me.userId,
+        workosUserId: me.workosUserId,
         businessProfileId: args.businessProfileId,
         preferences: newPrefs,
       }
@@ -313,7 +316,7 @@ export const restartIdeation = zMutation({
       internal.quizIdeas.workflows.ideateQuizWorkflow,
       {
         preferences: newPrefs,
-        userId: me.userId,
+        workosUserId: me.workosUserId,
         ideationId,
       }
     );

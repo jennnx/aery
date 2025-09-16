@@ -15,7 +15,7 @@ export const getIdeationStatus = zQuery({
     // If a specific ideationId is provided, return that row if it belongs to the user
     if (args.ideationId) {
       const row = await ctx.db.get(args.ideationId);
-      if (!row || row.userId !== me.userId) return null;
+      if (!row || row.userId !== me.workosUserId) return null;
       return {
         ideationId: row._id,
         state: row.state,
@@ -31,7 +31,9 @@ export const getIdeationStatus = zQuery({
     const row = await ctx.db
       .query('quizIdeations')
       .withIndex('by_user_and_profile', q =>
-        q.eq('userId', me.userId).eq('businessProfileId', businessProfileId)
+        q
+          .eq('userId', me.workosUserId)
+          .eq('businessProfileId', businessProfileId)
       )
       .order('desc')
       .first();

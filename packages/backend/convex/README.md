@@ -59,10 +59,12 @@ The shared package `@aery/types` is the single source of truth for data shape an
 ## Auth model (WorkOS + Convex)
 
 - Identity comes from WorkOS and is read server‑side via `ctx.auth.getUserIdentity()`.
-- Use `requireAuth(ctx)` from `users/utils` at the top of any query/mutation that requires a user. It returns our rich `User` type (with `convexId`, `userId`, `isOnboarded`, etc.) or throws.
+- Use `requireAuth(ctx)` from `users/utils` at the top of any query/mutation that requires a user. It returns our rich `User` type (with `convexUserId`, `workosUserId`, `isOnboarded`, etc.) or throws.
 - For optional auth, use `auth(ctx)` which returns `User | null`.
-- Never trust client‑provided IDs; fetch the resource and verify ownership (e.g., `doc.userId === user.userId`).
+- Never trust client‑provided IDs; fetch the resource and verify ownership (use helpers like `ensureQuizOwnedBy(ctx, quizId, user.workosUserId)`).
 - Keep authorization checks in the same server function as the data access.
+
+The WorkOS subject (`workosUserId`) is the canonical identifier for user ownership across tables. The Convex-generated id (`convexUserId`) is only used when you need to reference the `users` table itself.
 
 Example:
 
@@ -70,13 +72,13 @@ Example:
 import { query } from '../_generated/server';
 import { v } from 'convex/values';
 import { requireAuth } from '../users/utils';
+import { ensureQuizOwnedBy } from '../users/ownership';
 
 export const getDraft = query({
   args: { quizId: v.id('quizzes') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    const quiz = await ctx.db.get(args.quizId);
-    if (!quiz || quiz.userId !== user.userId) throw new Error('Not found');
+    await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
     return await ctx.db
       .query('quizDrafts')
       .withIndex('by_quiz_id', q => q.eq('quizId', args.quizId))

@@ -1,6 +1,7 @@
 import type { GenericId } from 'convex/values';
 import type { Doc } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
+import { makeWorkOSUserId, type WorkOSUserId } from './ids';
 
 /**
  * WorkOS user identity with custom claims from our JWT
@@ -12,13 +13,13 @@ export type WorkOSIdentity = {
   first_name: string | null;
   last_name: string | null;
   profile_picture_url: string | null;
-  subject: string;
+  subject: WorkOSUserId;
 };
 
 /** A `User` type for convenience & more natural use in our codebase */
 export type User = WorkOSIdentity & {
-  userId: string;
-  convexId: GenericId<'users'>;
+  workosUserId: WorkOSUserId;
+  convexUserId: GenericId<'users'>;
 } & Pick<Doc<'users'>, 'activeBusinessProfileId' | 'isOnboarded'>;
 
 /**
@@ -32,10 +33,12 @@ export const auth = async (ctx: QueryCtx): Promise<User | null> => {
     return null;
   }
 
+  const workosUserId = makeWorkOSUserId(identity.subject);
+
   // We are guarnateed this user to exist
   const convexUser = await ctx.db
     .query('users')
-    .withIndex('by_workos_user_id', q => q.eq('workosUserId', identity.subject))
+    .withIndex('by_workos_user_id', q => q.eq('workosUserId', workosUserId))
     .first();
 
   if (!convexUser) {
@@ -49,9 +52,9 @@ export const auth = async (ctx: QueryCtx): Promise<User | null> => {
     first_name: identity.first_name as string | null,
     last_name: identity.last_name as string | null,
     profile_picture_url: identity.profile_picture_url as string | null,
-    subject: identity.subject,
-    userId: identity.subject,
-    convexId: convexUser._id,
+    subject: workosUserId,
+    workosUserId,
+    convexUserId: convexUser._id,
     isOnboarded: convexUser.isOnboarded,
     activeBusinessProfileId: convexUser.activeBusinessProfileId,
   };
@@ -61,13 +64,11 @@ export const auth = async (ctx: QueryCtx): Promise<User | null> => {
  * @param ctx - The query context
  * @returns The WorkOS user or throws an error if not authenticated
  */
-export const requireAuth = async (
-  ctx: QueryCtx
-): Promise<User & { convexId: GenericId<'users'> }> => {
+export const requireAuth = async (ctx: QueryCtx): Promise<User> => {
   const user = await auth(ctx);
-  if (!user || !user.convexId) {
+  if (!user || !user.convexUserId) {
     throw new Error('Unauthorized');
   }
 
-  return user as User & { convexId: GenericId<'users'> };
+  return user;
 };

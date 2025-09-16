@@ -24,6 +24,10 @@ const REATTEMPT_DELAY_MS = 3000;
  * Reactive auth state sourced from Convex via the `authState` query.
  * If WorkOS auth is present but no Convex user exists yet, we trigger a one-time
  * creation via `syncUser` (misnamed; effectively `maybeCreateUser`).
+ *
+ * Identifier primer:
+ * - `user.id` (WorkOS subject) is the canonical `userId` persisted across backend tables.
+ * - `convexUserId` should only be used for operations that patch the Convex `users` table itself.
  */
 export function useAuthState(): {
   isLoading: boolean;

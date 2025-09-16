@@ -1,7 +1,9 @@
 import { internalQuery, query } from '../_generated/server';
+import { v } from 'convex/values';
+import { ensureBusinessProfileOwnedBy } from '../users/ownership';
+import { makeWorkOSUserId } from '../users/ids';
 import { requireAuth } from '../users/utils';
 import { toProfilingStatus, type ProfilingStatus } from './utils';
-import { v } from 'convex/values';
 
 export const getBusinessProfiles = query({
   args: {},
@@ -10,7 +12,7 @@ export const getBusinessProfiles = query({
 
     const businessProfiles = await ctx.db
       .query('businessProfiles')
-      .withIndex('by_user_id', q => q.eq('userId', user.userId))
+      .withIndex('by_user_id', q => q.eq('userId', user.workosUserId))
       .collect();
 
     return businessProfiles;
@@ -22,12 +24,11 @@ export const getBusinessProfile = internalQuery({
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
 
-    const businessProfile = await ctx.db.get(args.businessProfileId);
-    if (businessProfile?.userId !== user.userId) {
-      throw new Error('Unauthorized');
-    }
-
-    return businessProfile;
+    return ensureBusinessProfileOwnedBy(
+      ctx,
+      args.businessProfileId,
+      user.workosUserId
+    );
   },
 });
 
@@ -38,7 +39,7 @@ export const getProfilingStatus = query({
 
     const profiles = await ctx.db
       .query('businessProfiles')
-      .withIndex('by_user_id', q => q.eq('userId', user.userId))
+      .withIndex('by_user_id', q => q.eq('userId', user.workosUserId))
       .collect();
 
     // Prefer a running job if one exists
@@ -75,15 +76,14 @@ export const _isProfilingRunning = internalQuery({
 // Internal helper for workflows and other server contexts without auth context.
 // Validates ownership based on the provided userId rather than ctx.auth.
 export const _getBusinessProfileForUser = internalQuery({
-  args: { businessProfileId: v.id('businessProfiles'), userId: v.string() },
-  handler: async (ctx, args) => {
-    const businessProfile = await ctx.db.get(args.businessProfileId);
-    if (!businessProfile) {
-      throw new Error('Business profile not found');
-    }
-    if (businessProfile.userId !== args.userId) {
-      throw new Error('Unauthorized');
-    }
-    return businessProfile;
+  args: {
+    businessProfileId: v.id('businessProfiles'),
+    workosUserId: v.string(),
   },
+  handler: async (ctx, args) =>
+    ensureBusinessProfileOwnedBy(
+      ctx,
+      args.businessProfileId,
+      makeWorkOSUserId(args.workosUserId)
+    ),
 });

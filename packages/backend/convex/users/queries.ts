@@ -37,7 +37,7 @@ export const authState = query({
       ? await ctx.db.get(user.activeBusinessProfileId)
       : null;
     return {
-      convexUserId: user.convexId,
+      convexUserId: user.convexUserId,
       activeBusinessProfileId: user.activeBusinessProfileId,
       activeBusinessProfile: activeProfile,
       isOnboarded: user.isOnboarded,

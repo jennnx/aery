@@ -21,7 +21,7 @@ export default function NewQuizPage() {
       quizType: 'diagnostic',
       idea: {
         slot: 'best',
-        ideationId: undefined,
+        ideationId: null,
       },
     });
     navigate(`/quiz/${quizId}/edit`);

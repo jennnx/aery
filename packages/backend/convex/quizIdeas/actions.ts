@@ -102,7 +102,7 @@ const researchPackSchema = z.object({
 
 export const ideateQuiz = zInternalAction({
   args: {
-    userId: z.string(),
+    workosUserId: z.string(),
     businessProfileResearch: z.string(),
     userPreferences: z.object({
       primaryGoal: z.string(),
@@ -136,7 +136,7 @@ export const ideateQuiz = zInternalAction({
       },
       providerOptions: {
         openai: {
-          user: args.userId,
+          user: args.workosUserId,
           reasoningEffort: 'medium',
           textVerbosity: 'low',
         } satisfies OpenAIResponsesProviderOptions,
