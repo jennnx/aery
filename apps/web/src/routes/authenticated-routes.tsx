@@ -4,6 +4,7 @@ import Onboarding from '../pages/onboarding';
 import { useAuthState } from '../hooks/use-auth-state';
 import QuizEditorPage from '@/pages/quiz-editor';
 import Spinner from '@/pages/spinner';
+import AppLayout from '@/components/app-layout';
 
 export default function AuthenticatedRoutes() {
   const { isLoading, isOnboarded } = useAuthState();
@@ -18,9 +19,11 @@ export default function AuthenticatedRoutes() {
 
   return (
     <Routes>
-      <Route index element={<Home />} />
+      <Route element={<AppLayout />}>
+        <Route index element={<Home />} />
+        <Route path="/callback" element={<Navigate to="/" replace />} />
+      </Route>
       <Route path="/quiz/:id/edit" element={<QuizEditorPage />} />
-      <Route path="/callback" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
