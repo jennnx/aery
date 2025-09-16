@@ -76,6 +76,7 @@ export default function PublishDialog({
             </div>
             <Switch
               checked={isActive}
+              disabled={isSubmitting}
               onCheckedChange={async (checked: boolean) => {
                 if (checked) {
                   await onPublish();
