@@ -22,7 +22,7 @@ export const getDraft = query({
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await ctx.db.get(args.quizId);
-    if (!quiz || quiz.userId !== user.userId) {
+    if (!quiz || quiz.userId !== user.workosUserId) {
       return null;
     }
 
@@ -58,7 +58,7 @@ export const getQuizMeta = zQuery({
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await ctx.db.get(args.quizId);
-    if (!quiz || quiz.userId !== user.userId) return null;
+    if (!quiz || quiz.userId !== user.workosUserId) return null;
     return {
       title: quiz.title,
       slug: quiz.slug,
@@ -89,7 +89,7 @@ export const listForActiveProfile = zQuery({
     const rows = await ctx.db
       .query('quizzes')
       .withIndex('by_user_and_profile', q =>
-        q.eq('userId', user.userId).eq('businessProfileId', profileId)
+        q.eq('userId', user.workosUserId).eq('businessProfileId', profileId)
       )
       .order('desc')
       .collect();
@@ -121,7 +121,7 @@ export const listReleasesForQuiz = zQuery({
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await ctx.db.get(args.quizId);
-    if (!quiz || quiz.userId !== user.userId) {
+    if (!quiz || quiz.userId !== user.workosUserId) {
       return { activeReleaseId: null, releases: [] };
     }
 

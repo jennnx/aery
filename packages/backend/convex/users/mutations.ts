@@ -1,5 +1,6 @@
 import { mutation } from '../_generated/server';
 import { _createBusinessProfile } from '../businessProfiles/mutations';
+import { makeWorkOSUserId } from '../users/ids';
 
 /**
  * Returns app-specific auth fields from our Convex user
@@ -15,12 +16,12 @@ export const syncUser = mutation({
       throw new Error('Called storeUser without authentication present');
     }
 
+    const workosUserId = makeWorkOSUserId(identity.subject);
+
     const user = await ctx.db
       .query('users')
-      .withIndex('by_workos_user_id', q =>
-        q.eq('workosUserId', identity.subject)
-      )
-      .unique();
+      .withIndex('by_workos_user_id', q => q.eq('workosUserId', workosUserId))
+      .first();
 
     // Usual, routine-path
     if (user !== null) {
@@ -36,7 +37,7 @@ export const syncUser = mutation({
     // ================================
     // NEW USER FLOW
     const convexUserId = await ctx.db.insert('users', {
-      workosUserId: identity.subject,
+      workosUserId,
       activeBusinessProfileId: null,
       isOnboarded: false,
     });
@@ -45,8 +46,8 @@ export const syncUser = mutation({
     const activeBusinessProfileId = await _createBusinessProfile(
       ctx,
       {
-        userId: identity.subject,
-        convexId: convexUserId,
+        workosUserId,
+        convexUserId,
         email: identity.email as string,
         first_name: identity.first_name as string | null,
         last_name: identity.last_name as string | null,

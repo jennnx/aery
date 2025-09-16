@@ -9,6 +9,7 @@ import {
 import { generateObject, generateText, Output } from 'ai';
 import { openai, type OpenAIResponsesProviderOptions } from '@ai-sdk/openai';
 import type { Doc } from '../_generated/dataModel';
+import { hashUserId } from '../utils/privacy';
 
 // Minimal schema for the routed research packs result.
 // Using zod so we can reuse in both openai call and convex schema.
@@ -102,7 +103,7 @@ const researchPackSchema = z.object({
 
 export const ideateQuiz = zInternalAction({
   args: {
-    userId: z.string(),
+    workosUserId: z.string(),
     businessProfileResearch: z.string(),
     userPreferences: z.object({
       primaryGoal: z.string(),
@@ -136,7 +137,7 @@ export const ideateQuiz = zInternalAction({
       },
       providerOptions: {
         openai: {
-          user: args.userId,
+          user: hashUserId(args.workosUserId),
           reasoningEffort: 'medium',
           textVerbosity: 'low',
         } satisfies OpenAIResponsesProviderOptions,

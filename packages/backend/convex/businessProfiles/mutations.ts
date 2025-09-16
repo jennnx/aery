@@ -2,7 +2,9 @@ import { v } from 'convex/values';
 import { internalMutation, mutation } from '../_generated/server';
 import type { MutationCtx } from '../_generated/server';
 import { requireAuth } from '../users/utils';
+import { ensureBusinessProfileOwnedBy } from '../users/ownership';
 import type { Id } from '../_generated/dataModel';
+import type { WorkOSUserId } from '../users/ids';
 import { workflow, vWorkflowId } from '../workflow';
 import { internal } from '../_generated/api';
 
@@ -35,10 +37,11 @@ export const abortProfiling = mutation({
   args: { businessProfileId: v.id('businessProfiles') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    const doc = await ctx.db.get(args.businessProfileId);
-    if (!doc || doc.userId !== user.userId) {
-      throw new Error('Not found');
-    }
+    const doc = await ensureBusinessProfileOwnedBy(
+      ctx,
+      args.businessProfileId,
+      user.workosUserId
+    );
     // Cancel the workflow if present
     if (doc.profilingWorkflowId) {
       await workflow.cancel(
@@ -65,7 +68,13 @@ export const setActiveBusinessProfile = mutation({
 
     const user = await requireAuth(ctx);
 
-    await ctx.db.patch(user.convexId, {
+    await ensureBusinessProfileOwnedBy(
+      ctx,
+      businessProfileId,
+      user.workosUserId
+    );
+
+    await ctx.db.patch(user.convexUserId, {
       activeBusinessProfileId: businessProfileId,
     });
   },
@@ -102,10 +111,11 @@ export const setBusinessProfileLogoURL = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    const doc = await ctx.db.get(args.businessProfileId);
-    if (!doc || doc.userId !== user.userId) {
-      throw new Error('Not found');
-    }
+    await ensureBusinessProfileOwnedBy(
+      ctx,
+      args.businessProfileId,
+      user.workosUserId
+    );
 
     const { logoUrl } = args;
     try {
@@ -132,10 +142,11 @@ export const setBusinessProfileLogoId = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    const doc = await ctx.db.get(args.businessProfileId);
-    if (!doc || doc.userId !== user.userId) {
-      throw new Error('Not found');
-    }
+    await ensureBusinessProfileOwnedBy(
+      ctx,
+      args.businessProfileId,
+      user.workosUserId
+    );
 
     await deleteCurrentProfileLogos(ctx, args.businessProfileId);
 
@@ -159,7 +170,7 @@ export const createBusinessProfile = mutation({
     // If there is already a running profiling job for this user, return that profile id
     const existing = await ctx.db
       .query('businessProfiles')
-      .withIndex('by_user_id', q => q.eq('userId', user.userId))
+      .withIndex('by_user_id', q => q.eq('userId', user.workosUserId))
       .collect();
     const running = existing.find(p => p.profilingState === 'running');
     if (running) {
@@ -208,8 +219,8 @@ export const _createBusinessProfile = async (
   ctx: MutationCtx,
   // Looser user types so easier when we create new entities.
   user: {
-    userId: string;
-    convexId: Id<'users'>;
+    workosUserId: WorkOSUserId;
+    convexUserId: Id<'users'>;
     email: string;
     first_name: string | null;
     last_name: string | null;
@@ -218,7 +229,7 @@ export const _createBusinessProfile = async (
   websiteUrl?: string
 ) => {
   const businessProfileId = await ctx.db.insert('businessProfiles', {
-    userId: user.userId,
+    userId: user.workosUserId,
     name: businessProfileName ?? generateName(user),
     websiteUrl: websiteUrl ?? '',
     profilingState: 'idle',
@@ -227,7 +238,7 @@ export const _createBusinessProfile = async (
     isDeleted: false,
   });
 
-  await ctx.db.patch(user.convexId, {
+  await ctx.db.patch(user.convexUserId, {
     activeBusinessProfileId: businessProfileId,
   });
 
