@@ -1,6 +1,8 @@
+import '@radix-ui/themes/styles.css';
+import '@workos-inc/widgets/styles.css';
+import './index.css';
 import Spinner from './pages/spinner';
 import { useAuthState } from './hooks/use-auth-state';
-import './index.css';
 import { useAuth } from '@workos-inc/authkit-react';
 import { useEffect } from 'react';
 import { Toaster } from '@aery/ui/components/sonner';

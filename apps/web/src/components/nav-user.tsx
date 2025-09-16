@@ -30,7 +30,7 @@ export function NavUser() {
       <SidebarMenuItem>
         <Menu.Root>
           <Menu.Trigger className="peer/menu-button hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex h-12 w-full items-center gap-2 rounded-md p-2 text-left text-sm outline-hidden">
-            <Avatar className="h-8 w-8 rounded-lg grayscale">
+            <Avatar className="h-8 w-8 rounded-lg">
               <AvatarImage src={avatar} alt={name} />
               <AvatarFallback className="rounded-lg">
                 {initials || 'U'}
@@ -38,9 +38,6 @@ export function NavUser() {
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{name}</span>
-              <span className="text-muted-foreground truncate text-xs">
-                {email}
-              </span>
             </div>
           </Menu.Trigger>
           <Menu.Portal>

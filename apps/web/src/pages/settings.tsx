@@ -6,7 +6,8 @@ export default function SettingsPage() {
   const navigate = useNavigate();
 
   const current = (() => {
-    if (location.pathname.startsWith('/settings/integration')) return 'integration';
+    if (location.pathname.startsWith('/settings/integration'))
+      return 'integration';
     if (location.pathname.startsWith('/settings/billing')) return 'billing';
     return 'profile';
   })();
@@ -17,7 +18,7 @@ export default function SettingsPage() {
       <div className="mt-4">
         <Tabs
           value={current}
-          onValueChange={(val) => navigate(`/settings/${val}`)}
+          onValueChange={val => navigate(`/settings/${val}`)}
         >
           <TabsList>
             <TabsTrigger value="profile">Profile</TabsTrigger>
