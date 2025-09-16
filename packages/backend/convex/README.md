@@ -40,6 +40,12 @@ const activateRes = await ctx.runMutation(
     releaseId,
   }
 );
+
+// 4) Deactivate (turn off) the quiz by clearing active release
+const deactivateRes = await ctx.runMutation(
+  api.quizzes.mutations.deactivateQuiz,
+  { quizId }
+);
 ```
 
 Runtime submissions can also be validated (optional) using:

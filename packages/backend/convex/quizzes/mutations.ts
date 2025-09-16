@@ -384,3 +384,29 @@ export const activateRelease = zMutation({
     return { ok: true as const };
   },
 });
+
+// Deactivate a quiz (turn off by clearing activeReleaseId)
+export const deactivateQuiz = zMutation({
+  args: {
+    quizId: zid('quizzes'),
+  },
+  returns: z.union([
+    z.object({ ok: z.literal(true) }),
+    z.object({
+      ok: z.literal(false),
+      code: z.string(),
+      message: z.string().optional(),
+    }),
+  ]),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== user.userId) {
+      return { ok: false as const, code: 'UNAUTHORIZED', message: 'Not found' };
+    }
+
+    await ctx.db.patch(args.quizId, { activeReleaseId: null });
+    return { ok: true as const };
+  },
+});
