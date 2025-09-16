@@ -68,6 +68,12 @@ export const setActiveBusinessProfile = mutation({
 
     const user = await requireAuth(ctx);
 
+    await ensureBusinessProfileOwnedBy(
+      ctx,
+      businessProfileId,
+      user.workosUserId
+    );
+
     await ctx.db.patch(user.convexUserId, {
       activeBusinessProfileId: businessProfileId,
     });

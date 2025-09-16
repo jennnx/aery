@@ -21,7 +21,7 @@ export const syncUser = mutation({
     const user = await ctx.db
       .query('users')
       .withIndex('by_workos_user_id', q => q.eq('workosUserId', workosUserId))
-      .unique();
+      .first();
 
     // Usual, routine-path
     if (user !== null) {
