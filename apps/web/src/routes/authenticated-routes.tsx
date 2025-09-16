@@ -20,7 +20,7 @@ export default function AuthenticatedRoutes() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route index element={<Home />} />
+        <Route index element={<Home />} handle={{ breadcrumb: 'Home' }} />
         <Route path="/callback" element={<Navigate to="/" replace />} />
       </Route>
       <Route path="/quiz/:id/edit" element={<QuizEditorPage />} />

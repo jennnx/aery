@@ -4,14 +4,7 @@ import { SidebarProvider, SidebarTrigger } from '@aery/ui/components/sidebar';
 import { AppSidebar } from '@/components/app-sidebar';
 import { UniversalMainPadding } from './common/universal-main-padding';
 import { Separator } from '@aery/ui/components/separator';
-import {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@aery/ui/components/breadcrumb';
+import AppBreadcrumb from '@/components/app-breadcrumb';
 import {
   Tooltip,
   TooltipContent,
@@ -36,19 +29,7 @@ function AppHeader() {
             orientation="vertical"
             className="mr-2 data-[orientation=vertical]:h-4"
           />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="#">
-                  Building Your Application
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator className="hidden md:block" />
-              <BreadcrumbItem>
-                <BreadcrumbPage>Data Fetching</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
+          <AppBreadcrumb />
         </div>
       </UniversalMainPadding>
     </header>
