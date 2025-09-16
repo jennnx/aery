@@ -720,6 +720,7 @@ export default function App() {
 - upsertDraft: args `{ quizId: v.id("quizzes"), payload: v.any() }` → returns `{ ok: true, draftId, updatedAt } | { ok: false, code, message?, errors? }`
 - publishDraft: args `{ quizId: v.id("quizzes") }` → returns `{ ok: true, releaseId, version } | { ok: false, code, message?, errors? }`
 - activateRelease: args `{ quizId: v.id("quizzes"), releaseId: v.id("quizReleases") }` → returns `{ ok: true } | { ok: false, code, message? }`
+- deactivateQuiz: args `{ quizId: v.id("quizzes") }` → returns `{ ok: true } | { ok: false, code, message? }`
 
 Notes:
 
