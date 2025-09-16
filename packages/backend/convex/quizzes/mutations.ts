@@ -424,3 +424,23 @@ export const deactivateQuiz = zMutation({
     return { ok: true as const };
   },
 });
+
+export const updateQuizTitle = zMutation({
+  args: { quizId: zid('quizzes'), title: z.string() },
+  returns: z.union([
+    z.object({ ok: z.literal(true) }),
+    z.object({
+      ok: z.literal(false),
+      code: z.string(),
+      message: z.string().optional(),
+    }),
+  ]),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    if (!(await loadOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
+      return { ok: false as const, code: 'UNAUTHORIZED', message: 'Not found' };
+    }
+    await ctx.db.patch(args.quizId, { title: args.title });
+    return { ok: true as const };
+  },
+});

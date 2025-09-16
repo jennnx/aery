@@ -1,25 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import type { Id } from '@aery/backend/_generated/dataModel';
-import EditorShell from '@/components/editor/editor-shell';
-import PublishSuccessModal from '@/components/PublishSuccessModal';
-import PublishDialog from '@/components/editor/publish-dialog';
 import { toast } from '@aery/ui/components/sonner';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useEditorStore } from '@/hooks/use-editor-store';
 import { useQuizPersistence } from '@/hooks/use-quiz-persistence';
 import { useHydrateDraft } from '@/hooks/use-hydrate-draft';
 import { useRegisterSaver } from '@/hooks/use-register-saver';
+import { useQuizId } from '@/hooks/use-quiz-id';
+import { EditorShell } from '@/components/editor';
+import PublishDialog from '@/components/editor/publish-dialog';
+import PublishSuccessModal from '@/components/PublishSuccessModal';
 
 export default function QuizEditorPage() {
-  const params = useParams<Record<'id', string | undefined>>();
-  const id = params.id;
-  if (!id) {
-    throw new Error('Missing quiz id in route');
-  }
-  const quizId = id as Id<'quizzes'>;
+  const quizId = useQuizId();
 
   // ===== SETUP LIFECYCLE HOOKS =====
 
