@@ -44,6 +44,29 @@ export const getDraft = query({
   },
 });
 
+// Fetch quiz meta by id for editor (slug, title, activeReleaseId)
+export const getQuizMeta = zQuery({
+  args: { quizId: zid('quizzes') },
+  returns: z.union([
+    z.object({
+      title: z.string(),
+      slug: z.string(),
+      activeReleaseId: z.union([zid('quizReleases'), z.null()]),
+    }),
+    z.null(),
+  ]),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== user.userId) return null;
+    return {
+      title: quiz.title,
+      slug: quiz.slug,
+      activeReleaseId: quiz.activeReleaseId,
+    } as const;
+  },
+});
+
 // List quizzes for the current user's active business profile (descending by creation time)
 export const listForActiveProfile = zQuery({
   args: {},
