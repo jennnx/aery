@@ -7,7 +7,7 @@ import Quizzes from '@/pages/quizzes';
 import Leads from '@/pages/leads';
 import SettingsPage from '@/pages/settings';
 import SettingsProfilePage from '@/pages/settings/profile';
-import SettingsIntegrationPage from '@/pages/settings/integration';
+import SettingsIntegrationsPage from '@/pages/settings/integrations';
 import SettingsBillingPage from '@/pages/settings/billing';
 import FeedbackPage from '@/pages/feedback';
 import NewQuizPage from '@/pages/new-quiz';
@@ -65,9 +65,9 @@ const router = createBrowserRouter([
                     handle: { breadcrumb: 'Profile' } as BreadcrumbHandle,
                   },
                   {
-                    path: 'integration',
-                    element: <SettingsIntegrationPage />,
-                    handle: { breadcrumb: 'Integration' } as BreadcrumbHandle,
+                    path: 'integrations',
+                    element: <SettingsIntegrationsPage />,
+                    handle: { breadcrumb: 'Integrations' } as BreadcrumbHandle,
                   },
                   {
                     path: 'billing',

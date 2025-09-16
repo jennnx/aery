@@ -6,8 +6,8 @@ export default function SettingsPage() {
   const navigate = useNavigate();
 
   const current = (() => {
-    if (location.pathname.startsWith('/settings/integration'))
-      return 'integration';
+    if (location.pathname.startsWith('/settings/integrations'))
+      return 'integrations';
     if (location.pathname.startsWith('/settings/billing')) return 'billing';
     return 'profile';
   })();
@@ -22,7 +22,7 @@ export default function SettingsPage() {
         >
           <TabsList>
             <TabsTrigger value="profile">Profile</TabsTrigger>
-            <TabsTrigger value="integration">Integration</TabsTrigger>
+            <TabsTrigger value="integrations">Integrations</TabsTrigger>
             <TabsTrigger value="billing">Billing</TabsTrigger>
           </TabsList>
         </Tabs>
