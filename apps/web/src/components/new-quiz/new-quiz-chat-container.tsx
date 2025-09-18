@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMachine } from '@xstate/react';
 
 import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
+import { Loader } from '@aery/ui/components/loader';
 
 import { newQuizMachine } from '@/state/new-quiz-machine';
 import { NewQuizInput } from './new-quiz-input';
@@ -36,6 +37,7 @@ export function NewQuizChatContainer() {
   const [state, send] = useMachine(newQuizMachine);
   const [inputValue, setInputValue] = useState('');
   const [showDebug, setShowDebug] = useState(false);
+  // Reveal logic handled by machine: pending assistant messages have empty content
 
   useEffect(() => {
     promptInputRef.current?.focus();
@@ -72,7 +74,16 @@ export function NewQuizChatContainer() {
         <ChatContainerContent className="flex flex-col gap-8">
           {state?.context?.messages.map(message =>
             message.role === 'assistant' ? (
-              <AssistantMessage key={message.id} message={message.content} />
+              <AssistantMessage
+                key={message.id}
+                message={
+                  message.content ? (
+                    message.content
+                  ) : (
+                    <Loader variant="text-shimmer" text="Thinking" />
+                  )
+                }
+              />
             ) : (
               <UserMessage
                 key={message.id}

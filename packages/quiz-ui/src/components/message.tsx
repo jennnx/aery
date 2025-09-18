@@ -4,9 +4,10 @@ import {
   MessageContent,
 } from '@aery/ui/components/chat-message-new';
 import { cn } from '@aery/ui/lib/utils';
+import type { ReactNode } from 'react';
 
 interface CommonMessageProps {
-  message: string;
+  message: ReactNode;
   messageClassName?: string;
   messageContentClassName?: string;
 }
