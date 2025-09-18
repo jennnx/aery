@@ -53,8 +53,8 @@ export default function SettingsIntegrationsPage() {
         title="Integrations"
         description={
           <>
-            Connect your CRM to automatically capture new leads from Aery.
-            You can manage settings any time. No logic yet — UI only.
+            Connect your CRM to automatically capture new leads from Aery. You
+            can manage settings any time. No logic yet — UI only.
           </>
         }
       >
@@ -110,4 +110,3 @@ export default function SettingsIntegrationsPage() {
     </div>
   );
 }
-
