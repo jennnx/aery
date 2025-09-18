@@ -3,6 +3,7 @@ import {
   Message as MessageComponent,
   MessageContent,
 } from '@aery/ui/components/chat-message-new';
+import { TextAnimate } from '@aery/ui/components/text-animate';
 import { cn } from '@aery/ui/lib/utils';
 import type { ReactNode } from 'react';
 
@@ -43,7 +44,13 @@ export const AssistantMessage: React.FC<CommonMessageProps> = ({
     >
       <MessageAvatar src={''} alt="Assistant" fallback="AI" />
       <MessageContent className={cn('bg-transparent', messageContentClassName)}>
-        {message}
+        {typeof message === 'string' ? (
+          <TextAnimate animation="blurIn" by="text">
+            {message}
+          </TextAnimate>
+        ) : (
+          message
+        )}
       </MessageContent>
     </MessageComponent>
   );
