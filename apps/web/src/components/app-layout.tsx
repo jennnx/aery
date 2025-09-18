@@ -11,25 +11,29 @@ import {
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
 import { getOS } from '@/lib/get-operating-system';
+import { BusinessProfileSelector } from './common/business-profile-selector';
 
 function AppHeader() {
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
       <UniversalMainPadding>
-        <div className="flex items-center gap-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <SidebarTrigger className="-ml-1" />
-            </TooltipTrigger>
-            <TooltipContent>
-              <span>{getOS() === 'macOS' ? '⌘' : 'Ctrl'} + B</span>
-            </TooltipContent>
-          </Tooltip>
-          <Separator
-            orientation="vertical"
-            className="mr-2 data-[orientation=vertical]:h-4"
-          />
-          <AppBreadcrumb />
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <SidebarTrigger className="-ml-1" />
+              </TooltipTrigger>
+              <TooltipContent>
+                <span>{getOS() === 'macOS' ? '⌘' : 'Ctrl'} + B</span>
+              </TooltipContent>
+            </Tooltip>
+            <Separator
+              orientation="vertical"
+              className="mr-2 data-[orientation=vertical]:h-4"
+            />
+            <AppBreadcrumb />
+          </div>
+          <BusinessProfileSelector />
         </div>
       </UniversalMainPadding>
     </header>
