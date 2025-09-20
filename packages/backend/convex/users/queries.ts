@@ -1,4 +1,4 @@
-import { internalQuery, query } from '../_generated/server';
+import { query } from '../_generated/server';
 import { auth, requireAuth } from './utils';
 import { v } from 'convex/values';
 import type { Id, Doc } from '../_generated/dataModel';
@@ -46,7 +46,7 @@ export const authState = query({
 });
 
 // Helper query for `requireAuth` in contexts like workflows where we don't have direct access to the convex context.
-export const me = internalQuery({
+export const me = query({
   args: {},
   returns: v.any(),
   handler: async ctx => {

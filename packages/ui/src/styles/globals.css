@@ -176,6 +176,13 @@
   .animate-badge-pop {
     animation: subtle-pop 200ms ease-out both;
   }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,11 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
-  "globalEnv": ["WORKOS_CLIENT_ID", "PROVIDER_USER_HASH_SECRET"],
+  "globalEnv": [
+    "WORKOS_CLIENT_ID",
+    "PROVIDER_USER_HASH_SECRET",
+    "CLIENT_ORIGIN"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

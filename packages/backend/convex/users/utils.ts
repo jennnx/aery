@@ -2,6 +2,7 @@ import type { GenericId } from 'convex/values';
 import type { Doc } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 import { makeWorkOSUserId, type WorkOSUserId } from './ids';
+import { UserIdentity } from 'convex/server';
 
 /**
  * WorkOS user identity with custom claims from our JWT
@@ -27,8 +28,11 @@ export type User = WorkOSIdentity & {
  * @returns The WorkOS user or null if not authenticated. This version does not throw;
  * only to be used in internal auth-related functions.
  */
-export const auth = async (ctx: QueryCtx): Promise<User | null> => {
-  const identity = await ctx.auth.getUserIdentity();
+export const auth = async (
+  ctx: QueryCtx,
+  providedIdentity?: UserIdentity
+): Promise<User | null> => {
+  const identity = providedIdentity ?? (await ctx.auth.getUserIdentity());
   if (!identity) {
     return null;
   }

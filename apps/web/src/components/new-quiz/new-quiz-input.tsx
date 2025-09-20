@@ -12,6 +12,7 @@ import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 
 type NewQuizInputProps = {
   value: string;
+  disabled?: boolean;
   onValueChange: (value: string) => void;
   onSubmit?: () => void;
   ref?: Ref<PromptInputHandle>;
@@ -20,6 +21,7 @@ type NewQuizInputProps = {
 export function NewQuizInput({
   onSubmit,
   value,
+  disabled,
   onValueChange,
   ref,
 }: NewQuizInputProps) {
@@ -31,7 +33,7 @@ export function NewQuizInput({
       value={value}
       onValueChange={onValueChange}
     >
-      <PromptInputTextarea />
+      <PromptInputTextarea disabled={disabled} aria-disabled={disabled} />
       <PromptInputActions className="justify-end pt-2">
         <PromptInputAction tooltip="Send Message" side="top">
           <Button
