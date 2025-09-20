@@ -8,22 +8,17 @@ import {
   UserMessage,
 } from '@aery/quiz-ui/components/message';
 import { MultipleChoiceOptions } from '@aery/quiz-ui/components/multiple-choice-options';
-import {
-  type KeyboardEventHandler,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AeryUIMessage } from '@aery/types/ai';
 import { createChoiceMessage } from '@aery/types/ai';
 import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
 
 import { NewQuizInput } from './new-quiz-input';
+import { useKeyboardChoiceSelection } from './use-keyboard-choice-selection';
+import { useLatestChoiceContext } from './use-latest-choice-context';
 import { useAeryChat } from '@/hooks/use-aery-chat';
-import { stripAssistantContext } from '@/hooks/chat-context';
+import { getMessageText } from '@/lib/chat-message-utils';
 
 const INTRO_MESSAGE =
   "Hey, let's get your new quiz rolling. First question — do you already have a specific quiz idea in mind?";
@@ -52,10 +47,6 @@ export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
   const [isIntroDelayDone, setIsIntroDelayDone] = useState(false);
-  const [letterSelection, setLetterSelection] = useState<{
-    messageId: string;
-    optionId: string;
-  } | null>(null);
 
   const { messages, sendMessage, status, ready, getChoiceState, answerChoice } =
     useAeryChat({
@@ -63,67 +54,23 @@ export function NewQuizChatContainer() {
       initialMessages: INITIAL_MESSAGES,
     });
 
-  const latestChoiceContext = useMemo(() => {
-    for (let index = messages.length - 1; index >= 0; index -= 1) {
-      const message = messages[index];
-      if (!message || message.role !== 'assistant') {
-        continue;
-      }
+  const latestChoiceContext = useLatestChoiceContext({
+    messages,
+    getChoiceState,
+  });
 
-      const state = getChoiceState(message.id);
-      if (!state || state.options.length === 0) {
-        continue;
-      }
-
-      const isLatestMessage = messages[messages.length - 1]?.id === message.id;
-      if (!isLatestMessage) {
-        return undefined;
-      }
-
-      return {
-        messageId: message.id,
-        options: state.options,
-        selectedOptionId: state.selectedOptionId,
-      };
-    }
-
-    return undefined;
-  }, [getChoiceState, messages]);
-
-  useEffect(() => {
-    if (!latestChoiceContext) {
-      setLetterSelection(null);
-      return;
-    }
-
-    const trimmed = inputValue.trim();
-    if (trimmed.length !== 1) {
-      setLetterSelection(null);
-      return;
-    }
-
-    const matchingOption = latestChoiceContext.options.find(
-      option => option.letter.toLowerCase() === trimmed.toLowerCase()
-    );
-
-    if (!matchingOption) {
-      setLetterSelection(null);
-      return;
-    }
-
-    setLetterSelection(prev => {
-      if (
-        prev?.messageId === latestChoiceContext.messageId &&
-        prev.optionId === matchingOption.id
-      ) {
-        return prev;
-      }
-      return {
-        messageId: latestChoiceContext.messageId,
-        optionId: matchingOption.id,
-      };
-    });
-  }, [inputValue, latestChoiceContext]);
+  const {
+    letterSelection,
+    handleLetterSelectionSubmit,
+    handleInputKeyDown,
+    resetInput,
+  } = useKeyboardChoiceSelection({
+    latestChoiceContext,
+    inputValue,
+    setInputValue,
+    answerChoice,
+    inputRef: promptInputRef,
+  });
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -137,28 +84,6 @@ export function NewQuizChatContainer() {
     promptInputRef.current?.focus();
   }, []);
 
-  const getMessageText = (m: AeryUIMessage) =>
-    stripAssistantContext(
-      (m.parts ?? [])
-        .filter(
-          (part): part is { type: 'text'; text: string } =>
-            part.type === 'text' &&
-            typeof (part as { text?: unknown }).text === 'string'
-        )
-        .map(part => part.text)
-        .join('')
-    );
-
-  const handleLetterSelectionSubmit = useCallback(async () => {
-    if (!letterSelection) return false;
-    const { messageId, optionId } = letterSelection;
-    await answerChoice({ messageId, optionId });
-    setInputValue('');
-    setLetterSelection(null);
-    promptInputRef.current?.focus();
-    return true;
-  }, [answerChoice, letterSelection]);
-
   const handleSubmit = useCallback(async () => {
     if (await handleLetterSelectionSubmit()) {
       return;
@@ -169,28 +94,8 @@ export function NewQuizChatContainer() {
     }
 
     await sendMessage({ text: inputValue });
-    setInputValue('');
-    promptInputRef.current?.focus();
-  }, [handleLetterSelectionSubmit, inputValue, sendMessage]);
-
-  const handleInputKeyDown = useCallback<
-    KeyboardEventHandler<HTMLTextAreaElement>
-  >(
-    event => {
-      if (event.key !== 'Enter' || event.shiftKey) {
-        return;
-      }
-      if (event.nativeEvent.isComposing) {
-        return;
-      }
-      if (!letterSelection) {
-        return;
-      }
-      event.preventDefault();
-      void handleLetterSelectionSubmit();
-    },
-    [handleLetterSelectionSubmit, letterSelection]
-  );
+    resetInput();
+  }, [handleLetterSelectionSubmit, inputValue, resetInput, sendMessage]);
 
   return (
     <div className="flex h-full flex-col pb-8">
@@ -231,8 +136,7 @@ export function NewQuizChatContainer() {
                           selectedOptionId={selectedOptionId}
                           className="ml-11 max-w-[90%]"
                           onOptionClick={optionId => {
-                            setLetterSelection(null);
-                            setInputValue('');
+                            resetInput();
                             void answerChoice({
                               messageId: message.id,
                               optionId,
