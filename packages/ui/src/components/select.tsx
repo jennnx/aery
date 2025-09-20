@@ -3,6 +3,10 @@ import { Select as BSelect } from '@base-ui-components/react/select';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@aery/ui/lib/utils';
 
+type PositionerProps = React.ComponentPropsWithoutRef<typeof BSelect.Positioner>;
+type PopupProps = React.ComponentPropsWithoutRef<typeof BSelect.Popup>;
+type PortalProps = React.ComponentPropsWithoutRef<typeof BSelect.Portal>;
+
 // Re-exports aligned with Base UI anatomy
 const Root = BSelect.Root;
 const Group = BSelect.Group;
@@ -11,7 +15,7 @@ const Value = BSelect.Value;
 const Portal = BSelect.Portal;
 const Positioner = React.forwardRef<
   React.ElementRef<typeof BSelect.Positioner>,
-  React.ComponentPropsWithoutRef<typeof BSelect.Positioner>
+  PositionerProps
 >(
   (
     {
@@ -79,7 +83,7 @@ Icon.displayName = 'BaseSelectIcon';
 
 const Popup = React.forwardRef<
   React.ElementRef<typeof BSelect.Popup>,
-  React.ComponentPropsWithoutRef<typeof BSelect.Popup>
+  PopupProps
 >(({ className, children, ...popupProps }, ref) => (
   <BSelect.Popup
     ref={ref}
@@ -135,7 +139,60 @@ const Separator = React.forwardRef<
 ));
 Separator.displayName = 'BaseSelectSeparator';
 
-export const Select = {
+type SelectContentProps = PopupProps & {
+  side?: PositionerProps['side'];
+  sideOffset?: PositionerProps['sideOffset'];
+  align?: PositionerProps['align'];
+  alignOffset?: PositionerProps['alignOffset'];
+  collisionBoundary?: PositionerProps['collisionBoundary'];
+  collisionPadding?: PositionerProps['collisionPadding'];
+  sticky?: PositionerProps['sticky'];
+  positionMethod?: PositionerProps['positionMethod'];
+  portalProps?: PortalProps;
+  positionerClassName?: string;
+};
+
+const Content = React.forwardRef<
+  React.ElementRef<typeof Popup>,
+  SelectContentProps
+>(
+  (
+    {
+      className,
+      side,
+      sideOffset = 4,
+      align = 'start',
+      alignOffset,
+      collisionBoundary,
+      collisionPadding,
+      sticky,
+      positionMethod = 'fixed',
+      portalProps,
+      positionerClassName,
+      ...popupProps
+    },
+    ref
+  ) => (
+    <Portal {...portalProps}>
+      <Positioner
+        className={positionerClassName}
+        side={side}
+        sideOffset={sideOffset}
+        align={align}
+        alignOffset={alignOffset}
+        collisionBoundary={collisionBoundary}
+        collisionPadding={collisionPadding}
+        sticky={sticky}
+        positionMethod={positionMethod}
+      >
+        <Popup ref={ref} className={className} {...popupProps} />
+      </Positioner>
+    </Portal>
+  )
+);
+Content.displayName = 'SelectContent';
+
+const Select = Object.assign(Root, {
   Root,
   Group,
   GroupLabel,
@@ -153,8 +210,17 @@ export const Select = {
   Arrow,
   ScrollUpArrow,
   ScrollDownArrow,
-  // Compat alias
   Label,
-};
+  Content,
+});
+
+export { Select };
+export const SelectTrigger = Trigger;
+export const SelectContent = Content;
+export const SelectItem = Item;
+export const SelectValue = Value;
+export const SelectGroup = Group;
+export const SelectLabel = Label;
+export const SelectSeparator = Separator;
 
 export default Select;

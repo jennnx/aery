@@ -2,7 +2,7 @@ import type { GenericId } from 'convex/values';
 import type { Doc } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 import { makeWorkOSUserId, type WorkOSUserId } from './ids';
-import { UserIdentity } from 'convex/server';
+import type { UserIdentity } from 'convex/server';
 
 /**
  * WorkOS user identity with custom claims from our JWT

@@ -2,7 +2,9 @@ import * as React from 'react';
 import { Menu as BMenu } from '@base-ui-components/react/menu';
 import { cn } from '@aery/ui/lib/utils';
 
-// Namespace-style export: Menu.Root, Menu.Trigger, Menu.Popup, Menu.Item, etc.
+type PositionerProps = React.ComponentPropsWithoutRef<typeof BMenu.Positioner>;
+type PopupProps = React.ComponentPropsWithoutRef<typeof BMenu.Popup>;
+type PortalProps = React.ComponentPropsWithoutRef<typeof BMenu.Portal>;
 
 const Root = BMenu.Root;
 
@@ -15,7 +17,7 @@ const Trigger = React.forwardRef<
   <BMenu.Trigger
     ref={ref}
     className={cn(
-      'border-input bg-background ring-offset-background hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
+      'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
       className
     )}
     {...props}
@@ -29,7 +31,7 @@ const Portal = BMenu.Portal;
 
 const Positioner = React.forwardRef<
   React.ElementRef<typeof BMenu.Positioner>,
-  React.ComponentPropsWithoutRef<typeof BMenu.Positioner>
+  PositionerProps
 >(({ className, children, positionMethod = 'fixed', ...props }, ref) => (
   <BMenu.Positioner
     ref={ref}
@@ -44,7 +46,7 @@ Positioner.displayName = 'BaseMenuPositioner';
 
 const Popup = React.forwardRef<
   React.ElementRef<typeof BMenu.Popup>,
-  React.ComponentPropsWithoutRef<typeof BMenu.Popup>
+  PopupProps
 >(({ className, children, ...props }, ref) => (
   <BMenu.Popup
     ref={ref}
@@ -94,6 +96,90 @@ const Arrow = React.forwardRef<
 ));
 Arrow.displayName = 'BaseMenuArrow';
 
+type DropdownMenuContentProps = PopupProps & {
+  side?: PositionerProps['side'];
+  sideOffset?: PositionerProps['sideOffset'];
+  align?: PositionerProps['align'];
+  alignOffset?: PositionerProps['alignOffset'];
+  collisionBoundary?: PositionerProps['collisionBoundary'];
+  collisionPadding?: PositionerProps['collisionPadding'];
+  sticky?: PositionerProps['sticky'];
+  positionMethod?: PositionerProps['positionMethod'];
+  portalProps?: PortalProps;
+  positionerClassName?: string;
+  inset?: boolean;
+};
+
+const Content = React.forwardRef<
+  React.ElementRef<typeof Popup>,
+  DropdownMenuContentProps
+>(
+  (
+    {
+      className,
+      side,
+      sideOffset = 4,
+      align = 'center',
+      alignOffset,
+      collisionBoundary,
+      collisionPadding,
+      sticky,
+      positionMethod = 'fixed',
+      portalProps,
+      positionerClassName,
+      inset,
+      ...popupProps
+    },
+    ref
+  ) => (
+    <Portal {...portalProps}>
+      <Positioner
+        className={positionerClassName}
+        side={side}
+        sideOffset={sideOffset}
+        align={align}
+        alignOffset={alignOffset}
+        collisionBoundary={collisionBoundary}
+        collisionPadding={collisionPadding}
+        sticky={sticky}
+        positionMethod={positionMethod}
+      >
+        <Popup
+          ref={ref}
+          className={cn(inset && 'pl-8', className)}
+          {...popupProps}
+        />
+      </Positioner>
+    </Portal>
+  )
+);
+Content.displayName = 'DropdownMenuContent';
+
+const Label = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentPropsWithoutRef<'div'> & { inset?: boolean }
+>(({ className, inset, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn('px-2 py-1.5 text-sm font-semibold', inset && 'pl-8', className)}
+    {...props}
+  />
+));
+Label.displayName = 'DropdownMenuLabel';
+
+const DropdownMenu = Object.assign(Root, {
+  Root,
+  Trigger,
+  Portal,
+  Positioner,
+  Popup,
+  Arrow,
+  Item,
+  Separator,
+  Label,
+  Content,
+});
+
 export const Menu = {
   Root,
   Trigger,
@@ -103,6 +189,15 @@ export const Menu = {
   Arrow,
   Item,
   Separator,
+  Label,
+  Content,
 };
+
+export { DropdownMenu };
+export const DropdownMenuTrigger = Trigger;
+export const DropdownMenuContent = Content;
+export const DropdownMenuItem = Item;
+export const DropdownMenuSeparator = Separator;
+export const DropdownMenuLabel = Label;
 
 export default Menu;

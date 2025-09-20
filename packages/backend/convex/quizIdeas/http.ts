@@ -1,4 +1,5 @@
-import { convertToModelMessages, streamText, UIMessage } from 'ai';
+import { convertToModelMessages, streamText } from 'ai';
+import type { UIMessage } from 'ai';
 import { httpAction } from '../_generated/server';
 import { openai } from '@ai-sdk/openai';
 import { api } from '../_generated/api';

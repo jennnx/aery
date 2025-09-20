@@ -13,8 +13,11 @@
   "aliases": {
     "components": "@aery/ui/components",
     "utils": "@aery/ui/lib/utils",
-    "hooks": "@aery/ui/hooks",
+    "ui": "@aery/ui",
     "lib": "@aery/ui/lib",
-    "ui": "@aery/ui/components"
+    "hooks": "@aery/ui/hooks"
+  },
+  "registries": {
+    "@ai-elements": "https://registry.ai-sdk.dev/{name}.json"
   }
 }
