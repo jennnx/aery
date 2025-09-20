@@ -2,9 +2,10 @@ import {
   MessageAvatar,
   Message as MessageComponent,
   MessageContent,
-} from '@aery/ui/components/chat-message-new';
+} from '@aery/ui/components/ai-elements/message';
+import { Response } from '@aery/ui/components/ai-elements/response';
 import { cn } from '@aery/ui/lib/utils';
-import type { ReactNode } from 'react';
+import { isValidElement, type ReactNode } from 'react';
 
 interface CommonMessageProps {
   message: ReactNode;
@@ -23,7 +24,10 @@ export const UserMessage: React.FC<UserMessageProps> = ({
 }) => {
   // User message: no avatar
   return (
-    <MessageComponent className={cn('justify-end', messageClassName)}>
+    <MessageComponent
+      from="user"
+      className={cn('justify-end', messageClassName)}
+    >
       <MessageContent className={messageContentClassName}>
         {message}
       </MessageContent>
@@ -39,20 +43,21 @@ export const AssistantMessage: React.FC<CommonMessageProps> = ({
   // Assistant message: show avatar
   return (
     <MessageComponent
-      className={cn(
-        'flex items-start justify-start overflow-hidden',
-        messageClassName
-      )}
+      from="assistant"
+      className={cn(messageClassName, 'items-baseline gap-4')}
     >
-      <MessageAvatar className="pt-2" src={''} alt="Assistant" fallback="AI" />
-      <MessageContent
-        className={cn(
-          'max-w-[90%] bg-transparent break-words',
-          messageContentClassName
+      <MessageContent className={cn(messageContentClassName)} variant="flat">
+        {typeof message === 'string' || typeof message === 'number' ? (
+          <Response>
+            {typeof message === 'number' ? message.toString() : message}
+          </Response>
+        ) : isValidElement(message) ? (
+          message
+        ) : (
+          (message ?? null)
         )}
-      >
-        {typeof message === 'string' ? <span>{message}</span> : message}
       </MessageContent>
+      <MessageAvatar name="Aery" src="" />
     </MessageComponent>
   );
 };

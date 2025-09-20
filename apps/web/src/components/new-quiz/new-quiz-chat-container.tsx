@@ -1,7 +1,8 @@
 import {
-  ChatContainerContent,
-  ChatContainerRoot,
-} from '@aery/ui/components/chat-container-with-anchor';
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from '@aery/ui/components/ai-elements/conversation';
 import {
   AssistantMessage,
   UserMessage,
@@ -80,8 +81,8 @@ export function NewQuizChatContainer() {
 
   return (
     <div className="flex h-full flex-col pb-8">
-      <ChatContainerRoot className="min-h-0 w-full flex-1">
-        <ChatContainerContent className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
+      <Conversation className="min-h-0 w-full flex-1">
+        <ConversationContent className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
           {!isIntroDelayDone ? (
             <AssistantMessage
               message={<Loader variant="text-shimmer" text="Thinking" />}
@@ -97,8 +98,11 @@ export function NewQuizChatContainer() {
 
                 if (message.role === 'assistant') {
                   return (
-                    <Fragment key={message.id}>
-                      <AssistantMessage message={text} />
+                    <div key={message.id}>
+                      <AssistantMessage
+                        messageContentClassName="mt-1"
+                        message={text}
+                      />
                       {choices && choices.length > 0 && (
                         <MultipleChoiceOptions
                           messageId={message.id}
@@ -114,7 +118,7 @@ export function NewQuizChatContainer() {
                           }
                         />
                       )}
-                    </Fragment>
+                    </div>
                   );
                 }
 
@@ -129,8 +133,9 @@ export function NewQuizChatContainer() {
               )}
             </>
           )}
-        </ChatContainerContent>
-      </ChatContainerRoot>
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
 
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8">
         <NewQuizInput
