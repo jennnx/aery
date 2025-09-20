@@ -6,7 +6,7 @@ import {
   PromptInputTextarea,
 } from '@aery/ui/components/prompt-input';
 import { ArrowUp } from 'lucide-react';
-import type { Ref } from 'react';
+import type { KeyboardEventHandler, Ref } from 'react';
 
 import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 
@@ -15,6 +15,7 @@ type NewQuizInputProps = {
   disabled?: boolean;
   onValueChange: (value: string) => void;
   onSubmit?: () => void;
+  onKeyDown?: KeyboardEventHandler<HTMLTextAreaElement>;
   ref?: Ref<PromptInputHandle>;
 };
 
@@ -23,6 +24,7 @@ export function NewQuizInput({
   value,
   disabled,
   onValueChange,
+  onKeyDown,
   ref,
 }: NewQuizInputProps) {
   return (
@@ -33,7 +35,11 @@ export function NewQuizInput({
       value={value}
       onValueChange={onValueChange}
     >
-      <PromptInputTextarea disabled={disabled} aria-disabled={disabled} />
+      <PromptInputTextarea
+        disabled={disabled}
+        aria-disabled={disabled}
+        onKeyDown={onKeyDown}
+      />
       <PromptInputActions className="justify-end pt-2">
         <PromptInputAction tooltip="Send Message" side="top">
           <Button

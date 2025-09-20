@@ -3,7 +3,9 @@ import { Select as BSelect } from '@base-ui-components/react/select';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@aery/ui/lib/utils';
 
-type PositionerProps = React.ComponentPropsWithoutRef<typeof BSelect.Positioner>;
+type PositionerProps = React.ComponentPropsWithoutRef<
+  typeof BSelect.Positioner
+>;
 type PopupProps = React.ComponentPropsWithoutRef<typeof BSelect.Popup>;
 type PortalProps = React.ComponentPropsWithoutRef<typeof BSelect.Portal>;
 

@@ -9,6 +9,7 @@ import type { AeryUIMessage, ChoiceOption } from '@aery/types/ai';
 
 import { createAuthedChatTransport } from './chat-transport';
 import { buildChoiceIndex, formatChoiceReply } from './chat-choice';
+import { includeAssistantContext } from './chat-context';
 
 type AeryChatOptions = Omit<UseChatOptions<AeryUIMessage>, 'transport'> & {
   path: string; // "/ideate/chat"
@@ -22,16 +23,17 @@ export function useAeryChat({
 }: AeryChatOptions): UseChatHelpers<AeryUIMessage> & {
   ready: boolean;
   /** find the choices for a given assistant message */
-  getChoiceState: (
-    messageId: string
-  ) =>
+  getChoiceState: (messageId: string) =>
     | {
         options: ReadonlyArray<ChoiceOption>;
         selectedOptionId?: string;
       }
     | undefined;
   /** click handler: send the chosen label as the user's message */
-  answerChoice: (args: { messageId: string; optionId: string }) => Promise<void>;
+  answerChoice: (args: {
+    messageId: string;
+    optionId: string;
+  }) => Promise<void>;
 } {
   const { getAccessToken, isLoading: authLoading } = useAuth();
 
@@ -66,8 +68,40 @@ export function useAeryChat({
     [choiceIndex]
   );
 
+  type ChatSendMessageArgs = Parameters<typeof chat.sendMessage>[0];
+
+  const sendMessage = useCallback(
+    async (args?: ChatSendMessageArgs) => {
+      if (!args) {
+        await chat.sendMessage(args);
+        return;
+      }
+
+      if ('text' in args && typeof args.text === 'string') {
+        const { userText } = includeAssistantContext({
+          messages: chat.messages,
+          userText: args.text,
+        });
+        await chat.sendMessage({
+          ...args,
+          text: userText,
+        });
+        return;
+      }
+
+      await chat.sendMessage(args);
+    },
+    [chat]
+  );
+
   const answerChoice = useCallback(
-    async ({ messageId, optionId }: { messageId: string; optionId: string }) => {
+    async ({
+      messageId,
+      optionId,
+    }: {
+      messageId: string;
+      optionId: string;
+    }) => {
       const entry = choiceIndex.get(messageId);
       if (!entry) return;
       const opt = entry.options.find(o => o.id === optionId);
@@ -93,13 +127,15 @@ export function useAeryChat({
         })
       );
       const text = formatChoiceReply(opt);
-      await chat.sendMessage({ text });
+      await sendMessage({ text });
     },
-    [choiceIndex, chat]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [choiceIndex, sendMessage]
   );
 
   return {
     ...chat,
+    sendMessage,
     ready,
     getChoiceState,
     answerChoice,

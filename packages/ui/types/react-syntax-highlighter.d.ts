@@ -9,7 +9,10 @@ declare module 'react-syntax-highlighter' {
     showLineNumbers?: boolean | undefined;
     wrapLines?: boolean | undefined;
     wrapLongLines?: boolean | undefined;
-    lineNumberStyle?: CSSProperties | ((lineNumber: number) => CSSProperties) | undefined;
+    lineNumberStyle?:
+      | CSSProperties
+      | ((lineNumber: number) => CSSProperties)
+      | undefined;
     startingLineNumber?: number | undefined;
     children?: ReactNode;
     useInlineStyles?: boolean | undefined;

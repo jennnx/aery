@@ -8,12 +8,11 @@ export type ChoiceOption = {
 };
 
 /** Portable, future-proof UI actions that renderers may display. */
-export type AeryUIActions =
-  | {
-      type: 'choices';
-      options: ReadonlyArray<ChoiceOption>;
-      selectedOptionId?: string;
-    };
+export type AeryUIActions = {
+  type: 'choices';
+  options: ReadonlyArray<ChoiceOption>;
+  selectedOptionId?: string;
+};
 // (later: | { type: 'confirm'; ... } | { type: 'form'; ... } etc.)
 
 export interface AeryUIMessage extends UIMessage {

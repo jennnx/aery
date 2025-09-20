@@ -15,11 +15,7 @@ import {
   ExternalLinkIcon,
   MessageCircleIcon,
 } from 'lucide-react';
-import {
-  type ComponentProps,
-  createContext,
-  useContext,
-} from 'react';
+import { type ComponentProps, createContext, useContext } from 'react';
 
 type DropdownMenuItemSelectEvent = Parameters<
   NonNullable<ComponentProps<typeof DropdownMenuItem>['onSelect']>
@@ -224,7 +220,11 @@ export const OpenInSeparator = (props: OpenInSeparatorProps) => (
 
 export type OpenInTriggerProps = ComponentProps<typeof DropdownMenuTrigger>;
 
-export const OpenInTrigger = ({ children, className, ...props }: OpenInTriggerProps) => (
+export const OpenInTrigger = ({
+  children,
+  className,
+  ...props
+}: OpenInTriggerProps) => (
   <DropdownMenuTrigger
     className={cn(
       buttonVariants({ variant: 'outline', size: 'default' }),

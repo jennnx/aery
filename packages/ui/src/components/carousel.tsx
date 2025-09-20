@@ -52,7 +52,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
             <div
               className={cn(
                 'flex',
-                orientation === 'horizontal' ? '-ml-2' : 'flex-col -mt-2'
+                orientation === 'horizontal' ? '-ml-2' : '-mt-2 flex-col'
               )}
             >
               {children}
@@ -122,7 +122,7 @@ export const CarouselPrevious = React.forwardRef<
       ref={ref}
       type="button"
       className={cn(
-        'bg-background text-foreground absolute inset-y-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50',
+        'bg-background text-foreground hover:bg-accent hover:text-accent-foreground absolute inset-y-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-colors disabled:opacity-50',
         orientation === 'horizontal' ? 'left-2' : 'top-2 rotate-90',
         className
       )}
@@ -150,7 +150,7 @@ export const CarouselNext = React.forwardRef<
       ref={ref}
       type="button"
       className={cn(
-        'bg-background text-foreground absolute inset-y-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50',
+        'bg-background text-foreground hover:bg-accent hover:text-accent-foreground absolute inset-y-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-colors disabled:opacity-50',
         orientation === 'horizontal' ? 'right-2' : 'bottom-2 -rotate-90',
         className
       )}
