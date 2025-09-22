@@ -1,5 +1,4 @@
 import {
-  MessageAvatar,
   Message as MessageComponent,
   MessageContent,
 } from '@aery/ui/components/ai-elements/message';
@@ -57,7 +56,7 @@ export const AssistantMessage: React.FC<CommonMessageProps> = ({
           (message ?? null)
         )}
       </MessageContent>
-      <MessageAvatar name="Aery" src="" />
+      <img alt="Aery" src="/aery_logo.webp" className="h-8 w-auto" />
     </MessageComponent>
   );
 };
