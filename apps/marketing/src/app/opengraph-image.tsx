@@ -2,6 +2,7 @@ import { headers } from 'next/headers';
 import { ImageResponse } from 'next/og';
 
 // Configuration exports
+export const runtime = 'edge';
 export const alt = 'Aery – AI lead magnets that build themselves';
 export const size = {
   width: 1200,
