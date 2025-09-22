@@ -69,20 +69,21 @@ export function NewQuizChatContainer() {
     inputValue,
     setInputValue,
     answerChoice,
-    inputRef: promptInputRef,
   });
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setIsIntroDelayDone(true);
-      promptInputRef.current?.focus();
     }, INTRO_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, []);
 
+  // Focus the input when it becomes enabled on mount
   useEffect(() => {
-    promptInputRef.current?.focus();
-  }, []);
+    if (isIntroDelayDone && ready) {
+      promptInputRef.current?.focus();
+    }
+  }, [isIntroDelayDone, ready]);
 
   const handleSubmit = useCallback(async () => {
     if (await handleLetterSelectionSubmit()) {
@@ -95,7 +96,19 @@ export function NewQuizChatContainer() {
 
     await sendMessage({ text: inputValue });
     resetInput();
-  }, [handleLetterSelectionSubmit, inputValue, resetInput, sendMessage]);
+
+    // Re-focus after submission if input is ready
+    if (isIntroDelayDone && ready) {
+      promptInputRef.current?.focus();
+    }
+  }, [
+    handleLetterSelectionSubmit,
+    inputValue,
+    resetInput,
+    sendMessage,
+    isIntroDelayDone,
+    ready,
+  ]);
 
   return (
     <div className="flex h-full flex-col pb-8">

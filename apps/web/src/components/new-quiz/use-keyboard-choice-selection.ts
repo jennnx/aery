@@ -1,14 +1,11 @@
 import {
   type Dispatch,
   type KeyboardEventHandler,
-  type MutableRefObject,
   type SetStateAction,
   useCallback,
   useEffect,
   useState,
 } from 'react';
-
-import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 
 import type { LatestChoiceContext } from './use-latest-choice-context';
 
@@ -35,13 +32,11 @@ export function useKeyboardChoiceSelection({
   inputValue,
   setInputValue,
   answerChoice,
-  inputRef,
 }: {
   latestChoiceContext: LatestChoiceContext | undefined;
   inputValue: string;
   setInputValue: Dispatch<SetStateAction<string>>;
   answerChoice: SubmitChoice;
-  inputRef: MutableRefObject<PromptInputHandle | null>;
 }) {
   const [letterSelection, setLetterSelection] =
     useState<LetterSelection | null>(null);
@@ -85,8 +80,8 @@ export function useKeyboardChoiceSelection({
   const resetInput = useCallback(() => {
     setInputValue('');
     setLetterSelection(null);
-    inputRef.current?.focus();
-  }, [inputRef, setInputValue]);
+    // input focus should be handled by the chat container
+  }, [setInputValue]);
 
   const handleLetterSelectionSubmit = useCallback(async () => {
     if (!letterSelection) {
