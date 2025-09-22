@@ -1,7 +1,8 @@
 import { HeroVideoSection } from '@/components/sections/hero-video-section';
 import { siteConfig } from '@/lib/config';
-import { Button } from '@aery/ui/components/button';
 import Link from 'next/link';
+import { ShimmerButton } from '../ui/shimmer-button';
+import { Button } from '@aery/ui/components/button';
 
 export function HeroSection() {
   const { hero } = siteConfig;
@@ -26,7 +27,7 @@ export function HeroSection() {
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <Button asChild size="lg">
+            <Button variant="default" size="lg" asChild>
               <Link href={hero.cta.primary.href}>{hero.cta.primary.text}</Link>
             </Button>
           </div>

@@ -1,15 +1,11 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import {
-  cubicBezier,
-  type HTMLMotionProps,
-  motion,
-  useInView,
-} from '@/lib/motion';
+import { cubicBezier, motion, useInView } from '@/lib/motion';
 import React, { useEffect, useRef, useState } from 'react';
+import type { MotionProps } from 'motion/react';
 
-export interface OrbitingCirclesProps extends HTMLMotionProps<'div'> {
+export interface OrbitingCirclesProps extends MotionProps {
   className?: string;
   children?: React.ReactNode;
   reverse?: boolean;

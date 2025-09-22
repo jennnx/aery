@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { siteConfig } from '@/lib/config';
 import Link from 'next/link';
 
@@ -12,13 +11,13 @@ export function CTASection() {
     >
       <div className="w-full">
         <div className="border-border bg-secondary relative z-20 h-[400px] w-full overflow-hidden rounded-xl border shadow-xl md:h-[400px]">
-          <Image
+          {/* <Image
             src={ctaSection.backgroundImage}
             alt="Agent CTA Background"
             className="absolute inset-0 h-full w-full object-cover object-right md:object-center"
             fill
             priority
-          />
+          /> */}
           <div className="absolute inset-0 -top-32 flex flex-col items-center justify-center md:-top-40">
             <h1 className="max-w-xs text-center text-4xl font-medium tracking-tighter text-white md:max-w-xl md:text-7xl">
               {ctaSection.title}
