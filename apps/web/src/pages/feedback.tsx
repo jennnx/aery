@@ -1,13 +1,53 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Card, CardContent } from '@aery/ui/components/card';
 import { Button } from '@aery/ui/components/button';
-import { Textarea } from '@aery/ui/components/textarea';
 import { useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import { toast } from '@aery/ui/components/sonner';
 
 type FeedbackType = 'bug' | 'feature' | 'other';
+
+function AutosizeTextarea(props: {
+  value: string;
+  onChange: (next: string) => void;
+  onPaste?: (e: React.ClipboardEvent<HTMLTextAreaElement>) => void;
+  placeholder?: string;
+  minRows?: number;
+  maxRows?: number;
+}) {
+  const { value, onChange, onPaste, placeholder, minRows = 3, maxRows = 10 } = props;
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const [rows, setRows] = useState(minRows);
+
+  const recalc = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.rows = minRows;
+    const lineHeight = parseInt(getComputedStyle(el).lineHeight || '20', 10);
+    const nextRows = Math.min(
+      maxRows,
+      Math.max(minRows, Math.ceil(el.scrollHeight / lineHeight))
+    );
+    setRows(nextRows);
+  }, [maxRows, minRows]);
+
+  return (
+    <textarea
+      ref={textareaRef}
+      className="border-input placeholder:text-muted-foreground focus-visible:ring-ring flex w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-sm focus-visible:ring-1 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+      rows={rows}
+      placeholder={placeholder}
+      value={value}
+      onPaste={onPaste}
+      onChange={e => {
+        onChange(e.target.value);
+        requestAnimationFrame(recalc);
+      }}
+      onInput={recalc}
+    />
+  );
+}
 
 export default function FeedbackPage() {
   const [type, setType] = useState<FeedbackType>('bug');
@@ -24,7 +64,7 @@ export default function FeedbackPage() {
 
   const charCount = message.length;
   const maxChars = 1000;
-  const disabled = isSending || uploading;
+  const disabled = uploading; // Only disable while screenshot upload is actively processing
 
   const pillClass = useCallback(
     (active: boolean) =>
@@ -62,6 +102,7 @@ export default function FeedbackPage() {
   }, []);
 
   const doSubmit = useCallback(async () => {
+    if (isSending) return; // prevent double submit without disabling CTA
     if (!message.trim()) return;
     setIsSending(true);
     let storageId: Id<'_storage'> | null = null;
@@ -100,7 +141,7 @@ export default function FeedbackPage() {
     } finally {
       setIsSending(false);
     }
-  }, [createFeedback, generateUploadUrl, maxChars, message, screenshotFile, type]);
+  }, [createFeedback, generateUploadUrl, isSending, maxChars, message, screenshotFile, type]);
 
   const header = useMemo(() => (
     <div className="text-center">
@@ -154,12 +195,13 @@ export default function FeedbackPage() {
           </div>
 
           <div className="space-y-2">
-            <Textarea
+            <AutosizeTextarea
               placeholder="What happened or what would improve this?"
               value={message}
-              onChange={e => setMessage(e.target.value.slice(0, maxChars))}
+              onChange={v => setMessage(v.slice(0, maxChars))}
               onPaste={handlePaste}
-              rows={4}
+              minRows={3}
+              maxRows={10}
             />
             <div className="text-xs text-muted-foreground text-right">{charCount}/{maxChars}</div>
           </div>
