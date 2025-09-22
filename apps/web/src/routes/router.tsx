@@ -76,11 +76,7 @@ const router = createBrowserRouter([
                   },
                 ],
               },
-              {
-                path: 'feedback',
-                element: <FeedbackPage />,
-                handle: { breadcrumb: 'Feedback' } as BreadcrumbHandle,
-              },
+              // feedback is rendered outside the app layout; route moved below
               {
                 path: 'quizzes/new',
                 element: <NewQuizPage />,
@@ -91,6 +87,10 @@ const router = createBrowserRouter([
                 element: <Navigate to="/" replace />,
               },
             ],
+          },
+          {
+            path: 'feedback',
+            element: <FeedbackPage />,
           },
           {
             path: 'quiz/:id/edit',

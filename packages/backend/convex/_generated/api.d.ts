@@ -16,6 +16,7 @@ import type * as businessProfiles_queries from "../businessProfiles/queries.js";
 import type * as businessProfiles_utils from "../businessProfiles/utils.js";
 import type * as businessProfiles_workflows from "../businessProfiles/workflows.js";
 import type * as files from "../files.js";
+import type * as feedback from "../feedback.js";
 import type * as http from "../http.js";
 import type * as quizIdeas_actions from "../quizIdeas/actions.js";
 import type * as quizIdeas_http from "../quizIdeas/http.js";
@@ -62,6 +63,7 @@ declare const fullApi: ApiFromModules<{
   "businessProfiles/utils": typeof businessProfiles_utils;
   "businessProfiles/workflows": typeof businessProfiles_workflows;
   files: typeof files;
+  feedback: typeof feedback;
   http: typeof http;
   "quizIdeas/actions": typeof quizIdeas_actions;
   "quizIdeas/http": typeof quizIdeas_http;
