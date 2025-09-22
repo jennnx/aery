@@ -1,0 +1,11 @@
+{
+  "name": "aery-marketing",
+  "compatibility_date": "2025-01-01",
+  "main": "server.js",
+  "assets": {
+    "directory": ".next/static",
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+  },
+  "pages_build_output_dir": ".next",
+}
