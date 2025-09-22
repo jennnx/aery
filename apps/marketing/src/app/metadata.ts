@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   authors: [
     {
       name: 'Aery',
-      url: 'https://getaery.com',
+      url: 'https://tryaery.com',
     },
   ],
   creator: 'Aery',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: siteConfig.name,
     description: siteConfig.description,
-    creator: '@getaery',
+    creator: '@tryaery',
   },
   robots: {
     index: true,

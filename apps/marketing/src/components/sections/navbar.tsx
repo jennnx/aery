@@ -109,13 +109,13 @@ export function Navbar() {
           )}
         >
           <div className="flex h-[56px] items-center justify-between p-4">
-            <Link href="/" className="flex items-center gap-3">
-              <Icons.logo className="size-7 md:size-10" />
-              <p className="text-primary text-lg font-semibold">Aery</p>
-            </Link>
-
+            {/* Logo section */}
+            <div className="mr-4 flex items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/aery_logo.svg" alt="Aery" className="h-10 w-auto" />
+              <span className="text-primary text-lg font-semibold">Aery</span>
+            </div>
             <NavMenu />
-
             <div className="flex shrink-0 flex-row items-center gap-1 md:gap-3">
               <div className="flex items-center space-x-6">
                 <Link
@@ -167,9 +167,7 @@ export function Navbar() {
                 <div className="flex items-center justify-between">
                   <Link href="/" className="flex items-center gap-3">
                     <Icons.logo className="size-7 md:size-10" />
-                    <p className="text-primary text-lg font-semibold">
-                      Aery
-                    </p>
+                    <p className="text-primary text-lg font-semibold">Aery</p>
                   </Link>
                   <button
                     onClick={toggleDrawer}

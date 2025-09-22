@@ -30,7 +30,8 @@ export const BLUR_FADE_DELAY = 0.15;
 
 export const siteConfig = {
   name: 'Aery',
-  description: 'Aery turns any company URL into a high-converting, AI-personalized quiz that captures, qualifies, and syncs leads automatically.',
+  description:
+    'Aery turns any company URL into a high-converting, AI-personalized quiz that captures, qualifies, and syncs leads automatically.',
   cta: 'Join the Waitlist',
   url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
   keywords: [
@@ -42,7 +43,7 @@ export const siteConfig = {
     'conversion optimization',
   ],
   links: {
-    email: 'hello@getaery.com',
+    email: 'hello@tryaery.com',
     twitter: '#',
     discord: '#',
     github: '#',
@@ -80,10 +81,6 @@ export const siteConfig = {
       primary: {
         text: 'Join the Waitlist',
         href: '/waitlist',
-      },
-      secondary: {
-        text: 'Book a 15-minute Live Build',
-        href: 'https://cal.com/aery/live-build',
       },
     },
   },
@@ -290,8 +287,7 @@ export const siteConfig = {
   },
   featureSection: {
     title: 'How Aery goes live in minutes',
-    description:
-      'From URL to qualified lead in four quick steps.',
+    description: 'From URL to qualified lead in four quick steps.',
     items: [
       {
         id: 1,
@@ -769,8 +765,8 @@ export const siteConfig = {
       description: (
         <p>
           We replaced a stale ebook gate with Aery and saw{' '}
-          <Highlight>3x more completions in week one</Highlight>. The best
-          part? Sales gets a reason-coded score with every lead.
+          <Highlight>3x more completions in week one</Highlight>. The best part?
+          Sales gets a reason-coded score with every lead.
         </p>
       ),
     },
@@ -808,39 +804,39 @@ export const siteConfig = {
     description: 'Short, straight answers for buyers and ops.',
     faQitems: [
       {
-        question: 'What conversion lift should we expect?',
+        question: 'What is Aery?',
         answer:
-          'It depends on traffic and offer. Aery quizzes typically see higher start and finish rates than long forms. We’ll A/B test and publish your baseline.',
+          'Aery turns your website URL into a branded, chat-based assessment that captures richer zero-party data and qualifies leads. Prospects get personalized results; you get scored, CRM-ready insights.',
       },
       {
-        question: 'Will this slow our site?',
+        question: 'Who is it for?',
         answer:
-          'No. The embed is lightweight; heavy work runs on our backend. Assets lazy-load and won’t block the main thread.',
+          'Marketing and Growth teams that want higher-signal lead gen than static forms or generic “lead magnets.” If you run campaigns, drive demos, or nurture pipelines, Aery helps.',
       },
       {
-        question: 'Can we control the questions and brand?',
+        question: 'How does it work (3 steps)?',
         answer:
-          'Totally. Start from the AI draft, edit anything, lock compliance language, and match fonts, colors, and tone.',
+          '1. Paste your URL—Aery researches your business and proposes a high-ROI assessment.\n\n2. One-click generate, then refine copy/logic/scoring in a simple editor.\n\n3. Publish a conversational experience that scores/qualifies and syncs every response.',
       },
       {
-        question: 'Which integrations are available?',
+        question: 'Why is it better than forms/typical quiz tools?',
         answer:
-          'HubSpot and Salesforce at launch. CSV export covers everything else.',
+          'Higher completion from a conversational UX, deeper zero-party data (motivations, fit, objections), automatic scoring/qualification, and personalized outcomes that warm up sales conversations.',
       },
       {
-        question: 'Which AI models are used?',
+        question: 'Does it integrate with our CRM and keep data clean?',
         answer:
-          'OpenAI by default, with optional Anthropic and Google Vertex AI.',
+          'Yes—HubSpot, Salesforce, and Pipedrive are supported, plus CSV downloads. Field mapping and test mode keep data tidy. More integrations coming soon.',
       },
       {
-        question: 'How does qualification work?',
+        question: 'How fast can we go live?',
         answer:
-          'Quiz responses, your ICP rules, and our research produce a lead score with reason codes so reps know why.',
+          'Minutes. Fastest path: generate from your URL and ship a “first version” the same day.',
       },
       {
-        question: 'Is there a free trial?',
+        question: 'What does it cost?',
         answer:
-          'We’re in Early Access via waitlist. Self-serve Start Free is coming soon.',
+          'Launch $79/mo (100 leads, 300 AI credits), Pro $199/mo (500 leads, 1,000 credits), Scale $499/mo (3,000 leads, 5,000 credits). Unlimited assessments on all plans. **14-day trial**.',
       },
     ],
   },

@@ -1,5 +1,6 @@
 import { HeroVideoSection } from '@/components/sections/hero-video-section';
 import { siteConfig } from '@/lib/config';
+import { Button } from '@aery/ui/components/button';
 import Link from 'next/link';
 
 export function HeroSection() {
@@ -25,18 +26,9 @@ export function HeroSection() {
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <Link
-              href={hero.cta.primary.href}
-              className="bg-secondary text-primary-foreground dark:text-secondary-foreground hover:bg-secondary/80 flex h-9 w-32 items-center justify-center rounded-full border border-white/[0.12] px-4 text-sm font-normal tracking-wide shadow-[inset_0_1px_2px_rgba(255,255,255,0.25),0_3px_3px_-1.5px_rgba(16,24,40,0.06),0_1px_1px_rgba(16,24,40,0.08)] transition-all ease-out active:scale-95"
-            >
-              {hero.cta.primary.text}
-            </Link>
-            <Link
-              href={hero.cta.secondary.href}
-              className="text-primary dark:bg-background dark:hover:bg-background/80 flex h-10 w-32 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-5 text-sm font-normal tracking-wide transition-all ease-out hover:bg-white/80 active:scale-95 dark:border-[#27272A]"
-            >
-              {hero.cta.secondary.text}
-            </Link>
+            <Button asChild size="lg">
+              <Link href={hero.cta.primary.href}>{hero.cta.primary.text}</Link>
+            </Button>
           </div>
         </div>
       </div>

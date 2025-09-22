@@ -6,6 +6,7 @@ import {
 } from '@aery/ui/components/accordion';
 import { SectionHeader } from '@/components/section-header';
 import { siteConfig } from '@/lib/config';
+import { Markdown } from '@/components/ui/markdown';
 
 export function FAQSection() {
   const { faqSection } = siteConfig;
@@ -40,9 +41,9 @@ export function FAQSection() {
                 {faq.question}
               </AccordionTrigger>
               <AccordionContent className="text-primary bg-accent rounded-lg border p-3">
-                <p className="text-primary leading-relaxed font-medium">
+                <Markdown className="prose prose-invert max-w-none leading-relaxed">
                   {faq.answer}
-                </p>
+                </Markdown>
               </AccordionContent>
             </AccordionItem>
           ))}
