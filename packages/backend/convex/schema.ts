@@ -227,6 +227,19 @@ export default defineSchema({
     quizChatId: v.id('quizChats'),
   }).index('by_quiz_chat', ['quizChatId']),
 
+  // Lightweight user feedback for the app
+  feedbacks: defineTable({
+    userId: v.string(),
+    type: v.union(v.literal('bug'), v.literal('feature'), v.literal('other')),
+    message: v.string(),
+    screenshotStorageId: v.union(v.id('_storage'), v.null()),
+    status: v.union(v.literal('new'), v.literal('triaged'), v.literal('closed')),
+    createdAt: v.number(),
+  })
+    .index('by_created_at', ['createdAt'])
+    .index('by_status', ['status'])
+    .index('by_user_id', ['userId']),
+
   // Health check table
   health: defineTable({
     count: v.number(),
