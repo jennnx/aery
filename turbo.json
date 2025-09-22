@@ -4,7 +4,9 @@
   "globalEnv": [
     "WORKOS_CLIENT_ID",
     "PROVIDER_USER_HASH_SECRET",
-    "CLIENT_ORIGIN"
+    "CLIENT_ORIGIN",
+    "EXA_API_KEY",
+    "OPENROUTER_API_KEY"
   ],
   "tasks": {
     "build": {

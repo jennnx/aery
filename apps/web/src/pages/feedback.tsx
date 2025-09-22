@@ -16,7 +16,14 @@ function AutosizeTextarea(props: {
   minRows?: number;
   maxRows?: number;
 }) {
-  const { value, onChange, onPaste, placeholder, minRows = 3, maxRows = 10 } = props;
+  const {
+    value,
+    onChange,
+    onPaste,
+    placeholder,
+    minRows = 3,
+    maxRows = 10,
+  } = props;
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [rows, setRows] = useState(minRows);
 
@@ -56,7 +63,9 @@ export default function FeedbackPage() {
   const [isDone, setIsDone] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
-  const [screenshotPreviewUrl, setScreenshotPreviewUrl] = useState<string | null>(null);
+  const [screenshotPreviewUrl, setScreenshotPreviewUrl] = useState<
+    string | null
+  >(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
@@ -88,18 +97,23 @@ export default function FeedbackPage() {
     });
   }, []);
 
-  const handlePaste = useCallback((e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    const item = Array.from(e.clipboardData.items).find(i => i.kind === 'file');
-    if (!item) return;
-    const f = item.getAsFile();
-    if (!f) return;
-    setScreenshotFile(f);
-    const url = URL.createObjectURL(f);
-    setScreenshotPreviewUrl(prev => {
-      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
-      return url;
-    });
-  }, []);
+  const handlePaste = useCallback(
+    (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+      const item = Array.from(e.clipboardData.items).find(
+        i => i.kind === 'file'
+      );
+      if (!item) return;
+      const f = item.getAsFile();
+      if (!f) return;
+      setScreenshotFile(f);
+      const url = URL.createObjectURL(f);
+      setScreenshotPreviewUrl(prev => {
+        if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+        return url;
+      });
+    },
+    []
+  );
 
   const doSubmit = useCallback(async () => {
     if (isSending) return; // prevent double submit without disabling CTA
@@ -113,7 +127,9 @@ export default function FeedbackPage() {
         const url = await generateUploadUrl({});
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': screenshotFile.type || 'application/octet-stream' },
+          headers: {
+            'Content-Type': screenshotFile.type || 'application/octet-stream',
+          },
           body: screenshotFile,
         });
         if (res.ok) {
@@ -136,28 +152,51 @@ export default function FeedbackPage() {
         screenshotUploadFailed: uploadFailed,
       });
       setIsDone(true);
-    } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (_err) {
       toast.error('Failed to send feedback. Please try again.');
     } finally {
       setIsSending(false);
     }
-  }, [createFeedback, generateUploadUrl, isSending, maxChars, message, screenshotFile, type]);
+  }, [
+    createFeedback,
+    generateUploadUrl,
+    isSending,
+    maxChars,
+    message,
+    screenshotFile,
+    type,
+  ]);
 
-  const header = useMemo(() => (
-    <div className="text-center">
-      <div className="text-lg font-semibold">Tell us one thing that would make Aery better.</div>
-      <div className="text-muted-foreground mt-1 text-sm">We read every comment within 24 hours.</div>
-    </div>
-  ), []);
+  const header = useMemo(
+    () => (
+      <div className="text-center">
+        <div className="text-lg font-semibold">
+          Tell us one thing that would make Aery better.
+        </div>
+        <div className="text-muted-foreground mt-1 text-sm">
+          We read every comment within 24 hours.
+        </div>
+      </div>
+    ),
+    []
+  );
 
   if (isDone) {
     return (
       <div className="grid min-h-[calc(100svh-0px)] place-items-center p-4">
         <Card className="w-full max-w-md">
           <CardContent className="p-6">
-            <div className="text-center space-y-3">
-              <div className="text-lg font-medium">Thanks — we read every comment within 24 hours.</div>
-              <Button onClick={() => (window.location.href = '/')} className="w-full">Done</Button>
+            <div className="space-y-3 text-center">
+              <div className="text-lg font-medium">
+                Thanks — we read every comment within 24 hours.
+              </div>
+              <Button
+                onClick={() => (window.location.href = '/')}
+                className="w-full"
+              >
+                Done
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -168,7 +207,7 @@ export default function FeedbackPage() {
   return (
     <div className="grid min-h-[calc(100svh-0px)] place-items-center p-4">
       <Card className="w-full max-w-md">
-        <CardContent className="p-6 space-y-6">
+        <CardContent className="space-y-6 p-6">
           {header}
           <div className="flex items-center justify-center gap-2">
             <button
@@ -203,21 +242,30 @@ export default function FeedbackPage() {
               minRows={3}
               maxRows={10}
             />
-            <div className="text-xs text-muted-foreground text-right">{charCount}/{maxChars}</div>
+            <div className="text-muted-foreground text-right text-xs">
+              {charCount}/{maxChars}
+            </div>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <div className="text-sm font-medium">Optional screenshot</div>
-              <div className="text-xs text-muted-foreground">Paste or upload</div>
+              <div className="text-muted-foreground text-xs">
+                Paste or upload
+              </div>
             </div>
             <div className="flex items-center gap-3">
               <div className="h-16 w-24 shrink-0 overflow-hidden rounded border bg-gray-50">
                 {screenshotPreviewUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={screenshotPreviewUrl} alt="Preview" className="h-full w-full object-cover" />
+                  <img
+                    src={screenshotPreviewUrl}
+                    alt="Preview"
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">No image</div>
+                  <div className="text-muted-foreground flex h-full w-full items-center justify-center text-xs">
+                    No image
+                  </div>
                 )}
               </div>
               <div className="flex items-center gap-2">
@@ -228,12 +276,21 @@ export default function FeedbackPage() {
                   className="hidden"
                   onChange={onFileChange}
                 />
-                <Button variant="outline" onClick={onPickFile} disabled={disabled}>Upload</Button>
+                <Button
+                  variant="outline"
+                  onClick={onPickFile}
+                  disabled={disabled}
+                >
+                  Upload
+                </Button>
                 {screenshotFile ? (
                   <Button
                     variant="ghost"
                     onClick={() => {
-                      if (screenshotPreviewUrl && screenshotPreviewUrl.startsWith('blob:')) {
+                      if (
+                        screenshotPreviewUrl &&
+                        screenshotPreviewUrl.startsWith('blob:')
+                      ) {
                         URL.revokeObjectURL(screenshotPreviewUrl);
                       }
                       setScreenshotPreviewUrl(null);
@@ -247,12 +304,19 @@ export default function FeedbackPage() {
             </div>
           </div>
 
-          <Button className="w-full" onClick={doSubmit} disabled={disabled || !message.trim()}>
-            {uploading ? 'Uploading screenshot…' : isSending ? 'Sending…' : 'Send feedback'}
+          <Button
+            className="w-full"
+            onClick={doSubmit}
+            disabled={disabled || !message.trim()}
+          >
+            {uploading
+              ? 'Uploading screenshot…'
+              : isSending
+                ? 'Sending…'
+                : 'Send feedback'}
           </Button>
         </CardContent>
       </Card>
     </div>
   );
 }
-

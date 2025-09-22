@@ -1,6 +1,4 @@
-import { generateText } from 'ai';
-import { openai } from '@ai-sdk/openai';
-import { google } from '@ai-sdk/google';
+import { AIClient } from '@aery/ai';
 import {
   classifyBusinessProfilePrompt,
   summarizeBusinessProfilePrompt,
@@ -22,17 +20,16 @@ export const classifyBusinessProfile = internalAction({
   handler: async (_ctx, args): Promise<BusinessCategory['slug']> => {
     const { name, websiteUrl } = args;
 
-    const response = await generateText({
-      model: google('gemini-2.5-flash-lite'),
+    const ai = new AIClient({
+      apiKey: process.env.OPENROUTER_API_KEY!,
+      // default model is grok-4-fast per migration policy
+    });
+
+    const response = await ai.generate({
       prompt: classifyBusinessProfilePrompt(name, websiteUrl),
       tools: {
-        google_search: google.tools.googleSearch({}),
-        url_context: google.tools.urlContext({}),
-      },
-      providerOptions: {
-        google: {
-          structuredOutputs: true,
-        },
+        fetch: true,
+        search: true,
       },
     });
 
@@ -53,13 +50,14 @@ export const researchBusinessProfile = internalAction({
   handler: async (_ctx, args): Promise<string> => {
     const { name, websiteUrl, category } = args;
 
-    const response = await generateText({
-      model: openai.responses('o4-mini'),
+    const ai = new AIClient({ apiKey: process.env.OPENROUTER_API_KEY! });
+    const response = await ai.generate({
       system:
         'You are a business profile researcher. You thoroughly research the web about a business, and synthesized together with your expertise, return a thorough business report.',
       prompt: buildWebSearchAgentPrompt(name, websiteUrl, category),
       tools: {
-        web_search_preview: openai.tools.webSearchPreview({}),
+        fetch: true,
+        search: true,
       },
     });
 
@@ -74,8 +72,8 @@ export const summarizeBusinessProfile = internalAction({
   handler: async (ctx, args) => {
     const { research } = args;
 
-    const response = await generateText({
-      model: google.chat('gemini-2.0-flash'),
+    const ai = new AIClient({ apiKey: process.env.OPENROUTER_API_KEY! });
+    const response = await ai.generate({
       prompt: summarizeBusinessProfilePrompt(research),
     });
 
