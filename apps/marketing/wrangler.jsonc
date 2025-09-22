@@ -1,9 +1,18 @@
 {
-  "name": "aery-marketing",
-  "compatibility_date": "2025-01-01",
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zen",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-09-22",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
-    "directory": ".next/static",
+    "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
-  "pages_build_output_dir": ".next",
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "next-builds",
+    },
+  ],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "zen" }],
 }
