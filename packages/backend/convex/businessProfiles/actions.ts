@@ -22,7 +22,6 @@ export const classifyBusinessProfile = internalAction({
 
     const ai = new AIClient({
       apiKey: process.env.OPENROUTER_API_KEY!,
-      // default model is grok-4-fast per migration policy
     });
 
     const response = await ai.generate({

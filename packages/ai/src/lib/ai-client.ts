@@ -21,7 +21,7 @@ type OpenRouterClient = ReturnType<typeof createOpenRouter>;
 
 export class AIClient {
   static readonly Models = {
-    GROK_4_FAST: 'x-ai/grok-4-fast',
+    GROK_4_FAST: 'x-ai/grok-4-fast:free',
     GPT_5: 'openai/gpt-5',
   } as const satisfies typeof AIClientModels;
 

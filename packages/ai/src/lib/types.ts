@@ -6,7 +6,7 @@ export type ReasoningEffort = 'low' | 'medium' | 'high';
 export type AIModels = (typeof AIClientModels)[keyof typeof AIClientModels];
 
 export const AIClientModels = {
-  GROK_4_FAST: 'x-ai/grok-4-fast',
+  GROK_4_FAST: 'x-ai/grok-4-fast:free',
   GPT_5: 'openai/gpt-5',
 } as const;
 
