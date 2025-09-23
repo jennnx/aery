@@ -4,6 +4,7 @@ import type { AeryUIMessage, ChoiceOption } from '@aery/types/ai';
 type ChoiceState = {
   options: ReadonlyArray<ChoiceOption>;
   selectedOptionId?: string;
+  allowCustomInput?: boolean;
 };
 
 type GetChoiceState = (messageId: string) => ChoiceState | undefined;
@@ -12,6 +13,7 @@ export type LatestChoiceContext = {
   messageId: string;
   options: ReadonlyArray<ChoiceOption>;
   selectedOptionId?: string;
+  allowCustomInput?: boolean;
 };
 
 /**
@@ -47,6 +49,7 @@ export function useLatestChoiceContext({
         messageId: message.id,
         options: state.options,
         selectedOptionId: state.selectedOptionId,
+        allowCustomInput: state.allowCustomInput,
       };
     }
 

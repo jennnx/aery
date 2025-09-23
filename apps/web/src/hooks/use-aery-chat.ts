@@ -27,6 +27,7 @@ export function useAeryChat({
     | {
         options: ReadonlyArray<ChoiceOption>;
         selectedOptionId?: string;
+        allowCustomInput?: boolean;
       }
     | undefined;
   /** click handler: send the chosen label as the user's message */

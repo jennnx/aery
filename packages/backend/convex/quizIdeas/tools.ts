@@ -1,4 +1,4 @@
-import { StopCondition, Tool, tool } from 'ai';
+import { type StopCondition, type Tool, tool } from 'ai';
 import { z } from 'zod';
 
 export const MARK_READY_TOOL_NAME = 'markReady';

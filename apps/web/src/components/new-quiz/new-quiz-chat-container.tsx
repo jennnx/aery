@@ -87,6 +87,11 @@ export function NewQuizChatContainer() {
     }
   }, [handleLetterSelectionSubmit, inputValue, resetInput, sendMessage, ready]);
 
+  /** Disable input if latest assistant message exposes choices and custom input isn't allowed */
+  const inputDisabled =
+    !ready ||
+    (latestChoiceContext && latestChoiceContext.allowCustomInput !== true);
+
   return (
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
@@ -153,7 +158,7 @@ export function NewQuizChatContainer() {
         <NewQuizInput
           ref={promptInputRef}
           value={inputValue}
-          disabled={!ready}
+          disabled={inputDisabled}
           onValueChange={setInputValue}
           onSubmit={handleSubmit}
           onKeyDown={handleInputKeyDown}

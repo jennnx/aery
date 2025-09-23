@@ -44,7 +44,14 @@ export default function TopFloatingBar({
           <div className="flex items-center gap-3">
             <Link to="/" aria-label="Go to home">
               <div className="flex h-8 w-8 items-center justify-center">
-                <img alt="Aery" src="/aery_logo.webp" className="h-8 w-auto" decoding="async" fetchPriority="high" draggable="false" />
+                <img
+                  alt="Aery"
+                  src="/aery_logo.webp"
+                  className="h-8 w-auto"
+                  decoding="async"
+                  fetchPriority="high"
+                  draggable="false"
+                />
               </div>
             </Link>
             <div className="flex items-center gap-2">
