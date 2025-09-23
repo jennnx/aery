@@ -6,7 +6,10 @@
     "PROVIDER_USER_HASH_SECRET",
     "CLIENT_ORIGIN",
     "EXA_API_KEY",
-    "OPENROUTER_API_KEY"
+    "OPENROUTER_API_KEY",
+    "POSTHOG_API_KEY",
+    "NEXT_PUBLIC_POSTHOG_KEY",
+    "NODE_ENV"
   ],
   "tasks": {
     "build": {
