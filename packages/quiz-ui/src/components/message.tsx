@@ -45,7 +45,7 @@ export const AssistantMessage: React.FC<CommonMessageProps> = ({
   return (
     <MessageComponent
       from="assistant"
-      className={cn(messageClassName, 'items-baseline gap-4')}
+      className={cn(messageClassName, 'items-baseline justify-start gap-4')}
     >
       <img
         alt=""
