@@ -1,10 +1,9 @@
 import type { z } from 'zod';
-import type { ToolSet, ModelMessage } from 'ai';
+import type { ModelMessage, ToolSet, ToolChoice, StopCondition } from 'ai';
 
 export type ReasoningEffort = 'low' | 'medium' | 'high';
 
-export type AIModels =
-  | typeof AIClientModels[keyof typeof AIClientModels];
+export type AIModels = (typeof AIClientModels)[keyof typeof AIClientModels];
 
 export const AIClientModels = {
   GROK_4_FAST: 'x-ai/grok-4-fast',
@@ -13,15 +12,18 @@ export const AIClientModels = {
 
 export type AIBaseOptions = {
   model?: AIModels;
-  webSearch?: boolean;
-  reasoning?: boolean;
-  reasoningEffort?: ReasoningEffort;
-  tools?: ToolSet;
   temperature?: number;
   maxOutputTokens?: number;
   system?: string;
   // passthrough bag for provider-specific options
   providerOptions?: ProviderOptionsLike;
+  // optional OpenRouter reasoning controls
+  reasoningEffort?: ReasoningEffort;
+  reasoningMaxTokens?: number;
+  // tool plumbing
+  tools?: ToolToggleOptions;
+  toolChoice?: ToolChoice<ToolSet>;
+  stopWhen?: StopCondition<ToolSet> | Array<StopCondition<ToolSet>>;
 };
 
 export type AIGenerateTextOptions = AIBaseOptions & { stream?: false };
@@ -49,3 +51,7 @@ export type JSONValueLike =
 
 export type ProviderOptionsLike = Record<string, Record<string, JSONValueLike>>;
 
+export type ToolToggleOptions = {
+  fetch?: boolean;
+  search?: boolean;
+};

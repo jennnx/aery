@@ -17,4 +17,3 @@ const text = await ai.text('Hello world');
 const schema = z.object({ foo: z.string() });
 const obj = await ai.json('Return {"foo":"bar"}', schema);
 ```
-

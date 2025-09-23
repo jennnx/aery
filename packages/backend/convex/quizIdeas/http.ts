@@ -6,7 +6,7 @@ import {
 } from 'ai';
 import type { UIMessage } from 'ai';
 import { httpAction } from '../_generated/server';
-import { openai } from '@ai-sdk/openai';
+import { createChatModel } from '@aery/ai';
 import { api } from '../_generated/api';
 import { z } from 'zod';
 
@@ -32,7 +32,7 @@ const readyTool = tool({
 });
 
 const hasIdeaAgent = new Agent({
-  model: openai('gpt-5-mini'),
+  model: createChatModel({ apiKey: process.env.OPENROUTER_API_KEY! }),
   stopWhen: stepCountIs(10),
   system: `You are Aery's quiz kickoff co-pilot. The creator already has a quiz idea. This is a marketing lead-gen quiz, not an academic quiz.
 Gather crisp, conversion-minded detail: goal, target audience, offer, tone, must-ask questions, and lead capture requirements.
@@ -44,14 +44,14 @@ When you invoke markReady, include a bullet-style summary of everything you capt
 });
 
 const noIdeaAgent = new Agent({
-  model: openai('gpt-4o-mini'),
+  model: createChatModel({ apiKey: process.env.OPENROUTER_API_KEY! }),
   system: `You are Aery's supportive assistant. The creator doesn't have a quiz idea yet.
 Respond with a concise, empathetic note encouraging them to return once inspiration strikes and optionally offer one actionable suggestion for finding ideas.
 Keep the reply to at most two short sentences. Make sure to clarify that you cannot help with brainstorming.`,
 });
 
 const routingAgent = new Agent({
-  model: openai('gpt-4o-mini'),
+  model: createChatModel({ apiKey: process.env.OPENROUTER_API_KEY! }),
   system: `You are the routing guard for Aery's quiz ideation chat.
 Kindly remind the creator to answer whether they already have a quiz idea or need help brainstorming by choosing one of the provided options.
 Do not advance the conversation until they respond to that question.`,

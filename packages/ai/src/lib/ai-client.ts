@@ -1,8 +1,7 @@
-import { generateObject, generateText, streamText } from 'ai';
+import type { LanguageModel } from 'ai';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import type { z } from 'zod';
 import type {
-  AIBaseOptions,
   AIClientModels,
   AIGenerateObjectOptions,
   AIGenerateOptions,
@@ -10,40 +9,15 @@ import type {
   AIModels,
   AIStreamGenerateOptions,
   AIStreamTextOptions,
-  ReasoningEffort,
 } from './types';
+import { assertValidModel } from './util';
+import { text as textFn } from './text';
+import { stream as streamFn } from './stream';
+import { json as jsonFn } from './json';
+import { generate as generateFn } from './generate';
+import { streamGenerate as streamGenerateFn } from './stream-generate';
 
 type OpenRouterClient = ReturnType<typeof createOpenRouter>;
-
-function assertValidModel(model: string): asserts model is AIModels {
-  if (!Object.values(AIClient.Models).includes(model as AIModels)) {
-    throw new Error(
-      `Invalid model: ${model}. Allowed: ${Object.values(AIClient.Models).join(', ')}`
-    );
-  }
-}
-
-function applyReasoningPrompt(
-  system: string | undefined,
-  reasoning: boolean | undefined,
-  effort: ReasoningEffort
-): string | undefined {
-  if (!reasoning) return system;
-  const prefix =
-    effort === 'high'
-      ? 'Think step-by-step with detailed reasoning before responding.'
-      : effort === 'low'
-        ? 'Briefly think step-by-step before responding.'
-        : 'Think step-by-step before responding.';
-  return system ? `${prefix}\n\n${system}` : prefix;
-}
-
-function withWebSearchTool(tools: AIBaseOptions['tools'], webSearch?: boolean) {
-  // Callers may pass a tool set; we don't inject any default tool to preserve types.
-  if (tools) return tools;
-  if (webSearch) return undefined;
-  return undefined;
-}
 
 export class AIClient {
   static readonly Models = {
@@ -53,13 +27,8 @@ export class AIClient {
 
   private readonly openrouter: OpenRouterClient;
   private readonly defaultModel: AIModels;
-  private readonly defaultReasoningEffort: ReasoningEffort;
 
-  constructor(config: {
-    apiKey: string;
-    defaultModel?: AIModels;
-    defaultReasoningEffort?: ReasoningEffort;
-  }) {
+  constructor(config: { apiKey: string; defaultModel?: AIModels }) {
     if (!config?.apiKey) {
       throw new Error('AIClient: apiKey is required');
     }
@@ -71,52 +40,29 @@ export class AIClient {
       baseURL: 'https://openrouter.ai/api/v1',
     });
     this.defaultModel = model;
-    this.defaultReasoningEffort = config.defaultReasoningEffort ?? 'medium';
   }
 
-  async text(prompt: string, options?: Partial<AIGenerateTextOptions>): Promise<string> {
-    const model = options?.model ?? this.defaultModel;
-    assertValidModel(model);
-    const system = applyReasoningPrompt(
-      options?.system,
-      options?.reasoning ?? true,
-      options?.reasoningEffort ?? this.defaultReasoningEffort
-    );
-
-    const result = await generateText({
-      model: this.openrouter.chat(model),
-      prompt,
-      system,
-      tools: withWebSearchTool(options?.tools, options?.webSearch ?? false),
-      temperature: options?.temperature,
-      maxOutputTokens: options?.maxOutputTokens,
-      providerOptions: options?.providerOptions,
-    });
-    return result.text;
-  }
-
-  async stream(
+  async text(
     prompt: string,
-    options?: Partial<AIStreamTextOptions>
-  ) {
+    options?: Partial<AIGenerateTextOptions>
+  ): Promise<string> {
     const model = options?.model ?? this.defaultModel;
     assertValidModel(model);
-    const system = applyReasoningPrompt(
-      options?.system,
-      options?.reasoning ?? true,
-      options?.reasoningEffort ?? this.defaultReasoningEffort
-    );
-
-    const result = await streamText({
-      model: this.openrouter.chat(model),
+    return textFn({
+      model: this.openrouter.chat(model, buildChatSettings(options)),
       prompt,
-      system,
-      tools: withWebSearchTool(options?.tools, options?.webSearch ?? false),
-      temperature: options?.temperature,
-      maxOutputTokens: options?.maxOutputTokens,
-      providerOptions: options?.providerOptions,
+      options,
     });
-    return result;
+  }
+
+  async stream(prompt: string, options?: Partial<AIStreamTextOptions>) {
+    const model = options?.model ?? this.defaultModel;
+    assertValidModel(model);
+    return streamFn({
+      model: this.openrouter.chat(model, buildChatSettings(options)),
+      prompt,
+      options,
+    });
   }
 
   async json<T extends z.ZodSchema<unknown>>(
@@ -126,72 +72,29 @@ export class AIClient {
   ): Promise<z.infer<T>> {
     const model = options?.model ?? this.defaultModel;
     assertValidModel(model);
-    const system = applyReasoningPrompt(
-      options?.system,
-      options?.reasoning ?? true,
-      options?.reasoningEffort ?? this.defaultReasoningEffort
-    );
-
-    const { object } = await generateObject({
-      model: this.openrouter.chat(model),
+    return jsonFn({
+      model: this.openrouter.chat(model, buildChatSettings(options)),
       prompt,
       schema,
-      system,
-      tools: withWebSearchTool(options?.tools, options?.webSearch ?? false),
-      temperature: options?.temperature,
-      maxOutputTokens: options?.maxOutputTokens,
-      providerOptions: options?.providerOptions,
+      options,
     });
-    return object as z.infer<T>;
   }
 
   async generate(options: AIGenerateOptions) {
     const model = options.model ?? this.defaultModel;
     assertValidModel(model);
-    const system = applyReasoningPrompt(
-      options.system,
-      options.reasoning ?? true,
-      options.reasoningEffort ?? this.defaultReasoningEffort
-    );
-
-    const promptOrMessages =
-      options.messages !== undefined
-        ? { messages: options.messages as Array<any> }
-        : { prompt: options.prompt ?? '' };
-
-    return generateText({
-      model: this.openrouter.chat(model),
-      ...promptOrMessages,
-      system,
-      tools: withWebSearchTool(options.tools, options.webSearch ?? false),
-      temperature: options.temperature,
-      maxOutputTokens: options.maxOutputTokens,
-      providerOptions: options.providerOptions,
+    return generateFn({
+      model: this.openrouter.chat(model, buildChatSettings(options)),
+      options,
     });
   }
 
   async streamGenerate(options: AIStreamGenerateOptions) {
     const model = options.model ?? this.defaultModel;
     assertValidModel(model);
-    const system = applyReasoningPrompt(
-      options.system,
-      options.reasoning ?? true,
-      options.reasoningEffort ?? this.defaultReasoningEffort
-    );
-
-    const promptOrMessages =
-      options.messages !== undefined
-        ? { messages: options.messages as Array<any> }
-        : { prompt: options.prompt ?? '' };
-
-    return streamText({
-      model: this.openrouter.chat(model),
-      ...promptOrMessages,
-      system,
-      tools: withWebSearchTool(options.tools, options.webSearch ?? false),
-      temperature: options.temperature,
-      maxOutputTokens: options.maxOutputTokens,
-      providerOptions: options.providerOptions,
+    return streamGenerateFn({
+      model: this.openrouter.chat(model, buildChatSettings(options)),
+      options,
     });
   }
 
@@ -200,3 +103,42 @@ export class AIClient {
   }
 }
 
+/**
+ * Lightweight helper for callers that need a raw LanguageModelV2 instance
+ * (e.g. Agents). Prefer using AIClient methods where possible.
+ */
+export function createChatModel(config: {
+  apiKey: string;
+  model?: AIModels;
+}): LanguageModel {
+  if (!config?.apiKey) {
+    throw new Error('createChatModel: apiKey is required');
+  }
+  const model = config.model ?? AIClient.Models.GROK_4_FAST;
+  assertValidModel(model);
+  const openrouter = createOpenRouter({
+    apiKey: config.apiKey,
+    baseURL: 'https://openrouter.ai/api/v1',
+  });
+  return openrouter.chat(model);
+}
+
+function buildChatSettings(
+  options?: Partial<
+    | AIGenerateTextOptions
+    | AIStreamTextOptions
+    | AIGenerateObjectOptions
+    | AIGenerateOptions
+  >
+): Parameters<OpenRouterClient['chat']>[1] | undefined {
+  if (!options) return undefined;
+  const effort = options.reasoningEffort;
+  const maxTokens = options.reasoningMaxTokens;
+  if (typeof maxTokens === 'number') {
+    return { reasoning: { max_tokens: maxTokens } };
+  }
+  if (effort) {
+    return { reasoning: { effort } };
+  }
+  return undefined;
+}

@@ -235,7 +235,11 @@ export default defineSchema({
     screenshotStorageId: v.union(v.id('_storage'), v.null()),
     // Optional flag to indicate the user attempted an upload but it failed client-side
     screenshotUploadFailed: v.optional(v.boolean()),
-    status: v.union(v.literal('new'), v.literal('triaged'), v.literal('closed')),
+    status: v.union(
+      v.literal('new'),
+      v.literal('triaged'),
+      v.literal('closed')
+    ),
     createdAt: v.number(),
   })
     .index('by_created_at', ['createdAt'])

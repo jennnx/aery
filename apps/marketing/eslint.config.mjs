@@ -3,7 +3,7 @@ import { nextJsConfig } from '@aery/eslint-config/next-js';
 export default [
   ...nextJsConfig,
   {
-    ignores: ['.astro/**'],
+    ignores: ['.next/**'],
   },
   {
     files: ['src/app/opengraph-image.tsx'],

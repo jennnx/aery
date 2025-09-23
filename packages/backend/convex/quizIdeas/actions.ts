@@ -6,8 +6,8 @@ import {
   createResearchPackFetcherPrompt,
   createIdeateQuizPrompt,
 } from './prompts';
-import { generateObject, generateText, Output } from 'ai';
-import { openai, type OpenAIResponsesProviderOptions } from '@ai-sdk/openai';
+import { Output } from 'ai';
+import { AIClient } from '@aery/ai';
 import type { Doc } from '../_generated/dataModel';
 
 // Minimal schema for the routed research packs result.
@@ -57,11 +57,8 @@ export const routeResearchPacks = zInternalAction({
 
     // Use a JSON-Schema-friendly schema for the AI call, then validate with the
     // stricter `routingResultSchema` (which uses `zid`) before returning.
-    const { object } = await generateObject({
-      model: openai('gpt-5-mini'),
-      prompt,
-      schema: routingResultAiSchema,
-    });
+    const ai = new AIClient({ apiKey: process.env.OPENROUTER_API_KEY! });
+    const object = await ai.json(prompt, routingResultAiSchema);
 
     const parsed = routingResultSchema.parse(object);
     return parsed;
@@ -124,24 +121,19 @@ export const ideateQuiz = zInternalAction({
       args.researchPacks
     );
 
-    const { text } = await generateText({
-      model: openai.responses('gpt-5-2025-08-07'),
+    const ai = new AIClient({ apiKey: process.env.OPENROUTER_API_KEY! });
+    const { text } = await ai.generate({
       prompt,
       temperature: 0.8,
-      experimental_output: Output.object({
-        schema: ideationResultZ,
-      }),
       tools: {
-        web_search_preview: openai.tools.webSearchPreview({}),
+        fetch: true,
+        search: true,
       },
       providerOptions: {
-        openai: {
+        openrouter: {
           user: args.workosUserId,
-          reasoningEffort: 'medium',
-          textVerbosity: 'low',
-        } satisfies OpenAIResponsesProviderOptions,
+        },
       },
-      toolChoice: 'auto',
     });
 
     return ideationResultZ.parse(JSON.parse(text));

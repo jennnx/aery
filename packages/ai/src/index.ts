@@ -1,10 +1,14 @@
-export { AIClient } from './lib/ai-client';
+export { AIClient, createChatModel } from './lib/ai-client';
+
 export type {
-  AIBaseOptions,
-  AIGenerateTextOptions,
-  AIStreamTextOptions,
+  AIClientModels,
+  AIModels,
   AIGenerateObjectOptions,
   AIGenerateOptions,
+  AIGenerateTextOptions,
   AIStreamGenerateOptions,
+  AIStreamTextOptions,
+  ReasoningEffort,
+  ToolToggleOptions,
+  ProviderOptionsLike,
 } from './lib/types';
-

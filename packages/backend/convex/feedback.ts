@@ -25,4 +25,3 @@ export const create = mutation({
     return id;
   },
 });
-
