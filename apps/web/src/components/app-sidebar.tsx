@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { Link } from 'react-router';
 
 import {
   Sidebar,
@@ -25,13 +26,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               asChild
               className="my-2 !bg-transparent data-[slot=sidebar-menu-button]:!py-4"
             >
-              <a href="#">
-                <img
-                  src="/aery_logo_full.webp"
-                  alt="Aery"
-                  className="h-20 w-auto"
-                />
-              </a>
+              <Link to="/" aria-label="Go to home">
+                <picture>
+                  <source srcSet="/aery_logo_full.webp" type="image/webp" />
+                  <img
+                    src="/aery_logo_full.png"
+                    alt="Aery"
+                    className="h-20 w-auto"
+                    decoding="async"
+                    fetchPriority="high"
+                    draggable="false"
+                  />
+                </picture>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

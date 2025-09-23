@@ -10,6 +10,7 @@ interface CommonMessageProps {
   message: ReactNode;
   messageClassName?: string;
   messageContentClassName?: string;
+  assistantLogoSrc?: string;
 }
 
 interface UserMessageProps extends CommonMessageProps {
@@ -38,6 +39,7 @@ export const AssistantMessage: React.FC<CommonMessageProps> = ({
   message,
   messageClassName,
   messageContentClassName,
+  assistantLogoSrc,
 }) => {
   // Assistant message: show avatar
   return (
@@ -45,6 +47,15 @@ export const AssistantMessage: React.FC<CommonMessageProps> = ({
       from="assistant"
       className={cn(messageClassName, 'items-baseline gap-4')}
     >
+      <img
+        alt=""
+        src={assistantLogoSrc ?? '/aery_logo.webp'}
+        className="h-8 w-auto"
+        loading="lazy"
+        decoding="async"
+        aria-hidden="true"
+        draggable="false"
+      />
       <MessageContent className={cn(messageContentClassName)} variant="flat">
         {typeof message === 'string' || typeof message === 'number' ? (
           <Response>
@@ -56,7 +67,6 @@ export const AssistantMessage: React.FC<CommonMessageProps> = ({
           (message ?? null)
         )}
       </MessageContent>
-      <img alt="Aery" src="/aery_logo.webp" className="h-8 w-auto" />
     </MessageComponent>
   );
 };
