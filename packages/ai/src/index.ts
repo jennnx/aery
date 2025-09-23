@@ -11,4 +11,5 @@ export type {
   ReasoningEffort,
   ToolToggleOptions,
   ProviderOptionsLike,
+  OpenRouterProviderOptions,
 } from './lib/types';

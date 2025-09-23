@@ -1,45 +1,26 @@
 import {
   Experimental_Agent as Agent,
   convertToModelMessages,
+  hasToolCall,
   stepCountIs,
-  tool,
 } from 'ai';
+
 import type { UIMessage } from 'ai';
 import { httpAction } from '../_generated/server';
 import { createChatModel } from '@aery/ai';
 import { api } from '../_generated/api';
-import { z } from 'zod';
+import { MARK_READY_TOOL_NAME, markReadyTool } from './tools';
+import type { OpenRouterProviderOptions } from '@aery/ai';
+import { yesIdeaPrompt } from './prompts';
 
 type ConversationRoute = 'needsRouting' | 'hasIdea' | 'noIdea';
 
-const readyTool = tool({
-  description:
-    'Signal that the user has provided enough detail about their quiz idea to move forward with creation.',
-  inputSchema: z.object({
-    summary: z
-      .string()
-      .min(1)
-      .describe('Concise summary of the quiz concept, audience, and goals.'),
-  }),
-  async execute({ summary }: { summary: string }) {
-    // For now we simply acknowledge the call; later we can persist this
-    // information to drafts or analytics.
-    return {
-      acknowledged: true,
-      summary,
-    };
-  },
-});
-
 const hasIdeaAgent = new Agent({
   model: createChatModel({ apiKey: process.env.OPENROUTER_API_KEY! }),
-  stopWhen: stepCountIs(10),
-  system: `You are Aery's quiz kickoff co-pilot. The creator already has a quiz idea. This is a marketing lead-gen quiz, not an academic quiz.
-Gather crisp, conversion-minded detail: goal, target audience, offer, tone, must-ask questions, and lead capture requirements.
-Ask short, focused follow ups one at a time. Only call the markReady tool once you have enough to begin production or when the user explicitly says they are done.
-When you invoke markReady, include a bullet-style summary of everything you captured and any remaining open questions. After the tool returns, let the user know you're ready to move forward.`,
+  stopWhen: [stepCountIs(10), hasToolCall(MARK_READY_TOOL_NAME)],
+  system: yesIdeaPrompt(),
   tools: {
-    markReady: readyTool,
+    markReady: markReadyTool,
   },
 });
 
@@ -97,7 +78,7 @@ function determineRoute(messages: ReadonlyArray<UIMessage>): ConversationRoute {
     return 'hasIdea';
   }
 
-  if (normalized.startsWith('not yet') || normalized.startsWith('no')) {
+  if (normalized.startsWith('not yet')) {
     return 'noIdea';
   }
 
@@ -123,6 +104,11 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
 
   const baseResponse = agent.stream({
     messages: convertToModelMessages(incomingMessages),
+    providerOptions: {
+      reasoning: {
+        effort: 'low',
+      },
+    } satisfies OpenRouterProviderOptions,
   });
 
   const uiResponse = baseResponse.toUIMessageStreamResponse();

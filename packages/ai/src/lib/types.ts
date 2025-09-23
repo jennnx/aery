@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 import type { ModelMessage, ToolSet, ToolChoice, StopCondition } from 'ai';
 
+export type { OpenRouterProviderOptions } from '@openrouter/ai-sdk-provider';
+
 export type ReasoningEffort = 'low' | 'medium' | 'high';
 
 export type AIModels = (typeof AIClientModels)[keyof typeof AIClientModels];
