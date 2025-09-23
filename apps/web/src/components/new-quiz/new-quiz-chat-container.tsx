@@ -118,6 +118,7 @@ export function NewQuizChatContainer() {
             <AssistantMessage
               messageContentClassName="mt-1"
               message={<Loader variant="text-shimmer" text="Thinking" />}
+              assistantLogoSrc="/aery_logo.webp"
             />
           ) : (
             <>
@@ -140,6 +141,7 @@ export function NewQuizChatContainer() {
                       <AssistantMessage
                         messageContentClassName="mt-1"
                         message={text}
+                        assistantLogoSrc="/aery_logo.webp"
                       />
                       {choices && choices.length > 0 && (
                         <MultipleChoiceOptions
@@ -169,6 +171,7 @@ export function NewQuizChatContainer() {
                 <AssistantMessage
                   messageContentClassName="mt-1"
                   message={<Loader variant="text-shimmer" text="Thinking" />}
+                  assistantLogoSrc="/aery_logo.webp"
                 />
               )}
             </>

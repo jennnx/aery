@@ -42,9 +42,9 @@ export default function TopFloatingBar({
       <div className="absolute top-4 right-4 left-4 z-10 flex items-center justify-between">
         <Card className="border-0 bg-white/95 px-4 py-2 shadow-lg backdrop-blur">
           <div className="flex items-center gap-3">
-            <Link to="/">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-purple-600">
-                <span className="text-sm font-semibold text-white">A</span>
+            <Link to="/" aria-label="Go to home">
+              <div className="flex h-8 w-8 items-center justify-center">
+                <img alt="Aery" src="/aery_logo.webp" className="h-8 w-auto" decoding="async" fetchPriority="high" draggable="false" />
               </div>
             </Link>
             <div className="flex items-center gap-2">

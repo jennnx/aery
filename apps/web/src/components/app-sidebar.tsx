@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { Link } from 'react-router';
 
 import {
   Sidebar,
@@ -11,7 +12,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@aery/ui/components/sidebar';
-import { Sparkles } from 'lucide-react';
 import { NavMain, NewQuizButton } from '@/components/nav-main';
 import { NavBottom } from '@/components/nav-bottom';
 import { NavUser } from '@/components/nav-user';
@@ -24,12 +24,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:!p-1.5"
+              className="my-2 !bg-transparent data-[slot=sidebar-menu-button]:!py-4"
             >
-              <a href="#">
-                <Sparkles className="!size-5" />
-                <span className="text-base font-semibold">Aery</span>
-              </a>
+              <Link to="/" aria-label="Go to home">
+                <picture>
+                  <source srcSet="/aery_logo_full.webp" type="image/webp" />
+                  <img
+                    src="/aery_logo_full.png"
+                    alt="Aery"
+                    className="h-20 w-auto"
+                    decoding="async"
+                    fetchPriority="high"
+                    draggable="false"
+                  />
+                </picture>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
