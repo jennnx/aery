@@ -41,11 +41,19 @@ export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
 
-  const { messages, sendMessage, status, ready, getChoiceState, answerChoice } =
-    useAeryChat({
-      path: '/ideate/chat',
-      initialMessages: INITIAL_MESSAGES,
-    });
+  const {
+    messages,
+    sendMessage,
+    addToolResult,
+    status,
+    ready,
+    getChoiceState,
+    answerChoice,
+  } = useAeryChat({
+    path: '/ideate/chat',
+    initialMessages: INITIAL_MESSAGES,
+    sendAutomaticallyWhenToolCallCompleted: true,
+  });
 
   const latestChoiceContext = useLatestChoiceContext({
     messages,
@@ -76,7 +84,7 @@ export function NewQuizChatContainer() {
   return (
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
-        <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
+        <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6 lg:px-8">
           <>
             {messages.map(message => {
               const choiceState = getChoiceState(message.id);
@@ -95,6 +103,18 @@ export function NewQuizChatContainer() {
                       disabled: status !== 'ready' || !isLastMessage,
                       selectedOptionId,
                       allowCustomInput: choiceState?.allowCustomInput,
+                      onConfirm: toolCallId =>
+                        addToolResult({
+                          tool: 'createQuizFromDetails',
+                          toolCallId,
+                          output: 'confirmed',
+                        }),
+                      onEdit: toolCallId =>
+                        addToolResult({
+                          tool: 'createQuizFromDetails',
+                          toolCallId,
+                          output: 'edit',
+                        }),
                       onOptionClick: optionId => {
                         resetInput();
                         void answerChoice({
@@ -107,7 +127,7 @@ export function NewQuizChatContainer() {
                 );
               }
 
-              return <>{renderMessage(message)}</>;
+              return <div key={message.id}>{renderMessage(message)}</div>;
             })}
             {status === 'submitted' && (
               <AssistantMessage

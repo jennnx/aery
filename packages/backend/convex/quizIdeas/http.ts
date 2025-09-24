@@ -1,15 +1,10 @@
-import {
-  Experimental_Agent as Agent,
-  convertToModelMessages,
-  hasToolCall,
-  stepCountIs,
-} from 'ai';
+import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
 
 import type { UIMessage } from 'ai';
 import { httpAction } from '../_generated/server';
 import { createChatModel } from '@aery/ai';
 import { api } from '../_generated/api';
-import { MARK_READY_TOOL_NAME, markReadyTool } from './tools';
+import { createQuizFromDetailsTool } from './tools';
 import type { OpenRouterProviderOptions } from '@aery/ai';
 import { yesIdeaPrompt } from './prompts';
 
@@ -17,10 +12,9 @@ type ConversationRoute = 'needsRouting' | 'hasIdea' | 'noIdea';
 
 const hasIdeaAgent = new Agent({
   model: createChatModel({ apiKey: process.env.OPENROUTER_API_KEY! }),
-  stopWhen: [stepCountIs(10), hasToolCall(MARK_READY_TOOL_NAME)],
   system: yesIdeaPrompt(),
   tools: {
-    markReady: markReadyTool,
+    createQuizFromDetails: createQuizFromDetailsTool,
   },
 });
 

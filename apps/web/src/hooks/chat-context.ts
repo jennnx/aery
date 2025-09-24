@@ -22,11 +22,12 @@ function findLatestAssistantChoices(
       continue;
     }
 
-    if (message.ui?.type !== 'choices') {
+    const choices = message.parts.find(p => p.type === 'data-ui.choices');
+    if (!choices || choices.type !== 'data-ui.choices') {
       return undefined;
     }
 
-    const options = message.ui.options ?? [];
+    const options = choices.data.options ?? [];
     if (options.length === 0) {
       return undefined;
     }

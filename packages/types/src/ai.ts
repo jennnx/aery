@@ -7,24 +7,23 @@ export type ChoiceOption = {
   letter: string; // required (A, B, C, ...)
 };
 
-/** Portable, future-proof UI actions that renderers may display. */
-export type AeryUIActions = {
-  type: 'choices';
-  options: ReadonlyArray<ChoiceOption>;
-  selectedOptionId?: string;
-  /**
-   * When true, the free-text input should remain enabled alongside choices.
-   * Defaults to false (input disabled; must pick an option).
-   */
-  allowCustomInput?: boolean;
+/** Data parts carried in UI messages. */
+export type AeryUIDataTypes = {
+  'ui.choices': {
+    options: ReadonlyArray<ChoiceOption>;
+    selectedOptionId?: string;
+    /**
+     * When true, the free-text input should remain enabled alongside choices.
+     * Defaults to false (input disabled; must pick an option).
+     */
+    allowCustomInput?: boolean;
+  };
 };
-// (later: | { type: 'confirm'; ... } | { type: 'form'; ... } etc.)
 
-export interface AeryUIMessage extends UIMessage {
-  ui?: AeryUIActions;
-}
+/** Generic-typed UI message for Aery. */
+export type AeryUIMessage = UIMessage<unknown, AeryUIDataTypes>;
 
-/** Small factory so authors don't memorize the shape. */
+/** Small factory to create an assistant message with text + choices data part. */
 export function createChoiceMessage(args: {
   id: string;
   text: string;
@@ -34,11 +33,15 @@ export function createChoiceMessage(args: {
   return {
     id: args.id,
     role: 'assistant',
-    parts: [{ type: 'text', text: args.text }],
-    ui: {
-      type: 'choices',
-      options: args.options,
-      allowCustomInput: args.allowCustomInput ?? false,
-    },
+    parts: [
+      { type: 'text', text: args.text },
+      {
+        type: 'data-ui.choices',
+        data: {
+          options: args.options,
+          allowCustomInput: args.allowCustomInput ?? false,
+        },
+      },
+    ],
   };
 }

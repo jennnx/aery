@@ -17,15 +17,23 @@ export function renderUserMessage(
   message: AeryUIMessage,
   options?: UserMessageRenderOptions
 ): ReactNode {
-  const parts = message.parts ?? [];
   if (message.role !== 'user') return null;
+  const parts = message.parts ?? [];
   if (parts.length === 0) return null;
 
-  const content = parts.map(part => {
+  const nodes = parts.map((part, index) => {
     switch (part.type) {
       case 'text': {
         const text = typeof part.text === 'string' ? part.text : '';
-        return stripAssistantContext(text);
+        if (!text) return null;
+        return (
+          <UserMessage
+            key={`${message.id}-text-${index}`}
+            message={stripAssistantContext(text)}
+            messageClassName={options?.messageClassName}
+            messageContentClassName={options?.messageContentClassName}
+          />
+        );
       }
       case 'file': {
         throw new Error('User file parts are unimplemented');
@@ -40,11 +48,5 @@ export function renderUserMessage(
     }
   });
 
-  return (
-    <UserMessage
-      message={content}
-      messageClassName={options?.messageClassName}
-      messageContentClassName={options?.messageContentClassName}
-    />
-  );
+  return <>{nodes}</>;
 }

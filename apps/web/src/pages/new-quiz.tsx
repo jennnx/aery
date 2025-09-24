@@ -4,7 +4,7 @@ import { NewQuizChatContainer } from '@/components/new-quiz/new-quiz-chat-contai
 export default function NewQuizPage() {
   return (
     <Container
-      className="flex h-full flex-col pt-8 md:pt-16 lg:pt-20"
+      className="flex h-full flex-col pt-8"
       fullWidth
       withPadding={false}
     >

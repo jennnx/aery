@@ -11,13 +11,14 @@ export function buildChoiceIndex(messages: ReadonlyArray<AeryUIMessage>) {
     }
   >();
   for (const m of messages) {
-    if (m.role === 'assistant' && m.ui?.type === 'choices') {
-      map.set(m.id, {
-        options: m.ui.options ?? [],
-        selectedOptionId: m.ui.selectedOptionId,
-        allowCustomInput: m.ui.allowCustomInput ?? false,
-      });
-    }
+    if (m.role !== 'assistant') continue;
+    const part = m.parts.find(p => p.type === 'data-ui.choices');
+    if (!part || part.type !== 'data-ui.choices') continue;
+    map.set(m.id, {
+      options: part.data.options ?? [],
+      selectedOptionId: part.data.selectedOptionId,
+      allowCustomInput: part.data.allowCustomInput ?? false,
+    });
   }
   return map;
 }

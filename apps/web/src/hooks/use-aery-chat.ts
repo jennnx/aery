@@ -10,15 +10,18 @@ import type { AeryUIMessage, ChoiceOption } from '@aery/types/ai';
 import { createAuthedChatTransport } from './chat-transport';
 import { buildChoiceIndex, formatChoiceReply } from './chat-choice';
 import { includeAssistantContext } from './chat-context';
+import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
 
 type AeryChatOptions = Omit<UseChatOptions<AeryUIMessage>, 'transport'> & {
   path: string; // "/ideate/chat"
   initialMessages: AeryUIMessage[];
+  sendAutomaticallyWhenToolCallCompleted?: boolean;
 };
 
 export function useAeryChat({
   path,
   initialMessages,
+  sendAutomaticallyWhenToolCallCompleted = false,
   ...opts
 }: AeryChatOptions): UseChatHelpers<AeryUIMessage> & {
   ready: boolean;
@@ -51,10 +54,15 @@ export function useAeryChat({
     [base, path, getAccessToken]
   );
 
+  const sendAutomaticallyWhen = sendAutomaticallyWhenToolCallCompleted
+    ? lastAssistantMessageIsCompleteWithToolCalls
+    : undefined;
+
   const chat = useChat<AeryUIMessage>({
     ...opts,
     transport,
     messages: initialMessages ?? [],
+    sendAutomaticallyWhen,
   });
 
   const ready = !authLoading && chat.status === 'ready';
@@ -117,14 +125,14 @@ export function useAeryChat({
         prev.map(message => {
           if (message.id !== messageId) return message;
           if (message.role !== 'assistant') return message;
-          if (message.ui?.type !== 'choices') return message;
-          return {
-            ...message,
-            ui: {
-              ...message.ui,
-              selectedOptionId: optionId,
-            },
-          };
+          const parts = message.parts ?? [];
+          const updated = parts.map(p => {
+            if (p.type === 'data-ui.choices') {
+              return { ...p, data: { ...p.data, selectedOptionId: optionId } };
+            }
+            return p;
+          });
+          return { ...message, parts: updated };
         })
       );
       const text = formatChoiceReply(opt);

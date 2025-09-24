@@ -24,46 +24,31 @@ export function renderAssistantChoices(
   options: AssistantChoicesRenderOptions
 ): ReactNode {
   if (message.role !== 'assistant') return null;
-  if (!message.ui || message.ui.type !== 'choices') return null;
+  const choicesPart = message.parts.find(p => p.type === 'data-ui.choices');
+  if (!choicesPart || choicesPart.type !== 'data-ui.choices') return null;
 
-  const parts = message.parts ?? [];
-  if (parts.length === 0) return null;
-
-  const content = parts.map(part => {
-    switch (part.type) {
-      case 'text': {
-        const text = typeof part.text === 'string' ? part.text : '';
-        return text;
-      }
-      case 'file': {
-        throw new Error('Assistant file parts are unimplemented');
-      }
-      case 'source-document':
-      case 'source-url': {
-        throw new Error('Assistant image/source parts are unimplemented');
-      }
-      default: {
-        return null;
-      }
-    }
-  });
+  const textContent = (message.parts ?? [])
+    .filter(p => p.type === 'text')
+    .map(p =>
+      p.type === 'text' ? (typeof p.text === 'string' ? p.text : '') : ''
+    );
 
   return (
     <div>
       <AssistantMessage
         messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
-        message={content}
+        message={textContent}
         assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
       />
       <MultipleChoiceOptions
         messageId={options.messageId}
-        options={options.options}
+        options={choicesPart.data.options}
         disabled={options.disabled}
-        selectedOptionId={options.selectedOptionId}
+        selectedOptionId={choicesPart.data.selectedOptionId}
         className="ml-11 max-w-[90%]"
         onOptionClick={options.onOptionClick}
       />
-      {options.allowCustomInput !== true && (
+      {choicesPart.data.allowCustomInput !== true && (
         <div className="text-muted-foreground mt-2 ml-14 max-w-[90%] text-xs">
           Please choose from one of the options above.
         </div>

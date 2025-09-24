@@ -9,6 +9,7 @@ import {
   renderAssistantMessage,
   type AssistantTextRenderOptions,
   type AssistantChoicesRenderOptions,
+  type ConfirmCreateQuizRenderOptions,
 } from './render-assistant-message';
 
 /**
@@ -20,6 +21,7 @@ export function renderMessage(
     | UserMessageRenderOptions
     | AssistantTextRenderOptions
     | AssistantChoicesRenderOptions
+    | ConfirmCreateQuizRenderOptions
 ): ReactNode {
   if (message.role === 'user')
     return renderUserMessage(message, options as UserMessageRenderOptions);
