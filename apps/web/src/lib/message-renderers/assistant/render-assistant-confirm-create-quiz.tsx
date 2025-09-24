@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AeryUIMessage } from '@aery/types/ai';
-import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import { Card } from '@aery/ui/components/card';
-import { Button } from '@aery/ui/components/button';
+import ConfirmCreateQuizCard from '../../../components/new-quiz/confirm-create-quiz-card';
 
 export type AssistantConfirmCreateQuizRenderOptions = {
   assistantLogoSrc?: string;
@@ -34,58 +32,21 @@ export function renderAssistantConfirmCreateQuiz(
     fullDetails: string;
     disabled: boolean;
     selected?: 'confirm' | 'edit';
-  }) => {
-    const { callId, shortMessage, summary, fullDetails, disabled, selected } =
-      args;
-    return (
-      <div key={`${callId}-confirm`}>
-        {shortMessage ? (
-          <AssistantMessage
-            messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
-            message={shortMessage}
-            assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
-          />
-        ) : null}
-
-        <Card className="mt-2 ml-11 space-y-3 p-4">
-          {summary ? (
-            <div>
-              <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-                Summary
-              </div>
-              <div className="mt-1 text-sm whitespace-pre-wrap">{summary}</div>
-            </div>
-          ) : null}
-          {fullDetails ? (
-            <div>
-              <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-                Full details
-              </div>
-              <div className="mt-1 text-sm whitespace-pre-wrap">
-                {fullDetails}
-              </div>
-            </div>
-          ) : null}
-          <div className="flex gap-2 pt-1">
-            <Button
-              disabled={disabled}
-              variant={selected === 'confirm' ? 'default' : 'secondary'}
-              onClick={() => options.onConfirm(callId)}
-            >
-              {selected === 'confirm' ? 'Confirmed' : 'Confirm'}
-            </Button>
-            <Button
-              disabled={disabled}
-              variant={selected === 'edit' ? 'default' : 'secondary'}
-              onClick={() => options.onEdit(callId)}
-            >
-              {selected === 'edit' ? 'Edit selected' : 'Edit'}
-            </Button>
-          </div>
-        </Card>
-      </div>
-    );
-  };
+  }) => (
+    <ConfirmCreateQuizCard
+      key={`${args.callId}-confirm`}
+      callId={args.callId}
+      shortMessage={args.shortMessage}
+      summary={args.summary}
+      fullDetails={args.fullDetails}
+      disabled={args.disabled}
+      selected={args.selected}
+      onConfirm={options.onConfirm}
+      onEdit={options.onEdit}
+      assistantLogoSrc={options?.assistantLogoSrc}
+      messageContentClassName={options?.messageContentClassName}
+    />
+  );
 
   for (const part of parts) {
     if (part.type !== 'tool-createQuizFromDetails') continue;

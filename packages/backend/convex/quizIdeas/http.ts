@@ -1,5 +1,5 @@
 import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
-import { includeContext } from '../lib/ui-context';
+import { includeContext } from '../lib/ui_context';
 
 import type { UIMessage } from 'ai';
 import { httpAction } from '../_generated/server';
@@ -116,5 +116,3 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
     headers,
   });
 });
-
-// helpers moved to ../lib/ui-context

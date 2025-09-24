@@ -18,6 +18,7 @@ import type * as businessProfiles_workflows from "../businessProfiles/workflows.
 import type * as feedback from "../feedback.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
+import type * as lib_ui_context from "../lib/ui_context.js";
 import type * as quizIdeas_actions from "../quizIdeas/actions.js";
 import type * as quizIdeas_http from "../quizIdeas/http.js";
 import type * as quizIdeas_prompts from "../quizIdeas/prompts.js";
@@ -66,6 +67,7 @@ declare const fullApi: ApiFromModules<{
   feedback: typeof feedback;
   files: typeof files;
   http: typeof http;
+  "lib/ui_context": typeof lib_ui_context;
   "quizIdeas/actions": typeof quizIdeas_actions;
   "quizIdeas/http": typeof quizIdeas_http;
   "quizIdeas/prompts": typeof quizIdeas_prompts;

@@ -31,7 +31,9 @@ function buildChoicesNote(
   return `<SYSTEM_NOTE: On screen, the user was presented ${count} ${plural}: ${formatted}.>`;
 }
 
-export function includeContext(messages: ReadonlyArray<UIMessage>): Array<UIMessage> {
+export function includeContext(
+  messages: ReadonlyArray<UIMessage>
+): Array<UIMessage> {
   return messages.map(message => {
     if (message.role !== 'assistant') return message;
     const parts = Array.isArray(message.parts) ? message.parts : [];
@@ -46,5 +48,3 @@ export function includeContext(messages: ReadonlyArray<UIMessage>): Array<UIMess
     return { ...message, parts: [...parts, notePart] };
   });
 }
-
-
