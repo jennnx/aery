@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import type { NewQuizIdeaMessage } from '../../../hooks/use-create-new-quiz-idea-chat';
-import { AssistantMessage } from '@aery/quiz-ui/components/message';
+import {
+  AssistantMessage,
+  UserMessage,
+} from '@aery/quiz-ui/components/message';
 import { MultipleChoiceOptions } from '@aery/quiz-ui/components/multiple-choice-options';
 import { Loader } from '@aery/ui/components/loader';
 
@@ -103,6 +106,8 @@ export function renderAssistantMultipleChoiceToolPart(
             className="ml-11 max-w-[90%]"
             onOptionClick={() => {}}
           />
+          {/* Display the user's selection as a message */}
+          <UserMessage message={output?.chosenOption} messageClassName="my-4" />
         </div>
       );
     }

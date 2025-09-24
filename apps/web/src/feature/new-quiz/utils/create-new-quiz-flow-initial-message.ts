@@ -11,6 +11,9 @@ const INTRO_MESSAGES = [
   'Hello there! Ready to build your quiz? First question — is there a particular quiz concept you already have figured out?',
 ];
 
+const YES_IDEA_MESSAGE = 'Yes, I have a specific quiz idea in mind.';
+const NO_IDEA_MESSAGE = 'No, help me brainstorm.';
+
 const getRandomIntroMessage = (): string => {
   return INTRO_MESSAGES[Math.floor(Math.random() * INTRO_MESSAGES.length)]!;
 };
@@ -20,7 +23,21 @@ export function createNewQuizInitialMessages() {
     {
       id: 'new-quiz-initial-message',
       role: 'assistant' as const,
-      parts: [{ type: 'text' as const, text: getRandomIntroMessage() }],
+      parts: [
+        {
+          type: 'tool-createMultipleChoiceMessageTool' as const,
+          toolCallId: 'new-quiz-initial-tool',
+          state: 'input-available' as const,
+          input: {
+            message: getRandomIntroMessage(),
+            options: [
+              { label: YES_IDEA_MESSAGE, letter: 'A' },
+              { label: NO_IDEA_MESSAGE, letter: 'B' },
+            ],
+            allowCustomInput: false,
+          },
+        },
+      ],
     },
   ];
 }

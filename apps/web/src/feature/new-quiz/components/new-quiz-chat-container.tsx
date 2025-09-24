@@ -30,8 +30,39 @@ export function NewQuizChatContainer() {
 
   const resetInput = useCallback(() => setInputValue(''), []);
 
+  const getCurrentMultipleChoiceTool = useCallback(() => {
+    const last = messages.at(-1);
+    if (!last || last.role !== 'assistant') return undefined;
+    const parts = last.parts ?? [];
+    const part = parts.find(
+      p =>
+        p.type === 'tool-createMultipleChoiceMessageTool' &&
+        p.state === 'input-available'
+    );
+    if (!part) return undefined;
+    const allow = Boolean(
+      (part.input as { allowCustomInput?: boolean } | undefined)
+        ?.allowCustomInput
+    );
+    return { toolCallId: part.toolCallId, allowCustomInput: allow };
+  }, [messages]);
+
   const handleSubmit = useCallback(async () => {
     if (!inputValue.trim()) {
+      return;
+    }
+
+    const current = getCurrentMultipleChoiceTool();
+    if (current?.allowCustomInput) {
+      addToolResult({
+        tool: 'createMultipleChoiceMessageTool',
+        toolCallId: current.toolCallId,
+        output: { chosenOption: null, customInput: inputValue.trim() },
+      });
+      resetInput();
+      if (ready) {
+        promptInputRef.current?.focus();
+      }
       return;
     }
 
@@ -42,10 +73,19 @@ export function NewQuizChatContainer() {
     if (ready) {
       promptInputRef.current?.focus();
     }
-  }, [inputValue, resetInput, sendMessage, ready]);
+  }, [
+    inputValue,
+    addToolResult,
+    resetInput,
+    sendMessage,
+    ready,
+    getCurrentMultipleChoiceTool,
+  ]);
 
   /** Disable input if latest assistant message exposes choices and custom input isn't allowed */
-  const inputDisabled = !ready;
+  const currentMCTool = getCurrentMultipleChoiceTool();
+  const inputDisabled =
+    !ready || (currentMCTool && currentMCTool.allowCustomInput === false);
 
   const onChoiceSelect = useCallback(
     ({

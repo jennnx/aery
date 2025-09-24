@@ -13,8 +13,10 @@ import { noIdeaPrompt, yesIdeaPrompt } from './prompts';
 import { cors } from '../utils/cors';
 import { ai } from '../lib/ai';
 import { type OpenRouterProviderOptions } from '@aery/ai';
+import { type InferUITools } from 'ai';
 
 type ConversationRoute = 'needsRouting' | 'hasIdea' | 'noIdea';
+export type CreateQuizFlowToolSet = InferUITools<typeof createQuizFlowToolSet>;
 
 export const createQuizFlowToolSet = {
   createQuizFromDetailsTool,
@@ -40,47 +42,29 @@ const noIdeaAgent = new Agent({
   },
 });
 
-function extractUserText(message: UIMessage): string {
-  if (!('parts' in message) || !Array.isArray(message.parts)) return '';
-  return message.parts
-    .filter(
-      (part): part is { type: 'text'; text: string } =>
-        part?.type === 'text' &&
-        typeof (part as { text?: unknown }).text === 'string'
-    )
-    .map(part => part.text)
-    .join('')
-    .trim();
-}
-
-function normalizeForRouting(text: string): string {
-  return text
-    .trim()
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[—–]/g, '-')
-    .replace(/[^a-z0-9\s-]/g, ' ')
-    .replace(/\s+/g, ' ');
-}
-
-function determineRoute(messages: ReadonlyArray<UIMessage>): ConversationRoute {
-  const firstUserMessage = messages.find(message => message.role === 'user');
-  if (!firstUserMessage) {
+function determineRoute(
+  messages: ReadonlyArray<UIMessage<never, never, CreateQuizFlowToolSet>>
+): ConversationRoute {
+  const message = messages.at(0);
+  if (!message) {
     return 'needsRouting';
   }
 
-  const rawText = extractUserText(firstUserMessage);
-  if (!rawText) {
+  const userAnswer = message.parts?.find(
+    p => p.type === 'tool-createMultipleChoiceMessageTool'
+  )?.output?.chosenOption;
+
+  if (!userAnswer) {
     return 'needsRouting';
   }
 
-  const normalized = normalizeForRouting(rawText);
+  const normalized = userAnswer.toLowerCase();
 
   if (normalized.startsWith('yes')) {
     return 'hasIdea';
   }
 
-  if (normalized.startsWith('not yet')) {
+  if (normalized.startsWith('no')) {
     return 'noIdea';
   }
 
@@ -88,7 +72,7 @@ function determineRoute(messages: ReadonlyArray<UIMessage>): ConversationRoute {
 }
 
 function streamHasIdeaAgent(
-  incomingMessages: UIMessage[],
+  incomingMessages: UIMessage<never, never, CreateQuizFlowToolSet>[],
   userId: string
 ): Response | Promise<Response> {
   const responseStream = hasIdeaAgent
@@ -113,7 +97,7 @@ function streamHasIdeaAgent(
 }
 
 function streamNoIdeaAgent(
-  incomingMessages: UIMessage[],
+  incomingMessages: UIMessage<never, never, CreateQuizFlowToolSet>[],
   userId: string
 ): Response {
   const responseStream = noIdeaAgent
@@ -139,7 +123,9 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
 
   // TODO: Record rate-limiting
 
-  const { messages: incomingMessages }: { messages: UIMessage[] } =
+  const {
+    messages: incomingMessages,
+  }: { messages: UIMessage<never, never, CreateQuizFlowToolSet>[] } =
     await request.json();
 
   const route = determineRoute(incomingMessages);
