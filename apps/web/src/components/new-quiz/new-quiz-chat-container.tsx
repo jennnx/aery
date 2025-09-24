@@ -15,7 +15,6 @@ import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
 
 import { NewQuizInput } from './new-quiz-input';
-import { useKeyboardChoiceSelection } from './use-keyboard-choice-selection';
 import { useLatestChoiceContext } from './use-latest-choice-context';
 import { useAeryChat } from '@/hooks/use-aery-chat';
 import { renderMessageContent } from '@/lib/chat-message-utils';
@@ -57,23 +56,9 @@ export function NewQuizChatContainer() {
     getChoiceState,
   });
 
-  const {
-    letterSelection,
-    handleLetterSelectionSubmit,
-    handleInputKeyDown,
-    resetInput,
-  } = useKeyboardChoiceSelection({
-    latestChoiceContext,
-    inputValue,
-    setInputValue,
-    answerChoice,
-  });
+  const resetInput = useCallback(() => setInputValue(''), []);
 
   const handleSubmit = useCallback(async () => {
-    if (await handleLetterSelectionSubmit()) {
-      return;
-    }
-
     if (!inputValue.trim()) {
       return;
     }
@@ -85,7 +70,7 @@ export function NewQuizChatContainer() {
     if (ready) {
       promptInputRef.current?.focus();
     }
-  }, [handleLetterSelectionSubmit, inputValue, resetInput, sendMessage, ready]);
+  }, [inputValue, resetInput, sendMessage, ready]);
 
   /** Disable input if latest assistant message exposes choices and custom input isn't allowed */
   const inputDisabled =
@@ -103,12 +88,7 @@ export function NewQuizChatContainer() {
               const choices = choiceState?.options ?? [];
               const isLastMessage =
                 messages[messages.length - 1]?.id === message.id;
-              const keyboardSelectedOptionId =
-                letterSelection?.messageId === message.id
-                  ? letterSelection.optionId
-                  : undefined;
-              const selectedOptionId =
-                keyboardSelectedOptionId ?? choiceState?.selectedOptionId;
+              const selectedOptionId = choiceState?.selectedOptionId;
 
               if (message.role === 'assistant') {
                 return (
@@ -171,7 +151,6 @@ export function NewQuizChatContainer() {
           disabled={inputDisabled}
           onValueChange={setInputValue}
           onSubmit={handleSubmit}
-          onKeyDown={handleInputKeyDown}
         />
       </div>
     </div>
