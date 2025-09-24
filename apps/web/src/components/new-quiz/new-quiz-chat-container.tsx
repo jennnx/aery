@@ -18,7 +18,7 @@ import { NewQuizInput } from './new-quiz-input';
 import { useKeyboardChoiceSelection } from './use-keyboard-choice-selection';
 import { useLatestChoiceContext } from './use-latest-choice-context';
 import { useAeryChat } from '@/hooks/use-aery-chat';
-import { getMessageText } from '@/lib/chat-message-utils';
+import { renderMessageContent } from '@/lib/chat-message-utils';
 
 const INTRO_MESSAGE =
   "Hey, let's get your new quiz rolling. First question — do you already have a specific quiz idea in mind?";
@@ -98,7 +98,7 @@ export function NewQuizChatContainer() {
         <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
           <>
             {messages.map(message => {
-              const text = getMessageText(message);
+              const content = renderMessageContent(message);
               const choiceState = getChoiceState(message.id);
               const choices = choiceState?.options ?? [];
               const isLastMessage =
@@ -115,10 +115,10 @@ export function NewQuizChatContainer() {
                   <div key={message.id}>
                     <AssistantMessage
                       messageContentClassName="mt-1"
-                      message={text}
+                      message={content}
                       assistantLogoSrc="/aery_logo.webp"
                     />
-                    {choices && choices.length > 0 && (
+                    {message?.ui?.type === 'choices' && (
                       <MultipleChoiceOptions
                         messageId={message.id}
                         options={choices}
@@ -134,12 +134,22 @@ export function NewQuizChatContainer() {
                         }}
                       />
                     )}
+                    {message?.ui?.type === 'choices' &&
+                      message?.ui?.allowCustomInput !== true && (
+                        <div className="text-muted-foreground mt-2 ml-14 max-w-[90%] text-xs">
+                          Please choose from one of the options above.
+                        </div>
+                      )}
                   </div>
                 );
               }
 
               return (
-                <UserMessage key={message.id} message={text} userName="You" />
+                <UserMessage
+                  key={message.id}
+                  message={content}
+                  userName="You"
+                />
               );
             })}
             {status === 'submitted' && (
