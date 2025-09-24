@@ -9,7 +9,6 @@ import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
 
 import { NewQuizInput } from './new-quiz-input';
-import { useLatestChoiceContext } from '../hooks/use-latest-choice-context';
 import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
 import { renderMessage } from '../utils/message-renderers/render-message';
 import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
@@ -22,24 +21,12 @@ export function NewQuizChatContainer() {
     return createNewQuizInitialMessages();
   }, []);
 
-  const {
-    messages,
-    sendMessage,
-    addToolResult,
-    status,
-    ready,
-    getChoiceState,
-    answerChoice,
-  } = useNewQuizIdeaChat({
-    path: '/ideate/chat',
-    initialMessages,
-    sendAutomaticallyWhenToolCallCompleted: true,
-  });
-
-  const latestChoiceContext = useLatestChoiceContext({
-    messages,
-    getChoiceState,
-  });
+  const { messages, sendMessage, addToolResult, status, ready } =
+    useNewQuizIdeaChat({
+      path: '/ideate/chat',
+      initialMessages,
+      sendAutomaticallyWhenToolCallCompleted: true,
+    });
 
   const resetInput = useCallback(() => setInputValue(''), []);
 
@@ -58,58 +45,42 @@ export function NewQuizChatContainer() {
   }, [inputValue, resetInput, sendMessage, ready]);
 
   /** Disable input if latest assistant message exposes choices and custom input isn't allowed */
-  const inputDisabled =
-    !ready ||
-    (latestChoiceContext && latestChoiceContext.allowCustomInput !== true);
+  const inputDisabled = !ready;
+
+  const onChoiceSelect = useCallback(
+    ({
+      toolCallId,
+      optionLabel,
+    }: {
+      toolCallId: string;
+      optionLabel: string;
+    }) => {
+      addToolResult({
+        tool: 'createMultipleChoiceMessageTool',
+        toolCallId,
+        output: { chosenOption: optionLabel, customInput: null },
+      });
+
+      resetInput();
+    },
+    [addToolResult, resetInput]
+  );
 
   return (
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
         <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6 lg:px-8">
           <>
-            {messages.map(message => {
-              const choiceState = getChoiceState(message.id);
-              const isLastMessage =
-                messages[messages.length - 1]?.id === message.id;
-              if (message.role === 'assistant') {
-                const options = choiceState?.options ?? [];
-                const selectedOptionId = choiceState?.selectedOptionId;
-                return (
-                  <div key={message.id}>
-                    {renderMessage(message, {
-                      messageContentClassName: 'mt-1',
-                      assistantLogoSrc: '/aery_logo.webp',
-                      messageId: message.id,
-                      options,
-                      disabled: status !== 'ready' || !isLastMessage,
-                      selectedOptionId,
-                      allowCustomInput: choiceState?.allowCustomInput,
-                      onConfirm: toolCallId =>
-                        addToolResult({
-                          tool: 'createQuizFromDetails',
-                          toolCallId,
-                          output: 'confirmed',
-                        }),
-                      onEdit: toolCallId =>
-                        addToolResult({
-                          tool: 'createQuizFromDetails',
-                          toolCallId,
-                          output: 'edit',
-                        }),
-                      onOptionClick: optionId => {
-                        resetInput();
-                        void answerChoice({
-                          messageId: message.id,
-                          optionId,
-                        });
-                      },
-                    })}
-                  </div>
-                );
-              }
-
-              return <div key={message.id}>{renderMessage(message)}</div>;
-            })}
+            {messages.map(message => (
+              <div key={message.id}>
+                {renderMessage(message, {
+                  messageContentClassName: 'mt-1',
+                  assistantLogoSrc: '/aery_logo.webp',
+                  disabled: status !== 'ready',
+                  onMultipleChoiceSelect: onChoiceSelect,
+                })}
+              </div>
+            ))}
             {status === 'submitted' && (
               <AssistantMessage
                 messageContentClassName="mt-1"

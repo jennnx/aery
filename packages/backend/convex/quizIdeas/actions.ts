@@ -6,7 +6,7 @@ import {
   createResearchPackFetcherPrompt,
   createIdeateQuizPrompt,
 } from './prompts';
-import { createToolSet, OpenRouterProviderOptions } from '@aery/ai';
+import { createToolSet, type OpenRouterProviderOptions } from '@aery/ai';
 import type { Doc } from '../_generated/dataModel';
 import { generateObject, generateText } from 'ai';
 import { ai } from '../lib/ai';

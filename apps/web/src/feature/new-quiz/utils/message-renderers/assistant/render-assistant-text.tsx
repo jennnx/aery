@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { AeryUIMessage } from '@aery/types/ai';
+import type { NewQuizIdeaMessage } from '../../../hooks/use-create-new-quiz-idea-chat';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 
 export type AssistantTextRenderOptions = {
@@ -10,37 +10,21 @@ export type AssistantTextRenderOptions = {
 /**
  * Render assistant message containing plain text only.
  */
-export function renderAssistantText(
-  message: AeryUIMessage,
+export function renderAssistantTextPart(
+  message: NewQuizIdeaMessage,
+  part: NewQuizIdeaMessage['parts'][number],
+  index: number,
   options?: AssistantTextRenderOptions
 ): ReactNode {
   if (message.role !== 'assistant') return null;
-  const parts = message.parts ?? [];
-  if (parts.length === 0) return null;
-
-  const content = parts.map(part => {
-    switch (part.type) {
-      case 'text': {
-        const text = typeof part.text === 'string' ? part.text : '';
-        return text;
-      }
-      case 'file': {
-        throw new Error('Assistant file parts are unimplemented');
-      }
-      case 'source-document':
-      case 'source-url': {
-        throw new Error('Assistant image/source parts are unimplemented');
-      }
-      default: {
-        return null;
-      }
-    }
-  });
-
+  if (part.type !== 'text') return null;
+  const text = typeof part.text === 'string' ? part.text : '';
+  if (!text) return null;
   return (
     <AssistantMessage
+      key={`${message.id}-text-${index}`}
       messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
-      message={content}
+      message={text}
       assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
     />
   );

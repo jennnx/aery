@@ -7,17 +7,19 @@ import { api } from '../_generated/api';
 import {
   createQuizFromDetailsTool,
   createQuizIdeationChooseGoalMessageTool,
+  createMultipleChoiceMessageTool,
 } from './tools';
 import { noIdeaPrompt, yesIdeaPrompt } from './prompts';
 import { cors } from '../utils/cors';
 import { ai } from '../lib/ai';
-import { OpenRouterProviderOptions } from '@aery/ai';
+import { type OpenRouterProviderOptions } from '@aery/ai';
 
 type ConversationRoute = 'needsRouting' | 'hasIdea' | 'noIdea';
 
 export const createQuizFlowToolSet = {
   createQuizFromDetailsTool,
   createQuizIdeationChooseGoalMessageTool,
+  createMultipleChoiceMessageTool,
 };
 
 const hasIdeaAgent = new Agent({
@@ -25,6 +27,7 @@ const hasIdeaAgent = new Agent({
   system: yesIdeaPrompt(),
   tools: {
     createQuizFromDetailsTool,
+    createMultipleChoiceMessageTool,
   },
 });
 
@@ -33,6 +36,7 @@ const noIdeaAgent = new Agent({
   system: noIdeaPrompt(),
   tools: {
     createQuizIdeationChooseGoalMessageTool,
+    createMultipleChoiceMessageTool,
   },
 });
 

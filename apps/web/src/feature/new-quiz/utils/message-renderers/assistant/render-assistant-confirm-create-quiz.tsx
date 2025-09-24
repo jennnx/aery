@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { AeryUIMessage } from '@aery/types/ai';
+import type { NewQuizIdeaMessage } from '../../../hooks/use-create-new-quiz-idea-chat';
 import ConfirmCreateQuizCard from '../../../components/confirm-create-quiz-card';
 
 export type AssistantConfirmCreateQuizRenderOptions = {
@@ -16,14 +16,14 @@ export type AssistantConfirmCreateQuizRenderOptions = {
  * Shows the shortMessage as a normal assistant message, then a confirmation card
  * containing the summary and fullDetails with Confirm/Edit actions.
  */
-export function renderAssistantConfirmCreateQuiz(
-  message: AeryUIMessage,
+export function renderAssistantConfirmCreateQuizPart(
+  message: NewQuizIdeaMessage,
+  part: NewQuizIdeaMessage['parts'][number],
+  index: number,
   options: AssistantConfirmCreateQuizRenderOptions
 ): ReactNode {
   if (message.role !== 'assistant') return null;
-  const parts = message.parts ?? [];
-
-  const nodes: Array<ReactNode> = [];
+  if (part.type !== 'tool-createQuizFromDetailsTool') return null;
 
   const renderConfirmationUI = (args: {
     callId: string;
@@ -34,7 +34,7 @@ export function renderAssistantConfirmCreateQuiz(
     selected?: 'confirm' | 'edit';
   }) => (
     <ConfirmCreateQuizCard
-      key={`${args.callId}-confirm`}
+      key={`${message.id}-confirm-${index}`}
       callId={args.callId}
       shortMessage={args.shortMessage}
       summary={args.summary}
@@ -48,84 +48,67 @@ export function renderAssistantConfirmCreateQuiz(
     />
   );
 
-  for (const part of parts) {
-    if (part.type !== 'tool-createQuizFromDetails') continue;
-    const callId = part.toolCallId;
-
-    switch (part.state) {
-      case 'input-streaming': {
-        nodes.push(
-          <div
-            key={`${callId}-loading`}
-            className="text-muted-foreground ml-11 text-sm"
-          >
-            Loading confirmation request...
-          </div>
-        );
-        break;
-      }
-      case 'input-available': {
-        const input = part.input as {
-          shortMessage?: string;
-          summary?: string;
-          fullDetails?: string;
-        };
-        nodes.push(
-          renderConfirmationUI({
-            callId,
-            shortMessage:
-              typeof input?.shortMessage === 'string' ? input.shortMessage : '',
-            summary: typeof input?.summary === 'string' ? input.summary : '',
-            fullDetails:
-              typeof input?.fullDetails === 'string' ? input.fullDetails : '',
-            disabled: false,
-          })
-        );
-        break;
-      }
-      case 'output-available': {
-        const input = part.input as {
-          shortMessage?: string;
-          summary?: string;
-          fullDetails?: string;
-        };
-        const output = part.output as unknown;
-        const selected: 'confirm' | 'edit' | undefined =
-          output === 'confirmed'
-            ? 'confirm'
-            : output === 'edit'
-              ? 'edit'
-              : undefined;
-        nodes.push(
-          renderConfirmationUI({
-            callId,
-            shortMessage:
-              typeof input?.shortMessage === 'string' ? input.shortMessage : '',
-            summary: typeof input?.summary === 'string' ? input.summary : '',
-            fullDetails:
-              typeof input?.fullDetails === 'string' ? input.fullDetails : '',
-            disabled: true,
-            selected,
-          })
-        );
-        break;
-      }
-      case 'output-error': {
-        nodes.push(
-          <div
-            key={`${callId}-error`}
-            className="text-destructive ml-11 text-sm"
-          >
-            Error: {part.errorText}
-          </div>
-        );
-        break;
-      }
+  const callId = part.toolCallId;
+  switch (part.state) {
+    case 'input-streaming': {
+      return (
+        <div
+          key={`${callId}-loading`}
+          className="text-muted-foreground ml-11 text-sm"
+        >
+          Loading confirmation request...
+        </div>
+      );
+    }
+    case 'input-available': {
+      const input = part.input as {
+        shortMessage?: string;
+        summary?: string;
+        fullDetails?: string;
+      };
+      return renderConfirmationUI({
+        callId,
+        shortMessage:
+          typeof input?.shortMessage === 'string' ? input.shortMessage : '',
+        summary: typeof input?.summary === 'string' ? input.summary : '',
+        fullDetails:
+          typeof input?.fullDetails === 'string' ? input.fullDetails : '',
+        disabled: false,
+      });
+    }
+    case 'output-available': {
+      const input = part.input as {
+        shortMessage?: string;
+        summary?: string;
+        fullDetails?: string;
+      };
+      const output = part.output as unknown;
+      const selected: 'confirm' | 'edit' | undefined =
+        output === 'confirmed'
+          ? 'confirm'
+          : output === 'edit'
+            ? 'edit'
+            : undefined;
+      return renderConfirmationUI({
+        callId,
+        shortMessage:
+          typeof input?.shortMessage === 'string' ? input.shortMessage : '',
+        summary: typeof input?.summary === 'string' ? input.summary : '',
+        fullDetails:
+          typeof input?.fullDetails === 'string' ? input.fullDetails : '',
+        disabled: true,
+        selected,
+      });
+    }
+    case 'output-error': {
+      return (
+        <div key={`${callId}-error`} className="text-destructive ml-11 text-sm">
+          Error: {part.errorText}
+        </div>
+      );
     }
   }
-
-  if (nodes.length === 0) return null;
-  return <div>{nodes}</div>;
+  return null;
 }
 
 export type { AssistantConfirmCreateQuizRenderOptions as ConfirmCreateQuizRenderOptions };

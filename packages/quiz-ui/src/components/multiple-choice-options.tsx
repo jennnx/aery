@@ -2,7 +2,12 @@ import { forwardRef } from 'react';
 import type { ComponentPropsWithoutRef, MouseEventHandler } from 'react';
 
 import { cn } from '@aery/ui/lib/utils';
-import type { ChoiceOption } from '@aery/types/ai';
+
+type ChoiceOption = {
+  id: string;
+  label: string;
+  letter: string;
+};
 
 type Props = Omit<ComponentPropsWithoutRef<'div'>, 'onClick'> & {
   messageId: string;

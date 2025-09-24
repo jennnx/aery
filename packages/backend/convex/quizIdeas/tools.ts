@@ -1,4 +1,3 @@
-import { AeryUIDataTypes } from '@aery/types/ai';
 import { tool } from 'ai';
 import { z } from 'zod';
 
@@ -44,37 +43,26 @@ export const createMultipleChoiceMessageTool = tool({
       .boolean()
       .describe('Whether to allow the user to enter their own answer.'),
   }),
-  execute: async ({
-    message,
-    options,
-    allowCustomInput,
-  }): Promise<AeryUIDataTypes['ui.choices'] & { message: string }> => {
-    return {
-      message,
-      options: options.map(option => ({ ...option, id: crypto.randomUUID() })),
-      allowCustomInput,
-    };
-  },
+  outputSchema: z.object({
+    chosenOption: z
+      .string()
+      .nullable()
+      .describe('The chosen option, if the user chose an option.'),
+    customInput: z
+      .string()
+      .nullable()
+      .describe(
+        'The custom input, if the user chose to fill in their own answer.'
+      ),
+  }),
 });
 
 export const createQuizIdeationChooseGoalMessageTool = tool({
   description:
     'This tool displays a message to the user asking them to choose their primary goal for the quiz. Call this as the first tool call if the user indicate they do not have a quiz idea in mind.',
   inputSchema: z.object({}),
-  execute: async (): Promise<
-    AeryUIDataTypes['ui.choices'] & { message: string }
-  > => {
-    return {
-      message: "What's your primary goal for the quiz?",
-      options: [
-        { id: 'generate-leads', label: 'Generate Leads', letter: 'A' },
-        {
-          id: 'match-product-or-plan',
-          label: 'Match a Product or Plan',
-          letter: 'B',
-        },
-      ],
-      allowCustomInput: true,
-    };
-  },
+  outputSchema: z.object({
+    chosenOption: z.string().nullable().describe('The chosen option.'),
+    customInput: z.string().nullable().describe('The custom input.'),
+  }),
 });

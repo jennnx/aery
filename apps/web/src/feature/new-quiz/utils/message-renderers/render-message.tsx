@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { AeryUIMessage } from '@aery/types/ai';
+import type { NewQuizIdeaMessage } from '../../hooks/use-create-new-quiz-idea-chat';
 
 import {
   renderUserMessage,
@@ -8,27 +8,27 @@ import {
 import {
   renderAssistantMessage,
   type AssistantTextRenderOptions,
-  type AssistantChoicesRenderOptions,
   type ConfirmCreateQuizRenderOptions,
+  type AssistantMultipleChoiceRenderOptions,
 } from './render-assistant-message';
 
 /**
  * Entry point message renderer that delegates by role.
  */
 export function renderMessage(
-  message: AeryUIMessage,
+  message: NewQuizIdeaMessage,
   options?:
     | UserMessageRenderOptions
     | AssistantTextRenderOptions
-    | AssistantChoicesRenderOptions
     | ConfirmCreateQuizRenderOptions
+    | AssistantMultipleChoiceRenderOptions
 ): ReactNode {
   if (message.role === 'user')
     return renderUserMessage(message, options as UserMessageRenderOptions);
   if (message.role === 'assistant')
     return renderAssistantMessage(
       message,
-      options as AssistantTextRenderOptions | AssistantChoicesRenderOptions
+      options as AssistantTextRenderOptions
     );
   return null;
 }

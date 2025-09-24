@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
-import type { AeryUIMessage } from '@aery/types/ai';
+import type { NewQuizIdeaMessage } from '../../hooks/use-create-new-quiz-idea-chat';
 import { UserMessage } from '@aery/quiz-ui/components/message';
-
-import { stripAssistantContext } from '../chat-context';
 
 export type UserMessageRenderOptions = {
   messageClassName?: string;
@@ -14,7 +12,7 @@ export type UserMessageRenderOptions = {
  * Supports text parts; stubs for other types.
  */
 export function renderUserMessage(
-  message: AeryUIMessage,
+  message: NewQuizIdeaMessage,
   options?: UserMessageRenderOptions
 ): ReactNode {
   if (message.role !== 'user') return null;
@@ -29,7 +27,7 @@ export function renderUserMessage(
         return (
           <UserMessage
             key={`${message.id}-text-${index}`}
-            message={stripAssistantContext(text)}
+            message={text}
             messageClassName={options?.messageClassName}
             messageContentClassName={options?.messageContentClassName}
           />
