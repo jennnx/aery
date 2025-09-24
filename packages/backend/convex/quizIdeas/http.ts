@@ -1,4 +1,5 @@
 import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
+import { includeContext } from '../lib/ui-context';
 
 import type { UIMessage } from 'ai';
 import { httpAction } from '../_generated/server';
@@ -97,7 +98,7 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
         : routingAgent;
 
   const baseResponse = agent.stream({
-    messages: convertToModelMessages(incomingMessages),
+    messages: convertToModelMessages(includeContext(incomingMessages)),
     providerOptions: {
       reasoning: {
         effort: 'low',
@@ -115,3 +116,5 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
     headers,
   });
 });
+
+// helpers moved to ../lib/ui-context
