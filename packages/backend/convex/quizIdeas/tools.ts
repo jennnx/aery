@@ -2,9 +2,7 @@ import { AeryUIDataTypes } from '@aery/types/ai';
 import { tool } from 'ai';
 import { z } from 'zod';
 
-export const CREATE_QUIZ_FROM_DETAILS_TOOL_NAME = 'createQuizFromDetails';
 export const createQuizFromDetailsTool = tool({
-  name: CREATE_QUIZ_FROM_DETAILS_TOOL_NAME,
   description:
     'This tool displays your shortMessage, then a confirmation component to the user with your provided summary and full details. The component has two buttons: "Confirm" and "Edit".',
   inputSchema: z.object({
@@ -27,10 +25,7 @@ export const createQuizFromDetailsTool = tool({
   }),
 });
 
-export const CREATE_MULTIPLE_CHOICE_MESSAGE_TOOL_NAME =
-  'createMultipleChoiceMessage';
 export const createMultipleChoiceMessageTool = tool({
-  name: CREATE_MULTIPLE_CHOICE_MESSAGE_TOOL_NAME,
   description:
     'This tool creates a multiple choice options message. In the UI, the user will see an assistant message, and below it, multiple choice option bubbles to choose from (or, if configured, enter their own answer).',
   inputSchema: z.object({
@@ -63,9 +58,6 @@ export const createMultipleChoiceMessageTool = tool({
 });
 
 export const createQuizIdeationChooseGoalMessageTool = tool({
-  // We use the same tool name as above, since both the backend and frontend handle it exactly the same.
-  // This is needed to correctly stream the message to the frontend in the onStepFinish method.
-  name: CREATE_MULTIPLE_CHOICE_MESSAGE_TOOL_NAME,
   description:
     'This tool displays a message to the user asking them to choose their primary goal for the quiz. Call this as the first tool call if the user indicate they do not have a quiz idea in mind.',
   inputSchema: z.object({}),

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { AeryUIMessage } from '@aery/types/ai';
 import { UserMessage } from '@aery/quiz-ui/components/message';
 
-import { stripAssistantContext } from '@/hooks/chat-context';
+import { stripAssistantContext } from '../chat-context';
 
 export type UserMessageRenderOptions = {
   messageClassName?: string;

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AeryUIMessage } from '@aery/types/ai';
-import ConfirmCreateQuizCard from '../../../components/new-quiz/confirm-create-quiz-card';
+import ConfirmCreateQuizCard from '../../../components/confirm-create-quiz-card';
 
 export type AssistantConfirmCreateQuizRenderOptions = {
   assistantLogoSrc?: string;

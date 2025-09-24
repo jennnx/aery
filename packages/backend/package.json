@@ -26,7 +26,7 @@
     "@aery/ai": "workspace:*",
     "@aery/types": "workspace:*",
     "@convex-dev/workflow": "^0.2.5",
-    "ai": "^5.0.14",
+    "ai": "^5.0.51",
     "convex": "^1.26.2",
     "convex-helpers": "^0.1.103",
     "fast-json-stable-stringify": "^2.1.0",

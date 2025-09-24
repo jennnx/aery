@@ -6,9 +6,10 @@ import {
   createResearchPackFetcherPrompt,
   createIdeateQuizPrompt,
 } from './prompts';
-import { Output } from 'ai';
-import { AIClient } from '@aery/ai';
+import { createToolSet, OpenRouterProviderOptions } from '@aery/ai';
 import type { Doc } from '../_generated/dataModel';
+import { generateObject, generateText } from 'ai';
+import { ai } from '../lib/ai';
 
 // Minimal schema for the routed research packs result.
 // Using zod so we can reuse in both openai call and convex schema.
@@ -55,11 +56,13 @@ export const routeResearchPacks = zInternalAction({
       researchPackSnippets
     );
 
-    // Use a JSON-Schema-friendly schema for the AI call, then validate with the
-    // stricter `routingResultSchema` (which uses `zid`) before returning.
-    const ai = new AIClient({ apiKey: process.env.OPENROUTER_API_KEY! });
-    const object = await ai.json(prompt, routingResultAiSchema);
+    const { object } = await generateObject({
+      model: ai.defaultModel(),
+      prompt,
+      schema: routingResultAiSchema,
+    });
 
+    // strict parse to narrow type from string to zid
     const parsed = routingResultSchema.parse(object);
     return parsed;
   },
@@ -121,18 +124,18 @@ export const ideateQuiz = zInternalAction({
       args.researchPacks
     );
 
-    const ai = new AIClient({ apiKey: process.env.OPENROUTER_API_KEY! });
-    const { text } = await ai.generate({
+    const { text } = await generateText({
+      model: ai.defaultModel(),
       prompt,
       temperature: 0.8,
-      tools: {
+      tools: createToolSet({
         fetch: true,
         search: true,
-      },
+      }),
       providerOptions: {
         openrouter: {
           user: args.workosUserId,
-        },
+        } satisfies OpenRouterProviderOptions,
       },
     });
 

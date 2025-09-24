@@ -4,56 +4,23 @@ import {
   ConversationScrollButton,
 } from '@aery/ui/components/ai-elements/conversation';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import { useCallback, useRef, useState } from 'react';
-import type { AeryUIMessage } from '@aery/types/ai';
-import { createChoiceMessage } from '@aery/types/ai';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
 
 import { NewQuizInput } from './new-quiz-input';
-import { useLatestChoiceContext } from './use-latest-choice-context';
-import { useAeryChat } from '@/hooks/use-aery-chat';
-import { renderMessage } from '@/lib/message-renderers/render-message';
-
-const INTRO_MESSAGES = [
-  "Hey, let's get your new quiz rolling. First question — do you already have a specific quiz idea in mind?",
-  'Hey there! Ready to create your new quiz? First off — do you have a particular quiz concept already figured out?',
-  "Hi! Let's start building your quiz. Quick question first — is there a specific quiz idea you already have in mind?",
-  'Hello! Time to get your quiz creation started. To begin with — do you already have a defined quiz concept ready to go?',
-  "Hey! Let's kick off your new quiz. Starting question — have you already got a specific quiz idea in mind?",
-  'Hi there! Ready to build your quiz? First things first — do you have a particular quiz concept already planned out?',
-  "Hello! Let's get your quiz rolling. Initial question — is there a specific quiz idea you already have in mind?",
-  'Hey! Time to create your new quiz. First up — do you already have a defined quiz concept ready to work with?',
-  "Hi! Let's start your quiz creation process. To start — have you already got a specific quiz idea in mind?",
-  'Hello there! Ready to build your quiz? First question — is there a particular quiz concept you already have figured out?',
-];
-
-const getRandomIntroMessage = (): string => {
-  return INTRO_MESSAGES[Math.floor(Math.random() * INTRO_MESSAGES.length)]!;
-};
-
-const INITIAL_MESSAGES: AeryUIMessage[] = [
-  createChoiceMessage({
-    id: 'intro-message',
-    text: getRandomIntroMessage(),
-    options: [
-      {
-        id: 'intro-option-yes',
-        label: 'Yes — I already have an idea of what I want to make',
-        letter: 'A',
-      },
-      {
-        id: 'intro-option-no',
-        label: 'Not yet — help me brainstorm the right quiz',
-        letter: 'B',
-      },
-    ],
-  }),
-];
+import { useLatestChoiceContext } from '../hooks/use-latest-choice-context';
+import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
+import { renderMessage } from '../utils/message-renderers/render-message';
+import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
 
 export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
+
+  const initialMessages = useMemo(() => {
+    return createNewQuizInitialMessages();
+  }, []);
 
   const {
     messages,
@@ -63,9 +30,9 @@ export function NewQuizChatContainer() {
     ready,
     getChoiceState,
     answerChoice,
-  } = useAeryChat({
+  } = useNewQuizIdeaChat({
     path: '/ideate/chat',
-    initialMessages: INITIAL_MESSAGES,
+    initialMessages,
     sendAutomaticallyWhenToolCallCompleted: true,
   });
 

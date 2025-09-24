@@ -18,6 +18,7 @@ import type * as businessProfiles_workflows from "../businessProfiles/workflows.
 import type * as feedback from "../feedback.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
+import type * as lib_ai from "../lib/ai.js";
 import type * as lib_ui_context from "../lib/ui_context.js";
 import type * as quizIdeas_actions from "../quizIdeas/actions.js";
 import type * as quizIdeas_http from "../quizIdeas/http.js";
@@ -33,12 +34,14 @@ import type * as quizzes_validators from "../quizzes/validators.js";
 import type * as researchPacks_mutations from "../researchPacks/mutations.js";
 import type * as researchPacks_queries from "../researchPacks/queries.js";
 import type * as researchPacks_utils from "../researchPacks/utils.js";
+import type * as types from "../types.js";
 import type * as uploads from "../uploads.js";
 import type * as users_ids from "../users/ids.js";
 import type * as users_mutations from "../users/mutations.js";
 import type * as users_ownership from "../users/ownership.js";
 import type * as users_queries from "../users/queries.js";
 import type * as users_utils from "../users/utils.js";
+import type * as utils_cors from "../utils/cors.js";
 import type * as utils_zod from "../utils/zod.js";
 import type * as workflow from "../workflow.js";
 
@@ -67,6 +70,7 @@ declare const fullApi: ApiFromModules<{
   feedback: typeof feedback;
   files: typeof files;
   http: typeof http;
+  "lib/ai": typeof lib_ai;
   "lib/ui_context": typeof lib_ui_context;
   "quizIdeas/actions": typeof quizIdeas_actions;
   "quizIdeas/http": typeof quizIdeas_http;
@@ -82,12 +86,14 @@ declare const fullApi: ApiFromModules<{
   "researchPacks/mutations": typeof researchPacks_mutations;
   "researchPacks/queries": typeof researchPacks_queries;
   "researchPacks/utils": typeof researchPacks_utils;
+  types: typeof types;
   uploads: typeof uploads;
   "users/ids": typeof users_ids;
   "users/mutations": typeof users_mutations;
   "users/ownership": typeof users_ownership;
   "users/queries": typeof users_queries;
   "users/utils": typeof users_utils;
+  "utils/cors": typeof utils_cors;
   "utils/zod": typeof utils_zod;
   workflow: typeof workflow;
 }>;

@@ -8,14 +8,20 @@ const search = async (query: string, options: BaseSearchOptions) => {
   return results;
 };
 
-export const searchTool = (n: number) =>
-  tool({
-    description: `Search the web for information. Return up to ${n} results of the most relevant cleaned, markdown-formatted webpages.`,
-    inputSchema: z.object({
-      query: z.string(),
-    }),
-    execute: async ({ query }) => {
-      const results = await search(query, { numResults: n });
-      return results;
-    },
-  });
+export const searchTool = tool({
+  description: `Search the web for information. Return up to n results of the most relevant cleaned, markdown-formatted webpages.`,
+  inputSchema: z.object({
+    query: z.string(),
+    n: z
+      .number()
+      .int()
+      .min(1)
+      .max(10)
+      .default(5)
+      .describe('The number of results to return, defaults to 5'),
+  }),
+  execute: async ({ query, n }) => {
+    const results = await search(query, { numResults: n });
+    return results;
+  },
+});

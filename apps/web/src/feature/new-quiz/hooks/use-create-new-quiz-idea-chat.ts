@@ -5,25 +5,36 @@ import {
   type UseChatHelpers,
 } from '@ai-sdk/react';
 import { useAuth } from '@workos-inc/authkit-react';
-import type { AeryUIMessage, ChoiceOption } from '@aery/types/ai';
 
-import { createAuthedChatTransport } from './chat-transport';
-import { buildChoiceIndex, formatChoiceReply } from './chat-choice';
-import { includeAssistantContext } from './chat-context';
-import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
+import { createAuthedChatTransport } from '../utils/chat-transport';
+import { buildChoiceIndex, formatChoiceReply } from '../utils/chat-choice';
+import { includeAssistantContext } from '../utils/chat-context';
+import {
+  lastAssistantMessageIsCompleteWithToolCalls,
+  type UIMessage,
+} from 'ai';
+import type { CreateQuizFlowToolSet } from '@aery/backend/types';
 
-type AeryChatOptions = Omit<UseChatOptions<AeryUIMessage>, 'transport'> & {
+type ChoiceOption = {
+  id: string; // stable machine id (not globally unique)
+  label: string; // what the user sees and what we send back
+  letter: string; // required (A, B, C, ...)
+};
+
+export type NewQuizIdeaMessage = UIMessage<never, never, CreateQuizFlowToolSet>;
+
+type AeryChatOptions = Omit<UseChatOptions<NewQuizIdeaMessage>, 'transport'> & {
   path: string; // "/ideate/chat"
-  initialMessages: AeryUIMessage[];
+  initialMessages: NewQuizIdeaMessage[];
   sendAutomaticallyWhenToolCallCompleted?: boolean;
 };
 
-export function useAeryChat({
+export function useNewQuizIdeaChat({
   path,
   initialMessages,
   sendAutomaticallyWhenToolCallCompleted = false,
   ...opts
-}: AeryChatOptions): UseChatHelpers<AeryUIMessage> & {
+}: AeryChatOptions): UseChatHelpers<NewQuizIdeaMessage> & {
   ready: boolean;
   /** find the choices for a given assistant message */
   getChoiceState: (messageId: string) =>
@@ -58,7 +69,7 @@ export function useAeryChat({
     ? lastAssistantMessageIsCompleteWithToolCalls
     : undefined;
 
-  const chat = useChat<AeryUIMessage>({
+  const chat = useChat<NewQuizIdeaMessage>({
     ...opts,
     transport,
     messages: initialMessages ?? [],

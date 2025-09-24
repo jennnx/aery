@@ -31,7 +31,7 @@
     "@ai-sdk/provider-utils": "^3.0.9",
     "@openrouter/ai-sdk-provider": "latest",
     "@types/node": "^22.16.0",
-    "ai": "^5.0.14",
+    "ai": "^5.0.51",
     "eslint": "^9.20.1",
     "typescript": "5.7.3",
     "zod": "^3.25.76"

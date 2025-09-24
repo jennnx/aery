@@ -1,4 +1,4 @@
-import { AIClient } from '@aery/ai';
+import { createToolSet } from '@aery/ai';
 import {
   classifyBusinessProfilePrompt,
   summarizeBusinessProfilePrompt,
@@ -11,6 +11,8 @@ import {
   businessCategorySchema,
   businessCategorySlugValidator,
 } from './constants';
+import { ai } from '../lib/ai';
+import { generateText } from 'ai';
 
 export const classifyBusinessProfile = internalAction({
   args: {
@@ -20,16 +22,10 @@ export const classifyBusinessProfile = internalAction({
   handler: async (_ctx, args): Promise<BusinessCategory['slug']> => {
     const { name, websiteUrl } = args;
 
-    const ai = new AIClient({
-      apiKey: process.env.OPENROUTER_API_KEY!,
-    });
-
-    const response = await ai.generate({
+    const response = await generateText({
+      model: ai.defaultModel(),
       prompt: classifyBusinessProfilePrompt(name, websiteUrl),
-      tools: {
-        fetch: true,
-        search: true,
-      },
+      tools: createToolSet({ fetch: true, search: true }),
     });
 
     const { text } = response;
@@ -49,15 +45,12 @@ export const researchBusinessProfile = internalAction({
   handler: async (_ctx, args): Promise<string> => {
     const { name, websiteUrl, category } = args;
 
-    const ai = new AIClient({ apiKey: process.env.OPENROUTER_API_KEY! });
-    const response = await ai.generate({
+    const response = await generateText({
+      model: ai.defaultModel(),
       system:
         'You are a business profile researcher. You thoroughly research the web about a business, and synthesized together with your expertise, return a thorough business report.',
       prompt: buildWebSearchAgentPrompt(name, websiteUrl, category),
-      tools: {
-        fetch: true,
-        search: true,
-      },
+      tools: createToolSet({ fetch: true, search: true }),
     });
 
     return response.text;
@@ -68,11 +61,11 @@ export const summarizeBusinessProfile = internalAction({
   args: {
     research: v.string(),
   },
-  handler: async (ctx, args) => {
+  handler: async (_, args) => {
     const { research } = args;
 
-    const ai = new AIClient({ apiKey: process.env.OPENROUTER_API_KEY! });
-    const response = await ai.generate({
+    const response = await generateText({
+      model: ai.defaultModel(),
       prompt: summarizeBusinessProfilePrompt(research),
     });
 
