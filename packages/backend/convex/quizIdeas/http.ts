@@ -1,13 +1,24 @@
-import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
+import {
+  Experimental_Agent as Agent,
+  convertToModelMessages,
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+} from 'ai';
 import { includeContext } from '../lib/ui_context';
 
 import type { UIMessage } from 'ai';
 import { httpAction } from '../_generated/server';
 import { createChatModel } from '@aery/ai';
 import { api } from '../_generated/api';
-import { createQuizFromDetailsTool } from './tools';
+import {
+  CREATE_MULTIPLE_CHOICE_MESSAGE_TOOL_NAME,
+  createQuizFromDetailsTool,
+  createQuizIdeationChooseGoalMessageTool,
+} from './tools';
 import type { OpenRouterProviderOptions } from '@aery/ai';
 import { yesIdeaPrompt } from './prompts';
+import { cors } from '../utils/cors';
+import { AeryUIMessage } from '@aery/types/ai';
 
 type ConversationRoute = 'needsRouting' | 'hasIdea' | 'noIdea';
 
@@ -15,23 +26,19 @@ const hasIdeaAgent = new Agent({
   model: createChatModel({ apiKey: process.env.OPENROUTER_API_KEY! }),
   system: yesIdeaPrompt(),
   tools: {
-    createQuizFromDetails: createQuizFromDetailsTool,
+    createQuizFromDetailsTool,
   },
 });
 
-const noIdeaAgent = new Agent({
-  model: createChatModel({ apiKey: process.env.OPENROUTER_API_KEY! }),
-  system: `You are Aery's supportive assistant. The creator doesn't have a quiz idea yet.
-Respond with a concise, empathetic note encouraging them to return once inspiration strikes and optionally offer one actionable suggestion for finding ideas.
-Keep the reply to at most two short sentences. Make sure to clarify that you cannot help with brainstorming.`,
-});
-
-const routingAgent = new Agent({
-  model: createChatModel({ apiKey: process.env.OPENROUTER_API_KEY! }),
-  system: `You are the routing guard for Aery's quiz ideation chat.
-Kindly remind the creator to answer whether they already have a quiz idea or need help brainstorming by choosing one of the provided options.
-Do not advance the conversation until they respond to that question.`,
-});
+// Unfortunately as of Sep 23 2025, the agent does not support adding custom data to the stream.
+// For this use case wee will instead use streamText()
+// const noIdeaAgent = new Agent({
+//   model: createChatModel({ apiKey: process.env.OPENROUTER_API_KEY! }),
+//   system: ``,
+//   tools: {
+//     createQuizIdeationChooseGoalMessageTool,
+//   },
+// });
 
 function extractUserText(message: UIMessage): string {
   if (!('parts' in message) || !Array.isArray(message.parts)) return '';
@@ -77,7 +84,48 @@ function determineRoute(messages: ReadonlyArray<UIMessage>): ConversationRoute {
     return 'noIdea';
   }
 
-  return 'needsRouting';
+  throw new Error('Invalid route');
+}
+
+function streamHasIdeaAgent(
+  incomingMessages: UIMessage[]
+): Response | Promise<Response> {
+  const baseResponse = hasIdeaAgent.stream({
+    messages: convertToModelMessages(includeContext(incomingMessages)),
+    providerOptions: {
+      reasoning: {
+        effort: 'low',
+      },
+    } satisfies OpenRouterProviderOptions,
+  });
+
+  const uiResponse = baseResponse.toUIMessageStreamResponse();
+  const headers = cors(uiResponse.headers);
+  return new Response(uiResponse.body, {
+    status: uiResponse.status,
+    headers,
+  });
+}
+
+function streamNoIdeaAgent(incomingMessages: UIMessage[]) {
+  const stream = createUIMessageStream<AeryUIMessage>({
+    execute: async ({ writer }) => {
+      const baseResponse = noIdeaAgent.stream({
+        messages: convertToModelMessages(includeContext(incomingMessages)),
+        providerOptions: {
+          reasoning: {
+            effort: 'medium',
+          },
+        } satisfies OpenRouterProviderOptions,
+      });
+
+      writer.merge(baseResponse.toUIMessageStream());
+    },
+  });
+
+  return createUIMessageStreamResponse({
+    stream,
+  });
 }
 
 export const streamIdeationChat = httpAction(async (ctx, request) => {
@@ -90,29 +138,11 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
 
   const route = determineRoute(incomingMessages);
 
-  const agent =
-    route === 'hasIdea'
-      ? hasIdeaAgent
-      : route === 'noIdea'
-        ? noIdeaAgent
-        : routingAgent;
-
-  const baseResponse = agent.stream({
-    messages: convertToModelMessages(includeContext(incomingMessages)),
-    providerOptions: {
-      reasoning: {
-        effort: 'low',
-      },
-    } satisfies OpenRouterProviderOptions,
-  });
-
-  const uiResponse = baseResponse.toUIMessageStreamResponse();
-  const headers = new Headers(uiResponse.headers);
-  headers.set('Access-Control-Allow-Origin', process.env.CLIENT_ORIGIN!);
-  headers.set('Access-Control-Allow-Credentials', 'true');
-  headers.set('Vary', 'origin');
-  return new Response(uiResponse.body, {
-    status: uiResponse.status,
-    headers,
-  });
+  if (route === 'hasIdea') {
+    return streamHasIdeaAgent(incomingMessages);
+  } else if (route === 'noIdea') {
+    return streamNoIdeaAgent(incomingMessages);
+  } else {
+    throw new Error('Invalid route');
+  }
 });
