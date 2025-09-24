@@ -13,9 +13,7 @@ interface CommonMessageProps {
   assistantLogoSrc?: string;
 }
 
-interface UserMessageProps extends CommonMessageProps {
-  userName: string;
-}
+type UserMessageProps = CommonMessageProps;
 
 export const UserMessage: React.FC<UserMessageProps> = ({
   message,

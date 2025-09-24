@@ -3,11 +3,7 @@ import {
   ConversationContent,
   ConversationScrollButton,
 } from '@aery/ui/components/ai-elements/conversation';
-import {
-  AssistantMessage,
-  UserMessage,
-} from '@aery/quiz-ui/components/message';
-import { MultipleChoiceOptions } from '@aery/quiz-ui/components/multiple-choice-options';
+import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { useCallback, useRef, useState } from 'react';
 import type { AeryUIMessage } from '@aery/types/ai';
 import { createChoiceMessage } from '@aery/types/ai';
@@ -17,7 +13,7 @@ import { Loader } from '@aery/ui/components/loader';
 import { NewQuizInput } from './new-quiz-input';
 import { useLatestChoiceContext } from './use-latest-choice-context';
 import { useAeryChat } from '@/hooks/use-aery-chat';
-import { renderMessageContent } from '@/lib/chat-message-utils';
+import { renderMessage } from '@/lib/message-renderers/render-message';
 
 const INTRO_MESSAGE =
   "Hey, let's get your new quiz rolling. First question — do you already have a specific quiz idea in mind?";
@@ -83,54 +79,35 @@ export function NewQuizChatContainer() {
         <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
           <>
             {messages.map(message => {
-              const content = renderMessageContent(message);
               const choiceState = getChoiceState(message.id);
-              const choices = choiceState?.options ?? [];
               const isLastMessage =
                 messages[messages.length - 1]?.id === message.id;
-              const selectedOptionId = choiceState?.selectedOptionId;
-
               if (message.role === 'assistant') {
+                const options = choiceState?.options ?? [];
+                const selectedOptionId = choiceState?.selectedOptionId;
                 return (
                   <div key={message.id}>
-                    <AssistantMessage
-                      messageContentClassName="mt-1"
-                      message={content}
-                      assistantLogoSrc="/aery_logo.webp"
-                    />
-                    {message?.ui?.type === 'choices' && (
-                      <MultipleChoiceOptions
-                        messageId={message.id}
-                        options={choices}
-                        disabled={status !== 'ready' || !isLastMessage}
-                        selectedOptionId={selectedOptionId}
-                        className="ml-11 max-w-[90%]"
-                        onOptionClick={optionId => {
-                          resetInput();
-                          void answerChoice({
-                            messageId: message.id,
-                            optionId,
-                          });
-                        }}
-                      />
-                    )}
-                    {message?.ui?.type === 'choices' &&
-                      message?.ui?.allowCustomInput !== true && (
-                        <div className="text-muted-foreground mt-2 ml-14 max-w-[90%] text-xs">
-                          Please choose from one of the options above.
-                        </div>
-                      )}
+                    {renderMessage(message, {
+                      messageContentClassName: 'mt-1',
+                      assistantLogoSrc: '/aery_logo.webp',
+                      messageId: message.id,
+                      options,
+                      disabled: status !== 'ready' || !isLastMessage,
+                      selectedOptionId,
+                      allowCustomInput: choiceState?.allowCustomInput,
+                      onOptionClick: optionId => {
+                        resetInput();
+                        void answerChoice({
+                          messageId: message.id,
+                          optionId,
+                        });
+                      },
+                    })}
                   </div>
                 );
               }
 
-              return (
-                <UserMessage
-                  key={message.id}
-                  message={content}
-                  userName="You"
-                />
-              );
+              return <>{renderMessage(message)}</>;
             })}
             {status === 'submitted' && (
               <AssistantMessage
