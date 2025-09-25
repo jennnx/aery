@@ -1,4 +1,4 @@
-import { createToolSet } from '@aery/ai';
+import { tools } from '../lib/ai';
 import {
   classifyBusinessProfilePrompt,
   summarizeBusinessProfilePrompt,
@@ -25,7 +25,8 @@ export const classifyBusinessProfile = internalAction({
     const response = await generateText({
       model: ai.defaultModel(),
       prompt: classifyBusinessProfilePrompt(name, websiteUrl),
-      tools: createToolSet({ fetch: true, search: true }),
+      // Tools are centrally instantiated in lib/ai.ts with EXA key bound
+      tools,
     });
 
     const { text } = response;
@@ -50,7 +51,7 @@ export const researchBusinessProfile = internalAction({
       system:
         'You are a business profile researcher. You thoroughly research the web about a business, and synthesized together with your expertise, return a thorough business report.',
       prompt: buildWebSearchAgentPrompt(name, websiteUrl, category),
-      tools: createToolSet({ fetch: true, search: true }),
+      tools,
     });
 
     return response.text;

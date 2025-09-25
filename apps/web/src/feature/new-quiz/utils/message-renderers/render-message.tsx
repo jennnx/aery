@@ -1,16 +1,11 @@
 import type { ReactNode } from 'react';
 import type { NewQuizIdeaMessage } from '../../hooks/use-create-new-quiz-idea-chat';
-
-import {
-  renderUserMessage,
-  type UserMessageRenderOptions,
-} from './render-user-message';
+import { renderUserMessage, type UserMessageRenderOptions } from '@aery/ai/ui';
 import {
   renderAssistantMessage,
   type AssistantTextRenderOptions,
-  type ConfirmCreateQuizRenderOptions,
-  type AssistantMultipleChoiceRenderOptions,
-} from './render-assistant-message';
+} from '@aery/ai/ui';
+import type { AssistantMultipleChoiceRenderOptions } from '@aery/ai/ui';
 
 /**
  * Entry point message renderer that delegates by role.
@@ -20,7 +15,6 @@ export function renderMessage(
   options?:
     | UserMessageRenderOptions
     | AssistantTextRenderOptions
-    | ConfirmCreateQuizRenderOptions
     | AssistantMultipleChoiceRenderOptions
 ): ReactNode {
   if (message.role === 'user')

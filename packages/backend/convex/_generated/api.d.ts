@@ -10,6 +10,7 @@
 
 import type * as businessProfiles_actions from "../businessProfiles/actions.js";
 import type * as businessProfiles_constants from "../businessProfiles/constants.js";
+import type * as businessProfiles_http from "../businessProfiles/http.js";
 import type * as businessProfiles_mutations from "../businessProfiles/mutations.js";
 import type * as businessProfiles_prompts from "../businessProfiles/prompts.js";
 import type * as businessProfiles_queries from "../businessProfiles/queries.js";
@@ -62,6 +63,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   "businessProfiles/actions": typeof businessProfiles_actions;
   "businessProfiles/constants": typeof businessProfiles_constants;
+  "businessProfiles/http": typeof businessProfiles_http;
   "businessProfiles/mutations": typeof businessProfiles_mutations;
   "businessProfiles/prompts": typeof businessProfiles_prompts;
   "businessProfiles/queries": typeof businessProfiles_queries;

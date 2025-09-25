@@ -12,6 +12,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./ui": {
+      "types": "./src/ui/index.ts",
+      "default": "./src/ui/index.ts"
     }
   },
   "types": "./src/index.ts",
@@ -31,12 +35,18 @@
     "@ai-sdk/provider-utils": "^3.0.9",
     "@openrouter/ai-sdk-provider": "latest",
     "@types/node": "^22.16.0",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
     "ai": "^5.0.51",
     "eslint": "^9.20.1",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
     "typescript": "5.7.3",
     "zod": "^3.25.76"
   },
   "dependencies": {
+    "@aery/quiz-ui": "workspace:*",
+    "@aery/ui": "workspace:*",
     "exa-js": "^1.9.3"
   }
 }

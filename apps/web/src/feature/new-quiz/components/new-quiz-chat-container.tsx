@@ -10,8 +10,15 @@ import { Loader } from '@aery/ui/components/loader';
 
 import { NewQuizInput } from './new-quiz-input';
 import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
-import { renderMessage } from '../utils/message-renderers/render-message';
+import { renderMessage } from '@aery/ai/ui';
 import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
+import {
+  shouldBlockInput,
+  shouldAllowSubmit,
+  getCurrentMultipleChoiceTool,
+  ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
+  ruleBlockInputWhenCreateQuizConfirmVisible,
+} from '@aery/ai';
 
 export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
@@ -23,69 +30,66 @@ export function NewQuizChatContainer() {
 
   const { messages, sendMessage, addToolResult, status, ready } =
     useNewQuizIdeaChat({
-      path: '/ideate/chat',
       initialMessages,
-      sendAutomaticallyWhenToolCallCompleted: true,
     });
 
   const resetInput = useCallback(() => setInputValue(''), []);
 
-  const getCurrentMultipleChoiceTool = useCallback(() => {
-    const last = messages.at(-1);
-    if (!last || last.role !== 'assistant') return undefined;
-    const parts = last.parts ?? [];
-    const part = parts.find(
-      p =>
-        p.type === 'tool-createMultipleChoiceMessageTool' &&
-        p.state === 'input-available'
-    );
-    if (!part) return undefined;
-    const allow = Boolean(
-      (part.input as { allowCustomInput?: boolean } | undefined)
-        ?.allowCustomInput
-    );
-    return { toolCallId: part.toolCallId, allowCustomInput: allow };
+  const currentMultipleChoiceTool = useMemo(() => {
+    return getCurrentMultipleChoiceTool(messages);
   }, [messages]);
 
   const handleSubmit = useCallback(async () => {
-    if (!inputValue.trim()) {
-      return;
-    }
+    const submitDecision = shouldAllowSubmit(
+      { messages, input: inputValue },
+      []
+    );
+    if (!submitDecision.ok) return;
 
-    const current = getCurrentMultipleChoiceTool();
-    if (current?.allowCustomInput) {
+    if (currentMultipleChoiceTool != null) {
+      if (!currentMultipleChoiceTool.input?.allowCustomInput) {
+        return;
+      }
+
       addToolResult({
         tool: 'createMultipleChoiceMessageTool',
-        toolCallId: current.toolCallId,
+        toolCallId: currentMultipleChoiceTool.toolCallId,
         output: { chosenOption: null, customInput: inputValue.trim() },
       });
       resetInput();
-      if (ready) {
-        promptInputRef.current?.focus();
-      }
+      if (ready) promptInputRef.current?.focus();
       return;
     }
 
     await sendMessage({ text: inputValue });
     resetInput();
-
-    // Re-focus after submission if input is ready
-    if (ready) {
-      promptInputRef.current?.focus();
-    }
+    if (ready) promptInputRef.current?.focus();
   }, [
+    messages,
     inputValue,
+    sendMessage,
     addToolResult,
     resetInput,
-    sendMessage,
     ready,
-    getCurrentMultipleChoiceTool,
+    currentMultipleChoiceTool,
   ]);
 
-  /** Disable input if latest assistant message exposes choices and custom input isn't allowed */
-  const currentMCTool = getCurrentMultipleChoiceTool();
-  const inputDisabled =
-    !ready || (currentMCTool && currentMCTool.allowCustomInput === false);
+  /** Disable input via shared policies */
+  const inputBlocked = useMemo(
+    () =>
+      !ready ||
+      shouldBlockInput(
+        {
+          messages,
+        },
+        [
+          ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
+          ruleBlockInputWhenCreateQuizConfirmVisible,
+        ]
+      ),
+    [messages, ready]
+  );
+  const inputDisabled = inputBlocked;
 
   const onChoiceSelect = useCallback(
     ({
@@ -116,7 +120,6 @@ export function NewQuizChatContainer() {
                 {renderMessage(message, {
                   messageContentClassName: 'mt-1',
                   assistantLogoSrc: '/aery_logo.webp',
-                  disabled: status !== 'ready',
                   onMultipleChoiceSelect: onChoiceSelect,
                 })}
               </div>

@@ -6,25 +6,21 @@ import {
 } from '@ai-sdk/react';
 import { useAuth } from '@workos-inc/authkit-react';
 
-import { createAuthedChatTransport } from '../utils/chat-transport';
+import { createAuthedChatTransport } from '@aery/ai';
 import {
   lastAssistantMessageIsCompleteWithToolCalls,
   type UIMessage,
 } from 'ai';
-import type { CreateQuizFlowToolSet } from '@aery/backend/types';
+import type { QuizIdeasToolSet } from '@aery/backend/types';
 
-export type NewQuizIdeaMessage = UIMessage<never, never, CreateQuizFlowToolSet>;
+export type NewQuizIdeaMessage = UIMessage<never, never, QuizIdeasToolSet>;
 
 type AeryChatOptions = Omit<UseChatOptions<NewQuizIdeaMessage>, 'transport'> & {
-  path: string; // "/ideate/chat"
   initialMessages: NewQuizIdeaMessage[];
-  sendAutomaticallyWhenToolCallCompleted?: boolean;
 };
 
 export function useNewQuizIdeaChat({
-  path,
   initialMessages,
-  sendAutomaticallyWhenToolCallCompleted = false,
   ...opts
 }: AeryChatOptions): UseChatHelpers<NewQuizIdeaMessage> & {
   ready: boolean;
@@ -38,15 +34,13 @@ export function useNewQuizIdeaChat({
     () =>
       createAuthedChatTransport({
         baseUrl: base,
-        path,
+        path: '/ideate/chat',
         getAccessToken,
       }),
-    [base, path, getAccessToken]
+    [base, getAccessToken]
   );
 
-  const sendAutomaticallyWhen = sendAutomaticallyWhenToolCallCompleted
-    ? lastAssistantMessageIsCompleteWithToolCalls
-    : undefined;
+  const sendAutomaticallyWhen = lastAssistantMessageIsCompleteWithToolCalls;
 
   const chat = useChat<NewQuizIdeaMessage>({
     ...opts,

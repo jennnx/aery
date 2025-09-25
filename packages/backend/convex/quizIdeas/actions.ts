@@ -6,7 +6,8 @@ import {
   createResearchPackFetcherPrompt,
   createIdeateQuizPrompt,
 } from './prompts';
-import { createToolSet, type OpenRouterProviderOptions } from '@aery/ai';
+import { type OpenRouterProviderOptions } from '@aery/ai';
+import { tools } from '../lib/ai';
 import type { Doc } from '../_generated/dataModel';
 import { generateObject, generateText } from 'ai';
 import { ai } from '../lib/ai';
@@ -128,10 +129,7 @@ export const ideateQuiz = zInternalAction({
       model: ai.defaultModel(),
       prompt,
       temperature: 0.8,
-      tools: createToolSet({
-        fetch: true,
-        search: true,
-      }),
+      tools,
       providerOptions: {
         openrouter: {
           user: args.workosUserId,

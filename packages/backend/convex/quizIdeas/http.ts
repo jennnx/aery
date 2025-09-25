@@ -4,42 +4,29 @@ import { includeContext } from '../lib/ui_context';
 import type { UIMessage } from 'ai';
 import { httpAction } from '../_generated/server';
 import { api } from '../_generated/api';
-import {
-  createQuizFromDetailsTool,
-  createMultipleChoiceMessageTool,
-} from './tools';
+import { QuizIdeasToolSet } from './tools';
 import { noIdeaPrompt, yesIdeaPrompt } from './prompts';
 import { cors } from '../utils/cors';
 import { ai } from '../lib/ai';
 import { type OpenRouterProviderOptions } from '@aery/ai';
-import { type InferUITools } from 'ai';
+import { createQuizIdeasToolSet } from './tools';
 
 type ConversationRoute = 'needsRouting' | 'hasIdea' | 'noIdea';
-export type CreateQuizFlowToolSet = InferUITools<typeof createQuizFlowToolSet>;
-
-export const createQuizFlowToolSet = {
-  createQuizFromDetailsTool,
-  createMultipleChoiceMessageTool,
-};
 
 const hasIdeaAgent = new Agent({
   model: ai.defaultModel(),
   system: yesIdeaPrompt(),
-  tools: {
-    createQuizFromDetailsTool,
-  },
+  tools: createQuizIdeasToolSet,
 });
 
 const noIdeaAgent = new Agent({
   model: ai.defaultModel(),
   system: noIdeaPrompt(),
-  tools: {
-    createMultipleChoiceMessageTool,
-  },
+  tools: createQuizIdeasToolSet,
 });
 
 function determineRoute(
-  messages: ReadonlyArray<UIMessage<never, never, CreateQuizFlowToolSet>>
+  messages: ReadonlyArray<UIMessage<never, never, QuizIdeasToolSet>>
 ): ConversationRoute {
   const message = messages.at(0);
   if (!message) {
@@ -47,7 +34,7 @@ function determineRoute(
   }
 
   const userAnswer = message.parts?.find(
-    p => p.type === 'tool-createMultipleChoiceMessageTool'
+    p => p.type === `tool-createMultipleChoiceMessageTool`
   )?.output?.chosenOption;
 
   if (!userAnswer) {
@@ -68,7 +55,7 @@ function determineRoute(
 }
 
 function streamHasIdeaAgent(
-  incomingMessages: UIMessage<never, never, CreateQuizFlowToolSet>[],
+  incomingMessages: UIMessage<never, never, QuizIdeasToolSet>[],
   userId: string
 ): Response | Promise<Response> {
   const responseStream = hasIdeaAgent
@@ -93,7 +80,7 @@ function streamHasIdeaAgent(
 }
 
 function streamNoIdeaAgent(
-  incomingMessages: UIMessage<never, never, CreateQuizFlowToolSet>[],
+  incomingMessages: UIMessage<never, never, QuizIdeasToolSet>[],
   userId: string
 ): Response {
   const responseStream = noIdeaAgent
@@ -121,7 +108,7 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
 
   const {
     messages: incomingMessages,
-  }: { messages: UIMessage<never, never, CreateQuizFlowToolSet>[] } =
+  }: { messages: UIMessage<never, never, QuizIdeasToolSet>[] } =
     await request.json();
 
   const route = determineRoute(incomingMessages);

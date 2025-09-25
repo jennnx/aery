@@ -14,6 +14,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aery/ai": "workspace:*",
     "@aery/backend": "workspace:*",
     "@aery/quiz-ui": "workspace:*",
     "@aery/types": "workspace:*",

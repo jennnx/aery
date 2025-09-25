@@ -1,5 +1,24 @@
+// Root exports intentionally exclude UI/JSX modules so backend packages can
+// depend on this entry without enabling JSX in their tsconfig. UI renderers
+// live under the subpath export `@aery/ai/ui`.
 export { AIClient } from './lib/ai-client';
-export { fetchTool } from './tools/fetch';
-export { searchTool } from './tools/search';
 export { createToolSet } from './tools/toolset';
+export { createFetchTool } from './tools/fetch';
+export { createSearchTool } from './tools/search';
+export {
+  createMultipleChoiceMessageTool,
+  createMultipleChoiceMessageToolName,
+  getCurrentMultipleChoiceToolPart as getCurrentMultipleChoiceTool,
+  ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
+} from './tools/multiple-choice';
+export {
+  createQuizFromDetailsTool,
+  createQuizFromDetailsToolName,
+} from './tools/new-quiz/confirm-create-chat';
+export { ruleBlockInputWhenCreateQuizConfirmVisible } from './tools/new-quiz/confirm-create-chat';
 export type { OpenRouterProviderOptions } from '@openrouter/ai-sdk-provider';
+export { createAuthedChatTransport } from './client/create-authed-chat-transport';
+export * from './utils';
+export * from './policies/types';
+export * from './policies/input-policy';
+export * from './policies/submit-policy';

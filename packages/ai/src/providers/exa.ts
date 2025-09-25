@@ -1,9 +1,7 @@
 import Exa from 'exa-js';
 
-const apiKey = process.env.EXA_API_KEY;
-
-if (!apiKey) {
-  throw new Error('EXA_API_KEY is not set');
+// Browser-safe provider; callers pass the key explicitly from backend config.
+export function createExaClient(apiKey: string): Exa {
+  if (!apiKey) throw new Error('EXA_API_KEY is not set');
+  return new Exa(apiKey);
 }
-
-export const exa = new Exa(apiKey);
