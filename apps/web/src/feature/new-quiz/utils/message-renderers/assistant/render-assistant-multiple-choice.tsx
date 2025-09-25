@@ -39,11 +39,7 @@ export function renderAssistantMultipleChoiceToolPart(
       );
     }
     case 'input-available': {
-      const input = part.input as {
-        message?: string;
-        options?: Array<{ label: string; letter: string }>;
-        allowCustomInput?: boolean;
-      };
+      const input = part.input;
       const opts = (input?.options ?? []).map(opt => ({
         id: opt.label,
         label: opt.label,
@@ -76,13 +72,8 @@ export function renderAssistantMultipleChoiceToolPart(
       );
     }
     case 'output-available': {
-      const input = part.input as {
-        message?: string;
-        options?: Array<{ label: string; letter: string }>;
-      };
-      const output = part.output as
-        | { chosenOption?: string | null }
-        | undefined;
+      const input = part.input;
+      const output = part.output;
       const opts = (input?.options ?? []).map(opt => ({
         id: opt.label,
         label: opt.label,
@@ -107,7 +98,10 @@ export function renderAssistantMultipleChoiceToolPart(
             onOptionClick={() => {}}
           />
           {/* Display the user's selection as a message */}
-          <UserMessage message={output?.chosenOption} messageClassName="my-4" />
+          <UserMessage
+            message={output?.chosenOption || output?.customInput}
+            messageClassName="my-4"
+          />
         </div>
       );
     }

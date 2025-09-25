@@ -6,7 +6,6 @@ import { httpAction } from '../_generated/server';
 import { api } from '../_generated/api';
 import {
   createQuizFromDetailsTool,
-  createQuizIdeationChooseGoalMessageTool,
   createMultipleChoiceMessageTool,
 } from './tools';
 import { noIdeaPrompt, yesIdeaPrompt } from './prompts';
@@ -20,7 +19,6 @@ export type CreateQuizFlowToolSet = InferUITools<typeof createQuizFlowToolSet>;
 
 export const createQuizFlowToolSet = {
   createQuizFromDetailsTool,
-  createQuizIdeationChooseGoalMessageTool,
   createMultipleChoiceMessageTool,
 };
 
@@ -29,7 +27,6 @@ const hasIdeaAgent = new Agent({
   system: yesIdeaPrompt(),
   tools: {
     createQuizFromDetailsTool,
-    createMultipleChoiceMessageTool,
   },
 });
 
@@ -37,7 +34,6 @@ const noIdeaAgent = new Agent({
   model: ai.defaultModel(),
   system: noIdeaPrompt(),
   tools: {
-    createQuizIdeationChooseGoalMessageTool,
     createMultipleChoiceMessageTool,
   },
 });

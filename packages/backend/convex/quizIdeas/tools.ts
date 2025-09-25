@@ -56,13 +56,3 @@ export const createMultipleChoiceMessageTool = tool({
       ),
   }),
 });
-
-export const createQuizIdeationChooseGoalMessageTool = tool({
-  description:
-    'This tool displays a message to the user asking them to choose their primary goal for the quiz. Call this as the first tool call if the user indicate they do not have a quiz idea in mind.',
-  inputSchema: z.object({}),
-  outputSchema: z.object({
-    chosenOption: z.string().nullable().describe('The chosen option.'),
-    customInput: z.string().nullable().describe('The custom input.'),
-  }),
-});
