@@ -3,6 +3,7 @@ import App from '@/app';
 import AppLayout from '@/components/app-layout';
 import Home from '@/pages/home';
 import Profiles from '@/pages/profiles';
+import ProfilesNew from '@/pages/profiles-new';
 import Quizzes from '@/pages/quizzes';
 import Leads from '@/pages/leads';
 import SettingsPage from '@/pages/settings';
@@ -36,6 +37,11 @@ const router = createBrowserRouter([
                 path: 'profiles',
                 element: <Profiles />,
                 handle: { breadcrumb: 'Profiles' } as BreadcrumbHandle,
+              },
+              {
+                path: 'profiles/new',
+                element: <ProfilesNew />,
+                handle: { breadcrumb: 'New Profile' } as BreadcrumbHandle,
               },
               {
                 path: 'quizzes',
