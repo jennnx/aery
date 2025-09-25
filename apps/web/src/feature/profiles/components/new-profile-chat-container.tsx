@@ -4,7 +4,7 @@ import {
   ConversationScrollButton,
 } from '@aery/ui/components/ai-elements/conversation';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
 
@@ -66,11 +66,7 @@ export function NewProfileChatContainer() {
   }, [messages]);
 
   const handleSubmit = useCallback(async () => {
-    const submitDecision = shouldAllowSubmit(
-      { messages, input: inputValue },
-      []
-    );
-    if (!submitDecision.ok) return;
+    if (!shouldAllowSubmit({ messages, input: inputValue }, []).ok) return;
 
     // We are currently on a multiple choice message
     if (currentMultipleChoiceTool != null) {
@@ -87,24 +83,21 @@ export function NewProfileChatContainer() {
         output: { chosenOption: null, customInput: inputValue.trim() },
       });
       resetInput();
-      if (ready) promptInputRef.current?.focus();
       return;
     }
 
     await sendMessage({ text: inputValue });
     resetInput();
-    if (ready) promptInputRef.current?.focus();
   }, [
     messages,
     inputValue,
     sendMessage,
     addToolResult,
     resetInput,
-    ready,
     currentMultipleChoiceTool,
   ]);
 
-  const inputBlocked = useMemo(
+  const inputDisabled = useMemo(
     () =>
       !ready ||
       shouldBlockInput(
@@ -115,6 +108,12 @@ export function NewProfileChatContainer() {
       ),
     [messages, ready]
   );
+
+  useEffect(() => {
+    if (!inputDisabled && promptInputRef.current) {
+      promptInputRef.current.focus();
+    }
+  }, [inputDisabled]);
 
   return (
     <div className="flex h-full flex-col pb-8">
@@ -157,7 +156,7 @@ export function NewProfileChatContainer() {
         <NewQuizInput
           ref={promptInputRef}
           value={inputValue}
-          disabled={inputBlocked}
+          disabled={inputDisabled}
           onValueChange={setInputValue}
           onSubmit={handleSubmit}
         />

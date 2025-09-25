@@ -4,7 +4,7 @@ import {
   ConversationScrollButton,
 } from '@aery/ui/components/ai-elements/conversation';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
 
@@ -40,42 +40,37 @@ export function NewQuizChatContainer() {
   }, [messages]);
 
   const handleSubmit = useCallback(async () => {
-    const submitDecision = shouldAllowSubmit(
-      { messages, input: inputValue },
-      []
-    );
-    if (!submitDecision.ok) return;
+    if (!shouldAllowSubmit({ messages, input: inputValue }, []).ok) return;
 
     if (currentMultipleChoiceTool != null) {
       if (!currentMultipleChoiceTool.input?.allowCustomInput) {
         return;
       }
 
+      // If the active tool allows custom input, add the tool result
       addToolResult({
         tool: 'createMultipleChoiceMessageTool',
         toolCallId: currentMultipleChoiceTool.toolCallId,
         output: { chosenOption: null, customInput: inputValue.trim() },
       });
+
       resetInput();
-      if (ready) promptInputRef.current?.focus();
       return;
     }
 
     await sendMessage({ text: inputValue });
     resetInput();
-    if (ready) promptInputRef.current?.focus();
   }, [
     messages,
     inputValue,
     sendMessage,
     addToolResult,
     resetInput,
-    ready,
     currentMultipleChoiceTool,
   ]);
 
   /** Disable input via shared policies */
-  const inputBlocked = useMemo(
+  const inputDisabled = useMemo(
     () =>
       !ready ||
       shouldBlockInput(
@@ -89,7 +84,12 @@ export function NewQuizChatContainer() {
       ),
     [messages, ready]
   );
-  const inputDisabled = inputBlocked;
+
+  useEffect(() => {
+    if (!inputDisabled && promptInputRef.current) {
+      promptInputRef.current.focus();
+    }
+  }, [inputDisabled]);
 
   const onChoiceSelect = useCallback(
     ({
