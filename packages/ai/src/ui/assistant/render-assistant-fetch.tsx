@@ -1,13 +1,7 @@
 import type { ReactNode } from 'react';
 import type { UIMessage, UITools, UIMessagePart } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import {
-  Tool,
-  ToolContent,
-  ToolHeader,
-  ToolInput,
-  ToolOutput,
-} from '@aery/ui/components/ai-elements/tool';
+import { Tool, ToolHeader } from '@aery/ui/components/ai-elements/tool';
 import { isFetchToolPart } from '../../tools/fetch';
 
 export type AssistantFetchRenderOptions = {

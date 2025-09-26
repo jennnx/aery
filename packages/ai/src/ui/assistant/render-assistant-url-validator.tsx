@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, KeyboardEvent } from 'react';
 import type { UIMessage, UITools, UIMessagePart } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import {
@@ -11,7 +11,7 @@ import {
 import { Button } from '@aery/ui/components/button';
 import { Input } from '@aery/ui/components/input';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { isUrlValidatorPart } from '../../tools/profile/url-validator';
 
 export type AssistantUrlValidatorRenderOptions = {
@@ -67,6 +67,14 @@ function UrlValidatorCard(props: {
   const [value, setValue] = useState('');
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<'success' | 'error' | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!props.disabled && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [props.disabled]);
+
   const handleCheck = useCallback(async () => {
     if (props.disabled) return;
     try {
@@ -78,26 +86,49 @@ function UrlValidatorCard(props: {
     }
   }, [props, value]);
 
+  // Add onEnterSubmit: submit on Enter key
+  const handleInputKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLInputElement>) => {
+      if (
+        e.key === 'Enter' &&
+        !props.disabled &&
+        !checking &&
+        value.trim().length > 0
+      ) {
+        e.preventDefault();
+        handleCheck();
+      }
+    },
+    [props.disabled, checking, value, handleCheck]
+  );
+
+  const isSubmitDisabled =
+    props.disabled || checking || value.trim().length === 0;
+
   return (
     <div key={`${props.callId}-url-validator`}>
       <Card className="border-muted-foreground/20">
         <CardHeader>
-          <CardTitle>Business website URL</CardTitle>
+          <CardTitle className="font-semibold">Business website URL</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-2">
             <Input
+              ref={inputRef}
               value={value}
               onChange={e => setValue(e.target.value)}
-              placeholder={'tryaery.com'}
+              placeholder={props.disabled ? '' : 'tryaery.com'}
               disabled={props.disabled}
+              onKeyDown={handleInputKeyDown}
             />
-            <Button onClick={handleCheck} disabled={props.disabled || checking}>
-              Validate URL
-            </Button>
             {result === 'success' ? (
               <CheckCircle2 className="text-green-600" size={20} />
-            ) : result === 'error' ? (
+            ) : (
+              <Button onClick={handleCheck} disabled={isSubmitDisabled}>
+                Validate URL
+              </Button>
+            )}
+            {result === 'error' ? (
               <XCircle className="text-red-600" size={20} />
             ) : null}
           </div>

@@ -11,7 +11,7 @@ export function shouldBlockInput<Message extends UIMessage>(
 ): boolean {
   for (const rule of rules) {
     const decision = rule(ctx);
-    if (typeof decision === 'boolean') return decision;
+    if (decision) return decision;
   }
   return false;
 }
