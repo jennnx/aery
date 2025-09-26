@@ -4,13 +4,11 @@ import { Badge } from '@aery/ui/components/badge';
 import {
   Collapsible,
   CollapsibleContent,
-  CollapsibleTrigger,
 } from '@aery/ui/components/collapsible';
 import { cn } from '@aery/ui/lib/utils';
 import type { ToolUIPart } from 'ai';
 import {
   CheckCircleIcon,
-  ChevronDownIcon,
   CircleIcon,
   ClockIcon,
   WrenchIcon,

@@ -22,6 +22,7 @@ export {
   getCurrentUrlValidatorToolPart as getCurrentUrlValidatorTool,
   ruleBlockInputWhenUrlValidatorOpen,
   ruleBlockSubmitWhenUrlValidatorOpen,
+  createUrlCheckHandler,
 } from './tools/profile/url-validator';
 export {
   finishProfileFlowTool,

@@ -17,9 +17,9 @@ import {
   shouldBlockInput,
   shouldAllowSubmit,
   getCurrentMultipleChoiceTool,
-  ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
   ruleBlockInputWhenUrlValidatorOpen,
   ruleBlockSubmitWhenUrlValidatorOpen,
+  createUrlCheckHandler,
 } from '@aery/ai';
 
 export function NewProfileChatContainer() {
@@ -41,24 +41,14 @@ export function NewProfileChatContainer() {
   // Convex action: server URL existence check
   const checkUrlExists = useAction(api.businessProfiles.actions.checkUrlExists);
 
-  const normalizeUrl = useCallback((raw: string): string => {
-    const val = raw.trim();
-    if (!val) return '';
-    if (/^https?:\/\//i.test(val)) return val;
-    return `https://${val}`;
-  }, []);
-
-  const isValidUrl = useCallback(
-    (raw: string): boolean => {
-      const candidate = normalizeUrl(raw);
-      try {
-        new URL(candidate);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [normalizeUrl]
+  const onUrlCheck = useMemo(
+    () =>
+      createUrlCheckHandler({
+        addToolResult,
+        checkUrlExists,
+        onAfter: () => setInputValue(''),
+      }),
+    [addToolResult, checkUrlExists]
   );
 
   const resetInput = useCallback(() => setInputValue(''), []);
@@ -111,10 +101,7 @@ export function NewProfileChatContainer() {
         {
           messages,
         },
-        [
-          ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
-          ruleBlockInputWhenUrlValidatorOpen,
-        ]
+        [ruleBlockInputWhenUrlValidatorOpen]
       ),
     [messages, ready]
   );
@@ -134,57 +121,7 @@ export function NewProfileChatContainer() {
               <div key={message.id}>
                 {renderMessage(message, {
                   assistantLogoSrc: '/aery_logo.webp',
-                  onUrlCheck: async ({
-                    toolCallId,
-                    url,
-                  }: {
-                    toolCallId: string;
-                    url: string;
-                  }) => {
-                    const val = url?.trim();
-                    if (!val || !isValidUrl(val)) {
-                      addToolResult({
-                        tool: 'urlValidatorTool',
-                        toolCallId,
-                        output: {
-                          hasUrl: true,
-                          normalizedUrl: normalizeUrl(val ?? ''),
-                          exists: false,
-                          reason: 'invalid_url',
-                        },
-                      });
-                      resetInput();
-                      return false;
-                    }
-                    try {
-                      const res = await checkUrlExists({ url: val });
-                      addToolResult({
-                        tool: 'urlValidatorTool',
-                        toolCallId,
-                        output: {
-                          hasUrl: true,
-                          normalizedUrl: res.finalUrl,
-                          exists: !!res.exists,
-                          ...(res.exists ? {} : { reason: 'network_error' }),
-                        },
-                      });
-                      resetInput();
-                      return !!res.exists;
-                    } catch {
-                      addToolResult({
-                        tool: 'urlValidatorTool',
-                        toolCallId,
-                        output: {
-                          hasUrl: true,
-                          normalizedUrl: normalizeUrl(val),
-                          exists: false,
-                          reason: 'network_error',
-                        },
-                      });
-                      resetInput();
-                      return false;
-                    }
-                  },
+                  onUrlCheck,
                   onNoUrl: (toolCallId: string) => {
                     addToolResult({
                       tool: 'urlValidatorTool',

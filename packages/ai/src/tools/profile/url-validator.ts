@@ -66,3 +66,97 @@ export const ruleBlockSubmitWhenUrlValidatorOpen = <
   if (part?.state === 'input-available') return { ok: false };
   return { ok: true };
 };
+
+// URL Check Utils below
+type UrlExistsCheck = (args: { url: string }) => Promise<{
+  finalUrl: string;
+  exists: boolean;
+}>;
+
+type AddToolResultForUrlValidator = (args: {
+  tool: typeof urlValidatorToolName;
+  toolCallId: string;
+  output: {
+    hasUrl: boolean;
+    normalizedUrl: string | null;
+    exists?: boolean;
+    reason?: 'no_url' | 'invalid_url' | 'network_error';
+  };
+}) => void;
+
+const normalizeUrl = (raw: string): string => {
+  const val = raw.trim();
+  if (!val) return '';
+  if (/^https?:\/\//i.test(val)) return val;
+  return `https://${val}`;
+};
+
+const isValidUrl = (raw: string): boolean => {
+  const candidate = normalizeUrl(raw);
+  try {
+    new URL(candidate);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export function createUrlCheckHandler(deps: {
+  addToolResult: AddToolResultForUrlValidator;
+  checkUrlExists: UrlExistsCheck;
+  onAfter?: () => void;
+}) {
+  const { addToolResult, checkUrlExists, onAfter } = deps;
+  return async ({
+    toolCallId,
+    url,
+  }: {
+    toolCallId: string;
+    url: string;
+  }): Promise<boolean> => {
+    const val = (url ?? '').trim();
+    if (!val || !isValidUrl(val)) {
+      addToolResult({
+        tool: urlValidatorToolName,
+        toolCallId,
+        output: {
+          hasUrl: true,
+          normalizedUrl: normalizeUrl(val ?? ''),
+          exists: false,
+          reason: 'invalid_url',
+        },
+      });
+      onAfter?.();
+      return false;
+    }
+
+    try {
+      const res = await checkUrlExists({ url: val });
+      addToolResult({
+        tool: urlValidatorToolName,
+        toolCallId,
+        output: {
+          hasUrl: true,
+          normalizedUrl: res.finalUrl,
+          exists: !!res.exists,
+          ...(res.exists ? {} : { reason: 'network_error' }),
+        },
+      });
+      onAfter?.();
+      return !!res.exists;
+    } catch {
+      addToolResult({
+        tool: urlValidatorToolName,
+        toolCallId,
+        output: {
+          hasUrl: true,
+          normalizedUrl: normalizeUrl(val),
+          exists: false,
+          reason: 'network_error',
+        },
+      });
+      onAfter?.();
+      return false;
+    }
+  };
+}
