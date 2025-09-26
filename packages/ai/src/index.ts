@@ -23,6 +23,10 @@ export {
   ruleBlockInputWhenUrlValidatorOpen,
   ruleBlockSubmitWhenUrlValidatorOpen,
 } from './tools/profile/url-validator';
+export {
+  finishProfileFlowTool,
+  finishProfileFlowToolName,
+} from './tools/profile/finish-flow';
 export type { OpenRouterProviderOptions } from '@openrouter/ai-sdk-provider';
 export { createAuthedChatTransport } from './client/create-authed-chat-transport';
 export * from './utils';
