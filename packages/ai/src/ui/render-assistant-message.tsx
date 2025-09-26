@@ -8,16 +8,21 @@ import {
   renderAssistantMultipleChoiceToolPart,
   type AssistantMultipleChoiceRenderOptions,
 } from './assistant/render-assistant-multiple-choice';
+import {
+  renderAssistantUrlValidatorToolPart,
+  type AssistantUrlValidatorRenderOptions,
+} from './assistant/render-assistant-url-validator';
 
 export type AssistantRenderOptions =
   | AssistantTextRenderOptions
   | AssistantMultipleChoiceRenderOptions
+  | AssistantUrlValidatorRenderOptions
   | undefined;
 
 export type { AssistantTextRenderOptions } from './assistant/render-assistant-text';
 
 export function renderAssistantMessage<TOOLS extends UITools>(
-  message: UIMessage<never, never, TOOLS>,
+  message: UIMessage<unknown, never, TOOLS>,
   options?: AssistantRenderOptions
 ): ReactNode {
   if (message.role !== 'assistant') return null;
@@ -41,6 +46,14 @@ export function renderAssistantMessage<TOOLS extends UITools>(
           part,
           index,
           options as AssistantMultipleChoiceRenderOptions | undefined
+        );
+      }
+      case 'tool-urlValidatorTool': {
+        return renderAssistantUrlValidatorToolPart(
+          message,
+          part,
+          index,
+          options as AssistantUrlValidatorRenderOptions | undefined
         );
       }
       default: {

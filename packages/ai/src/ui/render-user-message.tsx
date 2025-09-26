@@ -8,7 +8,7 @@ export type UserMessageRenderOptions = {
 };
 
 export function renderUserMessage<TOOLS extends UITools>(
-  message: UIMessage<never, never, TOOLS>,
+  message: UIMessage<unknown, never, TOOLS>,
   options?: UserMessageRenderOptions
 ): ReactNode {
   if (message.role !== 'user') return null;

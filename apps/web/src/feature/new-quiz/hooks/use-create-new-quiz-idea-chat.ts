@@ -13,7 +13,7 @@ import {
 } from 'ai';
 import type { QuizIdeasToolSet } from '@aery/backend/types';
 
-export type NewQuizIdeaMessage = UIMessage<never, never, QuizIdeasToolSet>;
+export type NewQuizIdeaMessage = UIMessage<unknown, never, QuizIdeasToolSet>;
 
 type AeryChatOptions = Omit<UseChatOptions<NewQuizIdeaMessage>, 'transport'> & {
   initialMessages: NewQuizIdeaMessage[];

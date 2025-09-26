@@ -7,18 +7,21 @@ export type AssistantTextRenderOptions = {
   messageContentClassName?: string;
 };
 
+const getAssistantTextPart = (part: UIMessagePart<never, UITools>) => {
+  if (part.type !== 'text') return null;
+  return 'text' in part && typeof (part as { text?: unknown }).text === 'string'
+    ? (part as { text: string }).text
+    : '';
+};
+
 export function renderAssistantTextPart<TOOLS extends UITools>(
-  message: UIMessage<never, never, TOOLS>,
+  message: UIMessage<unknown, never, TOOLS>,
   part: UIMessagePart<never, TOOLS>,
   index: number,
   options?: AssistantTextRenderOptions
 ): ReactNode {
   if (message.role !== 'assistant') return null;
-  if (part.type !== 'text') return null;
-  const text =
-    'text' in part && typeof (part as { text?: unknown }).text === 'string'
-      ? (part as { text: string }).text
-      : '';
+  const text = getAssistantTextPart(part);
   if (!text) return null;
   return (
     <AssistantMessage

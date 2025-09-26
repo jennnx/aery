@@ -26,7 +26,7 @@ const noIdeaAgent = new Agent({
 });
 
 function determineRoute(
-  messages: ReadonlyArray<UIMessage<never, never, QuizIdeasToolSet>>
+  messages: ReadonlyArray<UIMessage<unknown, never, QuizIdeasToolSet>>
 ): ConversationRoute {
   const message = messages.at(0);
   if (!message) {
@@ -55,7 +55,7 @@ function determineRoute(
 }
 
 function streamHasIdeaAgent(
-  incomingMessages: UIMessage<never, never, QuizIdeasToolSet>[],
+  incomingMessages: UIMessage<unknown, never, QuizIdeasToolSet>[],
   userId: string
 ): Response | Promise<Response> {
   const responseStream = hasIdeaAgent
@@ -80,7 +80,7 @@ function streamHasIdeaAgent(
 }
 
 function streamNoIdeaAgent(
-  incomingMessages: UIMessage<never, never, QuizIdeasToolSet>[],
+  incomingMessages: UIMessage<unknown, never, QuizIdeasToolSet>[],
   userId: string
 ): Response {
   const responseStream = noIdeaAgent
@@ -108,7 +108,7 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
 
   const {
     messages: incomingMessages,
-  }: { messages: UIMessage<never, never, QuizIdeasToolSet>[] } =
+  }: { messages: UIMessage<unknown, never, QuizIdeasToolSet>[] } =
     await request.json();
 
   const route = determineRoute(incomingMessages);

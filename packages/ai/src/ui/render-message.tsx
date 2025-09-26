@@ -9,14 +9,27 @@ import {
   type AssistantTextRenderOptions,
 } from './render-assistant-message';
 import type { AssistantMultipleChoiceRenderOptions } from './assistant/render-assistant-multiple-choice';
+import type { AssistantUrlValidatorRenderOptions } from './assistant/render-assistant-url-validator';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const isHidden = (message: UIMessage<unknown, any, any>): boolean => {
+  if (!message?.metadata) return false;
+  return (
+    Object.hasOwn(message.metadata, 'hidden') &&
+    (message.metadata as { hidden?: boolean }).hidden === true
+  );
+};
 
 export function renderMessage<TOOLS extends UITools>(
-  message: UIMessage<never, never, TOOLS>,
+  message: UIMessage<unknown, never, TOOLS>,
   options?:
     | UserMessageRenderOptions
     | AssistantTextRenderOptions
     | AssistantMultipleChoiceRenderOptions
+    | AssistantUrlValidatorRenderOptions
 ): ReactNode {
+  if (isHidden(message)) return null;
+
   if (message.role === 'user')
     return renderUserMessage(message, options as UserMessageRenderOptions);
   if (message.role === 'assistant')

@@ -16,6 +16,13 @@ export {
   createQuizFromDetailsToolName,
 } from './tools/new-quiz/confirm-create-chat';
 export { ruleBlockInputWhenCreateQuizConfirmVisible } from './tools/new-quiz/confirm-create-chat';
+export {
+  urlValidatorTool,
+  urlValidatorToolName,
+  getCurrentUrlValidatorToolPart as getCurrentUrlValidatorTool,
+  ruleBlockInputWhenUrlValidatorOpen,
+  ruleBlockSubmitWhenUrlValidatorOpen,
+} from './tools/profile/url-validator';
 export type { OpenRouterProviderOptions } from '@openrouter/ai-sdk-provider';
 export { createAuthedChatTransport } from './client/create-authed-chat-transport';
 export * from './utils';

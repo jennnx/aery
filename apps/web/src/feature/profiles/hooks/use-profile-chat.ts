@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useAuth } from '@workos-inc/authkit-react';
 import {
   useChat,
@@ -10,13 +10,21 @@ import type { UIMessage } from 'ai';
 import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
 import type { ProfileFlowToolSet } from '@aery/backend/types';
 
-export type ProfileChatMessage = UIMessage<never, never, ProfileFlowToolSet>;
+type ProfileMessageMeta = {
+  hidden?: boolean;
+};
+
+export type ProfileChatMessage = UIMessage<
+  ProfileMessageMeta,
+  never,
+  ProfileFlowToolSet
+>;
 
 type ProfileChatOptions = Omit<
   UseChatOptions<ProfileChatMessage>,
   'transport'
 > & {
-  initialMessages: ProfileChatMessage[];
+  initialMessages?: ProfileChatMessage[];
 };
 
 export function useProfileChat({
@@ -24,6 +32,7 @@ export function useProfileChat({
   ...opts
 }: ProfileChatOptions): UseChatHelpers<ProfileChatMessage> & {
   ready: boolean;
+  onStart: () => void;
 } {
   const { getAccessToken, isLoading: authLoading } = useAuth();
 
@@ -49,5 +58,12 @@ export function useProfileChat({
 
   const ready = !authLoading && chat.status === 'ready';
 
-  return { ...chat, ready };
+  const onStart = useCallback(() => {
+    chat.sendMessage({
+      text: "Let's get started.",
+      metadata: { hidden: true },
+    });
+  }, [chat]);
+
+  return { ...chat, ready, onStart };
 }

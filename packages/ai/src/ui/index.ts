@@ -4,3 +4,4 @@ export * from './render-assistant-message';
 export * from './render-user-message';
 export * from './assistant/render-assistant-text';
 export * from './assistant/render-assistant-multiple-choice';
+export * from './assistant/render-assistant-url-validator';

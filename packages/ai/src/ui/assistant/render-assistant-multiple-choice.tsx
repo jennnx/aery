@@ -47,7 +47,7 @@ function toOptions(input: MCInputShape | undefined): Array<MCOption> {
 }
 
 export function renderAssistantMultipleChoiceToolPart<TOOLS extends UITools>(
-  message: UIMessage<never, never, TOOLS>,
+  message: UIMessage<unknown, never, TOOLS>,
   part: UIMessagePart<never, TOOLS>,
   index: number,
   options?: AssistantMultipleChoiceRenderOptions

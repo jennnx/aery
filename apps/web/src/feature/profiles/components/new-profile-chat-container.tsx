@@ -7,6 +7,8 @@ import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
+import { useAction } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
 
 import { NewQuizInput } from '@/feature/new-quiz/components/new-quiz-input';
 import { useProfileChat } from '../hooks/use-profile-chat';
@@ -16,48 +18,48 @@ import {
   shouldAllowSubmit,
   getCurrentMultipleChoiceTool,
   ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
+  ruleBlockInputWhenUrlValidatorOpen,
+  ruleBlockSubmitWhenUrlValidatorOpen,
 } from '@aery/ai';
 
 export function NewProfileChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
 
-  const initialMessages = useMemo(() => {
-    return [
-      {
-        id: 'profile-initial-message',
-        role: 'assistant' as const,
-        parts: [
-          {
-            type: 'text' as const,
-            text: "Let's get your new business profiled.",
-          },
-        ],
-      },
-      {
-        id: 'profile-url-request',
-        role: 'assistant' as const,
-        parts: [
-          {
-            type: 'tool-createMultipleChoiceMessageTool' as const,
-            toolCallId: 'profile-url-tool',
-            state: 'input-available' as const,
-            input: {
-              message:
-                'Please enter your business website URL, or choose an option below.',
-              options: [{ label: "I don't have one", letter: 'A' }],
-              allowCustomInput: true,
-            },
-          },
-        ],
-      },
-    ];
+  const { messages, sendMessage, addToolResult, status, ready, onStart } =
+    useProfileChat({});
+
+  const initialized = useRef(false);
+
+  useEffect(() => {
+    if (!initialized.current && ready && messages.length === 0) {
+      initialized.current = true;
+      onStart();
+    }
+  }, [ready, messages.length, onStart]);
+
+  // Convex action: server URL existence check
+  const checkUrlExists = useAction(api.businessProfiles.actions.checkUrlExists);
+
+  const normalizeUrl = useCallback((raw: string): string => {
+    const val = raw.trim();
+    if (!val) return '';
+    if (/^https?:\/\//i.test(val)) return val;
+    return `https://${val}`;
   }, []);
 
-  const { messages, sendMessage, addToolResult, status, ready } =
-    useProfileChat({
-      initialMessages,
-    });
+  const isValidUrl = useCallback(
+    (raw: string): boolean => {
+      const candidate = normalizeUrl(raw);
+      try {
+        new URL(candidate);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [normalizeUrl]
+  );
 
   const resetInput = useCallback(() => setInputValue(''), []);
 
@@ -66,7 +68,12 @@ export function NewProfileChatContainer() {
   }, [messages]);
 
   const handleSubmit = useCallback(async () => {
-    if (!shouldAllowSubmit({ messages, input: inputValue }, []).ok) return;
+    if (
+      !shouldAllowSubmit({ messages, input: inputValue }, [
+        ruleBlockSubmitWhenUrlValidatorOpen,
+      ]).ok
+    )
+      return;
 
     // We are currently on a multiple choice message
     if (currentMultipleChoiceTool != null) {
@@ -104,7 +111,10 @@ export function NewProfileChatContainer() {
         {
           messages,
         },
-        [ruleBlockInputWhenMultiChoiceDisallowsCustomInput]
+        [
+          ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
+          ruleBlockInputWhenUrlValidatorOpen,
+        ]
       ),
     [messages, ready]
   );
@@ -123,27 +133,77 @@ export function NewProfileChatContainer() {
             {messages.map(message => (
               <div key={message.id}>
                 {renderMessage(message, {
-                  messageContentClassName: 'mt-1',
                   assistantLogoSrc: '/aery_logo.webp',
-                  onMultipleChoiceSelect: ({
+                  onUrlCheck: async ({
                     toolCallId,
-                    optionLabel,
+                    url,
                   }: {
                     toolCallId: string;
-                    optionLabel: string;
-                  }) =>
+                    url: string;
+                  }) => {
+                    const val = url?.trim();
+                    if (!val || !isValidUrl(val)) {
+                      addToolResult({
+                        tool: 'urlValidatorTool',
+                        toolCallId,
+                        output: {
+                          hasUrl: true,
+                          normalizedUrl: normalizeUrl(val ?? ''),
+                          exists: false,
+                          reason: 'invalid_url',
+                        },
+                      });
+                      resetInput();
+                      return false;
+                    }
+                    try {
+                      const res = await checkUrlExists({ url: val });
+                      addToolResult({
+                        tool: 'urlValidatorTool',
+                        toolCallId,
+                        output: {
+                          hasUrl: true,
+                          normalizedUrl: res.finalUrl,
+                          exists: !!res.exists,
+                          ...(res.exists ? {} : { reason: 'network_error' }),
+                        },
+                      });
+                      resetInput();
+                      return !!res.exists;
+                    } catch {
+                      addToolResult({
+                        tool: 'urlValidatorTool',
+                        toolCallId,
+                        output: {
+                          hasUrl: true,
+                          normalizedUrl: normalizeUrl(val),
+                          exists: false,
+                          reason: 'network_error',
+                        },
+                      });
+                      resetInput();
+                      return false;
+                    }
+                  },
+                  onNoUrl: (toolCallId: string) => {
                     addToolResult({
-                      tool: 'createMultipleChoiceMessageTool',
+                      tool: 'urlValidatorTool',
                       toolCallId,
-                      output: { chosenOption: optionLabel, customInput: null },
-                    }),
+                      output: {
+                        hasUrl: false,
+                        normalizedUrl: null,
+                        reason: 'no_url',
+                      },
+                    });
+                    resetInput();
+                  },
                 })}
               </div>
             ))}
             {status === 'submitted' && (
               <AssistantMessage
                 messageContentClassName="mt-1"
-                message={<Loader variant="text-shimmer" text="Thinking" />}
+                message={<Loader variant="loading-dots" text="Thinking" />}
                 assistantLogoSrc="/aery_logo.webp"
               />
             )}
