@@ -134,6 +134,13 @@ export function NewProfileChatContainer() {
                     });
                     resetInput();
                   },
+                  onStartResearch: (toolCallId: string) => {
+                    addToolResult({
+                      tool: 'startResearchTool',
+                      toolCallId,
+                      output: { success: true },
+                    });
+                  },
                 })}
               </div>
             ))}

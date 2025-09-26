@@ -10,6 +10,7 @@ import {
 } from './render-assistant-message';
 import type { AssistantMultipleChoiceRenderOptions } from './assistant/render-assistant-multiple-choice';
 import type { AssistantUrlValidatorRenderOptions } from './assistant/render-assistant-url-validator';
+import type { AssistantStartResearchRenderOptions } from './assistant/render-assistant-start-research';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const isHidden = (message: UIMessage<unknown, any, any>): boolean => {
@@ -22,20 +23,16 @@ const isHidden = (message: UIMessage<unknown, any, any>): boolean => {
 
 export function renderMessage<TOOLS extends UITools>(
   message: UIMessage<unknown, never, TOOLS>,
-  options?:
-    | UserMessageRenderOptions
-    | AssistantTextRenderOptions
-    | AssistantMultipleChoiceRenderOptions
-    | AssistantUrlValidatorRenderOptions
+  options?: UserMessageRenderOptions &
+    AssistantTextRenderOptions &
+    AssistantMultipleChoiceRenderOptions &
+    AssistantUrlValidatorRenderOptions &
+    AssistantStartResearchRenderOptions
 ): ReactNode {
   if (isHidden(message)) return null;
 
-  if (message.role === 'user')
-    return renderUserMessage(message, options as UserMessageRenderOptions);
+  if (message.role === 'user') return renderUserMessage(message, options);
   if (message.role === 'assistant')
-    return renderAssistantMessage(
-      message,
-      options as AssistantTextRenderOptions
-    );
+    return renderAssistantMessage(message, options);
   return null;
 }

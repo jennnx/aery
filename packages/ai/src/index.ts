@@ -25,9 +25,9 @@ export {
   createUrlCheckHandler,
 } from './tools/profile/url-validator';
 export {
-  finishProfileFlowTool,
-  finishProfileFlowToolName,
-} from './tools/profile/finish-flow';
+  startResearchTool,
+  startResearchToolName,
+} from './tools/profile/start-research';
 export type { OpenRouterProviderOptions } from '@openrouter/ai-sdk-provider';
 export { createAuthedChatTransport } from './client/create-authed-chat-transport';
 export * from './utils';

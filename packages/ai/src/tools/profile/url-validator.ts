@@ -139,7 +139,7 @@ export function createUrlCheckHandler(deps: {
           hasUrl: true,
           normalizedUrl: res.finalUrl,
           exists: !!res.exists,
-          ...(res.exists ? {} : { reason: 'network_error' }),
+          ...(res.exists ? {} : { reason: 'invalid_url' }),
         },
       });
       onAfter?.();
@@ -152,7 +152,7 @@ export function createUrlCheckHandler(deps: {
           hasUrl: true,
           normalizedUrl: normalizeUrl(val),
           exists: false,
-          reason: 'network_error',
+          reason: 'invalid_url',
         },
       });
       onAfter?.();

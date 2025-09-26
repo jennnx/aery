@@ -16,12 +16,17 @@ import {
   renderAssistantFetchToolPart,
   type AssistantFetchRenderOptions,
 } from './assistant/render-assistant-fetch';
+import {
+  renderAssistantStartResearchToolPart,
+  type AssistantStartResearchRenderOptions,
+} from './assistant/render-assistant-start-research';
 
 export type AssistantRenderOptions =
   | AssistantTextRenderOptions
   | AssistantMultipleChoiceRenderOptions
   | AssistantUrlValidatorRenderOptions
   | AssistantFetchRenderOptions
+  | AssistantStartResearchRenderOptions
   | undefined;
 
 export type { AssistantTextRenderOptions } from './assistant/render-assistant-text';
@@ -67,6 +72,14 @@ export function renderAssistantMessage<TOOLS extends UITools>(
           part,
           index,
           options as AssistantFetchRenderOptions | undefined
+        );
+      }
+      case 'tool-startResearchTool': {
+        return renderAssistantStartResearchToolPart(
+          message,
+          part,
+          index,
+          options as AssistantStartResearchRenderOptions | undefined
         );
       }
       default: {

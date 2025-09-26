@@ -13,9 +13,9 @@ Process:
   2) Display urlValidatorTool to capture/validate the business URL.
   3) If validation passes (hasUrl=true and exists=true), call fetch with { subpages: 0 }.
   4) Given the information from the fetch, ask the user if this is the correct business (note: they cannot see the fetch results, so you need to give them a 1-sentence description).
-  5) If the user confirms, call finishProfileFlowTool with the summary.
+  5) If the user confirms, call the startResearchTool. It will display a confirmation CTA on the user's screen. If the user clicks confirm, it will return with a success flag.
 
-  Note: If they do not have a website or the website is not valid, call finishProfileFlowTool with the summary "No website provided".
+  Note: If they do not have a website or the website is not valid, ask for details manually.
 `;
 
 /* =========================

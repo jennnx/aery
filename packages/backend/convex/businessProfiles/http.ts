@@ -13,8 +13,10 @@ import { api } from '../_generated/api';
 import {
   type OpenRouterProviderOptions,
   urlValidatorTool,
-  finishProfileFlowTool,
+  startResearchTool,
   fetchToolName,
+  urlValidatorToolName,
+  startResearchToolName,
 } from '@aery/ai';
 import { profileFlowPrompt } from './prompts';
 
@@ -22,8 +24,8 @@ export const profileFlowToolSet = {
   // Shared fetch tool bound with EXA key via backend lib/ai
   [fetchToolName]: globalTools.fetch!,
   // Flow-specific terminal tool
-  urlValidatorTool,
-  finishProfileFlowTool,
+  [urlValidatorToolName]: urlValidatorTool,
+  [startResearchToolName]: startResearchTool,
 };
 
 export type ProfileFlowToolSet = InferUITools<typeof profileFlowToolSet>;
