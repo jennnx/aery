@@ -1,7 +1,16 @@
 import z from 'zod';
 import { createExaClient } from '../providers/exa';
-import { tool } from 'ai';
+import {
+  tool,
+  type UIMessagePart,
+  type UIDataTypes,
+  type UITools,
+  type UIMessage,
+} from 'ai';
 import type { ContentsOptions } from 'exa-js';
+import { getLastAssistant, isCustomToolPart } from '../utils';
+
+export const fetchToolName = 'fetchTool' as const;
 
 export function createFetchTool(exaApiKey: string) {
   const exaFetch = async (url: string, options: ContentsOptions) => {
@@ -33,3 +42,19 @@ export function createFetchTool(exaApiKey: string) {
     },
   });
 }
+
+export const isFetchToolPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
+  isCustomToolPart<'fetchTool', ReturnType<typeof createFetchTool>>(
+    part,
+    fetchToolName
+  );
+
+export const getCurrentFetchToolPart = <
+  Message extends UIMessage<unknown, UIDataTypes, UITools>,
+>(
+  messages: Message[]
+) => {
+  const lastAssistant = getLastAssistant(messages);
+  if (!lastAssistant) return undefined;
+  return lastAssistant.parts.find(isFetchToolPart);
+};

@@ -32,7 +32,7 @@ export const urlValidatorTool = tool({
   }),
 });
 
-const isUrlValidatorPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
+export const isUrlValidatorPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
   isCustomToolPart<'urlValidatorTool', typeof urlValidatorTool>(
     part,
     urlValidatorToolName

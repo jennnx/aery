@@ -45,7 +45,9 @@ export const createMultipleChoiceMessageTool = tool({
   }),
 });
 
-const isMultipleChoicePart = (part: UIMessagePart<UIDataTypes, UITools>) =>
+export const isMultipleChoicePart = (
+  part: UIMessagePart<UIDataTypes, UITools>
+) =>
   isCustomToolPart<
     'createMultipleChoiceMessageTool',
     typeof createMultipleChoiceMessageTool

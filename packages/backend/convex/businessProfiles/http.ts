@@ -15,13 +15,14 @@ import {
   createMultipleChoiceMessageTool,
   urlValidatorTool,
   finishProfileFlowTool,
+  fetchToolName,
 } from '@aery/ai';
 
 export const profileFlowToolSet = {
   // Common UI tools
   createMultipleChoiceMessageTool,
   // Shared fetch tool bound with EXA key via backend lib/ai
-  fetch: globalTools.fetch!,
+  [fetchToolName]: globalTools.fetch!,
   // Flow-specific terminal tool
   urlValidatorTool,
   finishProfileFlowTool,

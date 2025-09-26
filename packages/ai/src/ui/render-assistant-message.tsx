@@ -12,11 +12,16 @@ import {
   renderAssistantUrlValidatorToolPart,
   type AssistantUrlValidatorRenderOptions,
 } from './assistant/render-assistant-url-validator';
+import {
+  renderAssistantFetchToolPart,
+  type AssistantFetchRenderOptions,
+} from './assistant/render-assistant-fetch';
 
 export type AssistantRenderOptions =
   | AssistantTextRenderOptions
   | AssistantMultipleChoiceRenderOptions
   | AssistantUrlValidatorRenderOptions
+  | AssistantFetchRenderOptions
   | undefined;
 
 export type { AssistantTextRenderOptions } from './assistant/render-assistant-text';
@@ -54,6 +59,14 @@ export function renderAssistantMessage<TOOLS extends UITools>(
           part,
           index,
           options as AssistantUrlValidatorRenderOptions | undefined
+        );
+      }
+      case 'tool-fetchTool': {
+        return renderAssistantFetchToolPart(
+          message,
+          part,
+          index,
+          options as AssistantFetchRenderOptions | undefined
         );
       }
       default: {

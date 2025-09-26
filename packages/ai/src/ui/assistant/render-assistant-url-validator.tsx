@@ -12,6 +12,7 @@ import { Button } from '@aery/ui/components/button';
 import { Input } from '@aery/ui/components/input';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { useState, useCallback } from 'react';
+import { isUrlValidatorPart } from '../../tools/profile/url-validator';
 
 export type AssistantUrlValidatorRenderOptions = {
   assistantLogoSrc?: string;
@@ -29,7 +30,8 @@ export function renderAssistantUrlValidatorToolPart<TOOLS extends UITools>(
   index: number,
   options?: AssistantUrlValidatorRenderOptions
 ): ReactNode {
-  if (part.type !== 'tool-urlValidatorTool') return null;
+  const uv = isUrlValidatorPart(part);
+  if (!uv) return null;
   const callId = (part as { toolCallId?: string }).toolCallId ?? `${index}`;
   const state = (part as { state?: string }).state;
   const disabled = state !== 'input-available';

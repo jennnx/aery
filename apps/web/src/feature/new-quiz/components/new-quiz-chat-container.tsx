@@ -127,7 +127,7 @@ export function NewQuizChatContainer() {
             {status === 'submitted' && (
               <AssistantMessage
                 messageContentClassName="mt-1"
-                message={<Loader variant="text-shimmer" text="Thinking" />}
+                message={<Loader variant="loading-dots" text="Thinking" />}
                 assistantLogoSrc="/aery_logo.webp"
               />
             )}

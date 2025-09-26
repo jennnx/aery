@@ -6,6 +6,7 @@ import {
 } from '@aery/quiz-ui/components/message';
 import { MultipleChoiceOptions } from '@aery/quiz-ui/components/multiple-choice-options';
 import { Loader } from '@aery/ui/components/loader';
+import { isMultipleChoicePart } from '../../tools/multiple-choice';
 
 export type AssistantMultipleChoiceRenderOptions = {
   assistantLogoSrc?: string;
@@ -52,7 +53,8 @@ export function renderAssistantMultipleChoiceToolPart<TOOLS extends UITools>(
   index: number,
   options?: AssistantMultipleChoiceRenderOptions
 ): ReactNode {
-  if (part.type !== 'tool-createMultipleChoiceMessageTool') return null;
+  const mc = isMultipleChoicePart(part);
+  if (!mc) return null;
 
   const o = options ?? {};
   const callId = (part as { toolCallId?: string }).toolCallId ?? `${index}`;
