@@ -4,7 +4,7 @@ import {
   createQuizFromDetailsToolName,
   createQuizFromDetailsTool,
 } from '@aery/ai';
-import { InferUITools } from 'ai';
+import { type InferUITools } from 'ai';
 
 export const createQuizIdeasToolSet = {
   // Common tool from ai package

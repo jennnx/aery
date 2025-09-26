@@ -4,7 +4,7 @@ import { includeContext } from '../lib/ui_context';
 import type { UIMessage } from 'ai';
 import { httpAction } from '../_generated/server';
 import { api } from '../_generated/api';
-import { QuizIdeasToolSet } from './tools';
+import { type QuizIdeasToolSet } from './tools';
 import { noIdeaPrompt, yesIdeaPrompt } from './prompts';
 import { cors } from '../utils/cors';
 import { ai } from '../lib/ai';

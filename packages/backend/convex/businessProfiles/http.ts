@@ -9,8 +9,10 @@ import { includeContext } from '../lib/ui_context';
 import { cors } from '../utils/cors';
 import { ai } from '../lib/ai';
 import { api } from '../_generated/api';
-import { type OpenRouterProviderOptions } from '@aery/ai';
-import { createMultipleChoiceMessageTool } from '../quizIdeas/tools';
+import {
+  type OpenRouterProviderOptions,
+  createMultipleChoiceMessageTool,
+} from '@aery/ai';
 
 export const profileFlowToolSet = {
   createMultipleChoiceMessageTool,
