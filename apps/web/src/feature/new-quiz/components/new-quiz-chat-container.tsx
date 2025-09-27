@@ -23,6 +23,7 @@ import {
 export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
+  const [loadingDelayDone, setLoadingDelayDone] = useState(false);
 
   const initialMessages = useMemo(() => {
     return createNewQuizInitialMessages();
@@ -34,6 +35,15 @@ export function NewQuizChatContainer() {
     });
 
   const resetInput = useCallback(() => setInputValue(''), []);
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setLoadingDelayDone(true);
+    }, 750);
+
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, []);
 
   const currentMultipleChoiceTool = useMemo(() => {
     return getCurrentMultipleChoiceTool(messages);
@@ -115,16 +125,17 @@ export function NewQuizChatContainer() {
       <Conversation className="min-h-0 w-full flex-1">
         <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6 lg:px-8">
           <>
-            {messages.map(message => (
-              <div key={message.id}>
-                {renderMessage(message, {
-                  messageContentClassName: 'mt-1',
-                  assistantLogoSrc: '/aery_logo.webp',
-                  onMultipleChoiceSelect: onChoiceSelect,
-                })}
-              </div>
-            ))}
-            {status === 'submitted' && (
+            {loadingDelayDone &&
+              messages.map(message => (
+                <div key={message.id}>
+                  {renderMessage(message, {
+                    messageContentClassName: 'mt-1',
+                    assistantLogoSrc: '/aery_logo.webp',
+                    onMultipleChoiceSelect: onChoiceSelect,
+                  })}
+                </div>
+              ))}
+            {(!loadingDelayDone || status === 'submitted') && (
               <AssistantMessage
                 messageContentClassName="mt-1"
                 message={<Loader variant="loading-dots" text="Thinking" />}
