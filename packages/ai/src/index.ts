@@ -28,6 +28,7 @@ export {
   startResearchTool,
   startResearchToolName,
 } from './tools/profile/start-research';
+export { businessCategories } from './tools/profile/start-research';
 export type { OpenRouterProviderOptions } from '@openrouter/ai-sdk-provider';
 export { createAuthedChatTransport } from './client/create-authed-chat-transport';
 export * from './utils';

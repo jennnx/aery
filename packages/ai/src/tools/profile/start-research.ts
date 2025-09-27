@@ -8,7 +8,7 @@ import {
 import { z } from 'zod';
 import { isCustomToolPart, getLastAssistant } from '../../utils';
 
-const businessCategories = z
+export const businessCategories = z
   .enum(['saas', 'e-commerce', 'services', 'other'])
   .describe('The best-fitting category for the business.');
 
