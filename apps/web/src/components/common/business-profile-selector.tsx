@@ -35,9 +35,9 @@ export function BusinessProfileSelector() {
         });
       }}
     >
-      <Select.Trigger className="flex w-fit items-center gap-2">
-        <Select.Value />
-        <ChevronDown className="h-4 w-4" />
+      <Select.Trigger className="hover:bg-primary/10 flex max-h-8 w-fit cursor-pointer items-center gap-1">
+        <Select.Value className="text-xs" />
+        <ChevronDown className="h-3 w-auto" />
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner>
@@ -47,7 +47,7 @@ export function BusinessProfileSelector() {
                 key={option.value}
                 value={option.value}
                 className={cn(
-                  'rounded-none px-4',
+                  'rounded-none px-4 text-xs',
                   activeBusinessProfileId === option.value && 'bg-accent'
                 )}
               >
