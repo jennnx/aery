@@ -3,7 +3,6 @@ import { v } from 'convex/values';
 import { ensureBusinessProfileOwnedBy } from '../users/ownership';
 import { makeWorkOSUserId } from '../users/ids';
 import { requireAuth } from '../users/utils';
-import { toProfilingStatus, type ProfilingStatus } from './utils';
 
 export const getBusinessProfiles = query({
   args: {},
@@ -19,6 +18,36 @@ export const getBusinessProfiles = query({
   },
 });
 
+// Internal utility: check if a profiling job is currently running/scheduled for the current user.
+// Returns the running/scheduled job id if found, otherwise null.
+export const _getRunningProfilingJobId = internalQuery({
+  args: {},
+  returns: v.union(v.id('_scheduled_functions'), v.null()),
+  handler: async ctx => {
+    const me = await requireAuth(ctx);
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_workos_user_id', q =>
+        q.eq('workosUserId', me.workosUserId)
+      )
+      .first();
+    if (!user) return null;
+
+    const ids = user.profilingJobIds ?? [];
+    if (ids.length === 0) return null;
+
+    // Load the corresponding scheduled jobs and find one that's pending or in progress
+    for (const id of ids) {
+      const job = await ctx.db.system.get(id);
+      const kind = job?.state?.kind;
+      if (kind === 'pending' || kind === 'inProgress') {
+        return id;
+      }
+    }
+    return null;
+  },
+});
+
 export const getBusinessProfile = internalQuery({
   args: { businessProfileId: v.id('businessProfiles') },
   handler: async (ctx, args) => {
@@ -29,47 +58,6 @@ export const getBusinessProfile = internalQuery({
       args.businessProfileId,
       user.workosUserId
     );
-  },
-});
-
-export const getProfilingStatus = query({
-  args: {},
-  handler: async (ctx): Promise<ProfilingStatus | null> => {
-    const user = await requireAuth(ctx);
-
-    const profiles = await ctx.db
-      .query('businessProfiles')
-      .withIndex('by_user_id', q => q.eq('userId', user.workosUserId))
-      .collect();
-
-    // Prefer a running job if one exists
-    const running = profiles.find(p => p.profilingState === 'running');
-    if (running) {
-      return toProfilingStatus(running);
-    }
-
-    // Prefer the user's active profile if set
-    const active = profiles.find(p => p._id === user.activeBusinessProfileId);
-    if (active) {
-      return toProfilingStatus(active);
-    }
-
-    // Otherwise return the most recent
-    const latest = profiles.sort(
-      (a, b) => b._creationTime - a._creationTime
-    )[0];
-    if (latest) {
-      return toProfilingStatus(latest);
-    }
-    return null;
-  },
-});
-
-export const _isProfilingRunning = internalQuery({
-  args: { businessProfileId: v.id('businessProfiles') },
-  handler: async (ctx, args) => {
-    const doc = await ctx.db.get(args.businessProfileId);
-    return doc?.profilingState === 'running';
   },
 });
 

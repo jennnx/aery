@@ -5,59 +5,7 @@ import { requireAuth } from '../users/utils';
 import { ensureBusinessProfileOwnedBy } from '../users/ownership';
 import type { Id } from '../_generated/dataModel';
 import type { WorkOSUserId } from '../users/ids';
-import { workflow, vWorkflowId } from '../workflow';
 import { internal } from '../_generated/api';
-
-export const _updateProfilingStatus = internalMutation({
-  args: {
-    businessProfileId: v.id('businessProfiles'),
-    profilingState: v.union(
-      v.literal('idle'),
-      v.literal('running'),
-      v.literal('success'),
-      v.literal('error')
-    ),
-    profilingStep: v.union(
-      v.literal('classifying'),
-      v.literal('researching'),
-      v.literal('summarizing'),
-      v.null()
-    ),
-  },
-  handler: async (ctx, args) => {
-    const { businessProfileId, profilingState, profilingStep } = args;
-    await ctx.db.patch(businessProfileId, {
-      profilingState,
-      profilingStep,
-    });
-  },
-});
-
-export const abortProfiling = mutation({
-  args: { businessProfileId: v.id('businessProfiles') },
-  handler: async (ctx, args) => {
-    const user = await requireAuth(ctx);
-    const doc = await ensureBusinessProfileOwnedBy(
-      ctx,
-      args.businessProfileId,
-      user.workosUserId
-    );
-    // Cancel the workflow if present
-    if (doc.profilingWorkflowId) {
-      await workflow.cancel(
-        ctx,
-        doc.profilingWorkflowId as unknown as typeof vWorkflowId.type
-      );
-    }
-    // Mark as idle so UI reflects immediately
-    await ctx.db.patch(args.businessProfileId, {
-      profilingState: 'idle',
-      profilingStep: null,
-      profilingWorkflowId: null,
-    });
-    return null;
-  },
-});
 
 export const setActiveBusinessProfile = mutation({
   args: {
@@ -163,53 +111,15 @@ export const createBusinessProfile = mutation({
   args: {
     name: v.string(),
     websiteUrl: v.optional(v.string()),
-    startProfiling: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    // If there is already a running profiling job for this user, return that profile id
-    const existing = await ctx.db
-      .query('businessProfiles')
-      .withIndex('by_user_id', q => q.eq('userId', user.workosUserId))
-      .collect();
-    const running = existing.find(p => p.profilingState === 'running');
-    if (running) {
-      return running._id;
-    }
     const id = await _createBusinessProfile(
       ctx,
       user,
       args.name,
       args.websiteUrl
     );
-
-    if (!args.startProfiling) {
-      return id;
-    }
-
-    if (!args.websiteUrl) {
-      throw new Error('Website URL is required to profile a business');
-    }
-
-    // Mark as running before starting the workflow
-    await ctx.db.patch(id, {
-      profilingState: 'running',
-      profilingStep: 'classifying',
-      profilingWorkflowId: null,
-    });
-
-    const workflowId = await workflow.start(
-      ctx,
-      internal.businessProfiles.workflows.profilingWorkflow,
-      {
-        businessProfileId: id,
-        name: args.name,
-        websiteUrl: args.websiteUrl,
-      }
-    );
-
-    await ctx.db.patch(id, { profilingWorkflowId: workflowId });
-
     return id;
   },
 });
@@ -232,9 +142,6 @@ export const _createBusinessProfile = async (
     userId: user.workosUserId,
     name: businessProfileName ?? generateName(user),
     websiteUrl: websiteUrl ?? '',
-    profilingState: 'idle',
-    profilingStep: null,
-    profilingWorkflowId: null,
     isDeleted: false,
   });
 
@@ -270,5 +177,86 @@ export const saveBusinessResearchAndSummary = internalMutation({
   handler: async (ctx, args) => {
     const { businessProfileId, research, summary } = args;
     await ctx.db.patch(businessProfileId, { research, summary });
+  },
+});
+
+export const saveProfileFromResearch = internalMutation({
+  args: {
+    userId: v.string(),
+    name: v.string(),
+    logoUrl: v.union(v.string(), v.null()),
+    websiteUrl: v.union(v.string(), v.null()),
+    research: v.string(),
+    summary: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const profileId = await ctx.db.insert('businessProfiles', {
+      userId: args.userId,
+      name: args.name,
+      logoUrl: args.logoUrl ?? undefined,
+      websiteUrl: args.websiteUrl ?? undefined,
+      research: args.research,
+      summary: args.summary,
+      isDeleted: false,
+    });
+
+    // Optionally set as active for the user if one exists
+    const userRow = await ctx.db
+      .query('users')
+      .withIndex('by_workos_user_id', q => q.eq('workosUserId', args.userId))
+      .first();
+    if (userRow) {
+      await ctx.db.patch(userRow._id, { activeBusinessProfileId: profileId });
+    }
+    return null;
+  },
+});
+
+// Public mutation: starts profiling by scheduling the internal action immediately
+export const startBusinessProfiling = mutation({
+  args: {
+    name: v.string(),
+    websiteUrl: v.optional(v.string()),
+    category: v.optional(v.string()),
+    summary: v.optional(v.string()),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    // Placeholder account limit policy: always allow for now. TODO: implement limits
+    const _allowed = true;
+    if (!_allowed) throw new Error('Account limit exceeded');
+
+    // If a job is already running for this user, no-op
+    const runningId = await ctx.runQuery(
+      internal.businessProfiles.queries._getRunningProfilingJobId,
+      {}
+    );
+    if (runningId) return null;
+
+    const scheduledId = await ctx.scheduler.runAfter(
+      0,
+      internal.businessProfiles.actions.runBusinessProfiling,
+      {
+        userId: user.workosUserId,
+        name: args.name,
+        websiteUrl: args.websiteUrl,
+        category: args.category,
+        summary: args.summary,
+      }
+    );
+    // Store scheduled id on user for fast lookup
+    const me = await ctx.db
+      .query('users')
+      .withIndex('by_workos_user_id', q =>
+        q.eq('workosUserId', user.workosUserId)
+      )
+      .first();
+    if (me) {
+      const arr = me.profilingJobIds ?? [];
+      await ctx.db.patch(me._id, { profilingJobIds: [...arr, scheduledId] });
+    }
+    return null;
   },
 });

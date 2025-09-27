@@ -8,6 +8,7 @@ export default defineSchema({
     workosUserId: v.string(),
     activeBusinessProfileId: v.union(v.id('businessProfiles'), v.null()),
     isOnboarded: v.boolean(),
+    profilingJobIds: v.optional(v.array(v.id('_scheduled_functions'))),
   }).index('by_workos_user_id', ['workosUserId']),
 
   // Business profile management
@@ -19,21 +20,6 @@ export default defineSchema({
     logoUrl: v.optional(v.string()),
     logoStorageId: v.optional(v.id('_storage')),
     websiteUrl: v.optional(v.string()),
-
-    // Profiling status
-    profilingState: v.union(
-      v.literal('idle'),
-      v.literal('running'),
-      v.literal('success'),
-      v.literal('error')
-    ),
-    profilingStep: v.union(
-      v.literal('classifying'),
-      v.literal('researching'),
-      v.literal('summarizing'),
-      v.null()
-    ),
-    profilingWorkflowId: v.union(v.string(), v.null()),
 
     // Fields populated by profiling pipeline
     research: v.optional(v.string()),
