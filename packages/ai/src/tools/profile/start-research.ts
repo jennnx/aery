@@ -25,6 +25,7 @@ export const startResearchTool = tool({
       .describe(
         'The message to the user, which will be shown above the Start Research CTA.'
       ),
+    businessName: z.string().describe('The name of the business.'),
     summary: z.string().describe('One-sentence summary of the business.'),
     normalizedUrl: z
       .string()
@@ -37,6 +38,16 @@ export const startResearchTool = tool({
     success: z
       .boolean()
       .describe('Whether the user clicked the CTA button or not'),
+    jobId: z
+      .string()
+      .nullable()
+      .describe(
+        'The job id of the profiling job the user can reference to track the progress of the profiling process'
+      ),
+    error: z
+      .string()
+      .nullable()
+      .describe('The error message if the job failed to start'),
   }),
 });
 

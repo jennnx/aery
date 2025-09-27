@@ -2,7 +2,7 @@
 import { businessCategories } from '@aery/ai';
 import { aeryPrompt } from '../utils/aeryprompt';
 
-type Categories = typeof businessCategories.options;
+export type Categories = typeof businessCategories.options;
 
 export const profileFlowPrompt = `
 You are Aery's Business Profiling Assistant.

@@ -1,14 +1,20 @@
 import type { ReactNode } from 'react';
-import type { UIMessage, UITools, UIMessagePart } from 'ai';
+import type { UIMessage, UITools, UIMessagePart, InferUITool } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
-import { isStartResearchPart } from '../../tools/profile/start-research';
+import {
+  isStartResearchPart,
+  startResearchTool,
+} from '../../tools/profile/start-research';
 
 export type AssistantStartResearchRenderOptions = {
   assistantLogoSrc?: string;
   messageContentClassName?: string;
-  onStartResearch?: (toolCallId: string) => void;
+  onStartResearch?: (
+    toolCall: InferUITool<typeof startResearchTool>['input'],
+    toolCallId: string
+  ) => void;
   onGoToNewProfile?: (toolCallId: string) => void;
   onSetActiveProfile?: (toolCallId: string) => void;
 };
@@ -50,7 +56,8 @@ export function renderAssistantStartResearchToolPart<TOOLS extends UITools>(
         <div className="mt-2 ml-11 flex items-center gap-3">
           <Button
             onClick={() => {
-              if (!submitted) options?.onStartResearch?.(part.toolCallId);
+              if (!submitted)
+                options?.onStartResearch?.(input, part.toolCallId);
             }}
             disabled={submitted}
           >

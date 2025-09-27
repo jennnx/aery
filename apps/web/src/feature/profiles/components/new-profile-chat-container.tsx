@@ -7,7 +7,7 @@ import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
-import { useAction } from 'convex/react';
+import { useAction, useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 
 import { NewQuizInput } from '@/feature/new-quiz/components/new-quiz-input';
@@ -20,7 +20,9 @@ import {
   ruleBlockInputWhenUrlValidatorOpen,
   ruleBlockSubmitWhenUrlValidatorOpen,
   createUrlCheckHandler,
+  startResearchTool,
 } from '@aery/ai';
+import type { InferUITool } from 'ai';
 
 export function NewProfileChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
@@ -28,6 +30,10 @@ export function NewProfileChatContainer() {
 
   const { messages, sendMessage, addToolResult, status, ready, onStart } =
     useProfileChat({});
+
+  const startResearchMutation = useMutation(
+    api.businessProfiles.mutations.startBusinessProfiling
+  );
 
   const initialized = useRef(false);
 
@@ -112,6 +118,53 @@ export function NewProfileChatContainer() {
     }
   }, [inputDisabled]);
 
+  const onStartResearch = useCallback(
+    async (
+      toolCall: InferUITool<typeof startResearchTool>['input'],
+      toolCallId: string
+    ) => {
+      try {
+        const { summary, normalizedUrl, category, businessName } = toolCall;
+        const scheduledId = await startResearchMutation({
+          name: businessName,
+          websiteUrl: normalizedUrl,
+          category,
+          summary,
+        });
+
+        if (!scheduledId) {
+          addToolResult({
+            tool: 'startResearchTool',
+            toolCallId: toolCallId,
+            output: {
+              success: false,
+              jobId: null,
+              error: 'Failed to start research — job already running',
+            },
+          });
+          return;
+        }
+
+        addToolResult({
+          tool: 'startResearchTool',
+          toolCallId: toolCallId,
+          output: { success: true, jobId: scheduledId },
+        });
+      } catch (error) {
+        addToolResult({
+          tool: 'startResearchTool',
+          toolCallId: toolCallId,
+          output: {
+            success: false,
+            jobId: null,
+            error: error instanceof Error ? error.message : 'Unknown error',
+          },
+        });
+      }
+    },
+    [startResearchMutation, addToolResult]
+  );
+
   return (
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
@@ -134,13 +187,7 @@ export function NewProfileChatContainer() {
                     });
                     resetInput();
                   },
-                  onStartResearch: (toolCallId: string) => {
-                    addToolResult({
-                      tool: 'startResearchTool',
-                      toolCallId,
-                      output: { success: true },
-                    });
-                  },
+                  onStartResearch: onStartResearch,
                 })}
               </div>
             ))}

@@ -18,6 +18,22 @@ export const getBusinessProfiles = query({
   },
 });
 
+export const getBusinessProfileById = query({
+  args: {
+    businessProfileId: v.id('businessProfiles'),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+
+    const profile = await ctx.db.get(args.businessProfileId);
+    if (!profile) return null;
+    if (profile.userId !== user.workosUserId) return null;
+    if (profile.isDeleted) return null;
+
+    return profile;
+  },
+});
+
 // Internal utility: check if a profiling job is currently running/scheduled for the current user.
 // Returns the running/scheduled job id if found, otherwise null.
 export const _getRunningProfilingJobId = internalQuery({

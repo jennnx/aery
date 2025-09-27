@@ -1,6 +1,12 @@
 import { action, internalAction } from '../_generated/server';
 import { v } from 'convex/values';
 import { internal } from '../_generated/api';
+import { buildBusinessProfilePrompt } from './prompts';
+import type { Categories } from './prompts';
+import { ai, tools } from '../lib/ai';
+import { generateObject, generateText, stepCountIs } from 'ai';
+import type { OpenRouterProviderOptions } from '@aery/ai';
+import z from 'zod';
 
 // Internal scheduled action to perform business profiling via LLM.
 // NOTE: The actual LLM/model call is intentionally stubbed; implement later.
@@ -8,39 +14,58 @@ export const runBusinessProfiling = internalAction({
   args: {
     userId: v.string(),
     name: v.string(),
-    websiteUrl: v.optional(v.string()),
-    category: v.optional(v.string()),
-    summary: v.optional(v.string()),
+    websiteUrl: v.string(),
+    category: v.string(),
+    summary: v.string(),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    // Placeholder account policy: assumed enforced at scheduling time.
+    const prompt = buildBusinessProfilePrompt(
+      args.name,
+      args.websiteUrl,
+      args.category as Categories[number],
+      args.summary
+    );
+    const { text: researchResult } = await generateText({
+      model: ai.defaultModel(),
+      prompt,
+      providerOptions: {
+        openrouter: {
+          user: args.userId,
+          reasoning: {
+            effort: 'medium',
+            enabled: true,
+          },
+        } satisfies OpenRouterProviderOptions,
+      },
+      toolChoice: 'auto',
+      tools,
+      stopWhen: stepCountIs(7),
+    });
 
-    // TODO: Build prompt via buildBusinessProfilePrompt(name, url, category, summary)
-    // const prompt = buildBusinessProfilePrompt(args.name, args.websiteUrl ?? '', (args.category as any), args.summary ?? '');
-    // TODO: Call AI model and parse structured result
-    // const result = await callModel(prompt)
-    // Expected result shape:
-    // { name: string, logoUrl?: string | null, websiteUrl?: string | null, research: string, summary: string }
+    if (!researchResult) {
+      return null;
+    }
 
-    // For now, use a deterministic stub
-    const result = {
-      name: args.name,
-      logoUrl: null as string | null,
-      websiteUrl: args.websiteUrl ?? null,
-      research: 'TODO: research text',
-      summary: 'TODO: summary text',
-    };
+    const data = await generateObject({
+      model: ai.defaultModel(),
+      prompt: `Given the following research result, write a concise 2-sentence summary of the report.
+      ${researchResult}`,
+      schema: z.object({
+        summary: z.string(),
+      }),
+    });
+
+    const { summary } = data.object;
 
     await ctx.runMutation(
       internal.businessProfiles.mutations.saveProfileFromResearch,
       {
         userId: args.userId,
-        name: result.name,
-        logoUrl: result.logoUrl,
-        websiteUrl: result.websiteUrl,
-        research: result.research,
-        summary: result.summary,
+        name: args.name,
+        websiteUrl: args.websiteUrl,
+        research: researchResult,
+        summary: summary,
       }
     );
     return null;

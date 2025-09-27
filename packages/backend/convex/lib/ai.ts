@@ -1,4 +1,4 @@
-import { AIClient } from '@aery/ai';
+import { AIClient, createSearchTool, createFetchTool } from '@aery/ai';
 import { createToolSet } from '@aery/ai';
 
 export const ai = new AIClient({
@@ -11,4 +11,7 @@ export const tools = createToolSet({
   fetch: true,
   search: true,
   exaApiKey: process.env.EXA_API_KEY!,
-});
+}) as {
+  fetch: ReturnType<typeof createFetchTool>;
+  search: ReturnType<typeof createSearchTool>;
+};

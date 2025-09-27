@@ -184,7 +184,6 @@ export const saveProfileFromResearch = internalMutation({
   args: {
     userId: v.string(),
     name: v.string(),
-    logoUrl: v.union(v.string(), v.null()),
     websiteUrl: v.union(v.string(), v.null()),
     research: v.string(),
     summary: v.string(),
@@ -194,7 +193,6 @@ export const saveProfileFromResearch = internalMutation({
     const profileId = await ctx.db.insert('businessProfiles', {
       userId: args.userId,
       name: args.name,
-      logoUrl: args.logoUrl ?? undefined,
       websiteUrl: args.websiteUrl ?? undefined,
       research: args.research,
       summary: args.summary,
@@ -218,11 +216,11 @@ export const startBusinessProfiling = mutation({
   args: {
     name: v.string(),
     websiteUrl: v.optional(v.string()),
-    category: v.optional(v.string()),
-    summary: v.optional(v.string()),
+    category: v.string(),
+    summary: v.string(),
   },
-  returns: v.null(),
-  handler: async (ctx, args) => {
+  returns: v.union(v.id('_scheduled_functions'), v.null()),
+  handler: async (ctx, args): Promise<Id<'_scheduled_functions'> | null> => {
     const user = await requireAuth(ctx);
     // Placeholder account limit policy: always allow for now. TODO: implement limits
     const _allowed = true;
@@ -241,7 +239,7 @@ export const startBusinessProfiling = mutation({
       {
         userId: user.workosUserId,
         name: args.name,
-        websiteUrl: args.websiteUrl,
+        websiteUrl: args.websiteUrl ?? 'Unavailable',
         category: args.category,
         summary: args.summary,
       }
@@ -257,6 +255,6 @@ export const startBusinessProfiling = mutation({
       const arr = me.profilingJobIds ?? [];
       await ctx.db.patch(me._id, { profilingJobIds: [...arr, scheduledId] });
     }
-    return null;
+    return scheduledId;
   },
 });

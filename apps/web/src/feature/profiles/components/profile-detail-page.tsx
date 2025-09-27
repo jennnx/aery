@@ -1,0 +1,279 @@
+import { useCallback, useMemo, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router';
+import { useMutation, useQuery } from 'convex/react';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import { api } from '@aery/backend/_generated/api';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@aery/ui/components/avatar';
+import { Badge } from '@aery/ui/components/badge';
+import { Button } from '@aery/ui/components/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@aery/ui/components/card';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@aery/ui/components/collapsible';
+import { Skeleton } from '@aery/ui/components/skeleton';
+import { toast } from '@aery/ui/components/sonner';
+import { cn } from '@aery/ui/lib/utils';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ChevronDown,
+  Globe,
+  Loader2,
+  Star,
+} from 'lucide-react';
+import { UniversalMainPadding } from '@/components/common/universal-main-padding';
+import { useAuthState } from '@/hooks/use-auth-state';
+import { formatWebsite } from '@/feature/profiles/utils/format-website';
+
+export default function ProfileDetailPage() {
+  const params = useParams<{ profileId: string }>();
+  const rawProfileId = params.profileId;
+  const profileId = rawProfileId as Id<'businessProfiles'> | undefined;
+
+  const profile = useQuery(
+    api.businessProfiles.queries.getBusinessProfileById,
+    profileId ? { businessProfileId: profileId } : 'skip'
+  );
+
+  const { activeBusinessProfileId } = useAuthState();
+  const setActiveBusinessProfile = useMutation(
+    api.businessProfiles.mutations.setActiveBusinessProfile
+  );
+  const [isSwitching, setIsSwitching] = useState(false);
+  const [isResearchOpen, setIsResearchOpen] = useState(false);
+
+  const isLoading = profileId ? profile === undefined : false;
+
+  const websiteInfo = useMemo(
+    () => (profile ? formatWebsite(profile.websiteUrl) : null),
+    [profile]
+  );
+
+  const initials = profile ? getInitials(profile.name) : null;
+  const isActive = profile ? profile._id === activeBusinessProfileId : false;
+
+  const handleSwitchProfile = useCallback(async () => {
+    if (!profile) return;
+    if (profile._id === activeBusinessProfileId) return;
+    setIsSwitching(true);
+    try {
+      await setActiveBusinessProfile({ businessProfileId: profile._id });
+      toast.success('Active profile updated', {
+        description: `${profile.name} is now your working profile.`,
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Please try again in a moment.';
+      toast.error('Unable to switch profiles', {
+        description: message,
+      });
+    } finally {
+      setIsSwitching(false);
+    }
+  }, [profile, activeBusinessProfileId, setActiveBusinessProfile]);
+
+  if (!profileId) {
+    return <Navigate to="/profiles" replace />;
+  }
+
+  if (isLoading) {
+    return (
+      <UniversalMainPadding className="py-8 pb-16">
+        <div className="space-y-6">
+          <Skeleton className="h-10 w-36" />
+          <Card className="bg-background/60 border-border/60 border p-8 shadow-sm">
+            <div className="flex items-center gap-6">
+              <Skeleton className="h-16 w-16 rounded-full" />
+              <div className="space-y-3">
+                <Skeleton className="h-6 w-48" />
+                <Skeleton className="h-4 w-40" />
+              </div>
+            </div>
+          </Card>
+          <Card className="bg-background/60 border-border/60 border p-8 shadow-sm">
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="mt-4 h-20 w-full" />
+          </Card>
+        </div>
+      </UniversalMainPadding>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <UniversalMainPadding className="py-8 pb-16">
+        <Card className="bg-background/60 border-border/60 border p-10 text-center shadow-sm">
+          <div className="space-y-4">
+            <p className="text-lg font-semibold">Profile not found</p>
+            <p className="text-muted-foreground text-sm">
+              The profile you’re looking for may have been removed or you no
+              longer have access.
+            </p>
+            <div>
+              <Button asChild>
+                <Link to="/profiles">Back to profiles</Link>
+              </Button>
+            </div>
+          </div>
+        </Card>
+      </UniversalMainPadding>
+    );
+  }
+
+  return (
+    <UniversalMainPadding className="py-8 pb-16">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button variant="ghost" asChild>
+            <Link to="/profiles" className="gap-2">
+              <ArrowLeft className="size-4" />
+              Back to profiles
+            </Link>
+          </Button>
+
+          <div className="flex items-center gap-2">
+            {isActive ? (
+              <Badge
+                variant="secondary"
+                className="flex items-center gap-1 rounded-full px-3 py-0.5 text-xs"
+              >
+                <Star className="size-3" fill="currentColor" />
+                Active profile
+              </Badge>
+            ) : null}
+            {!isActive ? (
+              <Button onClick={handleSwitchProfile} disabled={isSwitching}>
+                {isSwitching ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : null}
+                {isSwitching ? 'Switching…' : 'Set active'}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+
+        <Card className="bg-background/60 border-border/60 border shadow-sm">
+          <CardContent className="flex flex-wrap items-start gap-6 p-8">
+            <Avatar className="border-border/40 h-16 w-16 border">
+              {profile.logoUrl ? (
+                <AvatarImage src={profile.logoUrl} alt={profile.name} />
+              ) : (
+                <AvatarFallback className="bg-muted text-lg font-semibold">
+                  {initials}
+                </AvatarFallback>
+              )}
+            </Avatar>
+
+            <div className="flex-1 space-y-3">
+              <div className="space-y-1">
+                <h1 className="text-3xl font-semibold tracking-tight">
+                  {profile.name}
+                </h1>
+                {websiteInfo ? (
+                  <a
+                    href={websiteInfo.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
+                  >
+                    <Globe className="size-3.5" />
+                    <span>{websiteInfo.label}</span>
+                    <ArrowUpRight className="size-3.5" />
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground text-sm">
+                    Website pending setup
+                  </span>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-background/60 border-border/60 border shadow-sm">
+          <CardHeader>
+            <CardTitle>Summary</CardTitle>
+            <CardDescription>
+              Aery’s quick synthesis of this business profile.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {profile.summary ? (
+              <p className="text-foreground text-base leading-relaxed">
+                {profile.summary}
+              </p>
+            ) : (
+              <p className="text-muted-foreground text-sm">
+                A summary will appear here after Aery finishes profiling this
+                business.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Collapsible open={isResearchOpen} onOpenChange={setIsResearchOpen}>
+          <Card className="bg-background/60 border-border/60 border shadow-sm">
+            <CardHeader className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <CardTitle>Full details</CardTitle>
+                <CardDescription>
+                  The full research transcript captured during profiling.
+                </CardDescription>
+              </div>
+              <CollapsibleTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="gap-2 text-sm"
+                  aria-expanded={isResearchOpen}
+                >
+                  {isResearchOpen ? 'Hide details' : 'View details'}
+                  <ChevronDown
+                    className={cn(
+                      'size-4 transition-transform',
+                      isResearchOpen && 'rotate-180'
+                    )}
+                  />
+                </Button>
+              </CollapsibleTrigger>
+            </CardHeader>
+            <CollapsibleContent>
+              <CardContent className="pt-0">
+                {profile.research ? (
+                  <div className="border-border/60 bg-muted/30 text-foreground rounded-2xl border p-6 text-sm leading-6 break-words whitespace-pre-wrap">
+                    {profile.research}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-sm">
+                    Once Aery’s agents finish researching, the full transcript
+                    will be available here.
+                  </p>
+                )}
+              </CardContent>
+            </CollapsibleContent>
+          </Card>
+        </Collapsible>
+      </div>
+    </UniversalMainPadding>
+  );
+}
+
+function getInitials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  if (words.length === 0) return '?';
+  if (words.length === 1) return words[0]!.slice(0, 2).toUpperCase();
+  return (words[0]![0]! + words[1]![0]!).toUpperCase();
+}
