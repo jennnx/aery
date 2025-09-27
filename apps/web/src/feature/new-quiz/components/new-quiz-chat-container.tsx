@@ -25,13 +25,9 @@ export function NewQuizChatContainer() {
   const [inputValue, setInputValue] = useState('');
   const [loadingDelayDone, setLoadingDelayDone] = useState(false);
 
-  const initialMessages = useMemo(() => {
-    return createNewQuizInitialMessages();
-  }, []);
-
   const { messages, sendMessage, addToolResult, status, ready } =
     useNewQuizIdeaChat({
-      initialMessages,
+      initialMessages: createNewQuizInitialMessages(),
     });
 
   const resetInput = useCallback(() => setInputValue(''), []);

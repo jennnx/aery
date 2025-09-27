@@ -91,3 +91,19 @@ export const _getBusinessProfileForUser = internalQuery({
       makeWorkOSUserId(args.workosUserId)
     ),
 });
+
+export const getActiveBusinessProfileSummary = query({
+  args: {},
+  handler: async ctx => {
+    const user = await requireAuth(ctx);
+    if (!user.activeBusinessProfileId) return null;
+
+    const profile = await ctx.db.get(user.activeBusinessProfileId);
+    if (!profile) return null;
+
+    return {
+      summary: profile.summary,
+      name: profile.name,
+    };
+  },
+});

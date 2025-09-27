@@ -61,7 +61,13 @@ export const getCurrentMultipleChoiceToolPart = <
   const lastAssistant = getLastAssistant(messages);
   if (!lastAssistant) return undefined;
 
-  return lastAssistant.parts.find(p => isMultipleChoicePart(p));
+  // Ensure assistant is *still* mid-tool call. If it is done with its tool calls and messages, it's the user's turn to speak
+  // which means we shouldn't be in a multiple choice tool call.
+  const latestPart = lastAssistant.parts.at(-1);
+  if (!latestPart || !isMultipleChoicePart(latestPart)) return undefined;
+
+  // We want the latest multiple choice tool part
+  return [...lastAssistant.parts].reverse().find(p => isMultipleChoicePart(p));
 };
 
 export const ruleBlockInputWhenMultiChoiceDisallowsCustomInput = <

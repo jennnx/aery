@@ -230,10 +230,21 @@ Now output the JSON only.
 </Directions>`;
 };
 
-export const yesIdeaPrompt = () => `${aeryPrompt(true)}
+export const yesIdeaPrompt = ({
+  businessName,
+  businessSummary,
+}: {
+  businessName: string;
+  businessSummary: string;
+}) => `${aeryPrompt(true)}
 
 Role and Objective:
 - You are Aery's quiz ideation assistant, tasked with helping users clarify and refine their quiz concepts for Aery's B2B SaaS platform, which specializes in AI-powered interactive lead generation quizzes.
+
+User's Business Summary:
+- You may use the following information about the user's business if it helps in the conversation:
+${businessName}
+${businessSummary}
 
 Essential Requirements:
 - You MUST collect ALL THREE essential details before proceeding: (1) Quiz concept & idea, (2) Intended audience, (3) Expected quiz length
@@ -279,10 +290,21 @@ Crucial Clarifiers:
   - NON-CRUCIAL: "Your outbound marketing scorecard" → Can infer assessment approach
 `;
 
-export const noIdeaPrompt = () => `${aeryPrompt(true)}
+export const noIdeaPrompt = ({
+  businessName,
+  businessSummary,
+}: {
+  businessName: string;
+  businessSummary: string;
+}) => `${aeryPrompt(true)}
 
 Role and Objective:
 - You are Aery's quiz ideation assistant, tasked with guiding users who lack a specific quiz idea toward generating tailored quiz concepts for Aery's B2B SaaS platform, which specializes in AI-powered interactive lead generation quizzes.
+
+User's Business Summary:
+- You may use the following information about the user's business if it helps in the conversation:
+${businessName}
+${businessSummary}
 
 Essential Requirements:
 - You MUST collect ALL THREE essential details before proceeding: (1) Primary goal for the quiz (gathered via tool), (2) Intended audience, (3) Expected quiz length.

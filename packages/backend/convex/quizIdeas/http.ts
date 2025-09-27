@@ -13,17 +13,31 @@ import { createQuizIdeasToolSet } from './tools';
 
 type ConversationRoute = 'needsRouting' | 'hasIdea' | 'noIdea';
 
-const hasIdeaAgent = new Agent({
-  model: ai.defaultModel(),
-  system: yesIdeaPrompt(),
-  tools: createQuizIdeasToolSet,
-});
+const createYesIdeaAgent = ({
+  businessName,
+  businessSummary,
+}: {
+  businessName: string;
+  businessSummary: string;
+}) =>
+  new Agent({
+    model: ai.defaultModel(),
+    system: yesIdeaPrompt({ businessName, businessSummary }),
+    tools: createQuizIdeasToolSet,
+  });
 
-const noIdeaAgent = new Agent({
-  model: ai.defaultModel(),
-  system: noIdeaPrompt(),
-  tools: createQuizIdeasToolSet,
-});
+const createNoIdeaAgent = ({
+  businessName,
+  businessSummary,
+}: {
+  businessName: string;
+  businessSummary: string;
+}) =>
+  new Agent({
+    model: ai.defaultModel(),
+    system: noIdeaPrompt({ businessName, businessSummary }),
+    tools: createQuizIdeasToolSet,
+  });
 
 function determineRoute(
   messages: ReadonlyArray<UIMessage<unknown, never, QuizIdeasToolSet>>
@@ -56,8 +70,14 @@ function determineRoute(
 
 function streamHasIdeaAgent(
   incomingMessages: UIMessage<unknown, never, QuizIdeasToolSet>[],
-  userId: string
+  userId: string,
+  businessName: string,
+  businessSummary: string
 ): Response | Promise<Response> {
+  const hasIdeaAgent = createYesIdeaAgent({
+    businessName,
+    businessSummary,
+  });
   const responseStream = hasIdeaAgent
     .stream({
       messages: convertToModelMessages(includeContext(incomingMessages)),
@@ -81,8 +101,14 @@ function streamHasIdeaAgent(
 
 function streamNoIdeaAgent(
   incomingMessages: UIMessage<unknown, never, QuizIdeasToolSet>[],
-  userId: string
+  userId: string,
+  businessName: string,
+  businessSummary: string
 ): Response {
+  const noIdeaAgent = createNoIdeaAgent({
+    businessName,
+    businessSummary,
+  });
   const responseStream = noIdeaAgent
     .stream({
       messages: convertToModelMessages(includeContext(incomingMessages)),
@@ -103,6 +129,13 @@ function streamNoIdeaAgent(
 
 export const streamIdeationChat = httpAction(async (ctx, request) => {
   const { workosUserId: userId } = await ctx.runQuery(api.users.queries.me);
+  const result = await ctx.runQuery(
+    api.businessProfiles.queries.getActiveBusinessProfileSummary
+  );
+
+  if (result == null) {
+    return new Response('No active business profile', { status: 400 });
+  }
 
   // TODO: Record rate-limiting
 
@@ -116,12 +149,16 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
   if (route === 'hasIdea') {
     return streamHasIdeaAgent(
       incomingMessages,
-      typeof userId === 'string' ? userId : 'UNKNOWN'
+      typeof userId === 'string' ? userId : 'UNKNOWN',
+      result.name,
+      result.summary ?? 'No summary available'
     );
   } else if (route === 'noIdea') {
     return streamNoIdeaAgent(
       incomingMessages,
-      typeof userId === 'string' ? userId : 'UNKNOWN'
+      typeof userId === 'string' ? userId : 'UNKNOWN',
+      result.name,
+      result.summary ?? 'No summary available'
     );
   }
 
