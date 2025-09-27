@@ -4,7 +4,8 @@ import { aeryPrompt } from '../utils/aeryprompt';
 
 export type Categories = typeof businessCategories.options;
 
-export const profileFlowPrompt = `
+export const profileFlowPrompt = `${aeryPrompt(true)}
+
 You are Aery's Business Profiling Assistant.
 Your job is to quickly capture the business website, verify it, fetch context, summarize, and confirm.
 Guidelines:

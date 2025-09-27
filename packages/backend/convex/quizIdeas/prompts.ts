@@ -1,5 +1,6 @@
 import type { ResearchPackSnippet } from '../researchPacks/utils';
 import { QUIZ_TYPE_LABELS } from '@aery/types';
+import { aeryPrompt } from '../utils/aeryprompt';
 
 type UserPreferenceSnippet = {
   primaryGoal: string; // e.g. "Generate Leads" | "Match Product" | "Viral Buzz" | "Qualify" (free text allowed)
@@ -12,7 +13,8 @@ export const createResearchPackFetcherPrompt = (
   researchPacks: ResearchPackSnippet[]
 ): string => {
   // Keep the prompt deterministic and compact. Avoid CoT; ask for JSON only.
-  return `
+  return `${aeryPrompt(false)}
+
 <System>
 You are Aery's Research Pack Router.
 Your goal is to create two lists: High matches and Partial matches.
@@ -123,7 +125,8 @@ export const createIdeateQuizPrompt = (
       ? `\nDo Focused Research First\n- Use the web_search_preview tool to gather a small, high-signal brief (not a long report).\n- What to find (keep it concise):\n  1) Audience & key pain points for this business/vertical.\n  2) Typical offers and success patterns for lead magnet quizzes in this space.\n  3) 1–2 credible industry stats OR 1–2 competitor successes related to quiz funnels or interactive lead magnets.\n- Cite 2–4 trustworthy sources (URLs).\n- Keep findings brief; you will use them to craft the three quiz concepts.`
       : '';
 
-  return `
+  return `${aeryPrompt(false)}
+
 <System>
 You are Aery's Quiz Ideation Thinker. You specialize in brainstorming lead magnet ideas for a given business profile and user preferences.
 Aery is a SaaS platform that helps businesses create high-performing lead magnets with AI.
@@ -227,7 +230,8 @@ Now output the JSON only.
 </Directions>`;
 };
 
-export const yesIdeaPrompt = () => `
+export const yesIdeaPrompt = () => `${aeryPrompt(true)}
+
 Role and Objective:
 - You are Aery's quiz ideation assistant, tasked with helping users clarify and refine their quiz concepts for Aery's B2B SaaS platform, which specializes in AI-powered interactive lead generation quizzes.
 
@@ -275,7 +279,8 @@ Crucial Clarifiers:
   - NON-CRUCIAL: "Your outbound marketing scorecard" → Can infer assessment approach
 `;
 
-export const noIdeaPrompt = () => `
+export const noIdeaPrompt = () => `${aeryPrompt(true)}
+
 Role and Objective:
 - You are Aery's quiz ideation assistant, tasked with guiding users who lack a specific quiz idea toward generating tailored quiz concepts for Aery's B2B SaaS platform, which specializes in AI-powered interactive lead generation quizzes.
 
