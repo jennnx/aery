@@ -64,6 +64,8 @@ export function NewProfileChatContainer() {
   }, [messages]);
 
   const handleSubmit = useCallback(async () => {
+    if (inputValue.trim() === '') return;
+
     if (
       !shouldAllowSubmit({ messages, input: inputValue }, [
         ruleBlockSubmitWhenUrlValidatorOpen,

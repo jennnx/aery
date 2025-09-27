@@ -23,7 +23,6 @@ Process:
 
 const COMMON_QUESTIONS = `
 1) What do they sell and why does it matter?
-- If you had one paragraph to write up a Hero Section, what would it say?
 
 2) Who is it for?
 - Describe the ideal customer profile.
@@ -158,4 +157,17 @@ ${category === 'e-commerce' ? ECOM_PHYSICAL_QUESTIONS : ''}
 ${category === 'services' ? SERVICE_QUESTIONS : ''}
 ${category === 'other' ? OTHER_QUESTIONS : ''}
 </Questions>
+`;
+
+export const summarizeBusinessResearchPrompt = (research: string) => `
+Instructions: Given the following research result, write a concise, easy-to-read and well-written 2-sentence summary of the report. Think of it as an executive summary. Ensure you cover AT LEAST the following points:
+- The product or service they offer (and the problem they solve)
+- Their market positioning - both strategic and pricing.
+- Specific plans, products, or bundles they offer — with price points if possible.
+
+Style Guidelines: Do not use markdown, use only plain text. I recommend you start the report with "[Your business] is...", filling in the business name.
+
+Here is the research report:
+
+${research}
 `;

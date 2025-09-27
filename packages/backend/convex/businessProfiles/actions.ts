@@ -1,7 +1,10 @@
 import { action, internalAction } from '../_generated/server';
 import { v } from 'convex/values';
 import { internal } from '../_generated/api';
-import { buildBusinessProfilePrompt } from './prompts';
+import {
+  buildBusinessProfilePrompt,
+  summarizeBusinessResearchPrompt,
+} from './prompts';
 import type { Categories } from './prompts';
 import { ai, tools } from '../lib/ai';
 import { generateObject, generateText, stepCountIs } from 'ai';
@@ -49,8 +52,7 @@ export const runBusinessProfiling = internalAction({
 
     const data = await generateObject({
       model: ai.defaultModel(),
-      prompt: `Given the following research result, write a concise 2-sentence summary of the report.
-      ${researchResult}`,
+      prompt: summarizeBusinessResearchPrompt(researchResult),
       schema: z.object({
         summary: z.string(),
       }),

@@ -194,7 +194,7 @@ export default function ProfileDetailPage() {
           <CardHeader>
             <CardTitle>Summary</CardTitle>
             <CardDescription>
-              Aery’s quick synthesis of this business profile.
+              Here's what we know about {profile.name}.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -219,10 +219,7 @@ export default function ProfileDetailPage() {
           <Card className="bg-background/60 border-border/60 border shadow-sm">
             <CardHeader className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <CardTitle>Full details</CardTitle>
-                <CardDescription>
-                  The full research transcript captured during profiling.
-                </CardDescription>
+                <CardTitle>Full Report</CardTitle>
               </div>
               <CollapsibleTrigger asChild>
                 <Button
