@@ -10,6 +10,7 @@ import {
 } from '@aery/ui/components/avatar';
 import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
+import { Response } from '@aery/ui/components/ai-elements/response';
 import {
   Card,
   CardContent,
@@ -25,14 +26,7 @@ import {
 import { Skeleton } from '@aery/ui/components/skeleton';
 import { toast } from '@aery/ui/components/sonner';
 import { cn } from '@aery/ui/lib/utils';
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  ChevronDown,
-  Globe,
-  Loader2,
-  Star,
-} from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Globe, Loader2, Star } from 'lucide-react';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { formatWebsite } from '@/feature/profiles/utils/format-website';
@@ -135,52 +129,22 @@ export default function ProfileDetailPage() {
   }
 
   return (
-    <UniversalMainPadding className="py-8 pb-16">
+    <UniversalMainPadding className="overflow-y-auto py-8 pb-16">
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button variant="ghost" asChild>
-            <Link to="/profiles" className="gap-2">
-              <ArrowLeft className="size-4" />
-              Back to profiles
-            </Link>
-          </Button>
-
-          <div className="flex items-center gap-2">
-            {isActive ? (
-              <Badge
-                variant="secondary"
-                className="flex items-center gap-1 rounded-full px-3 py-0.5 text-xs"
-              >
-                <Star className="size-3" fill="currentColor" />
-                Active profile
-              </Badge>
-            ) : null}
-            {!isActive ? (
-              <Button onClick={handleSwitchProfile} disabled={isSwitching}>
-                {isSwitching ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : null}
-                {isSwitching ? 'Switching…' : 'Set active'}
-              </Button>
-            ) : null}
-          </div>
-        </div>
-
         <Card className="bg-background/60 border-border/60 border shadow-sm">
-          <CardContent className="flex flex-wrap items-start gap-6 p-8">
-            <Avatar className="border-border/40 h-16 w-16 border">
-              {profile.logoUrl ? (
-                <AvatarImage src={profile.logoUrl} alt={profile.name} />
-              ) : (
-                <AvatarFallback className="bg-muted text-lg font-semibold">
-                  {initials}
-                </AvatarFallback>
-              )}
-            </Avatar>
-
-            <div className="flex-1 space-y-3">
-              <div className="space-y-1">
-                <h1 className="text-3xl font-semibold tracking-tight">
+          <CardContent className="flex flex-wrap items-start justify-between gap-6 p-8">
+            <div className="flex min-w-0 flex-1 items-start gap-6">
+              <Avatar className="border-border/40 h-16 w-16 shrink-0 border">
+                {profile.logoUrl ? (
+                  <AvatarImage src={profile.logoUrl} alt={profile.name} />
+                ) : (
+                  <AvatarFallback className="bg-muted text-lg font-semibold">
+                    {initials}
+                  </AvatarFallback>
+                )}
+              </Avatar>
+              <div className="min-w-0 space-y-1">
+                <h1 className="truncate text-3xl font-semibold tracking-tight">
                   {profile.name}
                 </h1>
                 {websiteInfo ? (
@@ -191,7 +155,7 @@ export default function ProfileDetailPage() {
                     className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
                   >
                     <Globe className="size-3.5" />
-                    <span>{websiteInfo.label}</span>
+                    <span className="truncate">{websiteInfo.label}</span>
                     <ArrowUpRight className="size-3.5" />
                   </a>
                 ) : (
@@ -200,6 +164,28 @@ export default function ProfileDetailPage() {
                   </span>
                 )}
               </div>
+            </div>
+            <div className="flex items-center gap-2 self-start">
+              {isActive ? (
+                <Badge
+                  variant="secondary"
+                  className="flex items-center gap-1 rounded-full px-3 py-0.5 text-xs"
+                >
+                  <Star className="size-3" fill="currentColor" />
+                  Active profile
+                </Badge>
+              ) : (
+                <Button
+                  onClick={handleSwitchProfile}
+                  disabled={isSwitching}
+                  size="sm"
+                >
+                  {isSwitching ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : null}
+                  {isSwitching ? 'Switching…' : 'Set active'}
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -225,7 +211,11 @@ export default function ProfileDetailPage() {
           </CardContent>
         </Card>
 
-        <Collapsible open={isResearchOpen} onOpenChange={setIsResearchOpen}>
+        <Collapsible
+          open={isResearchOpen}
+          onOpenChange={setIsResearchOpen}
+          className="w-full"
+        >
           <Card className="bg-background/60 border-border/60 border shadow-sm">
             <CardHeader className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -254,7 +244,7 @@ export default function ProfileDetailPage() {
               <CardContent className="pt-0">
                 {profile.research ? (
                   <div className="border-border/60 bg-muted/30 text-foreground rounded-2xl border p-6 text-sm leading-6 break-words whitespace-pre-wrap">
-                    {profile.research}
+                    <Response>{profile.research}</Response>
                   </div>
                 ) : (
                   <p className="text-muted-foreground text-sm">

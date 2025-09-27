@@ -36,18 +36,28 @@ const router = createBrowserRouter([
               },
               {
                 path: 'profiles',
-                element: <Profiles />,
-                handle: { breadcrumb: 'Profiles' } as BreadcrumbHandle,
-              },
-              {
-                path: 'profiles/new',
-                element: <ProfilesNew />,
-                handle: { breadcrumb: 'New Profile' } as BreadcrumbHandle,
-              },
-              {
-                path: 'profiles/:profileId',
-                element: <ProfileDetail />,
-                handle: { breadcrumb: 'Profile Detail' } as BreadcrumbHandle,
+                handle: {
+                  breadcrumb: 'Profiles',
+                  crumbHref: '/profiles',
+                } as BreadcrumbHandle,
+                children: [
+                  {
+                    index: true,
+                    element: <Profiles />,
+                  },
+                  {
+                    path: 'new',
+                    element: <ProfilesNew />,
+                    handle: { breadcrumb: 'New Profile' } as BreadcrumbHandle,
+                  },
+                  {
+                    path: ':profileId',
+                    element: <ProfileDetail />,
+                    handle: {
+                      breadcrumb: 'Profile Detail',
+                    } as BreadcrumbHandle,
+                  },
+                ],
               },
               {
                 path: 'quizzes',
@@ -88,7 +98,6 @@ const router = createBrowserRouter([
                   },
                 ],
               },
-              // feedback is rendered outside the app layout; route moved below
               {
                 path: 'quizzes/new',
                 element: <NewQuizPage />,

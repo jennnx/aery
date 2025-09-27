@@ -16,7 +16,6 @@ import {
   startResearchTool,
   fetchToolName,
   urlValidatorToolName,
-  startResearchToolName,
 } from '@aery/ai';
 import { profileFlowPrompt } from './prompts';
 
@@ -25,7 +24,7 @@ export const profileFlowToolSet = {
   [fetchToolName]: globalTools.fetch!,
   // Flow-specific terminal tool
   [urlValidatorToolName]: urlValidatorTool,
-  [startResearchToolName]: startResearchTool,
+  startResearchTool,
 };
 
 export type ProfileFlowToolSet = InferUITools<typeof profileFlowToolSet>;

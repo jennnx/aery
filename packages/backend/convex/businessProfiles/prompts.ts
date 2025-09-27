@@ -141,6 +141,10 @@ Exception: If the business in question is an incredibly well-known brand like Ap
 Give your report in markdown with clearly organized sections and headings.
 </Guidelines>
 
+<Tool Use Tips>
+I recommend you use the fetch tool with at least 3 subpages, searching for common pages like 'about' and 'pricing'.
+</Tool Use Tips>
+
 <Business Details>
 Business Name: ${name}
 Business URL: ${url}

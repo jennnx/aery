@@ -9,6 +9,7 @@ import {
   BreadcrumbSeparator,
 } from '@aery/ui/components/breadcrumb';
 import { extractCrumbs, type BreadcrumbHandle } from '@/lib/breadcrumbs';
+import { Button } from '@aery/ui/components/button';
 
 export default function AppBreadcrumb() {
   // Pull matches from the data router
@@ -31,14 +32,18 @@ export default function AppBreadcrumb() {
     } else if (crumb.href) {
       content = (
         <BreadcrumbLink asChild>
-          <Link to={crumb.href}>{crumb.node}</Link>
+          <Button variant="ghost" asChild>
+            <Link to={crumb.href}>{crumb.node}</Link>
+          </Button>
         </BreadcrumbLink>
       );
     } else {
       const to = matches[index]?.pathname ?? '#';
       content = (
         <BreadcrumbLink asChild>
-          <Link to={to}>{crumb.node}</Link>
+          <Button variant="ghost" asChild>
+            <Link to={to}>{crumb.node}</Link>
+          </Button>
         </BreadcrumbLink>
       );
     }
