@@ -1,142 +1,76 @@
 import { z } from 'zod';
 import { zid } from 'convex-helpers/server/zod';
-import { zInternalAction } from '../utils/zod';
-import { ideationResultZ } from './validators';
-import {
-  createResearchPackFetcherPrompt,
-  createIdeateQuizPrompt,
-} from './prompts';
-import { type OpenRouterProviderOptions } from '@aery/ai';
-import { tools } from '../lib/ai';
-import type { Doc } from '../_generated/dataModel';
-import { generateObject, generateText } from 'ai';
+import { zAction } from '../utils/zod';
+import { createIdeateQuizPrompt } from './prompts';
+import { generateObject } from 'ai';
 import { ai } from '../lib/ai';
-
-// Minimal schema for the routed research packs result.
-// Using zod so we can reuse in both openai call and convex schema.
-// Note: The AI SDK's JSON schema generator does not understand custom/branded
-// types like `zid()`. To ensure compatibility with response_format schemas,
-// we define a JSON-Schema-friendly version for the model interaction and then
-// validate/brand with the stricter schema before returning.
-const routingResultSchema = z.object({
-  match_high: z.array(zid('researchPacks')),
-  match_partial: z.array(zid('researchPacks')),
-});
-
-const routingResultAiSchema = z.object({
-  match_high: z.array(z.string()),
-  match_partial: z.array(z.string()),
-});
-
-export const routeResearchPacks = zInternalAction({
-  args: {
-    businessProfileResearch: z.string(),
-    userPreferences: z.object({
-      primaryGoal: z.string(),
-      additionalRequests: z.string().optional(),
-    }),
-    researchPackSnippets: z.array(
-      z.object({
-        id: zid('researchPacks'),
-        vertical: z.string(),
-        businessModel: z.string(),
-      })
-    ),
-  },
-  returns: routingResultSchema,
-  handler: async (_ctx, args) => {
-    const { businessProfileResearch, userPreferences, researchPackSnippets } =
-      args;
-
-    const prompt = createResearchPackFetcherPrompt(
-      businessProfileResearch,
-      {
-        primaryGoal: userPreferences.primaryGoal,
-        additionalRequests: userPreferences.additionalRequests,
-      },
-      researchPackSnippets
-    );
-
-    const { object } = await generateObject({
-      model: ai.defaultModel(),
-      prompt,
-      schema: routingResultAiSchema,
-    });
-
-    // strict parse to narrow type from string to zid
-    const parsed = routingResultSchema.parse(object);
-    return parsed;
-  },
-});
+import { ideationOutputSchemaV3 } from '@aery/ai';
+import { api, internal } from '../_generated/api';
 
 // =============================
 // Quiz Ideation
 // -----------------------------
-// Given: business profile research, user preferences, and routed research packs
-// Return: exactly three quiz concepts (Best, Runner-up, Creative)
 
-export const filterPack = (
-  pack: Doc<'researchPacks'>
-): z.infer<typeof researchPackSchema> => {
-  return {
-    _id: pack._id,
-    vertical: pack.vertical,
-    businessModel: pack.businessModel,
-    report: pack.report,
-    sources: pack.sources,
-    statistics: pack.statistics,
-  };
-};
-
-const researchPackSchema = z.object({
-  _id: zid('researchPacks'),
-  vertical: z.string(),
-  businessModel: z.string(),
-  report: z.string(),
-  sources: z.array(
-    z.object({ id: z.string(), title: z.string(), url: z.string() })
-  ),
-  statistics: z.array(
-    z.object({ id: z.string(), text: z.string(), source: z.string() })
-  ),
-});
-
-export const ideateQuiz = zInternalAction({
+export const ideateQuiz = zAction({
   args: {
-    workosUserId: z.string(),
-    businessProfileResearch: z.string(),
-    userPreferences: z.object({
-      primaryGoal: z.string(),
-      additionalRequests: z.string().optional(),
-    }),
-    researchPacks: z.object({
-      match_high: z.array(researchPackSchema),
-      match_partial: z.array(researchPackSchema),
-    }),
+    userRequests: z.string(),
+    businessProfileId: zid('businessProfiles'),
   },
-  returns: ideationResultZ,
-  handler: async (_ctx, args) => {
-    const prompt = createIdeateQuizPrompt(
-      args.businessProfileResearch,
+  returns: z.union([
+    z.object({
+      // V3 needed to satisfy convex
+      object: z.array(ideationOutputSchemaV3),
+      error: z.null(),
+    }),
+    z.object({
+      error: z.string(),
+    }),
+  ]),
+  handler: async (ctx, args) => {
+    const me = await ctx.runQuery(api.users.queries.me);
+    const { userRequests, businessProfileId } = args;
+
+    const businessProfile = await ctx.runQuery(
+      internal.businessProfiles.queries.getBusinessProfile,
       {
-        primaryGoal: args.userPreferences.primaryGoal,
-        additionalRequests: args.userPreferences.additionalRequests,
-      },
-      args.researchPacks
+        businessProfileId,
+      }
+    );
+    if (!businessProfile || businessProfile.userId !== me.workosUserId) {
+      return {
+        error: 'Business profile not found',
+      };
+    }
+
+    if (!businessProfile.summary || !businessProfile.research) {
+      return {
+        error: 'Business profiling incomplete',
+      };
+    }
+
+    const research = await ctx.runAction(
+      internal.researchPacks.actions.getResearchPack,
+      {
+        businessSummary: businessProfile.summary,
+      }
     );
 
-    const { text } = await generateText({
-      model: ai.defaultModel(),
-      prompt,
-      temperature: 0.8,
-      tools,
-      providerOptions: {
-        openrouter: {
-          user: args.workosUserId,
-        } satisfies OpenRouterProviderOptions,
-      },
+    const prompt = createIdeateQuizPrompt({
+      businessName: businessProfile.name,
+      businessResearch: businessProfile.research,
+      userRequests,
+      researchPack: research,
     });
 
-    return ideationResultZ.parse(JSON.parse(text));
+    const { object } = await generateObject({
+      model: ai.defaultModel(),
+      prompt,
+      schema: z.array(ideationOutputSchemaV3),
+    });
+
+    return {
+      object,
+      error: null,
+    };
   },
 });

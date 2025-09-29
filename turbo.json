@@ -10,7 +10,8 @@
     "POSTHOG_API_KEY",
     "NEXT_PUBLIC_POSTHOG_KEY",
     "NODE_ENV",
-    "VITE_CONVEX_URL"
+    "VITE_CONVEX_URL",
+    "OPENAI_API_KEY"
   ],
   "tasks": {
     "build": {

@@ -12,6 +12,7 @@ import { NewQuizInput } from './new-quiz-input';
 import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
 import { renderMessage } from '@aery/ai/ui';
 import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
+import type { AssistantStartIdeationRenderOptions } from '@aery/ai/ui';
 import {
   shouldBlockInput,
   shouldAllowSubmit,
@@ -19,11 +20,19 @@ import {
   ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
   ruleBlockInputWhenCreateQuizConfirmVisible,
 } from '@aery/ai';
+import { useAction } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
+import { useAuthState } from '@/hooks/use-auth-state';
 
 export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
   const [loadingDelayDone, setLoadingDelayDone] = useState(false);
+  const [ideating, setIdeating] = useState(false);
+
+  const { activeBusinessProfileId } = useAuthState();
+
+  const ideateQuizAction = useAction(api.quizIdeas.actions.ideateQuiz);
 
   const { messages, sendMessage, addToolResult, status, ready } =
     useNewQuizIdeaChat({
@@ -79,6 +88,7 @@ export function NewQuizChatContainer() {
   const inputDisabled = useMemo(
     () =>
       !ready ||
+      ideating ||
       shouldBlockInput(
         {
           messages,
@@ -88,7 +98,7 @@ export function NewQuizChatContainer() {
           ruleBlockInputWhenCreateQuizConfirmVisible,
         ]
       ),
-    [messages, ready]
+    [messages, ready, ideating]
   );
 
   useEffect(() => {
@@ -116,6 +126,47 @@ export function NewQuizChatContainer() {
     [addToolResult, resetInput]
   );
 
+  const onStartIdeation = useCallback(
+    async (
+      toolCall: Parameters<
+        NonNullable<AssistantStartIdeationRenderOptions['onStartIdeation']>
+      >[0],
+      toolCallId: Parameters<
+        NonNullable<AssistantStartIdeationRenderOptions['onStartIdeation']>
+      >[1]
+    ) => {
+      setIdeating(true);
+      if (!activeBusinessProfileId) {
+        setIdeating(false);
+        return;
+      }
+
+      const result = await ideateQuizAction({
+        userRequests: toolCall.details,
+        businessProfileId: activeBusinessProfileId,
+      });
+
+      setIdeating(false);
+      if (result.error != null) {
+        addToolResult({
+          tool: 'confirmIdeateQuizFlow',
+          toolCallId,
+          output: {
+            error: result.error,
+          },
+        });
+        return;
+      }
+
+      addToolResult({
+        tool: 'confirmIdeateQuizFlow',
+        toolCallId,
+        output: result.object,
+      });
+    },
+    [addToolResult, activeBusinessProfileId, ideateQuizAction]
+  );
+
   return (
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
@@ -128,6 +179,7 @@ export function NewQuizChatContainer() {
                     messageContentClassName: 'mt-1',
                     assistantLogoSrc: '/aery_logo.webp',
                     onMultipleChoiceSelect: onChoiceSelect,
+                    onStartIdeation,
                   })}
                 </div>
               ))}

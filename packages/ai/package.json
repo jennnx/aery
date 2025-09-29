@@ -47,6 +47,7 @@
   "dependencies": {
     "@aery/quiz-ui": "workspace:*",
     "@aery/ui": "workspace:*",
+    "@ai-sdk/openai": "^2.0.38",
     "exa-js": "^1.9.3",
     "lucide-react": "^0.544.0"
   }

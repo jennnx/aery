@@ -1,9 +1,11 @@
+import { v } from 'convex/values';
 import { internalQuery } from '../_generated/server';
 
-export const getAll = internalQuery({
-  args: {},
-  handler: async ctx => {
-    const researchPacks = await ctx.db.query('researchPacks').collect();
-    return researchPacks;
+export const getResearchPackById = internalQuery({
+  args: {
+    id: v.id('researchPacks'),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.id);
   },
 });

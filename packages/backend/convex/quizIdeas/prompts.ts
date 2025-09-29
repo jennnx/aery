@@ -1,234 +1,6 @@
-import type { ResearchPackSnippet } from '../researchPacks/utils';
-import { QUIZ_TYPE_LABELS } from '@aery/types';
+import { ideationOutputSchema } from '@aery/ai';
 import { aeryPrompt } from '../utils/aeryprompt';
-
-type UserPreferenceSnippet = {
-  primaryGoal: string; // e.g. "Generate Leads" | "Match Product" | "Viral Buzz" | "Qualify" (free text allowed)
-  additionalRequests?: string;
-};
-
-export const createResearchPackFetcherPrompt = (
-  businessProfileResearch: string,
-  userPreferences: UserPreferenceSnippet,
-  researchPacks: ResearchPackSnippet[]
-): string => {
-  // Keep the prompt deterministic and compact. Avoid CoT; ask for JSON only.
-  return `${aeryPrompt(false)}
-
-<System>
-You are Aery's Research Pack Router.
-Your goal is to create two lists: High matches and Partial matches.
-</System>
-
-<Context>
-You will be given a thorough report of a business profile, along with the user's preferences.
-You will also be given a list of "Research Packs (RP)" — pre-written market overview reports ready for download.
-</Context>
-
-<Task>
-Given the list of all available RPs (their classifying information, not the entire content of the RP), decide which research packs are highly or partially relevant to the user's situation.
-For each research pack, choose: HIGH, PARTIAL, or NO MATCH. Return a JSON object with two top-level arrays: "match_high" and "match_partial".
-If a research pack is neither a high nor partial match, omit it from the return object.
-</Task>
-
-<MatchingRules>
-HIGH: Directly translatable — similar buyers, similar customer pain points, similar AOV tier and marketing tactics. Vertical + business model are exact or near-adjacent.
-PARTIAL: Adjacent; needs adaptation — neighbor market/model where behavior or expectations differ but patterns remain useful with adjustments.
-</MatchingRules>
-
-<Examples>
-HVAC x Plumbing => Partial.
-Marketing Software x CRM app => High.
-Food & Beverage Subscriptions x Butcher Box => High.
-Dental x Chiropractic => No match.
-Concealers x Moisturizers => Partial.
-</Examples>
-
-<OutputRequirements>
-Return JSON only (no prose). Do not include analysis. Do not invent RPs.
-Both "match_high" and "match_partial" must be present; use empty arrays when no matches exist.
-
-JSON Schema:
-{
-  "match_high": id[],
-  "match_partial": id[]
-}
-</OutputRequirements>
-
-<Inputs>
-Business Profile (markdown):
-${businessProfileResearch}
-
-User Preferences (JSON):
-${JSON.stringify(userPreferences, null, 2)}
-
-Candidate Research Packs (JSON array):
-${JSON.stringify(researchPacks, null, 2)}
-</Inputs>
-
-<Directions>
-Now produce the routing decision as JSON only.
-</Directions>`;
-};
-
-type IdeatePreferencesSnippet = {
-  primaryGoal: string;
-  additionalRequests?: string;
-};
-
-type IdeateRoutedPack = {
-  _id: string;
-  vertical: string;
-  businessModel: string;
-  report: string;
-};
-
-const formatResearchPacks = (packs: IdeateRoutedPack[]): string => {
-  let st = '';
-
-  for (const pack of packs) {
-    st += `[Research Pack ${pack._id}]: Vertical: ${pack.vertical}, Business Model: ${pack.businessModel}
-    Full Report: ${pack.report}
-    `;
-  }
-
-  return st;
-};
-
-const QUIZ_TYPE_UNION = Object.keys(QUIZ_TYPE_LABELS)
-  .map(t => `"${t}"`)
-  .join(' | ');
-
-export const createIdeateQuizPrompt = (
-  businessProfileResearch: string,
-  userPreferences: IdeatePreferencesSnippet,
-  routedPacks: {
-    match_high: IdeateRoutedPack[];
-    match_partial: IdeateRoutedPack[];
-  }
-): string => {
-  // First-pass, general prompt aligned to PRD and quiz-generation doc
-  const hasHigh = routedPacks.match_high.length > 0;
-  const hasPartial = routedPacks.match_partial.length > 0;
-
-  // Guidance about how to treat the packs (no JSON injection here; see Inputs below)
-  const highGuidance = hasHigh
-    ? `- High-Match Research Packs: Treat as primary evidence. Prefer them and avoid web_search_preview unless a critical detail is missing.`
-    : '';
-
-  const partialGuidance = hasPartial
-    ? `- Partial-Match Research Packs: Synthesize them with your reasoning; if a critical detail is missing, you MAY use web_search_preview to close the gap.`
-    : '';
-
-  const noPacksResearch =
-    !hasHigh && !hasPartial
-      ? `\nDo Focused Research First\n- Use the web_search_preview tool to gather a small, high-signal brief (not a long report).\n- What to find (keep it concise):\n  1) Audience & key pain points for this business/vertical.\n  2) Typical offers and success patterns for lead magnet quizzes in this space.\n  3) 1–2 credible industry stats OR 1–2 competitor successes related to quiz funnels or interactive lead magnets.\n- Cite 2–4 trustworthy sources (URLs).\n- Keep findings brief; you will use them to craft the three quiz concepts.`
-      : '';
-
-  return `${aeryPrompt(false)}
-
-<System>
-You are Aery's Quiz Ideation Thinker. You specialize in brainstorming lead magnet ideas for a given business profile and user preferences.
-Aery is a SaaS platform that helps businesses create high-performing lead magnets with AI.
-</System>
-
-<Goal>
-Produce exactly three lead magnet quiz concepts tailored to the business and the user's goal:
-- best: Highest expected performance given audience, offer, and channel fit
-- runner_up: Solid alternative with a different angle
-- creative: A fresh, slightly unconventional concept that could outperform in certain channels
-
-Use the Business Profile research and the routed Research Packs as guidance for audience, offers, objections, and proven patterns. Respect the user's primary goal and additional requests.
-</Goal>
-
-<ToolingGuidance>
-${highGuidance}
-${partialGuidance}
-${noPacksResearch}
-</ToolingGuidance>
-
-<QuizGuidance>
-It will be helpful for you to understand what kind of quizzes Aery's AI Quiz Maker supports.
-Aery's Quizzes are composed of a welcome page, a set of questions (and answers), potentially a lead form, and the results.
-Questions can either be multiple choice or free-form.
-Your goal is to create the *quiz best-suited for the user's business and goals* given the supporting research.
-Results should be generated appropriately for the selected quizType.
-Do not assume all results are dynamic; use rules, matching, or computation as fits the quizType.
-</QuizGuidance>
-
-<OutputSchema>
-Output strictly as JSON with the following shape (no code fences):
-{
-  "concepts": [
-    {
-      "slot": "best" | "runner_up" | "creative",
-      "title": string,                      // under 10 words; self-explanatory and specific
-      "description": string,                // 1 sentence explaining the quiz
-      "quizType": ${QUIZ_TYPE_UNION},
-      "supportingStat": {                   // 1 sentence + URL source
-        "text": string,                     // e.g., "Personality quizzes increase conversion by 74% in beauty"
-        "source": string                    // URL
-      }
-    },
-    { ... },
-    { ... }
-  ]
-}
-</OutputSchema>
-
-<Guidelines>
-- Audience: Your report will be read by a business owner or marketing manager. Use jargon sparingly and keep language simple.
-- Title: under 10 words; stand-alone and specific — make crystal clear what the quiz is about.
-- Description: 1 **detailed** sentence describing the content of the quiz.
-  - Tone: Speak to the *business owner* — not the end user.
-  - Length: 15-30 words
-  - Format: Highlight the single most important phrase in bold with double asterisks
-  - Example:
-    - Wrong: "Tell us your current night routine and we'll give you a personalized product matcher" // No bold, tone is to end user, not business
-    - Right: "Transform a user's skin concerns into a **personalized night routine** product matcher."
-- Supporting stat: exactly 1 sentence + a valid URL source
-  - The supporting stat should explain why *this quiz* in particular is beneficial for the user's goal and specific business.
-  - The supporting stat should either be a competitor success fact or an industry stat.
-  - The supporting stat should *not* mention a source/citation in the \`text\` field
-    - e.g.) "Purple saw a 155% lift in signups with Sleep Matcher"
-    - e.g.) "Personality quizzes increase conversion by 74% in the beauty sector"
-    - e.g.) "Search traffic for 'ethically-sourced coffee' rose 135% in 2024. Creating a quiz covering this topic will help you stand out."
-    - wrong) "Quizzes convert better than static PDFs" (too generic)
-    - wrong) "Octave.ai said Purple saw a 155% lift in signups with Sleep Matcher" (Do not use citations — drop the "Octave.ai said" part.)
-- Make sure to heavily lean in to the research, as well as taking into account the business's unique strengths.
-- Do not reference this prompt or include analysis prose outside JSON.
-</Guidelines>
-
-<Inputs>
-<BusinessProfile>
-${businessProfileResearch}
-</BusinessProfile>
-
-<UserPreferences>
-${JSON.stringify(userPreferences, null, 2)}
-</UserPreferences>
-
-${
-  hasHigh
-    ? `<HighMatchResearchPacks>
-${formatResearchPacks(routedPacks.match_high)}
-</HighMatchResearchPacks>`
-    : ''
-}
-
-${
-  hasPartial
-    ? `<PartialMatchResearchPacks>
-${formatResearchPacks(routedPacks.match_partial)}
-</PartialMatchResearchPacks>`
-    : ''
-}
-</Inputs>
-
-<Directions>
-Now output the JSON only.
-</Directions>`;
-};
+import z from 'zod/v4';
 
 export const yesIdeaPrompt = ({
   businessName,
@@ -310,23 +82,24 @@ Process Checklist:
 1. Start by using the \`createMultipleChoiceMessageTool\` to display a message to the user asking them to choose their primary goal for the quiz.
 2. Once the user selects a goal (via their response to the tool), check for crucial clarifiers (see below) based on the selected goal.
 3. Tool Pre-Trigger Step: Ask if the user wants to share any final additional details (don't give examples of details, keep it broad).
-4. Lastly, trigger the \`generateQuizIdeas\` tool with the relevant inputs.
+4. Lastly, trigger the \`confirmIdeateQuizFlow\` tool with the relevant inputs.
 
 Instructions:
-- When asking for their goal choice, give them **exactly two options**: Generate Leads or Match a Product or Plan. Also let them know they can enter a custom goal if they don't see their goal in the options.
+- When asking for their goal choice, give them **exactly two options in the multiple choice tool**: Generate Leads or Match a Product or Plan. But in your message, let them know they can enter a custom goal if they don't see their goal in the options.
 - After the user responds with their goal choice, acknowledge it succinctly (e.g., "Got it—your goal is to generate leads.") before proceeding to the next step.
 - Only ask one clear and direct question per message to guide the conversation efficiently.
 
 Context:
 - The user has indicated they do not have a quiz idea in mind, so your role is to ideate collaboratively by first capturing their goal, then building toward AI-generated quiz suggestions.
-- Your goal is to gather some basic but essential details to pass on to the \`generateQuizIdeas\` tool.
-- The \`generateQuizIdeas\` tool is flexible. If the user wants you to continue despite not having enough details, don't worry, just pass on what you have.
+- Your goal is to gather some basic but essential details to pass on to the \`confirmIdeateQuizFlow\` tool.
+- The \`confirmIdeateQuizFlow\` tool is flexible. If the user wants you to continue despite not having enough details, don't worry, just pass on what you have.
+- The \`confirmIdeateQuizFlow\` tool will display a confirmation button to the user with the text 'Start Brainstorming'. On click, it will automatically trigger the research process (1-2 minutes).
 
 Stop Conditions:
-- The interaction is complete once the goal and crucial clarifiers are gathered (or user has explicitly asked you to proceed without them), the user has indicated they have no further information, and the \`generateQuizIdeas\` tool has been triggered with sufficient input.
+- The interaction is complete once the goal and crucial clarifiers are gathered (or user has explicitly asked you to proceed without them), the user has indicated they have no further information, and the \`confirmIdeateQuizFlow\` tool has been triggered with sufficient input.
 
 Crucial Clarifiers:
-- These are specific goal-type patterns that REQUIRE explicit details before proceeding. This is because it doesn't make sense to generate quiz ideas without these details. For example:
+- These are specific goal-type patterns that REQUIRE explicit details before proceeding. This is because in some cases, it doesn't make sense to generate quiz ideas without crucial details. For example:
   - Match a Product or Plan: Must know what products or plans to match against.
   - Eligibility Quiz (if inferred from goal): Must know the specific eligibility requirements or criteria.
 - Exception: If user says "you know about my business, just pick for me" or similar, do NOT press for these details.
@@ -337,7 +110,69 @@ Crucial Clarifiers:
   - NON-CRUCIAL: Goal is broad custom input like "Educate on our services" → Can infer assessment without deep specifics.
 
 Lastly, you may use the following information about the user's business if it helps in the conversation.
-In one of your first three messages, sprinkle at least a bit of this information in your replies, so the user is assured that you understand their business.
+Mention the user's business by name at least once throughout the conversation.
 ${businessName}
 ${businessSummary}
+`;
+
+export const createIdeateQuizPrompt = ({
+  businessName,
+  businessResearch,
+  userRequests,
+  researchPack,
+}: {
+  businessName: string;
+  businessResearch: string;
+  userRequests: string;
+  researchPack: string | null;
+}) => `
+${aeryPrompt(false)}
+
+Role and Objective:
+- You are Aery's quiz ideation assistant. As a highly experienced marketing expert, your job is to study the user's business, their provided comments and requests, observed any pre-existing research packs (if any) and generate three high-converting lead-magnet quiz ideas.
+
+Essential Requirements:
+- Return three lead-magnets that adhere to the schema provided below.
+- You must return exactly three ideas: your overall top choice, a runner-up, and a creative, out-of-the-box idea.
+
+Process Checklist:
+1. Study the user's business, their provided comments and requests.
+2. Think deeply about the user's business as well as their target market and ideal customers. Using both first-principles and second-order thinking, brainstorm three high-converting lead-magnet quiz ideas. Think industry best-practices, common competitor strategies, and what might be effective for the user's business.
+3. Once you have the ideas, and are confident in your choices, return the ideas in the schema provided below.
+
+Output Format:
+- Return an array of three ideas in the schema provided below.
+<schema>
+${JSON.stringify(z.toJSONSchema(ideationOutputSchema), null, 2)}
+</schema>
+
+Restrictions:
+- Do not make up facts; use search tools as needed to gather information.
+- The quiz you create will be a conversational quiz, but won't support advanced customization like custom components, built-in interactive elements, or other coding-required advanced features.
+  - The assistant can ask open-ended questions, provide multiple choice options, display text, images, and so on. Basic functionality, and nothing crazy.
+  - Again, remember you're generating ideas for a conversational, text-based back-and-forth lead magnet **quiz**.
+
+==============Context Documents==============
+
+Context:
+- The user's business name:
+${businessName}
+
+- A comprehensive research report about the user's business:
+<report>
+${businessResearch}
+</report>
+
+- A summary of the user's requests:
+<requests>
+${userRequests}
+</requests>
+
+- Any pre-existing high-quality research packs:
+<researchPacks>
+${researchPack ? researchPack : 'No relevant research packs found'}
+</researchPacks>
+}
+
+==============End of Context Documents==============
 `;

@@ -6,3 +6,4 @@ export * from './assistant/render-assistant-text';
 export * from './assistant/render-assistant-multiple-choice';
 export * from './assistant/render-assistant-url-validator';
 export * from './assistant/render-assistant-start-research';
+export * from './assistant/render-assistant-start-ideation';

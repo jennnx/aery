@@ -1,4 +1,9 @@
-import { AIClient, createSearchTool, createFetchTool } from '@aery/ai';
+import {
+  AIClient,
+  createSearchTool,
+  createFetchTool,
+  EmbeddingClient,
+} from '@aery/ai';
 import { createToolSet } from '@aery/ai';
 
 export const ai = new AIClient({
@@ -15,3 +20,7 @@ export const tools = createToolSet({
   fetch: ReturnType<typeof createFetchTool>;
   search: ReturnType<typeof createSearchTool>;
 };
+
+export const embedding = new EmbeddingClient({
+  apiKey: process.env.OPENAI_API_KEY!,
+});

@@ -2,6 +2,7 @@
 // depend on this entry without enabling JSX in their tsconfig. UI renderers
 // live under the subpath export `@aery/ai/ui`.
 export { AIClient } from './lib/ai-client';
+export { EmbeddingClient } from './lib/embed';
 export { createToolSet } from './tools/toolset';
 export { createFetchTool, fetchToolName } from './tools/fetch';
 export { createSearchTool } from './tools/search';
@@ -11,6 +12,12 @@ export {
   getCurrentMultipleChoiceToolPart as getCurrentMultipleChoiceTool,
   ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
 } from './tools/multiple-choice';
+export {
+  confirmIdeateQuizTool,
+  confirmIdeateQuizFlowName,
+  ideationOutputSchema,
+  ideationOutputSchemaV3,
+} from './tools/new-quiz/start-ideation';
 export {
   createQuizFromDetailsTool,
   createQuizFromDetailsToolName,

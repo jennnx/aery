@@ -20,6 +20,10 @@ import {
   renderAssistantStartResearchToolPart,
   type AssistantStartResearchRenderOptions,
 } from './assistant/render-assistant-start-research';
+import {
+  renderAssistantStartIdeationToolPart,
+  type AssistantStartIdeationRenderOptions,
+} from './assistant/render-assistant-start-ideation';
 
 export type AssistantRenderOptions =
   | AssistantTextRenderOptions
@@ -27,6 +31,7 @@ export type AssistantRenderOptions =
   | AssistantUrlValidatorRenderOptions
   | AssistantFetchRenderOptions
   | AssistantStartResearchRenderOptions
+  | AssistantStartIdeationRenderOptions
   | undefined;
 
 export type { AssistantTextRenderOptions } from './assistant/render-assistant-text';
@@ -80,6 +85,14 @@ export function renderAssistantMessage<TOOLS extends UITools>(
           part,
           index,
           options as AssistantStartResearchRenderOptions | undefined
+        );
+      }
+      case 'tool-confirmIdeateQuizFlow': {
+        return renderAssistantStartIdeationToolPart(
+          message,
+          part,
+          index,
+          options as AssistantStartIdeationRenderOptions | undefined
         );
       }
       default: {

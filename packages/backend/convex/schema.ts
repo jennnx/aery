@@ -1,6 +1,5 @@
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
-import { ideationResultV } from './quizIdeas/validators';
 
 export default defineSchema({
   // As much as possible, use WorkOS as source of truth. Only use user table for saving things like config and preferences.
@@ -48,44 +47,13 @@ export default defineSchema({
   }).index('by_user_id', ['userId']),
 
   researchPacks: defineTable({
-    vertical: v.string(),
-    businessModel: v.string(),
-    compiledAt: v.string(),
-    sources: v.array(
-      v.object({
-        id: v.string(),
-        title: v.string(),
-        url: v.string(),
-      })
-    ),
-    statistics: v.array(
-      v.object({
-        id: v.string(),
-        text: v.string(),
-        source: v.string(),
-      })
-    ),
+    market: v.string(),
     report: v.string(),
-  }).index('by_compiled_at', ['compiledAt']),
-
-  // Quiz Ideation jobs (workflow tracking + results)
-  quizIdeations: defineTable({
-    userId: v.string(),
-    businessProfileId: v.id('businessProfiles'),
-    // Workflow status
-    state: v.union(
-      v.literal('idle'),
-      v.literal('running'),
-      v.literal('success'),
-      v.literal('error')
-    ),
-    step: v.union(v.literal('routing'), v.literal('ideating'), v.null()),
-    workflowId: v.union(v.string(), v.null()),
-    // Last used preferences for regeneration flows
-    preferences: v.any(),
-    // Result payload (stored once finished)
-    result: v.optional(ideationResultV),
-  }).index('by_user_and_profile', ['userId', 'businessProfileId']),
+    embedding: v.array(v.number()),
+  }).vectorIndex('by_embedding', {
+    vectorField: 'embedding',
+    dimensions: 3072,
+  }),
 
   // Main quiz table
   quizzes: defineTable({
@@ -95,17 +63,6 @@ export default defineSchema({
     userId: v.string(),
     // Public-facing identifier for hosted runtime
     slug: v.string(),
-    // Link to the ideation that produced this quiz (append-only elsewhere)
-    createdFromIdeation: v.optional(
-      v.object({
-        ideationId: v.id('quizIdeations'),
-        slot: v.union(
-          v.literal('best'),
-          v.literal('runner_up'),
-          v.literal('creative')
-        ),
-      })
-    ),
 
     // Active immutable release used by the runtime (null if none activated)
     // Quiz-Release is 1-to-N but there exists at most one active release per quiz.

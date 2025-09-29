@@ -1,8 +1,10 @@
 import {
   createMultipleChoiceMessageTool,
   createMultipleChoiceMessageToolName,
-  createQuizFromDetailsToolName,
   createQuizFromDetailsTool,
+  createQuizFromDetailsToolName,
+  confirmIdeateQuizTool,
+  confirmIdeateQuizFlowName,
 } from '@aery/ai';
 import { type InferUITools } from 'ai';
 
@@ -11,6 +13,7 @@ export const createQuizIdeasToolSet = {
   [createMultipleChoiceMessageToolName]: createMultipleChoiceMessageTool,
   // Custom tool for this flow
   [createQuizFromDetailsToolName]: createQuizFromDetailsTool,
+  [confirmIdeateQuizFlowName]: confirmIdeateQuizTool,
 };
 
 export type QuizIdeasToolSet = InferUITools<typeof createQuizIdeasToolSet>;

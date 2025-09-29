@@ -159,7 +159,6 @@ export const createMinimalQuiz = zMutation({
       businessProfileId: args.businessProfileId,
       userId: user.workosUserId,
       slug: slugCandidate,
-      createdFromIdeation,
       activeReleaseId: null,
     });
 
