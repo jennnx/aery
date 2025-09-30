@@ -19,7 +19,9 @@ export const chooseIdeaTool = tool({
     The user can also continue typing in the conversation instead of interacting with the cards to ask for modifications
     or re-try the ideation process with modified details.
      `,
-  inputSchema: z.array(ideationOutputSchema),
+  inputSchema: z.object({
+    ideas: z.array(ideationOutputSchema),
+  }),
 });
 
 export const isChooseIdeaToolPart = (

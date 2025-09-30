@@ -13,6 +13,7 @@ export type AssistantStartIdeationRenderOptions = {
     toolCall: InferUITool<typeof confirmIdeateQuizTool>['input'],
     toolCallId: string
   ) => void;
+  researchStarted?: boolean;
 };
 
 export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
@@ -23,7 +24,7 @@ export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
 ): ReactNode {
   const ideationPart = isConfirmIdeateQuizFlowPart(part);
   if (!ideationPart) return null;
-  const { state, input, output } = part;
+  const { state, input } = part;
 
   if (state === 'input-streaming') {
     return (
@@ -37,7 +38,7 @@ export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
   }
 
   if (state === 'input-available') {
-    const submitted = output;
+    const { researchStarted } = options ?? {};
     return (
       <div key={`${message.id}-sr-${index}`}>
         <AssistantMessage
@@ -48,14 +49,14 @@ export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
         <div className="mt-2 ml-11 flex items-center gap-3">
           <Button
             onClick={() => {
-              if (!submitted)
+              if (!researchStarted)
                 options?.onStartIdeation?.(input, part.toolCallId);
             }}
-            disabled={submitted}
+            disabled={researchStarted}
           >
-            {submitted ? 'Starting…' : 'Start Brainstorming'}
+            {researchStarted ? 'Starting…' : 'Start Brainstorming'}
           </Button>
-          {submitted ? (
+          {researchStarted ? (
             <span className="text-muted-foreground inline-flex items-center text-sm">
               <Loader className="mr-2" size="sm" variant="wave" /> Generating
               and preparing…

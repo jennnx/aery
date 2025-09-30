@@ -82,7 +82,8 @@ Process Checklist:
 1. Start by using the \`createMultipleChoiceMessageTool\` to display a message to the user asking them to choose their primary goal for the quiz.
 2. Once the user selects a goal (via their response to the tool), check for crucial clarifiers (see below) based on the selected goal.
 3. Tool Pre-Trigger Step: Ask if the user wants to share any final additional details (don't give examples of details, keep it broad).
-4. Lastly, trigger the \`confirmIdeateQuizFlow\` tool with the relevant inputs.
+4. When ready, trigger the \`confirmIdeateQuizFlow\` tool with the relevant inputs. It will take a second.
+5. Finally, once you receive the quiz ideas, display them to the user as an interactive UI via the \`chooseIdea\` tool.
 
 Instructions:
 - When asking for their goal choice, give them **exactly two options in the multiple choice tool**: Generate Leads or Match a Product or Plan. But in your message, let them know they can enter a custom goal if they don't see their goal in the options.

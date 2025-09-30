@@ -170,7 +170,7 @@ export function NewQuizChatContainer() {
   return (
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
-        <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6 lg:px-8">
+        <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-16 sm:px-6 lg:px-8">
           <>
             {loadingDelayDone &&
               messages.map(message => (
@@ -180,6 +180,7 @@ export function NewQuizChatContainer() {
                     assistantLogoSrc: '/aery_logo.webp',
                     onMultipleChoiceSelect: onChoiceSelect,
                     onStartIdeation,
+                    researchStarted: ideating,
                   })}
                 </div>
               ))}
