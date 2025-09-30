@@ -23,7 +23,7 @@ export const getResearchPack = internalAction({
       }
     );
 
-    if (!researchPack[0]) {
+    if (researchPack[0]?._score < 0.45) {
       return null;
     }
 

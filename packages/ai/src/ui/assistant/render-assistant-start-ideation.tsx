@@ -3,6 +3,7 @@ import type { UIMessage, UITools, UIMessagePart, InferUITool } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
+import { CheckCircle2, LoaderCircleIcon } from 'lucide-react';
 import {
   isConfirmIdeateQuizFlowPart,
   confirmIdeateQuizTool,
@@ -24,7 +25,7 @@ export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
 ): ReactNode {
   const ideationPart = isConfirmIdeateQuizFlowPart(part);
   if (!ideationPart) return null;
-  const { state, input } = part;
+  const { state, input, output } = part;
 
   if (state === 'input-streaming') {
     return (
@@ -53,24 +54,45 @@ export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
                 options?.onStartIdeation?.(input, part.toolCallId);
             }}
             disabled={researchStarted}
+            className="!text-primary-foreground cursor-pointer"
           >
-            {researchStarted ? 'Starting…' : 'Start Brainstorming'}
+            {researchStarted ? (
+              <div className="flex items-center gap-2">
+                <span>Ideating</span>
+                <LoaderCircleIcon className="size-4 animate-spin" />
+              </div>
+            ) : (
+              'Start Ideation'
+            )}
           </Button>
-          {researchStarted ? (
-            <span className="text-muted-foreground inline-flex items-center text-sm">
-              <Loader className="mr-2" size="sm" variant="wave" /> Generating
-              and preparing…
-            </span>
-          ) : null}
         </div>
       </div>
     );
   }
 
   if (state === 'output-available') {
+    const ideaCount = output.length;
+
     return (
-      <div key={`${message.id}-sr-out-${index}`} className="mt-2 ml-11">
-        success
+      <div
+        key={`${message.id}-sr-out-${index}`}
+        className="text-foreground mt-2 ml-11 text-sm"
+      >
+        <div className="border-border/80 bg-muted/30 rounded-xl border p-4">
+          <div className="flex items-start gap-3">
+            <div className="flex size-9 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
+              <CheckCircle2 aria-hidden className="size-4" />
+            </div>
+            <div className="space-y-1">
+              <p className="font-medium">Brainstorm ready</p>
+              <p className="text-muted-foreground">
+                {ideaCount > 0
+                  ? `We drafted ${ideaCount} quiz concepts. The assistant will walk you through them next.`
+                  : 'Your quiz ideas are ready. The assistant will walk you through them next.'}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
