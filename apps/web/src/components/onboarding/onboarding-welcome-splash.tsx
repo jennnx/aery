@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react';
+import { useCallback, useEffect, useReducer } from 'react';
 import { motion } from 'motion/react';
 import { useTypewriter } from '../../hooks/use-typewriter';
 
@@ -13,6 +13,7 @@ type MachineState = {
   showType2: boolean;
   typed1Done: boolean;
   showButton: boolean;
+  startTransition: boolean;
 };
 
 type MachineAction =
@@ -21,6 +22,7 @@ type MachineAction =
   | { type: 'SHOW_TYPE2' }
   | { type: 'TYPED1_DONE' }
   | { type: 'SHOW_BUTTON' }
+  | { type: 'START_TRANSITION' }
   | { type: 'RESET' };
 
 const initialMachineState: MachineState = {
@@ -29,6 +31,7 @@ const initialMachineState: MachineState = {
   showType2: false,
   typed1Done: false,
   showButton: false,
+  startTransition: false,
 };
 
 function reducer(state: MachineState, action: MachineAction): MachineState {
@@ -43,6 +46,8 @@ function reducer(state: MachineState, action: MachineAction): MachineState {
       return { ...state, typed1Done: true };
     case 'SHOW_BUTTON':
       return { ...state, showButton: true };
+    case 'START_TRANSITION':
+      return { ...state, startTransition: true };
     case 'RESET':
       return initialMachineState;
     default:
@@ -113,10 +118,16 @@ export function OnboardingWelcomeSplash({
   // Cat image logic:
   // - Use smile cat when stage is 'reveal' and before typed1 is done
   // - After typed1 is done, revert to original cat
-  let catSrc = '/cat.svg';
+  let catSrc = '/cat.webp';
   if (machine.stage === 'reveal' && !machine.typed1Done) {
-    catSrc = '/cat_smile.svg';
+    catSrc = '/cat_smile.webp';
   }
+
+  const handleStart = useCallback(async () => {
+    dispatch({ type: 'START_TRANSITION' });
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    onStart();
+  }, [onStart]);
 
   // Typewriter effects
   const typed1 = useTypewriter(
@@ -132,14 +143,48 @@ export function OnboardingWelcomeSplash({
 
   return (
     <div className="flex h-screen flex-col items-center justify-center">
-      <motion.div className="relative h-32 w-32 overflow-hidden">
+      <motion.div className="relative h-32 w-32 overflow-visible">
+        {/* Cat image with scale-down and fade-out transition */}
         <motion.img
           src={catSrc}
           alt="Cat"
           className="absolute top-0 left-0 h-full w-full object-contain"
           initial="hidden"
-          animate={machine.stage}
+          animate={
+            machine.startTransition
+              ? {
+                  scale: 0.5,
+                  opacity: 0,
+                  y: '0%',
+                }
+              : machine.stage
+          }
           variants={variants}
+          transition={
+            machine.startTransition
+              ? {
+                  scale: { duration: 0.8, ease: [0.4, 0, 0.2, 1] },
+                  opacity: { duration: 0.6, delay: 0.4, ease: 'easeInOut' },
+                }
+              : undefined
+          }
+        />
+        {/* Aery logo with fade-in transition */}
+        <motion.img
+          src="/aery_logo.webp"
+          alt="Aery Logo"
+          className="absolute top-0 left-0 h-full w-full object-contain"
+          layoutId="onboarding-cat"
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{
+            opacity: machine.startTransition ? 1 : 0,
+            scale: 0.5,
+          }}
+          transition={{
+            opacity: { duration: 0.6, delay: 0.5, ease: 'easeInOut' },
+            scale: { duration: 0.8, ease: [0.4, 0, 0.2, 1] },
+            layout: { duration: 1 },
+          }}
         />
       </motion.div>
       <div className="mt-12 flex min-h-40 flex-col items-center">
@@ -160,7 +205,7 @@ export function OnboardingWelcomeSplash({
             <button
               className="mt-8 rounded-lg bg-black px-8 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-neutral-800"
               type="button"
-              onClick={onStart}
+              onClick={handleStart}
             >
               Let&apos;s go!
             </button>

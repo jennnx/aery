@@ -589,6 +589,9 @@ importers:
       '@aery/ui':
         specifier: workspace:*
         version: link:../ui
+      motion:
+        specifier: ^12.23.22
+        version: 12.23.22(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       react:
         specifier: 19.1.0
         version: 19.1.0

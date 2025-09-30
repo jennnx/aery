@@ -4,7 +4,6 @@ import {
   ConversationContent,
   ConversationScrollButton,
 } from '@aery/ui/components/ai-elements/conversation';
-import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import {
   PromptInput,
   PromptInputActions,
@@ -14,11 +13,33 @@ import {
 } from '@aery/ui/components/prompt-input';
 import { Button } from '@aery/ui/components/button';
 import { ArrowUp } from 'lucide-react';
-import { motion } from 'motion/react';
+import { LightRays } from '@aery/ui/components/light-rays';
+import { renderOnboardingMessage } from '@aery/ai/ui';
+import type { OnboardingMessage } from '@aery/ai/ui';
+
+const INITIAL_TEXT = 'To start off, what is your business URL?';
+
+const INITIAL_MESSAGE = {
+  id: 'onboarding-message-first',
+  role: 'assistant',
+  parts: [
+    {
+      type: 'text',
+      text: INITIAL_TEXT,
+    },
+  ],
+  metadata: {
+    isFirstMessage: true,
+  },
+} satisfies OnboardingMessage;
 
 export function OnboardingChat() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
+
+  const [messages, setMessages] = useState<OnboardingMessage[]>([
+    INITIAL_MESSAGE,
+  ]);
 
   const handleSubmit = useCallback(() => {
     if (!inputValue.trim()) return;
@@ -31,6 +52,8 @@ export function OnboardingChat() {
 
   return (
     <div className="flex h-screen flex-col">
+      <LightRays />
+
       {/* Header with Aery logo */}
       <div className="border-border/60 flex items-center border-b px-6 py-4">
         <img src="/aery_logo_text.svg" alt="Aery" className="h-24 w-auto" />
@@ -40,21 +63,7 @@ export function OnboardingChat() {
       <div className="flex flex-1 flex-col pb-8">
         <Conversation className="min-h-0 w-full flex-1">
           <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-16 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{
-                duration: 1,
-                delay: 0.5,
-                ease: [0, 0.71, 0.2, 1.01],
-              }}
-            >
-              <AssistantMessage
-                messageContentClassName="mt-1"
-                message="To start off, what is your business URL?"
-                assistantLogoSrc="/aery_logo.webp"
-              />
-            </motion.div>
+            {messages.map(message => renderOnboardingMessage(message))}
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>

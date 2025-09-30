@@ -11,10 +11,11 @@
     "check-types": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
+    "@aery/types": "workspace:*",
     "@aery/ui": "workspace:*",
-    "@aery/types": "workspace:*"
+    "motion": "^12.23.22",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@aery/eslint-config": "workspace:*",

@@ -2,6 +2,7 @@ import { httpRouter } from 'convex/server';
 import { httpAction } from './_generated/server';
 import { streamIdeationChat } from './quizIdeas/http';
 import { streamProfileChat } from './businessProfiles/http';
+import { streamOnboardingChat } from './onboarding/http';
 import { preflightResponse } from './utils/cors';
 
 const http = httpRouter();
@@ -37,6 +38,18 @@ http.route({
 
 http.route({
   path: '/profile/chat',
+  method: 'OPTIONS',
+  handler: httpAction(async (_, request) => preflightResponse(request)),
+});
+
+http.route({
+  path: '/onboarding/chat',
+  method: 'POST',
+  handler: streamOnboardingChat,
+});
+
+http.route({
+  path: '/onboarding/chat',
   method: 'OPTIONS',
   handler: httpAction(async (_, request) => preflightResponse(request)),
 });

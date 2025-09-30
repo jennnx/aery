@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader } from '@aery/ui/components/card';
 import { Button } from '@aery/ui/components/button';
 import { RainbowButton } from '@aery/ui/components/rainbow-button';
 import { Badge } from '@aery/ui/components/badge';
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronRight, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from '@aery/ui/lib/motion';
 import {
   type ChooseIdeaItem,
