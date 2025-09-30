@@ -5,6 +5,8 @@ import {
   createQuizFromDetailsToolName,
   confirmIdeateQuizTool,
   confirmIdeateQuizFlowName,
+  chooseIdeaTool,
+  chooseIdeaToolName,
 } from '@aery/ai';
 import { type InferUITools } from 'ai';
 
@@ -14,6 +16,7 @@ export const createQuizIdeasToolSet = {
   // Custom tool for this flow
   [createQuizFromDetailsToolName]: createQuizFromDetailsTool,
   [confirmIdeateQuizFlowName]: confirmIdeateQuizTool,
+  [chooseIdeaToolName]: chooseIdeaTool,
 };
 
 export type QuizIdeasToolSet = InferUITools<typeof createQuizIdeasToolSet>;

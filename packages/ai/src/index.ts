@@ -22,6 +22,12 @@ export {
   createQuizFromDetailsTool,
   createQuizFromDetailsToolName,
 } from './tools/new-quiz/confirm-create-chat';
+export {
+  chooseIdeaTool,
+  chooseIdeaToolName,
+  getCurrentChooseIdeaToolPart,
+  isChooseIdeaToolPart,
+} from './tools/new-quiz/choose-idea';
 export { ruleBlockInputWhenCreateQuizConfirmVisible } from './tools/new-quiz/confirm-create-chat';
 export {
   urlValidatorTool,
