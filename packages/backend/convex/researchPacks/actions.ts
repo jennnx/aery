@@ -34,6 +34,16 @@ export const getResearchPack = internalAction({
       }
     );
 
-    return pack?.report ?? null;
+    if (!pack?.report) {
+      return null;
+    }
+
+    const fullStr = `<This is an independent research report for the following market:>
+${pack.market}
+
+<Below is the research report:>
+${pack.report}`;
+
+    return fullStr;
   },
 });

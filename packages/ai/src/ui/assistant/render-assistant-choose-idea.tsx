@@ -5,12 +5,12 @@ import { Loader } from '@aery/ui/components/loader';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from '@aery/ui/components/card';
 import { Button } from '@aery/ui/components/button';
+import { Badge } from '@aery/ui/components/badge';
 import { isChooseIdeaToolPart } from '../../tools/new-quiz/choose-idea';
 
 export type AssistantChooseIdeaRenderOptions = {
@@ -36,9 +36,9 @@ function isChooseIdeaInput(x: unknown): x is Array<ChooseIdeaItem> {
 function slotLabel(slot: ChooseIdeaItem['ideaSlot']): string {
   switch (slot) {
     case 'best':
-      return 'Top pick';
+      return 'Best choice';
     case 'runner_up':
-      return 'Runner up';
+      return 'Runner-up';
     case 'creative':
       return 'Creative pick';
     default:
@@ -79,44 +79,26 @@ export function renderAssistantChooseIdeaToolPart<TOOLS extends UITools>(
       <div key={`${message.id}-ci-${index}`} className="ml-11">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ideas.map((idea, i) => (
-            <Card key={`${callId}-idea-${i}`}>
-              <CardHeader>
-                <div className="flex items-start justify-between gap-3">
-                  <CardTitle className="text-base">{idea.ideaName}</CardTitle>
-                  <div className="text-muted-foreground text-xs whitespace-nowrap">
-                    {slotLabel(idea.ideaSlot)}
-                  </div>
-                </div>
-                <CardDescription className="mt-1">
-                  {idea.ideaOneLiner}
-                </CardDescription>
+            <Card key={`${callId}-idea-${i}`} className="relative">
+              <div className="absolute top-2 left-2">
+                <Badge
+                  variant="secondary"
+                  className="rounded-full px-2.5 py-0.5 text-xs"
+                >
+                  {slotLabel(idea.ideaSlot)}
+                </Badge>
+              </div>
+              <CardHeader className="pt-10">
+                <CardTitle className="text-base">{idea.ideaName}</CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-sm leading-relaxed">
-                  {idea.ideaFullDescription}
-                </p>
-                <div className="text-muted-foreground mt-3 text-xs">
-                  <span className="font-medium">Stat:</span>{' '}
-                  {idea.ideaSupportingStat.text}{' '}
-                  {idea.ideaSupportingStat.source ? (
-                    <a
-                      className="underline"
-                      href={idea.ideaSupportingStat.source}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      source
-                    </a>
-                  ) : null}
-                </div>
-              </CardContent>
+              <CardContent>{idea.ideaOneLiner}</CardContent>
               <CardFooter>
                 <Button
+                  variant="outline"
                   size="sm"
-                  disabled={o.disabled}
-                  onClick={() => o.onChooseIdea?.({ toolCallId: callId, idea })}
+                  className="text-muted-foreground"
                 >
-                  Use this idea
+                  View details
                 </Button>
               </CardFooter>
             </Card>
