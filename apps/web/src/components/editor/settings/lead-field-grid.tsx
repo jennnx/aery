@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Input } from '@aery/ui/components/input';
 import { Select } from '@aery/ui/components/select';
 import { Button } from '@aery/ui/components/button';
-import FieldOptionButton from '@/components/onboarding/common/field-option-button';
+import FieldOptionButton from '@/feature/onboarding/components/common/field-option-button';
 import {
   Mail,
   User,

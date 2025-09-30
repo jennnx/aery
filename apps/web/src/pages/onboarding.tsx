@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { OnboardingWelcomeSplash } from '@/components/onboarding/onboarding-welcome-splash';
-import { OnboardingChat } from '@/components/onboarding/onboarding-chat';
+import { OnboardingWelcomeSplash } from '@/feature/onboarding/components/onboarding-welcome-splash';
+import { OnboardingChat } from '@/feature/onboarding/components/onboarding-chat';
 import { motion } from 'motion/react';
 
 export default function Onboarding() {

@@ -1,22 +1,74 @@
 import type { ReactNode } from 'react';
-
-import type { OnboardingMessage } from './types';
+import { Loader } from '@aery/ui/components/loader';
+import type { OnboardingMessage, OnboardingMessagePart } from './types';
 import { renderOnboardingTextPart } from './parts/render-onboarding-text-part';
 
-export function renderOnboardingMessage(message: OnboardingMessage): ReactNode {
-  return message.parts
-    ?.map((part, index) => {
-      switch (part.type) {
-        case 'text':
-          return renderOnboardingTextPart(part, {
-            isFirstMessage: message.metadata?.isFirstMessage ?? false,
-            index,
-            messageId: message.id,
-            role: message.role,
-          });
-        default:
-          return null;
-      }
-    })
-    .filter((node): node is ReactNode => node != null);
+export function renderOnboardingMessage(
+  message: OnboardingMessage,
+  opts?: {
+    onConfirmSite?: (confirmed: boolean) => void;
+    onStartIdeation?: () => void;
+  }
+): ReactNode {
+  switch (message.kind) {
+    case 'text': {
+      const part: OnboardingMessagePart = { type: 'text', text: message.text };
+      return renderOnboardingTextPart(part, {
+        isFirstMessage: message.first ?? false,
+        index: 0,
+        messageId: message.id,
+        role: message.role,
+      });
+    }
+    case 'status': {
+      const variant =
+        message.status === 'loading'
+          ? 'loading-dots'
+          : message.status === 'error'
+            ? 'text-blink'
+            : 'text-shimmer';
+      return <Loader key={message.id} variant={variant} text={message.label} />;
+    }
+    case 'confirm-site': {
+      // Placeholder: the consuming app wires buttons to opts.onConfirmSite
+      return (
+        <div key={message.id} className="mt-2 ml-11 text-sm">
+          <div className="text-foreground/90">
+            The website seems to be about: {message.summary}
+          </div>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              className="bg-primary text-primary-foreground rounded px-3 py-1 text-sm"
+              onClick={() => opts?.onConfirmSite?.(true)}
+            >
+              That’s right
+            </button>
+            <button
+              type="button"
+              className="border-border text-foreground rounded border px-3 py-1 text-sm"
+              onClick={() => opts?.onConfirmSite?.(false)}
+            >
+              Not my site
+            </button>
+          </div>
+        </div>
+      );
+    }
+    case 'cta-start-ideation': {
+      return (
+        <div key={message.id} className="mt-4 ml-11">
+          <button
+            type="button"
+            className="bg-primary text-primary-foreground rounded px-4 py-2 text-sm"
+            onClick={() => opts?.onStartIdeation?.()}
+          >
+            Start Ideating
+          </button>
+        </div>
+      );
+    }
+    default:
+      return null;
+  }
 }

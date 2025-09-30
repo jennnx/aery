@@ -1,0 +1,106 @@
+import { useState, useCallback, useRef, useMemo } from 'react';
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from '@aery/ui/components/ai-elements/conversation';
+import {
+  PromptInput,
+  PromptInputActions,
+  PromptInputAction,
+  PromptInputTextarea,
+  type PromptInputHandle,
+} from '@aery/ui/components/prompt-input';
+import { Button } from '@aery/ui/components/button';
+import { ArrowUp } from 'lucide-react';
+import { LightRays } from '@aery/ui/components/light-rays';
+import { renderOnboardingMessage } from '@aery/ai/ui';
+import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
+
+export function OnboardingChat() {
+  const promptInputRef = useRef<PromptInputHandle>(null);
+  const [inputValue, setInputValue] = useState('');
+
+  // Services are placeholders; real implementations will be injected later.
+  const services = useMemo(
+    () => ({
+      checkUrl: async (url: string) => {
+        void url;
+        // Simulated latency
+        await new Promise(resolve => setTimeout(resolve, 500));
+        return { ok: true as const, summary: 'a placeholder summary' };
+      },
+      startBusinessResearch: async () => {
+        await new Promise(resolve => setTimeout(resolve, 500));
+      },
+      startIdeation: async () => {
+        await new Promise(resolve => setTimeout(resolve, 300));
+      },
+    }),
+    []
+  );
+
+  const { messages, ui, actions } = useOnboardingChat(services);
+
+  const handleSubmit = useCallback(() => {
+    if (!inputValue.trim()) return;
+    actions.sendInput(inputValue);
+    setInputValue('');
+  }, [actions, inputValue]);
+
+  return (
+    <div className="flex h-screen flex-col">
+      <LightRays />
+
+      {/* Header with Aery logo */}
+      <div className="border-border/60 flex items-center border-b px-6 py-4">
+        <img src="/aery_logo_text.svg" alt="Aery" className="h-24 w-auto" />
+      </div>
+
+      {/* Chat container */}
+      <div className="flex flex-1 flex-col pb-8">
+        <Conversation className="min-h-0 w-full flex-1">
+          <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-16 sm:px-6 lg:px-8">
+            {messages.map(message =>
+              renderOnboardingMessage(message, {
+                onConfirmSite: confirmed => actions.confirmSite(confirmed),
+                onStartIdeation: () => actions.startIdeating(),
+              })
+            )}
+          </ConversationContent>
+          <ConversationScrollButton />
+        </Conversation>
+
+        {/* Input component */}
+        <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
+          <PromptInput
+            ref={promptInputRef}
+            className="flex-shrink-0"
+            onSubmit={handleSubmit}
+            value={inputValue}
+            onValueChange={setInputValue}
+          >
+            <PromptInputTextarea
+              placeholder={ui.inputPlaceholder}
+              disabled={ui.inputDisabled}
+            />
+            <PromptInputActions className="justify-end pt-2">
+              <PromptInputAction tooltip="Send Message" side="top">
+                <Button
+                  size="icon"
+                  variant="default"
+                  className="rounded-full"
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={ui.inputDisabled}
+                >
+                  <ArrowUp />
+                </Button>
+              </PromptInputAction>
+            </PromptInputActions>
+          </PromptInput>
+        </div>
+      </div>
+    </div>
+  );
+}

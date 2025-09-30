@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useMemo } from 'react';
 import {
   Conversation,
   ConversationContent,
@@ -15,40 +15,38 @@ import { Button } from '@aery/ui/components/button';
 import { ArrowUp } from 'lucide-react';
 import { LightRays } from '@aery/ui/components/light-rays';
 import { renderOnboardingMessage } from '@aery/ai/ui';
-import type { OnboardingMessage } from '@aery/ai/ui';
-
-const INITIAL_TEXT = 'To start off, what is your business URL?';
-
-const INITIAL_MESSAGE = {
-  id: 'onboarding-message-first',
-  role: 'assistant',
-  parts: [
-    {
-      type: 'text',
-      text: INITIAL_TEXT,
-    },
-  ],
-  metadata: {
-    isFirstMessage: true,
-  },
-} satisfies OnboardingMessage;
+import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
 
 export function OnboardingChat() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
 
-  const [messages, setMessages] = useState<OnboardingMessage[]>([
-    INITIAL_MESSAGE,
-  ]);
+  // Services are placeholders; real implementations will be injected later.
+  const services = useMemo(
+    () => ({
+      checkUrl: async (url: string) => {
+        void url;
+        // Simulated latency
+        await new Promise(resolve => setTimeout(resolve, 500));
+        return { ok: true as const, summary: 'a placeholder summary' };
+      },
+      startBusinessResearch: async () => {
+        await new Promise(resolve => setTimeout(resolve, 500));
+      },
+      startIdeation: async () => {
+        await new Promise(resolve => setTimeout(resolve, 300));
+      },
+    }),
+    []
+  );
+
+  const { messages, ui, actions } = useOnboardingChat(services);
 
   const handleSubmit = useCallback(() => {
     if (!inputValue.trim()) return;
-
-    // TODO: Implement onboarding message handler
-    console.log('User submitted:', inputValue);
-
+    actions.sendInput(inputValue);
     setInputValue('');
-  }, [inputValue]);
+  }, [actions, inputValue]);
 
   return (
     <div className="flex h-screen flex-col">
@@ -63,7 +61,12 @@ export function OnboardingChat() {
       <div className="flex flex-1 flex-col pb-8">
         <Conversation className="min-h-0 w-full flex-1">
           <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-16 sm:px-6 lg:px-8">
-            {messages.map(message => renderOnboardingMessage(message))}
+            {messages.map(message =>
+              renderOnboardingMessage(message, {
+                onConfirmSite: confirmed => actions.confirmSite(confirmed),
+                onStartIdeation: () => actions.startIdeating(),
+              })
+            )}
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>
@@ -77,7 +80,10 @@ export function OnboardingChat() {
             value={inputValue}
             onValueChange={setInputValue}
           >
-            <PromptInputTextarea />
+            <PromptInputTextarea
+              placeholder={ui.inputPlaceholder}
+              disabled={ui.inputDisabled}
+            />
             <PromptInputActions className="justify-end pt-2">
               <PromptInputAction tooltip="Send Message" side="top">
                 <Button
@@ -86,6 +92,7 @@ export function OnboardingChat() {
                   className="rounded-full"
                   type="button"
                   onClick={handleSubmit}
+                  disabled={ui.inputDisabled}
                 >
                   <ArrowUp />
                 </Button>
