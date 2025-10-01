@@ -12,6 +12,7 @@ import type { AssistantMultipleChoiceRenderOptions } from './assistant/render-as
 import type { AssistantUrlValidatorRenderOptions } from './assistant/render-assistant-url-validator';
 import type { AssistantStartResearchRenderOptions } from './assistant/render-assistant-start-research';
 import type { AssistantStartIdeationRenderOptions } from './assistant/render-assistant-start-ideation';
+import type { AssistantStartOnboardingIdeationRenderOptions } from './assistant/render-assistant-start-onboarding-ideation';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const isHidden = (message: UIMessage<unknown, any, any>): boolean => {
@@ -29,7 +30,8 @@ export function renderMessage<TOOLS extends UITools>(
     AssistantMultipleChoiceRenderOptions &
     AssistantUrlValidatorRenderOptions &
     AssistantStartResearchRenderOptions &
-    AssistantStartIdeationRenderOptions
+    AssistantStartIdeationRenderOptions &
+    AssistantStartOnboardingIdeationRenderOptions
 ): ReactNode {
   if (isHidden(message)) return null;
 

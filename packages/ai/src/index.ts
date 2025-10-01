@@ -14,6 +14,12 @@ export {
   isCheckUrlToolPart,
 } from './tools/onboarding/check-url-tool';
 export {
+  startOnboardingIdeationTool,
+  startOnboardingIdeationToolName,
+  getCurrentStartOnboardingIdeationToolPart,
+  isStartOnboardingIdeationPart,
+} from './tools/onboarding/start-onboarding-ideation';
+export {
   createMultipleChoiceMessageTool,
   createMultipleChoiceMessageToolName,
   getCurrentMultipleChoiceToolPart as getCurrentMultipleChoiceTool,

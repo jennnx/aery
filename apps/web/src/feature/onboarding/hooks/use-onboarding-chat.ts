@@ -4,12 +4,18 @@ import {
   type UIMessage,
 } from 'ai';
 import { useAuth } from '@workos-inc/authkit-react';
-import { useMemo } from 'react';
-import { createAuthedChatTransport, startResearchTool } from '@aery/ai';
-import { useMutation } from 'convex/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createAuthedChatTransport,
+  ideationOutputSchema,
+  startOnboardingIdeationTool,
+  startResearchTool,
+} from '@aery/ai';
+import { useAction, useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import type { Id } from '@aery/backend/_generated/dataModel';
+import type { Doc, Id } from '@aery/backend/_generated/dataModel';
 import type { InferUITool } from 'ai';
+import type { OnboardingToolSet } from '@aery/backend/types';
 
 type ResearchFinishedMetadata = {
   jobId: string;
@@ -25,10 +31,17 @@ type OnboardingChatMetadata = {
   researchFinishedAlert?: ResearchFinishedMetadata;
 };
 
+type IdeationStatus = 'idle' | 'waiting-research' | 'running';
+
+type PendingIdeationCall = {
+  toolCallId: string;
+  details: string;
+};
+
 export type OnboardingChatMessage = UIMessage<
   OnboardingChatMetadata,
   never,
-  never
+  OnboardingToolSet
 >;
 
 const INITIAL_MESSAGES: OnboardingChatMessage[] = [
@@ -47,10 +60,12 @@ const INITIAL_MESSAGES: OnboardingChatMessage[] = [
 
 type UseOnboardingChatOptions = {
   activeBusinessProfileId: Id<'businessProfiles'> | null;
+  activeBusinessProfile: Doc<'businessProfiles'> | null;
 };
 
 export function useOnboardingChat({
   activeBusinessProfileId,
+  activeBusinessProfile,
 }: UseOnboardingChatOptions) {
   const { getAccessToken, isLoading: authLoading } = useAuth();
 
@@ -60,6 +75,34 @@ export function useOnboardingChat({
   const startBusinessProfiling = useMutation(
     api.businessProfiles.mutations.startBusinessProfiling
   );
+  const ideateQuiz = useAction(api.quizIdeas.actions.ideateQuiz);
+  const profilingJobId = useQuery(
+    api.businessProfiles.queries.getRunningProfilingJobId,
+    {}
+  );
+
+  const [ideationStatus, setIdeationStatus] = useState<IdeationStatus>('idle');
+
+  const pendingIdeationRef = useRef<PendingIdeationCall | null>(null);
+  const hasResearchStartedRef = useRef<boolean>(
+    Boolean(activeBusinessProfile?.summary && activeBusinessProfile?.research)
+  );
+
+  const researchReady = Boolean(
+    activeBusinessProfile?.summary && activeBusinessProfile?.research
+  );
+
+  useEffect(() => {
+    if (researchReady) {
+      hasResearchStartedRef.current = true;
+    }
+  }, [researchReady]);
+
+  useEffect(() => {
+    if (profilingJobId) {
+      hasResearchStartedRef.current = true;
+    }
+  }, [profilingJobId]);
 
   const transport = useMemo(
     () =>
@@ -110,6 +153,8 @@ export function useOnboardingChat({
             return;
           }
 
+          hasResearchStartedRef.current = true;
+
           chat.addToolResult({
             tool: 'startResearchTool',
             toolCallId: toolCall.toolCallId,
@@ -133,11 +178,162 @@ export function useOnboardingChat({
             },
           });
         }
+        return;
+      }
+
+      if (toolCall.toolName === 'startOnboardingIdeation') {
+        if (ideationStatus !== 'idle') {
+          chat.addToolResult({
+            tool: 'startOnboardingIdeation',
+            toolCallId: toolCall.toolCallId,
+            output: {
+              success: false,
+              error:
+                'Ideation is already in progress. Give me a moment to finish up.',
+              ideas: null,
+            },
+          });
+          return;
+        }
+
+        if (!hasResearchStartedRef.current) {
+          chat.addToolResult({
+            tool: 'startOnboardingIdeation',
+            toolCallId: toolCall.toolCallId,
+            output: {
+              success: false,
+              error:
+                'Start business research first, then I can brainstorm quiz ideas.',
+              ideas: null,
+            },
+          });
+          return;
+        }
+
+        const { details } = toolCall.input as InferUITool<
+          typeof startOnboardingIdeationTool
+        >['input'];
+
+        pendingIdeationRef.current = {
+          toolCallId: toolCall.toolCallId,
+          details,
+        };
+
+        if (researchReady) {
+          setIdeationStatus('running');
+        } else {
+          setIdeationStatus('waiting-research');
+        }
       }
     },
   });
 
+  const addToolResult = chat.addToolResult;
+
+  const executeIdeation = useCallback(async () => {
+    const pending = pendingIdeationRef.current;
+    if (!pending) {
+      setIdeationStatus('idle');
+      return;
+    }
+
+    if (!activeBusinessProfileId) {
+      addToolResult({
+        tool: 'startOnboardingIdeation',
+        toolCallId: pending.toolCallId,
+        output: {
+          success: false,
+          error:
+            'No active business profile is available for ideation. Please try again.',
+          ideas: null,
+        },
+      });
+      pendingIdeationRef.current = null;
+      setIdeationStatus('idle');
+      return;
+    }
+
+    try {
+      const result = await ideateQuiz({
+        userRequests: pending.details,
+        businessProfileId: activeBusinessProfileId,
+      });
+
+      if (result.error) {
+        addToolResult({
+          tool: 'startOnboardingIdeation',
+          toolCallId: pending.toolCallId,
+          output: {
+            success: false,
+            error: result.error,
+            ideas: null,
+          },
+        });
+        pendingIdeationRef.current = null;
+        setIdeationStatus('idle');
+        return;
+      }
+
+      if (!('object' in result)) {
+        addToolResult({
+          tool: 'startOnboardingIdeation',
+          toolCallId: pending.toolCallId,
+          output: {
+            success: false,
+            error: 'Unable to generate quiz ideas right now. Please try again.',
+            ideas: null,
+          },
+        });
+        pendingIdeationRef.current = null;
+        setIdeationStatus('idle');
+        return;
+      }
+
+      const parsedIdeas = result.object.map(idea =>
+        ideationOutputSchema.parse(idea)
+      );
+
+      addToolResult({
+        tool: 'startOnboardingIdeation',
+        toolCallId: pending.toolCallId,
+        output: {
+          success: true,
+          error: null,
+          ideas: parsedIdeas,
+        },
+      });
+    } catch (error) {
+      addToolResult({
+        tool: 'startOnboardingIdeation',
+        toolCallId: pending.toolCallId,
+        output: {
+          success: false,
+          error:
+            error instanceof Error
+              ? error.message
+              : 'Failed to generate quiz ideas',
+          ideas: null,
+        },
+      });
+    } finally {
+      pendingIdeationRef.current = null;
+      setIdeationStatus('idle');
+    }
+  }, [activeBusinessProfileId, addToolResult, ideateQuiz]);
+
+  useEffect(() => {
+    if (ideationStatus !== 'waiting-research') return;
+    if (!pendingIdeationRef.current) return;
+    if (!researchReady) return;
+    setIdeationStatus('running');
+  }, [ideationStatus, researchReady]);
+
+  useEffect(() => {
+    if (ideationStatus !== 'running') return;
+    void executeIdeation();
+  }, [ideationStatus, executeIdeation]);
+
   const ready = !authLoading && chat.status === 'ready';
 
-  return { ...chat, ready };
+  return { ...chat, ready, profilingJobId, ideationStatus };
 }

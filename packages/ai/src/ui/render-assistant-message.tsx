@@ -25,6 +25,10 @@ import {
   type AssistantStartIdeationRenderOptions,
 } from './assistant/render-assistant-start-ideation';
 import {
+  renderAssistantStartOnboardingIdeationToolPart,
+  type AssistantStartOnboardingIdeationRenderOptions,
+} from './assistant/render-assistant-start-onboarding-ideation';
+import {
   renderAssistantChooseIdeaToolPart,
   type AssistantChooseIdeaRenderOptions,
 } from './assistant/render-assistant-choose-idea';
@@ -40,6 +44,7 @@ export type AssistantRenderOptions =
   | AssistantFetchRenderOptions
   | AssistantStartResearchRenderOptions
   | AssistantStartIdeationRenderOptions
+  | AssistantStartOnboardingIdeationRenderOptions
   | AssistantChooseIdeaRenderOptions
   | AssistantCheckUrlRenderOptions
   | undefined;
@@ -103,6 +108,14 @@ export function renderAssistantMessage<TOOLS extends UITools>(
           part,
           index,
           options as AssistantStartIdeationRenderOptions | undefined
+        );
+      }
+      case 'tool-startOnboardingIdeation': {
+        return renderAssistantStartOnboardingIdeationToolPart(
+          message,
+          part,
+          index,
+          options as AssistantStartOnboardingIdeationRenderOptions | undefined
         );
       }
       case 'tool-chooseIdea': {

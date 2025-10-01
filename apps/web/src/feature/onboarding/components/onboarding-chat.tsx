@@ -19,8 +19,6 @@ import { renderMessage } from '@aery/ai/ui';
 import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { useAuthState } from '@/hooks/use-auth-state';
-import { useQuery } from 'convex/react';
-import { api } from '@aery/backend/_generated/api';
 import { toast } from '@aery/ui/components/sonner';
 
 export function OnboardingChat() {
@@ -29,17 +27,23 @@ export function OnboardingChat() {
 
   const { activeBusinessProfileId, activeBusinessProfile } = useAuthState();
 
-  const { messages, sendMessage, ready, status } = useOnboardingChat({
+  const {
+    messages,
+    sendMessage,
+    ready,
+    status,
+    profilingJobId,
+    ideationStatus,
+  } = useOnboardingChat({
     activeBusinessProfileId,
+    activeBusinessProfile,
   });
-
-  const profilingJobId = useQuery(
-    api.businessProfiles.queries.getRunningProfilingJobId,
-    {}
-  );
 
   const previousJobId = useRef<string | null>(null);
   const completedJobIds = useRef<Set<string>>(new Set());
+
+  const ideationBlocking =
+    ideationStatus === 'waiting-research' || ideationStatus === 'running';
 
   useEffect(() => {
     if (profilingJobId === undefined) return;
@@ -65,19 +69,21 @@ export function OnboardingChat() {
         name: activeBusinessProfile?.name ?? null,
       };
 
-      void sendMessage({
-        text: `<AUTOMATED_MESSAGE>${JSON.stringify(payload)}`,
-        metadata: {
-          hidden: true,
-          automated: true,
-          researchFinishedAlert: {
-            jobId: prev,
-            businessProfileId: payload.businessProfileId,
-            summary: payload.summary,
-            name: payload.name,
+      if (ideationStatus !== 'waiting-research') {
+        void sendMessage({
+          text: `<AUTOMATED_MESSAGE>${JSON.stringify(payload)}`,
+          metadata: {
+            hidden: true,
+            automated: true,
+            researchFinishedAlert: {
+              jobId: prev,
+              businessProfileId: payload.businessProfileId,
+              summary: payload.summary,
+              name: payload.name,
+            },
           },
-        },
-      });
+        });
+      }
     }
 
     previousJobId.current = next;
@@ -87,20 +93,28 @@ export function OnboardingChat() {
     activeBusinessProfile?.name,
     activeBusinessProfile?.summary,
     sendMessage,
+    ideationStatus,
   ]);
 
   useEffect(() => {
     promptInputRef.current?.focus();
   }, []);
 
+  useEffect(() => {
+    if (!ideationBlocking && ready) {
+      promptInputRef.current?.focus();
+    }
+  }, [ideationBlocking, ready]);
+
   const handleSubmit = useCallback(async () => {
     const msg = inputValue.trim();
     if (msg.length === 0) return;
+    if (ideationBlocking) return;
 
     setInputValue('');
     await sendMessage({ text: msg });
     promptInputRef.current?.focus();
-  }, [sendMessage, inputValue]);
+  }, [sendMessage, inputValue, ideationBlocking]);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -148,6 +162,7 @@ export function OnboardingChat() {
                   {renderMessage(message, {
                     assistantLogoSrc: '/aery_logo.webp',
                     variant: 'status',
+                    onboardingIdeationState: ideationStatus,
                   })}
                 </Fragment>
               );
@@ -177,6 +192,27 @@ export function OnboardingChat() {
               </div>
             </div>
           ) : null}
+          {ideationStatus === 'waiting-research' ? (
+            <div className="border-border/60 mb-3 rounded-md border bg-amber-50/80 px-4 py-2 dark:bg-amber-500/10">
+              <div className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-200">
+                <Loader size="sm" variant="wave" />
+                <span>
+                  Wrapping up the research so I can kick off ideation. You can
+                  sit tight—brainstorming will start automatically.
+                </span>
+              </div>
+            </div>
+          ) : ideationStatus === 'running' ? (
+            <div className="border-border/60 bg-muted/60 mb-3 rounded-md border px-4 py-2">
+              <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                <Loader size="sm" variant="wave" />
+                <span>
+                  Drafting tailored quiz ideas right now. This takes about a
+                  minute—thanks for your patience!
+                </span>
+              </div>
+            </div>
+          ) : null}
           <PromptInput
             ref={promptInputRef}
             className="flex-shrink-0"
@@ -184,7 +220,7 @@ export function OnboardingChat() {
             value={inputValue}
             onValueChange={setInputValue}
           >
-            <PromptInputTextarea disabled={!ready} />
+            <PromptInputTextarea disabled={!ready || ideationBlocking} />
             <PromptInputActions className="justify-end pt-2">
               <PromptInputAction tooltip="Send Message" side="top">
                 <Button
@@ -193,7 +229,7 @@ export function OnboardingChat() {
                   className="rounded-full"
                   type="button"
                   onClick={handleSubmit}
-                  disabled={!ready}
+                  disabled={!ready || ideationBlocking}
                 >
                   <ArrowUp />
                 </Button>

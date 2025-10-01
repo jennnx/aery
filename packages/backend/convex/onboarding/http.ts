@@ -6,21 +6,32 @@ import { onboardingPrompt } from './prompts';
 import {
   checkUrlToolName,
   createCheckUrlTool,
+  startOnboardingIdeationTool,
+  startOnboardingIdeationToolName,
   startResearchTool,
   startResearchToolName,
 } from '@aery/ai';
+import type { InferUITools, UIMessage } from 'ai';
+
+const onboardingTools = {
+  [checkUrlToolName]: createCheckUrlTool(process.env.EXA_API_KEY!),
+  [startResearchToolName]: startResearchTool,
+  [startOnboardingIdeationToolName]: startOnboardingIdeationTool,
+};
+
+export type OnboardingToolSet = InferUITools<typeof onboardingTools>;
 
 const onboardingAgent = new Agent({
   model: ai.defaultModel(),
   system: onboardingPrompt,
-  tools: {
-    [checkUrlToolName]: createCheckUrlTool(process.env.EXA_API_KEY!),
-    [startResearchToolName]: startResearchTool,
-  },
+  tools: onboardingTools,
 });
 
 export const streamOnboardingChat = httpAction(async (_, request) => {
-  const { messages } = await request.json();
+  const {
+    messages,
+  }: { messages: UIMessage<unknown, never, OnboardingToolSet>[] } =
+    await request.json();
   const responseStream = onboardingAgent
     .stream({
       messages: convertToModelMessages(messages),

@@ -35,7 +35,7 @@ export const verifyWebsiteIsCorrect = action({
     });
 
     const summary =
-      response.results.length > 0 ? response.results[0].summary : null;
+      response.results.length > 0 ? response?.results?.[0]?.summary : null;
 
     if (!summary) {
       return null;

@@ -7,5 +7,6 @@ export * from './assistant/render-assistant-multiple-choice';
 export * from './assistant/render-assistant-url-validator';
 export * from './assistant/render-assistant-start-research';
 export * from './assistant/render-assistant-start-ideation';
+export * from './assistant/render-assistant-start-onboarding-ideation';
 export * from './assistant/render-assistant-choose-idea';
 export * from './assistant/render-assistant-check-url';
