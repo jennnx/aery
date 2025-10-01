@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useMemo } from 'react';
+import { useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import {
   Conversation,
   ConversationContent,
@@ -16,19 +16,33 @@ import { ArrowUp } from 'lucide-react';
 import { LightRays } from '@aery/ui/components/light-rays';
 import { renderOnboardingMessage } from '@aery/ai/ui';
 import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
+import { useAction } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
 
 export function OnboardingChat() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
 
-  // Services are placeholders; real implementations will be injected later.
+  // Convex actions
+  const checkUrlExists = useAction(api.businessProfiles.actions.checkUrlExists);
+  const verifyWebsiteIsCorrect = useAction(
+    api.onboarding.actions.verifyWebsiteIsCorrect
+  );
+
   const services = useMemo(
     () => ({
       checkUrl: async (url: string) => {
-        void url;
-        // Simulated latency
-        await new Promise(resolve => setTimeout(resolve, 500));
-        return { ok: true as const, summary: 'a placeholder summary' };
+        const res = await checkUrlExists({ url });
+        return {
+          exists: res.exists,
+          status: res.status,
+          finalUrl: res.finalUrl,
+        };
+      },
+      verifySite: async (url: string) => {
+        const summary = await verifyWebsiteIsCorrect({ websiteUrl: url });
+        if (!summary) return { ok: false as const };
+        return { ok: true as const, confirmText: summary };
       },
       startBusinessResearch: async () => {
         await new Promise(resolve => setTimeout(resolve, 500));
@@ -37,16 +51,37 @@ export function OnboardingChat() {
         await new Promise(resolve => setTimeout(resolve, 300));
       },
     }),
-    []
+    [checkUrlExists, verifyWebsiteIsCorrect]
   );
 
   const { messages, ui, actions } = useOnboardingChat(services);
 
+  // Sync input value with prefix when phase changes
+  useEffect(() => {
+    if (ui.inputPrefix && !inputValue.startsWith(ui.inputPrefix)) {
+      setInputValue(ui.inputPrefix);
+    } else if (!ui.inputPrefix && inputValue.startsWith('https://')) {
+      setInputValue('');
+    }
+  }, [ui.inputPrefix, inputValue]);
+
   const handleSubmit = useCallback(() => {
     if (!inputValue.trim()) return;
-    actions.sendInput(inputValue);
-    setInputValue('');
-  }, [actions, inputValue]);
+    actions.sendInput(inputValue.trim());
+    setInputValue(ui.inputPrefix ?? '');
+  }, [actions, inputValue, ui.inputPrefix]);
+
+  const handleInputChange = useCallback(
+    (value: string) => {
+      if (ui.inputPrefix && !value.startsWith(ui.inputPrefix)) {
+        // Always keep the prefix in askUrl phase
+        setInputValue(ui.inputPrefix);
+      } else {
+        setInputValue(value);
+      }
+    },
+    [ui.inputPrefix]
+  );
 
   return (
     <div className="flex h-screen flex-col">
@@ -65,6 +100,7 @@ export function OnboardingChat() {
               renderOnboardingMessage(message, {
                 onConfirmSite: confirmed => actions.confirmSite(confirmed),
                 onStartIdeation: () => actions.startIdeating(),
+                onNoWebsite: () => actions.submitNoWebsite(),
               })
             )}
           </ConversationContent>
@@ -78,7 +114,7 @@ export function OnboardingChat() {
             className="flex-shrink-0"
             onSubmit={handleSubmit}
             value={inputValue}
-            onValueChange={setInputValue}
+            onValueChange={handleInputChange}
           >
             <PromptInputTextarea
               placeholder={ui.inputPlaceholder}

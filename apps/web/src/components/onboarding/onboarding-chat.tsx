@@ -16,19 +16,33 @@ import { ArrowUp } from 'lucide-react';
 import { LightRays } from '@aery/ui/components/light-rays';
 import { renderOnboardingMessage } from '@aery/ai/ui';
 import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
+import { useAction } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
 
 export function OnboardingChat() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
 
-  // Services are placeholders; real implementations will be injected later.
+  // Convex actions
+  const checkUrlExists = useAction(api.businessProfiles.actions.checkUrlExists);
+  const verifyWebsiteIsCorrect = useAction(
+    api.onboarding.actions.verifyWebsiteIsCorrect
+  );
+
   const services = useMemo(
     () => ({
       checkUrl: async (url: string) => {
-        void url;
-        // Simulated latency
-        await new Promise(resolve => setTimeout(resolve, 500));
-        return { ok: true as const, summary: 'a placeholder summary' };
+        const res = await checkUrlExists({ url });
+        return {
+          exists: res.exists,
+          status: res.status,
+          finalUrl: res.finalUrl,
+        };
+      },
+      verifySite: async (url: string) => {
+        const summary = await verifyWebsiteIsCorrect({ websiteUrl: url });
+        if (!summary) return { ok: false as const };
+        return { ok: true as const, confirmText: summary };
       },
       startBusinessResearch: async () => {
         await new Promise(resolve => setTimeout(resolve, 500));
@@ -37,16 +51,26 @@ export function OnboardingChat() {
         await new Promise(resolve => setTimeout(resolve, 300));
       },
     }),
-    []
+    [checkUrlExists, verifyWebsiteIsCorrect]
   );
 
-  const { messages, ui, actions } = useOnboardingChat(services);
+  const { state, messages, ui, actions } = useOnboardingChat(services);
 
   const handleSubmit = useCallback(() => {
     if (!inputValue.trim()) return;
-    actions.sendInput(inputValue);
+    const candidate = inputValue.trim();
+    const isLikelyUrl = /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}([\/\?#].*)?$/i.test(
+      candidate
+    );
+    const toSend =
+      state.phase === 'askUrl' &&
+      isLikelyUrl &&
+      !/^https?:\/\//i.test(candidate)
+        ? `https://${candidate}`
+        : candidate;
+    actions.sendInput(toSend);
     setInputValue('');
-  }, [actions, inputValue]);
+  }, [actions, inputValue, state.phase]);
 
   return (
     <div className="flex h-screen flex-col">
@@ -65,6 +89,8 @@ export function OnboardingChat() {
               renderOnboardingMessage(message, {
                 onConfirmSite: confirmed => actions.confirmSite(confirmed),
                 onStartIdeation: () => actions.startIdeating(),
+                onNoWebsite: () =>
+                  actions.appendUserMessage("I don't have a business website"),
               })
             )}
           </ConversationContent>
@@ -80,10 +106,25 @@ export function OnboardingChat() {
             value={inputValue}
             onValueChange={setInputValue}
           >
-            <PromptInputTextarea
-              placeholder={ui.inputPlaceholder}
-              disabled={ui.inputDisabled}
-            />
+            {ui.inputPrefix ? (
+              <div className="flex items-center gap-2 px-2 pt-1">
+                <span className="text-muted-foreground text-sm select-none">
+                  {ui.inputPrefix}
+                </span>
+                <div className="flex-1">
+                  <PromptInputTextarea
+                    placeholder={ui.inputPlaceholder}
+                    disabled={ui.inputDisabled}
+                    className="min-h-[44px] w-full"
+                  />
+                </div>
+              </div>
+            ) : (
+              <PromptInputTextarea
+                placeholder={ui.inputPlaceholder}
+                disabled={ui.inputDisabled}
+              />
+            )}
             <PromptInputActions className="justify-end pt-2">
               <PromptInputAction tooltip="Send Message" side="top">
                 <Button

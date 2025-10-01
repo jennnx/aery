@@ -2,15 +2,22 @@ import type { ReactNode } from 'react';
 import { Loader } from '@aery/ui/components/loader';
 import type { OnboardingMessage, OnboardingMessagePart } from './types';
 import { renderOnboardingTextPart } from './parts/render-onboarding-text-part';
+import { renderOnboardingCheckUrlPart } from './parts/render-onboarding-check-url-part';
 
 export function renderOnboardingMessage(
   message: OnboardingMessage,
   opts?: {
     onConfirmSite?: (confirmed: boolean) => void;
     onStartIdeation?: () => void;
+    onNoWebsite?: () => void;
   }
 ): ReactNode {
   switch (message.kind) {
+    case 'check-url': {
+      return renderOnboardingCheckUrlPart(message, {
+        onNoWebsite: opts?.onNoWebsite,
+      });
+    }
     case 'text': {
       const part: OnboardingMessagePart = { type: 'text', text: message.text };
       return renderOnboardingTextPart(part, {
@@ -33,9 +40,7 @@ export function renderOnboardingMessage(
       // Placeholder: the consuming app wires buttons to opts.onConfirmSite
       return (
         <div key={message.id} className="mt-2 ml-11 text-sm">
-          <div className="text-foreground/90">
-            The website seems to be about: {message.summary}
-          </div>
+          <div className="text-foreground/90">{message.summary}</div>
           <div className="mt-2 flex gap-2">
             <button
               type="button"

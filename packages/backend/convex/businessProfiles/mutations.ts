@@ -170,13 +170,26 @@ const generateName = (user: {
 
 export const saveBusinessResearchAndSummary = internalMutation({
   args: {
+    userId: v.string(),
+    name: v.string(),
     businessProfileId: v.id('businessProfiles'),
     research: v.string(),
     summary: v.string(),
+    websiteUrl: v.union(v.string(), v.null()),
   },
   handler: async (ctx, args) => {
-    const { businessProfileId, research, summary } = args;
-    await ctx.db.patch(businessProfileId, { research, summary });
+    const { businessProfileId, research, summary, websiteUrl } = args;
+    const profile = await ctx.db.get(businessProfileId);
+    if (!profile || profile.userId !== args.userId) {
+      return null;
+    }
+
+    await ctx.db.patch(profile._id, {
+      research,
+      summary,
+      name: args.name,
+      websiteUrl: websiteUrl ?? undefined,
+    });
   },
 });
 
@@ -218,6 +231,7 @@ export const startBusinessProfiling = mutation({
     websiteUrl: v.optional(v.string()),
     category: v.string(),
     summary: v.string(),
+    overwriteExisting: v.union(v.literal(true), v.null()),
   },
   returns: v.union(v.id('_scheduled_functions'), v.null()),
   handler: async (ctx, args): Promise<Id<'_scheduled_functions'> | null> => {
@@ -242,6 +256,7 @@ export const startBusinessProfiling = mutation({
         websiteUrl: args.websiteUrl ?? 'Unavailable',
         category: args.category,
         summary: args.summary,
+        overwriteExisting: args.overwriteExisting,
       }
     );
     // Store scheduled id on user for fast lookup

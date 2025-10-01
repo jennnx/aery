@@ -19,6 +19,12 @@ export type AssistantStatusMessage = BaseMessage & {
   label: string;
 };
 
+export type AssistantCheckUrlMessage = BaseMessage & {
+  role: 'assistant';
+  kind: 'check-url';
+  prompt?: string;
+};
+
 export type AssistantConfirmSiteMessage = BaseMessage & {
   role: 'assistant';
   kind: 'confirm-site';
@@ -39,6 +45,7 @@ export type UserTextMessage = BaseMessage & {
 export type OnboardingMessage =
   | AssistantTextMessage
   | AssistantStatusMessage
+  | AssistantCheckUrlMessage
   | AssistantConfirmSiteMessage
   | AssistantCtaStartIdeationMessage
   | UserTextMessage;

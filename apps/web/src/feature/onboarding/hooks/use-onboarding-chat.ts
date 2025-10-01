@@ -14,7 +14,10 @@ import type {
 } from '../state/onboarding-machine';
 
 export type OnboardingServices = {
-  checkUrl: (url: string) => Promise<{ ok: boolean; summary?: string }>;
+  checkUrl: (
+    url: string
+  ) => Promise<{ exists: boolean; status: number; finalUrl: string }>;
+  verifySite: (url: string) => Promise<{ ok: boolean; confirmText?: string }>;
   startBusinessResearch: (args: {
     url?: string;
     text?: string;
@@ -44,8 +47,16 @@ export function useOnboardingChat(services: OnboardingServices) {
           const res = await services.checkUrl(fx.url);
           dispatch({
             type: 'URL_CHECK_RESOLVED',
+            exists: res.exists,
+            finalUrl: res.finalUrl,
+            status: res.status,
+          });
+        } else if (fx.kind === 'verifySite') {
+          const res = await services.verifySite(fx.url);
+          dispatch({
+            type: 'VERIFY_SITE_RESOLVED',
             ok: res.ok,
-            summary: res.summary,
+            confirmText: res.confirmText,
           });
         } else if (fx.kind === 'startBusinessResearch') {
           await services.startBusinessResearch({ url: fx.url, text: fx.text });
@@ -77,6 +88,18 @@ export function useOnboardingChat(services: OnboardingServices) {
 
   const confirmSite = useCallback((confirmed: boolean) => {
     dispatch({ type: 'CONFIRM_SITE', confirmed });
+  }, []);
+
+  const appendUserMessage = useCallback((text: string) => {
+    if (!text.trim()) return;
+    dispatch({ type: 'APPEND_USER_MESSAGE', text });
+  }, []);
+
+  const submitNoWebsite = useCallback(() => {
+    dispatch({
+      type: 'SUBMIT_BUSINESS_TEXT',
+      text: "I don't have a business website",
+    });
   }, []);
 
   const setGoals = useCallback((hasIdeas: boolean, notes?: string) => {
@@ -114,7 +137,19 @@ export function useOnboardingChat(services: OnboardingServices) {
   return {
     state,
     messages: state.messages,
-    ui: { inputDisabled, inputPlaceholder },
-    actions: { sendInput, confirmSite, setGoals, confirmStep2, startIdeating },
+    ui: {
+      inputDisabled,
+      inputPlaceholder,
+      inputPrefix: state.phase === 'askUrl' ? 'https://' : undefined,
+    },
+    actions: {
+      sendInput,
+      confirmSite,
+      setGoals,
+      confirmStep2,
+      startIdeating,
+      appendUserMessage,
+      submitNoWebsite,
+    },
   } as const;
 }

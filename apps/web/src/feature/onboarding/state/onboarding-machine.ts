@@ -13,6 +13,7 @@ import type { OnboardingMessage } from '@aery/ai/ui';
 export type OnboardingPhase =
   | 'askUrl'
   | 'checkingUrl'
+  | 'verifyingSite'
   | 'confirmSite'
   | 'collectBusinessText'
   | 'researching'
@@ -23,6 +24,7 @@ export type OnboardingPhase =
 
 export type OnboardingEffect =
   | { kind: 'checkUrl'; url: string }
+  | { kind: 'verifySite'; url: string }
   | { kind: 'startBusinessResearch'; url?: string; text?: string }
   | { kind: 'startIdeation' };
 
@@ -37,6 +39,7 @@ export type OnboardingState = {
   effects: Array<OnboardingEffect>;
   pending: {
     checkingUrlMessageId?: string;
+    verifyingSiteMessageId?: string;
     researchingMessageId?: string;
     ideatingMessageId?: string;
   };
@@ -45,7 +48,14 @@ export type OnboardingState = {
 export type OnboardingEvent =
   | { type: 'SUBMIT_URL'; url: string }
   | { type: 'SUBMIT_BUSINESS_TEXT'; text: string }
-  | { type: 'URL_CHECK_RESOLVED'; ok: boolean; summary?: string }
+  | { type: 'APPEND_USER_MESSAGE'; text: string }
+  | {
+      type: 'URL_CHECK_RESOLVED';
+      exists: boolean;
+      finalUrl: string;
+      status: number;
+    }
+  | { type: 'VERIFY_SITE_RESOLVED'; ok: boolean; confirmText?: string }
   | { type: 'CONFIRM_SITE'; confirmed: boolean }
   | { type: 'RESEARCH_READY' }
   | { type: 'STEP2_SET_PREFS'; hasIdeas: boolean; notes?: string }
@@ -94,10 +104,16 @@ const startIdeationCta = (): OnboardingMessage => ({
   kind: 'cta-start-ideation',
 });
 
+const checkUrlPrompt = (): OnboardingMessage => ({
+  id: nanoid(),
+  role: 'assistant',
+  kind: 'check-url',
+});
+
 export function initialState(): OnboardingState {
   return {
     phase: 'askUrl',
-    messages: [assistantText('To start off, what is your business URL?', true)],
+    messages: [checkUrlPrompt()],
     effects: [],
     pending: {},
   };
@@ -117,6 +133,16 @@ export function transition(
 ): [OnboardingState, Array<OnboardingEffect>] {
   switch (state.phase) {
     case 'askUrl': {
+      if (event.type === 'APPEND_USER_MESSAGE') {
+        return [
+          {
+            ...state,
+            messages: [...state.messages, userText(event.text)],
+            effects: [],
+          },
+          [],
+        ];
+      }
       if (event.type === 'SUBMIT_URL') {
         const loader = statusMessage('Checking your website…', 'loading');
         return [
@@ -151,8 +177,8 @@ export function transition(
     case 'checkingUrl': {
       if (event.type === 'URL_CHECK_RESOLVED') {
         const loaderId = state.pending.checkingUrlMessageId;
-        if (event.ok && state.url) {
-          const messages =
+        if (event.exists) {
+          const messagesAfterCheck =
             loaderId != null
               ? updateMessage(state.messages, loaderId, m =>
                   m.kind === 'status'
@@ -167,15 +193,50 @@ export function transition(
                 )
               : state.messages;
 
+          const note = assistantText(
+            'Great, it seems like the url exists! Let me go read up on it real quick.'
+          );
+          const verifying = statusMessage('Reading your website…', 'loading');
           return [
             {
               ...state,
-              phase: 'confirmSite',
-              summary: event.summary,
+              phase: 'verifyingSite',
+              url: event.finalUrl,
+              messages: [...messagesAfterCheck, note, verifying],
+              effects: [],
+              pending: {
+                ...state.pending,
+                checkingUrlMessageId: undefined,
+                verifyingSiteMessageId: verifying.id,
+              },
+            },
+            [{ kind: 'verifySite', url: event.finalUrl }],
+          ];
+        } else {
+          const messagesAfterCheck =
+            loaderId != null
+              ? updateMessage(state.messages, loaderId, m =>
+                  m.kind === 'status'
+                    ? {
+                        id: m.id,
+                        role: 'assistant',
+                        kind: 'status',
+                        status: 'error',
+                        label: "I couldn't load that URL.",
+                      }
+                    : m
+                )
+              : state.messages;
+
+          return [
+            {
+              ...state,
+              phase: 'askUrl',
               messages: [
-                ...messages,
-                assistantText(`I found this: ${event.summary ?? ''}`),
-                confirmSite(event.summary ?? ''),
+                ...messagesAfterCheck,
+                assistantText(
+                  "I'm having a hard time accessing that site. Want to try again or just describe your business?"
+                ),
               ],
               effects: [],
               pending: { ...state.pending, checkingUrlMessageId: undefined },
@@ -183,7 +244,45 @@ export function transition(
             [],
           ];
         }
-        const messages =
+      }
+      break;
+    }
+
+    case 'verifyingSite': {
+      if (event.type === 'VERIFY_SITE_RESOLVED') {
+        const loaderId = state.pending.verifyingSiteMessageId;
+        if (event.ok && event.confirmText) {
+          const messagesAfterVerify =
+            loaderId != null
+              ? updateMessage(state.messages, loaderId, m =>
+                  m.kind === 'status'
+                    ? {
+                        id: m.id,
+                        role: 'assistant',
+                        kind: 'status',
+                        status: 'success',
+                        label: 'Read complete',
+                      }
+                    : m
+                )
+              : state.messages;
+
+          return [
+            {
+              ...state,
+              phase: 'confirmSite',
+              messages: [
+                ...messagesAfterVerify,
+                confirmSite(event.confirmText),
+              ],
+              effects: [],
+              pending: { ...state.pending, verifyingSiteMessageId: undefined },
+            },
+            [],
+          ];
+        }
+
+        const messagesAfterVerify =
           loaderId != null
             ? updateMessage(state.messages, loaderId, m =>
                 m.kind === 'status'
@@ -192,7 +291,7 @@ export function transition(
                       role: 'assistant',
                       kind: 'status',
                       status: 'error',
-                      label: "I couldn't load that URL.",
+                      label: "Couldn't verify that site.",
                     }
                   : m
               )
@@ -203,13 +302,13 @@ export function transition(
             ...state,
             phase: 'askUrl',
             messages: [
-              ...messages,
+              ...messagesAfterVerify,
               assistantText(
-                'Want to try again or just describe your business?'
+                "I'm having a hard time verifying the site. Want to try again or just describe your business?"
               ),
             ],
             effects: [],
-            pending: { ...state.pending, checkingUrlMessageId: undefined },
+            pending: { ...state.pending, verifyingSiteMessageId: undefined },
           },
           [],
         ];

@@ -3,6 +3,7 @@
 // live under the subpath export `@aery/ai/ui`.
 export { AIClient } from './lib/ai-client';
 export { EmbeddingClient } from './lib/embed';
+export { createExaClient } from './providers/exa';
 export { createToolSet } from './tools/toolset';
 export { createFetchTool, fetchToolName } from './tools/fetch';
 export { createSearchTool } from './tools/search';

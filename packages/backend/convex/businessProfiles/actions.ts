@@ -12,7 +12,6 @@ import type { OpenRouterProviderOptions } from '@aery/ai';
 import z from 'zod';
 
 // Internal scheduled action to perform business profiling via LLM.
-// NOTE: The actual LLM/model call is intentionally stubbed; implement later.
 export const runBusinessProfiling = internalAction({
   args: {
     userId: v.string(),
@@ -20,6 +19,7 @@ export const runBusinessProfiling = internalAction({
     websiteUrl: v.string(),
     category: v.string(),
     summary: v.string(),
+    overwriteExisting: v.union(v.literal(true), v.null()),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -60,16 +60,29 @@ export const runBusinessProfiling = internalAction({
 
     const { summary } = data.object;
 
-    await ctx.runMutation(
-      internal.businessProfiles.mutations.saveProfileFromResearch,
-      {
-        userId: args.userId,
-        name: args.name,
-        websiteUrl: args.websiteUrl,
-        research: researchResult,
-        summary: summary,
-      }
-    );
+    if (args.overwriteExisting) {
+      await ctx.runMutation(
+        internal.businessProfiles.mutations.saveProfileFromResearch,
+        {
+          userId: args.userId,
+          name: args.name,
+          websiteUrl: args.websiteUrl,
+          research: researchResult,
+          summary: summary,
+        }
+      );
+    } else {
+      await ctx.runMutation(
+        internal.businessProfiles.mutations.saveProfileFromResearch,
+        {
+          userId: args.userId,
+          name: args.name,
+          websiteUrl: args.websiteUrl,
+          research: researchResult,
+          summary: summary,
+        }
+      );
+    }
     return null;
   },
 });
