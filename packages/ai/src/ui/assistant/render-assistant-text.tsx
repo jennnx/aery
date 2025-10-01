@@ -42,7 +42,7 @@ export function renderAssistantTextPart<TOOLS extends UITools>(
   return (
     <AssistantMessage
       key={`${message.id}-text-${index}`}
-      messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
+      messageContentClassName={options?.messageContentClassName}
       message={text}
       assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
       avatarLayoutId={layoutId}

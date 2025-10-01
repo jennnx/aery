@@ -12,3 +12,9 @@ Aery specializes in conversational lead magnet quizzes: a classic lead magnet qu
 ${conversingWithUser ? conversingWithUserPrompt : ''}
 </Context>
 `;
+
+export const toolCallGuidance = `<tool_preambles>
+- There are mainly two types of tools. Confirmation tools which display options to the user, and async tools which return a result after some time.
+- Before calling async tools, always inform the user with a brief message on what you're about to do by sending a message before your tool call.
+- This is for stellar UX: rather than jumping straight into a long-running process, the user will be much more delighted with the experience if you let them know something along the lines of "One second while I fetch some information..."
+</tool_preambles>`;

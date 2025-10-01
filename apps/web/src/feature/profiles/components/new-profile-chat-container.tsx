@@ -129,7 +129,7 @@ export function NewProfileChatContainer() {
         const { summary, normalizedUrl, category, businessName } = toolCall;
         const scheduledId = await startResearchMutation({
           name: businessName,
-          websiteUrl: normalizedUrl,
+          websiteUrl: normalizedUrl ?? undefined,
           category,
           summary,
           overwriteExisting: null,

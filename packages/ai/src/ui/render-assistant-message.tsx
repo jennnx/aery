@@ -28,6 +28,10 @@ import {
   renderAssistantChooseIdeaToolPart,
   type AssistantChooseIdeaRenderOptions,
 } from './assistant/render-assistant-choose-idea';
+import {
+  renderAssistantCheckUrlToolPart,
+  type AssistantCheckUrlRenderOptions,
+} from './assistant/render-assistant-check-url';
 
 export type AssistantRenderOptions =
   | AssistantTextRenderOptions
@@ -37,6 +41,7 @@ export type AssistantRenderOptions =
   | AssistantStartResearchRenderOptions
   | AssistantStartIdeationRenderOptions
   | AssistantChooseIdeaRenderOptions
+  | AssistantCheckUrlRenderOptions
   | undefined;
 
 export type { AssistantTextRenderOptions } from './assistant/render-assistant-text';
@@ -106,6 +111,14 @@ export function renderAssistantMessage<TOOLS extends UITools>(
           part,
           index,
           options as AssistantChooseIdeaRenderOptions | undefined
+        );
+      }
+      case 'tool-checkUrlTool': {
+        return renderAssistantCheckUrlToolPart(
+          message,
+          part,
+          index,
+          options as AssistantCheckUrlRenderOptions | undefined
         );
       }
       default: {

@@ -8,6 +8,12 @@ export { createToolSet } from './tools/toolset';
 export { createFetchTool, fetchToolName } from './tools/fetch';
 export { createSearchTool } from './tools/search';
 export {
+  createCheckUrlTool,
+  checkUrlToolName,
+  getCurrentCheckUrlToolPart,
+  isCheckUrlToolPart,
+} from './tools/onboarding/check-url-tool';
+export {
   createMultipleChoiceMessageTool,
   createMultipleChoiceMessageToolName,
   getCurrentMultipleChoiceToolPart as getCurrentMultipleChoiceTool,

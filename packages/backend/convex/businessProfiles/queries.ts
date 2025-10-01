@@ -36,7 +36,7 @@ export const getBusinessProfileById = query({
 
 // Internal utility: check if a profiling job is currently running/scheduled for the current user.
 // Returns the running/scheduled job id if found, otherwise null.
-export const _getRunningProfilingJobId = internalQuery({
+export const getRunningProfilingJobId = query({
   args: {},
   returns: v.union(v.id('_scheduled_functions'), v.null()),
   handler: async ctx => {

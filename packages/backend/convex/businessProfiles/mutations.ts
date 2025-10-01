@@ -5,7 +5,7 @@ import { requireAuth } from '../users/utils';
 import { ensureBusinessProfileOwnedBy } from '../users/ownership';
 import type { Id } from '../_generated/dataModel';
 import type { WorkOSUserId } from '../users/ids';
-import { internal } from '../_generated/api';
+import { api, internal } from '../_generated/api';
 
 export const setActiveBusinessProfile = mutation({
   args: {
@@ -232,6 +232,7 @@ export const startBusinessProfiling = mutation({
     category: v.string(),
     summary: v.string(),
     overwriteExisting: v.union(v.literal(true), v.null()),
+    businessProfileId: v.optional(v.id('businessProfiles')),
   },
   returns: v.union(v.id('_scheduled_functions'), v.null()),
   handler: async (ctx, args): Promise<Id<'_scheduled_functions'> | null> => {
@@ -242,10 +243,24 @@ export const startBusinessProfiling = mutation({
 
     // If a job is already running for this user, no-op
     const runningId = await ctx.runQuery(
-      internal.businessProfiles.queries._getRunningProfilingJobId,
+      api.businessProfiles.queries.getRunningProfilingJobId,
       {}
     );
     if (runningId) return null;
+
+    if (args.businessProfileId) {
+      await ensureBusinessProfileOwnedBy(
+        ctx,
+        args.businessProfileId,
+        user.workosUserId
+      );
+    }
+
+    if (args.overwriteExisting && !args.businessProfileId) {
+      throw new Error(
+        'businessProfileId is required when overwriteExisting is true'
+      );
+    }
 
     const scheduledId = await ctx.scheduler.runAfter(
       0,
@@ -253,10 +268,11 @@ export const startBusinessProfiling = mutation({
       {
         userId: user.workosUserId,
         name: args.name,
-        websiteUrl: args.websiteUrl ?? 'Unavailable',
+        websiteUrl: args.websiteUrl ?? null,
         category: args.category,
         summary: args.summary,
         overwriteExisting: args.overwriteExisting,
+        businessProfileId: args.businessProfileId ?? null,
       }
     );
     // Store scheduled id on user for fast lookup

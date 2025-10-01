@@ -203,7 +203,7 @@ export function OnboardingWelcomeSplash({
         >
           {machine.showButton && (
             <button
-              className="mt-8 rounded-lg bg-black px-8 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-neutral-800"
+              className="cursor-pointer rounded-lg bg-black px-8 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-neutral-800"
               type="button"
               onClick={handleStart}
             >

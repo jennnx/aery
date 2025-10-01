@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useMemo, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, Fragment } from 'react';
 import {
   Conversation,
   ConversationContent,
@@ -12,16 +12,84 @@ import {
   type PromptInputHandle,
 } from '@aery/ui/components/prompt-input';
 import { Button } from '@aery/ui/components/button';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, CheckCircle } from 'lucide-react';
+import { Loader } from '@aery/ui/components/loader';
 import { LightRays } from '@aery/ui/components/light-rays';
 import { renderMessage } from '@aery/ai/ui';
 import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
+import { AssistantMessage } from '@aery/quiz-ui/components/message';
+import { useAuthState } from '@/hooks/use-auth-state';
+import { useQuery } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
+import { toast } from '@aery/ui/components/sonner';
 
 export function OnboardingChat() {
   const [inputValue, setInputValue] = useState('');
   const promptInputRef = useRef<PromptInputHandle>(null);
 
-  const { messages, sendMessage, ready } = useOnboardingChat();
+  const { activeBusinessProfileId, activeBusinessProfile } = useAuthState();
+
+  const { messages, sendMessage, ready, status } = useOnboardingChat({
+    activeBusinessProfileId,
+  });
+
+  const profilingJobId = useQuery(
+    api.businessProfiles.queries.getRunningProfilingJobId,
+    {}
+  );
+
+  const previousJobId = useRef<string | null>(null);
+  const completedJobIds = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (profilingJobId === undefined) return;
+
+    const prev = previousJobId.current;
+    const next = profilingJobId ?? null;
+
+    if (!prev && next) {
+      toast.info('Business research started. This usually takes about a minute.');
+    }
+
+    if (prev && !next && !completedJobIds.current.has(prev)) {
+      completedJobIds.current.add(prev);
+      toast.success('Business research finished.');
+
+      const payload = {
+        event: 'business_research_complete' as const,
+        jobId: prev,
+        businessProfileId: activeBusinessProfile?._id ?? null,
+        summary: activeBusinessProfile?.summary ?? null,
+        name: activeBusinessProfile?.name ?? null,
+      };
+
+      void sendMessage({
+        text: `<AUTOMATED_MESSAGE>${JSON.stringify(payload)}`,
+        metadata: {
+          hidden: true,
+          automated: true,
+          researchFinishedAlert: {
+            jobId: prev,
+            businessProfileId: payload.businessProfileId,
+            summary: payload.summary,
+            name: payload.name,
+          },
+        },
+      });
+    }
+
+    previousJobId.current = next;
+  }, [
+    profilingJobId,
+    activeBusinessProfile?._id,
+    activeBusinessProfile?.name,
+    activeBusinessProfile?.summary,
+    sendMessage,
+  ]);
+
+  useEffect(() => {
+    promptInputRef.current?.focus();
+  }, []);
 
   const handleSubmit = useCallback(async () => {
     const msg = inputValue.trim();
@@ -45,13 +113,66 @@ export function OnboardingChat() {
       <div className="flex min-h-0 flex-1 flex-col pb-8">
         <Conversation className="min-h-0 w-full flex-1 overflow-y-auto">
           <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6 lg:px-8">
-            {messages.map(message => renderMessage(message))}
+            {messages.map(message => {
+              const researchAlert = message.metadata?.researchFinishedAlert;
+
+              const node = renderMessage(message);
+
+              if (!researchAlert) {
+                return <Fragment key={message.id}>{node}</Fragment>;
+              }
+
+              const isActiveProfileMatch =
+                researchAlert.businessProfileId &&
+                activeBusinessProfile?._id === researchAlert.businessProfileId;
+
+              const summary =
+                researchAlert.summary ??
+                (isActiveProfileMatch
+                  ? activeBusinessProfile?.summary ?? null
+                  : null);
+
+              const businessName =
+                researchAlert.name ??
+                (isActiveProfileMatch
+                  ? activeBusinessProfile?.name ?? null
+                  : null);
+
+              return (
+                <Fragment key={message.id}>
+                  {node}
+                  <ResearchCompleteCard
+                    jobId={researchAlert.jobId}
+                    businessName={businessName}
+                    summary={summary}
+                  />
+                </Fragment>
+              );
+            })}
+            {status === 'submitted' && (
+              <AssistantMessage
+                messageContentClassName="mt-1"
+                message={<Loader variant="loading-dots" text="Thinking" />}
+                assistantLogoSrc="/aery_logo.webp"
+              />
+            )}
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>
 
         {/* Input component */}
         <div className="mx-auto w-full max-w-4xl flex-shrink-0 px-4 sm:px-6 lg:px-8">
+          {profilingJobId ? (
+            <div className="mb-3 rounded-md border border-border/60 bg-muted/60 px-4 py-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader size="sm" variant="wave" />
+                <span>
+                  We&apos;re researching your business in the background. Feel free to keep
+                  chatting—this typically wraps up in about a minute.
+                </span>
+              </div>
+            </div>
+          ) : null}
           <PromptInput
             ref={promptInputRef}
             className="flex-shrink-0"
@@ -75,6 +196,36 @@ export function OnboardingChat() {
               </PromptInputAction>
             </PromptInputActions>
           </PromptInput>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ResearchCompleteCard({
+  jobId,
+  businessName,
+  summary,
+}: {
+  jobId: string;
+  businessName: string | null;
+  summary: string | null;
+}) {
+  return (
+    <div className="ml-11">
+      <div className="rounded-lg border border-border/60 bg-background/80 p-4 shadow-sm">
+        <div className="flex items-start gap-3">
+          <CheckCircle className="mt-1 h-5 w-5 text-emerald-500" />
+          <div className="space-y-2 text-sm">
+            <p className="font-semibold">Business research ready</p>
+            <p className="text-muted-foreground">
+              We&apos;ve finished profiling {businessName ?? 'your business'}.
+            </p>
+            {summary ? (
+              <p className="leading-relaxed text-foreground/90">{summary}</p>
+            ) : null}
+            <p className="text-xs text-muted-foreground/80">Job reference: {jobId}</p>
+          </div>
         </div>
       </div>
     </div>

@@ -78,20 +78,45 @@ export function renderAssistantStartResearchToolPart<TOOLS extends UITools>(
     return (
       <div key={`${message.id}-sr-out-${index}`} className="mt-2 ml-11">
         {output?.success ? (
-          <div className="flex gap-2">
-            <Button
-              variant="default"
-              onClick={() => options?.onGoToNewProfile?.(part.toolCallId)}
-            >
-              Go to new profile
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => options?.onSetActiveProfile?.(part.toolCallId)}
-            >
-              Set as active profile
-            </Button>
-          </div>
+          options?.onGoToNewProfile || options?.onSetActiveProfile ? (
+            <div className="flex gap-2">
+              {options?.onGoToNewProfile ? (
+                <Button
+                  variant="default"
+                  onClick={() => options?.onGoToNewProfile?.(part.toolCallId)}
+                >
+                  Go to new profile
+                </Button>
+              ) : null}
+              {options?.onSetActiveProfile ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => options?.onSetActiveProfile?.(part.toolCallId)}
+                >
+                  Set as active profile
+                </Button>
+              ) : null}
+            </div>
+          ) : (
+            <div className="rounded-lg border border-border/60 bg-muted/60 p-3">
+              <div className="flex items-start gap-3">
+                <Loader size="sm" variant="wave" />
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">
+                    Research started for {input.businessName}.
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Gathering fresh context now—this usually takes about a minute.
+                  </p>
+                  {output?.jobId ? (
+                    <p className="text-xs text-muted-foreground/80">
+                      Tracking job: {output.jobId}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          )
         ) : (
           <div className="text-destructive text-sm">
             Research did not start.

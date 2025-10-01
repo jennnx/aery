@@ -32,9 +32,9 @@ const Tool = ({ toolPart, className }: ToolProps) => {
   const getStateIcon = () => {
     switch (state) {
       case 'input-streaming':
-        return <Loader2 className="h-4 w-4 animate-spin text-blue-500" />;
       case 'input-available':
-        return <Settings className="h-4 w-4 text-orange-500" />;
+        return <Loader2 className="h-4 w-4 animate-spin text-blue-500" />;
+      // return <Settings className="h-4 w-4 text-orange-500" />;
       case 'output-available':
         return <CheckCircle className="h-4 w-4 text-green-500" />;
       case 'output-error':
@@ -48,6 +48,7 @@ const Tool = ({ toolPart, className }: ToolProps) => {
     const baseClasses = 'px-2 py-1 rounded-full text-xs font-medium';
     switch (state) {
       case 'input-streaming':
+      case 'input-available':
         return (
           <span
             className={cn(
@@ -58,17 +59,17 @@ const Tool = ({ toolPart, className }: ToolProps) => {
             Processing
           </span>
         );
-      case 'input-available':
-        return (
-          <span
-            className={cn(
-              baseClasses,
-              'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
-            )}
-          >
-            Ready
-          </span>
-        );
+      // case 'input-available':
+      //   return (
+      //     <span
+      //       className={cn(
+      //         baseClasses,
+      //         'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
+      //       )}
+      //     >
+      //       Ready
+      //     </span>
+      //   );
       case 'output-available':
         return (
           <span

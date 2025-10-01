@@ -3,11 +3,20 @@ import { ai } from '../lib/ai';
 import { cors } from '../utils/cors';
 import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
 import { onboardingPrompt } from './prompts';
+import {
+  checkUrlToolName,
+  createCheckUrlTool,
+  startResearchTool,
+  startResearchToolName,
+} from '@aery/ai';
 
 const onboardingAgent = new Agent({
   model: ai.defaultModel(),
   system: onboardingPrompt,
-  tools: {},
+  tools: {
+    [checkUrlToolName]: createCheckUrlTool(process.env.EXA_API_KEY!),
+    [startResearchToolName]: startResearchTool,
+  },
 });
 
 export const streamOnboardingChat = httpAction(async (_, request) => {

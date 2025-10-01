@@ -16,16 +16,19 @@ export const runBusinessProfiling = internalAction({
   args: {
     userId: v.string(),
     name: v.string(),
-    websiteUrl: v.string(),
+    websiteUrl: v.union(v.string(), v.null()),
     category: v.string(),
     summary: v.string(),
     overwriteExisting: v.union(v.literal(true), v.null()),
+    businessProfileId: v.union(v.id('businessProfiles'), v.null()),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
+    const websiteUrl = args.websiteUrl ?? 'Unavailable';
+
     const prompt = buildBusinessProfilePrompt(
       args.name,
-      args.websiteUrl,
+      websiteUrl,
       args.category as Categories[number],
       args.summary
     );
@@ -61,14 +64,20 @@ export const runBusinessProfiling = internalAction({
     const { summary } = data.object;
 
     if (args.overwriteExisting) {
+      if (!args.businessProfileId) {
+        throw new Error(
+          'businessProfileId must be provided when overwriteExisting is true'
+        );
+      }
       await ctx.runMutation(
-        internal.businessProfiles.mutations.saveProfileFromResearch,
+        internal.businessProfiles.mutations.saveBusinessResearchAndSummary,
         {
           userId: args.userId,
+          businessProfileId: args.businessProfileId,
           name: args.name,
           websiteUrl: args.websiteUrl,
           research: researchResult,
-          summary: summary,
+          summary,
         }
       );
     } else {
@@ -79,7 +88,7 @@ export const runBusinessProfiling = internalAction({
           name: args.name,
           websiteUrl: args.websiteUrl,
           research: researchResult,
-          summary: summary,
+          summary,
         }
       );
     }
