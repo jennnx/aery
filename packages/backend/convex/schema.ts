@@ -8,6 +8,15 @@ export default defineSchema({
     activeBusinessProfileId: v.union(v.id('businessProfiles'), v.null()),
     isOnboarded: v.boolean(),
     profilingJobIds: v.optional(v.array(v.id('_scheduled_functions'))),
+    // Track quiz creation jobs similar to profiling jobs. We only store Convex scheduled ids.
+    quizCreationJobIds: v.optional(v.array(v.id('_scheduled_functions'))),
+    // Store the last quiz creation result to allow the UI to route to the editor upon completion
+    lastQuizCreationResult: v.optional(
+      v.object({
+        quizId: v.id('quizzes'),
+        createdAt: v.number(),
+      })
+    ),
   }).index('by_workos_user_id', ['workosUserId']),
 
   // Business profile management

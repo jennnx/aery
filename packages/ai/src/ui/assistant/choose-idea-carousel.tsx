@@ -18,6 +18,7 @@ type ChooseIdeaCarouselProps = {
   callId: string;
   ideas: Array<ChooseIdeaItem>;
   disabled?: boolean;
+  onCreate?: (idea: ChooseIdeaItem) => void;
 };
 
 /**
@@ -46,6 +47,7 @@ export function ChooseIdeaCarousel({
   callId,
   ideas,
   disabled,
+  onCreate,
 }: ChooseIdeaCarouselProps) {
   const [index, setIndex] = useState<number>(0);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -294,8 +296,8 @@ export function ChooseIdeaCarousel({
                   size="sm"
                   className="group flex w-full items-center gap-2"
                   onClick={() => {
-                    // TODO: Implement create quiz handler
-                    console.log('Create quiz with idea:', active.ideaName);
+                    if (onCreate) onCreate(active);
+                    else console.log('Create quiz with idea:', active.ideaName);
                   }}
                   disabled={disabled}
                 >

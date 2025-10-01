@@ -94,7 +94,7 @@ export default function QuestionsPanel() {
                     )}
                   </div>
                   <p className="truncate text-sm text-gray-700">
-                    Configure outcomes and AI routing
+                    Craft the AI prompt that powers personalized results
                   </p>
                 </div>
                 <Award className="h-4 w-4 text-emerald-500" />

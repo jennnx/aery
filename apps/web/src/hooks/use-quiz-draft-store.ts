@@ -16,12 +16,15 @@ import { createLogicSlice } from '@/hooks/quiz-draft-logic';
 import type { SliceGet, SliceSet } from '@/hooks/quiz-draft-shared';
 import type { ThemeSliceActions } from './quiz-draft-theme';
 import { createThemeSlice } from './quiz-draft-theme';
+import type { ResultsSliceActions } from '@/hooks/quiz-draft-results';
+import { createResultsSlice } from '@/hooks/quiz-draft-results';
 
 export type DraftStoreState = CoreSliceState;
 export type DraftStoreActions = CoreSliceActions &
   QuestionsSliceActions &
   LeadSliceActions &
   LogicSliceActions &
+  ResultsSliceActions &
   ThemeSliceActions & {
     // Enhanced actions that coordinate between slices
     removeQuestionWithCleanup: (questionId: string) => string | null;
@@ -65,6 +68,7 @@ export const useQuizDraftStore = create<DraftStore>()(
         ...createQuestionsSlice<DraftStore>(S, G),
         ...createLeadSlice(S),
         ...createLogicSlice(S),
+        ...createResultsSlice(S),
         ...createThemeSlice(S),
       };
       return {

@@ -10,9 +10,9 @@ export default function AuthGate() {
     return <Spinner />;
   }
 
-  if (!isOnboarded) {
-    return <Onboarding />;
-  }
+  // if (!isOnboarded) {
+  //   return <Onboarding />;
+  // }
 
   return <Outlet />;
 }

@@ -200,3 +200,48 @@ export const getRuntimeReleaseBySlug = zQuery({
     };
   },
 });
+
+// Status query: returns a running/scheduled quiz-creation job id if any, else null
+export const getRunningQuizCreationJobId = query({
+  args: {},
+  returns: v.union(v.id('_scheduled_functions'), v.null()),
+  handler: async ctx => {
+    const user = await requireAuth(ctx);
+    const ids = (
+      await ctx.db
+        .query('users')
+        .withIndex('by_workos_user_id', q =>
+          q.eq('workosUserId', user.workosUserId)
+        )
+        .first()
+    )?.quizCreationJobIds;
+    const jobIds = ids ?? [];
+    for (const id of jobIds) {
+      const job = await ctx.db.system.get(id);
+      const kind = job?.state?.kind;
+      if (kind === 'pending' || kind === 'inProgress') {
+        return id;
+      }
+    }
+    return null;
+  },
+});
+
+// Status query: return the last quiz creation result (quizId + createdAt) if present
+export const getLastQuizCreationResult = query({
+  args: {},
+  returns: v.union(
+    v.object({ quizId: v.id('quizzes'), createdAt: v.number() }),
+    v.null()
+  ),
+  handler: async ctx => {
+    const user = await requireAuth(ctx);
+    const me = await ctx.db
+      .query('users')
+      .withIndex('by_workos_user_id', q =>
+        q.eq('workosUserId', user.workosUserId)
+      )
+      .first();
+    return me?.lastQuizCreationResult ?? null;
+  },
+});

@@ -28,6 +28,7 @@ import type * as quizIdeas_actions from "../quizIdeas/actions.js";
 import type * as quizIdeas_http from "../quizIdeas/http.js";
 import type * as quizIdeas_prompts from "../quizIdeas/prompts.js";
 import type * as quizIdeas_tools from "../quizIdeas/tools.js";
+import type * as quizzes_actions from "../quizzes/actions.js";
 import type * as quizzes_mutations from "../quizzes/mutations.js";
 import type * as quizzes_queries from "../quizzes/queries.js";
 import type * as quizzes_validate from "../quizzes/validate.js";
@@ -82,6 +83,7 @@ declare const fullApi: ApiFromModules<{
   "quizIdeas/http": typeof quizIdeas_http;
   "quizIdeas/prompts": typeof quizIdeas_prompts;
   "quizIdeas/tools": typeof quizIdeas_tools;
+  "quizzes/actions": typeof quizzes_actions;
   "quizzes/mutations": typeof quizzes_mutations;
   "quizzes/queries": typeof quizzes_queries;
   "quizzes/validate": typeof quizzes_validate;

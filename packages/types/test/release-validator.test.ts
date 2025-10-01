@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { validateReleasePayload } from '../src/index';
+import {
+  DEFAULT_RESULTS_KNOBS,
+  DEFAULT_RESULTS_PROMPT,
+  validateReleasePayload,
+} from '../src/index';
 import { baseQ } from './fixtures/release-base';
 
 function sampleBenchmarks() {
@@ -40,6 +44,14 @@ function validAssessmentL(extra?: Record<string, unknown>) {
   };
 }
 
+function validResults(extra?: Record<string, unknown>) {
+  return {
+    prompt: DEFAULT_RESULTS_PROMPT,
+    knobs: { ...DEFAULT_RESULTS_KNOBS },
+    ...(extra ?? {}),
+  };
+}
+
 describe('validateReleasePayload', () => {
   it('accepts minimal happy path', () => {
     const payload = {
@@ -53,6 +65,7 @@ describe('validateReleasePayload', () => {
           marketingConsent: { label: 'ok', required: false },
         },
       },
+      results: validResults(),
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(true);
@@ -74,6 +87,7 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
+      results: validResults(),
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
@@ -96,6 +110,7 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
+      results: validResults(),
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(true);
@@ -114,6 +129,7 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
+      results: validResults(),
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
@@ -155,6 +171,7 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
+      results: validResults(),
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(true);
@@ -174,6 +191,7 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
+      results: validResults(),
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
@@ -194,6 +212,7 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
+      results: validResults(),
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);
@@ -215,6 +234,7 @@ describe('validateReleasePayload', () => {
         brandColor: '#4F46E5',
         welcome: { title: 'Welcome', bodyMarkdown: '...' },
       },
+      results: validResults(),
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(false);

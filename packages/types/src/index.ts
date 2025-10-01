@@ -88,6 +88,80 @@ export const UserTemplateSchema = createUserTemplateSchema(
   allowedPromptTokensBase
 );
 
+export const RESULT_PROMPT_MAX_LENGTH = 4000;
+
+export const ResultLengthSchema = z.enum(['short', 'medium', 'long']);
+export type ResultLength = z.infer<typeof ResultLengthSchema>;
+
+export const ResultToneSchema = z.enum([
+  'professional',
+  'friendly',
+  'bold',
+  'playful',
+]);
+export type ResultTone = z.infer<typeof ResultToneSchema>;
+
+export const DEFAULT_RESULTS_KNOBS = {
+  length: 'medium',
+  tone: 'professional',
+} as const satisfies {
+  length: ResultLength;
+  tone: ResultTone;
+};
+
+export const ResultsKnobsSchema = z.object({
+  length: ResultLengthSchema.default(DEFAULT_RESULTS_KNOBS.length),
+  tone: ResultToneSchema.default(DEFAULT_RESULTS_KNOBS.tone),
+});
+export type ResultsKnobs = z.infer<typeof ResultsKnobsSchema>;
+
+export const DEFAULT_RESULTS_PROMPT = [
+  '<result_request>',
+  "Summarize the respondent's answers and deliver a personalized takeaway.",
+  '</result_request>',
+  '',
+  '<output_length>Provide a balanced response: two concise paragraphs plus three action items.</output_length>',
+  '',
+  "<tone>Professional yet encouraging. Avoid hype; stay grounded in the respondent's context.</tone>",
+  '',
+  '<structure>',
+  '  <summary>Capture the primary insight revealed by their answers.</summary>',
+  '  <insights>Highlight up to three supporting insights with short labels.</insights>',
+  '  <next_steps>Offer concrete next steps or resources, formatted as bullet points.</next_steps>',
+  '</structure>',
+].join('\n');
+
+export const ResultsDraftSchema = z.object({
+  prompt: z
+    .string()
+    .max(RESULT_PROMPT_MAX_LENGTH)
+    .optional()
+    .refine(value => (value ? /\S/.test(value) : true), {
+      message:
+        'results.prompt must contain at least one non-whitespace character when provided',
+    }),
+  knobs: ResultsKnobsSchema.default({ ...DEFAULT_RESULTS_KNOBS }),
+});
+export type ResultsDraft = z.infer<typeof ResultsDraftSchema>;
+
+export const ResultsSchema = z.object({
+  prompt: z
+    .string()
+    .min(1, { message: 'results.prompt is required' })
+    .max(RESULT_PROMPT_MAX_LENGTH)
+    .refine(value => /\S/.test(value), {
+      message:
+        'results.prompt must contain at least one non-whitespace character',
+    }),
+  knobs: ResultsKnobsSchema,
+});
+export type ResultsConfig = z.infer<typeof ResultsSchema>;
+
+export const createDefaultResultsDraft = (): ResultsDraft => ({
+  prompt: DEFAULT_RESULTS_PROMPT,
+  knobs: { ...DEFAULT_RESULTS_KNOBS },
+});
+
 // Questions
 const QuestionBaseSchema = z.object({
   id: z.string(),
@@ -795,6 +869,7 @@ export const QuizDraftPayloadSchema = z.object({
   L: LogicDraftSchema,
   C: ConfigSchema.partial().extend({ theme: QuizThemeSchema }),
   sources: z.array(SourceSchema).optional(),
+  results: ResultsDraftSchema.optional(),
 });
 
 export type QuizDraftPayload = z.infer<typeof QuizDraftPayloadSchema>;
@@ -806,6 +881,7 @@ export const QuizReleasePayloadSchema = z
     L: LogicSchema,
     C: ConfigSchema,
     sources: z.array(SourceSchema).optional(),
+    results: ResultsSchema,
   })
   .superRefine(
     (

@@ -15,6 +15,7 @@ export type AssistantStartOnboardingIdeationRenderOptions = {
   assistantLogoSrc?: string;
   messageContentClassName?: string;
   onboardingIdeationState?: 'idle' | 'waiting-research' | 'running';
+  onCreate?: (idea: ChooseIdeaItem) => void;
 };
 
 const statusCopy: Record<
@@ -140,7 +141,11 @@ export function renderAssistantStartOnboardingIdeationToolPart<
 
         {ideas.length > 0 ? (
           <div className="mt-6 ml-11">
-            <ChooseIdeaCarousel callId={part.toolCallId} ideas={ideas} />
+            <ChooseIdeaCarousel
+              callId={part.toolCallId}
+              ideas={ideas}
+              onCreate={options?.onCreate}
+            />
           </div>
         ) : null}
       </div>

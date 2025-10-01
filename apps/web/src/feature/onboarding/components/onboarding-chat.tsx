@@ -20,6 +20,10 @@ import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-cha
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { toast } from '@aery/ui/components/sonner';
+import type { ChooseIdeaItem } from '@aery/ai/ui';
+import { useNavigate } from 'react-router';
+import { useMutation, useQuery } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
 
 export function OnboardingChat() {
   const [inputValue, setInputValue] = useState('');
@@ -41,6 +45,19 @@ export function OnboardingChat() {
 
   const previousJobId = useRef<string | null>(null);
   const completedJobIds = useRef<Set<string>>(new Set());
+  const navigate = useNavigate();
+  const startQuizCreation = useMutation(
+    api.quizzes.mutations.startQuizCreation
+  );
+  const runningQuizJobId = useQuery(
+    api.quizzes.queries.getRunningQuizCreationJobId,
+    {}
+  );
+  const lastQuizResult = useQuery(
+    api.quizzes.queries.getLastQuizCreationResult,
+    {}
+  );
+  const [creating, setCreating] = useState(false);
 
   const ideationBlocking =
     ideationStatus === 'waiting-research' || ideationStatus === 'running';
@@ -95,6 +112,47 @@ export function OnboardingChat() {
     sendMessage,
     ideationStatus,
   ]);
+
+  // When a quiz creation finishes, navigate to editor
+  useEffect(() => {
+    if (creating && !runningQuizJobId && lastQuizResult?.quizId) {
+      setCreating(false);
+      toast.success('Quiz created');
+      navigate(`/quiz/${lastQuizResult.quizId}/edit`);
+    }
+  }, [creating, runningQuizJobId, lastQuizResult, navigate]);
+
+  const handleCreateFromIdea = useCallback(
+    async (idea: ChooseIdeaItem) => {
+      if (!activeBusinessProfileId) {
+        toast.error('No active business profile');
+        return;
+      }
+      if (creating || runningQuizJobId) return;
+      try {
+        setCreating(true);
+        const scheduled = await startQuizCreation({
+          businessProfileId: activeBusinessProfileId,
+          idea: {
+            ideaName: idea.ideaName,
+            ideaOneLiner: idea.ideaOneLiner,
+            ideaFullDescription: idea.ideaFullDescription,
+            ideaSupportingStat: idea.ideaSupportingStat,
+            ideaSlot: idea.ideaSlot,
+          },
+        });
+        if (!scheduled) {
+          setCreating(false);
+          toast.info('Quiz creation already in progress');
+        }
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      } catch (_error) {
+        setCreating(false);
+        toast.error('Failed to start quiz creation');
+      }
+    },
+    [activeBusinessProfileId, creating, runningQuizJobId, startQuizCreation]
+  );
 
   useEffect(() => {
     promptInputRef.current?.focus();
@@ -163,6 +221,7 @@ export function OnboardingChat() {
                     assistantLogoSrc: '/aery_logo.webp',
                     variant: 'status',
                     onboardingIdeationState: ideationStatus,
+                    onCreate: handleCreateFromIdea,
                   })}
                 </Fragment>
               );
@@ -180,6 +239,16 @@ export function OnboardingChat() {
 
         {/* Input component */}
         <div className="mx-auto w-full max-w-4xl flex-shrink-0 px-4 sm:px-6 lg:px-8">
+          {creating ? (
+            <div className="border-border/60 bg-muted/60 mb-3 rounded-md border px-4 py-2">
+              <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                <Loader size="sm" variant="wave" />
+                <span>
+                  Generating your quiz. This usually takes a few seconds.
+                </span>
+              </div>
+            </div>
+          ) : null}
           {profilingJobId ? (
             <div className="border-border/60 bg-muted/60 mb-3 rounded-md border px-4 py-2">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">

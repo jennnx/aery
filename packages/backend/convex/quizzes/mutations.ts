@@ -5,6 +5,7 @@ import {
   QuizTypeSchema,
   validateReleasePayload,
   DEFAULT_QUIZ_THEME,
+  createDefaultResultsDraft,
 } from '@aery/types';
 import { requireAuth } from '../users/utils';
 import { ensureQuizOwnedBy } from '../users/ownership';
@@ -15,6 +16,9 @@ import { mutation } from '../_generated/server';
 import type { Doc, Id } from '../_generated/dataModel';
 import type { MutationCtx } from '../_generated/server';
 import type { WorkOSUserId } from '../users/ids';
+import { internal } from '../_generated/api';
+
+// Quiz generation action moved to quizzes/actions.ts
 
 const loadOwnedQuizOrNull = async (
   ctx: MutationCtx,
@@ -117,11 +121,6 @@ export const createMinimalQuiz = zMutation({
   args: {
     businessProfileId: zid('businessProfiles'),
     title: z.string(),
-    // Persist the chosen idea for future generation steps
-    idea: z.object({
-      slot: z.enum(['best', 'runner_up', 'creative']),
-      ideationId: z.union([zid('quizIdeations'), z.null()]),
-    }),
     quizType: QuizTypeSchema,
   },
   returns: zid('quizzes'),
@@ -147,13 +146,6 @@ export const createMinimalQuiz = zMutation({
       slugCandidate = `${baseSlug}-${suffix}`;
     }
 
-    const createdFromIdeation = args.idea.ideationId
-      ? {
-          ideationId: args.idea.ideationId,
-          slot: args.idea.slot,
-        }
-      : undefined;
-
     const quizId = await ctx.db.insert('quizzes', {
       title: args.title.trim(),
       businessProfileId: args.businessProfileId,
@@ -170,6 +162,7 @@ export const createMinimalQuiz = zMutation({
       C: {
         theme: DEFAULT_QUIZ_THEME,
       },
+      results: createDefaultResultsDraft(),
     } as const;
 
     // Validate the draft shape with the shared schema
@@ -184,6 +177,53 @@ export const createMinimalQuiz = zMutation({
     // Mark user onboarded after first quiz creation
     await ctx.db.patch(user.convexUserId, { isOnboarded: true });
     return quizId;
+  },
+});
+
+// Public mutation: schedule quiz generation and store the scheduled id on the user
+export const startQuizCreation = mutation({
+  args: {
+    businessProfileId: v.id('businessProfiles'),
+    idea: v.object({
+      ideaName: v.string(),
+      ideaOneLiner: v.string(),
+      ideaFullDescription: v.string(),
+      ideaSupportingStat: v.object({ text: v.string(), source: v.string() }),
+      ideaSlot: v.union(
+        v.literal('best'),
+        v.literal('runner_up'),
+        v.literal('creative')
+      ),
+    }),
+  },
+  returns: v.union(v.id('_scheduled_functions'), v.null()),
+  handler: async (ctx, args): Promise<Id<'_scheduled_functions'> | null> => {
+    const user = await requireAuth(ctx);
+
+    // If a job is already running, no-op (we'll implement lookup query separately)
+    // For parity with profiling, simply schedule immediately for now
+    const scheduledId = (await ctx.scheduler.runAfter(
+      0,
+      internal.quizzes.actions.runQuizGeneration,
+      {
+        userId: user.workosUserId,
+        businessProfileId: args.businessProfileId,
+        idea: args.idea,
+      }
+    )) as Id<'_scheduled_functions'>;
+
+    // Track scheduled id on user for status polling
+    const me = await ctx.db
+      .query('users')
+      .withIndex('by_workos_user_id', q =>
+        q.eq('workosUserId', user.workosUserId)
+      )
+      .first();
+    if (me) {
+      const arr = me.quizCreationJobIds ?? [];
+      await ctx.db.patch(me._id, { quizCreationJobIds: [...arr, scheduledId] });
+    }
+    return scheduledId;
   },
 });
 

@@ -3,6 +3,7 @@ import type { Id } from '@aery/backend/_generated/dataModel';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
+import { createDefaultResultsDraft } from '@aery/types';
 
 /**
  * Initialize the draft store from the server payload only.
@@ -35,9 +36,15 @@ export function useHydrateDraft(quizId: Id<'quizzes'>) {
     // Assume server always returns a draft. If null, do nothing.
     if (serverResponse === null) return;
 
+    const payload = serverResponse.payload;
+    const payloadWithResults =
+      payload.results === undefined
+        ? { ...payload, results: createDefaultResultsDraft() }
+        : payload;
+
     init({
       quizId,
-      payload: serverResponse.payload,
+      payload: payloadWithResults,
       lastSavedAt: serverResponse.updatedAt,
     });
     hydratedForQuizIdRef.current = quizId;
