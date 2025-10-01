@@ -1,6 +1,8 @@
 import { mutation } from '../_generated/server';
 import { _createBusinessProfile } from '../businessProfiles/mutations';
 import { makeWorkOSUserId } from '../users/ids';
+import { v } from 'convex/values';
+import { requireAuth } from './utils';
 
 /**
  * Returns app-specific auth fields from our Convex user
@@ -61,5 +63,57 @@ export const syncUser = mutation({
       activeBusinessProfileId,
       isOnboarded: false,
     };
+  },
+});
+
+export const ensureActiveBusinessProfile = mutation({
+  args: {},
+  returns: v.id('businessProfiles'),
+  handler: async ctx => {
+    const user = await requireAuth(ctx);
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error('Authenticated identity required');
+    }
+
+    const workosUserId = makeWorkOSUserId(identity.subject);
+
+    if (user.activeBusinessProfileId) {
+      const existing = await ctx.db.get(user.activeBusinessProfileId);
+      if (existing && !existing.isDeleted) {
+        return existing._id;
+      }
+    }
+
+    const fallbackProfiles = await ctx.db
+      .query('businessProfiles')
+      .withIndex('by_user_id', q => q.eq('userId', workosUserId))
+      .collect();
+
+    const fallback = fallbackProfiles.find(profile => !profile.isDeleted);
+
+    if (fallback) {
+      if (user.activeBusinessProfileId !== fallback._id) {
+        await ctx.db.patch(user.convexUserId, {
+          activeBusinessProfileId: fallback._id,
+        });
+      }
+      return fallback._id;
+    }
+
+    const newProfileId = await _createBusinessProfile(
+      ctx,
+      {
+        workosUserId,
+        convexUserId: user.convexUserId,
+        email: identity.email as string,
+        first_name: identity.first_name as string | null,
+        last_name: identity.last_name as string | null,
+      },
+      undefined,
+      undefined
+    );
+
+    return newProfileId;
   },
 });

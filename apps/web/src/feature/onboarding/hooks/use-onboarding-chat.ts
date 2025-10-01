@@ -38,8 +38,7 @@ const INITIAL_MESSAGES: OnboardingChatMessage[] = [
     parts: [
       {
         type: 'text',
-        text:
-          "Welcome to Aery! First things first: what's your business website URL? If you don't have one handy, feel free to paste your landing page or just tell me about your business.",
+        text: "Welcome to Aery! First things first: what's your business website URL? If you don't have one handy, feel free to paste your landing page or just tell me about your business.",
       },
     ],
     metadata: { first: true },
@@ -85,12 +84,8 @@ export function useOnboardingChat({
             throw new Error('No active business profile to overwrite');
           }
 
-          const {
-            businessName,
-            normalizedUrl,
-            category,
-            summary,
-          } = toolCall.input as InferUITool<typeof startResearchTool>['input'];
+          const { businessName, normalizedUrl, category, summary } =
+            toolCall.input as InferUITool<typeof startResearchTool>['input'];
 
           const scheduledId = await startBusinessProfiling({
             name: businessName,

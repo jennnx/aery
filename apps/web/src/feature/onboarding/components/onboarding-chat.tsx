@@ -12,7 +12,7 @@ import {
   type PromptInputHandle,
 } from '@aery/ui/components/prompt-input';
 import { Button } from '@aery/ui/components/button';
-import { ArrowUp, CheckCircle } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { Loader } from '@aery/ui/components/loader';
 import { LightRays } from '@aery/ui/components/light-rays';
 import { renderMessage } from '@aery/ai/ui';
@@ -48,7 +48,9 @@ export function OnboardingChat() {
     const next = profilingJobId ?? null;
 
     if (!prev && next) {
-      toast.info('Business research started. This usually takes about a minute.');
+      toast.info(
+        'Business research started. This usually takes about a minute.'
+      );
     }
 
     if (prev && !next && !completedJobIds.current.has(prev)) {
@@ -115,37 +117,38 @@ export function OnboardingChat() {
           <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6 lg:px-8">
             {messages.map(message => {
               const researchAlert = message.metadata?.researchFinishedAlert;
+              if (researchAlert) {
+                const isActiveProfileMatch =
+                  researchAlert.businessProfileId &&
+                  activeBusinessProfile?._id ===
+                    researchAlert.businessProfileId;
+                const summary =
+                  researchAlert.summary ??
+                  (isActiveProfileMatch
+                    ? (activeBusinessProfile?.summary ?? null)
+                    : null);
+                const businessName =
+                  researchAlert.name ??
+                  (isActiveProfileMatch
+                    ? (activeBusinessProfile?.name ?? null)
+                    : null);
 
-              const node = renderMessage(message);
-
-              if (!researchAlert) {
-                return <Fragment key={message.id}>{node}</Fragment>;
+                return (
+                  <Fragment key={message.id}>
+                    <ResearchCompleteCard
+                      businessName={businessName}
+                      summary={summary}
+                    />
+                  </Fragment>
+                );
               }
-
-              const isActiveProfileMatch =
-                researchAlert.businessProfileId &&
-                activeBusinessProfile?._id === researchAlert.businessProfileId;
-
-              const summary =
-                researchAlert.summary ??
-                (isActiveProfileMatch
-                  ? activeBusinessProfile?.summary ?? null
-                  : null);
-
-              const businessName =
-                researchAlert.name ??
-                (isActiveProfileMatch
-                  ? activeBusinessProfile?.name ?? null
-                  : null);
 
               return (
                 <Fragment key={message.id}>
-                  {node}
-                  <ResearchCompleteCard
-                    jobId={researchAlert.jobId}
-                    businessName={businessName}
-                    summary={summary}
-                  />
+                  {renderMessage(message, {
+                    assistantLogoSrc: '/aery_logo.webp',
+                    variant: 'status',
+                  })}
                 </Fragment>
               );
             })}
@@ -163,12 +166,13 @@ export function OnboardingChat() {
         {/* Input component */}
         <div className="mx-auto w-full max-w-4xl flex-shrink-0 px-4 sm:px-6 lg:px-8">
           {profilingJobId ? (
-            <div className="mb-3 rounded-md border border-border/60 bg-muted/60 px-4 py-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="border-border/60 bg-muted/60 mb-3 rounded-md border px-4 py-2">
+              <div className="text-muted-foreground flex items-center gap-2 text-sm">
                 <Loader size="sm" variant="wave" />
                 <span>
-                  We&apos;re researching your business in the background. Feel free to keep
-                  chatting—this typically wraps up in about a minute.
+                  We&apos;re researching your business in the background. Feel
+                  free to keep chatting—this typically wraps up in about a
+                  minute.
                 </span>
               </div>
             </div>
@@ -203,29 +207,23 @@ export function OnboardingChat() {
 }
 
 function ResearchCompleteCard({
-  jobId,
   businessName,
   summary,
 }: {
-  jobId: string;
   businessName: string | null;
   summary: string | null;
 }) {
   return (
     <div className="ml-11">
-      <div className="rounded-lg border border-border/60 bg-background/80 p-4 shadow-sm">
-        <div className="flex items-start gap-3">
-          <CheckCircle className="mt-1 h-5 w-5 text-emerald-500" />
-          <div className="space-y-2 text-sm">
-            <p className="font-semibold">Business research ready</p>
-            <p className="text-muted-foreground">
-              We&apos;ve finished profiling {businessName ?? 'your business'}.
-            </p>
-            {summary ? (
-              <p className="leading-relaxed text-foreground/90">{summary}</p>
-            ) : null}
-            <p className="text-xs text-muted-foreground/80">Job reference: {jobId}</p>
-          </div>
+      <div className="border-border/60 bg-background/80 rounded-lg border p-4 shadow-sm">
+        <div className="space-y-2 text-sm">
+          <p className="font-semibold">Business research ready</p>
+          <p className="text-muted-foreground">
+            We&apos;ve finished profiling {businessName ?? 'your business'}.
+          </p>
+          {summary ? (
+            <p className="text-foreground/90 leading-relaxed">{summary}</p>
+          ) : null}
         </div>
       </div>
     </div>

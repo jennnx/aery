@@ -33,12 +33,15 @@ export const authState = query({
   } | null> => {
     const user = await auth(ctx);
     if (!user) return null;
-    const activeProfile = user.activeBusinessProfileId
+    const activeProfileRaw = user.activeBusinessProfileId
       ? await ctx.db.get(user.activeBusinessProfileId)
       : null;
+    const activeProfile =
+      activeProfileRaw && !activeProfileRaw.isDeleted ? activeProfileRaw : null;
+    const activeProfileId = activeProfile ? activeProfile._id : null;
     return {
       convexUserId: user.convexUserId,
-      activeBusinessProfileId: user.activeBusinessProfileId,
+      activeBusinessProfileId: activeProfileId,
       activeBusinessProfile: activeProfile,
       isOnboarded: user.isOnboarded,
     };

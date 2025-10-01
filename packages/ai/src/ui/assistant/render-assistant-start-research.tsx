@@ -3,6 +3,7 @@ import type { UIMessage, UITools, UIMessagePart, InferUITool } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
+import { Tool } from '@aery/ui/components/ai-elements/tool';
 import {
   isStartResearchPart,
   startResearchTool,
@@ -17,6 +18,7 @@ export type AssistantStartResearchRenderOptions = {
   ) => void;
   onGoToNewProfile?: (toolCallId: string) => void;
   onSetActiveProfile?: (toolCallId: string) => void;
+  variant?: 'cta' | 'status';
 };
 
 export function renderAssistantStartResearchToolPart<TOOLS extends UITools>(
@@ -28,6 +30,55 @@ export function renderAssistantStartResearchToolPart<TOOLS extends UITools>(
   const sr = isStartResearchPart(part);
   if (!sr) return null;
   const { state, input, output } = part;
+  const variant = options?.variant ?? 'cta';
+
+  if (variant === 'status') {
+    const computedState =
+      state === 'output-available' && output?.success === false
+        ? 'output-error'
+        : state;
+
+    let label = 'Preparing business research';
+    if (computedState === 'output-available') {
+      label = 'Business research started';
+    }
+    if (computedState === 'output-error') {
+      label = 'Business research failed';
+    }
+
+    const businessName =
+      input &&
+      typeof (input as { businessName?: unknown }).businessName === 'string'
+        ? (input as { businessName: string }).businessName
+        : undefined;
+    const summary =
+      input && typeof (input as { summary?: unknown }).summary === 'string'
+        ? (input as { summary: string }).summary
+        : undefined;
+
+    const errorText =
+      computedState === 'output-error'
+        ? (output?.error ?? part.errorText ?? 'Unable to start research')
+        : undefined;
+
+    return (
+      <Tool
+        key={`${message.id}-sr-status-${index}`}
+        className="ml-11 w-full max-w-md"
+        toolPart={{
+          type: label,
+          state: computedState,
+          input: {
+            businessName,
+            summary,
+          },
+          output,
+          toolCallId: part.toolCallId,
+          errorText,
+        }}
+      />
+    );
+  }
 
   if (state === 'input-streaming') {
     return (
@@ -98,18 +149,19 @@ export function renderAssistantStartResearchToolPart<TOOLS extends UITools>(
               ) : null}
             </div>
           ) : (
-            <div className="rounded-lg border border-border/60 bg-muted/60 p-3">
+            <div className="border-border/60 bg-muted/60 rounded-lg border p-3">
               <div className="flex items-start gap-3">
                 <Loader size="sm" variant="wave" />
                 <div className="space-y-1">
                   <p className="text-sm font-medium">
                     Research started for {input.businessName}.
                   </p>
-                  <p className="text-sm text-muted-foreground">
-                    Gathering fresh context now—this usually takes about a minute.
+                  <p className="text-muted-foreground text-sm">
+                    Gathering fresh context now—this usually takes about a
+                    minute.
                   </p>
                   {output?.jobId ? (
-                    <p className="text-xs text-muted-foreground/80">
+                    <p className="text-muted-foreground/80 text-xs">
                       Tracking job: {output.jobId}
                     </p>
                   ) : null}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { Id, Doc } from '@aery/backend/_generated/dataModel';
@@ -42,6 +42,9 @@ export function useAuthState(): {
 
   const authState = useQuery(api.users.queries.authState);
   const syncUser = useMutation(api.users.mutations.syncUser);
+  const ensureActiveBusinessProfile = useMutation(
+    api.users.mutations.ensureActiveBusinessProfile
+  );
 
   const [isSyncing, setIsSyncing] = useState(false);
 
@@ -92,6 +95,25 @@ export function useAuthState(): {
     workosLoading ||
     authState === undefined ||
     (Boolean(user) && (authState === null || isSyncing));
+
+  const ensureInFlight = useRef(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (authState === undefined || authState === null) return;
+    const needsProfile =
+      !authState.activeBusinessProfileId || !authState.activeBusinessProfile;
+    if (!needsProfile) return;
+    if (ensureInFlight.current) return;
+    ensureInFlight.current = true;
+    void ensureActiveBusinessProfile()
+      .catch(err => {
+        console.error('ensureActiveBusinessProfile failed', err);
+      })
+      .finally(() => {
+        ensureInFlight.current = false;
+      });
+  }, [authState, ensureActiveBusinessProfile, isAuthenticated]);
 
   return {
     isLoading,
