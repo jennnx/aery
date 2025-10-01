@@ -31,6 +31,9 @@ export function HeroSection() {
                 {hero.cta.primary.text}
               </Link>
             </Button>
+            <p className="text-muted-foreground text-xs md:text-sm">
+              Prefer email? hello@tryaery.com
+            </p>
           </div>
         </div>
       </div>

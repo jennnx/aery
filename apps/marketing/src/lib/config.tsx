@@ -74,13 +74,13 @@ export const siteConfig = {
       </svg>
     ),
     badge: 'New • AI lead magnets that build themselves',
-    title: 'Ship high-converting lead magnets in minutes.',
+    title: 'Turn traffic into qualified pipeline.',
     description:
-      'Aery drafts, designs, and deploys an on-site AI quiz tailored to your ICP. It writes the questions, handles branching, captures consented email, and explains why a lead is hot—then syncs it to HubSpot or Salesforce. No weeks of writing or design.',
+      'Paste a URL. Aery drafts a branded quiz, captures consented emails, scores leads, and syncs to your CRM—no writing or design sprints.',
     cta: {
       primary: {
-        text: 'Join the Waitlist',
-        href: '/waitlist',
+        text: 'Get Early Access',
+        href: '/contact',
       },
     },
   },
@@ -837,37 +837,23 @@ export const siteConfig = {
   },
   ctaSection: {
     id: 'cta',
-    title: 'Turn traffic into leads your team wants',
+    title: 'Ready for higher-quality leads?',
     backgroundImage: '/agent-cta-background.png',
     button: {
-      text: 'Join the Waitlist',
-      href: '#',
+      text: 'Talk to Us',
+      href: '/contact',
     },
-    subtext: 'Prefer a walkthrough? Book a 15-minute Live Build.',
+    subtext: 'Questions? Email support@tryaery.com',
   },
   footerLinks: [
     {
-      title: 'Product',
+      title: 'Links',
       links: [
-        { id: 1, title: 'Overview', url: '/product' },
-        { id: 2, title: 'Integrations', url: '/integrations' },
-        { id: 3, title: 'Docs', url: '/docs' },
-      ],
-    },
-    {
-      title: 'Company',
-      links: [
-        { id: 4, title: 'About', url: '/about' },
-        { id: 5, title: 'Careers', url: '/careers' },
-        { id: 6, title: 'Contact', url: '/contact' },
-      ],
-    },
-    {
-      title: 'Resources',
-      links: [
-        { id: 7, title: 'Security', url: '/security' },
-        { id: 8, title: 'Status', url: '/status' },
-        { id: 9, title: 'Privacy', url: '/privacy' },
+        { id: 1, title: 'About', url: '/about' },
+        { id: 2, title: 'Contact', url: '/contact' },
+        { id: 3, title: 'Integrations', url: '/integrations' },
+        { id: 4, title: 'Privacy', url: '/privacy' },
+        { id: 5, title: 'Terms', url: '/terms' },
       ],
     },
   ],
