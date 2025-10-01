@@ -18,14 +18,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 
 import { LinkNode } from '@lexical/link';
 import { HeadingNode, QuoteNode } from '@lexical/rich-text';
-import {
-  ListItemNode,
-  ListNode,
-  INSERT_ORDERED_LIST_COMMAND,
-  INSERT_UNORDERED_LIST_COMMAND,
-  REMOVE_LIST_COMMAND,
-  $isListNode,
-} from '@lexical/list';
+import { ListItemNode, ListNode } from '@lexical/list';
 import { CodeNode, $createCodeNode, $isCodeNode } from '@lexical/code';
 
 import {
@@ -49,15 +42,7 @@ import {
   TRANSFORMERS,
 } from '@lexical/markdown';
 
-import {
-  Bold,
-  Italic,
-  Underline,
-  List as ListIcon,
-  ListOrdered,
-  Code,
-  Code2,
-} from 'lucide-react';
+import { Bold, Italic, Underline, Code, Code2 } from 'lucide-react';
 
 // ---------- Theme ----------
 const THEME = {
@@ -128,7 +113,6 @@ function FormatToolbar() {
   const [isItalic, setIsItalic] = useState(false);
   const [isUnderline, setIsUnderline] = useState(false);
   const [isCodeInline, setIsCodeInline] = useState(false);
-  const [listType, setListType] = useState<'bullet' | 'number' | null>(null);
   const [isCodeBlock, setIsCodeBlock] = useState(false);
 
   useEffect(() => {
@@ -144,15 +128,9 @@ function FormatToolbar() {
             setIsCodeInline(selection.hasFormat('code'));
 
             const top = selection.anchor.getNode().getTopLevelElementOrThrow();
-            if ($isListNode(top)) {
-              const lt = (top as ListNode).getListType(); // 'bullet' | 'number'
-              setListType(lt === 'bullet' || lt === 'number' ? lt : null);
-              setIsCodeBlock(false);
-            } else if ($isCodeNode(top)) {
+            if ($isCodeNode(top)) {
               setIsCodeBlock(true);
-              setListType(null);
             } else {
-              setListType(null);
               setIsCodeBlock(false);
             }
           } else {
@@ -160,7 +138,6 @@ function FormatToolbar() {
             setIsItalic(false);
             setIsUnderline(false);
             setIsCodeInline(false);
-            setListType(null);
             setIsCodeBlock(false);
           }
         });
@@ -180,15 +157,9 @@ function FormatToolbar() {
             setIsCodeInline(selection.hasFormat('code'));
 
             const top = selection.anchor.getNode().getTopLevelElementOrThrow();
-            if ($isListNode(top)) {
-              const lt = (top as ListNode).getListType();
-              setListType(lt === 'bullet' || lt === 'number' ? lt : null);
-              setIsCodeBlock(false);
-            } else if ($isCodeNode(top)) {
+            if ($isCodeNode(top)) {
               setIsCodeBlock(true);
-              setListType(null);
             } else {
-              setListType(null);
               setIsCodeBlock(false);
             }
           }
@@ -231,30 +202,6 @@ function FormatToolbar() {
         label="Inline code (`)"
         active={isCodeInline}
       />
-      <div className="mx-1 h-5 w-px bg-slate-200" aria-hidden />
-      <ToolbarButton
-        onClick={() =>
-          editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)
-        }
-        icon={ListIcon}
-        label="Bulleted list (- )"
-        active={listType === 'bullet'}
-      />
-      <ToolbarButton
-        onClick={() =>
-          editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)
-        }
-        icon={ListOrdered}
-        label="Numbered list (1.)"
-        active={listType === 'number'}
-      />
-      <ToolbarButton
-        onClick={() => editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined)}
-        icon={ListIcon}
-        label="Remove list"
-        active={listType !== null}
-      />
-      <div className="mx-1 h-5 w-px bg-slate-200" aria-hidden />
       <ToolbarButton
         onClick={() =>
           editor.update(() => {
