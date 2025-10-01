@@ -1,14 +1,26 @@
 import { httpAction } from '../_generated/server';
+import { ai } from '../lib/ai';
 import { cors } from '../utils/cors';
+import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
+import { onboardingPrompt } from './prompts';
+
+const onboardingAgent = new Agent({
+  model: ai.defaultModel(),
+  system: onboardingPrompt,
+  tools: {},
+});
 
 export const streamOnboardingChat = httpAction(async (_, request) => {
-  const headers = cors(new Headers());
-  // TODO: connect to onboarding workflow when implemented
-  const body = await request.json();
-  void body;
+  const { messages } = await request.json();
+  const responseStream = onboardingAgent
+    .stream({
+      messages: convertToModelMessages(messages),
+    })
+    .toUIMessageStreamResponse();
+  const headers = cors(responseStream.headers);
 
-  return new Response(JSON.stringify({ status: 'not-implemented' }), {
-    status: 200,
+  return new Response(responseStream.body, {
+    status: responseStream.status,
     headers,
   });
 });

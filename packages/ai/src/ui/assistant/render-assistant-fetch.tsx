@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { UIMessage, UITools, UIMessagePart } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import { Tool, ToolHeader } from '@aery/ui/components/ai-elements/tool';
+import { Tool } from '@aery/ui/components/ai-elements/tool';
 import { isFetchToolPart } from '../../tools/fetch';
 
 export type AssistantFetchRenderOptions = {
@@ -23,9 +23,17 @@ export function renderAssistantFetchToolPart<TOOLS extends UITools>(
     <AssistantMessage
       key={`${message.id}-fetch-${index}`}
       message={
-        <Tool defaultOpen={false}>
-          <ToolHeader type={'Searching the Web'} state={part.state} />
-        </Tool>
+        <Tool
+          className="w-full max-w-md"
+          toolPart={{
+            type: 'Searching the Web',
+            state: part.state,
+            input: part.input,
+            output: part.output,
+            toolCallId: part.toolCallId,
+            errorText: part.errorText,
+          }}
+        />
       }
       assistantLogoSrc={options?.assistantLogoSrc}
       messageContentClassName={options?.messageContentClassName}

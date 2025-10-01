@@ -14,112 +14,52 @@ import {
 import { Button } from '@aery/ui/components/button';
 import { ArrowUp } from 'lucide-react';
 import { LightRays } from '@aery/ui/components/light-rays';
-import { renderOnboardingMessage } from '@aery/ai/ui';
+import { renderMessage } from '@aery/ai/ui';
 import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
-import { useAction } from 'convex/react';
-import { api } from '@aery/backend/_generated/api';
 
 export function OnboardingChat() {
-  const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
+  const promptInputRef = useRef<PromptInputHandle>(null);
 
-  // Convex actions
-  const checkUrlExists = useAction(api.businessProfiles.actions.checkUrlExists);
-  const verifyWebsiteIsCorrect = useAction(
-    api.onboarding.actions.verifyWebsiteIsCorrect
-  );
+  const { messages, sendMessage, ready } = useOnboardingChat();
 
-  const services = useMemo(
-    () => ({
-      checkUrl: async (url: string) => {
-        const res = await checkUrlExists({ url });
-        return {
-          exists: res.exists,
-          status: res.status,
-          finalUrl: res.finalUrl,
-        };
-      },
-      verifySite: async (url: string) => {
-        const summary = await verifyWebsiteIsCorrect({ websiteUrl: url });
-        if (!summary) return { ok: false as const };
-        return { ok: true as const, confirmText: summary };
-      },
-      startBusinessResearch: async () => {
-        await new Promise(resolve => setTimeout(resolve, 500));
-      },
-      startIdeation: async () => {
-        await new Promise(resolve => setTimeout(resolve, 300));
-      },
-    }),
-    [checkUrlExists, verifyWebsiteIsCorrect]
-  );
+  const handleSubmit = useCallback(async () => {
+    const msg = inputValue.trim();
+    if (msg.length === 0) return;
 
-  const { messages, ui, actions } = useOnboardingChat(services);
-
-  // Sync input value with prefix when phase changes
-  useEffect(() => {
-    if (ui.inputPrefix && !inputValue.startsWith(ui.inputPrefix)) {
-      setInputValue(ui.inputPrefix);
-    } else if (!ui.inputPrefix && inputValue.startsWith('https://')) {
-      setInputValue('');
-    }
-  }, [ui.inputPrefix, inputValue]);
-
-  const handleSubmit = useCallback(() => {
-    if (!inputValue.trim()) return;
-    actions.sendInput(inputValue.trim());
-    setInputValue(ui.inputPrefix ?? '');
-  }, [actions, inputValue, ui.inputPrefix]);
-
-  const handleInputChange = useCallback(
-    (value: string) => {
-      if (ui.inputPrefix && !value.startsWith(ui.inputPrefix)) {
-        // Always keep the prefix in askUrl phase
-        setInputValue(ui.inputPrefix);
-      } else {
-        setInputValue(value);
-      }
-    },
-    [ui.inputPrefix]
-  );
+    setInputValue('');
+    await sendMessage({ text: msg });
+    promptInputRef.current?.focus();
+  }, [sendMessage, inputValue]);
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       <LightRays />
 
       {/* Header with Aery logo */}
-      <div className="border-border/60 flex items-center border-b px-6 py-4">
+      <div className="border-border/60 flex flex-shrink-0 items-center border-b px-6 py-4">
         <img src="/aery_logo_text.svg" alt="Aery" className="h-24 w-auto" />
       </div>
 
       {/* Chat container */}
-      <div className="flex flex-1 flex-col pb-8">
-        <Conversation className="min-h-0 w-full flex-1">
-          <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-16 sm:px-6 lg:px-8">
-            {messages.map(message =>
-              renderOnboardingMessage(message, {
-                onConfirmSite: confirmed => actions.confirmSite(confirmed),
-                onStartIdeation: () => actions.startIdeating(),
-                onNoWebsite: () => actions.submitNoWebsite(),
-              })
-            )}
+      <div className="flex min-h-0 flex-1 flex-col pb-8">
+        <Conversation className="min-h-0 w-full flex-1 overflow-y-auto">
+          <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6 lg:px-8">
+            {messages.map(message => renderMessage(message))}
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>
 
         {/* Input component */}
-        <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-4xl flex-shrink-0 px-4 sm:px-6 lg:px-8">
           <PromptInput
             ref={promptInputRef}
             className="flex-shrink-0"
             onSubmit={handleSubmit}
             value={inputValue}
-            onValueChange={handleInputChange}
+            onValueChange={setInputValue}
           >
-            <PromptInputTextarea
-              placeholder={ui.inputPlaceholder}
-              disabled={ui.inputDisabled}
-            />
+            <PromptInputTextarea disabled={!ready} />
             <PromptInputActions className="justify-end pt-2">
               <PromptInputAction tooltip="Send Message" side="top">
                 <Button
@@ -128,7 +68,7 @@ export function OnboardingChat() {
                   className="rounded-full"
                   type="button"
                   onClick={handleSubmit}
-                  disabled={ui.inputDisabled}
+                  disabled={!ready}
                 >
                   <ArrowUp />
                 </Button>

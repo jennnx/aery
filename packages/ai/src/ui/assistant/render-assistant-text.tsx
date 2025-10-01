@@ -14,6 +14,18 @@ const getAssistantTextPart = (part: UIMessagePart<never, UITools>) => {
     : '';
 };
 
+const hasFirstMetadata = (
+  message: UIMessage<unknown, never, UITools>
+): message is UIMessage<{ first: boolean }, never, UITools> => {
+  return (
+    typeof message.metadata === 'object' &&
+    message.metadata !== null &&
+    'first' in message.metadata &&
+    typeof message.metadata.first === 'boolean' &&
+    message.metadata.first === true
+  );
+};
+
 export function renderAssistantTextPart<TOOLS extends UITools>(
   message: UIMessage<unknown, never, TOOLS>,
   part: UIMessagePart<never, TOOLS>,
@@ -23,12 +35,17 @@ export function renderAssistantTextPart<TOOLS extends UITools>(
   if (message.role !== 'assistant') return null;
   const text = getAssistantTextPart(part);
   if (!text) return null;
+
+  // Special case: onboarding logo transition
+  const layoutId = hasFirstMetadata(message) ? 'onboarding-cat' : undefined;
+
   return (
     <AssistantMessage
       key={`${message.id}-text-${index}`}
       messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
       message={text}
       assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
+      avatarLayoutId={layoutId}
     />
   );
 }

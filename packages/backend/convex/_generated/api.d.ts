@@ -22,6 +22,7 @@ import type * as lib_ui_context from "../lib/ui_context.js";
 import type * as onboarding_actions from "../onboarding/actions.js";
 import type * as onboarding_http from "../onboarding/http.js";
 import type * as onboarding_mutations from "../onboarding/mutations.js";
+import type * as onboarding_prompts from "../onboarding/prompts.js";
 import type * as onboarding_queries from "../onboarding/queries.js";
 import type * as quizIdeas_actions from "../quizIdeas/actions.js";
 import type * as quizIdeas_http from "../quizIdeas/http.js";
@@ -75,6 +76,7 @@ declare const fullApi: ApiFromModules<{
   "onboarding/actions": typeof onboarding_actions;
   "onboarding/http": typeof onboarding_http;
   "onboarding/mutations": typeof onboarding_mutations;
+  "onboarding/prompts": typeof onboarding_prompts;
   "onboarding/queries": typeof onboarding_queries;
   "quizIdeas/actions": typeof quizIdeas_actions;
   "quizIdeas/http": typeof quizIdeas_http;

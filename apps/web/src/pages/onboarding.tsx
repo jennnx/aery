@@ -7,7 +7,7 @@ export default function Onboarding() {
   const [chatStarted, setChatStarted] = useState(false);
 
   return (
-    <motion.div>
+    <motion.div className="h-screen">
       {!chatStarted ? (
         <OnboardingWelcomeSplash onStart={() => setChatStarted(true)} />
       ) : (
