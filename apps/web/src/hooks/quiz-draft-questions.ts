@@ -62,16 +62,6 @@ export type QuestionsSliceActions = {
   addOption: (questionId: string, label?: string) => void;
   removeOption: (questionId: string, index: number) => void;
   updateOptionLabel: (questionId: string, index: number, label: string) => void;
-  setOptionOutcome: (
-    questionId: string,
-    index: number,
-    outcomeId: string | undefined
-  ) => void;
-  setOptionShortCircuit: (
-    questionId: string,
-    index: number,
-    shortCircuit: boolean
-  ) => void;
   setMinSelections: (questionId: string, value: number) => void;
   setMaxSelections: (questionId: string, value: number) => void;
   setLikertMin: (questionId: string, value: number) => void;
@@ -188,15 +178,11 @@ export const createQuestionsSlice = <
           const existingOptions: Array<{
             id: string;
             label: string;
-            outcomeId?: string;
-            shortCircuit?: boolean;
           }> =
             isSingle(q) || isMulti(q)
               ? q.options.map(o => ({
                   id: o.id,
                   label: o.label,
-                  outcomeId: o.outcomeId,
-                  shortCircuit: o.shortCircuit,
                 }))
               : [
                   { id: generateQuestionId(), label: 'Option 1' },
@@ -270,22 +256,6 @@ export const createQuestionsSlice = <
       withSingleOrMulti(questionId, q => {
         q.options = q.options.map((o, i) =>
           i === index ? { ...o, label } : o
-        );
-      });
-    },
-
-    setOptionOutcome: (questionId, index, outcomeId) => {
-      withSingleOrMulti(questionId, q => {
-        q.options = q.options.map((o, i) =>
-          i === index ? { ...o, outcomeId: outcomeId ?? undefined } : o
-        );
-      });
-    },
-
-    setOptionShortCircuit: (questionId, index, shortCircuit) => {
-      withSingleOrMulti(questionId, q => {
-        q.options = q.options.map((o, i) =>
-          i === index ? { ...o, shortCircuit } : o
         );
       });
     },

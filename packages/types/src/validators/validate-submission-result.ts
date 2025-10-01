@@ -10,7 +10,7 @@ export type SubmissionValidationResult =
  *
  * Contract
  * - Pure and deterministic (no IO / DB access)
- * - Validates that a result object matches the required shape for its `mode`
+ * - Validates that a generated result matches the runtime contract
  * - Returns `{ ok: true }` or `{ ok: false, errors: string[] }` with JSONPath-like pointers
  *
  * UI example

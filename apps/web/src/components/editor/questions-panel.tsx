@@ -29,7 +29,7 @@ export default function QuestionsPanel() {
       kind: 'question',
       question: q,
     }));
-    // Always show Results as the final pseudo-item for logic flows
+    // Always show Results as the final pseudo-item for quick access
     arr.push({ kind: 'results' });
     return arr;
   }, [questions]);
@@ -46,37 +46,27 @@ export default function QuestionsPanel() {
       <div className="flex-1 overflow-y-auto p-2">
         {items.map((item, idx) => {
           if (item.kind === 'results') {
-            const isLogic = activeTab === 'logic';
-            const quizType = draft?.L?.quizType;
-            const isEligibility = quizType === 'eligibility';
+            const isResults = activeTab === 'results';
             return (
               <div
                 key="results"
                 className={`group mb-2 flex items-center gap-2 rounded-lg p-3 transition-colors ${
-                  isLogic && isEligibility
-                    ? 'border border-emerald-200 bg-emerald-50'
+                  isResults
+                    ? 'border border-indigo-200 bg-indigo-50'
                     : 'bg-white hover:bg-gray-50'
                 }`}
                 role="button"
                 tabIndex={0}
                 onClick={() => {
-                  if (!isLogic) {
-                    if (isEligibility) {
-                      useEditorStore.getState().focusLogicResults(); // also sets tab
-                    } else {
-                      useEditorStore.getState().setActiveTab('logic');
-                    }
+                  if (!isResults) {
+                    useEditorStore.getState().setActiveTab('results');
                   }
                 }}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    if (!isLogic) {
-                      if (isEligibility) {
-                        useEditorStore.getState().focusLogicResults();
-                      } else {
-                        useEditorStore.getState().setActiveTab('logic');
-                      }
+                    if (!isResults) {
+                      useEditorStore.getState().setActiveTab('results');
                     }
                   }
                 }}
@@ -87,17 +77,12 @@ export default function QuestionsPanel() {
                     <span className="text-xs font-medium text-gray-500">
                       Results
                     </span>
-                    {!isEligibility && (
-                      <Badge variant="outline" className="text-xs">
-                        {draft?.L?.quizType ?? 'unknown'}
-                      </Badge>
-                    )}
                   </div>
                   <p className="truncate text-sm text-gray-700">
                     Craft the AI prompt that powers personalized results
                   </p>
                 </div>
-                <Award className="h-4 w-4 text-emerald-500" />
+                <Award className="h-4 w-4 text-indigo-500" />
               </div>
             );
           }

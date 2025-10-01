@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { zid } from 'convex-helpers/server/zod';
 import {
   QuizDraftPayloadSchema,
-  QuizTypeSchema,
   validateReleasePayload,
   DEFAULT_QUIZ_THEME,
   createDefaultResultsDraft,
@@ -121,7 +120,6 @@ export const createMinimalQuiz = zMutation({
   args: {
     businessProfileId: zid('businessProfiles'),
     title: z.string(),
-    quizType: QuizTypeSchema,
   },
   returns: zid('quizzes'),
   handler: async (ctx, args) => {
@@ -156,9 +154,6 @@ export const createMinimalQuiz = zMutation({
 
     const minimalDraft = {
       Q: [],
-      L: {
-        quizType: args.quizType,
-      },
       C: {
         theme: DEFAULT_QUIZ_THEME,
       },

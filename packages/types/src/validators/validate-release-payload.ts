@@ -1,6 +1,4 @@
 import { QuizReleasePayloadSchema } from '../index';
-import { refineDiagnostic } from './release/refine-diagnostic';
-import { z } from 'zod';
 import { formatJsonPath } from './format-json-path';
 
 export type ReleaseValidationResult =
@@ -20,7 +18,7 @@ export type ReleaseValidationResult =
  * Error path format
  * - All error strings begin with a path prefix and a colon, for example:
  *   - `$.Q[0].options[2].id: duplicate option id 'opt_a'`
- *   - `$.L.eligibility.rules[1]: 'in' is only allowed for single/multi questions`
+ *   - `$.results.prompt: results.prompt is required`
  * - Paths use a simplified JSONPath: `$` is the root, `.` separates object fields, `[n]` indexes into arrays
  * - Non-identifier object keys are quoted and escaped, e.g., $['foo-bar'] or $['a.b']
  *
@@ -61,7 +59,7 @@ export type ReleaseValidationResult =
  * See also
  * - docs/quiz-data-model.md — source of truth for validation rules
  * - packages/backend/convex/quizzes/validate.ts — backend-local wrapper
- * - validateSubmissionResult — per-mode submission result validator
+ * - validateSubmissionResult — submission result validator
  */
 export function validateReleasePayload(
   payload: unknown
@@ -77,16 +75,5 @@ export function validateReleasePayload(
     return { ok: false, errors };
   }
 
-  // Run cross-field refinements that need custom logic
-  const issues: z.ZodIssue[] = [];
-  refineDiagnostic(struct.data, {
-    addIssue: issue => issues.push(issue as z.ZodIssue),
-  });
-
-  if (issues.length === 0) return { ok: true };
-  const errors: Array<string> = issues.map(issue => {
-    const path = formatJsonPath(issue.path as Array<string | number>);
-    return `${path}: ${issue.message}`;
-  });
-  return { ok: false, errors };
+  return { ok: true };
 }

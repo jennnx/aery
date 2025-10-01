@@ -110,21 +110,17 @@ export default defineSchema({
     clientSessionId: v.optional(v.string()),
     answers: v.array(v.any()),
     answersHash: v.string(),
-    eligibility: v.object({
-      pass: v.boolean(),
-      reasons: v.optional(v.array(v.string())),
-    }),
     result: v.optional(
       v.object({
-        renderedMarkdown: v.optional(v.string()),
-        model: v.optional(v.string()),
-        latencyMs: v.optional(v.number()),
+        renderedMarkdown: v.string(),
         cacheHit: v.optional(v.boolean()),
+        genModel: v.optional(v.string()),
+        genLatencyMs: v.optional(v.number()),
         promptHash: v.optional(v.string()),
+        tokenUsage: v.optional(
+          v.object({ inputTokens: v.number(), outputTokens: v.number() })
+        ),
       })
-    ),
-    productPick: v.optional(
-      v.object({ productId: v.string(), why: v.optional(v.string()) })
     ),
     metrics: v.object({
       startedAt: v.number(),

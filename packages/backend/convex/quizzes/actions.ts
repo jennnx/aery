@@ -28,8 +28,6 @@ export const runQuizGeneration = internalAction({
       {
         businessProfileId: args.businessProfileId,
         title: args.idea.ideaName,
-        // Default type for MVP
-        quizType: 'diagnostic',
       }
     );
 

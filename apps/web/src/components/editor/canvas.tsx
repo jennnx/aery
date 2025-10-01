@@ -2,7 +2,7 @@ import { Card } from '@aery/ui/components/card';
 import { useEditorStore } from '@/hooks/use-editor-store';
 import { useSelectedQuestion } from '@/hooks/use-quiz-draft-store';
 import { BuildCanvas } from '@/components/editor/canvas/build-canvas';
-import LogicCanvas from '@/components/editor/canvas/logic-canvas';
+import ResultsCanvas from '@/components/editor/canvas/results-canvas';
 import DesignCanvas from './canvas/design-canvas';
 
 export default function Canvas() {
@@ -10,7 +10,7 @@ export default function Canvas() {
   const selected = useSelectedQuestion();
   const isLeads = activeTab === 'leads';
   const isDesign = activeTab === 'design';
-  const isLogic = activeTab === 'logic';
+  const isResults = activeTab === 'results';
 
   return (
     <Card className="flex flex-1 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
@@ -21,8 +21,8 @@ export default function Canvas() {
           </div>
         ) : isDesign ? (
           <DesignCanvas />
-        ) : isLogic ? (
-          <LogicCanvas />
+        ) : isResults ? (
+          <ResultsCanvas />
         ) : selected ? (
           <BuildCanvas
             // Prevent stale state when switching questions

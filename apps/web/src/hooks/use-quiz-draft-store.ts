@@ -11,8 +11,6 @@ import type { QuestionsSliceActions } from '@/hooks/quiz-draft-questions';
 import { createQuestionsSlice } from '@/hooks/quiz-draft-questions';
 import type { LeadSliceActions } from '@/hooks/quiz-draft-lead';
 import { createLeadSlice } from '@/hooks/quiz-draft-lead';
-import type { LogicSliceActions } from '@/hooks/quiz-draft-logic';
-import { createLogicSlice } from '@/hooks/quiz-draft-logic';
 import type { SliceGet, SliceSet } from '@/hooks/quiz-draft-shared';
 import type { ThemeSliceActions } from './quiz-draft-theme';
 import { createThemeSlice } from './quiz-draft-theme';
@@ -23,7 +21,6 @@ export type DraftStoreState = CoreSliceState;
 export type DraftStoreActions = CoreSliceActions &
   QuestionsSliceActions &
   LeadSliceActions &
-  LogicSliceActions &
   ResultsSliceActions &
   ThemeSliceActions & {
     // Enhanced actions that coordinate between slices
@@ -67,7 +64,6 @@ export const useQuizDraftStore = create<DraftStore>()(
         ...createCoreSlice(S, G),
         ...createQuestionsSlice<DraftStore>(S, G),
         ...createLeadSlice(S),
-        ...createLogicSlice(S),
         ...createResultsSlice(S),
         ...createThemeSlice(S),
       };
@@ -77,8 +73,6 @@ export const useQuizDraftStore = create<DraftStore>()(
         removeQuestionWithCleanup: (questionId: string) => {
           const removedId = slices.removeQuestion(questionId);
           if (removedId) {
-            // Clean up logic references to the removed question
-            slices.cleanupReferencesToQuestion(removedId);
             // Clear editor selection if it matches the removed question
             useEditorStore.getState().clearSelectionIfMatches(removedId);
           }

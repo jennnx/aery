@@ -9,7 +9,7 @@ import {
 import { Button } from '@aery/ui/components/button';
 import { Sparkles } from 'lucide-react';
 
-export default function LogicCanvas() {
+export default function ResultsCanvas() {
   const results = useQuizDraftStore(s => s.draft?.results);
   const quizId = useQuizDraftStore(s => s.quizId);
   const prompt = results?.prompt ?? DEFAULT_RESULTS_PROMPT;

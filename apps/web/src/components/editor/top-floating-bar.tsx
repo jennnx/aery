@@ -5,7 +5,6 @@ import { Avatar, AvatarFallback } from '@aery/ui/components/avatar';
 import { Eye, Upload, ChevronRight } from 'lucide-react';
 import { useEditorStore } from '@/hooks/use-editor-store';
 import SaveStatus from '@/components/editor/save-status';
-import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { Link } from 'react-router';
 import { useQuizId } from '@/hooks/use-quiz-id';
 import { api } from '@aery/backend/_generated/api';
@@ -27,8 +26,6 @@ export default function TopFloatingBar({
 }: Props) {
   const activeTab = useEditorStore(s => s.activeTab);
   const setActiveTab = useEditorStore(s => s.setActiveTab);
-  const focusLogicResults = useEditorStore(s => s.focusLogicResults);
-  const quizType = useQuizDraftStore(s => s.draft?.L?.quizType);
   const quizId = useQuizId();
   const businessProfile = useAuthState().activeBusinessProfile;
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
@@ -80,20 +77,10 @@ export default function TopFloatingBar({
           <Tabs
             value={activeTab}
             onValueChange={v => {
-              if (
-                v === 'build' ||
-                v === 'design' ||
-                v === 'logic' ||
-                v === 'leads'
-              ) {
-                if (v === 'leads') {
-                  useEditorStore.getState().jumpToLeads();
-                } else if (v === 'logic' && quizType === 'eligibility') {
-                  // Also switches tab to 'logic'
-                  focusLogicResults();
-                } else {
-                  setActiveTab(v);
-                }
+              if (v === 'leads') {
+                useEditorStore.getState().jumpToLeads();
+              } else if (v === 'build' || v === 'design' || v === 'results') {
+                setActiveTab(v);
               }
             }}
             className="p-1"
@@ -112,10 +99,10 @@ export default function TopFloatingBar({
                 Design
               </TabsTrigger>
               <TabsTrigger
-                value="logic"
+                value="results"
                 className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
-                Logic
+                Results
               </TabsTrigger>
               <TabsTrigger
                 value="leads"

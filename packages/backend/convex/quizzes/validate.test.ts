@@ -17,27 +17,30 @@ const baseQ = [
 const baseC = {
   brandColor: '#4F46E5',
   welcome: { title: 'Welcome', bodyMarkdown: '...' },
-};
-
-const baseL = {
-  quizType: 'diagnostic' as const,
-  themes: [
-    { id: 't1', name: 'A', description: 'd' },
-    { id: 't2', name: 'B', description: 'd' },
-    { id: 't3', name: 'C', description: 'd' },
-  ],
+  theme: {
+    primaryColor: '#4F46E5',
+    textColor: '#111827',
+    backgroundColor: '#FFFFFF',
+    fontFamily: 'Inter',
+    fontScale: 'md',
+    spaceScale: [1],
+    radius: 'md',
+  },
 };
 
 describe('backend/convex/quizzes/validate', () => {
   it('happy path: minimal', () => {
     const payload = {
       Q: baseQ,
-      L: baseL,
       C: baseC,
+      results: {
+        prompt: 'Write a helpful summary.',
+        knobs: { length: 'medium', tone: 'professional' },
+      },
     };
     const res = validateReleasePayload(payload);
     expect(res.ok).toBe(true);
   });
 
-  // Migrated to quizType discriminator; legacy mode-specific tests removed
+  // Additional publish-time invariants are enforced via shared validators.
 });
