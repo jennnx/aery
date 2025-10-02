@@ -67,6 +67,7 @@ export default defineSchema({
   // Main quiz table
   quizzes: defineTable({
     title: v.string(),
+    purpose: v.string(),
 
     businessProfileId: v.id('businessProfiles'),
     userId: v.string(),

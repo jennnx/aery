@@ -141,8 +141,13 @@ export default function TopFloatingBar({
         open={editQuizModalOpen}
         onOpenChange={setEditQuizModalOpen}
         title={quizMeta?.title ?? 'Untitled Quiz'}
-        onTitleChange={async title => {
-          await updateQuizTitleMutation({ quizId, title });
+        purpose={quizMeta?.purpose ?? ''}
+        onSave={async details => {
+          await updateQuizTitleMutation({
+            quizId,
+            title: details.title,
+            purpose: details.purpose,
+          });
           setEditQuizModalOpen(false);
         }}
       />

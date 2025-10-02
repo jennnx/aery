@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import { useEffect, useState, type FC } from 'react';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import {
   Card,
@@ -14,15 +14,18 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@aery/ui/components/collapsible';
+import { Label } from '@aery/ui/components/label';
+import { Textarea } from '@aery/ui/components/textarea';
 
 export type ConfirmCreateQuizCardProps = {
   callId: string;
   shortMessage?: string;
   summary?: string;
   fullDetails?: string;
+  initialPurpose?: string;
   disabled: boolean;
   selected?: 'confirm' | 'edit';
-  onConfirm: (toolCallId: string) => void;
+  onConfirm: (args: { toolCallId: string; purpose: string }) => void;
   onEdit: (toolCallId: string) => void;
   assistantLogoSrc?: string;
   messageContentClassName?: string;
@@ -33,6 +36,7 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
   shortMessage,
   summary,
   fullDetails,
+  initialPurpose,
   disabled,
   selected,
   onConfirm,
@@ -40,6 +44,21 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
   assistantLogoSrc,
   messageContentClassName,
 }) => {
+  const [purpose, setPurpose] = useState(initialPurpose ?? summary ?? '');
+
+  useEffect(() => {
+    const nextPurpose = initialPurpose ?? summary ?? '';
+    setPurpose(nextPurpose);
+  }, [initialPurpose, summary]);
+
+  const handleConfirm = () => {
+    const normalized = purpose.trim();
+    onConfirm({
+      toolCallId: callId,
+      purpose: normalized.length > 0 ? normalized : (summary ?? ''),
+    });
+  };
+
   return (
     <div key={`${callId}-confirm`}>
       {shortMessage ? (
@@ -67,6 +86,29 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
               <div className="text-sm whitespace-pre-wrap">{summary}</div>
             </div>
           ) : null}
+
+          <div className="mt-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <Label
+                htmlFor={`${callId}-purpose`}
+                className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
+              >
+                Purpose
+              </Label>
+              <span className="text-muted-foreground text-[11px]">
+                Internal guide for Aery's AI
+              </span>
+            </div>
+            <Textarea
+              id={`${callId}-purpose`}
+              value={purpose}
+              disabled={disabled}
+              onChange={event => setPurpose(event.target.value)}
+              placeholder="Describe what this quiz should accomplish."
+              className="text-sm"
+              rows={4}
+            />
+          </div>
 
           {fullDetails ? (
             <Collapsible defaultOpen={false}>
@@ -104,7 +146,7 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
             <Button
               disabled={disabled}
               variant="default"
-              onClick={() => onConfirm(callId)}
+              onClick={handleConfirm}
             >
               {selected === 'confirm' ? 'Confirmed' : 'Confirm'}
             </Button>

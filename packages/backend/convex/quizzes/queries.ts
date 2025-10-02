@@ -50,6 +50,7 @@ export const getQuizMeta = zQuery({
   returns: z.union([
     z.object({
       title: z.string(),
+      purpose: z.string(),
       slug: z.string(),
       activeReleaseId: z.union([zid('quizReleases'), z.null()]),
     }),
@@ -61,6 +62,7 @@ export const getQuizMeta = zQuery({
     if (!quiz || quiz.userId !== user.workosUserId) return null;
     return {
       title: quiz.title,
+      purpose: quiz.purpose,
       slug: quiz.slug,
       activeReleaseId: quiz.activeReleaseId,
     } as const;
@@ -75,6 +77,7 @@ export const listForActiveProfile = zQuery({
       _id: zid('quizzes'),
       _creationTime: z.number(),
       title: z.string(),
+      purpose: z.string(),
       businessProfileId: zid('businessProfiles'),
       activeReleaseId: z.union([zid('quizReleases'), z.null()]),
     })
@@ -98,6 +101,7 @@ export const listForActiveProfile = zQuery({
       _id: r._id,
       _creationTime: r._creationTime,
       title: r.title,
+      purpose: r.purpose,
       businessProfileId: r.businessProfileId,
       activeReleaseId: r.activeReleaseId,
     }));

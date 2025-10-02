@@ -10,29 +10,43 @@ import {
 import { Input } from '@aery/ui/components/input';
 import { Label } from '@aery/ui/components/label';
 import { useEffect, useState } from 'react';
+import { Textarea } from '@aery/ui/components/textarea';
 
 export function EditQuizModal({
   open,
   onOpenChange,
   title,
-  onTitleChange,
+  purpose,
+  onSave,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  onTitleChange: (title: string) => void;
+  purpose: string;
+  onSave: (details: { title: string; purpose: string }) => void;
 }) {
   const [inputTitle, setTitle] = useState(title);
+  const [inputPurpose, setPurpose] = useState(purpose);
   useEffect(() => {
     setTitle(title);
   }, [title]);
+  useEffect(() => {
+    setPurpose(purpose);
+  }, [purpose]);
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextTitle = inputTitle.trim() || title;
+    const nextPurpose = inputPurpose.trim() || purpose;
+    onSave({ title: nextTitle, purpose: nextPurpose });
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <form>
+      <form onSubmit={handleSubmit}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Edit title</DialogTitle>
+            <DialogTitle>Edit quiz details</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-3">
@@ -44,14 +58,26 @@ export function EditQuizModal({
                 onChange={e => setTitle(e.target.value)}
               />
             </div>
+            <div className="grid gap-3">
+              <Label htmlFor="purpose-1">Purpose</Label>
+              <Textarea
+                id="purpose-1"
+                value={inputPurpose}
+                onChange={event => setPurpose(event.target.value)}
+                rows={4}
+                placeholder="Describe what this quiz should accomplish, who it serves, and what outcome it should deliver."
+              />
+              <p className="text-muted-foreground text-xs">
+                This text will be visible to Aery's AI models to help guide your
+                quiz creation process. It is not visible to your end users.
+              </p>
+            </div>
           </div>
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="outline">Cancel</Button>
             </DialogClose>
-            <Button type="submit" onClick={() => onTitleChange(inputTitle)}>
-              Save changes
-            </Button>
+            <Button type="submit">Save changes</Button>
           </DialogFooter>
         </DialogContent>
       </form>

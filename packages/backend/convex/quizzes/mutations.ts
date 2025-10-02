@@ -120,6 +120,7 @@ export const createMinimalQuiz = zMutation({
   args: {
     businessProfileId: zid('businessProfiles'),
     title: z.string(),
+    purpose: z.string(),
   },
   returns: zid('quizzes'),
   handler: async (ctx, args) => {
@@ -146,6 +147,7 @@ export const createMinimalQuiz = zMutation({
 
     const quizId = await ctx.db.insert('quizzes', {
       title: args.title.trim(),
+      purpose: args.purpose.trim(),
       businessProfileId: args.businessProfileId,
       userId: user.workosUserId,
       slug: slugCandidate,
@@ -460,7 +462,7 @@ export const deactivateQuiz = zMutation({
 });
 
 export const updateQuizTitle = zMutation({
-  args: { quizId: zid('quizzes'), title: z.string() },
+  args: { quizId: zid('quizzes'), title: z.string(), purpose: z.string() },
   returns: z.union([
     z.object({ ok: z.literal(true) }),
     z.object({
@@ -474,7 +476,10 @@ export const updateQuizTitle = zMutation({
     if (!(await loadOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
       return { ok: false as const, code: 'UNAUTHORIZED', message: 'Not found' };
     }
-    await ctx.db.patch(args.quizId, { title: args.title });
+    await ctx.db.patch(args.quizId, {
+      title: args.title,
+      purpose: args.purpose,
+    });
     return { ok: true as const };
   },
 });

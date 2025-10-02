@@ -28,6 +28,7 @@ export const runQuizGeneration = internalAction({
       {
         businessProfileId: args.businessProfileId,
         title: args.idea.ideaName,
+        purpose: args.idea.ideaFullDescription,
       }
     );
 

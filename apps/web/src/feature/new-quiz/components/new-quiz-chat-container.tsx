@@ -11,6 +11,7 @@ import { Loader } from '@aery/ui/components/loader';
 import { NewQuizInput } from './new-quiz-input';
 import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
 import { renderMessage } from '@aery/ai/ui';
+import { renderAssistantConfirmCreateQuizPart } from '../utils/message-renderers/assistant/render-assistant-confirm-create-quiz';
 import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
 import type { AssistantStartIdeationRenderOptions } from '@aery/ai/ui';
 import {
@@ -23,6 +24,7 @@ import {
 import { useAction } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import { useAuthState } from '@/hooks/use-auth-state';
+import type { NewQuizIdeaMessage } from '../hooks/use-create-new-quiz-idea-chat';
 
 export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
@@ -126,6 +128,47 @@ export function NewQuizChatContainer() {
     [addToolResult, resetInput]
   );
 
+  const [purposeByToolCall, setPurposeByToolCall] = useState<
+    Record<string, string>
+  >({});
+
+  const handleConfirmCreateQuiz = useCallback(
+    ({ toolCallId, purpose }: { toolCallId: string; purpose: string }) => {
+      setPurposeByToolCall(prev => {
+        const next = { ...prev };
+        const normalized = purpose.trim();
+        next[toolCallId] =
+          normalized.length > 0 ? normalized : (prev[toolCallId] ?? '');
+        return next;
+      });
+
+      addToolResult({
+        tool: 'createQuizFromDetailsTool',
+        toolCallId,
+        output: 'confirmed',
+      });
+    },
+    [addToolResult]
+  );
+
+  const handleEditCreateQuiz = useCallback(
+    (toolCallId: string) => {
+      setPurposeByToolCall(prev => {
+        if (!(toolCallId in prev)) return prev;
+        const next = { ...prev };
+        delete next[toolCallId];
+        return next;
+      });
+
+      addToolResult({
+        tool: 'createQuizFromDetailsTool',
+        toolCallId,
+        output: 'edit',
+      });
+    },
+    [addToolResult]
+  );
+
   const onStartIdeation = useCallback(
     async (
       toolCall: Parameters<
@@ -167,6 +210,74 @@ export function NewQuizChatContainer() {
     [addToolResult, activeBusinessProfileId, ideateQuizAction]
   );
 
+  const renderOptions = useMemo(
+    () => ({
+      messageContentClassName: 'mt-1',
+      assistantLogoSrc: '/aery_logo.webp',
+      onMultipleChoiceSelect: onChoiceSelect,
+      onStartIdeation,
+      researchStarted: ideating,
+    }),
+    [onChoiceSelect, onStartIdeation, ideating]
+  );
+
+  const renderNewQuizMessage = useCallback(
+    (message: NewQuizIdeaMessage) => {
+      const parts = message.parts ?? [];
+      const confirmParts = parts.filter(
+        part => part.type === 'tool-createQuizFromDetailsTool'
+      );
+
+      if (confirmParts.length === 0) {
+        return renderMessage(message, renderOptions);
+      }
+
+      const otherParts = parts.filter(
+        part => part.type !== 'tool-createQuizFromDetailsTool'
+      );
+
+      const baseNode =
+        otherParts.length > 0
+          ? renderMessage(
+              {
+                ...message,
+                parts: otherParts,
+              },
+              renderOptions
+            )
+          : null;
+
+      const confirmNodes = confirmParts.map((part, index) =>
+        renderAssistantConfirmCreateQuizPart(message, part, index, {
+          assistantLogoSrc: renderOptions.assistantLogoSrc,
+          messageContentClassName: renderOptions.messageContentClassName,
+          onConfirm: handleConfirmCreateQuiz,
+          onEdit: handleEditCreateQuiz,
+          getInitialPurpose: ({ callId, summary, fullDetails }) => {
+            if (purposeByToolCall[callId]) return purposeByToolCall[callId];
+            if (summary && summary.trim().length > 0) return summary;
+            if (fullDetails && fullDetails.trim().length > 0)
+              return fullDetails;
+            return '';
+          },
+        })
+      );
+
+      return (
+        <>
+          {baseNode}
+          {confirmNodes}
+        </>
+      );
+    },
+    [
+      handleConfirmCreateQuiz,
+      handleEditCreateQuiz,
+      purposeByToolCall,
+      renderOptions,
+    ]
+  );
+
   return (
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
@@ -174,15 +285,7 @@ export function NewQuizChatContainer() {
           <>
             {loadingDelayDone &&
               messages.map(message => (
-                <div key={message.id}>
-                  {renderMessage(message, {
-                    messageContentClassName: 'mt-1',
-                    assistantLogoSrc: '/aery_logo.webp',
-                    onMultipleChoiceSelect: onChoiceSelect,
-                    onStartIdeation,
-                    researchStarted: ideating,
-                  })}
-                </div>
+                <div key={message.id}>{renderNewQuizMessage(message)}</div>
               ))}
             {(!loadingDelayDone || status === 'submitted') && (
               <AssistantMessage

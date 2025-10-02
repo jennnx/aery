@@ -6,9 +6,15 @@ export type AssistantConfirmCreateQuizRenderOptions = {
   assistantLogoSrc?: string;
   messageContentClassName?: string;
   /** Called when user confirms creation */
-  onConfirm: (toolCallId: string) => void;
+  onConfirm: (args: { toolCallId: string; purpose: string }) => void;
   /** Called when user wants to edit details */
   onEdit: (toolCallId: string) => void;
+  /** Provide the initial purpose text for a given confirmation card */
+  getInitialPurpose?: (args: {
+    callId: string;
+    summary?: string;
+    fullDetails?: string;
+  }) => string | undefined;
 };
 
 /**
@@ -32,6 +38,7 @@ export function renderAssistantConfirmCreateQuizPart(
     fullDetails: string;
     disabled: boolean;
     selected?: 'confirm' | 'edit';
+    initialPurpose?: string;
   }) => (
     <ConfirmCreateQuizCard
       key={`${message.id}-confirm-${index}`}
@@ -41,6 +48,7 @@ export function renderAssistantConfirmCreateQuizPart(
       fullDetails={args.fullDetails}
       disabled={args.disabled}
       selected={args.selected}
+      initialPurpose={args.initialPurpose}
       onConfirm={options.onConfirm}
       onEdit={options.onEdit}
       assistantLogoSrc={options?.assistantLogoSrc}
@@ -66,6 +74,16 @@ export function renderAssistantConfirmCreateQuizPart(
         summary?: string;
         fullDetails?: string;
       };
+      const initialPurpose =
+        options.getInitialPurpose?.({
+          callId,
+          summary:
+            typeof input?.summary === 'string' ? input.summary : undefined,
+          fullDetails:
+            typeof input?.fullDetails === 'string'
+              ? input.fullDetails
+              : undefined,
+        }) ?? (typeof input?.summary === 'string' ? input.summary : '');
       return renderConfirmationUI({
         callId,
         shortMessage:
@@ -74,6 +92,7 @@ export function renderAssistantConfirmCreateQuizPart(
         fullDetails:
           typeof input?.fullDetails === 'string' ? input.fullDetails : '',
         disabled: false,
+        initialPurpose,
       });
     }
     case 'output-available': {
@@ -83,12 +102,29 @@ export function renderAssistantConfirmCreateQuizPart(
         fullDetails?: string;
       };
       const output = part.output as unknown;
-      const selected: 'confirm' | 'edit' | undefined =
-        output === 'confirmed'
-          ? 'confirm'
-          : output === 'edit'
-            ? 'edit'
-            : undefined;
+      let selected: 'confirm' | 'edit' | undefined = undefined;
+      if (typeof output === 'string') {
+        selected =
+          output === 'confirmed'
+            ? 'confirm'
+            : output === 'edit'
+              ? 'edit'
+              : undefined;
+      } else if (output && typeof output === 'object') {
+        const status = (output as { status?: string }).status;
+        if (status === 'confirmed') selected = 'confirm';
+        else if (status === 'edit') selected = 'edit';
+      }
+      const initialPurpose =
+        options.getInitialPurpose?.({
+          callId,
+          summary:
+            typeof input?.summary === 'string' ? input.summary : undefined,
+          fullDetails:
+            typeof input?.fullDetails === 'string'
+              ? input.fullDetails
+              : undefined,
+        }) ?? (typeof input?.summary === 'string' ? input.summary : '');
       return renderConfirmationUI({
         callId,
         shortMessage:
@@ -98,6 +134,7 @@ export function renderAssistantConfirmCreateQuizPart(
           typeof input?.fullDetails === 'string' ? input.fullDetails : '',
         disabled: true,
         selected,
+        initialPurpose,
       });
     }
     case 'output-error': {
