@@ -3,7 +3,7 @@ export const metadata = { title: 'Privacy' };
 export default function PrivacyPage() {
   return (
     <main className="flex w-full flex-col items-center">
-      <section className="w-full bg-secondary/40 py-20">
+      <section className="bg-secondary/40 w-full py-20">
         <div className="mx-auto max-w-4xl px-6 text-center">
           <h1 className="text-primary mb-4 text-4xl font-semibold tracking-tight md:text-5xl">
             Privacy Policy
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
         </div>
       </section>
       <section className="w-full py-16">
-        <div className="prose prose-neutral mx-auto max-w-4xl px-6 dark:prose-invert">
+        <div className="prose prose-neutral dark:prose-invert mx-auto max-w-4xl px-6">
           <h2>1. Introduction</h2>
           <p>
             Aery provides software that generates and hosts AI-personalized
@@ -26,8 +26,9 @@ export default function PrivacyPage() {
           <h2>2. Information we collect</h2>
           <ul>
             <li>
-              <strong>Account information</strong>: name, email, and organization
-              details you provide when creating or managing an account.
+              <strong>Account information</strong>: name, email, and
+              organization details you provide when creating or managing an
+              account.
             </li>
             <li>
               <strong>Assessment data</strong>: responses, metadata, and result
@@ -66,8 +67,8 @@ export default function PrivacyPage() {
           <p>
             We retain information for as long as necessary to provide the
             Service, comply with legal obligations, resolve disputes, and
-            enforce agreements. You may request deletion of certain data
-            subject to applicable laws and contractual requirements.
+            enforce agreements. You may request deletion of certain data subject
+            to applicable laws and contractual requirements.
           </p>
 
           <h2>6. Security</h2>
@@ -113,4 +114,3 @@ export default function PrivacyPage() {
     </main>
   );
 }
-

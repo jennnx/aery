@@ -19,37 +19,35 @@ import { Textarea } from '@aery/ui/components/textarea';
 
 export type ConfirmCreateQuizCardProps = {
   callId: string;
+  title?: string;
   shortMessage?: string;
   summary?: string;
-  fullDetails?: string;
-  initialPurpose?: string;
+  fullDetails: string;
   disabled: boolean;
   selected?: 'confirm' | 'edit';
   onConfirm: (args: { toolCallId: string; purpose: string }) => void;
-  onEdit: (toolCallId: string) => void;
   assistantLogoSrc?: string;
   messageContentClassName?: string;
 };
 
 export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
   callId,
+  title,
   shortMessage,
   summary,
   fullDetails,
-  initialPurpose,
   disabled,
   selected,
   onConfirm,
-  onEdit,
   assistantLogoSrc,
   messageContentClassName,
 }) => {
-  const [purpose, setPurpose] = useState(initialPurpose ?? summary ?? '');
+  const [purpose, setPurpose] = useState(summary ?? '');
 
   useEffect(() => {
-    const nextPurpose = initialPurpose ?? summary ?? '';
+    const nextPurpose = summary ?? '';
     setPurpose(nextPurpose);
-  }, [initialPurpose, summary]);
+  }, [summary]);
 
   const handleConfirm = () => {
     const normalized = purpose.trim();
@@ -71,7 +69,11 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
 
       <Card className="mt-2 ml-11">
         <CardHeader>
-          <CardTitle>Confirm quiz creation</CardTitle>
+          <CardTitle>
+            {title && title.trim().length > 0
+              ? `Confirm: ${title}`
+              : 'Confirm quiz creation'}
+          </CardTitle>
           <CardDescription>
             Review the summary and expand to view full details before
             proceeding.
@@ -149,13 +151,6 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
               onClick={handleConfirm}
             >
               {selected === 'confirm' ? 'Confirmed' : 'Confirm'}
-            </Button>
-            <Button
-              disabled={disabled}
-              variant="outline"
-              onClick={() => onEdit(callId)}
-            >
-              {selected === 'edit' ? 'Edit selected' : 'Edit'}
             </Button>
           </div>
         </CardFooter>

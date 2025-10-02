@@ -32,16 +32,17 @@ export {
   ideationOutputSchemaV3,
 } from './tools/new-quiz/start-ideation';
 export {
-  createQuizFromDetailsTool,
-  createQuizFromDetailsToolName,
+  confirmCreateQuizTool,
+  confirmCreateQuizToolName,
+  ruleBlockInputWhenConfirmCreateVisible,
 } from './tools/new-quiz/confirm-create-chat';
 export {
   chooseIdeaTool,
   chooseIdeaToolName,
   getCurrentChooseIdeaToolPart,
   isChooseIdeaToolPart,
+  type ChooseIdeaItem,
 } from './tools/new-quiz/choose-idea';
-export { ruleBlockInputWhenCreateQuizConfirmVisible } from './tools/new-quiz/confirm-create-chat';
 export {
   urlValidatorTool,
   urlValidatorToolName,

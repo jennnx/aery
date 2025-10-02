@@ -2,15 +2,16 @@ import type { ReactNode } from 'react';
 import type { UIMessage, UITools, UIMessagePart } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Loader } from '@aery/ui/components/loader';
-import { isChooseIdeaToolPart } from '../../tools/new-quiz/choose-idea';
+import {
+  isChooseIdeaToolPart,
+  type ChooseIdeaItem,
+} from '../../tools/new-quiz/choose-idea';
 import { ChooseIdeaCarousel } from './choose-idea-carousel';
-import type { ChooseIdeaItem } from './choose-idea-shared';
 
 export type AssistantChooseIdeaRenderOptions = {
   assistantLogoSrc?: string;
   messageContentClassName?: string;
   disabled?: boolean;
-  // Optional callback for when a user selects an idea. Wiring is out of scope for now.
   onChooseIdea?: (args: { toolCallId: string; idea: ChooseIdeaItem }) => void;
 };
 
@@ -47,6 +48,7 @@ export function renderAssistantChooseIdeaToolPart<TOOLS extends UITools>(
           callId={callId}
           ideas={ideas}
           disabled={o.disabled}
+          onCreate={idea => o.onChooseIdea?.({ toolCallId: callId, idea })}
         />
       </div>
     );

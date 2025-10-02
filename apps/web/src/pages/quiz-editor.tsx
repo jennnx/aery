@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import { toast } from '@aery/ui/components/sonner';
@@ -11,9 +11,21 @@ import { useQuizId } from '@/hooks/use-quiz-id';
 import { EditorShell } from '@/components/editor';
 import PublishDialog from '@/components/editor/publish-dialog';
 import PublishSuccessModal from '@/components/PublishSuccessModal';
+import { CreationSplash } from '@/pages/splash/creation-splash';
+// toast already imported above
 
 export default function QuizEditorPage() {
   const quizId = useQuizId();
+  const creation = useQuery(api.quizzes.queries.getQuizCreationStatus, {
+    quizId,
+  });
+  const showSplash = Boolean(
+    creation &&
+      (creation.state === 'pending' || creation.state === 'inProgress')
+  );
+  const failed = Boolean(
+    creation && (creation.state === 'failed' || creation.state === 'canceled')
+  );
 
   // ===== SETUP LIFECYCLE HOOKS =====
 
@@ -46,6 +58,43 @@ export default function QuizEditorPage() {
   } | null>(null);
 
   const [successOpen, setSuccessOpen] = useState(false);
+
+  const [publishOpen, setPublishOpen] = useState(false);
+
+  // Splash/Error UI gates
+  const gate = useMemo(() => {
+    if (showSplash)
+      return <CreationSplash state={creation?.state ?? 'pending'} />;
+    if (failed)
+      return (
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="text-center">
+            <div className="text-xl font-semibold">
+              We hit a snag preparing your quiz
+            </div>
+            <div className="text-muted-foreground mt-2 text-sm">
+              Please try again from the new quiz flow.
+            </div>
+          </div>
+        </div>
+      );
+    return null;
+  }, [showSplash, failed, creation?.state]);
+
+  // Toast when generation completes
+  const lastState = useRef<string | null>(null);
+  useEffect(() => {
+    if (!creation) return;
+    const state = creation.state;
+    const prev = lastState.current;
+    if (
+      (state === 'success' || state === 'idle') &&
+      (prev === 'inProgress' || prev === 'pending')
+    ) {
+      toast.success('Your quiz is ready!');
+    }
+    lastState.current = state;
+  }, [creation]);
 
   const onPublish = useCallback(async () => {
     setSubmitting(true);
@@ -105,8 +154,6 @@ export default function QuizEditorPage() {
     }
   }, [deactivateMutation, quizId]);
 
-  const [publishOpen, setPublishOpen] = useState(false);
-
   // Ensure a selection exists when questions load or change
   useEffect(() => {
     const first = questions[0];
@@ -115,6 +162,8 @@ export default function QuizEditorPage() {
     else if (selectedId && !questions.some(q => q.id === selectedId))
       selectQuestion(firstId);
   }, [questions, selectedId, selectQuestion]);
+
+  if (gate) return gate;
 
   return (
     <div className="min-h-screen">

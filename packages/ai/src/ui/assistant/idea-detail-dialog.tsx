@@ -11,7 +11,6 @@ import { RainbowButton } from '@aery/ui/components/rainbow-button';
 import { Badge } from '@aery/ui/components/badge';
 import { Separator } from '@aery/ui/components/separator';
 import { ArrowRight, TrendingUp, Sparkles } from 'lucide-react';
-import type { ChooseIdeaItem } from './choose-idea-shared';
 import {
   slotHoverBg,
   slotButtonBorder,
@@ -20,17 +19,23 @@ import {
   slotLabels,
   slotIcons,
 } from './choose-idea-shared';
+import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 
 type IdeaDetailDialogProps = {
   idea: ChooseIdeaItem;
   disabled?: boolean;
+  onCreate?: (idea: ChooseIdeaItem) => void;
 };
 
 /**
  * Dialog that displays the full details of a quiz idea, including
  * the full description and supporting statistics with sources.
  */
-export function IdeaDetailDialog({ idea, disabled }: IdeaDetailDialogProps) {
+export function IdeaDetailDialog({
+  idea,
+  disabled,
+  onCreate,
+}: IdeaDetailDialogProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -131,8 +136,7 @@ export function IdeaDetailDialog({ idea, disabled }: IdeaDetailDialogProps) {
             className="group flex items-center gap-2"
             disabled={disabled}
             onClick={() => {
-              // TODO: Implement create quiz handler
-              console.log('Create quiz with idea:', idea.ideaName);
+              onCreate?.(idea);
             }}
           >
             <Sparkles className="h-4 w-4" />

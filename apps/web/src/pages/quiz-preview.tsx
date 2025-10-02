@@ -130,33 +130,13 @@ export default function QuizPreviewPage() {
   const [inputValue, setInputValue] = useState('');
   const [phase, setPhase] = useState<'inProgress' | 'complete'>('inProgress');
 
-  const introHistory = useCallback((): Array<QuizChatMessage> => {
-    return [
-      {
-        id: 'intro',
-        role: 'assistant',
-        content: (
-          <div className="space-y-1">
-            <p className="text-foreground text-sm font-semibold">
-              Previewing “{quizMeta?.title ?? 'Untitled Quiz'}”.
-            </p>
-            <p className="text-foreground/70 text-xs">
-              This sandbox mirrors the hosted experience; selections here are
-              ephemeral.
-            </p>
-          </div>
-        ),
-      },
-    ];
-  }, [quizMeta?.title]);
-
   const resetState = useCallback(() => {
-    setHistory(introHistory());
+    setHistory([]);
     setCurrentIndex(0);
     setInputValue('');
     setPhase('inProgress');
     setAnswers(Array.from({ length: questions.length }, () => null));
-  }, [introHistory, questions.length]);
+  }, [questions.length]);
 
   useEffect(() => {
     resetState();

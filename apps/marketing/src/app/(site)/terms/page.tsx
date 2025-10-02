@@ -3,7 +3,7 @@ export const metadata = { title: 'Terms' };
 export default function TermsPage() {
   return (
     <main className="flex w-full flex-col items-center">
-      <section className="w-full bg-secondary/40 py-20">
+      <section className="bg-secondary/40 w-full py-20">
         <div className="mx-auto max-w-4xl px-6 text-center">
           <h1 className="text-primary mb-4 text-4xl font-semibold tracking-tight md:text-5xl">
             Terms of Service
@@ -14,7 +14,7 @@ export default function TermsPage() {
         </div>
       </section>
       <section className="w-full py-16">
-        <div className="prose prose-neutral mx-auto max-w-4xl px-6 dark:prose-invert">
+        <div className="prose prose-neutral dark:prose-invert mx-auto max-w-4xl px-6">
           <h2>1. Agreement</h2>
           <p>
             By using Aery, you agree to these Terms of Service and our Privacy
@@ -71,14 +71,14 @@ export default function TermsPage() {
 
           <h2>9. Intellectual property</h2>
           <p>
-            Aery retains all rights in and to the Service and underlying IP.
-            No rights are granted except as expressly set forth in these terms.
+            Aery retains all rights in and to the Service and underlying IP. No
+            rights are granted except as expressly set forth in these terms.
           </p>
 
           <h2>10. Disclaimers</h2>
           <p>
-            The Service is provided “as is” without warranties of any kind.
-            To the extent permitted by law, we disclaim all implied warranties,
+            The Service is provided “as is” without warranties of any kind. To
+            the extent permitted by law, we disclaim all implied warranties,
             including merchantability, fitness for a particular purpose, and
             non-infringement.
           </p>
@@ -119,4 +119,3 @@ export default function TermsPage() {
     </main>
   );
 }
-

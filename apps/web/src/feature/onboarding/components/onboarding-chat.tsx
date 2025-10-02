@@ -53,10 +53,7 @@ export function OnboardingChat() {
     api.quizzes.queries.getRunningQuizCreationJobId,
     {}
   );
-  const lastQuizResult = useQuery(
-    api.quizzes.queries.getLastQuizCreationResult,
-    {}
-  );
+
   const [creating, setCreating] = useState(false);
 
   const ideationBlocking =
@@ -115,12 +112,12 @@ export function OnboardingChat() {
 
   // When a quiz creation finishes, navigate to editor
   useEffect(() => {
-    if (creating && !runningQuizJobId && lastQuizResult?.quizId) {
+    if (creating && !runningQuizJobId) {
       setCreating(false);
       toast.success('Quiz created');
-      navigate(`/quiz/${lastQuizResult.quizId}/edit`);
+      navigate(`/quiz/${runningQuizJobId}/edit`);
     }
-  }, [creating, runningQuizJobId, lastQuizResult, navigate]);
+  }, [creating, runningQuizJobId, navigate]);
 
   const handleCreateFromIdea = useCallback(
     async (idea: ChooseIdeaItem) => {

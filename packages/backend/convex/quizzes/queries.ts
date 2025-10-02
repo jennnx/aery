@@ -147,6 +147,47 @@ export const listReleasesForQuiz = zQuery({
   },
 });
 
+// Creation status by quizId based on stored creationJobId
+export const getQuizCreationStatus = zQuery({
+  args: { quizId: zid('quizzes') },
+  returns: z.object({
+    state: z.union([
+      z.literal('idle'),
+      z.literal('pending'),
+      z.literal('inProgress'),
+      z.literal('success'),
+      z.literal('failed'),
+      z.literal('canceled'),
+    ]),
+    jobId: z.union([zid('_scheduled_functions'), z.null()]),
+  }),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== user.workosUserId) {
+      return { state: 'idle' as const, jobId: null };
+    }
+
+    const jobId = quiz.creationJobId ?? null;
+    if (!jobId) return { state: 'idle' as const, jobId: null };
+
+    try {
+      const job = await ctx.db.system.get(jobId);
+      const kind = (job?.state?.kind ?? 'pending') as
+        | 'pending'
+        | 'inProgress'
+        | 'success'
+        | 'failed'
+        | 'canceled';
+      // Map directly to our union with an 'idle' fallback handled above
+      return { state: kind, jobId } as const;
+    } catch {
+      // If we cannot read the job, assume idle (defensive)
+      return { state: 'idle' as const, jobId: null };
+    }
+  },
+});
+
 // Public runtime query: load release payload by quiz slug
 // Returns { quizId, releaseId, payload } or null if not published/not found
 export const getRuntimeReleaseBySlug = zQuery({
@@ -232,20 +273,3 @@ export const getRunningQuizCreationJobId = query({
 });
 
 // Status query: return the last quiz creation result (quizId + createdAt) if present
-export const getLastQuizCreationResult = query({
-  args: {},
-  returns: v.union(
-    v.object({ quizId: v.id('quizzes'), createdAt: v.number() }),
-    v.null()
-  ),
-  handler: async ctx => {
-    const user = await requireAuth(ctx);
-    const me = await ctx.db
-      .query('users')
-      .withIndex('by_workos_user_id', q =>
-        q.eq('workosUserId', user.workosUserId)
-      )
-      .first();
-    return me?.lastQuizCreationResult ?? null;
-  },
-});

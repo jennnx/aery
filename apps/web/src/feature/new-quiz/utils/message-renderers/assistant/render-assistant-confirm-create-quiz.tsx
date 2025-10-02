@@ -6,19 +6,16 @@ export type AssistantConfirmCreateQuizRenderOptions = {
   assistantLogoSrc?: string;
   messageContentClassName?: string;
   /** Called when user confirms creation */
-  onConfirm: (args: { toolCallId: string; purpose: string }) => void;
-  /** Called when user wants to edit details */
-  onEdit: (toolCallId: string) => void;
-  /** Provide the initial purpose text for a given confirmation card */
-  getInitialPurpose?: (args: {
-    callId: string;
-    summary?: string;
-    fullDetails?: string;
-  }) => string | undefined;
+  onConfirm: (args: {
+    toolCallId: string;
+    title: string;
+    purpose: string;
+    fullDetails: string;
+  }) => void;
 };
 
 /**
- * Render assistant confirmation UI for the `createQuizFromDetails` tool call.
+ * Render assistant confirmation UI for the `confirmCreateQuiz` tool call.
  * Shows the shortMessage as a normal assistant message, then a confirmation card
  * containing the summary and fullDetails with Confirm/Edit actions.
  */
@@ -29,28 +26,34 @@ export function renderAssistantConfirmCreateQuizPart(
   options: AssistantConfirmCreateQuizRenderOptions
 ): ReactNode {
   if (message.role !== 'assistant') return null;
-  if (part.type !== 'tool-createQuizFromDetailsTool') return null;
+  if (part.type !== 'tool-confirmCreateQuiz') return null;
 
   const renderConfirmationUI = (args: {
     callId: string;
+    title: string;
     shortMessage: string;
     summary: string;
     fullDetails: string;
     disabled: boolean;
     selected?: 'confirm' | 'edit';
-    initialPurpose?: string;
   }) => (
     <ConfirmCreateQuizCard
       key={`${message.id}-confirm-${index}`}
       callId={args.callId}
+      title={args.title}
       shortMessage={args.shortMessage}
       summary={args.summary}
       fullDetails={args.fullDetails}
       disabled={args.disabled}
       selected={args.selected}
-      initialPurpose={args.initialPurpose}
-      onConfirm={options.onConfirm}
-      onEdit={options.onEdit}
+      onConfirm={({ toolCallId, purpose }) =>
+        options.onConfirm({
+          toolCallId,
+          title: args.title,
+          purpose,
+          fullDetails: args.fullDetails,
+        })
+      }
       assistantLogoSrc={options?.assistantLogoSrc}
       messageContentClassName={options?.messageContentClassName}
     />
@@ -70,33 +73,25 @@ export function renderAssistantConfirmCreateQuizPart(
     }
     case 'input-available': {
       const input = part.input as {
+        title?: string;
         shortMessage?: string;
         summary?: string;
         fullDetails?: string;
       };
-      const initialPurpose =
-        options.getInitialPurpose?.({
-          callId,
-          summary:
-            typeof input?.summary === 'string' ? input.summary : undefined,
-          fullDetails:
-            typeof input?.fullDetails === 'string'
-              ? input.fullDetails
-              : undefined,
-        }) ?? (typeof input?.summary === 'string' ? input.summary : '');
       return renderConfirmationUI({
         callId,
+        title: typeof input?.title === 'string' ? input.title : '',
         shortMessage:
           typeof input?.shortMessage === 'string' ? input.shortMessage : '',
         summary: typeof input?.summary === 'string' ? input.summary : '',
         fullDetails:
           typeof input?.fullDetails === 'string' ? input.fullDetails : '',
         disabled: false,
-        initialPurpose,
       });
     }
     case 'output-available': {
       const input = part.input as {
+        title?: string;
         shortMessage?: string;
         summary?: string;
         fullDetails?: string;
@@ -115,18 +110,9 @@ export function renderAssistantConfirmCreateQuizPart(
         if (status === 'confirmed') selected = 'confirm';
         else if (status === 'edit') selected = 'edit';
       }
-      const initialPurpose =
-        options.getInitialPurpose?.({
-          callId,
-          summary:
-            typeof input?.summary === 'string' ? input.summary : undefined,
-          fullDetails:
-            typeof input?.fullDetails === 'string'
-              ? input.fullDetails
-              : undefined,
-        }) ?? (typeof input?.summary === 'string' ? input.summary : '');
       return renderConfirmationUI({
         callId,
+        title: typeof input?.title === 'string' ? input.title : '',
         shortMessage:
           typeof input?.shortMessage === 'string' ? input.shortMessage : '',
         summary: typeof input?.summary === 'string' ? input.summary : '',
@@ -134,7 +120,6 @@ export function renderAssistantConfirmCreateQuizPart(
           typeof input?.fullDetails === 'string' ? input.fullDetails : '',
         disabled: true,
         selected,
-        initialPurpose,
       });
     }
     case 'output-error': {

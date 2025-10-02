@@ -9,12 +9,12 @@ import z from 'zod';
 import type { InputPolicyContext } from '../../policies/types';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
 
-export const createQuizFromDetailsToolName =
-  'createQuizFromDetailsTool' as const;
-export const createQuizFromDetailsTool = tool({
+export const confirmCreateQuizToolName = 'confirmCreateQuiz' as const;
+export const confirmCreateQuizTool = tool({
   description:
-    'This tool displays your shortMessage, then a confirmation component to the user with your provided summary and full details. The component has two buttons: "Confirm" and "Edit".',
+    'This tool displays your shortMessage, then a confirmation component to the user with your provided summary and full details. The component has a single Confirm action. Let the user know they can type in the chat if they want any adjustments before confirming. The summary should be 1–2 sentences describing what the quiz is about, any specific goals the user mentioned (if any), and what the outcome is for the end user.',
   inputSchema: z.object({
+    title: z.string().min(1).describe('The proposed title for the new quiz.'),
     shortMessage: z
       .string()
       .min(1)
@@ -24,7 +24,9 @@ export const createQuizFromDetailsTool = tool({
     summary: z
       .string()
       .min(1)
-      .describe('Concise summary of the quiz concept, audience, and goals.'),
+      .describe(
+        '1–2 sentence summary describing what the quiz is about, any specific goals the user mentioned (if any), and what the outcome is for the end user.'
+      ),
     fullDetails: z
       .string()
       .min(1)
@@ -34,32 +36,32 @@ export const createQuizFromDetailsTool = tool({
   }),
 });
 
-const isCreateQuizFromDetailsToolPart = (
+const isConfirmCreateQuizToolPart = (
   part: UIMessagePart<UIDataTypes, UITools>
 ) =>
-  isCustomToolPart<
-    'createQuizFromDetailsTool',
-    typeof createQuizFromDetailsTool
-  >(part, createQuizFromDetailsToolName);
+  isCustomToolPart<'confirmCreateQuiz', typeof confirmCreateQuizTool>(
+    part,
+    confirmCreateQuizToolName
+  );
 
-export const getCurrentCreateQuizFromDetailsToolPart = <
+export const getCurrentConfirmCreateQuizToolPart = <
   Message extends UIMessage<unknown, UIDataTypes, UITools>,
 >(
   messages: Message[]
 ) => {
   const lastAssistant = getLastAssistant(messages);
   if (!lastAssistant) return undefined;
-  return lastAssistant.parts.find(p => isCreateQuizFromDetailsToolPart(p));
+  return lastAssistant.parts.find(p => isConfirmCreateQuizToolPart(p));
 };
 
-export const ruleBlockInputWhenCreateQuizConfirmVisible = <
+export const ruleBlockInputWhenConfirmCreateVisible = <
   Message extends UIMessage<unknown, UIDataTypes, UITools>,
 >(
   ctx: InputPolicyContext<Message>
 ) => {
-  const createQuizFromDetailsToolPart = getCurrentCreateQuizFromDetailsToolPart(
+  const confirmCreateQuizToolPart = getCurrentConfirmCreateQuizToolPart(
     ctx.messages
   );
 
-  return createQuizFromDetailsToolPart?.state === 'input-available';
+  return confirmCreateQuizToolPart?.state === 'input-available';
 };

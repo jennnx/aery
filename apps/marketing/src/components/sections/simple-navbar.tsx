@@ -5,7 +5,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 
 export function SimpleNavbar() {
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur">
+    <header className="bg-background/80 sticky top-0 z-40 w-full border-b backdrop-blur">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -15,7 +15,7 @@ export function SimpleNavbar() {
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="text-muted-foreground text-sm hover:text-primary"
+            className="text-muted-foreground hover:text-primary text-sm"
           >
             Home
           </Link>
@@ -25,4 +25,3 @@ export function SimpleNavbar() {
     </header>
   );
 }
-

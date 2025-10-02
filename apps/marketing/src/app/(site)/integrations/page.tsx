@@ -3,7 +3,7 @@ export const metadata = { title: 'Integrations' };
 export default function IntegrationsPage() {
   return (
     <main className="flex w-full flex-col items-center">
-      <section className="w-full bg-secondary/40 py-20">
+      <section className="bg-secondary/40 w-full py-20">
         <div className="mx-auto max-w-4xl px-6 text-center">
           <h1 className="text-primary mb-4 text-4xl font-semibold tracking-tight md:text-5xl">
             Integrations
@@ -14,12 +14,18 @@ export default function IntegrationsPage() {
         </div>
       </section>
       <section className="w-full py-16">
-        <div className="prose prose-neutral mx-auto max-w-4xl px-6 dark:prose-invert">
+        <div className="prose prose-neutral dark:prose-invert mx-auto max-w-4xl px-6">
           <h2>Available today</h2>
           <ul>
-            <li><strong>HubSpot</strong>: contacts, deals, field mapping</li>
-            <li><strong>Salesforce</strong>: leads, contacts, custom objects</li>
-            <li><strong>CSV Export</strong>: ad-hoc or scheduled</li>
+            <li>
+              <strong>HubSpot</strong>: contacts, deals, field mapping
+            </li>
+            <li>
+              <strong>Salesforce</strong>: leads, contacts, custom objects
+            </li>
+            <li>
+              <strong>CSV Export</strong>: ad-hoc or scheduled
+            </li>
           </ul>
           <h2>Coming soon</h2>
           <ul>
@@ -35,4 +41,3 @@ export default function IntegrationsPage() {
     </main>
   );
 }
-

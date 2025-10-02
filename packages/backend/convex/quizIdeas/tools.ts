@@ -1,8 +1,8 @@
 import {
   createMultipleChoiceMessageTool,
   createMultipleChoiceMessageToolName,
-  createQuizFromDetailsTool,
-  createQuizFromDetailsToolName,
+  confirmCreateQuizTool,
+  confirmCreateQuizToolName,
   confirmIdeateQuizTool,
   confirmIdeateQuizFlowName,
   chooseIdeaTool,
@@ -14,7 +14,7 @@ export const createQuizIdeasToolSet = {
   // Common tool from ai package
   [createMultipleChoiceMessageToolName]: createMultipleChoiceMessageTool,
   // Custom tool for this flow
-  [createQuizFromDetailsToolName]: createQuizFromDetailsTool,
+  [confirmCreateQuizToolName]: confirmCreateQuizTool,
   [confirmIdeateQuizFlowName]: confirmIdeateQuizTool,
   [chooseIdeaToolName]: chooseIdeaTool,
 };

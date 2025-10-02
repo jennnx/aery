@@ -10,4 +10,4 @@ export * from './assistant/render-assistant-start-ideation';
 export * from './assistant/render-assistant-start-onboarding-ideation';
 export * from './assistant/render-assistant-choose-idea';
 export * from './assistant/render-assistant-check-url';
-export type { ChooseIdeaItem } from './assistant/choose-idea-shared';
+export type { ChooseIdeaItem } from '../tools/new-quiz/choose-idea';

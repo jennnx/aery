@@ -10,13 +10,6 @@ export default defineSchema({
     profilingJobIds: v.optional(v.array(v.id('_scheduled_functions'))),
     // Track quiz creation jobs similar to profiling jobs. We only store Convex scheduled ids.
     quizCreationJobIds: v.optional(v.array(v.id('_scheduled_functions'))),
-    // Store the last quiz creation result to allow the UI to route to the editor upon completion
-    lastQuizCreationResult: v.optional(
-      v.object({
-        quizId: v.id('quizzes'),
-        createdAt: v.number(),
-      })
-    ),
   }).index('by_workos_user_id', ['workosUserId']),
 
   // Business profile management
@@ -77,12 +70,16 @@ export default defineSchema({
     // Active immutable release used by the runtime (null if none activated)
     // Quiz-Release is 1-to-N but there exists at most one active release per quiz.
     activeReleaseId: v.union(v.id('quizReleases'), v.null()),
+    // When generating a quiz from an idea/details, we store the scheduled job id here.
+    // If this is null, the quiz is not in a creation/generation phase.
+    creationJobId: v.union(v.id('_scheduled_functions'), v.null()),
   })
     .index('by_business_profile', ['businessProfileId'])
     .index('by_user', ['userId'])
     .index('by_user_and_profile', ['userId', 'businessProfileId'])
     .index('by_slug', ['slug'])
-    .index('by_active_release', ['activeReleaseId']),
+    .index('by_active_release', ['activeReleaseId'])
+    .index('by_creation_job', ['creationJobId']),
 
   // Editor Drafts (mutable, autosaved). Stores the working payload.
   quizDrafts: defineTable({

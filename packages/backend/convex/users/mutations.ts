@@ -3,7 +3,6 @@ import { _createBusinessProfile } from '../businessProfiles/mutations';
 import { makeWorkOSUserId } from '../users/ids';
 import { v } from 'convex/values';
 import { requireAuth } from './utils';
-import type { Id } from '../_generated/dataModel';
 
 /**
  * Returns app-specific auth fields from our Convex user
@@ -120,25 +119,3 @@ export const ensureActiveBusinessProfile = mutation({
 });
 
 // Internal mutation: set last quiz creation result for a user by WorkOS id
-export const setLastQuizCreationResult = mutation({
-  args: {
-    userId: v.string(),
-    quizId: v.id('quizzes'),
-  },
-  returns: v.null(),
-  handler: async (ctx, args) => {
-    // Find the convex user row by workosUserId
-    const me = await ctx.db
-      .query('users')
-      .withIndex('by_workos_user_id', q => q.eq('workosUserId', args.userId))
-      .first();
-    if (!me) return null;
-    await ctx.db.patch(me._id, {
-      lastQuizCreationResult: {
-        quizId: args.quizId as Id<'quizzes'>,
-        createdAt: Date.now(),
-      },
-    });
-    return null;
-  },
-});

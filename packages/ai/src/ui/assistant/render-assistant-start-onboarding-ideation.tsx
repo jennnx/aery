@@ -9,7 +9,7 @@ import {
 } from '../../tools/onboarding/start-onboarding-ideation';
 import type { InferUITool } from 'ai';
 import { ChooseIdeaCarousel } from './choose-idea-carousel';
-import type { ChooseIdeaItem } from './choose-idea-shared';
+import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 
 export type AssistantStartOnboardingIdeationRenderOptions = {
   assistantLogoSrc?: string;

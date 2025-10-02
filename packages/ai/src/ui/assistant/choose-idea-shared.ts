@@ -1,13 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { Trophy, Sparkles, Lightbulb } from 'lucide-react';
-
-export type ChooseIdeaItem = {
-  ideaName: string;
-  ideaOneLiner: string;
-  ideaFullDescription: string;
-  ideaSupportingStat: { text: string; source: string };
-  ideaSlot: 'best' | 'runner_up' | 'creative';
-};
+import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 
 export const slotAccentText: Record<ChooseIdeaItem['ideaSlot'], string> = {
   best: 'text-emerald-600 dark:text-emerald-400',

@@ -6,13 +6,13 @@ import { Badge } from '@aery/ui/components/badge';
 import { ChevronRight, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from '@aery/ui/lib/motion';
 import {
-  type ChooseIdeaItem,
   slotAccentText,
   slotHoverBorder,
   slotLabels,
   slotIcons,
 } from './choose-idea-shared';
 import { IdeaDetailDialog } from './idea-detail-dialog';
+import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 
 type ChooseIdeaCarouselProps = {
   callId: string;
@@ -304,7 +304,11 @@ export function ChooseIdeaCarousel({
                   <Sparkles className="h-3.5 w-3.5" />
                   <span className="mt-0.5 font-normal">Create Quiz</span>
                 </RainbowButton>
-                <IdeaDetailDialog idea={active} disabled={disabled} />
+                <IdeaDetailDialog
+                  idea={active}
+                  onCreate={onCreate}
+                  disabled={disabled}
+                />
               </div>
             </CardContent>
           </Card>

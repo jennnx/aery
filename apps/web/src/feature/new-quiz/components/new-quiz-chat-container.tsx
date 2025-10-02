@@ -10,8 +10,7 @@ import { Loader } from '@aery/ui/components/loader';
 
 import { NewQuizInput } from './new-quiz-input';
 import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
-import { renderMessage } from '@aery/ai/ui';
-import { renderAssistantConfirmCreateQuizPart } from '../utils/message-renderers/assistant/render-assistant-confirm-create-quiz';
+import { renderNewQuizMessage as renderNewQuizMessageUtil } from '../utils/render-new-quiz-message';
 import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
 import type { AssistantStartIdeationRenderOptions } from '@aery/ai/ui';
 import {
@@ -19,12 +18,15 @@ import {
   shouldAllowSubmit,
   getCurrentMultipleChoiceTool,
   ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
-  ruleBlockInputWhenCreateQuizConfirmVisible,
+  ruleBlockInputWhenConfirmCreateVisible,
+  type ChooseIdeaItem,
 } from '@aery/ai';
-import { useAction } from 'convex/react';
+import { useAction, useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import { useAuthState } from '@/hooks/use-auth-state';
 import type { NewQuizIdeaMessage } from '../hooks/use-create-new-quiz-idea-chat';
+import { useNavigate } from 'react-router';
+import { toast } from '@aery/ui/components/sonner';
 
 export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
@@ -33,6 +35,8 @@ export function NewQuizChatContainer() {
   const [ideating, setIdeating] = useState(false);
 
   const { activeBusinessProfileId } = useAuthState();
+  const navigate = useNavigate();
+  const beginCreation = useMutation(api.quizzes.mutations.beginQuizCreation);
 
   const ideateQuizAction = useAction(api.quizIdeas.actions.ideateQuiz);
 
@@ -97,7 +101,7 @@ export function NewQuizChatContainer() {
         },
         [
           ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
-          ruleBlockInputWhenCreateQuizConfirmVisible,
+          ruleBlockInputWhenConfirmCreateVisible,
         ]
       ),
     [messages, ready, ideating]
@@ -128,45 +132,37 @@ export function NewQuizChatContainer() {
     [addToolResult, resetInput]
   );
 
-  const [purposeByToolCall, setPurposeByToolCall] = useState<
-    Record<string, string>
-  >({});
-
   const handleConfirmCreateQuiz = useCallback(
-    ({ toolCallId, purpose }: { toolCallId: string; purpose: string }) => {
-      setPurposeByToolCall(prev => {
-        const next = { ...prev };
-        const normalized = purpose.trim();
-        next[toolCallId] =
-          normalized.length > 0 ? normalized : (prev[toolCallId] ?? '');
-        return next;
-      });
-
-      addToolResult({
-        tool: 'createQuizFromDetailsTool',
-        toolCallId,
-        output: 'confirmed',
-      });
+    async ({
+      title,
+      purpose,
+      fullDetails,
+    }: {
+      title: string;
+      purpose: string;
+      fullDetails: string;
+    }) => {
+      if (!activeBusinessProfileId) return;
+      try {
+        toast.info('Your quiz is underway! This will only take a minute.');
+        const res = await beginCreation({
+          businessProfileId: activeBusinessProfileId,
+          input: {
+            kind: 'yesIdea',
+            details: {
+              title,
+              purpose,
+              fullDescription: fullDetails,
+              userRequests: fullDetails,
+            },
+          },
+        });
+        navigate(`/quiz/${res.quizId}/edit`);
+      } catch {
+        toast.error('Failed to start quiz creation');
+      }
     },
-    [addToolResult]
-  );
-
-  const handleEditCreateQuiz = useCallback(
-    (toolCallId: string) => {
-      setPurposeByToolCall(prev => {
-        if (!(toolCallId in prev)) return prev;
-        const next = { ...prev };
-        delete next[toolCallId];
-        return next;
-      });
-
-      addToolResult({
-        tool: 'createQuizFromDetailsTool',
-        toolCallId,
-        output: 'edit',
-      });
-    },
-    [addToolResult]
+    [activeBusinessProfileId, beginCreation, navigate]
   );
 
   const onStartIdeation = useCallback(
@@ -217,65 +213,47 @@ export function NewQuizChatContainer() {
       onMultipleChoiceSelect: onChoiceSelect,
       onStartIdeation,
       researchStarted: ideating,
+      onChooseIdea: ({ idea }: { idea: ChooseIdeaItem }) => {
+        if (!activeBusinessProfileId) return;
+        (async () => {
+          try {
+            toast.info('Your quiz is underway! This will only take a minute.');
+            const res = await beginCreation({
+              businessProfileId: activeBusinessProfileId,
+              input: {
+                kind: 'noIdea',
+                idea: {
+                  ideaName: idea.ideaName,
+                  ideaOneLiner: idea.ideaOneLiner,
+                  ideaFullDescription: idea.ideaFullDescription,
+                  ideaSupportingStat: idea.ideaSupportingStat,
+                  ideaSlot: idea.ideaSlot,
+                },
+              },
+            });
+            navigate(`/quiz/${res.quizId}/edit`);
+          } catch {
+            toast.error('Failed to start quiz creation');
+          }
+        })();
+      },
     }),
-    [onChoiceSelect, onStartIdeation, ideating]
+    [
+      onChoiceSelect,
+      onStartIdeation,
+      ideating,
+      activeBusinessProfileId,
+      beginCreation,
+      navigate,
+    ]
   );
 
   const renderNewQuizMessage = useCallback(
-    (message: NewQuizIdeaMessage) => {
-      const parts = message.parts ?? [];
-      const confirmParts = parts.filter(
-        part => part.type === 'tool-createQuizFromDetailsTool'
-      );
-
-      if (confirmParts.length === 0) {
-        return renderMessage(message, renderOptions);
-      }
-
-      const otherParts = parts.filter(
-        part => part.type !== 'tool-createQuizFromDetailsTool'
-      );
-
-      const baseNode =
-        otherParts.length > 0
-          ? renderMessage(
-              {
-                ...message,
-                parts: otherParts,
-              },
-              renderOptions
-            )
-          : null;
-
-      const confirmNodes = confirmParts.map((part, index) =>
-        renderAssistantConfirmCreateQuizPart(message, part, index, {
-          assistantLogoSrc: renderOptions.assistantLogoSrc,
-          messageContentClassName: renderOptions.messageContentClassName,
-          onConfirm: handleConfirmCreateQuiz,
-          onEdit: handleEditCreateQuiz,
-          getInitialPurpose: ({ callId, summary, fullDetails }) => {
-            if (purposeByToolCall[callId]) return purposeByToolCall[callId];
-            if (summary && summary.trim().length > 0) return summary;
-            if (fullDetails && fullDetails.trim().length > 0)
-              return fullDetails;
-            return '';
-          },
-        })
-      );
-
-      return (
-        <>
-          {baseNode}
-          {confirmNodes}
-        </>
-      );
-    },
-    [
-      handleConfirmCreateQuiz,
-      handleEditCreateQuiz,
-      purposeByToolCall,
-      renderOptions,
-    ]
+    (message: NewQuizIdeaMessage) =>
+      renderNewQuizMessageUtil(message, renderOptions, {
+        onConfirm: handleConfirmCreateQuiz,
+      }),
+    [handleConfirmCreateQuiz, renderOptions]
   );
 
   return (

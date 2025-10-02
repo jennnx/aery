@@ -16,6 +16,8 @@ import type { Doc, Id } from '../_generated/dataModel';
 import type { MutationCtx } from '../_generated/server';
 import type { WorkOSUserId } from '../users/ids';
 import { internal } from '../_generated/api';
+import { api } from '../_generated/api';
+import { internalMutation } from '../_generated/server';
 
 // Quiz generation action moved to quizzes/actions.ts
 
@@ -152,6 +154,7 @@ export const createMinimalQuiz = zMutation({
       userId: user.workosUserId,
       slug: slugCandidate,
       activeReleaseId: null,
+      creationJobId: null,
     });
 
     const minimalDraft = {
@@ -197,8 +200,6 @@ export const startQuizCreation = mutation({
   handler: async (ctx, args): Promise<Id<'_scheduled_functions'> | null> => {
     const user = await requireAuth(ctx);
 
-    // If a job is already running, no-op (we'll implement lookup query separately)
-    // For parity with profiling, simply schedule immediately for now
     const scheduledId = (await ctx.scheduler.runAfter(
       0,
       internal.quizzes.actions.runQuizGeneration,
@@ -221,6 +222,139 @@ export const startQuizCreation = mutation({
       await ctx.db.patch(me._id, { quizCreationJobIds: [...arr, scheduledId] });
     }
     return scheduledId;
+  },
+});
+
+// Unified mutation to begin quiz creation from either flow.
+// Accepts a discriminated union and composes a single prompt string for the action.
+export const beginQuizCreation = mutation({
+  args: {
+    businessProfileId: v.id('businessProfiles'),
+    input: v.union(
+      v.object({
+        kind: v.literal('noIdea'),
+        idea: v.object({
+          ideaName: v.string(),
+          ideaOneLiner: v.string(),
+          ideaFullDescription: v.string(),
+          ideaSupportingStat: v.object({
+            text: v.string(),
+            source: v.string(),
+          }),
+          ideaSlot: v.union(
+            v.literal('best'),
+            v.literal('runner_up'),
+            v.literal('creative')
+          ),
+        }),
+      }),
+      v.object({
+        kind: v.literal('yesIdea'),
+        details: v.object({
+          title: v.string(),
+          purpose: v.string(),
+          fullDescription: v.string(),
+          userRequests: v.string(),
+        }),
+      })
+    ),
+  },
+  returns: v.object({ quizId: v.id('quizzes') }),
+  handler: async (ctx, args): Promise<{ quizId: Id<'quizzes'> }> => {
+    const user = await requireAuth(ctx);
+
+    // Create a minimal quiz immediately so we have an id and editor route.
+    const { businessProfileId, input } = args;
+
+    let title: string;
+    let purpose: string;
+    let prompt: string;
+
+    if (input.kind === 'noIdea') {
+      title = input.idea.ideaName;
+      purpose = input.idea.ideaFullDescription;
+      // Quick sketch of a single prompt string gathering context; improved later
+      prompt = `Create quiz from chosen idea.\nName: ${input.idea.ideaName}\nOne-liner: ${input.idea.ideaOneLiner}\nDescription: ${input.idea.ideaFullDescription}\nStat: ${input.idea.ideaSupportingStat.text} (source: ${input.idea.ideaSupportingStat.source})`;
+    } else {
+      title = input.details.title;
+      purpose = input.details.purpose;
+      prompt = `Create quiz from user-provided details.\nTitle: ${input.details.title}\nPurpose: ${input.details.purpose}\nFull Description: ${input.details.fullDescription}\nUser Requests: ${input.details.userRequests}`;
+    }
+
+    const quizId: Id<'quizzes'> = await ctx.runMutation(
+      api.quizzes.mutations.createMinimalQuiz,
+      {
+        businessProfileId,
+        title,
+        purpose,
+      }
+    );
+
+    // Schedule dummy generator with the unified prompt
+    const scheduledId = (await ctx.scheduler.runAfter(
+      0,
+      internal.quizzes.actions.generateQuizFromPrompt,
+      {
+        userId: user.workosUserId,
+        businessProfileId,
+        quizId,
+        prompt,
+      }
+    )) as Id<'_scheduled_functions'>;
+
+    // Store creation job id on the quiz for status checks
+    await ctx.db.patch(quizId, { creationJobId: scheduledId });
+
+    return { quizId };
+  },
+});
+
+// Internal mutation: finalize generation by writing Questions into the existing minimal draft
+export const finalizeQuizGeneration = internalMutation({
+  args: {
+    userId: v.string(),
+    quizId: v.id('quizzes'),
+    // Accept a broad payload; we'll validate strictly when assembling the draft
+    questions: v.any(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    // Guard that quiz belongs to user
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== args.userId) return null;
+
+    // Load existing draft (created by createMinimalQuiz)
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    const basePayload = draft?.payload ?? {
+      Q: [],
+      C: { theme: DEFAULT_QUIZ_THEME },
+      results: createDefaultResultsDraft(),
+    };
+
+    const inputQuestions = Array.isArray(args.questions) ? args.questions : [];
+    const nextPayload = { ...basePayload, Q: inputQuestions };
+    const parsed = QuizDraftPayloadSchema.parse(nextPayload);
+
+    if (draft) {
+      await ctx.db.patch(draft._id, {
+        payload: parsed,
+        updatedAt: Date.now(),
+        updatedBy: quiz.userId,
+      });
+    } else {
+      await ctx.db.insert('quizDrafts', {
+        quizId: args.quizId,
+        updatedAt: Date.now(),
+        updatedBy: quiz.userId,
+        payload: parsed,
+      });
+    }
+
+    return null;
   },
 });
 
