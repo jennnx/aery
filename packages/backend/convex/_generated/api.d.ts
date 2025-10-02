@@ -19,7 +19,6 @@ import type * as files from "../files.js";
 import type * as http from "../http.js";
 import type * as lib_ai from "../lib/ai.js";
 import type * as lib_ui_context from "../lib/ui_context.js";
-import type * as onboarding_actions from "../onboarding/actions.js";
 import type * as onboarding_http from "../onboarding/http.js";
 import type * as onboarding_mutations from "../onboarding/mutations.js";
 import type * as onboarding_prompts from "../onboarding/prompts.js";
@@ -73,7 +72,6 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "lib/ai": typeof lib_ai;
   "lib/ui_context": typeof lib_ui_context;
-  "onboarding/actions": typeof onboarding_actions;
   "onboarding/http": typeof onboarding_http;
   "onboarding/mutations": typeof onboarding_mutations;
   "onboarding/prompts": typeof onboarding_prompts;

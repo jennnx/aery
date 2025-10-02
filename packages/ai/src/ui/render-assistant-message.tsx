@@ -25,10 +25,6 @@ import {
   type AssistantStartIdeationRenderOptions,
 } from './assistant/render-assistant-start-ideation';
 import {
-  renderAssistantStartOnboardingIdeationToolPart,
-  type AssistantStartOnboardingIdeationRenderOptions,
-} from './assistant/render-assistant-start-onboarding-ideation';
-import {
   renderAssistantChooseIdeaToolPart,
   type AssistantChooseIdeaRenderOptions,
 } from './assistant/render-assistant-choose-idea';
@@ -36,6 +32,14 @@ import {
   renderAssistantCheckUrlToolPart,
   type AssistantCheckUrlRenderOptions,
 } from './assistant/render-assistant-check-url';
+import {
+  renderAssistantSaveCustomBusinessInformationPart,
+  type AssistantSaveCustomBusinessInfoRenderOptions,
+} from './assistant/render-assistant-save-custom-business-info';
+import {
+  renderAssistantConfirmOnboardingQuizPart,
+  type AssistantConfirmOnboardingQuizRenderOptions,
+} from './assistant/render-assistant-confirm-onboarding-quiz';
 
 export type AssistantRenderOptions =
   | AssistantTextRenderOptions
@@ -44,9 +48,10 @@ export type AssistantRenderOptions =
   | AssistantFetchRenderOptions
   | AssistantStartResearchRenderOptions
   | AssistantStartIdeationRenderOptions
-  | AssistantStartOnboardingIdeationRenderOptions
   | AssistantChooseIdeaRenderOptions
   | AssistantCheckUrlRenderOptions
+  | AssistantSaveCustomBusinessInfoRenderOptions
+  | AssistantConfirmOnboardingQuizRenderOptions
   | undefined;
 
 export type { AssistantTextRenderOptions } from './assistant/render-assistant-text';
@@ -110,12 +115,20 @@ export function renderAssistantMessage<TOOLS extends UITools>(
           options as AssistantStartIdeationRenderOptions | undefined
         );
       }
-      case 'tool-startOnboardingIdeation': {
-        return renderAssistantStartOnboardingIdeationToolPart(
+      case 'tool-saveCustomBusinessInformation': {
+        return renderAssistantSaveCustomBusinessInformationPart(
           message,
           part,
           index,
-          options as AssistantStartOnboardingIdeationRenderOptions | undefined
+          options as AssistantSaveCustomBusinessInfoRenderOptions | undefined
+        );
+      }
+      case 'tool-confirmOnboardingQuiz': {
+        return renderAssistantConfirmOnboardingQuizPart(
+          message,
+          part,
+          index,
+          options as AssistantConfirmOnboardingQuizRenderOptions | undefined
         );
       }
       case 'tool-chooseIdea': {

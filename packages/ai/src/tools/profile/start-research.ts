@@ -30,7 +30,7 @@ export const startResearchTool = tool({
     normalizedUrl: z
       .union([z.string(), z.null()])
       .describe(
-        'Fully valid URL of the business when available (e.g. https://www.google.com). Null when no URL was provided.'
+        'Fully valid URL of the business when available (e.g. https://www.google.com).'
       ),
     category: businessCategories,
   }),

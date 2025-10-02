@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, Fragment } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import {
   Conversation,
   ConversationContent,
@@ -19,210 +19,105 @@ import { renderMessage } from '@aery/ai/ui';
 import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { useAuthState } from '@/hooks/use-auth-state';
-import { toast } from '@aery/ui/components/sonner';
-import type { ChooseIdeaItem } from '@aery/ai/ui';
 import { useNavigate } from 'react-router';
-import { useMutation, useQuery } from 'convex/react';
-import { api } from '@aery/backend/_generated/api';
+import type { InferUITool } from 'ai';
+import { confirmOnboardingQuizTool } from '@aery/ai';
+import type { Id } from '@aery/backend/_generated/dataModel';
+
+export type OnboardingLoadingStatePayload = {
+  confirmToolCallId: string;
+  confirmInput: InferUITool<typeof confirmOnboardingQuizTool>['input'];
+  researchJobId: Id<'_scheduled_functions'> | null;
+  specialRequestRecap: string | null;
+};
+
+export const ONBOARDING_LOADING_STATE_KEY = 'aery:onboarding-loading-state';
 
 export function OnboardingChat() {
   const [inputValue, setInputValue] = useState('');
   const promptInputRef = useRef<PromptInputHandle>(null);
+  const navigate = useNavigate();
 
-  const { activeBusinessProfileId, activeBusinessProfile } = useAuthState();
+  const { activeBusinessProfileId } = useAuthState();
 
   const {
     messages,
     sendMessage,
     ready,
     status,
-    profilingJobId,
-    ideationStatus,
+    latestResearchJobId,
+    specialRequestRecap,
   } = useOnboardingChat({
     activeBusinessProfileId,
-    activeBusinessProfile,
   });
 
-  const previousJobId = useRef<string | null>(null);
-  const completedJobIds = useRef<Set<string>>(new Set());
-  const navigate = useNavigate();
-  const startQuizCreation = useMutation(
-    api.quizzes.mutations.startQuizCreation
-  );
-  const runningQuizJobId = useQuery(
-    api.quizzes.queries.getRunningQuizCreationJobId,
-    {}
-  );
-
-  const [creating, setCreating] = useState(false);
-
-  const ideationBlocking =
-    ideationStatus === 'waiting-research' || ideationStatus === 'running';
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
-    if (profilingJobId === undefined) return;
-
-    const prev = previousJobId.current;
-    const next = profilingJobId ?? null;
-
-    if (!prev && next) {
-      toast.info(
-        'Business research started. This usually takes about a minute.'
-      );
-    }
-
-    if (prev && !next && !completedJobIds.current.has(prev)) {
-      completedJobIds.current.add(prev);
-      toast.success('Business research finished.');
-
-      const payload = {
-        event: 'business_research_complete' as const,
-        jobId: prev,
-        businessProfileId: activeBusinessProfile?._id ?? null,
-        summary: activeBusinessProfile?.summary ?? null,
-        name: activeBusinessProfile?.name ?? null,
-      };
-
-      if (ideationStatus !== 'waiting-research') {
-        void sendMessage({
-          text: `<AUTOMATED_MESSAGE>${JSON.stringify(payload)}`,
-          metadata: {
-            hidden: true,
-            automated: true,
-            researchFinishedAlert: {
-              jobId: prev,
-              businessProfileId: payload.businessProfileId,
-              summary: payload.summary,
-              name: payload.name,
-            },
-          },
-        });
-      }
-    }
-
-    previousJobId.current = next;
-  }, [
-    profilingJobId,
-    activeBusinessProfile?._id,
-    activeBusinessProfile?.name,
-    activeBusinessProfile?.summary,
-    sendMessage,
-    ideationStatus,
-  ]);
-
-  // When a quiz creation finishes, navigate to editor
-  useEffect(() => {
-    if (creating && !runningQuizJobId) {
-      setCreating(false);
-      toast.success('Quiz created');
-      navigate(`/quiz/${runningQuizJobId}/edit`);
-    }
-  }, [creating, runningQuizJobId, navigate]);
-
-  const handleCreateFromIdea = useCallback(
-    async (idea: ChooseIdeaItem) => {
-      if (!activeBusinessProfileId) {
-        toast.error('No active business profile');
-        return;
-      }
-      if (creating || runningQuizJobId) return;
-      try {
-        setCreating(true);
-        const scheduled = await startQuizCreation({
-          businessProfileId: activeBusinessProfileId,
-          idea: {
-            ideaName: idea.ideaName,
-            ideaOneLiner: idea.ideaOneLiner,
-            ideaFullDescription: idea.ideaFullDescription,
-            ideaSupportingStat: idea.ideaSupportingStat,
-            ideaSlot: idea.ideaSlot,
-          },
-        });
-        if (!scheduled) {
-          setCreating(false);
-          toast.info('Quiz creation already in progress');
-        }
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      } catch (_error) {
-        setCreating(false);
-        toast.error('Failed to start quiz creation');
-      }
-    },
-    [activeBusinessProfileId, creating, runningQuizJobId, startQuizCreation]
-  );
-
-  useEffect(() => {
-    promptInputRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    if (!ideationBlocking && ready) {
+    if (ready) {
       promptInputRef.current?.focus();
     }
-  }, [ideationBlocking, ready]);
+  }, [ready]);
 
   const handleSubmit = useCallback(async () => {
     const msg = inputValue.trim();
-    if (msg.length === 0) return;
-    if (ideationBlocking) return;
-
+    if (!msg || !ready || confirming) return;
     setInputValue('');
     await sendMessage({ text: msg });
     promptInputRef.current?.focus();
-  }, [sendMessage, inputValue, ideationBlocking]);
+  }, [confirming, inputValue, ready, sendMessage]);
+
+  const handleConfirm = useCallback(
+    (
+      toolCallId: string,
+      input: InferUITool<typeof confirmOnboardingQuizTool>['input']
+    ) => {
+      if (confirming) return;
+      setConfirming(true);
+
+      const payload: OnboardingLoadingStatePayload = {
+        confirmToolCallId: toolCallId,
+        confirmInput: input,
+        researchJobId: latestResearchJobId ?? null,
+        specialRequestRecap: input.recap ?? specialRequestRecap ?? null,
+      };
+
+      try {
+        sessionStorage.setItem(
+          ONBOARDING_LOADING_STATE_KEY,
+          JSON.stringify(payload)
+        );
+      } catch {
+        // best-effort persistence
+      }
+
+      navigate('/onboarding/loading', {
+        state: payload,
+      });
+    },
+    [confirming, latestResearchJobId, navigate, specialRequestRecap]
+  );
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <LightRays />
 
-      {/* Header with Aery logo */}
       <div className="border-border/60 flex flex-shrink-0 items-center border-b px-6 py-4">
         <img src="/aery_logo_text.svg" alt="Aery" className="h-24 w-auto" />
       </div>
 
-      {/* Chat container */}
       <div className="flex min-h-0 flex-1 flex-col pb-8">
         <Conversation className="min-h-0 w-full flex-1 overflow-y-auto">
           <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6 lg:px-8">
-            {messages.map(message => {
-              const researchAlert = message.metadata?.researchFinishedAlert;
-              if (researchAlert) {
-                const isActiveProfileMatch =
-                  researchAlert.businessProfileId &&
-                  activeBusinessProfile?._id ===
-                    researchAlert.businessProfileId;
-                const summary =
-                  researchAlert.summary ??
-                  (isActiveProfileMatch
-                    ? (activeBusinessProfile?.summary ?? null)
-                    : null);
-                const businessName =
-                  researchAlert.name ??
-                  (isActiveProfileMatch
-                    ? (activeBusinessProfile?.name ?? null)
-                    : null);
-
-                return (
-                  <Fragment key={message.id}>
-                    <ResearchCompleteCard
-                      businessName={businessName}
-                      summary={summary}
-                    />
-                  </Fragment>
-                );
-              }
-
-              return (
-                <Fragment key={message.id}>
-                  {renderMessage(message, {
-                    assistantLogoSrc: '/aery_logo.webp',
-                    variant: 'status',
-                    onboardingIdeationState: ideationStatus,
-                    onCreate: handleCreateFromIdea,
-                  })}
-                </Fragment>
-              );
-            })}
+            {messages.map(message =>
+              renderMessage(message, {
+                assistantLogoSrc: '/aery_logo.webp',
+                messageContentClassName: 'mt-1',
+                variant: 'hidden',
+                onConfirm: handleConfirm,
+                disabled: confirming,
+              })
+            )}
             {status === 'submitted' && (
               <AssistantMessage
                 messageContentClassName="mt-1"
@@ -234,51 +129,7 @@ export function OnboardingChat() {
           <ConversationScrollButton />
         </Conversation>
 
-        {/* Input component */}
         <div className="mx-auto w-full max-w-4xl flex-shrink-0 px-4 sm:px-6 lg:px-8">
-          {creating ? (
-            <div className="border-border/60 bg-muted/60 mb-3 rounded-md border px-4 py-2">
-              <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Loader size="sm" variant="wave" />
-                <span>
-                  Generating your quiz. This usually takes a few seconds.
-                </span>
-              </div>
-            </div>
-          ) : null}
-          {profilingJobId ? (
-            <div className="border-border/60 bg-muted/60 mb-3 rounded-md border px-4 py-2">
-              <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Loader size="sm" variant="wave" />
-                <span>
-                  We&apos;re researching your business in the background. Feel
-                  free to keep chatting—this typically wraps up in about a
-                  minute.
-                </span>
-              </div>
-            </div>
-          ) : null}
-          {ideationStatus === 'waiting-research' ? (
-            <div className="border-border/60 mb-3 rounded-md border bg-amber-50/80 px-4 py-2 dark:bg-amber-500/10">
-              <div className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-200">
-                <Loader size="sm" variant="wave" />
-                <span>
-                  Wrapping up the research so I can kick off ideation. You can
-                  sit tight—brainstorming will start automatically.
-                </span>
-              </div>
-            </div>
-          ) : ideationStatus === 'running' ? (
-            <div className="border-border/60 bg-muted/60 mb-3 rounded-md border px-4 py-2">
-              <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Loader size="sm" variant="wave" />
-                <span>
-                  Drafting tailored quiz ideas right now. This takes about a
-                  minute—thanks for your patience!
-                </span>
-              </div>
-            </div>
-          ) : null}
           <PromptInput
             ref={promptInputRef}
             className="flex-shrink-0"
@@ -286,7 +137,7 @@ export function OnboardingChat() {
             value={inputValue}
             onValueChange={setInputValue}
           >
-            <PromptInputTextarea disabled={!ready || ideationBlocking} />
+            <PromptInputTextarea disabled={!ready || confirming} />
             <PromptInputActions className="justify-end pt-2">
               <PromptInputAction tooltip="Send Message" side="top">
                 <Button
@@ -295,37 +146,13 @@ export function OnboardingChat() {
                   className="rounded-full"
                   type="button"
                   onClick={handleSubmit}
-                  disabled={!ready || ideationBlocking}
+                  disabled={!ready || confirming}
                 >
                   <ArrowUp />
                 </Button>
               </PromptInputAction>
             </PromptInputActions>
           </PromptInput>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ResearchCompleteCard({
-  businessName,
-  summary,
-}: {
-  businessName: string | null;
-  summary: string | null;
-}) {
-  return (
-    <div className="ml-11">
-      <div className="border-border/60 bg-background/80 rounded-lg border p-4 shadow-sm">
-        <div className="space-y-2 text-sm">
-          <p className="font-semibold">Business research ready</p>
-          <p className="text-muted-foreground">
-            We&apos;ve finished profiling {businessName ?? 'your business'}.
-          </p>
-          {summary ? (
-            <p className="text-foreground/90 leading-relaxed">{summary}</p>
-          ) : null}
         </div>
       </div>
     </div>

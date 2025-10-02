@@ -12,8 +12,9 @@ import type { AssistantMultipleChoiceRenderOptions } from './assistant/render-as
 import type { AssistantUrlValidatorRenderOptions } from './assistant/render-assistant-url-validator';
 import type { AssistantStartResearchRenderOptions } from './assistant/render-assistant-start-research';
 import type { AssistantStartIdeationRenderOptions } from './assistant/render-assistant-start-ideation';
-import type { AssistantStartOnboardingIdeationRenderOptions } from './assistant/render-assistant-start-onboarding-ideation';
 import type { AssistantChooseIdeaRenderOptions } from './assistant/render-assistant-choose-idea';
+import type { AssistantSaveCustomBusinessInfoRenderOptions } from './assistant/render-assistant-save-custom-business-info';
+import type { AssistantConfirmOnboardingQuizRenderOptions } from './assistant/render-assistant-confirm-onboarding-quiz';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const isHidden = (message: UIMessage<unknown, any, any>): boolean => {
@@ -32,8 +33,9 @@ export function renderMessage<TOOLS extends UITools>(
     AssistantUrlValidatorRenderOptions &
     AssistantStartResearchRenderOptions &
     AssistantStartIdeationRenderOptions &
-    AssistantStartOnboardingIdeationRenderOptions &
-    AssistantChooseIdeaRenderOptions
+    AssistantChooseIdeaRenderOptions &
+    AssistantSaveCustomBusinessInfoRenderOptions &
+    AssistantConfirmOnboardingQuizRenderOptions
 ): ReactNode {
   if (isHidden(message)) return null;
 

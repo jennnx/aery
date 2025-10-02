@@ -123,6 +123,7 @@ export const createMinimalQuiz = zMutation({
     businessProfileId: zid('businessProfiles'),
     title: z.string(),
     purpose: z.string(),
+    markUserOnboarded: z.boolean().optional(),
   },
   returns: zid('quizzes'),
   handler: async (ctx, args) => {
@@ -174,8 +175,10 @@ export const createMinimalQuiz = zMutation({
       payload: parsed,
     });
 
-    // Mark user onboarded after first quiz creation
-    await ctx.db.patch(user.convexUserId, { isOnboarded: true });
+    const shouldMarkOnboarded = args.markUserOnboarded !== false;
+    if (shouldMarkOnboarded) {
+      await ctx.db.patch(user.convexUserId, { isOnboarded: true });
+    }
     return quizId;
   },
 });

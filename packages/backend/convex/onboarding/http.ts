@@ -6,8 +6,10 @@ import { onboardingPrompt } from './prompts';
 import {
   checkUrlToolName,
   createCheckUrlTool,
-  startOnboardingIdeationTool,
-  startOnboardingIdeationToolName,
+  confirmOnboardingQuizTool,
+  confirmOnboardingQuizToolName,
+  saveCustomBusinessInformationTool,
+  saveCustomBusinessInformationToolName,
   startResearchTool,
   startResearchToolName,
 } from '@aery/ai';
@@ -16,7 +18,8 @@ import type { InferUITools, UIMessage } from 'ai';
 const onboardingTools = {
   [checkUrlToolName]: createCheckUrlTool(process.env.EXA_API_KEY!),
   [startResearchToolName]: startResearchTool,
-  [startOnboardingIdeationToolName]: startOnboardingIdeationTool,
+  [saveCustomBusinessInformationToolName]: saveCustomBusinessInformationTool,
+  [confirmOnboardingQuizToolName]: confirmOnboardingQuizTool,
 };
 
 export type OnboardingToolSet = InferUITools<typeof onboardingTools>;

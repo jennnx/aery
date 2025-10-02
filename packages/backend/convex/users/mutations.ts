@@ -118,4 +118,23 @@ export const ensureActiveBusinessProfile = mutation({
   },
 });
 
+export const completeOnboarding = mutation({
+  args: {
+    quizId: v.id('quizzes'),
+  },
+  returns: v.object({ ok: v.literal(true) }),
+  handler: async (ctx, args): Promise<{ ok: true }> => {
+    const user = await requireAuth(ctx);
+
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== user.workosUserId) {
+      throw new Error('Quiz not found');
+    }
+
+    await ctx.db.patch(user.convexUserId, { isOnboarded: true });
+
+    return { ok: true };
+  },
+});
+
 // Internal mutation: set last quiz creation result for a user by WorkOS id

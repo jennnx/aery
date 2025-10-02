@@ -18,7 +18,7 @@ export type AssistantStartResearchRenderOptions = {
   ) => void;
   onGoToNewProfile?: (toolCallId: string) => void;
   onSetActiveProfile?: (toolCallId: string) => void;
-  variant?: 'cta' | 'status';
+  variant?: 'cta' | 'status' | 'hidden';
 };
 
 export function renderAssistantStartResearchToolPart<TOOLS extends UITools>(
@@ -31,6 +31,10 @@ export function renderAssistantStartResearchToolPart<TOOLS extends UITools>(
   if (!sr) return null;
   const { state, input, output } = part;
   const variant = options?.variant ?? 'cta';
+
+  if (variant === 'hidden') {
+    return null;
+  }
 
   if (variant === 'status') {
     const computedState =

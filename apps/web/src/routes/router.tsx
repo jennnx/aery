@@ -16,7 +16,10 @@ import NewQuizPage from '@/feature/new-quiz/components/new-quiz-page';
 import QuizEditorPage from '@/pages/quiz-editor';
 import QuizPreviewPage from '@/pages/quiz-preview';
 import AuthGate from '@/routes/auth-gate';
+import OnboardingGate from '@/routes/onboarding-gate';
 import type { BreadcrumbHandle } from '@/lib/breadcrumbs';
+import OnboardingPage from '@/pages/onboarding';
+import OnboardingLoadingPage from '@/pages/onboarding-loading';
 
 const router = createBrowserRouter([
   {
@@ -26,101 +29,120 @@ const router = createBrowserRouter([
       {
         element: <AuthGate />,
         children: [
+          // Onboarding routes - accessible without being onboarded
           {
-            element: <AppLayout />,
-            // Pages that use the Breadcrumb + Sidebar layout
+            path: 'onboarding',
+            element: <OnboardingPage />,
+          },
+          {
+            path: 'onboarding/loading',
+            element: <OnboardingLoadingPage />,
+          },
+          // All other routes require onboarding
+          {
+            element: <OnboardingGate />,
             children: [
               {
-                index: true,
-                element: <Home />,
-                handle: { breadcrumb: 'Home' } as BreadcrumbHandle,
-              },
-              {
-                path: 'profiles',
-                handle: {
-                  breadcrumb: 'Profiles',
-                  crumbHref: '/profiles',
-                } as BreadcrumbHandle,
+                element: <AppLayout />,
+                // Pages that use the Breadcrumb + Sidebar layout
                 children: [
                   {
                     index: true,
-                    element: <Profiles />,
+                    element: <Home />,
+                    handle: { breadcrumb: 'Home' } as BreadcrumbHandle,
                   },
                   {
-                    path: 'new',
-                    element: <ProfilesNew />,
-                    handle: { breadcrumb: 'New Profile' } as BreadcrumbHandle,
-                  },
-                  {
-                    path: ':profileId',
-                    element: <ProfileDetail />,
+                    path: 'profiles',
                     handle: {
-                      breadcrumb: 'Profile Detail',
+                      breadcrumb: 'Profiles',
+                      crumbHref: '/profiles',
                     } as BreadcrumbHandle,
+                    children: [
+                      {
+                        index: true,
+                        element: <Profiles />,
+                      },
+                      {
+                        path: 'new',
+                        element: <ProfilesNew />,
+                        handle: {
+                          breadcrumb: 'New Profile',
+                        } as BreadcrumbHandle,
+                      },
+                      {
+                        path: ':profileId',
+                        element: <ProfileDetail />,
+                        handle: {
+                          breadcrumb: 'Profile Detail',
+                        } as BreadcrumbHandle,
+                      },
+                    ],
+                  },
+                  {
+                    path: 'quizzes',
+                    element: <Quizzes />,
+                    handle: { breadcrumb: 'Quizzes' } as BreadcrumbHandle,
+                  },
+                  {
+                    path: 'leads',
+                    element: <Leads />,
+                    handle: { breadcrumb: 'Leads' } as BreadcrumbHandle,
+                  },
+                  {
+                    path: 'settings',
+                    element: <SettingsPage />,
+                    handle: {
+                      breadcrumb: 'Settings',
+                      crumbHref: '/settings',
+                    } as BreadcrumbHandle,
+                    children: [
+                      {
+                        index: true,
+                        element: <Navigate to="/settings/profile" replace />,
+                      },
+                      {
+                        path: 'profile',
+                        element: <SettingsProfilePage />,
+                        handle: { breadcrumb: 'Profile' } as BreadcrumbHandle,
+                      },
+                      {
+                        path: 'integrations',
+                        element: <SettingsIntegrationsPage />,
+                        handle: {
+                          breadcrumb: 'Integrations',
+                        } as BreadcrumbHandle,
+                      },
+                      {
+                        path: 'billing',
+                        element: <SettingsBillingPage />,
+                        handle: { breadcrumb: 'Billing' } as BreadcrumbHandle,
+                      },
+                    ],
+                  },
+                  {
+                    path: 'quizzes/new',
+                    element: <NewQuizPage />,
+                    handle: { breadcrumb: 'New Quiz' } as BreadcrumbHandle,
+                  },
+                  {
+                    path: 'callback',
+                    element: <Navigate to="/" replace />,
                   },
                 ],
               },
               {
-                path: 'quizzes',
-                element: <Quizzes />,
-                handle: { breadcrumb: 'Quizzes' } as BreadcrumbHandle,
+                path: 'feedback',
+                element: <FeedbackPage />,
               },
               {
-                path: 'leads',
-                element: <Leads />,
-                handle: { breadcrumb: 'Leads' } as BreadcrumbHandle,
+                path: 'quiz/:id/edit',
+                element: <QuizEditorPage />,
               },
               {
-                path: 'settings',
-                element: <SettingsPage />,
-                handle: {
-                  breadcrumb: 'Settings',
-                  crumbHref: '/settings',
-                } as BreadcrumbHandle,
-                children: [
-                  {
-                    index: true,
-                    element: <Navigate to="/settings/profile" replace />,
-                  },
-                  {
-                    path: 'profile',
-                    element: <SettingsProfilePage />,
-                    handle: { breadcrumb: 'Profile' } as BreadcrumbHandle,
-                  },
-                  {
-                    path: 'integrations',
-                    element: <SettingsIntegrationsPage />,
-                    handle: { breadcrumb: 'Integrations' } as BreadcrumbHandle,
-                  },
-                  {
-                    path: 'billing',
-                    element: <SettingsBillingPage />,
-                    handle: { breadcrumb: 'Billing' } as BreadcrumbHandle,
-                  },
-                ],
-              },
-              {
-                path: 'quizzes/new',
-                element: <NewQuizPage />,
-                handle: { breadcrumb: 'New Quiz' } as BreadcrumbHandle,
-              },
-              {
-                path: 'callback',
-                element: <Navigate to="/" replace />,
+                path: 'quiz/:id/preview',
+                element: <QuizPreviewPage />,
               },
             ],
-          },
-          {
-            path: 'feedback',
-            element: <FeedbackPage />,
-          },
-          {
-            path: 'quiz/:id/edit',
-            element: <QuizEditorPage />,
-          },
-          {
-            path: 'quiz/:id/preview',
-            element: <QuizPreviewPage />,
           },
         ],
       },

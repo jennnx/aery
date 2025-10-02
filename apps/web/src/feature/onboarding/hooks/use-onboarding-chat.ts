@@ -2,40 +2,24 @@ import { useChat } from '@ai-sdk/react';
 import {
   lastAssistantMessageIsCompleteWithToolCalls,
   type UIMessage,
+  type InferUITool,
 } from 'ai';
 import { useAuth } from '@workos-inc/authkit-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  confirmOnboardingQuizTool,
   createAuthedChatTransport,
-  ideationOutputSchema,
-  startOnboardingIdeationTool,
+  saveCustomBusinessInformationTool,
   startResearchTool,
 } from '@aery/ai';
-import { useAction, useMutation, useQuery } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import type { Doc, Id } from '@aery/backend/_generated/dataModel';
-import type { InferUITool } from 'ai';
+import type { Id } from '@aery/backend/_generated/dataModel';
 import type { OnboardingToolSet } from '@aery/backend/types';
 
-type ResearchFinishedMetadata = {
-  jobId: string;
-  businessProfileId: Id<'businessProfiles'> | null;
-  summary: string | null;
-  name: string | null;
-};
-
-type OnboardingChatMetadata = {
+export type OnboardingChatMetadata = {
   first?: boolean;
   hidden?: boolean;
-  automated?: boolean;
-  researchFinishedAlert?: ResearchFinishedMetadata;
-};
-
-type IdeationStatus = 'idle' | 'waiting-research' | 'running';
-
-type PendingIdeationCall = {
-  toolCallId: string;
-  details: string;
 };
 
 export type OnboardingChatMessage = UIMessage<
@@ -60,12 +44,15 @@ const INITIAL_MESSAGES: OnboardingChatMessage[] = [
 
 type UseOnboardingChatOptions = {
   activeBusinessProfileId: Id<'businessProfiles'> | null;
-  activeBusinessProfile: Doc<'businessProfiles'> | null;
+};
+
+type ConfirmPayload = {
+  toolCallId: string;
+  input: InferUITool<typeof confirmOnboardingQuizTool>['input'];
 };
 
 export function useOnboardingChat({
   activeBusinessProfileId,
-  activeBusinessProfile,
 }: UseOnboardingChatOptions) {
   const { getAccessToken, isLoading: authLoading } = useAuth();
 
@@ -75,34 +62,26 @@ export function useOnboardingChat({
   const startBusinessProfiling = useMutation(
     api.businessProfiles.mutations.startBusinessProfiling
   );
-  const ideateQuiz = useAction(api.quizIdeas.actions.ideateQuiz);
-  const profilingJobId = useQuery(
+  const saveManualBusinessDetails = useMutation(
+    api.onboarding.mutations.saveManualBusinessDetails
+  );
+  const runningProfilingJobId = useQuery(
     api.businessProfiles.queries.getRunningProfilingJobId,
     {}
   );
 
-  const [ideationStatus, setIdeationStatus] = useState<IdeationStatus>('idle');
-
-  const pendingIdeationRef = useRef<PendingIdeationCall | null>(null);
-  const hasResearchStartedRef = useRef<boolean>(
-    Boolean(activeBusinessProfile?.summary && activeBusinessProfile?.research)
+  const [latestResearchJobId, setLatestResearchJobId] =
+    useState<Id<'_scheduled_functions'> | null>(null);
+  const [specialRequestRecap, setSpecialRequestRecap] = useState<string | null>(
+    null
   );
 
-  const researchReady = Boolean(
-    activeBusinessProfile?.summary && activeBusinessProfile?.research
-  );
+  const confirmPayloadRef = useRef<ConfirmPayload | null>(null);
 
   useEffect(() => {
-    if (researchReady) {
-      hasResearchStartedRef.current = true;
-    }
-  }, [researchReady]);
-
-  useEffect(() => {
-    if (profilingJobId) {
-      hasResearchStartedRef.current = true;
-    }
-  }, [profilingJobId]);
+    if (!runningProfilingJobId) return;
+    setLatestResearchJobId(prev => prev ?? runningProfilingJobId);
+  }, [runningProfilingJobId]);
 
   const transport = useMemo(
     () =>
@@ -122,14 +101,23 @@ export function useOnboardingChat({
       if (toolCall.dynamic) return;
 
       if (toolCall.toolName === 'startResearchTool') {
+        if (!activeBusinessProfileId) {
+          chat.addToolResult({
+            tool: 'startResearchTool',
+            toolCallId: toolCall.toolCallId,
+            output: {
+              success: false,
+              jobId: null,
+              error: 'No active business profile is available.',
+            },
+          });
+          return;
+        }
+
+        const { businessName, normalizedUrl, category, summary } =
+          toolCall.input as InferUITool<typeof startResearchTool>['input'];
+
         try {
-          if (!activeBusinessProfileId) {
-            throw new Error('No active business profile to overwrite');
-          }
-
-          const { businessName, normalizedUrl, category, summary } =
-            toolCall.input as InferUITool<typeof startResearchTool>['input'];
-
           const scheduledId = await startBusinessProfiling({
             name: businessName,
             websiteUrl: normalizedUrl ?? undefined,
@@ -139,29 +127,19 @@ export function useOnboardingChat({
             businessProfileId: activeBusinessProfileId,
           });
 
-          if (!scheduledId) {
-            chat.addToolResult({
-              tool: 'startResearchTool',
-              toolCallId: toolCall.toolCallId,
-              output: {
-                success: false,
-                jobId: null,
-                error:
-                  'Business research is already running. I’ll keep you posted when it finishes.',
-              },
-            });
-            return;
+          if (scheduledId) {
+            setLatestResearchJobId(scheduledId);
           }
-
-          hasResearchStartedRef.current = true;
 
           chat.addToolResult({
             tool: 'startResearchTool',
             toolCallId: toolCall.toolCallId,
             output: {
-              success: true,
-              jobId: scheduledId,
-              error: null,
+              success: Boolean(scheduledId),
+              jobId: scheduledId ?? null,
+              error: scheduledId
+                ? null
+                : 'Business research is already running.',
             },
           });
         } catch (error) {
@@ -181,159 +159,88 @@ export function useOnboardingChat({
         return;
       }
 
-      if (toolCall.toolName === 'startOnboardingIdeation') {
-        if (ideationStatus !== 'idle') {
+      if (toolCall.toolName === 'saveCustomBusinessInformation') {
+        if (!activeBusinessProfileId) {
           chat.addToolResult({
-            tool: 'startOnboardingIdeation',
+            tool: 'saveCustomBusinessInformation',
             toolCallId: toolCall.toolCallId,
             output: {
               success: false,
-              error:
-                'Ideation is already in progress. Give me a moment to finish up.',
-              ideas: null,
+              summary: null,
+              error: 'No active business profile is available.',
             },
           });
           return;
         }
 
-        if (!hasResearchStartedRef.current) {
-          chat.addToolResult({
-            tool: 'startOnboardingIdeation',
-            toolCallId: toolCall.toolCallId,
-            output: {
-              success: false,
-              error:
-                'Start business research first, then I can brainstorm quiz ideas.',
-              ideas: null,
-            },
-          });
-          return;
-        }
-
-        const { details } = toolCall.input as InferUITool<
-          typeof startOnboardingIdeationTool
+        const {
+          businessName,
+          offering,
+          idealCustomer,
+          rawNotes,
+          messageToUser,
+        } = toolCall.input as InferUITool<
+          typeof saveCustomBusinessInformationTool
         >['input'];
 
-        pendingIdeationRef.current = {
-          toolCallId: toolCall.toolCallId,
-          details,
-        };
+        try {
+          const result = await saveManualBusinessDetails({
+            businessProfileId: activeBusinessProfileId,
+            businessName,
+            offering,
+            idealCustomer,
+            rawNotes,
+          });
 
-        if (researchReady) {
-          setIdeationStatus('running');
-        } else {
-          setIdeationStatus('waiting-research');
+          setLatestResearchJobId(null);
+
+          chat.addToolResult({
+            tool: 'saveCustomBusinessInformation',
+            toolCallId: toolCall.toolCallId,
+            output: {
+              success: true,
+              summary: result?.summary ?? messageToUser,
+              error: null,
+            },
+          });
+        } catch (error) {
+          chat.addToolResult({
+            tool: 'saveCustomBusinessInformation',
+            toolCallId: toolCall.toolCallId,
+            output: {
+              success: false,
+              summary: null,
+              error:
+                error instanceof Error
+                  ? error.message
+                  : 'Failed to save business details',
+            },
+          });
         }
+        return;
+      }
+
+      if (toolCall.toolName === 'confirmOnboardingQuiz') {
+        const input = toolCall.input as InferUITool<
+          typeof confirmOnboardingQuizTool
+        >['input'];
+        confirmPayloadRef.current = {
+          toolCallId: toolCall.toolCallId,
+          input,
+        };
+        setSpecialRequestRecap(input.recap ?? null);
+        return;
       }
     },
   });
 
-  const addToolResult = chat.addToolResult;
-
-  const executeIdeation = useCallback(async () => {
-    const pending = pendingIdeationRef.current;
-    if (!pending) {
-      setIdeationStatus('idle');
-      return;
-    }
-
-    if (!activeBusinessProfileId) {
-      addToolResult({
-        tool: 'startOnboardingIdeation',
-        toolCallId: pending.toolCallId,
-        output: {
-          success: false,
-          error:
-            'No active business profile is available for ideation. Please try again.',
-          ideas: null,
-        },
-      });
-      pendingIdeationRef.current = null;
-      setIdeationStatus('idle');
-      return;
-    }
-
-    try {
-      const result = await ideateQuiz({
-        userRequests: pending.details,
-        businessProfileId: activeBusinessProfileId,
-      });
-
-      if (result.error) {
-        addToolResult({
-          tool: 'startOnboardingIdeation',
-          toolCallId: pending.toolCallId,
-          output: {
-            success: false,
-            error: result.error,
-            ideas: null,
-          },
-        });
-        pendingIdeationRef.current = null;
-        setIdeationStatus('idle');
-        return;
-      }
-
-      if (!('object' in result)) {
-        addToolResult({
-          tool: 'startOnboardingIdeation',
-          toolCallId: pending.toolCallId,
-          output: {
-            success: false,
-            error: 'Unable to generate quiz ideas right now. Please try again.',
-            ideas: null,
-          },
-        });
-        pendingIdeationRef.current = null;
-        setIdeationStatus('idle');
-        return;
-      }
-
-      const parsedIdeas = result.object.map(idea =>
-        ideationOutputSchema.parse(idea)
-      );
-
-      addToolResult({
-        tool: 'startOnboardingIdeation',
-        toolCallId: pending.toolCallId,
-        output: {
-          success: true,
-          error: null,
-          ideas: parsedIdeas,
-        },
-      });
-    } catch (error) {
-      addToolResult({
-        tool: 'startOnboardingIdeation',
-        toolCallId: pending.toolCallId,
-        output: {
-          success: false,
-          error:
-            error instanceof Error
-              ? error.message
-              : 'Failed to generate quiz ideas',
-          ideas: null,
-        },
-      });
-    } finally {
-      pendingIdeationRef.current = null;
-      setIdeationStatus('idle');
-    }
-  }, [activeBusinessProfileId, addToolResult, ideateQuiz]);
-
-  useEffect(() => {
-    if (ideationStatus !== 'waiting-research') return;
-    if (!pendingIdeationRef.current) return;
-    if (!researchReady) return;
-    setIdeationStatus('running');
-  }, [ideationStatus, researchReady]);
-
-  useEffect(() => {
-    if (ideationStatus !== 'running') return;
-    void executeIdeation();
-  }, [ideationStatus, executeIdeation]);
-
   const ready = !authLoading && chat.status === 'ready';
 
-  return { ...chat, ready, profilingJobId, ideationStatus };
+  return {
+    ...chat,
+    ready,
+    latestResearchJobId,
+    specialRequestRecap,
+    confirmPayload: confirmPayloadRef.current,
+  };
 }

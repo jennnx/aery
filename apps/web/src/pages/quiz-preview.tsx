@@ -142,13 +142,13 @@ export default function QuizPreviewPage() {
     resetState();
   }, [resetState, quizId]);
 
-useEffect(() => {
-  const hasNoCurrentQuestion = !questions[currentIndex];
-  if (hasNoCurrentQuestion && currentIndex !== 0) {
-    setCurrentIndex(0);
-    setInputValue('');
-  }
-}, [questions, currentIndex]);
+  useEffect(() => {
+    const hasNoCurrentQuestion = !questions[currentIndex];
+    if (hasNoCurrentQuestion && currentIndex !== 0) {
+      setCurrentIndex(0);
+      setInputValue('');
+    }
+  }, [questions, currentIndex]);
 
   useEffect(() => {
     const q = questions[currentIndex];
@@ -294,7 +294,7 @@ useEffect(() => {
         arr.push({ source: 'custom', text: trimmed });
         return arr as Answer;
       })();
-      
+
       // If there's a valid custom input, always use the augmented answer
       if (q.allowCustomInput && inputValue.trim().length > 0) {
         const withCustom = validateAnswerForQuestion(q, augmented);
@@ -302,7 +302,7 @@ useEffect(() => {
         advance(q, withCustom.normalized);
         return;
       }
-      
+
       // Otherwise, proceed with the regular validation
       const normalized = validateAnswerForQuestion(q, selected);
       if (!normalized.valid) return;

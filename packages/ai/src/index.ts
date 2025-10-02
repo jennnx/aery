@@ -14,11 +14,17 @@ export {
   isCheckUrlToolPart,
 } from './tools/onboarding/check-url-tool';
 export {
-  startOnboardingIdeationTool,
-  startOnboardingIdeationToolName,
-  getCurrentStartOnboardingIdeationToolPart,
-  isStartOnboardingIdeationPart,
-} from './tools/onboarding/start-onboarding-ideation';
+  confirmOnboardingQuizTool,
+  confirmOnboardingQuizToolName,
+  getCurrentConfirmOnboardingQuizPart,
+  isConfirmOnboardingQuizPart,
+} from './tools/onboarding/confirm-onboarding-quiz';
+export {
+  saveCustomBusinessInformationTool,
+  saveCustomBusinessInformationToolName,
+  getCurrentSaveCustomBusinessInformationPart,
+  isSaveCustomBusinessInformationPart,
+} from './tools/onboarding/save-custom-business-info';
 export {
   createMultipleChoiceMessageTool,
   createMultipleChoiceMessageToolName,
