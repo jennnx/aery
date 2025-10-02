@@ -19,30 +19,54 @@ export default function DesignCanvas() {
     ],
   };
 
-  // Synthesize a faux question index for header consistency
   useMemo(() => 0, []);
 
   return (
-    <div className="flex h-full w-full flex-col gap-4 md:gap-6">
-      {/* Two-column content */}
-      <div className="flex min-h-0 flex-1 gap-4 md:gap-6">
-        {/* Editor (Left) */}
-        <div className="mx-auto h-full max-w-sm flex-1 overflow-auto px-6 md:max-w-2xl">
-          <div className="pb-4">
-            <div>
-              <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide">
-                Design
-              </div>
-              <div className="text-base font-semibold">Theme & Appearance</div>
-            </div>
+    <div className="grid h-full gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <section className="border-border/40 flex h-full flex-col overflow-hidden rounded-3xl border bg-white/70 p-6 shadow-[0px_16px_48px_rgba(15,23,42,0.08)] backdrop-blur">
+        <header className="border-border/30 flex flex-col gap-2 border-b pb-4">
+          <span className="text-[0.75rem] font-semibold tracking-[0.18em] text-slate-500 uppercase">
+            Design
+          </span>
+          <div>
+            <h2 className="text-xl font-semibold text-slate-900">
+              Theme & Appearance
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Adjust colors, typography, and spacing. Live preview updates on
+              the right.
+            </p>
           </div>
+        </header>
+        <div className="mt-4 flex-1 overflow-y-auto pr-1">
           <DesignControls />
         </div>
-        {/* Preview (Right) */}
-        <div className="h-full w-full max-w-[40%] flex-shrink-0 rounded-xl border shadow">
+        <div className="border-border/30 mt-6 rounded-2xl border bg-white/60 p-3 shadow-sm lg:hidden">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-800">Preview</h3>
+            <span className="text-xs text-slate-500">Live</span>
+          </div>
+          <div className="border-border/20 rounded-xl border">
+            <BuildPreview question={sampleQuestion} />
+          </div>
+        </div>
+      </section>
+
+      <aside className="border-border/40 hidden h-full min-h-0 flex-col overflow-hidden rounded-3xl border bg-white/60 p-4 shadow-[0px_24px_80px_rgba(15,23,42,0.12)] backdrop-blur lg:flex">
+        <div className="mb-4 flex items-center justify-between px-2">
+          <div className="space-y-1">
+            <h3 className="text-sm font-semibold text-slate-800">
+              Live Preview
+            </h3>
+            <p className="text-xs text-slate-500">
+              All theme tweaks render instantly.
+            </p>
+          </div>
+        </div>
+        <div className="border-border/30 flex-1 overflow-hidden rounded-2xl border bg-white/70">
           <BuildPreview question={sampleQuestion} />
         </div>
-      </div>
+      </aside>
     </div>
   );
 }

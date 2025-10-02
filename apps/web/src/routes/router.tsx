@@ -14,6 +14,7 @@ import SettingsBillingPage from '@/pages/settings/billing';
 import FeedbackPage from '@/pages/feedback';
 import NewQuizPage from '@/feature/new-quiz/components/new-quiz-page';
 import QuizEditorPage from '@/pages/quiz-editor';
+import QuizPreviewPage from '@/pages/quiz-preview';
 import AuthGate from '@/routes/auth-gate';
 import type { BreadcrumbHandle } from '@/lib/breadcrumbs';
 
@@ -116,6 +117,10 @@ const router = createBrowserRouter([
           {
             path: 'quiz/:id/edit',
             element: <QuizEditorPage />,
+          },
+          {
+            path: 'quiz/:id/preview',
+            element: <QuizPreviewPage />,
           },
         ],
       },

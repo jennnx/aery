@@ -1,10 +1,22 @@
 import * as React from 'react';
 import type { QuestionRenderModel } from '../models/question-render-model';
-import { ChatOptions, type ChatOption } from '@aery/ui/components/chat-options';
+import type { ChatOption } from '@aery/ui/components/chat-options';
 import { ChatInput } from '@aery/ui/components/chat-input';
 import { ChatSendButton } from '@aery/ui/components/chat-send-button';
 import { Button } from '@aery/ui/components/button';
-import { ChatMessage } from '@aery/ui/components/chat-message';
+import { AssistantMessage } from './message';
+import { MultipleChoiceOptions } from './multiple-choice-options';
+import { cn } from '@aery/ui/lib/utils';
+import { AnimatePresence, motion } from 'motion/react';
+
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function letterForIndex(index: number): string {
+  if (index < LETTERS.length) return LETTERS[index] ?? '';
+  const first = Math.floor(index / LETTERS.length) - 1;
+  const second = index % LETTERS.length;
+  return `${letterForIndex(first)}${letterForIndex(second)}`;
+}
 
 // Extracted stateless components to avoid remounting on each parent render
 function OptionsBlock(props: {
@@ -13,17 +25,30 @@ function OptionsBlock(props: {
   disabled: boolean;
   orientation?: 'grid' | 'vertical';
   selectedIds?: ReadonlyArray<string>;
+  messageId: string;
 }) {
+  const enriched = React.useMemo(
+    () =>
+      props.options.map((opt, idx) => ({
+        id: opt.id,
+        label: opt.label,
+        letter: opt.letter ?? letterForIndex(idx),
+      })),
+    [props.options]
+  );
   return (
-    <div>
-      <ChatOptions
-        options={props.options}
-        onSelect={props.onSelect}
-        disabled={props.disabled}
-        orientation={props.orientation}
-        selectedIds={props.selectedIds}
-      />
-    </div>
+    <MultipleChoiceOptions
+      messageId={props.messageId}
+      options={enriched}
+      onOptionClick={opt => props.onSelect(opt)}
+      disabled={props.disabled}
+      selectedOptionId={
+        props.orientation === 'grid' ? undefined : props.selectedIds?.[0]
+      }
+      selectedOptionIds={
+        props.orientation === 'grid' ? props.selectedIds : undefined
+      }
+    />
   );
 }
 
@@ -40,7 +65,7 @@ function AnswerInput(props: {
   describedById?: string;
 }) {
   return (
-    <div>
+    <div className="border-border/40 bg-background/90 rounded-3xl border px-3 py-2 shadow-inner">
       <ChatInput
         value={props.value}
         onChange={props.onChange}
@@ -52,6 +77,8 @@ function AnswerInput(props: {
         readOnly={props.readOnly}
         onKeyDown={props.onKeyDown}
         aria-describedby={props.describedById}
+        condensed={false}
+        className="border-none bg-transparent px-4 py-3 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
       />
     </div>
   );
@@ -69,11 +96,10 @@ function SkipAndSendRow(props: {
 }) {
   return (
     <div
-      className={
-        props.align === 'end'
-          ? 'flex items-center justify-end'
-          : 'flex items-center justify-between'
-      }
+      className={cn(
+        'flex flex-wrap items-center gap-3',
+        props.align === 'end' ? 'justify-end' : 'justify-between'
+      )}
     >
       {props.showSkip && props.canSkip ? (
         <Button
@@ -125,11 +151,17 @@ export function QuestionComposer(props: QuestionComposerProps) {
       ? Boolean(model.allowTyping)
       : true;
   const inputReadOnly = disabled || !shouldAllowTyping;
+  const containerSpacing = React.useMemo(
+    () => ({ gap: 'calc(1.5rem * var(--quiz-space-scale, 1))' }),
+    []
+  );
 
   const selectedIds: ReadonlyArray<string> = React.useMemo(() => {
     if (!model.options) return [];
     return model.options.filter(o => o.selected).map(o => o.id);
   }, [model.options]);
+
+  const messageId = React.useId();
 
   const createEnterSubmitKeyDown =
     (isDisabled: boolean, submit?: () => void) =>
@@ -159,15 +191,13 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const canSubmitLocal =
       Boolean(model.canSubmit) || (shouldAllowTyping && inputText.length > 0);
     return (
-      <div
-        className="flex flex-col gap-y-4"
-        style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
-      >
+      <div className="flex flex-col" style={containerSpacing}>
         <OptionsBlock
           options={model.options ?? []}
           onSelect={handlePick}
           disabled={disabled}
           selectedIds={selectedIds}
+          messageId={messageId}
         />
         <AnswerInput
           value={inputValue ?? ''}
@@ -211,15 +241,14 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const canSubmitLocal =
       Boolean(model.canSubmit) || (shouldAllowTyping && inputText.length > 0);
     return (
-      <div
-        className="flex w-full flex-col gap-y-4"
-        style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
-      >
+      <div className="flex w-full flex-col" style={containerSpacing}>
         <OptionsBlock
           options={model.options ?? []}
           onSelect={handleToggle}
           disabled={disabled}
           selectedIds={selectedIds}
+          orientation="grid"
+          messageId={messageId}
         />
         <AnswerInput
           value={inputValue ?? ''}
@@ -277,22 +306,24 @@ export function QuestionComposer(props: QuestionComposerProps) {
       (_, i) => Math.round((min + i * step) * 100) / 100
     );
     return (
-      <div
-        className="flex flex-col gap-y-4"
-        style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
-      >
-        <div className="text-foreground flex items-center justify-between">
-          {values.map(v => (
-            <div key={v} className="flex flex-col items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-gray-300">
-                <span className="text-sm">{v}</span>
+      <div className="flex flex-col" style={containerSpacing}>
+        <div className="border-border/30 bg-card/70 rounded-3xl border p-6 shadow-sm">
+          <div className="text-foreground/80 flex items-center justify-between gap-2 text-sm">
+            {values.map(v => (
+              <div key={v} className="flex flex-1 flex-col items-center gap-3">
+                <div className="border-border/40 bg-background text-foreground/70 flex h-10 w-10 items-center justify-center rounded-full border text-sm font-medium">
+                  {v}
+                </div>
+                {values.length <= 7 ? (
+                  <div className="bg-border/60 h-1.5 w-full rounded-full" />
+                ) : null}
               </div>
-            </div>
-          ))}
-        </div>
-        <div className="text-muted-foreground mt-1 flex justify-between [font-size:calc(0.875rem_*_var(--quiz-font-scale,1))]">
-          <span>{left}</span>
-          <span>{right}</span>
+            ))}
+          </div>
+          <div className="text-foreground/60 mt-4 flex justify-between text-[0.85rem]">
+            <span>{left}</span>
+            <span>{right}</span>
+          </div>
         </div>
         <AnswerInput
           value={inputValue ?? ''}
@@ -345,10 +376,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
       canSubmitLocal = within || model.canSkip;
     }
     return (
-      <div
-        className="flex flex-col gap-y-4"
-        style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
-      >
+      <div className="flex flex-col" style={containerSpacing}>
         <AnswerInput
           value={inputValue ?? ''}
           placeholder={model.input?.placeholder}
@@ -384,49 +412,60 @@ export function QuestionComposer(props: QuestionComposerProps) {
     };
 
   const hintId = React.useId();
-  const modelHint = React.useMemo(() => {
-    if (!model.hint) return null;
-    return (
-      <div
-        id={hintId}
-        className="text-muted-foreground py-2 text-center [font-size:calc(0.9375rem_*_var(--quiz-font-scale,1))]"
-      >
-        {model.hint}
-      </div>
-    );
-  }, [model.hint, hintId]);
-
   return (
-    <div
-      className={
-        'flex w-full flex-col gap-y-4 px-2 ' +
-        (logoUrl ? 'justify-between' : 'justify-start')
-      }
-      style={{ rowGap: 'calc(1rem * var(--quiz-space-scale, 1))' }}
-    >
+    <div className="flex w-full flex-col gap-8 px-1 py-2 sm:px-2">
       {logoUrl ? (
-        <div className="flex items-center justify-center py-2">
-          <img
-            src={logoUrl}
-            alt="Brand logo"
-            className="h-10 object-contain"
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-          />
+        <div className="flex justify-center">
+          <div className="border-border/30 bg-background/90 rounded-full border px-5 py-2 shadow-sm">
+            <img
+              src={logoUrl}
+              alt="Brand logo"
+              className="h-9 w-auto object-contain"
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+            />
+          </div>
         </div>
       ) : null}
-      <div className="flex flex-col gap-y-4">
-        <div
-          className="flex flex-col gap-y-1"
-          style={{ rowGap: 'calc(0.75rem * var(--quiz-space-scale, 1))' }}
-        >
-          <ChatMessage variant="assistant">
-            <div className="font-medium">{model.prompt}</div>
-          </ChatMessage>
-          {modelHint}
-        </div>
-        <div className="mt-4">{renderers[model.kind]()}</div>
+
+      <div className="space-y-6">
+        <AssistantMessage
+          message={
+            <div className="space-y-2">
+              <p className="text-foreground text-[1.05rem] leading-relaxed font-semibold">
+                {model.prompt}
+              </p>
+              {model.hint ? (
+                <p
+                  className="text-foreground/70 text-[0.9rem] leading-relaxed font-normal"
+                  id={hintId}
+                >
+                  {model.hint}
+                </p>
+              ) : null}
+            </div>
+          }
+          assistantLogoSrc={logoUrl}
+          messageContentClassName="bg-card/90"
+        />
+
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={model.kind}
+            layout
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="border-border/30 bg-background/80 rounded-[32px] border p-6 shadow-[0px_20px_60px_rgba(15,23,42,0.08)] backdrop-blur"
+            style={{
+              rowGap: 'calc(1.25rem * var(--quiz-space-scale, 1))',
+            }}
+          >
+            {renderers[model.kind]()}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

@@ -2,10 +2,8 @@ import * as React from 'react';
 import type { Question } from '@aery/types';
 import { isQuestionSkippable } from '@aery/types';
 import { Badge } from '@aery/ui/components/badge';
-import { QuizThemeProvider } from '@aery/quiz-ui/components/quiz-theme-provider';
+import { QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { DEFAULT_QUIZ_THEME } from '@aery/types';
-import { QuestionComposer } from '@aery/quiz-ui/components/question-composer';
-import { QuizSurface } from '@aery/quiz-ui/components/quiz-surface';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
@@ -36,19 +34,16 @@ export function BuildPreview({ question }: BuildPreviewProps) {
       <div className="absolute top-4 right-4 z-10">
         <Badge variant="default">Preview</Badge>
       </div>
-      <QuizThemeProvider theme={theme}>
-        <QuizSurface
-          className="flex h-full flex-1 rounded-xl px-4 py-8"
-          content={
-            <QuestionComposer
-              model={model}
-              logoUrl={currentLogoUrl ?? undefined}
-              inputValue={inputRaw}
-              onInputChange={setInputRaw}
-            />
-          }
-        />
-      </QuizThemeProvider>
+      <QuizRenderer
+        theme={theme}
+        logoUrl={currentLogoUrl ?? undefined}
+        composer={{
+          model,
+          inputValue: inputRaw,
+          onInputChange: setInputRaw,
+        }}
+        surfaceProps={{ className: 'h-full flex-1' }}
+      />
     </div>
   );
 }

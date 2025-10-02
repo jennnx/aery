@@ -1,7 +1,27 @@
 .aery-quiz-theme {
   height: 100%;
+  min-height: inherit;
   font-size: calc(1rem * var(--quiz-font-scale, 1));
   --quiz-space-scale: 1;
+  color: var(--foreground);
+  background-color: var(--background);
+  background-image: radial-gradient(
+      120% 120% at 50% 0%,
+      color-mix(in oklab, var(--primary) 5%, transparent) 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      100% 100% at 20% 100%,
+      color-mix(in oklab, var(--primary) 7%, transparent) 0%,
+      transparent 55%
+    );
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.aery-quiz-theme ::selection {
+  background: color-mix(in oklab, var(--primary) 30%, white 70%);
+  color: var(--background);
 }
 
 .aery-quiz-theme .text-xs,

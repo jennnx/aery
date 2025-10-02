@@ -1,0 +1,468 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router';
+import { useQuery } from 'convex/react';
+import { ArrowLeft, RefreshCcw } from 'lucide-react';
+import { Button } from '@aery/ui/components/button';
+import { Badge } from '@aery/ui/components/badge';
+import {
+  QuizRenderer,
+  type QuizChatMessage,
+} from '@aery/quiz-ui/components/quiz-renderer';
+import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
+import {
+  DEFAULT_QUIZ_THEME,
+  isQuestionSkippable,
+  validateAnswerForQuestion,
+  NumberInputSchema,
+} from '@aery/types';
+import type { Answer, MultiAnswer, Question } from '@aery/types';
+import type { ChatOption } from '@aery/ui/components/chat-options';
+import { useQuizId } from '@/hooks/use-quiz-id';
+import { useHydrateDraft } from '@/hooks/use-hydrate-draft';
+import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+import { useStorageUrl } from '@/hooks/use-storage-url';
+import { api } from '@aery/backend/_generated/api';
+
+function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
+  return {
+    id: `assistant-${question.id}`,
+    role: 'assistant',
+    content: (
+      <div className="space-y-1">
+        <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
+          {question.prompt}
+        </p>
+        {question.hintText ? (
+          <p className="text-foreground/70 text-sm leading-relaxed">
+            {question.hintText}
+          </p>
+        ) : null}
+      </div>
+    ),
+  };
+}
+
+function formatAnswerForHistory(question: Question, answer: Answer | null) {
+  if (answer === null) {
+    return <span className="text-foreground/60 italic">Skipped</span>;
+  }
+
+  if (question.type === 'single') {
+    if (typeof answer === 'number' || typeof answer === 'string') {
+      return <span>{String(answer)}</span>;
+    }
+    if (Array.isArray(answer)) {
+      return (
+        <span>
+          {answer
+            .map(entry => ('text' in entry ? entry.text : entry.optionId))
+            .join(', ')}
+        </span>
+      );
+    }
+    if ('source' in answer) {
+      if (answer.source === 'custom') {
+        return <span>{answer.text}</span>;
+      }
+      const option = question.options.find(opt => opt.id === answer.optionId);
+      return <span>{option ? option.label : 'Selected option'}</span>;
+    }
+  }
+
+  if (question.type === 'multi') {
+    if (!Array.isArray(answer)) return <span>{String(answer ?? '')}</span>;
+    if (answer.length === 0)
+      return (
+        <span className="text-foreground/60 italic">Nothing selected</span>
+      );
+    return (
+      <div className="space-y-1">
+        {answer.map((entry, idx) => {
+          if (entry.source === 'custom') {
+            return (
+              <div
+                key={`${question.id}-custom-${idx}`}
+                className="flex items-center gap-2"
+              >
+                <span className="bg-foreground/60 h-1.5 w-1.5 rounded-full" />
+                <span>{entry.text}</span>
+              </div>
+            );
+          }
+          const opt = question.options.find(o => o.id === entry.optionId);
+          return (
+            <div key={entry.optionId} className="flex items-center gap-2">
+              <span className="bg-foreground/60 h-1.5 w-1.5 rounded-full" />
+              <span>{opt ? opt.label : 'Selected option'}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (question.type === 'likert' || question.type === 'number') {
+    return <span>{String(answer)}</span>;
+  }
+
+  if (question.type === 'text') {
+    return <span>{String(answer)}</span>;
+  }
+
+  return <span>{String(answer)}</span>;
+}
+
+export default function QuizPreviewPage() {
+  const quizId = useQuizId();
+  useHydrateDraft(quizId);
+
+  const draft = useQuizDraftStore(s => s.draft);
+  const theme = draft?.C.theme ?? DEFAULT_QUIZ_THEME;
+  const logoStorageId = draft?.C.logoStorageId ?? null;
+  const logoUrl = useStorageUrl(logoStorageId);
+  const questions = useMemo(() => (draft?.Q ? [...draft.Q] : []), [draft?.Q]);
+
+  const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
+
+  const [history, setHistory] = useState<Array<QuizChatMessage>>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Array<Answer | null>>([]);
+  const [inputValue, setInputValue] = useState('');
+  const [phase, setPhase] = useState<'inProgress' | 'complete'>('inProgress');
+
+  const introHistory = useCallback((): Array<QuizChatMessage> => {
+    return [
+      {
+        id: 'intro',
+        role: 'assistant',
+        content: (
+          <div className="space-y-1">
+            <p className="text-foreground text-sm font-semibold">
+              Previewing “{quizMeta?.title ?? 'Untitled Quiz'}”.
+            </p>
+            <p className="text-foreground/70 text-xs">
+              This sandbox mirrors the hosted experience; selections here are
+              ephemeral.
+            </p>
+          </div>
+        ),
+      },
+    ];
+  }, [quizMeta?.title]);
+
+  const resetState = useCallback(() => {
+    setHistory(introHistory());
+    setCurrentIndex(0);
+    setInputValue('');
+    setPhase('inProgress');
+    setAnswers(Array.from({ length: questions.length }, () => null));
+  }, [introHistory, questions.length]);
+
+  useEffect(() => {
+    resetState();
+  }, [resetState, quizId]);
+
+useEffect(() => {
+  const hasNoCurrentQuestion = !questions[currentIndex];
+  if (hasNoCurrentQuestion && currentIndex !== 0) {
+    setCurrentIndex(0);
+    setInputValue('');
+  }
+}, [questions, currentIndex]);
+
+  useEffect(() => {
+    const q = questions[currentIndex];
+    if (!q) return;
+    const existing = answers[currentIndex];
+    if (existing === null || existing === undefined) {
+      setInputValue('');
+      return;
+    }
+    if (q.type === 'likert' || q.type === 'number') {
+      setInputValue(String(existing));
+      return;
+    }
+    if (q.type === 'text') {
+      setInputValue(String(existing));
+      return;
+    }
+    if (q.type === 'single') {
+      if (
+        typeof existing === 'object' &&
+        !Array.isArray(existing) &&
+        'source' in existing
+      ) {
+        if (existing.source === 'custom') {
+          setInputValue(existing.text);
+          return;
+        }
+      }
+      setInputValue('');
+      return;
+    }
+    setInputValue('');
+  }, [questions, currentIndex, answers]);
+
+  const question = questions[currentIndex] ?? null;
+  const allowSkip = question ? isQuestionSkippable(question) : false;
+
+  const model = useMemo(() => {
+    if (!question) return null;
+    return buildQuestionRenderModel({
+      question,
+      answer: answers[currentIndex],
+      allowSkip,
+      disabled: phase === 'complete',
+    });
+  }, [question, answers, currentIndex, allowSkip, phase]);
+
+  const appendHistory = useCallback(
+    (q: Question, nextAnswer: Answer | null) => {
+      setHistory(prev => [
+        ...prev,
+        buildQuestionHistoryEntry(q),
+        {
+          id: `user-${q.id}-${Date.now()}`,
+          role: 'user',
+          content: formatAnswerForHistory(q, nextAnswer),
+        },
+      ]);
+    },
+    []
+  );
+
+  const advance = useCallback(
+    (q: Question, nextAnswer: Answer | null) => {
+      appendHistory(q, nextAnswer);
+      setAnswers(prev => {
+        const copy = prev.slice();
+        copy[currentIndex] = nextAnswer;
+        return copy;
+      });
+      const nextIndex = currentIndex + 1;
+      if (nextIndex >= questions.length) {
+        setPhase('complete');
+      } else {
+        setCurrentIndex(nextIndex);
+      }
+      setInputValue('');
+    },
+    [appendHistory, currentIndex, questions.length]
+  );
+
+  const onPick = useCallback(
+    (opt: ChatOption) => {
+      const q = question;
+      if (!q || q.type !== 'single') return;
+      const answer: Answer = { source: 'option', optionId: opt.id };
+      advance(q, answer);
+    },
+    [advance, question]
+  );
+
+  const onToggle = useCallback(
+    (opt: ChatOption) => {
+      const q = question;
+      if (!q || q.type !== 'multi') return;
+      setAnswers(prev => {
+        const copy = prev.slice();
+        const current = Array.isArray(copy[currentIndex])
+          ? ([...copy[currentIndex]] as MultiAnswer)
+          : [];
+        const idx = current.findIndex(
+          entry => entry.source === 'option' && entry.optionId === opt.id
+        );
+        if (idx >= 0) {
+          current.splice(idx, 1);
+        } else {
+          current.push({ source: 'option', optionId: opt.id });
+        }
+        copy[currentIndex] = current.length === 0 ? null : current;
+        return copy;
+      });
+    },
+    [currentIndex, question]
+  );
+
+  const onSubmit = useCallback(() => {
+    const q = question;
+    if (!q) return;
+
+    if (q.type === 'single') {
+      const trimmed = inputValue.trim();
+      if (!q.allowCustomInput || trimmed.length === 0) return;
+      const validation = validateAnswerForQuestion(q, {
+        source: 'custom',
+        text: trimmed,
+      });
+      if (!validation.valid) return;
+      advance(q, validation.normalized);
+      return;
+    }
+
+    if (q.type === 'multi') {
+      const selectedRaw = answers[currentIndex];
+      const selected = selectedRaw === undefined ? null : selectedRaw;
+      const base: Answer | null = Array.isArray(selected)
+        ? (selected.slice() as MultiAnswer)
+        : null;
+      const augmented = (() => {
+        if (!q.allowCustomInput) return base;
+        const trimmed = inputValue.trim();
+        if (trimmed.length === 0) return base;
+        const arr = Array.isArray(base) ? base.slice() : [];
+        arr.push({ source: 'custom', text: trimmed });
+        return arr as Answer;
+      })();
+      
+      // If there's a valid custom input, always use the augmented answer
+      if (q.allowCustomInput && inputValue.trim().length > 0) {
+        const withCustom = validateAnswerForQuestion(q, augmented);
+        if (!withCustom.valid) return;
+        advance(q, withCustom.normalized);
+        return;
+      }
+      
+      // Otherwise, proceed with the regular validation
+      const normalized = validateAnswerForQuestion(q, selected);
+      if (!normalized.valid) return;
+      advance(q, normalized.normalized);
+      return;
+    }
+
+    if (q.type === 'likert' || q.type === 'number') {
+      const trimmed = inputValue.trim();
+      if (trimmed.length === 0) {
+        if (allowSkip) advance(q, null);
+        return;
+      }
+      const parsed = NumberInputSchema.safeParse(trimmed);
+      if (!parsed.success) return;
+      const numeric = Number(parsed.data);
+      if (!Number.isFinite(numeric)) return;
+      const normalized = validateAnswerForQuestion(q, numeric);
+      if (!normalized.valid) return;
+      advance(q, normalized.normalized);
+      return;
+    }
+
+    if (q.type === 'text') {
+      const trimmed = inputValue.trim();
+      if (trimmed.length === 0) {
+        if (allowSkip) advance(q, null);
+        return;
+      }
+      const normalized = validateAnswerForQuestion(q, trimmed);
+      if (!normalized.valid) return;
+      advance(q, normalized.normalized);
+    }
+  }, [question, inputValue, answers, currentIndex, advance, allowSkip]);
+
+  const onSkip = useCallback(() => {
+    const q = question;
+    if (!q) return;
+    if (!allowSkip) return;
+    advance(q, null);
+  }, [question, allowSkip, advance]);
+
+  const completeHistory = useMemo<QuizChatMessage[]>(() => {
+    if (phase !== 'complete') return history;
+    return [
+      ...history,
+      {
+        id: 'result-preview',
+        role: 'assistant' as const,
+        content: (
+          <div className="space-y-2">
+            <p className="text-foreground text-base font-semibold">
+              Results preview coming soon
+            </p>
+            <p className="text-foreground/70 text-sm">
+              We’ll summarise the experience here once the runtime result
+              surface ships.
+            </p>
+          </div>
+        ),
+        assistantLogoSrc: logoUrl ?? undefined,
+      } as QuizChatMessage,
+    ];
+  }, [phase, history, logoUrl]);
+
+  if (!draft) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100">
+        <span className="text-sm text-slate-500">Loading preview…</span>
+      </div>
+    );
+  }
+
+  const surfaceProps = {
+    className: 'mx-auto w-full max-w-3xl',
+  } as const;
+
+  const rendererHistory = phase === 'complete' ? completeHistory : history;
+  const composer = model
+    ? {
+        model,
+        inputValue,
+        onInputChange: setInputValue,
+        onPick,
+        onToggle,
+        onSubmit,
+        onSkip,
+      }
+    : undefined;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-slate-100/80">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-6 py-4 shadow-sm backdrop-blur">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to={`/quiz/${quizId}/edit`} aria-label="Back to editor">
+            <Button variant="ghost" size="sm">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to editor
+            </Button>
+          </Link>
+          <div className="hidden h-4 w-px bg-slate-200 sm:block" />
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-slate-800">
+              {quizMeta?.title ?? 'Untitled Quiz'}
+            </p>
+            <p className="text-xs text-slate-500">
+              Editor preview — tweaks here don’t persist.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline">Preview</Badge>
+          <Button variant="outline" size="sm" onClick={resetState}>
+            <RefreshCcw className="mr-2 h-4 w-4" />
+            Reset
+          </Button>
+        </div>
+      </header>
+      <main className="flex flex-1 items-center justify-center px-4 py-8">
+        {question || phase === 'complete' ? (
+          <QuizRenderer
+            theme={theme}
+            logoUrl={logoUrl ?? undefined}
+            history={rendererHistory}
+            composer={composer}
+            surfaceProps={surfaceProps}
+            surfaceContentClassName="justify-end"
+          />
+        ) : (
+          <div className="flex h-full w-full max-w-2xl flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/80 p-12 text-center shadow-inner">
+            <p className="text-lg font-semibold text-slate-800">
+              Add a question to preview
+            </p>
+            <p className="mt-2 text-sm text-slate-500">
+              Theme tweaks still render here so you can fine tune the look and
+              feel.
+            </p>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

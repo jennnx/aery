@@ -13,153 +13,106 @@ import {
   getCurrentQuestion,
 } from '@/state/use-quiz-runtime';
 import type { Answer, MultiAnswer } from '@aery/types';
-import { QuizSurface } from '@aery/quiz-ui/components/quiz-surface';
-import { QuizThemeProvider } from '@aery/quiz-ui/components/quiz-theme-provider';
-import { ChatMessage } from '@aery/ui/components/chat-message';
+import {
+  QuizRenderer,
+  type QuizChatMessage,
+} from '@aery/quiz-ui/components/quiz-renderer';
 import type { ChatOption } from '@aery/ui/components/chat-options';
 import { ChatThinking } from '@aery/ui/components/chat-thinking';
-import { QuestionComposer } from '@aery/quiz-ui/components/question-composer';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 
 // Helpers
 
 function LoadingSurface() {
   return (
-    <QuizSurface
-      content={
-        <div className="flex-1 space-y-4">
+    <div className="flex min-h-screen items-center justify-center bg-slate-100">
+      <div className="rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-lg backdrop-blur">
+        <div className="flex flex-col items-center gap-4 text-center">
           <ChatThinking />
-          <ChatMessage variant="assistant">Loading quiz…</ChatMessage>
+          <p className="text-sm font-medium text-slate-600">Loading quiz…</p>
         </div>
-      }
-    />
+      </div>
+    </div>
   );
 }
 
 function NotPublishedSurface() {
   return (
-    <QuizSurface
-      content={
-        <div className="space-y-2 p-6">
-          <h1 className="text-xl font-semibold">Not published</h1>
-          <p className="text-muted-foreground text-sm">
-            This quiz is not available.
-          </p>
-        </div>
-      }
-    />
+    <div className="flex min-h-screen items-center justify-center bg-slate-100">
+      <div className="space-y-3 rounded-3xl border border-slate-200 bg-white/90 p-8 text-center shadow-lg backdrop-blur">
+        <h1 className="text-lg font-semibold text-slate-800">Not published</h1>
+        <p className="text-sm text-slate-500">
+          This quiz is not available right now.
+        </p>
+      </div>
+    </div>
   );
 }
 
-function Composer({
-  question,
-  allowSkip,
-  answers,
-  currentIndex,
-  setAnswer,
-  next,
-  logoUrl,
-}: {
-  question: Question;
-  allowSkip: boolean;
-  answers: Array<Answer | null>;
-  currentIndex: number;
-  setAnswer: (index: number, answer: Answer | null) => void;
-  next: () => void;
-  logoUrl?: string;
-}) {
-  const [inputRaw, setInputRaw] = React.useState<string>('');
+function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
+  return {
+    id: `assistant-${question.id}`,
+    role: 'assistant',
+    content: (
+      <div className="space-y-1">
+        <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
+          {question.prompt}
+        </p>
+        {question.hintText ? (
+          <p className="text-foreground/70 text-sm leading-relaxed">
+            {question.hintText}
+          </p>
+        ) : null}
+      </div>
+    ),
+  };
+}
 
-  React.useEffect(() => {
+function formatAnswerForHistory(question: Question, answer: Answer | null) {
+  if (answer === null) {
+    return <span className="text-foreground/60 italic">Skipped</span>;
+  }
+  if (question.type === 'single') {
     if (
-      question.type === 'text' ||
-      question.type === 'number' ||
-      question.type === 'likert'
+      typeof answer === 'object' &&
+      !Array.isArray(answer) &&
+      'source' in answer
     ) {
-      const existing = answers[currentIndex];
-      setInputRaw(
-        existing === null || existing === undefined ? '' : String(existing)
+      if (answer.source === 'custom') return <span>{answer.text}</span>;
+      const option = question.options.find(opt => opt.id === answer.optionId);
+      return <span>{option ? option.label : 'Selected option'}</span>;
+    }
+    return <span>{String(answer)}</span>;
+  }
+  if (question.type === 'multi') {
+    if (!Array.isArray(answer)) return <span>{String(answer)}</span>;
+    if (answer.length === 0)
+      return (
+        <span className="text-foreground/60 italic">Nothing selected</span>
       );
-    } else {
-      setInputRaw('');
-    }
-  }, [question, answers, currentIndex]);
-
-  const model = React.useMemo(
-    () =>
-      buildQuestionRenderModel({
-        question,
-        answer: answers[currentIndex],
-        allowSkip,
-        disabled: false,
-      }),
-    [question, answers, currentIndex, allowSkip]
-  );
-
-  const onPick = (opt: ChatOption) => {
-    if (question.type === 'single') {
-      const ans = { source: 'option', optionId: opt.id } as const;
-      setAnswer(currentIndex, ans);
-      next();
-    }
-  };
-
-  const onToggle = (opt: ChatOption) => {
-    if (question.type !== 'multi') return;
-    const current = answers[currentIndex];
-    const selectedArr: MultiAnswer = Array.isArray(current) ? current : [];
-    const exists = selectedArr.some(
-      e => e.source === 'option' && e.optionId === opt.id
+    return (
+      <div className="space-y-1">
+        {answer.map((entry, idx) => {
+          if (entry.source === 'custom') {
+            return (
+              <div key={`custom-${idx}`} className="flex items-center gap-2">
+                <span className="bg-foreground/60 h-1.5 w-1.5 rounded-full" />
+                <span>{entry.text}</span>
+              </div>
+            );
+          }
+          const opt = question.options.find(o => o.id === entry.optionId);
+          return (
+            <div key={entry.optionId} className="flex items-center gap-2">
+              <span className="bg-foreground/60 h-1.5 w-1.5 rounded-full" />
+              <span>{opt ? opt.label : 'Selected option'}</span>
+            </div>
+          );
+        })}
+      </div>
     );
-    const nextArr: MultiAnswer = exists
-      ? (selectedArr.filter(
-          e => !(e.source === 'option' && e.optionId === opt.id)
-        ) as MultiAnswer)
-      : [...selectedArr, { source: 'option' as const, optionId: opt.id }];
-    setAnswer(currentIndex, nextArr.length === 0 ? null : nextArr);
-  };
-
-  const onSubmit = () => {
-    if (question.type === 'text') {
-      const value = inputRaw.length === 0 ? null : inputRaw;
-      if (value === null) {
-        if (allowSkip) next();
-        return;
-      }
-      const result = validateAnswerForQuestion(question, value);
-      if (!result.valid) return;
-      setAnswer(currentIndex, result.normalized);
-      next();
-      return;
-    }
-    if (question.type === 'number' || question.type === 'likert') {
-      if (inputRaw.trim() === '') {
-        if (allowSkip) next();
-        return;
-      }
-      const parsed = NumberInputSchema.safeParse(inputRaw);
-      if (!parsed.success) return;
-      const value = parsed.data;
-      if (!(typeof value === 'number' && isFinite(value))) return;
-      const result = validateAnswerForQuestion(question, value);
-      if (!result.valid) return;
-      setAnswer(currentIndex, result.normalized);
-      next();
-    }
-  };
-
-  return (
-    <QuestionComposer
-      model={model}
-      logoUrl={logoUrl}
-      inputValue={inputRaw}
-      onPick={onPick}
-      onToggle={onToggle}
-      onInputChange={setInputRaw}
-      onSubmit={onSubmit}
-      onSkip={next}
-    />
-  );
+  }
+  return <span>{String(answer)}</span>;
 }
 
 function InProgressSurface({
@@ -178,25 +131,157 @@ function InProgressSurface({
   next: () => void;
 }) {
   const q = getCurrentQuestion(payload, currentIndex);
-  if (!q) return null;
-  const allowSkip = isQuestionSkippable(q);
+  const [inputRaw, setInputRaw] = React.useState('');
+
+  React.useEffect(() => {
+    if (!q) return;
+    const existing = answers[currentIndex];
+    if (existing === null || existing === undefined) {
+      setInputRaw('');
+      return;
+    }
+    if (q.type === 'text' || q.type === 'likert' || q.type === 'number') {
+      setInputRaw(String(existing));
+      return;
+    }
+    if (
+      q.type === 'single' &&
+      typeof existing === 'object' &&
+      !Array.isArray(existing)
+    ) {
+      if (existing.source === 'custom') {
+        setInputRaw(existing.text);
+        return;
+      }
+    }
+    setInputRaw('');
+  }, [q, answers, currentIndex]);
+
+  const allowSkip = q ? isQuestionSkippable(q) : false;
+
+  const model = React.useMemo(() => {
+    if (!q) return null;
+    return buildQuestionRenderModel({
+      question: q,
+      answer: answers[currentIndex],
+      allowSkip,
+      disabled: false,
+    });
+  }, [q, answers, currentIndex, allowSkip]);
+
+  const history = React.useMemo(() => {
+    const items: Array<QuizChatMessage> = [];
+    for (let i = 0; i < currentIndex; i += 1) {
+      const answeredQuestion = payload.Q[i];
+      if (!answeredQuestion) continue;
+      items.push(buildQuestionHistoryEntry(answeredQuestion));
+      const answerValue = answers[i];
+      let recordedAnswer: Answer | null = null;
+      if (answerValue !== undefined) {
+        recordedAnswer = answerValue;
+      }
+      items.push({
+        id: `user-${answeredQuestion.id}`,
+        role: 'user',
+        content: formatAnswerForHistory(answeredQuestion, recordedAnswer),
+      });
+    }
+    return items;
+  }, [answers, currentIndex, payload.Q]);
+
+  const onPick = React.useCallback(
+    (opt: ChatOption) => {
+      if (!q || q.type !== 'single') return;
+      setAnswer(currentIndex, { source: 'option', optionId: opt.id });
+      next();
+    },
+    [q, currentIndex, setAnswer, next]
+  );
+
+  const onToggle = React.useCallback(
+    (opt: ChatOption) => {
+      if (!q || q.type !== 'multi') return;
+      const current = answers[currentIndex];
+      const selectedArr: MultiAnswer = Array.isArray(current)
+        ? [...current]
+        : [];
+      const exists = selectedArr.some(
+        e => e.source === 'option' && e.optionId === opt.id
+      );
+      const nextArr: MultiAnswer = exists
+        ? (selectedArr.filter(
+            e => !(e.source === 'option' && e.optionId === opt.id)
+          ) as MultiAnswer)
+        : [...selectedArr, { source: 'option' as const, optionId: opt.id }];
+      setAnswer(currentIndex, nextArr.length === 0 ? null : nextArr);
+    },
+    [q, currentIndex, setAnswer, answers]
+  );
+
+  const onSubmit = React.useCallback(() => {
+    if (!q) return;
+    if (q.type === 'text') {
+      const value = inputRaw.trim();
+      if (value.length === 0) {
+        if (allowSkip) next();
+        return;
+      }
+      const result = validateAnswerForQuestion(q, value);
+      if (!result.valid) return;
+      setAnswer(currentIndex, result.normalized);
+      next();
+      return;
+    }
+    if (q.type === 'number' || q.type === 'likert') {
+      if (inputRaw.trim() === '') {
+        if (allowSkip) next();
+        return;
+      }
+      const parsed = NumberInputSchema.safeParse(inputRaw);
+      if (!parsed.success) return;
+      const value = parsed.data;
+      if (!(typeof value === 'number' && isFinite(value))) return;
+      const result = validateAnswerForQuestion(q, value);
+      if (!result.valid) return;
+      setAnswer(currentIndex, result.normalized);
+      next();
+      return;
+    }
+    if (q.type === 'multi') {
+      const currentValue = answers[currentIndex];
+      const current = currentValue === undefined ? null : currentValue;
+      const validation = validateAnswerForQuestion(q, current);
+      if (!validation.valid) return;
+      setAnswer(currentIndex, validation.normalized);
+      next();
+    }
+  }, [q, inputRaw, allowSkip, next, setAnswer, currentIndex, answers]);
+
+  const onSkip = React.useCallback(() => {
+    if (!q || !allowSkip) return;
+    setAnswer(currentIndex, null);
+    next();
+  }, [q, allowSkip, setAnswer, currentIndex, next]);
+
+  if (!q || !model) return null;
+
   return (
-    <QuizThemeProvider theme={payload.C.theme}>
-      <QuizSurface
-        className="px-4 py-8"
-        content={
-          <Composer
-            question={q}
-            allowSkip={allowSkip}
-            answers={answers}
-            currentIndex={currentIndex}
-            setAnswer={setAnswer}
-            next={next}
-            logoUrl={logoUrl}
-          />
-        }
-      />
-    </QuizThemeProvider>
+    <QuizRenderer
+      theme={payload.C.theme}
+      logoUrl={logoUrl}
+      history={history}
+      composer={{
+        model,
+        inputValue: inputRaw,
+        onInputChange: setInputRaw,
+        onPick,
+        onToggle,
+        onSubmit,
+        onSkip,
+      }}
+      surfaceProps={{ className: 'h-full w-full' }}
+      surfaceContentClassName="justify-end"
+    />
   );
 }
 
@@ -248,9 +333,55 @@ export default function RuntimeQuiz() {
     );
   }
 
-  if (phase === 'result') {
-    // TODO: Implement result surface
-    return <div>unimplemented</div>;
+  if (phase === 'result' && payload) {
+    const transcript: Array<QuizChatMessage> = [];
+    payload.Q.forEach((question, index) => {
+      transcript.push(buildQuestionHistoryEntry(question));
+      const answerValue = answers[index];
+      let recordedAnswer: Answer | null = null;
+      if (answerValue !== undefined) {
+        recordedAnswer = answerValue;
+      }
+      transcript.push({
+        id: `user-${question.id}`,
+        role: 'user',
+        content: formatAnswerForHistory(question, recordedAnswer),
+      });
+    });
+    const history: Array<QuizChatMessage> = [
+      ...transcript,
+      {
+        id: 'results-coming-soon',
+        role: 'assistant',
+        assistantLogoSrc: data.logoUrl ?? undefined,
+        content: (
+          <div className="space-y-2">
+            <p className="text-foreground text-base font-semibold">
+              Thanks for completing the quiz!
+            </p>
+            <p className="text-foreground/70 text-sm">
+              Dynamic result rendering is shipping soon. In production we’ll
+              synthesise your answers into a tailored outcome here.
+            </p>
+          </div>
+        ),
+      },
+    ];
+    return (
+      <div className="flex h-screen min-h-screen items-center justify-center">
+        <div className="h-screen lg:h-[85dvh] xl:h-[75dvh]">
+          <div className="h-full">
+            <QuizRenderer
+              theme={payload.C.theme}
+              logoUrl={data.logoUrl ?? undefined}
+              history={history}
+              surfaceProps={{ className: 'h-full w-full' }}
+              surfaceContentClassName="justify-end"
+            />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   // const welcome = payload?.C?.welcome;

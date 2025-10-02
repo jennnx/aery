@@ -29,18 +29,32 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
     ref
   ) => {
     return (
-      <ChatContainer ref={ref} {...containerProps}>
-        {content ? (
-          <div
-            className={cn(
-              scrollContent ? 'flex flex-1 overflow-y-auto' : undefined,
-              contentClassName
-            )}
-          >
-            {content}
-          </div>
-        ) : null}
-        {children}
+      <ChatContainer
+        ref={ref}
+        {...containerProps}
+        className={cn(
+          'relative px-3 py-4 sm:px-6 sm:py-8',
+          containerProps.className
+        )}
+      >
+        <div className="border-border/40 bg-card/70 relative flex h-full w-full flex-col overflow-hidden rounded-[32px] border shadow-[0px_24px_80px_rgba(15,23,42,0.08)] backdrop-blur">
+          {content ? (
+            <div
+              className={cn(
+                'flex flex-1 flex-col px-4 py-6 sm:px-8 sm:py-10',
+                scrollContent ? 'overflow-y-auto' : undefined,
+                contentClassName
+              )}
+            >
+              {content}
+            </div>
+          ) : null}
+          {children ? (
+            <div className="border-border/40 bg-background/60 border-t px-4 py-6 sm:px-8">
+              {children}
+            </div>
+          ) : null}
+        </div>
       </ChatContainer>
     );
   }

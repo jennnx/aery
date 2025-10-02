@@ -116,10 +116,12 @@ export default function TopFloatingBar({
 
         <Card className="border-0 bg-white/95 px-4 py-2 shadow-lg backdrop-blur">
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" aria-label="Preview">
-              <Eye className="h-4 w-4" />
-              Preview
-            </Button>
+            <Link to={`/quiz/${quizId}/preview`} aria-label="Open preview">
+              <Button variant="outline" size="sm" className="gap-2">
+                <Eye className="h-4 w-4" />
+                Preview
+              </Button>
+            </Link>
             <Button
               size="sm"
               onClick={onPublishClick}

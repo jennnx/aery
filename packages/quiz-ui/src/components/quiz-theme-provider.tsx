@@ -38,19 +38,28 @@ export function QuizThemeProvider({
 }: QuizThemeProviderProps) {
   const radius = computeRadiusPx(theme.radius);
   const fontScale = computeFontScale(theme.fontScale);
+  const borderColor = `color-mix(in oklab, ${theme.textColor} 18%, ${theme.backgroundColor} 82%)`;
+  const mutedBackground =
+    theme.messageBackgroundColor ??
+    `color-mix(in oklab, ${theme.backgroundColor} 92%, white 8%)`;
 
   const style: React.CSSProperties = {
     // Scoped Tailwind design tokens
     ['--background' as never]: theme.backgroundColor,
     ['--foreground' as never]: theme.textColor,
     ['--muted-foreground' as never]: theme.textColor,
+    ['--muted' as never]: mutedBackground,
     ['--primary' as never]: theme.primaryColor,
     ['--primary-foreground' as never]:
       theme.primaryForegroundColor ?? '#ffffff',
+    ['--secondary' as never]: mutedBackground,
+    ['--secondary-foreground' as never]: theme.textColor,
     ['--card' as never]:
       theme.messageBackgroundColor ??
       'color-mix(in oklab, var(--background), black 3%)',
     ['--card-foreground' as never]: theme.textColor,
+    ['--border' as never]: borderColor,
+    ['--ring' as never]: theme.primaryColor,
     ['--radius' as never]: radius,
     fontFamily: theme.fontFamily,
     fontSize: `calc(1rem * ${fontScale})`,

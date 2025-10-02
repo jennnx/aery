@@ -93,12 +93,10 @@ export function renderAssistantMultipleChoiceToolPart<TOOLS extends UITools>(
             options={opts}
             disabled={o.disabled}
             className="ml-11 max-w-[90%]"
-            onOptionClick={optionId => {
-              const chosen =
-                opts.find(x => x.id === optionId)?.label ?? optionId;
+            onOptionClick={option => {
               o.onMultipleChoiceSelect?.({
                 toolCallId: callId,
-                optionLabel: chosen,
+                optionLabel: option.label,
               });
             }}
           />

@@ -20,19 +20,27 @@ export const UserMessage: React.FC<UserMessageProps> = ({
   message,
   messageClassName,
   messageContentClassName,
-}) => {
-  // User message: no avatar
-  return (
-    <MessageComponent
-      from="user"
-      className={cn('justify-end', messageClassName)}
+}) => (
+  <MessageComponent
+    from="user"
+    className={cn(
+      'px-2 sm:px-4',
+      messageClassName,
+      'justify-end [&_div]:max-w-[min(90%,32rem)]'
+    )}
+  >
+    <MessageContent
+      variant="contained"
+      className={cn(
+        'bg-primary text-primary-foreground shadow-primary/20 rounded-2xl shadow-lg',
+        'px-4 py-3 text-[0.95rem] leading-relaxed sm:px-5 sm:py-3.5',
+        messageContentClassName
+      )}
     >
-      <MessageContent className={messageContentClassName}>
-        {message}
-      </MessageContent>
-    </MessageComponent>
-  );
-};
+      {message}
+    </MessageContent>
+  </MessageComponent>
+);
 
 export const AssistantMessage: React.FC<
   CommonMessageProps & { avatarLayoutId?: string }
@@ -43,11 +51,10 @@ export const AssistantMessage: React.FC<
   assistantLogoSrc,
   avatarLayoutId,
 }) => {
-  // Assistant message: show avatar
   const avatarProps = {
-    alt: 'cat-avatar',
+    alt: 'Assistant avatar',
     src: assistantLogoSrc ?? '/aery_logo.webp',
-    className: 'h-8 w-auto',
+    className: 'h-9 w-auto drop-shadow-sm',
     'aria-hidden': 'true' as const,
     draggable: 'false' as const,
   };
@@ -55,14 +62,25 @@ export const AssistantMessage: React.FC<
   return (
     <MessageComponent
       from="assistant"
-      className={cn(messageClassName, 'items-start justify-start gap-4')}
+      className={cn(
+        'items-start justify-start gap-3 px-2 sm:gap-4 sm:px-4',
+        '[&_div]:max-w-[min(95%,38rem)]',
+        messageClassName
+      )}
     >
       {avatarLayoutId ? (
         <motion.img {...avatarProps} layoutId={avatarLayoutId} />
       ) : (
         <img {...avatarProps} />
       )}
-      <MessageContent className={cn(messageContentClassName)} variant="flat">
+      <MessageContent
+        className={cn(
+          'border-border/40 bg-card/80 w-full rounded-3xl border px-4 py-3 text-[0.95rem] leading-relaxed shadow-sm backdrop-blur',
+          'sm:px-5 sm:py-4',
+          messageContentClassName
+        )}
+        variant="flat"
+      >
         {typeof message === 'string' || typeof message === 'number' ? (
           <Response>
             {typeof message === 'number' ? message.toString() : message}
