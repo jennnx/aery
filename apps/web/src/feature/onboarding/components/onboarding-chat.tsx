@@ -25,10 +25,8 @@ import { confirmOnboardingQuizTool } from '@aery/ai';
 import type { Id } from '@aery/backend/_generated/dataModel';
 
 export type OnboardingLoadingStatePayload = {
-  confirmToolCallId: string;
-  confirmInput: InferUITool<typeof confirmOnboardingQuizTool>['input'];
   researchJobId: Id<'_scheduled_functions'> | null;
-  specialRequestRecap: string | null;
+  specialRequests: string;
 };
 
 export const ONBOARDING_LOADING_STATE_KEY = 'aery:onboarding-loading-state';
@@ -45,8 +43,8 @@ export function OnboardingChat() {
     sendMessage,
     ready,
     status,
-    latestResearchJobId,
-    specialRequestRecap,
+    businessProfilingJobId,
+    specialRequests,
   } = useOnboardingChat({
     activeBusinessProfileId,
   });
@@ -67,19 +65,15 @@ export function OnboardingChat() {
     promptInputRef.current?.focus();
   }, [confirming, inputValue, ready, sendMessage]);
 
+  // Starts the quiz generation async job and redirects to the loading screen.
   const handleConfirm = useCallback(
-    (
-      toolCallId: string,
-      input: InferUITool<typeof confirmOnboardingQuizTool>['input']
-    ) => {
+    (input: InferUITool<typeof confirmOnboardingQuizTool>['input']) => {
       if (confirming) return;
       setConfirming(true);
 
       const payload: OnboardingLoadingStatePayload = {
-        confirmToolCallId: toolCallId,
-        confirmInput: input,
-        researchJobId: latestResearchJobId ?? null,
-        specialRequestRecap: input.recap ?? specialRequestRecap ?? null,
+        researchJobId: businessProfilingJobId ?? null,
+        specialRequests: input.specialRequests ?? specialRequests,
       };
 
       try {
@@ -95,7 +89,7 @@ export function OnboardingChat() {
         state: payload,
       });
     },
-    [confirming, latestResearchJobId, navigate, specialRequestRecap]
+    [confirming, businessProfilingJobId, navigate, specialRequests]
   );
 
   return (
@@ -113,7 +107,7 @@ export function OnboardingChat() {
               renderMessage(message, {
                 assistantLogoSrc: '/aery_logo.webp',
                 messageContentClassName: 'mt-1',
-                onConfirm: handleConfirm,
+                onConfirmOnboardingGenerateQuiz: handleConfirm,
                 disabled: confirming,
               })
             )}

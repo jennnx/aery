@@ -620,3 +620,25 @@ export const updateQuizTitle = zMutation({
     return { ok: true as const };
   },
 });
+
+// Internal mutation for updating quiz title/purpose (used by generation actions)
+export const internalUpdateQuizTitle = internalMutation({
+  args: {
+    userId: v.string(),
+    quizId: v.id('quizzes'),
+    title: v.string(),
+    purpose: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== args.userId) {
+      throw new Error('Quiz not found or unauthorized');
+    }
+    await ctx.db.patch(args.quizId, {
+      title: args.title,
+      purpose: args.purpose,
+    });
+    return null;
+  },
+});

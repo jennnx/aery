@@ -20,11 +20,7 @@ export const startResearchSilentlyTool = tool({
   inputSchema: z.object({
     businessName: z.string().describe('The name of the business.'),
     summary: z.string().describe('One-sentence summary of the business.'),
-    normalizedUrl: z
-      .union([z.string(), z.null()])
-      .describe(
-        'Fully valid URL of the business when available (e.g. https://www.google.com).'
-      ),
+    normalizedUrl: z.string().describe('Fully valid URL of the business.'),
     category: businessCategories,
   }),
   outputSchema: z.object({

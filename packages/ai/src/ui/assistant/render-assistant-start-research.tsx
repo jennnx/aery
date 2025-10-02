@@ -90,7 +90,7 @@ type AssistantStartResearchToolPartProps<TOOLS extends UITools> = {
   message: UIMessage<unknown, never, TOOLS>;
   part: UIMessagePart<never, TOOLS>;
   index: number;
-  options: AssistantStartResearchRenderOptions;
+  options?: AssistantStartResearchRenderOptions;
 };
 
 function AssistantStartResearchToolPart<TOOLS extends UITools>({
@@ -106,14 +106,14 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
   const [jobId, setJobId] = useState<JobId | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const jobStatus = jobId ? options.getJobStatus?.(jobId) : undefined;
+  const jobStatus = jobId ? options?.getJobStatus?.(jobId) : undefined;
 
   // When job completes, call addToolResult
   useEffect(() => {
     if (!jobId || !jobStatus) return;
 
     if (jobStatus === 'success') {
-      options.addToolResult?.({
+      options?.addToolResult?.({
         tool: 'startResearchTool',
         toolCallId: part.toolCallId,
         output: {
@@ -122,7 +122,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
         },
       });
     } else if (jobStatus === 'failed' || jobStatus === 'canceled') {
-      options.addToolResult?.({
+      options?.addToolResult?.({
         tool: 'startResearchTool',
         toolCallId: part.toolCallId,
         output: {
@@ -141,9 +141,9 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
     return (
       <AssistantMessage
         key={`${message.id}-sr-loading-${index}`}
-        messageContentClassName={options.messageContentClassName ?? 'mt-1'}
+        messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
         message={<Loader variant="text-shimmer" text="Thinking" />}
-        assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
+        assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
       />
     );
   }
@@ -154,9 +154,9 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
       return (
         <div key={`${message.id}-sr-${index}`}>
           <AssistantMessage
-            messageContentClassName={options.messageContentClassName ?? 'mt-1'}
+            messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
             message={input.messageToUser}
-            assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
+            assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
           />
           <div className="mt-2 ml-11">
             <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-3">
@@ -173,14 +173,14 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
       return (
         <div key={`${message.id}-sr-${index}`}>
           <AssistantMessage
-            messageContentClassName={options.messageContentClassName ?? 'mt-1'}
+            messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
             message={input.messageToUser}
-            assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
+            assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
           />
           <div className="mt-2 ml-11">
             <Button
               variant="default"
-              onClick={() => options.onGoToNewProfile?.()}
+              onClick={() => options?.onGoToNewProfile?.()}
             >
               Go to new profile
             </Button>
@@ -194,9 +194,9 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
       return (
         <div key={`${message.id}-sr-${index}`}>
           <AssistantMessage
-            messageContentClassName={options.messageContentClassName ?? 'mt-1'}
+            messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
             message={input.messageToUser}
-            assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
+            assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
           />
           <ResearchStartedLoading businessName={input.businessName} />
         </div>
@@ -208,9 +208,9 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
       return (
         <div key={`${message.id}-sr-${index}`}>
           <AssistantMessage
-            messageContentClassName={options.messageContentClassName ?? 'mt-1'}
+            messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
             message={input.messageToUser}
-            assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
+            assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
           />
           <div className="mt-2 ml-11">
             <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-3">
@@ -230,13 +230,13 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
     return (
       <div key={`${message.id}-sr-${index}`}>
         <AssistantMessage
-          messageContentClassName={options.messageContentClassName ?? 'mt-1'}
+          messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
           message={input.messageToUser}
-          assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
+          assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
         />
         <StartResearchButton
           input={input}
-          onStartResearch={options.onStartResearch}
+          onStartResearch={options?.onStartResearch}
           onResearchStarted={setJobId}
           onError={setError}
         />
@@ -268,7 +268,7 @@ export function renderAssistantStartResearchToolPart<TOOLS extends UITools>(
   message: UIMessage<unknown, never, TOOLS>,
   part: UIMessagePart<never, TOOLS>,
   index: number,
-  options: AssistantStartResearchRenderOptions
+  options?: AssistantStartResearchRenderOptions
 ): ReactNode {
   return (
     <AssistantStartResearchToolPart

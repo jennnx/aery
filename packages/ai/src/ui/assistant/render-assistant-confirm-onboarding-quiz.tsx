@@ -11,8 +11,7 @@ import {
 export type AssistantConfirmOnboardingQuizRenderOptions = {
   assistantLogoSrc?: string;
   messageContentClassName?: string;
-  onConfirm?: (
-    toolCallId: string,
+  onConfirmOnboardingGenerateQuiz?: (
     input: InferUITool<typeof confirmOnboardingQuizTool>['input']
   ) => void;
   disabled?: boolean;
@@ -53,16 +52,11 @@ export function renderAssistantConfirmOnboardingQuizPart<TOOLS extends UITools>(
           messageContentClassName={contentClass}
           message={data.shortMessage}
         />
-        {data.recap ? (
-          <div className="border-border/60 bg-muted/60 text-muted-foreground mt-2 ml-11 rounded-md border px-4 py-3 text-sm">
-            {data.recap}
-          </div>
-        ) : null}
         <div className="mt-3 ml-11">
           <Button
             type="button"
             size="lg"
-            onClick={() => options?.onConfirm?.(part.toolCallId, data)}
+            onClick={() => options?.onConfirmOnboardingGenerateQuiz?.(data)}
             disabled={options?.disabled === true}
             className="rounded-full"
           >

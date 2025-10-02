@@ -19,11 +19,10 @@ export const confirmOnboardingQuizTool = tool({
       .describe(
         'Brief prompt shown above the confirmation button (e.g. “Got it. Ready to start the quiz?”).'
       ),
-    recap: z
+    specialRequests: z
       .string()
-      .optional()
       .describe(
-        'Optional quick recap of special requests that will be shown alongside the CTA.'
+        'Any special requests the user has made for the quiz generation.'
       ),
   }),
   outputSchema: z.object({

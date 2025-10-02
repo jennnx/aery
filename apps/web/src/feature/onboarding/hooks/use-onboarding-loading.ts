@@ -1,130 +1,133 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+/**
+ * Orchestrates the onboarding loading flow as a state machine:
+ *
+ * idle → researching → launching-quiz → generating-quiz → marking-complete → complete
+ *                                                                          ↓
+ *                                                                        error
+ *
+ * The flow is sequential: research must complete before quiz creation starts.
+ * All polling logic is delegated to separate hooks in use-job-status.ts
+ */
+import { useEffect, useReducer, useRef } from 'react';
+import { useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import {
   ONBOARDING_LOADING_STATE_KEY,
   type OnboardingLoadingStatePayload,
 } from '@/feature/onboarding/components/onboarding-chat';
-
-export type TaskStatus =
-  | 'idle'
-  | 'pending'
-  | 'inProgress'
-  | 'success'
-  | 'failed';
-
-type ResearchStatusResponse = {
-  state:
-    | 'pending'
-    | 'inProgress'
-    | 'success'
-    | 'failed'
-    | 'canceled'
-    | 'unknown';
-  completedAt: number | null;
-};
-
-type QuizStatusResponse = {
-  state: 'idle' | 'pending' | 'inProgress' | 'success' | 'failed' | 'canceled';
-  jobId: Id<'_scheduled_functions'> | null;
-};
+import {
+  useResearchJobStatus,
+  useQuizCreationStatus,
+  type TaskDisplayState,
+} from './use-job-status';
 
 type UseOnboardingLoadingOptions = {
   payload: OnboardingLoadingStatePayload | null;
   activeBusinessProfileId: Id<'businessProfiles'> | null;
 };
 
-const mapResearchState = (
-  response: ResearchStatusResponse | undefined,
-  hasJob: boolean
-): TaskStatus => {
-  if (!hasJob) return 'success';
-  if (!response) return 'pending';
-  switch (response.state) {
-    case 'pending':
-      return 'pending';
-    case 'inProgress':
-      return 'inProgress';
-    case 'success':
-      return 'success';
-    default:
-      return 'failed';
-  }
-};
+// ============================================================================
+// STATE MACHINE
+// ============================================================================
 
-const mapQuizState = (response: QuizStatusResponse | undefined): TaskStatus => {
-  if (!response) return 'inProgress';
-  switch (response.state) {
-    case 'idle':
-    case 'pending':
-      return 'pending';
-    case 'inProgress':
-      return 'inProgress';
-    case 'success':
-      return 'success';
-    case 'failed':
-    case 'canceled':
+type OnboardingState =
+  | { phase: 'idle' }
+  | { phase: 'researching' }
+  | { phase: 'launching-quiz' }
+  | { phase: 'generating-quiz'; quizId: Id<'quizzes'> }
+  | { phase: 'marking-complete'; quizId: Id<'quizzes'> }
+  | { phase: 'complete'; quizId: Id<'quizzes'>; dialogVisible: boolean }
+  | { phase: 'error'; error: string; quizId: Id<'quizzes'> | null };
+
+type OnboardingAction =
+  | { type: 'RESET' }
+  | { type: 'RESEARCH_COMPLETE' }
+  | { type: 'QUIZ_LAUNCHED'; quizId: Id<'quizzes'> }
+  | { type: 'QUIZ_LAUNCH_FAILED'; error: string }
+  | { type: 'QUIZ_COMPLETE' }
+  | { type: 'COMPLETION_MARKED' }
+  | { type: 'COMPLETION_FAILED'; error: string }
+  | { type: 'SHOW_DIALOG' }
+  | { type: 'HIDE_DIALOG' };
+
+function onboardingReducer(
+  state: OnboardingState,
+  action: OnboardingAction
+): OnboardingState {
+  switch (action.type) {
+    case 'RESET':
+      return { phase: 'idle' };
+
+    case 'RESEARCH_COMPLETE':
+      if (state.phase === 'researching' || state.phase === 'idle') {
+        return { phase: 'launching-quiz' };
+      }
+      return state;
+
+    case 'QUIZ_LAUNCHED':
+      if (state.phase === 'launching-quiz') {
+        return { phase: 'generating-quiz', quizId: action.quizId };
+      }
+      return state;
+
+    case 'QUIZ_LAUNCH_FAILED':
+      return { phase: 'error', error: action.error, quizId: null };
+
+    case 'QUIZ_COMPLETE':
+      if (state.phase === 'generating-quiz') {
+        return { phase: 'marking-complete', quizId: state.quizId };
+      }
+      return state;
+
+    case 'COMPLETION_MARKED':
+      if (state.phase === 'marking-complete') {
+        return { phase: 'complete', quizId: state.quizId, dialogVisible: true };
+      }
+      return state;
+
+    case 'COMPLETION_FAILED':
+      if (state.phase === 'marking-complete') {
+        // Allow retry by going back to marking-complete
+        return {
+          phase: 'error',
+          error: action.error,
+          quizId: state.quizId,
+        };
+      }
+      return state;
+
+    case 'SHOW_DIALOG':
+      if (state.phase === 'complete') {
+        return { ...state, dialogVisible: true };
+      }
+      return state;
+
+    case 'HIDE_DIALOG':
+      if (state.phase === 'complete') {
+        return { ...state, dialogVisible: false };
+      }
+      return state;
+
     default:
-      return 'failed';
+      return state;
   }
-};
+}
 
 export function useOnboardingLoading({
   payload,
   activeBusinessProfileId,
 }: UseOnboardingLoadingOptions) {
+  // ============================================================================
+  // STATE MACHINE REDUCER
+  // ============================================================================
   const researchJobId = payload?.researchJobId ?? null;
-  const confirmKey = payload?.confirmToolCallId ?? null;
-  const hasPayload = Boolean(payload);
-  const [researchStatus, setResearchStatus] = useState<TaskStatus>(
-    researchJobId ? 'pending' : payload ? 'success' : 'idle'
-  );
-  const [quizStatus, setQuizStatus] = useState<TaskStatus>('idle');
-  const [quizId, setQuizId] = useState<Id<'quizzes'> | null>(null);
-  const [completionVisible, setCompletionVisible] = useState(false);
-  const [onboardingMarked, setOnboardingMarked] = useState(false);
+  const initialPhase = researchJobId ? 'researching' : 'launching-quiz';
+  const [state, dispatch] = useReducer(onboardingReducer, {
+    phase: initialPhase,
+  });
 
-  const hasLaunchRef = useRef(false);
   const isMountedRef = useRef(true);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    // Reset local state when a different confirmation payload arrives.
-    hasLaunchRef.current = false;
-    setQuizId(null);
-    setQuizStatus('idle');
-    setCompletionVisible(false);
-    setOnboardingMarked(false);
-    setResearchStatus(
-      researchJobId ? 'pending' : hasPayload ? 'success' : 'idle'
-    );
-  }, [confirmKey, researchJobId, hasPayload]);
-
-  const researchQueryRaw = useQuery(
-    api.onboarding.queries.getProfilingJobStatus,
-    researchJobId ? { jobId: researchJobId } : 'skip'
-  ) as ResearchStatusResponse | undefined;
-  const researchQuery = researchJobId ? researchQueryRaw : undefined;
-
-  useEffect(() => {
-    if (!payload) {
-      setResearchStatus('idle');
-      return;
-    }
-    if (!researchJobId) {
-      setResearchStatus(prev => (prev === 'success' ? prev : 'success'));
-      return;
-    }
-    const mapped = mapResearchState(researchQuery, true);
-    setResearchStatus(prev => (prev === mapped ? prev : mapped));
-  }, [payload, researchJobId, researchQuery]);
 
   const startOnboardingQuiz = useMutation(
     api.onboarding.mutations.startOnboardingQuiz
@@ -133,85 +136,164 @@ export function useOnboardingLoading({
     api.users.mutations.completeOnboarding
   );
 
+  // ============================================================================
+  // LIFECYCLE: Track component unmount
+  // ============================================================================
   useEffect(() => {
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  // ============================================================================
+  // STEP 1: Poll research job status and transition when complete
+  // ============================================================================
+  const researchJobDisplayState = useResearchJobStatus(researchJobId);
+
+  useEffect(() => {
+    if (!payload) return;
+    if (
+      (state.phase === 'researching' || state.phase === 'idle') &&
+      researchJobDisplayState === 'complete'
+    ) {
+      dispatch({ type: 'RESEARCH_COMPLETE' });
+    }
+  }, [payload, state.phase, researchJobDisplayState]);
+
+  // ============================================================================
+  // STEP 2: Launch quiz creation mutation when in launching-quiz phase
+  // ============================================================================
+  useEffect(() => {
+    if (state.phase !== 'launching-quiz') return;
     if (!payload || !activeBusinessProfileId) return;
-    if (researchStatus !== 'success') return;
-    if (hasLaunchRef.current) return;
 
-    hasLaunchRef.current = true;
-    setQuizStatus('pending');
+    let cancelled = false;
 
-    void startOnboardingQuiz({
-      businessProfileId: activeBusinessProfileId,
-      specialRequests: payload.specialRequestRecap ?? null,
-    })
-      .then(result => {
-        if (!isMountedRef.current) return;
-        const { quizId: nextQuizId } = result as {
-          quizId: Id<'quizzes'>;
-          jobId: Id<'_scheduled_functions'>;
-        };
-        setQuizId(nextQuizId);
-        setQuizStatus('inProgress');
-      })
-      .catch(error => {
+    const launch = async () => {
+      try {
+        const result = await startOnboardingQuiz({
+          businessProfileId: activeBusinessProfileId,
+          specialRequests: payload.specialRequests,
+        });
+        if (cancelled) return;
+        const { quizId } = result;
+        dispatch({ type: 'QUIZ_LAUNCHED', quizId });
+      } catch (error) {
         console.error('startOnboardingQuiz failed', error);
-        if (!isMountedRef.current) return;
-        setQuizStatus('failed');
-        hasLaunchRef.current = false;
-      });
-  }, [activeBusinessProfileId, payload, researchStatus, startOnboardingQuiz]);
+        if (cancelled) return;
+        const message =
+          error instanceof Error
+            ? error.message
+            : String(error ?? 'Unknown error');
+        dispatch({ type: 'QUIZ_LAUNCH_FAILED', error: message });
+      }
+    };
 
-  const quizStatusQueryRaw = useQuery(
-    api.quizzes.queries.getQuizCreationStatus,
-    quizId ? { quizId } : 'skip'
-  ) as QuizStatusResponse | undefined;
-  const quizStatusQuery = quizId ? quizStatusQueryRaw : undefined;
+    void launch();
 
-  useEffect(() => {
-    if (!quizId) return;
-    const mapped = mapQuizState(quizStatusQuery);
-    setQuizStatus(prev => (prev === mapped ? prev : mapped));
-  }, [quizId, quizStatusQuery]);
+    return () => {
+      cancelled = true;
+    };
+  }, [state.phase, payload, activeBusinessProfileId, startOnboardingQuiz]);
 
-  const bothComplete = useMemo(
-    () => researchStatus === 'success' && quizStatus === 'success' && !!quizId,
-    [researchStatus, quizStatus, quizId]
-  );
-
-  useEffect(() => {
-    if (!bothComplete) return;
-    const timeout = window.setTimeout(() => {
-      if (!isMountedRef.current) return;
-      setCompletionVisible(true);
-    }, 1000);
-    return () => window.clearTimeout(timeout);
-  }, [bothComplete]);
+  // ============================================================================
+  // STEP 3: Poll quiz creation status and transition when complete
+  // ============================================================================
+  const quizId =
+    state.phase === 'generating-quiz' ||
+    state.phase === 'marking-complete' ||
+    state.phase === 'complete'
+      ? state.quizId
+      : null;
+  const quizDisplayState = useQuizCreationStatus(quizId);
 
   useEffect(() => {
-    if (!completionVisible || onboardingMarked || !quizId) return;
+    if (state.phase === 'generating-quiz' && quizDisplayState === 'complete') {
+      dispatch({ type: 'QUIZ_COMPLETE' });
+    }
+  }, [state.phase, quizDisplayState]);
 
-    void markOnboardingComplete({ quizId })
-      .catch(error => {
-        console.error('completeOnboarding failed', error);
-      })
-      .finally(() => {
-        if (!isMountedRef.current) return;
-        setOnboardingMarked(true);
+  // ============================================================================
+  // STEP 4: Mark onboarding complete when in marking-complete phase
+  // ============================================================================
+  const markingCompleteQuizId =
+    state.phase === 'marking-complete' ? state.quizId : null;
+
+  useEffect(() => {
+    if (state.phase !== 'marking-complete' || !markingCompleteQuizId) return;
+
+    let cancelled = false;
+
+    const complete = async () => {
+      try {
+        await markOnboardingComplete({ quizId: markingCompleteQuizId });
+        if (cancelled) return;
+        dispatch({ type: 'COMPLETION_MARKED' });
         try {
           sessionStorage.removeItem(ONBOARDING_LOADING_STATE_KEY);
         } catch {
           // ignore storage errors
         }
-      });
-  }, [completionVisible, markOnboardingComplete, onboardingMarked, quizId]);
+      } catch (error) {
+        console.error('completeOnboarding failed', error);
+        if (cancelled) return;
+        const message =
+          error instanceof Error
+            ? error.message
+            : String(error ?? 'Unknown error');
+        dispatch({ type: 'COMPLETION_FAILED', error: message });
+      }
+    };
 
-  const hasError = researchStatus === 'failed' || quizStatus === 'failed';
+    void complete();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [state.phase, markingCompleteQuizId, markOnboardingComplete]);
+
+  // ============================================================================
+  // COMPUTED VALUES - Map state machine to display props
+  // ============================================================================
+
+  // Compute research display state
+  const researchDisplayState: TaskDisplayState = !payload
+    ? 'idle'
+    : state.phase === 'idle' || state.phase === 'researching'
+      ? researchJobDisplayState
+      : 'complete';
+
+  // Compute quiz display state
+  const computedQuizDisplayState: TaskDisplayState =
+    state.phase === 'idle' ||
+    state.phase === 'researching' ||
+    state.phase === 'launching-quiz'
+      ? 'idle'
+      : state.phase === 'generating-quiz'
+        ? quizDisplayState
+        : 'complete';
+
+  const hasError = state.phase === 'error';
+
+  const completionVisible =
+    state.phase === 'complete' ? state.dialogVisible : false;
+
+  const returnQuizId =
+    state.phase === 'generating-quiz' ||
+    state.phase === 'marking-complete' ||
+    state.phase === 'complete' ||
+    (state.phase === 'error' && state.quizId)
+      ? state.quizId
+      : null;
+
+  const setCompletionVisible = (visible: boolean) => {
+    dispatch({ type: visible ? 'SHOW_DIALOG' : 'HIDE_DIALOG' });
+  };
 
   return {
-    researchStatus,
-    quizStatus,
-    quizId,
+    researchDisplayState,
+    quizDisplayState: computedQuizDisplayState,
+    quizId: returnQuizId,
     completionVisible,
     setCompletionVisible,
     hasError,

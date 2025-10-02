@@ -10,8 +10,7 @@ import {
 } from '@aery/ui/components/dialog';
 import { Card } from '@aery/ui/components/card';
 import { cn } from '@aery/ui/lib/utils';
-import { Loader2, CheckCircle2, XCircle } from 'lucide-react';
-import type { TaskStatus } from '@/feature/onboarding/hooks/use-onboarding-loading';
+import { Loader2, CheckCircle2, XCircle, Clock } from 'lucide-react';
 
 const morphingTexts = [
   'Drafting questions',
@@ -20,9 +19,11 @@ const morphingTexts = [
   'Mapping outcomes',
 ];
 
+type TaskDisplayState = 'idle' | 'working' | 'complete' | 'error';
+
 type OnboardingLoadingScreenProps = {
-  researchStatus: TaskStatus;
-  quizStatus: TaskStatus;
+  researchDisplayState: TaskDisplayState;
+  quizDisplayState: TaskDisplayState;
   hasError: boolean;
   completionVisible: boolean;
   onCompletionVisibleChange: (open: boolean) => void;
@@ -33,8 +34,8 @@ type OnboardingLoadingScreenProps = {
 };
 
 export function OnboardingLoadingScreen({
-  researchStatus,
-  quizStatus,
+  researchDisplayState,
+  quizDisplayState,
   hasError,
   completionVisible,
   onCompletionVisibleChange,
@@ -58,16 +59,16 @@ export function OnboardingLoadingScreen({
         <div className="w-full max-w-xl space-y-4">
           <StatusCard
             label="Researching your business"
-            status={researchStatus}
-            successCopy="Business research complete"
-            pendingCopy="Gathering market insight"
+            state={researchDisplayState}
+            completeCopy="Business research complete"
+            workingCopy="Gathering market insight"
             idleCopy="Waiting for approval"
           />
           <StatusCard
             label="Generating your quiz"
-            status={quizStatus}
-            successCopy="Quiz ready"
-            pendingCopy="Drafting quiz flow"
+            state={quizDisplayState}
+            completeCopy="Quiz ready"
+            workingCopy="Drafting quiz flow"
             idleCopy="Standing by until research wraps"
           />
         </div>
@@ -93,7 +94,8 @@ export function OnboardingLoadingScreen({
           <DialogHeader>
             <DialogTitle>All set!</DialogTitle>
             <DialogDescription>
-              Your onboarding quiz is ready. Where would you like to go?
+              Your quiz is ready. Go try out your quiz or edit it to your
+              liking.
             </DialogDescription>
           </DialogHeader>
           <div className="mt-6 flex flex-col gap-3">
@@ -117,42 +119,38 @@ export function OnboardingLoadingScreen({
 
 type StatusCardProps = {
   label: string;
-  status: TaskStatus;
-  successCopy: string;
-  pendingCopy: string;
+  state: TaskDisplayState;
+  completeCopy: string;
+  workingCopy: string;
   idleCopy?: string;
 };
 
 function StatusCard({
   label,
-  status,
-  successCopy,
-  pendingCopy,
+  state,
+  completeCopy,
+  workingCopy,
   idleCopy,
 }: StatusCardProps) {
-  const isDone = status === 'success';
-  const isFailed = status === 'failed';
+  const icon =
+    state === 'complete' ? (
+      <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+    ) : state === 'error' ? (
+      <XCircle className="text-destructive h-5 w-5" />
+    ) : state === 'idle' ? (
+      <Clock className="text-muted-foreground h-5 w-5" />
+    ) : (
+      <Loader2 className="text-primary h-5 w-5 animate-spin" />
+    );
 
-  const icon = isDone ? (
-    <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-  ) : isFailed ? (
-    <XCircle className="text-destructive h-5 w-5" />
-  ) : (
-    <Loader2
-      className={cn(
-        'text-primary h-5 w-5',
-        status === 'idle' ? undefined : 'animate-spin'
-      )}
-    />
-  );
-
-  const copy = isDone
-    ? successCopy
-    : isFailed
-      ? 'Please retry from the chat.'
-      : status === 'idle' && idleCopy
-        ? idleCopy
-        : pendingCopy;
+  const copy =
+    state === 'complete'
+      ? completeCopy
+      : state === 'error'
+        ? 'Please retry from the chat.'
+        : state === 'idle' && idleCopy
+          ? idleCopy
+          : workingCopy;
 
   return (
     <Card className="border-border/60 bg-background/70 px-4 py-3 text-left shadow-sm">

@@ -5,14 +5,15 @@ import {
   type InferUITool,
 } from 'ai';
 import { useAuth } from '@workos-inc/authkit-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   confirmOnboardingQuizTool,
   createAuthedChatTransport,
   saveCustomBusinessInformationTool,
   startResearchSilentlyTool,
+  startResearchSilentlyToolName,
 } from '@aery/ai';
-import { useMutation, useQuery } from 'convex/react';
+import { useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import type { OnboardingToolSet } from '@aery/backend/types';
@@ -35,7 +36,7 @@ const INITIAL_MESSAGES: OnboardingChatMessage[] = [
     parts: [
       {
         type: 'text',
-        text: "Welcome to Aery! First things first: what's your business website URL? If you don't have one handy, feel free to paste your landing page or just tell me about your business.",
+        text: "Welcome to Aery! First things first: what's your business website URL? If you don't have one, let me know.",
       },
     ],
     metadata: { first: true },
@@ -65,23 +66,13 @@ export function useOnboardingChat({
   const saveManualBusinessDetails = useMutation(
     api.onboarding.mutations.saveManualBusinessDetails
   );
-  const runningProfilingJobId = useQuery(
-    api.businessProfiles.queries.getRunningProfilingJobId,
-    {}
-  );
 
-  const [latestResearchJobId, setLatestResearchJobId] =
+  const [businessProfilingJobId, setBusinessProfilingJobId] =
     useState<Id<'_scheduled_functions'> | null>(null);
-  const [specialRequestRecap, setSpecialRequestRecap] = useState<string | null>(
-    null
-  );
+
+  const [specialRequests, setSpecialRequests] = useState<string | null>(null);
 
   const confirmPayloadRef = useRef<ConfirmPayload | null>(null);
-
-  useEffect(() => {
-    if (!runningProfilingJobId) return;
-    setLatestResearchJobId(prev => prev ?? runningProfilingJobId);
-  }, [runningProfilingJobId]);
 
   const transport = useMemo(
     () =>
@@ -100,7 +91,8 @@ export function useOnboardingChat({
     async onToolCall({ toolCall }) {
       if (toolCall.dynamic) return;
 
-      if (toolCall.toolName === 'startResearchSilentlyTool') {
+      if (toolCall.toolName === startResearchSilentlyToolName) {
+        // Should never happen, but just in case.
         if (!activeBusinessProfileId) {
           chat.addToolResult({
             tool: 'startResearchSilentlyTool',
@@ -108,7 +100,8 @@ export function useOnboardingChat({
             output: {
               success: false,
               jobId: null,
-              error: 'No active business profile is available.',
+              error:
+                'Error starting research: No active business profile is available.',
             },
           });
           return;
@@ -122,7 +115,7 @@ export function useOnboardingChat({
         try {
           const scheduledId = await startBusinessProfiling({
             name: businessName,
-            websiteUrl: normalizedUrl ?? undefined,
+            websiteUrl: normalizedUrl,
             category,
             summary,
             overwriteExisting: true,
@@ -130,7 +123,7 @@ export function useOnboardingChat({
           });
 
           if (scheduledId) {
-            setLatestResearchJobId(scheduledId);
+            setBusinessProfilingJobId(scheduledId);
           }
 
           chat.addToolResult({
@@ -194,7 +187,7 @@ export function useOnboardingChat({
             rawNotes,
           });
 
-          setLatestResearchJobId(null);
+          setBusinessProfilingJobId(null);
 
           chat.addToolResult({
             tool: 'saveCustomBusinessInformation',
@@ -230,7 +223,8 @@ export function useOnboardingChat({
           toolCallId: toolCall.toolCallId,
           input,
         };
-        setSpecialRequestRecap(input.recap ?? null);
+        // Pass on the special requests from the current dialog to the quiz generation in the next screen
+        setSpecialRequests(input.specialRequests ?? '');
         return;
       }
     },
@@ -241,8 +235,8 @@ export function useOnboardingChat({
   return {
     ...chat,
     ready,
-    latestResearchJobId,
-    specialRequestRecap,
+    businessProfilingJobId,
+    specialRequests,
     confirmPayload: confirmPayloadRef.current,
   };
 }
