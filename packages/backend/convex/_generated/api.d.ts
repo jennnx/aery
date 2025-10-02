@@ -43,6 +43,7 @@ import type * as users_queries from "../users/queries.js";
 import type * as users_utils from "../users/utils.js";
 import type * as utils_aeryprompt from "../utils/aeryprompt.js";
 import type * as utils_cors from "../utils/cors.js";
+import type * as utils_scheduled_functions from "../utils/scheduled_functions.js";
 import type * as utils_zod from "../utils/zod.js";
 import type * as workflow from "../workflow.js";
 
@@ -96,6 +97,7 @@ declare const fullApi: ApiFromModules<{
   "users/utils": typeof users_utils;
   "utils/aeryprompt": typeof utils_aeryprompt;
   "utils/cors": typeof utils_cors;
+  "utils/scheduled_functions": typeof utils_scheduled_functions;
   "utils/zod": typeof utils_zod;
   workflow: typeof workflow;
 }>;

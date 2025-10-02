@@ -113,7 +113,6 @@ export function OnboardingChat() {
               renderMessage(message, {
                 assistantLogoSrc: '/aery_logo.webp',
                 messageContentClassName: 'mt-1',
-                variant: 'hidden',
                 onConfirm: handleConfirm,
                 disabled: confirming,
               })

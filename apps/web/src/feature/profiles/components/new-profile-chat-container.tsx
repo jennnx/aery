@@ -7,8 +7,9 @@ import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
-import { useAction, useMutation } from 'convex/react';
+import { useAction, useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
 
 import { NewQuizInput } from '@/feature/new-quiz/components/new-quiz-input';
 import { useProfileChat } from '../hooks/use-profile-chat';
@@ -23,16 +24,26 @@ import {
   startResearchTool,
 } from '@aery/ai';
 import type { InferUITool } from 'ai';
+import { useNavigate } from 'react-router';
 
 export function NewProfileChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
+  const navigate = useNavigate();
 
   const { messages, sendMessage, addToolResult, status, ready, onStart } =
     useProfileChat({});
 
   const startResearchMutation = useMutation(
     api.businessProfiles.mutations.startBusinessProfiling
+  );
+
+  const [trackedJobId, setTrackedJobId] =
+    useState<Id<'_scheduled_functions'> | null>(null);
+
+  const jobStatus = useQuery(
+    api.utils.scheduled_functions.getScheduledFunctionStatus,
+    trackedJobId ? { scheduledFunctionId: trackedJobId } : 'skip'
   );
 
   const initialized = useRef(false);
@@ -122,51 +133,40 @@ export function NewProfileChatContainer() {
 
   const onStartResearch = useCallback(
     async (
-      toolCall: InferUITool<typeof startResearchTool>['input'],
-      toolCallId: string
-    ) => {
-      try {
-        const { summary, normalizedUrl, category, businessName } = toolCall;
-        const scheduledId = await startResearchMutation({
-          name: businessName,
-          websiteUrl: normalizedUrl ?? undefined,
-          category,
-          summary,
-          overwriteExisting: null,
-        });
+      toolCall: InferUITool<typeof startResearchTool>['input']
+    ): Promise<Id<'_scheduled_functions'> | null> => {
+      const { summary, normalizedUrl, category, businessName } = toolCall;
+      const scheduledId = await startResearchMutation({
+        name: businessName,
+        websiteUrl: normalizedUrl ?? undefined,
+        category,
+        summary,
+        overwriteExisting: null,
+      });
 
-        if (!scheduledId) {
-          addToolResult({
-            tool: 'startResearchTool',
-            toolCallId: toolCallId,
-            output: {
-              success: false,
-              jobId: null,
-              error: 'Failed to start research — job already running',
-            },
-          });
-          return;
-        }
-
-        addToolResult({
-          tool: 'startResearchTool',
-          toolCallId: toolCallId,
-          output: { success: true, jobId: scheduledId },
-        });
-      } catch (error) {
-        addToolResult({
-          tool: 'startResearchTool',
-          toolCallId: toolCallId,
-          output: {
-            success: false,
-            jobId: null,
-            error: error instanceof Error ? error.message : 'Unknown error',
-          },
-        });
+      if (scheduledId) {
+        setTrackedJobId(scheduledId);
       }
+
+      return scheduledId;
     },
-    [startResearchMutation, addToolResult]
+    [startResearchMutation]
   );
+
+  const getJobStatus = useCallback(
+    (jobId: string) => {
+      // Only return status if this is the job we're tracking
+      if (jobId === trackedJobId) {
+        return jobStatus;
+      }
+      return undefined;
+    },
+    [trackedJobId, jobStatus]
+  );
+
+  const onGoToNewProfile = useCallback(() => {
+    navigate('/profiles');
+  }, [navigate]);
 
   return (
     <div className="flex h-full flex-col pb-8">
@@ -190,7 +190,10 @@ export function NewProfileChatContainer() {
                     });
                     resetInput();
                   },
-                  onStartResearch: onStartResearch,
+                  onStartResearch,
+                  onGoToNewProfile,
+                  getJobStatus,
+                  addToolResult,
                 })}
               </div>
             ))}

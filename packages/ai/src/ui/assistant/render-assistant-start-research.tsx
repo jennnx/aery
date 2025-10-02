@@ -1,194 +1,282 @@
-import type { ReactNode } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import type { UIMessage, UITools, UIMessagePart, InferUITool } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
-import { Tool } from '@aery/ui/components/ai-elements/tool';
 import {
   isStartResearchPart,
   startResearchTool,
 } from '../../tools/profile/start-research';
 
+type JobId = string;
+
 export type AssistantStartResearchRenderOptions = {
   assistantLogoSrc?: string;
   messageContentClassName?: string;
   onStartResearch?: (
-    toolCall: InferUITool<typeof startResearchTool>['input'],
-    toolCallId: string
-  ) => void;
-  onGoToNewProfile?: (toolCallId: string) => void;
-  onSetActiveProfile?: (toolCallId: string) => void;
-  variant?: 'cta' | 'status' | 'hidden';
+    toolCall: InferUITool<typeof startResearchTool>['input']
+  ) => Promise<JobId | null>;
+  onGoToNewProfile?: () => void;
+  getJobStatus?: (
+    jobId: JobId
+  ) => 'pending' | 'inProgress' | 'success' | 'failed' | 'canceled' | undefined;
+  addToolResult?: (args: {
+    tool: 'startResearchTool';
+    toolCallId: string;
+    output: {
+      success: boolean;
+      jobId: string | null;
+      error?: string;
+    };
+  }) => void;
 };
 
-export function renderAssistantStartResearchToolPart<TOOLS extends UITools>(
-  message: UIMessage<unknown, never, TOOLS>,
-  part: UIMessagePart<never, TOOLS>,
-  index: number,
-  options?: AssistantStartResearchRenderOptions
-): ReactNode {
+type StartResearchButtonProps = {
+  input: InferUITool<typeof startResearchTool>['input'];
+  onStartResearch: AssistantStartResearchRenderOptions['onStartResearch'];
+  onResearchStarted: (jobId: JobId) => void;
+  onError: (error: string) => void;
+};
+
+function StartResearchButton({
+  input,
+  onStartResearch,
+  onResearchStarted,
+  onError,
+}: StartResearchButtonProps) {
+  const handleClick = async () => {
+    try {
+      const jobId = await onStartResearch?.(input);
+      if (jobId) {
+        onResearchStarted(jobId);
+      } else {
+        onError('Failed to start research — job already running');
+      }
+    } catch (error) {
+      console.error('Error starting research:', error);
+      onError(error instanceof Error ? error.message : 'Unknown error');
+    }
+  };
+
+  return (
+    <div className="mt-2 ml-11 flex items-center gap-3">
+      <Button onClick={handleClick}>Start Research</Button>
+    </div>
+  );
+}
+
+type ResearchStartedLoadingProps = {
+  businessName: string;
+};
+
+function ResearchStartedLoading({ businessName }: ResearchStartedLoadingProps) {
+  return (
+    <div className="mt-2 ml-11">
+      <div className="border-border/60 bg-muted/60 rounded-lg border p-3">
+        <div className="flex items-start gap-3">
+          <Loader size="sm" variant="wave" />
+          <div className="space-y-1">
+            <p className="text-sm font-medium">
+              Researching information on {businessName}...
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type AssistantStartResearchToolPartProps<TOOLS extends UITools> = {
+  message: UIMessage<unknown, never, TOOLS>;
+  part: UIMessagePart<never, TOOLS>;
+  index: number;
+  options: AssistantStartResearchRenderOptions;
+};
+
+function AssistantStartResearchToolPart<TOOLS extends UITools>({
+  message,
+  part,
+  index,
+  options,
+}: AssistantStartResearchToolPartProps<TOOLS>) {
   const sr = isStartResearchPart(part);
   if (!sr) return null;
-  const { state, input, output } = part;
-  const variant = options?.variant ?? 'cta';
+  const { state, input } = part;
 
-  if (variant === 'hidden') {
-    return null;
-  }
+  const [jobId, setJobId] = useState<JobId | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  if (variant === 'status') {
-    const computedState =
-      state === 'output-available' && output?.success === false
-        ? 'output-error'
-        : state;
+  const jobStatus = jobId ? options.getJobStatus?.(jobId) : undefined;
 
-    let label = 'Preparing business research';
-    if (computedState === 'output-available') {
-      label = 'Business research started';
+  // When job completes, call addToolResult
+  useEffect(() => {
+    if (!jobId || !jobStatus) return;
+
+    if (jobStatus === 'success') {
+      options.addToolResult?.({
+        tool: 'startResearchTool',
+        toolCallId: part.toolCallId,
+        output: {
+          success: true,
+          jobId: jobId,
+        },
+      });
+    } else if (jobStatus === 'failed' || jobStatus === 'canceled') {
+      options.addToolResult?.({
+        tool: 'startResearchTool',
+        toolCallId: part.toolCallId,
+        output: {
+          success: false,
+          jobId: jobId,
+          error:
+            jobStatus === 'failed'
+              ? 'Research job failed'
+              : 'Research job was canceled',
+        },
+      });
     }
-    if (computedState === 'output-error') {
-      label = 'Business research failed';
-    }
-
-    const businessName =
-      input &&
-      typeof (input as { businessName?: unknown }).businessName === 'string'
-        ? (input as { businessName: string }).businessName
-        : undefined;
-    const summary =
-      input && typeof (input as { summary?: unknown }).summary === 'string'
-        ? (input as { summary: string }).summary
-        : undefined;
-
-    const errorText =
-      computedState === 'output-error'
-        ? (output?.error ?? part.errorText ?? 'Unable to start research')
-        : undefined;
-
-    return (
-      <Tool
-        key={`${message.id}-sr-status-${index}`}
-        className="ml-11 w-full max-w-md"
-        toolPart={{
-          type: label,
-          state: computedState,
-          input: {
-            businessName,
-            summary,
-          },
-          output,
-          toolCallId: part.toolCallId,
-          errorText,
-        }}
-      />
-    );
-  }
+  }, [jobId, jobStatus, options, part.toolCallId]);
 
   if (state === 'input-streaming') {
     return (
       <AssistantMessage
         key={`${message.id}-sr-loading-${index}`}
-        messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
+        messageContentClassName={options.messageContentClassName ?? 'mt-1'}
         message={<Loader variant="text-shimmer" text="Thinking" />}
-        assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
+        assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
       />
     );
   }
 
   if (state === 'input-available') {
-    // Two sub-states: idle vs submitted-waiting. We infer submitted-waiting
-    // when no output yet but a flag may not exist, so render a disabled CTA
-    // when the part has a transient "submitted" hint or when a consumer
-    // re-renders with state still input-available.
-    const submitted = output;
+    // Show error state if research failed to start
+    if (error) {
+      return (
+        <div key={`${message.id}-sr-${index}`}>
+          <AssistantMessage
+            messageContentClassName={options.messageContentClassName ?? 'mt-1'}
+            message={input.messageToUser}
+            assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
+          />
+          <div className="mt-2 ml-11">
+            <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-3">
+              <p className="text-sm font-medium">Research failed to start</p>
+              <p className="text-muted-foreground mt-1 text-sm">{error}</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Show success state with button to navigate
+    if (jobStatus === 'success') {
+      return (
+        <div key={`${message.id}-sr-${index}`}>
+          <AssistantMessage
+            messageContentClassName={options.messageContentClassName ?? 'mt-1'}
+            message={input.messageToUser}
+            assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
+          />
+          <div className="mt-2 ml-11">
+            <Button
+              variant="default"
+              onClick={() => options.onGoToNewProfile?.()}
+            >
+              Go to new profile
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    // Show loading state while research is ongoing
+    if (jobId && (jobStatus === 'pending' || jobStatus === 'inProgress')) {
+      return (
+        <div key={`${message.id}-sr-${index}`}>
+          <AssistantMessage
+            messageContentClassName={options.messageContentClassName ?? 'mt-1'}
+            message={input.messageToUser}
+            assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
+          />
+          <ResearchStartedLoading businessName={input.businessName} />
+        </div>
+      );
+    }
+
+    // Show failed/canceled state
+    if (jobStatus === 'failed' || jobStatus === 'canceled') {
+      return (
+        <div key={`${message.id}-sr-${index}`}>
+          <AssistantMessage
+            messageContentClassName={options.messageContentClassName ?? 'mt-1'}
+            message={input.messageToUser}
+            assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
+          />
+          <div className="mt-2 ml-11">
+            <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-3">
+              <p className="text-sm font-medium">Research failed</p>
+              <p className="text-muted-foreground mt-1 text-sm">
+                {jobStatus === 'failed'
+                  ? 'The research job encountered an error'
+                  : 'The research job was canceled'}
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Initial state: show button to start research
     return (
       <div key={`${message.id}-sr-${index}`}>
         <AssistantMessage
-          messageContentClassName={options?.messageContentClassName ?? 'mt-1'}
+          messageContentClassName={options.messageContentClassName ?? 'mt-1'}
           message={input.messageToUser}
-          assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
+          assistantLogoSrc={options.assistantLogoSrc ?? '/aery_logo.webp'}
         />
-        <div className="mt-2 ml-11 flex items-center gap-3">
-          <Button
-            onClick={() => {
-              if (!submitted)
-                options?.onStartResearch?.(input, part.toolCallId);
-            }}
-            disabled={submitted}
-          >
-            {submitted ? 'Starting…' : 'Start Research'}
-          </Button>
-          {submitted ? (
-            <span className="text-muted-foreground inline-flex items-center text-sm">
-              <Loader className="mr-2" size="sm" variant="wave" /> Scheduling
-              and preparing…
-            </span>
-          ) : null}
-        </div>
+        <StartResearchButton
+          input={input}
+          onStartResearch={options.onStartResearch}
+          onResearchStarted={setJobId}
+          onError={setError}
+        />
       </div>
     );
   }
 
   if (state === 'output-available') {
-    return (
-      <div key={`${message.id}-sr-out-${index}`} className="mt-2 ml-11">
-        {output?.success ? (
-          options?.onGoToNewProfile || options?.onSetActiveProfile ? (
-            <div className="flex gap-2">
-              {options?.onGoToNewProfile ? (
-                <Button
-                  variant="default"
-                  onClick={() => options?.onGoToNewProfile?.(part.toolCallId)}
-                >
-                  Go to new profile
-                </Button>
-              ) : null}
-              {options?.onSetActiveProfile ? (
-                <Button
-                  variant="secondary"
-                  onClick={() => options?.onSetActiveProfile?.(part.toolCallId)}
-                >
-                  Set as active profile
-                </Button>
-              ) : null}
-            </div>
-          ) : (
-            <div className="border-border/60 bg-muted/60 rounded-lg border p-3">
-              <div className="flex items-start gap-3">
-                <Loader size="sm" variant="wave" />
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">
-                    Research started for {input.businessName}.
-                  </p>
-                  <p className="text-muted-foreground text-sm">
-                    Gathering fresh context now—this usually takes about a
-                    minute.
-                  </p>
-                  {output?.jobId ? (
-                    <p className="text-muted-foreground/80 text-xs">
-                      Tracking job: {output.jobId}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          )
-        ) : (
-          <div className="text-destructive text-sm">
-            Research did not start.
-          </div>
-        )}
-      </div>
-    );
+    // This state should not be reached since we handle everything in input-available
+    // But we'll keep it for safety
+    return null;
   }
 
   if (state === 'output-error') {
     return (
       <div key={`${message.id}-sr-error-${index}`} className="mt-2 ml-11">
-        <div className="text-destructive text-sm">Error: {part.errorText}</div>
+        <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-3">
+          <p className="text-sm font-medium">Error occurred</p>
+          <p className="text-muted-foreground mt-1 text-sm">{part.errorText}</p>
+        </div>
       </div>
     );
   }
 
   return null;
+}
+
+export function renderAssistantStartResearchToolPart<TOOLS extends UITools>(
+  message: UIMessage<unknown, never, TOOLS>,
+  part: UIMessagePart<never, TOOLS>,
+  index: number,
+  options: AssistantStartResearchRenderOptions
+): ReactNode {
+  return (
+    <AssistantStartResearchToolPart
+      key={`${message.id}-sr-${index}`}
+      message={message}
+      part={part}
+      index={index}
+      options={options}
+    />
+  );
 }

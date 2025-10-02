@@ -10,7 +10,7 @@ import {
   confirmOnboardingQuizTool,
   createAuthedChatTransport,
   saveCustomBusinessInformationTool,
-  startResearchTool,
+  startResearchSilentlyTool,
 } from '@aery/ai';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
@@ -100,10 +100,10 @@ export function useOnboardingChat({
     async onToolCall({ toolCall }) {
       if (toolCall.dynamic) return;
 
-      if (toolCall.toolName === 'startResearchTool') {
+      if (toolCall.toolName === 'startResearchSilentlyTool') {
         if (!activeBusinessProfileId) {
           chat.addToolResult({
-            tool: 'startResearchTool',
+            tool: 'startResearchSilentlyTool',
             toolCallId: toolCall.toolCallId,
             output: {
               success: false,
@@ -115,7 +115,9 @@ export function useOnboardingChat({
         }
 
         const { businessName, normalizedUrl, category, summary } =
-          toolCall.input as InferUITool<typeof startResearchTool>['input'];
+          toolCall.input as InferUITool<
+            typeof startResearchSilentlyTool
+          >['input'];
 
         try {
           const scheduledId = await startBusinessProfiling({
@@ -132,7 +134,7 @@ export function useOnboardingChat({
           }
 
           chat.addToolResult({
-            tool: 'startResearchTool',
+            tool: 'startResearchSilentlyTool',
             toolCallId: toolCall.toolCallId,
             output: {
               success: Boolean(scheduledId),
@@ -144,7 +146,7 @@ export function useOnboardingChat({
           });
         } catch (error) {
           chat.addToolResult({
-            tool: 'startResearchTool',
+            tool: 'startResearchSilentlyTool',
             toolCallId: toolCall.toolCallId,
             output: {
               success: false,

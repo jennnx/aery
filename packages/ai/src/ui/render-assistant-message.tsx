@@ -40,6 +40,7 @@ import {
   renderAssistantConfirmOnboardingQuizPart,
   type AssistantConfirmOnboardingQuizRenderOptions,
 } from './assistant/render-assistant-confirm-onboarding-quiz';
+import { isStartResearchSilentlyPart } from '../tools/profile/start-research-silently';
 
 export type AssistantRenderOptions =
   | AssistantTextRenderOptions
@@ -106,6 +107,13 @@ export function renderAssistantMessage<TOOLS extends UITools>(
           index,
           options as AssistantStartResearchRenderOptions | undefined
         );
+      }
+      // Do not display anything to the user
+      case 'tool-startResearchSilentlyTool': {
+        if (isStartResearchSilentlyPart(part)) {
+          return null;
+        }
+        break;
       }
       case 'tool-confirmIdeateQuizFlow': {
         return renderAssistantStartIdeationToolPart(

@@ -10,14 +10,14 @@ import {
   confirmOnboardingQuizToolName,
   saveCustomBusinessInformationTool,
   saveCustomBusinessInformationToolName,
-  startResearchTool,
-  startResearchToolName,
+  startResearchSilentlyTool,
+  startResearchSilentlyToolName,
 } from '@aery/ai';
 import type { InferUITools, UIMessage } from 'ai';
 
 const onboardingTools = {
   [checkUrlToolName]: createCheckUrlTool(process.env.EXA_API_KEY!),
-  [startResearchToolName]: startResearchTool,
+  [startResearchSilentlyToolName]: startResearchSilentlyTool,
   [saveCustomBusinessInformationToolName]: saveCustomBusinessInformationTool,
   [confirmOnboardingQuizToolName]: confirmOnboardingQuizTool,
 };
