@@ -33,6 +33,11 @@ const router = createBrowserRouter([
       {
         element: <AuthGate />,
         children: [
+          // Public marketing-style routes (no sidebar/app layout)
+          {
+            path: 'pricing',
+            element: <PricingPage />,
+          },
           // Onboarding routes - accessible without being onboarded
           {
             path: 'onboarding',
