@@ -10,7 +10,28 @@ export default defineSchema({
     profilingJobIds: v.optional(v.array(v.id('_scheduled_functions'))),
     // Track quiz creation jobs similar to profiling jobs. We only store Convex scheduled ids.
     quizCreationJobIds: v.optional(v.array(v.id('_scheduled_functions'))),
-  }).index('by_workos_user_id', ['workosUserId']),
+    stripeCustomerId: v.optional(v.string()),
+    stripeSubscriptionId: v.optional(v.string()),
+    planTier: v.optional(
+      v.union(v.literal('launch'), v.literal('pro'), v.literal('scale'))
+    ),
+    subscriptionStatus: v.optional(
+      v.union(
+        v.literal('incomplete'),
+        v.literal('incomplete_expired'),
+        v.literal('trialing'),
+        v.literal('active'),
+        v.literal('past_due'),
+        v.literal('canceled'),
+        v.literal('unpaid')
+      )
+    ),
+    currentPeriodEnd: v.optional(v.number()),
+    cancelAtPeriodEnd: v.optional(v.boolean()),
+  })
+    .index('by_workos_user_id', ['workosUserId'])
+    .index('by_stripe_customer_id', ['stripeCustomerId'])
+    .index('by_stripe_subscription_id', ['stripeSubscriptionId']),
 
   // Business profile management
   businessProfiles: defineTable({
@@ -21,6 +42,8 @@ export default defineSchema({
     logoUrl: v.optional(v.string()),
     logoStorageId: v.optional(v.id('_storage')),
     websiteUrl: v.optional(v.string()),
+
+    // Note: billing moved to users table
 
     // Fields populated by profiling pipeline
     research: v.optional(v.string()),

@@ -11,6 +11,9 @@ import SettingsPage from '@/pages/settings';
 import SettingsProfilePage from '@/pages/settings/profile';
 import SettingsIntegrationsPage from '@/pages/settings/integrations';
 import SettingsBillingPage from '@/pages/settings/billing';
+import PricingPage from '@/pages/pricing';
+import CallbackPage from '@/pages/callback';
+import SuccessPage from '@/pages/success';
 import FeedbackPage from '@/pages/feedback';
 import NewQuizPage from '@/pages/new-quiz';
 import QuizEditorPage from '@/pages/quiz-editor';
@@ -124,10 +127,9 @@ const router = createBrowserRouter([
                     element: <NewQuizPage />,
                     handle: { breadcrumb: 'New Quiz' } as BreadcrumbHandle,
                   },
-                  {
-                    path: 'callback',
-                    element: <Navigate to="/" replace />,
-                  },
+                  { path: 'pricing', element: <PricingPage /> },
+                  { path: 'callback', element: <CallbackPage /> },
+                  { path: 'success', element: <SuccessPage /> },
                 ],
               },
               {

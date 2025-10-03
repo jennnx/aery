@@ -8,6 +8,11 @@
  * @module
  */
 
+import type * as billing_actions from "../billing/actions.js";
+import type * as billing_index from "../billing/index.js";
+import type * as billing_mutations from "../billing/mutations.js";
+import type * as billing_queries from "../billing/queries.js";
+import type * as billing_webhook from "../billing/webhook.js";
 import type * as businessProfiles_actions from "../businessProfiles/actions.js";
 import type * as businessProfiles_http from "../businessProfiles/http.js";
 import type * as businessProfiles_mutations from "../businessProfiles/mutations.js";
@@ -62,6 +67,11 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  "billing/actions": typeof billing_actions;
+  "billing/index": typeof billing_index;
+  "billing/mutations": typeof billing_mutations;
+  "billing/queries": typeof billing_queries;
+  "billing/webhook": typeof billing_webhook;
   "businessProfiles/actions": typeof businessProfiles_actions;
   "businessProfiles/http": typeof businessProfiles_http;
   "businessProfiles/mutations": typeof businessProfiles_mutations;

@@ -4,6 +4,7 @@ import { streamIdeationChat } from './quizIdeas/http';
 import { streamProfileChat } from './businessProfiles/http';
 import { streamOnboardingChat } from './onboarding/http';
 import { preflightResponse } from './utils/cors';
+import { internal } from './_generated/api';
 
 const http = httpRouter();
 
@@ -52,6 +53,21 @@ http.route({
   path: '/onboarding/chat',
   method: 'OPTIONS',
   handler: httpAction(async (_, request) => preflightResponse(request)),
+});
+
+http.route({
+  path: '/stripe/webhook',
+  method: 'POST',
+  handler: httpAction(async (ctx, req) => {
+    const sig = req.headers.get('stripe-signature');
+    if (!sig) return new Response('Missing signature', { status: 400 });
+    const body = await req.arrayBuffer();
+    await ctx.runAction(internal.billing.webhook.handle, {
+      payload: body,
+      signature: sig,
+    });
+    return new Response(null, { status: 200 });
+  }),
 });
 
 export default http;

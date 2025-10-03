@@ -1,0 +1,60 @@
+import { query } from '../_generated/server';
+import { v } from 'convex/values';
+import { requireAuth } from '../users/utils';
+
+export const billingState = query({
+  args: {},
+  returns: v.union(
+    v.null(),
+    v.object({
+      planTier: v.union(
+        v.literal('launch'),
+        v.literal('pro'),
+        v.literal('scale'),
+        v.null()
+      ),
+      subscriptionStatus: v.union(
+        v.literal('incomplete'),
+        v.literal('incomplete_expired'),
+        v.literal('trialing'),
+        v.literal('active'),
+        v.literal('past_due'),
+        v.literal('canceled'),
+        v.literal('unpaid'),
+        v.null()
+      ),
+    })
+  ),
+  handler: async ctx => {
+    const user = await requireAuth(ctx);
+    const userDoc = await ctx.db.get(user.convexUserId);
+    if (!userDoc) return null;
+    return {
+      planTier: (userDoc.planTier as 'launch' | 'pro' | 'scale' | null) ?? null,
+      subscriptionStatus:
+        (userDoc.subscriptionStatus as
+          | 'incomplete'
+          | 'incomplete_expired'
+          | 'trialing'
+          | 'active'
+          | 'past_due'
+          | 'canceled'
+          | 'unpaid'
+          | null) ?? null,
+    };
+  },
+});
+
+export const findUserByStripeCustomerId = query({
+  args: { stripeCustomerId: v.string() },
+  returns: v.union(v.null(), v.any()),
+  handler: async (ctx, args) => {
+    const u = await ctx.db
+      .query('users')
+      .withIndex('by_stripe_customer_id', q =>
+        q.eq('stripeCustomerId', args.stripeCustomerId)
+      )
+      .first();
+    return u ?? null;
+  },
+});

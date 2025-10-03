@@ -3,6 +3,7 @@ import { useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { Id, Doc } from '@aery/backend/_generated/dataModel';
 import { useAuth } from '@workos-inc/authkit-react';
+import type { PlanTier, SubscriptionStatus } from '@aery/backend/types';
 
 type WorkOSUser = {
   id: string;
@@ -37,6 +38,8 @@ export function useAuthState(): {
   activeBusinessProfileId: Id<'businessProfiles'> | null;
   activeBusinessProfile: Doc<'businessProfiles'> | null;
   isOnboarded: boolean;
+  planTier: PlanTier | null;
+  subscriptionStatus: SubscriptionStatus | null;
 } {
   const { isLoading: workosLoading, user } = useAuth();
 
@@ -88,6 +91,9 @@ export function useAuthState(): {
   const activeBusinessProfile: Doc<'businessProfiles'> | null =
     authState?.activeBusinessProfile ?? null;
   const isOnboarded: boolean = authState?.isOnboarded ?? false;
+  const planTier: PlanTier | null = authState?.planTier ?? null;
+  const subscriptionStatus: SubscriptionStatus | null =
+    authState?.subscriptionStatus ?? null;
 
   const isAuthenticated =
     Boolean(user) && authState !== undefined && authState !== null;
@@ -123,5 +129,7 @@ export function useAuthState(): {
     activeBusinessProfileId,
     activeBusinessProfile,
     isOnboarded,
+    planTier,
+    subscriptionStatus,
   };
 }

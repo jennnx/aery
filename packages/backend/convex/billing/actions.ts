@@ -1,0 +1,198 @@
+'use node';
+import Stripe from 'stripe';
+import { action } from '../_generated/server';
+import { v } from 'convex/values';
+import { internal } from '../_generated/api';
+// Note: actions cannot use ctx.db directly. For user identity and DB access,
+// use ctx.runQuery to call public/internal queries.
+
+const stripeSecretKey: string | undefined = process.env.STRIPE_SECRET_KEY;
+const stripeApiVersion: string | undefined = process.env.STRIPE_API_VERSION;
+
+const stripe: Stripe = new Stripe(stripeSecretKey ?? 'sk_placeholder', {
+  apiVersion: stripeApiVersion as Stripe.LatestApiVersion | undefined,
+});
+
+const appBaseUrl: string = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+const priceLaunchMonth: string | undefined =
+  process.env.STRIPE_PRICE_LAUNCH_MONTH;
+const priceLaunchYear: string | undefined =
+  process.env.STRIPE_PRICE_LAUNCH_YEAR;
+const priceProMonth: string | undefined = process.env.STRIPE_PRICE_PRO_MONTH;
+const priceProYear: string | undefined = process.env.STRIPE_PRICE_PRO_YEAR;
+const priceScaleMonth: string | undefined =
+  process.env.STRIPE_PRICE_SCALE_MONTH;
+const priceScaleYear: string | undefined = process.env.STRIPE_PRICE_SCALE_YEAR;
+
+type PlanTier = 'launch' | 'pro' | 'scale';
+type SubscriptionStatus =
+  | 'incomplete'
+  | 'incomplete_expired'
+  | 'trialing'
+  | 'active'
+  | 'past_due'
+  | 'canceled'
+  | 'unpaid';
+
+function resolvePriceId(plan: PlanTier, interval: 'month' | 'year'): string {
+  if (plan === 'launch' && interval === 'month' && priceLaunchMonth)
+    return priceLaunchMonth;
+  if (plan === 'launch' && interval === 'year' && priceLaunchYear)
+    return priceLaunchYear;
+  if (plan === 'pro' && interval === 'month' && priceProMonth)
+    return priceProMonth;
+  if (plan === 'pro' && interval === 'year' && priceProYear)
+    return priceProYear;
+  if (plan === 'scale' && interval === 'month' && priceScaleMonth)
+    return priceScaleMonth;
+  if (plan === 'scale' && interval === 'year' && priceScaleYear)
+    return priceScaleYear;
+  throw new Error(`Missing Stripe price id env for plan: ${plan} ${interval}`);
+}
+
+export const ensureStripeCustomer = action({
+  args: {},
+  returns: v.object({ customerId: v.string() }),
+  handler: async (ctx): Promise<{ customerId: string }> => {
+    if (!stripeSecretKey) throw new Error('STRIPE_SECRET_KEY not set');
+    // Current user identity
+    const me = await ctx.runQuery(
+      internal.users.queries.getCurrentUserBilling,
+      {}
+    );
+    if (me?.stripeCustomerId) {
+      return { customerId: me.stripeCustomerId };
+    }
+
+    const customer = await stripe.customers.create({
+      email: me.email,
+      name: `${me.first_name ?? ''} ${me.last_name ?? ''}`.trim() || undefined,
+      metadata: {
+        userId: me.workosUserId,
+      },
+    });
+
+    await ctx.runMutation(internal.billing.mutations.setUserStripeCustomerId, {
+      userId: me.convexUserId,
+      stripeCustomerId: customer.id,
+    });
+
+    return { customerId: customer.id };
+  },
+});
+
+export const createCheckoutSession = action({
+  args: {
+    plan: v.optional(
+      v.union(v.literal('launch'), v.literal('pro'), v.literal('scale'))
+    ),
+    interval: v.optional(v.union(v.literal('month'), v.literal('year'))),
+    successUrl: v.optional(v.string()),
+    cancelUrl: v.optional(v.string()),
+  },
+  returns: v.object({ url: v.string() }),
+  handler: async (ctx, args): Promise<{ url: string }> => {
+    const plan: PlanTier = (args.plan as PlanTier | undefined) ?? 'pro';
+    const interval = (args.interval as 'month' | 'year' | undefined) ?? 'month';
+    if (!stripeSecretKey) throw new Error('STRIPE_SECRET_KEY not set');
+    const me = await ctx.runQuery(
+      internal.users.queries.getCurrentUserBilling,
+      {}
+    );
+    // Ensure customer exists
+    const existing = me?.stripeCustomerId as string | undefined;
+    let customerId = existing;
+    if (!customerId) {
+      const customer = await stripe.customers.create({
+        email: me.email,
+        name:
+          `${me.first_name ?? ''} ${me.last_name ?? ''}`.trim() || undefined,
+        metadata: {
+          userId: me.workosUserId,
+        },
+      });
+      await ctx.runMutation(
+        internal.billing.mutations.setUserStripeCustomerId,
+        {
+          userId: me.convexUserId,
+          stripeCustomerId: customer.id,
+        }
+      );
+      customerId = customer.id;
+    }
+
+    const priceId = resolvePriceId(plan, interval);
+    const successUrl =
+      args.successUrl ??
+      `${appBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`;
+    const cancelUrl = args.cancelUrl ?? `${appBaseUrl}/settings/billing`;
+
+    const session = await stripe.checkout.sessions.create({
+      mode: 'subscription',
+      customer: customerId,
+      line_items: [
+        {
+          price: priceId,
+          quantity: 1,
+        },
+      ],
+      allow_promotion_codes: true,
+      success_url: successUrl,
+      cancel_url: cancelUrl,
+      subscription_data: {
+        metadata: {
+          userId: me.workosUserId,
+          planTier: plan,
+        },
+      },
+      metadata: {
+        userId: me.workosUserId,
+        planTier: plan,
+      },
+    });
+
+    if (!session.url) throw new Error('Stripe did not return a Checkout URL');
+    return { url: session.url };
+  },
+});
+
+export const createBillingPortalSession = action({
+  args: {
+    returnUrl: v.optional(v.string()),
+  },
+  returns: v.object({ url: v.string() }),
+  handler: async (ctx, args): Promise<{ url: string }> => {
+    if (!stripeSecretKey) throw new Error('STRIPE_SECRET_KEY not set');
+    const me = await ctx.runQuery(
+      internal.users.queries.getCurrentUserBilling,
+      {}
+    );
+    const existing = me?.stripeCustomerId as string | undefined;
+    let customerId = existing;
+    if (!customerId) {
+      const customer = await stripe.customers.create({
+        email: me.email,
+        name:
+          `${me.first_name ?? ''} ${me.last_name ?? ''}`.trim() || undefined,
+        metadata: { userId: me.workosUserId },
+      });
+      await ctx.runMutation(
+        internal.billing.mutations.setUserStripeCustomerId,
+        {
+          userId: me.convexUserId,
+          stripeCustomerId: customer.id,
+        }
+      );
+      customerId = customer.id;
+    }
+    const returnUrl = args.returnUrl ?? `${appBaseUrl}/settings/billing`;
+
+    const portal = await stripe.billingPortal.sessions.create({
+      customer: customerId,
+      return_url: returnUrl,
+    });
+    return { url: portal.url };
+  },
+});
+
+// Mutations/queries live in billing/mutations.ts and billing/queries.ts

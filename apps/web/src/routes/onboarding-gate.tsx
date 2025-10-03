@@ -2,8 +2,16 @@ import { Outlet, useLocation, Navigate } from 'react-router';
 import { useAuthState } from '@/hooks/use-auth-state';
 
 export default function OnboardingGate() {
-  const { isOnboarded } = useAuthState();
+  const { isOnboarded, planTier } = useAuthState();
   const location = useLocation();
+
+  // If no plan yet, allow /pricing and /success; otherwise send to pricing
+  if (!planTier) {
+    if (location.pathname === '/pricing' || location.pathname === '/success') {
+      return <Outlet />;
+    }
+    return <Navigate to="/pricing" replace />;
+  }
 
   // If user is not onboarded, redirect to onboarding
   // (unless they're already on an onboarding route)
