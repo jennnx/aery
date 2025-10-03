@@ -16,8 +16,7 @@ const priceProMonth: string | undefined = process.env.STRIPE_PRICE_PRO_MONTH;
 const priceProYear: string | undefined = process.env.STRIPE_PRICE_PRO_YEAR;
 const priceScaleMonth: string | undefined =
   process.env.STRIPE_PRICE_SCALE_MONTH;
-const priceScaleYear: string | undefined =
-  process.env.STRIPE_PRICE_SCALE_YEAR;
+const priceScaleYear: string | undefined = process.env.STRIPE_PRICE_SCALE_YEAR;
 
 type PlanTier = 'launch' | 'pro' | 'scale';
 type SubscriptionStatus =
@@ -31,7 +30,8 @@ type SubscriptionStatus =
 
 function resolvePlanFromPriceId(priceId: string | null): PlanTier | null {
   if (!priceId) return null;
-  if (priceId === priceLaunchMonth || priceId === priceLaunchYear) return 'launch';
+  if (priceId === priceLaunchMonth || priceId === priceLaunchYear)
+    return 'launch';
   if (priceId === priceProMonth || priceId === priceProYear) return 'pro';
   if (priceId === priceScaleMonth || priceId === priceScaleYear) return 'scale';
   return null;
@@ -92,7 +92,8 @@ export const handle = internalAction({
               return null;
             }
             const priceId = sub.items.data[0]?.price?.id ?? null;
-            const planFromPrice: PlanTier | null = resolvePlanFromPriceId(priceId);
+            const planFromPrice: PlanTier | null =
+              resolvePlanFromPriceId(priceId);
             const currentPeriodEnd = sub.current_period_end * 1000;
             const cancelAtPeriodEnd = Boolean(sub.cancel_at_period_end);
             await ctx.runMutation(
@@ -101,7 +102,9 @@ export const handle = internalAction({
                 userId: user._id,
                 stripeSubscriptionId: sub.id,
                 status: sub.status as SubscriptionStatus,
-                planTier: (planFromMetadata ?? planFromPrice ?? 'pro') as PlanTier,
+                planTier: (planFromMetadata ??
+                  planFromPrice ??
+                  'pro') as PlanTier,
                 currentPeriodEnd,
                 cancelAtPeriodEnd,
               }
@@ -124,7 +127,8 @@ export const handle = internalAction({
           const cancelAtPeriodEnd = Boolean(sub.cancel_at_period_end);
           // Derive plan from the first line item price id when possible
           const priceId = sub.items.data[0]?.price?.id ?? null;
-          const planFromPrice: PlanTier | null = resolvePlanFromPriceId(priceId);
+          const planFromPrice: PlanTier | null =
+            resolvePlanFromPriceId(priceId);
           await ctx.runMutation(
             internal.billing.mutations.setSubscriptionState,
             {

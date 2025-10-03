@@ -44,7 +44,10 @@ export const getOwnedQuizOrNull = async (
     return await ensureQuizOwnedBy(ctx, quizId, ownerId);
   } catch (error) {
     if (error instanceof Error) {
-      if (error.message === 'Quiz not found' || error.message === 'Unauthorized') {
+      if (
+        error.message === 'Quiz not found' ||
+        error.message === 'Unauthorized'
+      ) {
         return null;
       }
     }
@@ -62,7 +65,10 @@ export const getOwnedBusinessProfileOrNull = async (
     return await ensureBusinessProfileOwnedBy(ctx, businessProfileId, ownerId);
   } catch (error) {
     if (error instanceof Error) {
-      if (error.message === 'Business profile not found' || error.message === 'Unauthorized') {
+      if (
+        error.message === 'Business profile not found' ||
+        error.message === 'Unauthorized'
+      ) {
         return null;
       }
     }

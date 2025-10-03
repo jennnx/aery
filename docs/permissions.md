@@ -24,6 +24,7 @@ This is “good enough” for our app today and keeps server functions short and
 Helpers live in `packages/backend/convex/users/`:
 
 - `ownership.ts`:
+
   - `ensureBusinessProfileOwnedBy(ctx, businessProfileId, ownerId)`
   - `ensureQuizOwnedBy(ctx, quizId, ownerId)`
   - `getOwnedBusinessProfileOrNull(ctx, businessProfileId, ownerId)`
@@ -42,11 +43,13 @@ Environment variable for admin override:
 ### How to use in server code
 
 - Queries/Mutations:
+
   - Call `requireAuth(ctx)` to load the user.
   - Use `getOwned...OrNull` to gate and return `null` on unauthorized, or `ensure...OwnedBy` to throw.
   - For superusers, use `requireOwnerOrAdminFor...` to allow admins.
 
 - Actions:
+
   - Actions don’t have DB access; call internal queries/mutations which already use the helpers above.
 
 - HTTP endpoints:
@@ -80,4 +83,3 @@ if (!user) return new Response('Unauthorized', { status: 401 });
 - Use WorkOS subject (`workosUserId`) as canonical owner id.
 - Keep checks in the same server function as the data access.
 - Prefer indexes over filters for DB queries, per Convex best practices.
-

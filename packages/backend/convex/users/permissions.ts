@@ -49,21 +49,32 @@ export async function requireOwnerOrAdminForBusinessProfile(
     if (!profile) throw new Error('Business profile not found');
     return profile;
   }
-  return ensureBusinessProfileOwnedBy(ctx, businessProfileId, user.workosUserId);
+  return ensureBusinessProfileOwnedBy(
+    ctx,
+    businessProfileId,
+    user.workosUserId
+  );
 }
 
 // Helper for HTTP actions: load current user or return null
 type MinimalHttpCtx = {
-  runQuery: <Args, Return>(fn: unknown, args: Args) => Promise<Return>;
+	runQuery: (
+		fn: unknown,
+		args?: unknown
+	) => Promise<unknown>;
 };
 
-export async function getHttpUserOrNull(ctx: MinimalHttpCtx): Promise<User | null> {
+export async function getHttpUserOrNull(
+  ctx: MinimalHttpCtx
+): Promise<User | null> {
   try {
     // `me` throws if unauthenticated; catch and return null
-    const user = (await ctx.runQuery(api.users.queries.me, {})) as unknown as User;
+    const user = (await ctx.runQuery(
+      api.users.queries.me,
+      {}
+    )) as unknown as User;
     return user ?? null;
   } catch {
     return null;
   }
 }
-

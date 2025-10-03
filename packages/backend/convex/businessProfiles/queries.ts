@@ -1,6 +1,9 @@
 import { internalQuery, query } from '../_generated/server';
 import { v } from 'convex/values';
-import { ensureBusinessProfileOwnedBy, getOwnedBusinessProfileOrNull } from '../users/ownership';
+import {
+  ensureBusinessProfileOwnedBy,
+  getOwnedBusinessProfileOrNull,
+} from '../users/ownership';
 import { makeWorkOSUserId } from '../users/ids';
 import { requireAuth } from '../users/utils';
 
