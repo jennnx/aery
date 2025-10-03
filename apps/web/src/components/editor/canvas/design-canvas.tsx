@@ -22,7 +22,7 @@ export default function DesignCanvas() {
   useMemo(() => 0, []);
 
   return (
-    <div className="grid h-full gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="grid h-full w-full gap-6 lg:grid-cols-[minmax(0,1fr)_480px] 2xl:grid-cols-[minmax(0,1fr)_560px]">
       <section className="border-border/40 flex h-full flex-col overflow-hidden rounded-3xl border bg-white/70 p-6 shadow-[0px_16px_48px_rgba(15,23,42,0.08)] backdrop-blur">
         <header className="border-border/30 flex flex-col gap-2 border-b pb-4">
           <span className="text-[0.75rem] font-semibold tracking-[0.18em] text-slate-500 uppercase">

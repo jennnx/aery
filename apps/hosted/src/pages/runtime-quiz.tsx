@@ -280,7 +280,6 @@ function InProgressSurface({
         onSkip,
       }}
       surfaceProps={{ className: 'h-full w-full' }}
-      surfaceContentClassName="justify-end"
     />
   );
 }
@@ -376,7 +375,6 @@ export default function RuntimeQuiz() {
               logoUrl={data.logoUrl ?? undefined}
               history={history}
               surfaceProps={{ className: 'h-full w-full' }}
-              surfaceContentClassName="justify-end"
             />
           </div>
         </div>

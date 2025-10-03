@@ -38,33 +38,41 @@ export function QuizRenderer({
 }: QuizRendererProps) {
   const surfaceContent = React.useMemo(() => {
     return (
-      <div className="flex h-full flex-col gap-6">
-        {history?.map(message => {
-          if (message.role === 'assistant') {
-            return (
-              <AssistantMessage
-                key={message.id}
-                message={message.content}
-                assistantLogoSrc={
-                  message.assistantLogoSrc !== undefined
-                    ? message.assistantLogoSrc
-                    : logoUrl
-                }
-                messageClassName={message.messageClassName}
-                messageContentClassName={message.messageContentClassName}
-              />
-            );
-          }
-          return (
-            <UserMessage
-              key={message.id}
-              message={message.content}
-              messageClassName={message.messageClassName}
-              messageContentClassName={message.messageContentClassName}
-            />
-          );
-        })}
-        {composer ? <QuestionComposer {...composer} logoUrl={logoUrl} /> : null}
+      <div className="flex h-full min-h-0 flex-col">
+        {history?.length && history.length > 0 ? (
+          <div className="flex min-h-0 flex-1 flex-col gap-6">
+            {history?.map(message => {
+              if (message.role === 'assistant') {
+                return (
+                  <AssistantMessage
+                    key={message.id}
+                    message={message.content}
+                    assistantLogoSrc={
+                      message.assistantLogoSrc !== undefined
+                        ? message.assistantLogoSrc
+                        : logoUrl
+                    }
+                    messageClassName={message.messageClassName}
+                    messageContentClassName={message.messageContentClassName}
+                  />
+                );
+              }
+              return (
+                <UserMessage
+                  key={message.id}
+                  message={message.content}
+                  messageClassName={message.messageClassName}
+                  messageContentClassName={message.messageContentClassName}
+                />
+              );
+            })}
+          </div>
+        ) : null}
+        {composer ? (
+          <div className="h-full">
+            <QuestionComposer {...composer} logoUrl={logoUrl} />
+          </div>
+        ) : null}
       </div>
     );
   }, [composer, history, logoUrl]);

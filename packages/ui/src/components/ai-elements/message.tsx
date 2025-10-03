@@ -15,8 +15,8 @@ export type MessageProps = HTMLAttributes<HTMLDivElement> & {
 export const Message = ({ className, from, ...props }: MessageProps) => (
   <div
     className={cn(
-      'group flex w-full items-end justify-end gap-2 py-4',
-      from === 'user' ? 'is-user' : 'is-assistant justify-end',
+      'group flex w-full items-start justify-end gap-2 py-3',
+      from === 'user' ? 'is-user' : 'is-assistant justify-start',
       className
     )}
     {...props}
@@ -24,17 +24,18 @@ export const Message = ({ className, from, ...props }: MessageProps) => (
 );
 
 const messageContentVariants = cva(
-  'is-user:dark flex flex-col gap-2 overflow-hidden rounded-lg',
+  'is-user:dark flex flex-col gap-1.5 overflow-hidden rounded-md',
   {
     variants: {
       variant: {
         contained: [
-          'max-w-[80%] px-4 py-3',
-          'group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground',
-          'group-[.is-assistant]:bg-secondary group-[.is-assistant]:text-foreground',
+          'max-w-[75ch] px-3 py-2',
+          'group-[.is-user]:bg-[var(--chat-accent)] group-[.is-user]:text-[var(--chat-accent-foreground)]',
+          'group-[.is-assistant]:bg-card group-[.is-assistant]:text-foreground group-[.is-assistant]:ring-1 group-[.is-assistant]:ring-[var(--border)]',
+          'shadow-sm',
         ],
         flat: [
-          'group-[.is-user]:max-w-[80%] group-[.is-user]:bg-secondary group-[.is-user]:px-4 group-[.is-user]:py-3 group-[.is-user]:text-foreground',
+          'group-[.is-user]:max-w-[75ch] group-[.is-user]:bg-secondary group-[.is-user]:px-3 group-[.is-user]:py-2 group-[.is-user]:text-foreground',
           'group-[.is-assistant]:text-foreground',
         ],
       },

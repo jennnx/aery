@@ -26,14 +26,14 @@ export const UserMessage: React.FC<UserMessageProps> = ({
     className={cn(
       'px-2 sm:px-4',
       messageClassName,
-      'justify-end [&_div]:max-w-[min(90%,32rem)]'
+      'justify-end [&_div]:max-w-[75ch]'
     )}
   >
     <MessageContent
       variant="contained"
       className={cn(
-        'bg-primary text-primary-foreground shadow-primary/20 rounded-2xl shadow-lg',
-        'px-4 py-3 text-[0.95rem] leading-relaxed sm:px-5 sm:py-3.5',
+        'bg-[var(--chat-accent)] text-[var(--chat-accent-foreground)] shadow-sm',
+        'rounded-md px-3 py-2 text-[0.95rem] leading-relaxed sm:px-3.5 sm:py-2.5',
         messageContentClassName
       )}
     >
@@ -63,8 +63,8 @@ export const AssistantMessage: React.FC<
     <MessageComponent
       from="assistant"
       className={cn(
-        'items-start justify-start gap-3 px-2 sm:gap-4 sm:px-4',
-        '[&_div]:max-w-[min(95%,38rem)]',
+        'items-start justify-start gap-3 px-2 sm:gap-3 sm:px-4',
+        '[&_div]:max-w-[75ch]',
         messageClassName
       )}
     >
@@ -75,8 +75,8 @@ export const AssistantMessage: React.FC<
       )}
       <MessageContent
         className={cn(
-          'border-border/40 bg-card/80 w-full rounded-3xl border px-4 py-3 text-[0.95rem] leading-relaxed shadow-sm backdrop-blur',
-          'sm:px-5 sm:py-4',
+          'bg-card w-full rounded-md border border-[var(--border)] px-3 py-2 text-[0.95rem] leading-relaxed shadow-sm',
+          'sm:px-3.5 sm:py-2.5',
           messageContentClassName
         )}
         variant="flat"

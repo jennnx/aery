@@ -38,16 +38,16 @@ export function QuizThemeProvider({
 }: QuizThemeProviderProps) {
   const radius = computeRadiusPx(theme.radius);
   const fontScale = computeFontScale(theme.fontScale);
-  const borderColor = `color-mix(in oklab, ${theme.textColor} 18%, ${theme.backgroundColor} 82%)`;
+  const borderColor = `color-mix(in oklab, ${theme.textColor} 14%, ${theme.backgroundColor} 86%)`;
   const mutedBackground =
     theme.messageBackgroundColor ??
-    `color-mix(in oklab, ${theme.backgroundColor} 92%, white 8%)`;
+    `color-mix(in oklab, ${theme.backgroundColor} 94%, white 6%)`;
 
   const style: React.CSSProperties = {
     // Scoped Tailwind design tokens
     ['--background' as never]: theme.backgroundColor,
     ['--foreground' as never]: theme.textColor,
-    ['--muted-foreground' as never]: theme.textColor,
+    ['--muted-foreground' as never]: `color-mix(in oklab, ${theme.textColor} 70%, ${theme.backgroundColor} 30%)`,
     ['--muted' as never]: mutedBackground,
     ['--primary' as never]: theme.primaryColor,
     ['--primary-foreground' as never]:
@@ -56,7 +56,7 @@ export function QuizThemeProvider({
     ['--secondary-foreground' as never]: theme.textColor,
     ['--card' as never]:
       theme.messageBackgroundColor ??
-      'color-mix(in oklab, var(--background), black 3%)',
+      'color-mix(in oklab, var(--background), black 2%)',
     ['--card-foreground' as never]: theme.textColor,
     ['--border' as never]: borderColor,
     ['--ring' as never]: theme.primaryColor,
@@ -65,6 +65,24 @@ export function QuizThemeProvider({
     fontSize: `calc(1rem * ${fontScale})`,
     ['--quiz-font-scale' as never]: String(fontScale),
     ['--quiz-space-scale' as never]: String(theme.spaceScale[0] || 1),
+    // Chat-specific subtle tokens (neutrals-forward)
+    ['--chat-accent' as never]: theme.primaryColor,
+    ['--chat-accent-foreground' as never]:
+      theme.primaryForegroundColor ?? '#ffffff',
+    ['--chat-surface' as never]: `color-mix(in oklab, var(--background), black 4%)`,
+    ['--chat-surface-strong' as never]: `color-mix(in oklab, var(--background), black 6%)`,
+    ['--chat-ring' as never]: borderColor,
+    ['--chat-timestamp' as never]: `color-mix(in oklab, ${theme.textColor} 50%, ${theme.backgroundColor} 50%)`,
+    ['--chat-radius' as never]: radius,
+    ['--chat-radius-message' as never]: `max(calc(${radius} - 2px), 6px)`,
+    ['--chat-radius-surface' as never]: `max(calc(${radius} + 8px), 12px)`,
+    // 4pt spacing system helpers
+    ['--space-1' as never]: '4px',
+    ['--space-2' as never]: '8px',
+    ['--space-3' as never]: '12px',
+    ['--space-4' as never]: '16px',
+    ['--space-5' as never]: '20px',
+    ['--space-6' as never]: '24px',
   } as React.CSSProperties;
 
   const wrapperClassName = className

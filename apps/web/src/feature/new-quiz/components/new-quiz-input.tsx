@@ -45,7 +45,7 @@ export function NewQuizInput({
           <Button
             size="icon"
             variant="default"
-            className="rounded-full"
+            className="rounded-md"
             type="button"
             onClick={() => onSubmit?.()}
           >

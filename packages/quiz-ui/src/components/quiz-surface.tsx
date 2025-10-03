@@ -37,7 +37,7 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
           containerProps.className
         )}
       >
-        <div className="border-border/40 bg-card/70 relative flex h-full w-full flex-col overflow-hidden rounded-[32px] border shadow-[0px_24px_80px_rgba(15,23,42,0.08)] backdrop-blur">
+        <div className="bg-card/80 relative flex h-full w-full flex-col overflow-hidden rounded-lg border border-[var(--border)] shadow-[0_12px_48px_rgba(15,23,42,0.06)] backdrop-blur-sm">
           {content ? (
             <div
               className={cn(
@@ -50,7 +50,7 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
             </div>
           ) : null}
           {children ? (
-            <div className="border-border/40 bg-background/60 border-t px-4 py-6 sm:px-8">
+            <div className="bg-background/70 border-t border-[var(--border)] px-4 py-4 sm:px-6">
               {children}
             </div>
           ) : null}

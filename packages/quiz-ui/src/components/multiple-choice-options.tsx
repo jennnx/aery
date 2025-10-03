@@ -19,9 +19,9 @@ type Props = Omit<ComponentPropsWithoutRef<'div'>, 'onClick'> & {
 };
 
 const optionBaseClass = cn(
-  'group relative flex w-full items-center gap-3 rounded-2xl border border-border/40 bg-card/70 px-4 py-3 text-left text-sm text-foreground/80 shadow-[0px_1px_0px_rgba(15,23,42,0.04)] backdrop-blur transition-all duration-200',
-  'hover:border-primary/60 hover:bg-primary/5 hover:text-foreground hover:shadow-[0px_6px_16px_rgba(15,23,42,0.08)]',
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+  'group relative flex w-full items-center gap-3 rounded-md border border-[var(--border)] bg-card px-3 py-2 text-left text-sm text-foreground/80 shadow-[0_1px_0_rgba(15,23,42,0.04)] backdrop-blur-sm transition-colors duration-150',
+  'hover:border-[color-mix(in_oklab,var(--chat-accent)_40%,var(--border)_60%)] hover:bg-[color-mix(in_oklab,var(--chat-accent)_6%,var(--background)_94%)] hover:text-foreground',
+  'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--chat-accent)]',
   'disabled:cursor-not-allowed disabled:opacity-60'
 );
 
@@ -51,7 +51,7 @@ export const MultipleChoiceOptions = forwardRef<HTMLDivElement, Props>(
       <div
         ref={ref}
         className={cn(
-          'grid w-full [grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))] gap-3',
+          'grid w-full [grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))] gap-2',
           className
         )}
         {...rest}
@@ -70,13 +70,13 @@ export const MultipleChoiceOptions = forwardRef<HTMLDivElement, Props>(
               data-selected={isSelected}
               className={cn(
                 optionBaseClass,
-                'sm:px-5 sm:py-4',
+                'sm:px-3.5 sm:py-2.5',
                 isSelected &&
-                  'border-primary/70 bg-primary/10 text-foreground shadow-[0px_10px_24px_rgba(17,25,40,0.12)]'
+                  'text-foreground border-[var(--chat-accent)] bg-[color-mix(in_oklab,var(--chat-accent)_8%,var(--background)_92%)]'
               )}
               onClick={handleClick(option)}
             >
-              <span className="border-border/40 bg-background/80 text-foreground/80 group-data-[selected=true]:border-primary/60 group-data-[selected=true]:bg-primary flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border text-sm font-semibold transition-colors duration-200">
+              <span className="bg-background text-foreground/70 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md border border-[var(--border)] text-xs font-medium transition-colors duration-150 group-data-[selected=true]:border-[var(--chat-accent)] group-data-[selected=true]:bg-[var(--chat-accent)] group-data-[selected=true]:text-[var(--chat-accent-foreground)]">
                 {displayLetter}
               </span>
               <span className="text-foreground/90 flex-1 text-[0.95rem] font-medium">

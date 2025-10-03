@@ -22,7 +22,7 @@ export default function EditorShell({
         publishDisabled={publishDisabled}
         isPublished={isPublished}
       />
-      <div className="flex h-full gap-4 px-4 pt-20 pb-4">
+      <div className="flex h-full w-full gap-4 px-4 pt-20 pb-4">
         <QuestionsPanel />
         <Canvas />
       </div>

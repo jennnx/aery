@@ -1,7 +1,6 @@
 import * as React from 'react';
 import type { Question } from '@aery/types';
 import { isQuestionSkippable } from '@aery/types';
-import { Badge } from '@aery/ui/components/badge';
 import { QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { DEFAULT_QUIZ_THEME } from '@aery/types';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
@@ -30,20 +29,15 @@ export function BuildPreview({ question }: BuildPreviewProps) {
   const [inputRaw, setInputRaw] = React.useState<string>('');
 
   return (
-    <div className="relative flex h-full w-full flex-col">
-      <div className="absolute top-4 right-4 z-10">
-        <Badge variant="default">Preview</Badge>
-      </div>
-      <QuizRenderer
-        theme={theme}
-        logoUrl={currentLogoUrl ?? undefined}
-        composer={{
-          model,
-          inputValue: inputRaw,
-          onInputChange: setInputRaw,
-        }}
-        surfaceProps={{ className: 'h-full flex-1' }}
-      />
-    </div>
+    <QuizRenderer
+      theme={theme}
+      logoUrl={currentLogoUrl ?? undefined}
+      composer={{
+        model,
+        inputValue: inputRaw,
+        onInputChange: setInputRaw,
+      }}
+      surfaceProps={{ className: 'h-full w-full' }}
+    />
   );
 }

@@ -131,7 +131,7 @@ export function BuildCanvas({
           <AnswerSection q={q} />
         </div>
         {/* Preview (Right) */}
-        <div className="h-full w-full max-w-[40%] flex-shrink-0 rounded-xl border shadow">
+        <div className="h-full w-full max-w-[40%] flex-shrink-0">
           <BuildPreview question={q} />
         </div>
       </div>

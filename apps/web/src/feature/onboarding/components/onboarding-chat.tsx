@@ -136,7 +136,7 @@ export function OnboardingChat() {
                 <Button
                   size="icon"
                   variant="default"
-                  className="rounded-full"
+                  className="rounded-md"
                   type="button"
                   onClick={handleSubmit}
                   disabled={!ready || confirming}

@@ -427,7 +427,6 @@ export default function QuizPreviewPage() {
             history={rendererHistory}
             composer={composer}
             surfaceProps={surfaceProps}
-            surfaceContentClassName="justify-end"
           />
         ) : (
           <div className="flex h-full w-full max-w-2xl flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/80 p-12 text-center shadow-inner">

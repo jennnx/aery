@@ -12,14 +12,11 @@ const ChatSendButton = React.forwardRef<HTMLButtonElement, ChatSendButtonProps>(
       <Button
         ref={ref}
         size="sm"
-        className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-[var(--radius)] py-2 transition-all duration-200 hover:scale-105 disabled:hover:scale-100"
+        className="rounded-md border border-[var(--border)] bg-[var(--chat-accent)] px-3 py-2 text-[var(--chat-accent-foreground)] shadow-sm transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--chat-accent)_96%,black_4%)] disabled:opacity-60"
         disabled={Boolean(submitting || disabledProp)}
         onClick={props.onClick}
       >
-        <Send aria-hidden="true" className="mr-1 h-4 w-4" />
-        <span className="[font-size:calc(1rem_*_var(--quiz-font-scale,1))]">
-          Send
-        </span>
+        <Send aria-hidden="true" className="h-4 w-4" />
       </Button>
     );
   }

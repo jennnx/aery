@@ -65,7 +65,7 @@ function AnswerInput(props: {
   describedById?: string;
 }) {
   return (
-    <div className="border-border/40 bg-background/90 rounded-3xl border px-3 py-2 shadow-inner">
+    <div className="bg-background rounded-md border border-[var(--border)] px-2.5 py-2 shadow-inner">
       <ChatInput
         value={props.value}
         onChange={props.onChange}
@@ -77,8 +77,8 @@ function AnswerInput(props: {
         readOnly={props.readOnly}
         onKeyDown={props.onKeyDown}
         aria-describedby={props.describedById}
-        condensed={false}
-        className="border-none bg-transparent px-4 py-3 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+        condensed
+        className="border-none bg-transparent px-2 py-1.5 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
       />
     </div>
   );
@@ -307,20 +307,20 @@ export function QuestionComposer(props: QuestionComposerProps) {
     );
     return (
       <div className="flex flex-col" style={containerSpacing}>
-        <div className="border-border/30 bg-card/70 rounded-3xl border p-6 shadow-sm">
+        <div className="bg-card rounded-md border border-[var(--border)] p-5 shadow-sm">
           <div className="text-foreground/80 flex items-center justify-between gap-2 text-sm">
             {values.map(v => (
               <div key={v} className="flex flex-1 flex-col items-center gap-3">
-                <div className="border-border/40 bg-background text-foreground/70 flex h-10 w-10 items-center justify-center rounded-full border text-sm font-medium">
+                <div className="bg-background text-foreground/70 flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-xs font-medium">
                   {v}
                 </div>
                 {values.length <= 7 ? (
-                  <div className="bg-border/60 h-1.5 w-full rounded-full" />
+                  <div className="h-1 w-full rounded-sm bg-[var(--border)]/70" />
                 ) : null}
               </div>
             ))}
           </div>
-          <div className="text-foreground/60 mt-4 flex justify-between text-[0.85rem]">
+          <div className="text-foreground/60 mt-3 flex justify-between text-[0.85rem]">
             <span>{left}</span>
             <span>{right}</span>
           </div>
@@ -413,7 +413,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
 
   const hintId = React.useId();
   return (
-    <div className="flex w-full flex-col gap-8 px-1 py-2 sm:px-2">
+    <div className="flex h-full w-full flex-col gap-8 px-1 py-2 sm:px-2">
       {logoUrl ? (
         <div className="flex justify-center">
           <div className="border-border/30 bg-background/90 rounded-full border px-5 py-2 shadow-sm">
@@ -429,26 +429,28 @@ export function QuestionComposer(props: QuestionComposerProps) {
         </div>
       ) : null}
 
-      <div className="space-y-6">
-        <AssistantMessage
-          message={
-            <div className="space-y-2">
-              <p className="text-foreground text-[1.05rem] leading-relaxed font-semibold">
-                {model.prompt}
-              </p>
-              {model.hint ? (
-                <p
-                  className="text-foreground/70 text-[0.9rem] leading-relaxed font-normal"
-                  id={hintId}
-                >
-                  {model.hint}
+      <div className="flex h-full flex-col">
+        <div className="h-full flex-1">
+          <AssistantMessage
+            message={
+              <div className="space-y-2">
+                <p className="text-foreground text-[1.05rem] leading-relaxed font-semibold">
+                  {model.prompt}
                 </p>
-              ) : null}
-            </div>
-          }
-          assistantLogoSrc={logoUrl}
-          messageContentClassName="bg-card/90"
-        />
+                {model.hint ? (
+                  <p
+                    className="text-foreground/70 text-[0.9rem] leading-relaxed font-normal"
+                    id={hintId}
+                  >
+                    {model.hint}
+                  </p>
+                ) : null}
+              </div>
+            }
+            assistantLogoSrc={logoUrl}
+            messageContentClassName="bg-card/90"
+          />
+        </div>
 
         <AnimatePresence initial={false} mode="popLayout">
           <motion.div
@@ -458,7 +460,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="border-border/30 bg-background/80 rounded-[32px] border p-6 shadow-[0px_20px_60px_rgba(15,23,42,0.08)] backdrop-blur"
+            className="bg-background/80 min-h-0 flex-shrink-0 rounded-lg border border-[var(--border)] p-5 shadow-[0_16px_48px_rgba(15,23,42,0.06)] backdrop-blur-sm"
             style={{
               rowGap: 'calc(1.25rem * var(--quiz-space-scale, 1))',
             }}
