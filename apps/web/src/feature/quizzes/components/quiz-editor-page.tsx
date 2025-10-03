@@ -8,7 +8,7 @@ import { useQuizPersistence } from '@/hooks/use-quiz-persistence';
 import { useHydrateDraft } from '@/hooks/use-hydrate-draft';
 import { useRegisterSaver } from '@/hooks/use-register-saver';
 import { useQuizId } from '@/hooks/use-quiz-id';
-import { EditorShell } from '@/components/editor';
+import EditorShell from '@/components/editor/editor-shell';
 import PublishDialog from '@/components/editor/publish-dialog';
 import PublishSuccessModal from '@/components/PublishSuccessModal';
 import CreationSplash from '@/feature/quizzes/components/creation-splash';

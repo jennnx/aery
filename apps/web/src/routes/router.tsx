@@ -12,7 +12,7 @@ import SettingsProfilePage from '@/pages/settings/profile';
 import SettingsIntegrationsPage from '@/pages/settings/integrations';
 import SettingsBillingPage from '@/pages/settings/billing';
 import FeedbackPage from '@/pages/feedback';
-import NewQuizPage from '@/feature/new-quiz/components/new-quiz-page';
+import NewQuizPage from '@/pages/new-quiz';
 import QuizEditorPage from '@/pages/quiz-editor';
 import QuizPreviewPage from '@/pages/quiz-preview';
 import AuthGate from '@/routes/auth-gate';
