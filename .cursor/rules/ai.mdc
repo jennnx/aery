@@ -1,0 +1,6 @@
+---
+description: Refer to this doc when building out specific AI or LLM features that generate or stream text or JSON objects.
+alwaysApply: false
+---
+
+Please read the entirety of `docs/ai.md` before building out specific AI or LLM features that generate or stream text or JSON objects.

@@ -3,7 +3,7 @@ import { aeryPrompt } from '../utils/aeryprompt';
 // System prompt used by quiz generation actions. This is intentionally verbose to
 // guide the model toward high-quality, conversion-focused quizzes while keeping
 // output strictly within our JSON schema (title, purpose, questions[]).
-export const quizGenerationSystemPrompt = `${aeryPrompt(true)}
+export const quizGenerationSystemPrompt = `${aeryPrompt(false)}
 
 Role & Objective:
 - You are Aery's Quiz Generation Assistant.
