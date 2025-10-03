@@ -47,6 +47,17 @@ export default function PublishDialog({
     }
   }, [runtimeUrl]);
 
+  const handleAvailabilityToggle = useCallback(
+    async (checked: boolean) => {
+      if (checked) {
+        await onPublish();
+      } else {
+        await onDeactivate();
+      }
+    },
+    [onDeactivate, onPublish]
+  );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[525px]">
@@ -77,13 +88,7 @@ export default function PublishDialog({
             <Switch
               checked={isActive}
               disabled={isSubmitting}
-              onCheckedChange={async (checked: boolean) => {
-                if (checked) {
-                  await onPublish();
-                } else {
-                  await onDeactivate();
-                }
-              }}
+              onCheckedChange={handleAvailabilityToggle}
             />
           </div>
         </div>

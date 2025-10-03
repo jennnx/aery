@@ -17,6 +17,17 @@ export default function AppBreadcrumb() {
   const crumbs = extractCrumbs(matches);
   const isEmpty = crumbs.length === 0;
 
+  const renderLink = React.useCallback(
+    (to: string, node: React.ReactNode) => (
+      <BreadcrumbLink asChild>
+        <Button variant="ghost" asChild>
+          <Link to={to}>{node}</Link>
+        </Button>
+      </BreadcrumbLink>
+    ),
+    []
+  );
+
   // Render a single crumb item (kept flat to avoid nested ternaries)
   function renderCrumbItem(
     crumb: { key: string; node: React.ReactNode; href?: string },
@@ -25,28 +36,12 @@ export default function AppBreadcrumb() {
     const isFirst = index === 0;
     const isLast = index === crumbs.length - 1;
     const className = isFirst ? 'hidden md:block' : undefined;
+    const defaultHref = matches[index]?.pathname ?? '#';
+    const href = crumb.href ?? defaultHref;
 
-    let content: React.ReactNode;
-    if (isLast) {
-      content = <BreadcrumbPage>{crumb.node}</BreadcrumbPage>;
-    } else if (crumb.href) {
-      content = (
-        <BreadcrumbLink asChild>
-          <Button variant="ghost" asChild>
-            <Link to={crumb.href}>{crumb.node}</Link>
-          </Button>
-        </BreadcrumbLink>
-      );
-    } else {
-      const to = matches[index]?.pathname ?? '#';
-      content = (
-        <BreadcrumbLink asChild>
-          <Button variant="ghost" asChild>
-            <Link to={to}>{crumb.node}</Link>
-          </Button>
-        </BreadcrumbLink>
-      );
-    }
+    const content = isLast
+      ? <BreadcrumbPage>{crumb.node}</BreadcrumbPage>
+      : renderLink(href, crumb.node);
 
     return (
       <React.Fragment key={crumb.key}>

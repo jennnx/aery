@@ -38,6 +38,8 @@ export function NewQuizChatContainer() {
   const { activeBusinessProfileId } = useAuthState();
   const navigate = useNavigate();
   const beginCreation = useMutation(api.quizzes.mutations.beginQuizCreation);
+  type BeginCreationArgs = Parameters<typeof beginCreation>[0];
+  type BeginCreationInput = BeginCreationArgs['input'];
 
   const ideateQuizAction = useAction(api.quizIdeas.actions.ideateQuiz);
 
@@ -60,6 +62,26 @@ export function NewQuizChatContainer() {
   const currentMultipleChoiceTool = useMemo(() => {
     return getCurrentMultipleChoiceTool(messages);
   }, [messages]);
+
+  const startQuizCreation = useCallback(
+    async (input: BeginCreationInput) => {
+      if (!activeBusinessProfileId) return false;
+
+      toast.info('Your quiz is underway! This will only take a minute.');
+      try {
+        const res = await beginCreation({
+          businessProfileId: activeBusinessProfileId,
+          input,
+        });
+        navigate(`/quiz/${res.quizId}/edit`);
+        return true;
+      } catch {
+        toast.error('Failed to start quiz creation');
+        return false;
+      }
+    },
+    [activeBusinessProfileId, beginCreation, navigate]
+  );
 
   const handleSubmit = useCallback(async () => {
     if (!shouldAllowSubmit({ messages, input: inputValue }, []).ok) return;
@@ -143,27 +165,17 @@ export function NewQuizChatContainer() {
       purpose: string;
       fullDetails: string;
     }) => {
-      if (!activeBusinessProfileId) return;
-      try {
-        toast.info('Your quiz is underway! This will only take a minute.');
-        const res = await beginCreation({
-          businessProfileId: activeBusinessProfileId,
-          input: {
-            kind: 'yesIdea',
-            details: {
-              title,
-              purpose,
-              fullDescription: fullDetails,
-              userRequests: fullDetails,
-            },
-          },
-        });
-        navigate(`/quiz/${res.quizId}/edit`);
-      } catch {
-        toast.error('Failed to start quiz creation');
-      }
+      await startQuizCreation({
+        kind: 'yesIdea',
+        details: {
+          title,
+          purpose,
+          fullDescription: fullDetails,
+          userRequests: fullDetails,
+        },
+      });
     },
-    [activeBusinessProfileId, beginCreation, navigate]
+    [startQuizCreation]
   );
 
   const onStartIdeation = useCallback(
@@ -218,38 +230,24 @@ export function NewQuizChatContainer() {
       onStartIdeation,
       researchStarted: ideating,
       onChooseIdea: ({ idea }: { idea: ChooseIdeaItem }) => {
-        if (!activeBusinessProfileId) return;
-        (async () => {
-          try {
-            toast.info('Your quiz is underway! This will only take a minute.');
-            const res = await beginCreation({
-              businessProfileId: activeBusinessProfileId,
-              input: {
-                kind: 'noIdea',
-                idea: {
-                  ideaName: idea.ideaName,
-                  ideaOneLiner: idea.ideaOneLiner,
-                  ideaFullDescription: idea.ideaFullDescription,
-                  ideaSupportingStat: idea.ideaSupportingStat,
-                  ideaSlot: idea.ideaSlot,
-                  userRequests,
-                },
-              },
-            });
-            navigate(`/quiz/${res.quizId}/edit`);
-          } catch {
-            toast.error('Failed to start quiz creation');
-          }
-        })();
+        void startQuizCreation({
+          kind: 'noIdea',
+          idea: {
+            ideaName: idea.ideaName,
+            ideaOneLiner: idea.ideaOneLiner,
+            ideaFullDescription: idea.ideaFullDescription,
+            ideaSupportingStat: idea.ideaSupportingStat,
+            ideaSlot: idea.ideaSlot,
+            userRequests,
+          },
+        });
       },
     }),
     [
       onChoiceSelect,
       onStartIdeation,
       ideating,
-      activeBusinessProfileId,
-      beginCreation,
-      navigate,
+      startQuizCreation,
       userRequests,
     ]
   );
