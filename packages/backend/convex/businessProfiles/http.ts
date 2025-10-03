@@ -6,6 +6,7 @@ import {
   stepCountIs,
 } from 'ai';
 import { httpAction } from '../_generated/server';
+import { getHttpUserOrNull } from '../users/permissions';
 import { includeContext } from '../lib/ui_context';
 import { cors } from '../utils/cors';
 import { ai, tools as globalTools } from '../lib/ai';
@@ -37,7 +38,11 @@ const profileAgent = new Agent({
 });
 
 export const streamProfileChat = httpAction(async (ctx, request) => {
-  const { workosUserId: userId } = await ctx.runQuery(api.users.queries.me);
+  const user = await getHttpUserOrNull(ctx);
+  if (!user) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+  const userId = user.workosUserId;
 
   const {
     messages,

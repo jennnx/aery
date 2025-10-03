@@ -3,6 +3,7 @@ import { includeContext } from '../lib/ui_context';
 
 import type { UIMessage } from 'ai';
 import { httpAction } from '../_generated/server';
+import { getHttpUserOrNull } from '../users/permissions';
 import { api } from '../_generated/api';
 import { type QuizIdeasToolSet } from './tools';
 import { noIdeaPrompt, yesIdeaPrompt } from './prompts';
@@ -128,7 +129,11 @@ function streamNoIdeaAgent(
 }
 
 export const streamIdeationChat = httpAction(async (ctx, request) => {
-  const { workosUserId: userId } = await ctx.runQuery(api.users.queries.me);
+  const user = await getHttpUserOrNull(ctx);
+  if (!user) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+  const userId = user.workosUserId;
   const result = await ctx.runQuery(
     api.businessProfiles.queries.getActiveBusinessProfileSummary
   );

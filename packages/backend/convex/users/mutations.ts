@@ -3,6 +3,7 @@ import { _createBusinessProfile } from '../businessProfiles/mutations';
 import { makeWorkOSUserId } from '../users/ids';
 import { v } from 'convex/values';
 import { requireAuth } from './utils';
+import { ensureQuizOwnedBy } from '../users/ownership';
 
 /**
  * Returns app-specific auth fields from our Convex user
@@ -126,10 +127,7 @@ export const completeOnboarding = mutation({
   handler: async (ctx, args): Promise<{ ok: true }> => {
     const user = await requireAuth(ctx);
 
-    const quiz = await ctx.db.get(args.quizId);
-    if (!quiz || quiz.userId !== user.workosUserId) {
-      throw new Error('Quiz not found');
-    }
+    await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
 
     await ctx.db.patch(user.convexUserId, { isOnboarded: true });
 

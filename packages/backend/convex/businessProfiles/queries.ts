@@ -1,6 +1,6 @@
 import { internalQuery, query } from '../_generated/server';
 import { v } from 'convex/values';
-import { ensureBusinessProfileOwnedBy } from '../users/ownership';
+import { ensureBusinessProfileOwnedBy, getOwnedBusinessProfileOrNull } from '../users/ownership';
 import { makeWorkOSUserId } from '../users/ids';
 import { requireAuth } from '../users/utils';
 
@@ -25,11 +25,13 @@ export const getBusinessProfileById = query({
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
 
-    const profile = await ctx.db.get(args.businessProfileId);
+    const profile = await getOwnedBusinessProfileOrNull(
+      ctx,
+      args.businessProfileId,
+      user.workosUserId
+    );
     if (!profile) return null;
-    if (profile.userId !== user.workosUserId) return null;
     if (profile.isDeleted) return null;
-
     return profile;
   },
 });

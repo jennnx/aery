@@ -87,6 +87,16 @@ export const getDraft = query({
 });
 ```
 
+## Authorization helpers
+
+- Owner-based checks live in `users/ownership.ts` and `users/permissions.ts`.
+- Use `getOwnedQuizOrNull`, `getOwnedBusinessProfileOrNull` to return `null` when unauthorized.
+- Use `ensureQuizOwnedBy`, `ensureBusinessProfileOwnedBy` to throw for unauthorized.
+- Use `requireOwnerOrAdminForQuiz` or `requireOwnerOrAdminForBusinessProfile` to allow admin override.
+- For HTTP routes, call `getHttpUserOrNull(ctx)` and return 401 when unauthenticated.
+
+Admin emails can be configured via `ADMIN_EMAILS` (comma‑separated).
+
 # Welcome to your Convex functions directory!
 
 Write your Convex functions here.
