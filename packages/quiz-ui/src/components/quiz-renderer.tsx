@@ -2,6 +2,7 @@ import * as React from 'react';
 import type { QuizTheme } from '@aery/types';
 import { QuizThemeProvider } from './quiz-theme-provider';
 import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
+import { cn } from '@aery/ui/lib/utils';
 import {
   QuestionComposer,
   type QuestionComposerProps,
@@ -23,7 +24,10 @@ export interface QuizRendererProps {
   history?: ReadonlyArray<QuizChatMessage>;
   composer?: Omit<QuestionComposerProps, 'logoUrl'>;
   footerSlot?: React.ReactNode;
-  surfaceProps?: Omit<QuizSurfaceProps, 'content' | 'children'>;
+  surfaceProps?: Omit<
+    QuizSurfaceProps,
+    'content' | 'children' | 'showAeryWatermark'
+  >;
   surfaceContentClassName?: string;
   // Optional subtle progress indicator at the top of the surface content
   progress?: {
@@ -31,6 +35,7 @@ export interface QuizRendererProps {
     total: number; // total number of questions
     visible?: boolean; // allow caller to explicitly show/hide; defaults true
   };
+  displayAeryLogo?: boolean;
 }
 
 export function QuizRenderer({
@@ -42,6 +47,7 @@ export function QuizRenderer({
   surfaceProps,
   surfaceContentClassName,
   progress,
+  displayAeryLogo = false,
 }: QuizRendererProps) {
   const surfaceContent = React.useMemo(() => {
     const showProgress = progress ? progress.visible !== false : false;
@@ -50,18 +56,27 @@ export function QuizRenderer({
       Math.max(0, progress?.currentIndex ?? 0),
       Math.max(0, clampedTotal - 1)
     );
-    const value = clampedTotal > 0 ? ((clampedIndex + 1) / clampedTotal) * 100 : 0;
+    const value =
+      clampedTotal > 0 ? ((clampedIndex + 1) / clampedTotal) * 100 : 0;
     return (
       <div className="flex h-full min-h-0 flex-col">
         {showProgress ? (
           <div className="mb-3 sm:mb-4">
             <div className="flex items-center justify-between pb-1">
               <div className="text-foreground/60 text-xs font-medium">
-                {clampedTotal > 0 ? `${clampedIndex + 1} / ${clampedTotal}` : ''}
+                {clampedTotal > 0
+                  ? `${clampedIndex + 1} / ${clampedTotal}`
+                  : ''}
               </div>
             </div>
             {/* progress bar */}
-            <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'color-mix(in oklab, var(--primary) 20%, var(--background) 80%)' }}>
+            <div
+              className="h-1.5 w-full overflow-hidden rounded-full"
+              style={{
+                backgroundColor:
+                  'color-mix(in oklab, var(--primary) 20%, var(--background) 80%)',
+              }}
+            >
               <div
                 className="h-full rounded-full"
                 style={{
@@ -111,11 +126,19 @@ export function QuizRenderer({
     );
   }, [composer, history, logoUrl, progress]);
 
+  const { contentClassName: surfaceContentClassNameProp, ...surfaceRest } =
+    surfaceProps ?? {};
+  const mergedSurfaceContentClassName = cn(
+    surfaceContentClassNameProp,
+    surfaceContentClassName
+  );
+
   return (
     <QuizThemeProvider theme={theme}>
       <QuizSurface
-        {...surfaceProps}
-        contentClassName={surfaceContentClassName}
+        {...surfaceRest}
+        showAeryWatermark={displayAeryLogo}
+        contentClassName={mergedSurfaceContentClassName}
         content={surfaceContent}
       >
         {footerSlot}

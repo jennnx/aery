@@ -4,6 +4,7 @@ import {
   type ChatContainerProps,
 } from '@aery/ui/components/chat-container';
 import { cn } from '@aery/ui/lib/utils';
+import { AERY_LOGO_SRC } from '../assets/aery-logo';
 
 export interface QuizSurfaceProps
   extends Omit<ChatContainerProps, 'children' | 'content'> {
@@ -15,6 +16,8 @@ export interface QuizSurfaceProps
   contentClassName?: string;
   /** Children are rendered between content and footer for extra flexibility */
   children?: React.ReactNode;
+  /** When true, render the subtle Aery attribution badge */
+  showAeryWatermark?: boolean;
 }
 
 const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
@@ -24,6 +27,7 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
       scrollContent = true,
       contentClassName,
       children,
+      showAeryWatermark = false,
       ...containerProps
     },
     ref
@@ -52,6 +56,24 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
           {children ? (
             <div className="bg-background/70 border-t border-[var(--border)] px-4 py-4 sm:px-6">
               {children}
+            </div>
+          ) : null}
+          {showAeryWatermark ? (
+            <div className="pointer-events-none absolute right-4 bottom-3 sm:right-6 sm:bottom-4">
+              <a
+                href="https://tryaery.com"
+                target="_blank"
+                rel="noreferrer"
+                className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3 py-1 text-[11px] font-medium text-slate-600 shadow-[0_6px_24px_rgba(15,23,42,0.08)] backdrop-blur transition-colors hover:text-slate-700"
+              >
+                <span>Made with Aery</span>
+                <img
+                  src={AERY_LOGO_SRC}
+                  alt="Aery logo"
+                  className="h-4 w-4"
+                  loading="lazy"
+                />
+              </a>
             </div>
           ) : null}
         </div>

@@ -413,6 +413,8 @@ export const ConfigSchema = z.object({
   logoStorageId: zid('_storage').optional(),
   // Controls whether the runtime surfaces display a subtle progress indicator
   showProgress: z.boolean().default(true),
+  // Controls whether we render the Aery watermark/logo attribution
+  displayAeryLogo: z.boolean().default(true),
   theme: QuizThemeSchema,
 });
 

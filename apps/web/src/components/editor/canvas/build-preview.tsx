@@ -17,6 +17,9 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
   const theme = useQuizDraftStore(s => s.draft?.C.theme ?? DEFAULT_QUIZ_THEME);
   const currentStorageId = useQuizDraftStore(s => s.draft?.C.logoStorageId);
   const showProgress = useQuizDraftStore(s => s.draft?.C.showProgress ?? true);
+  const displayAeryLogo = useQuizDraftStore(
+    s => s.draft?.C.displayAeryLogo ?? true
+  );
   const totalQuestions = useQuizDraftStore(s => s.draft?.Q.length ?? 1);
   const currentLogoUrl = useStorageUrl(currentStorageId);
   const model = React.useMemo(
@@ -47,6 +50,7 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
         onInputChange: setInputRaw,
       }}
       surfaceProps={{ className: 'h-full w-full' }}
+      displayAeryLogo={displayAeryLogo}
     />
   );
 }

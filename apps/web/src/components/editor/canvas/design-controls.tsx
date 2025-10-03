@@ -9,6 +9,12 @@ import { LogoControls } from './logo-controls';
 import { SPACE_MAX, SPACE_MIN } from '@aery/types';
 import { cn } from '@aery/ui/lib/utils';
 import { Switch } from '@aery/ui/components/switch';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@aery/ui/components/tooltip';
 
 const FONT_OPTIONS = [
   {
@@ -129,6 +135,9 @@ export default function DesignControls() {
   const setSpaceScale = useQuizDraftStore(s => s.setThemeSpaceScale);
   const setRadius = useQuizDraftStore(s => s.setThemeRadius);
   const setStatePatch = useQuizDraftStore(s => s.setStatePatch);
+  const displayAeryLogo = useQuizDraftStore(
+    s => s.draft?.C?.displayAeryLogo ?? true
+  );
 
   if (!theme) return null;
 
@@ -170,7 +179,9 @@ export default function DesignControls() {
             <Label className="text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase">
               Show progress
             </Label>
-            <p className="text-xs text-slate-500">Recommended. Helps orient respondents.</p>
+            <p className="text-xs text-slate-500">
+              Recommended. Helps orient respondents.
+            </p>
           </div>
           <Switch
             checked={showProgress}
@@ -192,6 +203,49 @@ export default function DesignControls() {
         description="Upload your logo and tune the palette so the quiz feels unmistakably yours."
       >
         <div className="space-y-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Label className="text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase">
+                  Display Aery logo
+                </Label>
+                <TooltipProvider delayDuration={120}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        className="text-[11px] font-medium text-slate-400 underline decoration-dotted underline-offset-4 transition-colors hover:text-slate-500"
+                      >
+                        What is this?
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-xs text-left leading-relaxed">
+                      When displaying the Aery logo, the first 100 leads
+                      collected from this quiz do not count to your monthly
+                      limit.
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </div>
+              <p className="text-xs text-slate-500">
+                A subtle “Made with Aery” badge helps prospects discover the
+                platform powering their experience.
+              </p>
+            </div>
+            <Switch
+              checked={displayAeryLogo}
+              onCheckedChange={(checked: boolean) => {
+                const currentDraft = useQuizDraftStore.getState().draft;
+                const draftTheme = currentDraft?.C?.theme ?? theme;
+                const nextC: QuizDraftPayload['C'] = {
+                  ...(currentDraft?.C ?? { theme: draftTheme }),
+                  theme: draftTheme,
+                  displayAeryLogo: checked,
+                };
+                setStatePatch({ C: nextC });
+              }}
+            />
+          </div>
           <div className="space-y-3">
             <Label className="text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase">
               Logo

@@ -285,6 +285,7 @@ function InProgressSurface({
         onSkip,
       }}
       surfaceProps={{ className: 'h-full w-full' }}
+      displayAeryLogo={payload.C.displayAeryLogo !== false}
     />
   );
 }
@@ -380,6 +381,7 @@ export default function RuntimeQuiz() {
               logoUrl={data.logoUrl ?? undefined}
               history={history}
               surfaceProps={{ className: 'h-full w-full' }}
+              displayAeryLogo={payload.C.displayAeryLogo !== false}
             />
           </div>
         </div>

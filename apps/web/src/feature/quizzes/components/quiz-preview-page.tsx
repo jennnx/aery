@@ -120,6 +120,7 @@ export default function QuizPreviewPage() {
   const theme = draft?.C.theme ?? DEFAULT_QUIZ_THEME;
   const logoStorageId = draft?.C.logoStorageId ?? null;
   const showProgress = draft?.C.showProgress ?? true;
+  const displayAeryLogo = draft?.C.displayAeryLogo ?? true;
   const logoUrl = useStorageUrl(logoStorageId);
   const questions = useMemo(() => (draft?.Q ? [...draft.Q] : []), [draft?.Q]);
 
@@ -433,6 +434,7 @@ export default function QuizPreviewPage() {
             }}
             composer={composer}
             surfaceProps={surfaceProps}
+            displayAeryLogo={displayAeryLogo}
           />
         ) : (
           <div className="flex h-full w-full max-w-2xl flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/80 p-12 text-center shadow-inner">
