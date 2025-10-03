@@ -1,10 +1,9 @@
 import { useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useAuthState } from '@/hooks/use-auth-state';
 
 export default function CallbackPage() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
   const { isLoading, isAuthenticated, isOnboarded } = useAuthState();
 
   useEffect(() => {
@@ -21,4 +20,3 @@ export default function CallbackPage() {
     <div className="text-muted-foreground p-6 text-sm">Signing you in…</div>
   );
 }
-
