@@ -865,6 +865,10 @@ export const siteConfig = {
       },
     ],
   },
+  liveBuildCta: {
+    text: 'Book a 15-minute live build',
+    href: 'https://cal.com/tryaery/live-build',
+  },
   ctaSection: {
     id: 'cta',
     title: 'See Aery turn your site into a quiz in minutes.',
@@ -873,7 +877,7 @@ export const siteConfig = {
       text: 'Start free trial',
       href: '/app/signup',
     },
-    subtext: '14-day free trial. Prefer a tour? Email support@tryaery.com.',
+    subtext: '14-day free trial.',
   },
   footerLinks: [
     {

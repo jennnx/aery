@@ -169,9 +169,11 @@ export function CTASection() {
                   {ctaSection.button.text}
                   <ChevronRight className="ml-1 size-4 transition-all duration-300 ease-out group-hover:translate-x-1" />
                 </Link>
-                <span className="text-muted-foreground mt-2 text-xs md:text-sm">
-                  {ctaSection.subtext}
-                </span>
+                {ctaSection.subtext ? (
+                  <span className="text-muted-foreground mt-2 text-xs md:text-sm">
+                    {ctaSection.subtext}
+                  </span>
+                ) : null}
               </div>
               <div className="absolute inset-0 -z-10 rounded-full bg-white opacity-40 blur-xl dark:bg-black" />
             </div>
