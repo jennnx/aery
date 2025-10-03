@@ -15,11 +15,9 @@ import { mutation } from '../_generated/server';
 import type { Doc, Id } from '../_generated/dataModel';
 import type { MutationCtx } from '../_generated/server';
 import type { WorkOSUserId } from '../users/ids';
-import { internal } from '../_generated/api';
-import { api } from '../_generated/api';
+import { api, internal } from '../_generated/api';
+import { buildYesIdeaPrompt, buildNoIdeaPrompt } from './prompts';
 import { internalMutation } from '../_generated/server';
-
-// Quiz generation action moved to quizzes/actions.ts
 
 const loadOwnedQuizOrNull = async (
   ctx: MutationCtx,
@@ -183,51 +181,6 @@ export const createMinimalQuiz = zMutation({
   },
 });
 
-// Public mutation: schedule quiz generation and store the scheduled id on the user
-export const startQuizCreation = mutation({
-  args: {
-    businessProfileId: v.id('businessProfiles'),
-    idea: v.object({
-      ideaName: v.string(),
-      ideaOneLiner: v.string(),
-      ideaFullDescription: v.string(),
-      ideaSupportingStat: v.object({ text: v.string(), source: v.string() }),
-      ideaSlot: v.union(
-        v.literal('best'),
-        v.literal('runner_up'),
-        v.literal('creative')
-      ),
-    }),
-  },
-  returns: v.union(v.id('_scheduled_functions'), v.null()),
-  handler: async (ctx, args): Promise<Id<'_scheduled_functions'> | null> => {
-    const user = await requireAuth(ctx);
-
-    const scheduledId = (await ctx.scheduler.runAfter(
-      0,
-      internal.quizzes.actions.runQuizGeneration,
-      {
-        userId: user.workosUserId,
-        businessProfileId: args.businessProfileId,
-        idea: args.idea,
-      }
-    )) as Id<'_scheduled_functions'>;
-
-    // Track scheduled id on user for status polling
-    const me = await ctx.db
-      .query('users')
-      .withIndex('by_workos_user_id', q =>
-        q.eq('workosUserId', user.workosUserId)
-      )
-      .first();
-    if (me) {
-      const arr = me.quizCreationJobIds ?? [];
-      await ctx.db.patch(me._id, { quizCreationJobIds: [...arr, scheduledId] });
-    }
-    return scheduledId;
-  },
-});
-
 // Unified mutation to begin quiz creation from either flow.
 // Accepts a discriminated union and composes a single prompt string for the action.
 export const beginQuizCreation = mutation({
@@ -249,6 +202,7 @@ export const beginQuizCreation = mutation({
             v.literal('runner_up'),
             v.literal('creative')
           ),
+          userRequests: v.optional(v.string()),
         }),
       }),
       v.object({
@@ -269,6 +223,20 @@ export const beginQuizCreation = mutation({
     // Create a minimal quiz immediately so we have an id and editor route.
     const { businessProfileId, input } = args;
 
+    // Get the business profile to access the business name
+    const businessProfile = await ctx.runQuery(
+      api.businessProfiles.queries.getBusinessProfileById,
+      {
+        businessProfileId,
+      }
+    );
+
+    if (!businessProfile) {
+      throw new Error('Business profile not found');
+    }
+
+    const businessName = businessProfile.name;
+
     let title: string;
     let purpose: string;
     let prompt: string;
@@ -276,12 +244,24 @@ export const beginQuizCreation = mutation({
     if (input.kind === 'noIdea') {
       title = input.idea.ideaName;
       purpose = input.idea.ideaFullDescription;
-      // Quick sketch of a single prompt string gathering context; improved later
-      prompt = `Create quiz from chosen idea.\nName: ${input.idea.ideaName}\nOne-liner: ${input.idea.ideaOneLiner}\nDescription: ${input.idea.ideaFullDescription}\nStat: ${input.idea.ideaSupportingStat.text} (source: ${input.idea.ideaSupportingStat.source})`;
+      prompt = buildNoIdeaPrompt({
+        businessName,
+        ideaName: input.idea.ideaName,
+        ideaOneLiner: input.idea.ideaOneLiner,
+        ideaFullDescription: input.idea.ideaFullDescription,
+        ideaSupportingStat: input.idea.ideaSupportingStat,
+        userRequests: input.idea.userRequests || '',
+      });
     } else {
       title = input.details.title;
       purpose = input.details.purpose;
-      prompt = `Create quiz from user-provided details.\nTitle: ${input.details.title}\nPurpose: ${input.details.purpose}\nFull Description: ${input.details.fullDescription}\nUser Requests: ${input.details.userRequests}`;
+      prompt = buildYesIdeaPrompt({
+        businessName,
+        title: input.details.title,
+        purpose: input.details.purpose,
+        fullDescription: input.details.fullDescription,
+        userRequests: input.details.userRequests,
+      });
     }
 
     const quizId: Id<'quizzes'> = await ctx.runMutation(

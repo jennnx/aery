@@ -8,14 +8,6 @@ import { createOnboardingQuizPrompt } from './prompts';
 import { ai } from '../lib/ai';
 import { generateText } from 'ai';
 
-type SaveManualBusinessDetailsArgs = {
-  businessProfileId: Id<'businessProfiles'>;
-  businessName: string;
-  offering: string;
-  idealCustomer: string;
-  rawNotes: string;
-};
-
 type SaveManualBusinessDetailsResult = { summary: string | null };
 
 export const saveManualBusinessDetails = mutation({
@@ -77,11 +69,6 @@ export const saveManualBusinessDetails = mutation({
     return { summary };
   },
 });
-
-type StartOnboardingQuizArgs = {
-  businessProfileId: Id<'businessProfiles'>;
-  specialRequests: string | null;
-};
 
 type StartOnboardingQuizResult = {
   quizId: Id<'quizzes'>;

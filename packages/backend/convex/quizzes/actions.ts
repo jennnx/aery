@@ -1,39 +1,11 @@
 import { internalAction } from '../_generated/server';
 import { v } from 'convex/values';
-import { api } from '../_generated/api';
 import { internal } from '../_generated/api';
 import { z } from 'zod';
 import { ai } from '../lib/ai';
 import { generateObject } from 'ai';
 import { QuestionSchema } from '@aery/types';
-
-export const runQuizGeneration = internalAction({
-  args: {
-    userId: v.string(),
-    businessProfileId: v.id('businessProfiles'),
-    idea: v.object({
-      ideaName: v.string(),
-      ideaOneLiner: v.string(),
-      ideaFullDescription: v.string(),
-      ideaSupportingStat: v.object({ text: v.string(), source: v.string() }),
-      ideaSlot: v.union(
-        v.literal('best'),
-        v.literal('runner_up'),
-        v.literal('creative')
-      ),
-    }),
-  },
-  returns: v.null(),
-  handler: async (ctx, args) => {
-    await ctx.runMutation(api.quizzes.mutations.createMinimalQuiz, {
-      businessProfileId: args.businessProfileId,
-      title: args.idea.ideaName,
-      purpose: args.idea.ideaFullDescription,
-    });
-
-    return null;
-  },
-});
+import { quizGenerationSystemPrompt } from './prompts';
 
 export const generateQuizFromPrompt = internalAction({
   args: {
@@ -57,13 +29,7 @@ export const generateQuizFromPrompt = internalAction({
       questions: z.array(QuestionSchema),
     });
 
-    const system = [
-      'You generate complete quiz content in JSON format.',
-      'Create a compelling title, clear purpose, and structured questions.',
-      'Supported question types: single, multi, likert, text, number.',
-      'The title should be engaging and marketing-focused.',
-      'Do not include any extra commentary or fields beyond the schema.',
-    ].join('\n');
+    const system = quizGenerationSystemPrompt;
 
     const { object: quizContent } = await generateObject({
       model: ai.defaultModel(),
