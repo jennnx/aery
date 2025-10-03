@@ -44,7 +44,7 @@ function LayoutShell() {
   return (
     <div className="flex h-screen w-full flex-col">
       <AppHeader />
-      <main className="flex-1 overflow-hidden">
+      <main className="flex-1 overflow-y-auto">
         <div className="h-full w-full">
           <Outlet />
         </div>

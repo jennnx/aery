@@ -8,22 +8,21 @@ import {
   AvatarFallback,
   AvatarImage,
 } from '@aery/ui/components/avatar';
-import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
-import { Card } from '@aery/ui/components/card';
 import { DropdownMenu } from '@aery/ui/components/dropdown-menu';
 import { Skeleton } from '@aery/ui/components/skeleton';
 import { toast } from '@aery/ui/components/sonner';
-import { cn } from '@aery/ui/lib/utils';
-import {
-  Globe,
-  Loader2,
-  MoreHorizontal,
-  Star,
-  ArrowUpRight,
-} from 'lucide-react';
+import { Globe, Loader2, MoreHorizontal, ArrowUpRight } from 'lucide-react';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { formatWebsite } from '@/feature/profiles/utils/format-website';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@aery/ui/components/table';
 
 export function ProfilesList() {
   const { activeBusinessProfileId } = useAuthState();
@@ -82,153 +81,161 @@ export function ProfilesList() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
-        {Array.from({ length: 3 }).map((_, idx) => (
-          <Card
-            key={idx}
-            className="bg-background/60 border-border/60 border p-6 shadow-sm"
-          >
-            <div className="flex items-center gap-4">
-              <Skeleton className="h-12 w-12 rounded-full" />
-              <div className="flex-1 space-y-3">
-                <Skeleton className="h-5 w-48" />
-                <Skeleton className="h-4 w-32" />
+      <div className="rounded-xl border">
+        <div className="divide-y">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="flex items-center justify-between gap-6 p-4"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <div className="min-w-0 space-y-2">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-28" />
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-8 w-20" />
+                <Skeleton className="h-8 w-24" />
               </div>
             </div>
-          </Card>
-        ))}
+          ))}
+        </div>
       </div>
     );
   }
 
   if (visibleProfiles.length === 0) {
     return (
-      <Card className="bg-background/60 border-border/60 border border-dashed p-10 text-center shadow-sm">
+      <div className="border-border/60 rounded-xl border border-dashed p-10 text-center">
         <div className="space-y-2">
-          <p className="text-base font-medium">
-            You haven’t added any profiles yet.
-          </p>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm font-medium">No profiles yet</p>
+          <p className="text-muted-foreground text-xs">
             Create a business profile to start drafting quizzes tailored to your
             brand.
           </p>
           <div>
-            <Button asChild className="mt-3">
+            <Button asChild size="sm" className="mt-3">
               <Link to="/profiles/new">Create your first profile</Link>
             </Button>
           </div>
         </div>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      {visibleProfiles.map(profile => {
-        const isActive = profile._id === activeBusinessProfileId;
-        const isPending = pendingProfileId === profile._id;
-        const websiteDisplay = formatWebsite(profile.websiteUrl);
-        const initials = getInitials(profile.name);
+    <div className="rounded-xl border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-2/5 pl-4">Profile</TableHead>
+            <TableHead className="w-2/5">Website</TableHead>
+            <TableHead className="w-1/5 pr-4 text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {visibleProfiles.map(profile => {
+            const isActive = profile._id === activeBusinessProfileId;
+            const isPending = pendingProfileId === profile._id;
+            const websiteDisplay = formatWebsite(profile.websiteUrl);
+            const initials = getInitials(profile.name);
 
-        return (
-          <Card
-            key={profile._id}
-            className={cn(
-              'bg-background/60 border-border/60 border p-6 shadow-sm transition-all',
-              'hover:border-border hover:shadow-md'
-            )}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-6">
-              <div className="flex min-w-0 items-center gap-4">
-                <Avatar className="border-border/40 h-12 w-12 border">
-                  {profile.logoUrl ? (
-                    <AvatarImage src={profile.logoUrl} alt={profile.name} />
-                  ) : (
-                    <AvatarFallback className="bg-muted text-base font-semibold">
-                      {initials}
-                    </AvatarFallback>
-                  )}
-                </Avatar>
-
-                <div className="min-w-0 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-lg font-semibold tracking-tight">
-                      {profile.name}
-                    </span>
-                    {isActive ? (
-                      <Badge
-                        variant="secondary"
-                        className="flex items-center gap-1 rounded-full px-2 py-0.5 text-xs"
-                      >
-                        <Star className="size-3" fill="currentColor" />
-                        Active
-                      </Badge>
-                    ) : null}
+            return (
+              <TableRow key={profile._id} className="group">
+                <TableCell className="pl-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar className="border-border/40 h-8 w-8 border">
+                      {profile.logoUrl ? (
+                        <AvatarImage src={profile.logoUrl} alt={profile.name} />
+                      ) : (
+                        <AvatarFallback className="bg-muted text-[10px] font-semibold">
+                          {initials}
+                        </AvatarFallback>
+                      )}
+                    </Avatar>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-sm font-medium tracking-tight">
+                          {profile.name}
+                        </span>
+                        {isActive ? (
+                          <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
+                            <span className="inline-block size-1.5 rounded-full bg-emerald-500/80" />
+                            Active
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
-
+                </TableCell>
+                <TableCell>
                   {websiteDisplay ? (
                     <a
                       href={websiteDisplay.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
+                      className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs"
                     >
-                      <Globe className="size-3.5" />
+                      <Globe className="size-3" />
                       <span className="truncate">{websiteDisplay.label}</span>
-                      <ArrowUpRight className="size-3.5" />
+                      <ArrowUpRight className="size-3" />
                     </a>
                   ) : (
-                    <span className="text-muted-foreground text-sm">
+                    <span className="text-muted-foreground block text-xs">
                       Website pending setup
                     </span>
                   )}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {!isActive ? (
-                  <Button
-                    variant="secondary"
-                    onClick={() => handleSwitchProfile(profile)}
-                    disabled={isPending}
-                  >
-                    {isPending ? (
-                      <Loader2 className="size-4 animate-spin" />
+                </TableCell>
+                <TableCell className="pr-4">
+                  <div className="flex items-center justify-end gap-2 opacity-100 transition-opacity group-hover:opacity-100">
+                    {!isActive ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleSwitchProfile(profile)}
+                        disabled={isPending}
+                      >
+                        {isPending ? (
+                          <Loader2 className="size-4 animate-spin" />
+                        ) : null}
+                        {isPending ? 'Switching…' : 'Set active'}
+                      </Button>
                     ) : null}
-                    {isPending ? 'Switching…' : 'Set active'}
-                  </Button>
-                ) : null}
 
-                <Button variant="outline" asChild>
-                  <Link to={`/profiles/${profile._id}`}>View details</Link>
-                </Button>
+                    <Button variant="outline" size="sm" asChild>
+                      <Link to={`/profiles/${profile._id}`}>View</Link>
+                    </Button>
 
-                <DropdownMenu.Root>
-                  <DropdownMenu.Trigger
-                    className="text-muted-foreground hover:text-foreground hover:border-border/60 hover:bg-accent/40 flex h-9 w-9 items-center justify-center rounded-full border border-transparent transition-colors"
-                    aria-label={`Profile actions for ${profile.name}`}
-                  >
-                    <MoreHorizontal className="size-5" />
-                  </DropdownMenu.Trigger>
-                  <DropdownMenu.Content align="end">
-                    <DropdownMenu.Item
-                      className="text-destructive focus:bg-destructive/10 focus:text-destructive"
-                      onSelect={() =>
-                        toast.message('Deletion coming soon', {
-                          description:
-                            'We’re adding profile deletion shortly. For now, reach out to the team if you need one removed.',
-                        })
-                      }
-                    >
-                      Delete profile
-                    </DropdownMenu.Item>
-                  </DropdownMenu.Content>
-                </DropdownMenu.Root>
-              </div>
-            </div>
-          </Card>
-        );
-      })}
+                    <DropdownMenu.Root>
+                      <DropdownMenu.Trigger
+                        className="text-muted-foreground hover:text-foreground hover:border-border/60 hover:bg-accent/40 flex h-8 w-8 items-center justify-center rounded-full border border-transparent transition-colors"
+                        aria-label={`Profile actions for ${profile.name}`}
+                      >
+                        <MoreHorizontal className="size-4" />
+                      </DropdownMenu.Trigger>
+                      <DropdownMenu.Content align="end">
+                        <DropdownMenu.Item
+                          className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                          onSelect={() =>
+                            toast.message('Deletion coming soon', {
+                              description:
+                                'We’re adding profile deletion shortly. For now, reach out to the team if you need one removed.',
+                            })
+                          }
+                        >
+                          Delete profile
+                        </DropdownMenu.Item>
+                      </DropdownMenu.Content>
+                    </DropdownMenu.Root>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
     </div>
   );
 }

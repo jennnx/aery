@@ -6,19 +6,19 @@ import { ProfilesList } from '@/feature/profiles/components/profiles-list';
 export default function ProfilesPage() {
   return (
     <UniversalMainPadding>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold">Profiles</h1>
-          <p className="text-muted-foreground mt-2 text-sm">
-            Manage your business profiles.
+      <div className="mb-6 flex items-end justify-between">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Profiles</h1>
+          <p className="text-muted-foreground text-sm">
+            Manage your business profiles
           </p>
         </div>
-        <Button asChild>
+        <Button size="sm" asChild>
           <Link to="/profiles/new">New Profile</Link>
         </Button>
       </div>
 
-      <div className="mt-6">
+      <div>
         <ProfilesList />
       </div>
     </UniversalMainPadding>

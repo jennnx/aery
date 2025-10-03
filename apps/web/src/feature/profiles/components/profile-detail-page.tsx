@@ -130,86 +130,119 @@ export default function ProfileDetailPage() {
 
   return (
     <UniversalMainPadding className="overflow-y-auto py-8 pb-16">
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
-        <Card className="bg-background/60 border-border/60 border shadow-sm">
-          <CardContent className="flex flex-wrap items-start justify-between gap-6 p-8">
-            <div className="flex min-w-0 flex-1 items-start gap-6">
-              <Avatar className="border-border/40 h-16 w-16 shrink-0 border">
-                {profile.logoUrl ? (
-                  <AvatarImage src={profile.logoUrl} alt={profile.name} />
-                ) : (
-                  <AvatarFallback className="bg-muted text-lg font-semibold">
-                    {initials}
-                  </AvatarFallback>
-                )}
-              </Avatar>
-              <div className="min-w-0 space-y-1">
-                <h1 className="truncate text-3xl font-semibold tracking-tight">
-                  {profile.name}
-                </h1>
-                {websiteInfo ? (
-                  <a
-                    href={websiteInfo.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
-                  >
-                    <Globe className="size-3.5" />
-                    <span className="truncate">{websiteInfo.label}</span>
-                    <ArrowUpRight className="size-3.5" />
-                  </a>
-                ) : (
-                  <span className="text-muted-foreground text-sm">
-                    Website pending setup
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="flex items-center gap-2 self-start">
-              {isActive ? (
-                <Badge
-                  variant="secondary"
-                  className="flex items-center gap-1 rounded-full px-3 py-0.5 text-xs"
-                >
-                  <Star className="size-3" fill="currentColor" />
-                  Active profile
-                </Badge>
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <Avatar className="border-border/40 h-12 w-12 border">
+              {profile.logoUrl ? (
+                <AvatarImage src={profile.logoUrl} alt={profile.name} />
               ) : (
-                <Button
-                  onClick={handleSwitchProfile}
-                  disabled={isSwitching}
-                  size="sm"
+                <AvatarFallback className="bg-muted text-sm font-semibold">
+                  {initials}
+                </AvatarFallback>
+              )}
+            </Avatar>
+            <div className="min-w-0">
+              <h1 className="truncate text-2xl font-semibold tracking-tight">
+                {profile.name}
+              </h1>
+              {websiteInfo ? (
+                <a
+                  href={websiteInfo.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
                 >
-                  {isSwitching ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : null}
-                  {isSwitching ? 'Switching…' : 'Set active'}
-                </Button>
+                  <Globe className="size-3.5" />
+                  <span className="truncate">{websiteInfo.label}</span>
+                  <ArrowUpRight className="size-3.5" />
+                </a>
+              ) : (
+                <span className="text-muted-foreground text-sm">
+                  Website pending setup
+                </span>
               )}
             </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-background/60 border-border/60 border shadow-sm">
-          <CardHeader>
-            <CardTitle>Summary</CardTitle>
-            <CardDescription>
-              Here's what we know about {profile.name}.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {profile.summary ? (
-              <p className="text-foreground text-base leading-relaxed">
-                {profile.summary}
-              </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {isActive ? (
+              <Badge
+                variant="secondary"
+                className="flex items-center gap-1 rounded-full px-3 py-0.5 text-xs"
+              >
+                <Star className="size-3" fill="currentColor" />
+                Active profile
+              </Badge>
             ) : (
-              <p className="text-muted-foreground text-sm">
-                A summary will appear here after Aery finishes profiling this
-                business.
-              </p>
+              <Button
+                onClick={handleSwitchProfile}
+                disabled={isSwitching}
+                size="sm"
+              >
+                {isSwitching ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : null}
+                {isSwitching ? 'Switching…' : 'Set active'}
+              </Button>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Card className="bg-background/60 border-border/60 border shadow-sm md:col-span-2">
+            <CardHeader>
+              <CardTitle>Summary</CardTitle>
+              <CardDescription>Overview generated by Aery</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {profile.summary ? (
+                <p className="text-foreground text-base leading-relaxed">
+                  {profile.summary}
+                </p>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  A summary will appear here after Aery finishes profiling this
+                  business.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="bg-background/60 border-border/60 border shadow-sm">
+            <CardHeader>
+              <CardTitle>Metadata</CardTitle>
+              <CardDescription>Key details</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3 text-sm">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted-foreground">Status</span>
+                  <span className="inline-flex items-center gap-1">
+                    <span
+                      className={`inline-block size-1.5 rounded-full ${isActive ? 'bg-emerald-500/80' : 'bg-amber-500/80'}`}
+                    />
+                    {isActive ? 'Active' : 'Inactive'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted-foreground">Website</span>
+                  {websiteInfo ? (
+                    <a
+                      href={websiteInfo.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-foreground truncate text-right"
+                    >
+                      {websiteInfo.label}
+                    </a>
+                  ) : (
+                    <span>—</span>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         <Collapsible
           open={isResearchOpen}
@@ -219,7 +252,10 @@ export default function ProfileDetailPage() {
           <Card className="bg-background/60 border-border/60 border shadow-sm">
             <CardHeader className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <CardTitle>Full Report</CardTitle>
+                <CardTitle>Full Research</CardTitle>
+                <CardDescription>
+                  Structured notes from Aery’s agents
+                </CardDescription>
               </div>
               <CollapsibleTrigger asChild>
                 <Button
