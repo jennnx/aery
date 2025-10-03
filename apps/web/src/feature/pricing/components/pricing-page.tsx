@@ -1,184 +1,315 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useAction } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import { Button } from '@aery/ui/components/button';
-import { Switch } from '@aery/ui/components/switch';
+import { motion } from '@aery/ui/lib/motion';
+import { cn } from '@aery/ui/lib/utils';
+import { ShineBorder } from '@/components/shine-border';
 import { Loader } from 'lucide-react';
-import { AnimatePresence, motion } from '@aery/ui/lib/motion';
 
-const cn = (...classes: Array<string | false | null | undefined>): string =>
-  classes.filter(Boolean).join(' ');
+type Interval = 'monthly' | 'yearly';
 
-type Interval = 'month' | 'year';
+interface PricingTabsProps {
+  activeTab: Interval;
+  setActiveTab: (tab: Interval) => void;
+  className?: string;
+}
 
-const demoPrices = [
+function PricingTabs({ activeTab, setActiveTab, className }: PricingTabsProps) {
+  return (
+    <div
+      className={cn(
+        'bg-muted relative flex h-9 w-fit cursor-pointer flex-row items-center rounded-full border p-0.5 backdrop-blur-sm',
+        className
+      )}
+    >
+      {['monthly', 'yearly'].map(tab => (
+        <button
+          key={tab}
+          onClick={() => setActiveTab(tab as Interval)}
+          className={cn(
+            'relative z-[1] flex h-8 cursor-pointer items-center justify-center px-2',
+            {
+              'z-0': activeTab === tab,
+            }
+          )}
+        >
+          {activeTab === tab && (
+            <motion.div
+              layoutId="active-tab"
+              className="border-border absolute inset-0 rounded-full border bg-white shadow-md dark:bg-[#3F3F46]"
+              transition={{
+                duration: 0.2,
+                type: 'spring',
+                stiffness: 300,
+                damping: 25,
+                velocity: 2,
+              }}
+            />
+          )}
+          <span
+            className={cn(
+              'relative block shrink-0 text-sm font-medium duration-200',
+              activeTab === tab ? 'text-primary' : 'text-muted-foreground'
+            )}
+          >
+            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            {tab === 'yearly' && (
+              <span className="text-secondary bg-secondary/15 ml-2 w-[calc(100%+1rem)] rounded-full px-1 py-0.5 text-xs font-semibold">
+                -20%
+              </span>
+            )}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const pricingTiers = [
   {
     id: 'launch',
     name: 'Launch',
-    description: 'Best for starting out',
-    monthlyPrice: 79,
-    yearlyPrice: 750,
-    isMostPopular: false,
-    features: ['AI quiz generator', 'Basic analytics'],
+    price: '$79',
+    yearlyPrice: '$750',
+    features: [
+      '100 leads per month',
+      '300 AI credits per month',
+      '1 business profile',
+      '1 quiz',
+      'Automatic CRM sync',
+      'Advanced analytics & reporting',
+      'Standard support',
+    ],
+    description: 'Perfect for getting started with AI-powered quizzes.',
+    buttonText: 'Start free trial',
+    isPopular: false,
   },
   {
     id: 'pro',
     name: 'Pro',
-    description: 'Most popular for growing teams',
-    monthlyPrice: 199,
-    yearlyPrice: 1910,
-    isMostPopular: true,
+    price: '$199',
+    yearlyPrice: '$1,910',
     features: [
-      'Everything in Launch',
-      'Advanced branching & scoring',
-      'Custom domains',
+      '500 leads per month',
+      '1,000 AI credits per month',
+      '5 business profiles',
+      '10 quizzes',
+      'Automatic CRM sync',
+      'Advanced analytics & reporting',
+      'Priority support',
     ],
+    description: 'Higher limits and professional features for growing teams.',
+    buttonText: 'Start free trial',
+    isPopular: true,
   },
   {
     id: 'scale',
     name: 'Scale',
-    description: 'Advanced needs & controls',
-    monthlyPrice: 499,
-    yearlyPrice: 4789,
-    isMostPopular: false,
-    features: ['Everything in Pro', 'SSO & SCIM', 'Priority support'],
+    price: '$499',
+    yearlyPrice: '$4,789',
+    features: [
+      '3,000 leads per month',
+      '5,000 AI credits per month',
+      'Unlimited business profiles',
+      'Unlimited quizzes',
+      'Automatic CRM sync',
+      'Advanced analytics & reporting',
+      'Dedicated support',
+    ],
+    description:
+      'Enterprise-grade features and support for scaling businesses.',
+    buttonText: 'Start free trial',
+    isPopular: false,
   },
 ];
 
-function toHumanPrice(value: number, decimals: number): string {
-  return value.toFixed(decimals);
-}
-
 export default function PricingPage() {
-  const [interval, setInterval] = useState<Interval>('month');
+  const [billingCycle, setBillingCycle] = useState<Interval>('monthly');
   const [isLoading, setIsLoading] = useState(false);
-  const [id, setId] = useState<string | null>(null);
+  const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
   const checkout = useAction(api.billing.actions.createCheckoutSession);
-  const plans = useMemo(() => demoPrices, []);
 
   const onSubscribeClick = async (planId: string) => {
     setIsLoading(true);
-    setId(planId);
+    setLoadingPlanId(planId);
     try {
       const res = await checkout({
         plan: planId as 'launch' | 'pro' | 'scale',
-        interval,
+        interval: billingCycle === 'monthly' ? 'month' : 'year',
       });
       window.location.assign(res.url);
     } finally {
       setIsLoading(false);
+      setLoadingPlanId(null);
     }
   };
 
+  const PriceDisplay = ({ tier }: { tier: (typeof pricingTiers)[0] }) => {
+    const getDisplayPrice = () => {
+      if (billingCycle === 'monthly') {
+        return tier.price;
+      }
+      const yearlyAmount = parseFloat(tier.yearlyPrice.replace(/[$,]/g, ''));
+      const monthlyEquivalent = Math.round(yearlyAmount / 12);
+      return `$${monthlyEquivalent}`;
+    };
+
+    const price = getDisplayPrice();
+
+    return (
+      <motion.span
+        key={price}
+        className="text-4xl font-semibold"
+        initial={{
+          opacity: 0,
+          x: billingCycle === 'yearly' ? -10 : 10,
+          filter: 'blur(5px)',
+        }}
+        animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+        transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+      >
+        {price}
+      </motion.span>
+    );
+  };
+
   return (
-    <section id="pricing" className="relative">
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
-      <div className="mx-auto flex max-w-screen-xl flex-col gap-10 px-4 py-14 md:px-8 md:py-16">
-        <div className="mx-auto max-w-4xl text-center">
-          <h4 className="text-muted-foreground mb-3 font-medium tracking-tight">Pricing</h4>
-          <h1 className="text-foreground bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-4xl font-semibold tracking-tighter text-transparent sm:text-5xl md:text-6xl">
-            Simple, transparent plans
-          </h1>
-          <p className="text-muted-foreground mx-auto mt-6 max-w-2xl text-balance text-base md:text-lg">
-            Choose an <strong className="text-foreground font-semibold">affordable plan</strong> designed for clarity and growth.
+    <section
+      id="pricing"
+      className="relative flex w-full flex-col items-center justify-center gap-10 pb-10"
+    >
+      <div className="h-full w-full border-b p-10 md:p-14">
+        <div className="mx-auto flex max-w-xl flex-col items-center justify-center gap-2">
+          <h2 className="text-center text-3xl font-medium tracking-tighter text-balance md:text-4xl">
+            Pricing
+          </h2>
+          <p className="text-muted-foreground text-center font-medium text-balance">
+            Every plan starts with a 14-day free trial. Scale with transparent
+            monthly or annual billing when you're ready.
           </p>
         </div>
+      </div>
 
-        <div className="flex w-full items-center justify-center gap-3">
-          <span className="text-muted-foreground text-sm">Monthly</span>
-          <Switch
-            id="interval"
-            onCheckedChange={checked => setInterval(checked ? 'year' : 'month')}
+      <div className="relative h-full w-full">
+        <div className="absolute -top-14 left-1/2 -translate-x-1/2">
+          <PricingTabs
+            activeTab={billingCycle}
+            setActiveTab={setBillingCycle}
+            className="mx-auto"
           />
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground text-sm">Yearly</span>
-            {interval === 'year' && (
-              <span className="text-primary/80 ring-primary/20 bg-primary/5 inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1">
-                Save 20%
-              </span>
-            )}
-          </div>
         </div>
 
-        <motion.div
-          className="mx-auto grid w-full justify-center gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-          initial="hidden"
-          animate="show"
-          variants={{ hidden: { opacity: 1 }, show: { opacity: 1, transition: { staggerChildren: 0.08 } } }}
-        >
-          {plans.map(price => (
-            <motion.div
-              key={price.id}
-              variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
-              whileHover={{ y: -4 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 26, mass: 0.6 }}
+        <div className="mx-auto grid w-full max-w-6xl gap-4 px-6 min-[650px]:grid-cols-2 min-[900px]:grid-cols-3">
+          {pricingTiers.map(tier => (
+            <div
+              key={tier.name}
               className={cn(
-                'text-foreground relative flex w-full max-w-[420px] flex-col gap-5 overflow-hidden rounded-2xl border bg-background p-5 ring-1 ring-transparent transition-shadow',
-                price.isMostPopular ? 'ring-primary/20 shadow-sm' : 'shadow-sm'
+                'relative grid h-fit grid-rows-[180px_auto_1fr] rounded-xl min-[650px]:h-full min-[900px]:h-fit',
+                tier.isPopular
+                  ? 'bg-accent md:shadow-[0px_61px_24px_-10px_rgba(0,0,0,0.01),0px_34px_20px_-8px_rgba(0,0,0,0.05),0px_15px_15px_-6px_rgba(0,0,0,0.09),0px_4px_8px_-2px_rgba(0,0,0,0.10),0px_0px_0px_1px_rgba(0,0,0,0.08)]'
+                  : 'border-border border bg-[#F3F4F6] dark:bg-[#F9FAFB]/[0.02]'
               )}
             >
-              {price.isMostPopular && (
-                <div className="text-primary pointer-events-none absolute right-4 top-4 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-primary/20">
-                  Most popular
-                </div>
+              {tier.isPopular && (
+                <ShineBorder
+                  borderWidth={2}
+                  duration={14}
+                  shineColor={['#F0FDF7', '#CBFBE5', '#6EE7B7', '#58BC94']}
+                />
               )}
-
-              <div className="flex items-center tracking-tight">
-                <div>
-                  <h2 className="text-lg font-semibold">{price.name}</h2>
-                  <p className="text-muted-foreground text-sm">{price.description}</p>
+              <div className="flex flex-col gap-4 p-4">
+                <p className="text-sm">
+                  {tier.name}
+                  {tier.isPopular && (
+                    <span className="from-secondary/50 to-secondary ml-2 inline-flex h-6 w-fit items-center justify-center rounded-full bg-gradient-to-b from-[1.92%] to-[100%] px-2 text-sm text-white shadow-[0px_6px_6px_-3px_rgba(0,0,0,0.08),0px_3px_3px_-1.5px_rgba(0,0,0,0.08),0px_1px_1px_-0.5px_rgba(0,0,0,0.08),0px_0px_0px_1px_rgba(255,255,255,0.12)_inset,0px_1px_0px_0px_rgba(255,255,255,0.12)_inset]">
+                      Popular
+                    </span>
+                  )}
+                </p>
+                <div className="mt-2 flex items-baseline">
+                  <PriceDisplay tier={tier} />
+                  <span className="ml-2">/month</span>
                 </div>
+                <p className="mt-4 text-sm">{tier.description}</p>
               </div>
 
-              <div className="flex flex-row items-baseline gap-2">
-                <span className="text-foreground text-lg font-semibold">$</span>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={`${interval}-${price.id}`}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18, ease: 'easeOut' }}
-                    className="text-4xl font-semibold tracking-tight"
-                  >
-                    {interval === 'year'
-                      ? toHumanPrice(Math.round(price.yearlyPrice / 12), 0)
-                      : toHumanPrice(price.monthlyPrice, 0)}
-                  </motion.span>
-                </AnimatePresence>
-                <span className="text-muted-foreground text-sm">/ month</span>
-                {interval === 'year' && (
-                  <span className="text-muted-foreground ml-1 text-xs">Billed annually</span>
-                )}
+              <div className="flex flex-col gap-2 p-4 pt-0">
+                <button
+                  disabled={isLoading && loadingPlanId === tier.id}
+                  onClick={() => void onSubscribeClick(tier.id)}
+                  className="bg-primary flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-normal tracking-wide text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.25),0_3px_3px_-1.5px_rgba(16,24,40,0.06),0_1px_1px_rgba(16,24,40,0.08)] transition-all ease-out active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {isLoading && loadingPlanId === tier.id ? (
+                    <>
+                      Redirecting...
+                      <Loader className="h-4 w-4 animate-spin" />
+                    </>
+                  ) : (
+                    tier.buttonText
+                  )}
+                </button>
               </div>
-
-              <Button
-                className={cn(
-                  'group text-primary-foreground relative w-full gap-2 overflow-hidden text-base font-semibold tracking-tight',
-                  'hover:ring-primary transform-gpu ring-offset-current transition-all duration-300 ease-out hover:ring-2 hover:ring-offset-2'
+              <hr className="border-border dark:border-white/20" />
+              <div className="p-4">
+                {tier.name !== 'Launch' && (
+                  <p className="mb-4 text-sm">
+                    Everything in {tier.name === 'Pro' ? 'Launch' : 'Pro'} +
+                  </p>
                 )}
-                disabled={isLoading}
-                onClick={() => void onSubscribeClick(price.id)}
-              >
-                <span className="bg-primary absolute right-0 -mt-12 h-32 w-8 translate-x-12 rotate-12 transform-gpu opacity-10 transition-all duration-1000 ease-out group-hover:-translate-x-96" />
-                {(!isLoading || (isLoading && id !== price.id)) && <p>Start trial</p>}
-                {isLoading && id === price.id && <p>Redirecting…</p>}
-                {isLoading && id === price.id && <Loader className="ml-2 h-4 w-4 animate-spin" />}
-              </Button>
+                <ul className="space-y-3">
+                  {tier.features.map(feature => (
+                    <li key={feature} className="flex items-center gap-2">
+                      <div
+                        className={cn(
+                          'border-primary/20 flex size-5 items-center justify-center rounded-full border',
+                          tier.isPopular &&
+                            'bg-muted-foreground/40 border-border'
+                        )}
+                      >
+                        <div className="flex size-3 items-center justify-center">
+                          <svg
+                            width="8"
+                            height="7"
+                            viewBox="0 0 8 7"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="block dark:hidden"
+                          >
+                            <path
+                              d="M1.5 3.48828L3.375 5.36328L6.5 0.988281"
+                              stroke="#101828"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
 
-              {price.features && price.features.length > 0 && (
-                <ul className="text-muted-foreground mt-1 flex flex-col gap-2 font-normal">
-                  {price.features.map((feature: string, i: number) => (
-                    <li key={i} className="text-muted-foreground flex items-center gap-3 text-sm font-medium">
-                      <span className="bg-primary text-primary-foreground size-4 shrink-0 rounded-full p-[2px]" />
-                      <span className="flex">{feature}</span>
+                          <svg
+                            width="8"
+                            height="7"
+                            viewBox="0 0 8 7"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="hidden dark:block"
+                          >
+                            <path
+                              d="M1.5 3.48828L3.375 5.36328L6.5 0.988281"
+                              stroke="#FAFAFA"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </div>
+                      </div>
+                      <span className="text-sm">{feature}</span>
                     </li>
                   ))}
                 </ul>
-              )}
-            </motion.div>
+              </div>
+            </div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

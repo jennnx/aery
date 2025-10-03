@@ -14,7 +14,7 @@ export function FAQSection() {
   return (
     <section
       id="faq"
-      className="relative flex w-full flex-col items-center justify-center gap-10 pb-10"
+      className="relative flex w-full flex-col items-center justify-center gap-12 pb-16"
     >
       <SectionHeader>
         <h2 className="text-center text-3xl font-medium tracking-tighter text-balance md:text-4xl">
@@ -25,11 +25,11 @@ export function FAQSection() {
         </p>
       </SectionHeader>
 
-      <div className="mx-auto w-full max-w-3xl px-10">
+      <div className="mx-auto w-full max-w-3xl px-6 md:px-10">
         <Accordion
           type="single"
           collapsible
-          className="grid w-full gap-2 border-b-0"
+          className="grid w-full gap-3 border-b-0"
         >
           {faqSection.faQitems.map((faq, index) => (
             <AccordionItem
@@ -37,10 +37,10 @@ export function FAQSection() {
               value={index.toString()}
               className="grid gap-2 border-0"
             >
-              <AccordionTrigger className="bg-accent border-border data-[state=open]:ring-primary/20 cursor-pointer rounded-lg border px-4 py-3.5 no-underline hover:no-underline data-[state=open]:ring">
+              <AccordionTrigger className="bg-accent/70 border-border data-[state=open]:ring-primary/20 group cursor-pointer rounded-lg border px-4 py-3.5 text-left no-underline backdrop-blur hover:no-underline data-[state=open]:ring">
                 {faq.question}
               </AccordionTrigger>
-              <AccordionContent className="text-primary bg-accent rounded-lg border p-3">
+              <AccordionContent className="text-primary bg-accent/50 rounded-lg border p-4 backdrop-blur">
                 <Markdown className="prose prose-invert max-w-none leading-relaxed">
                   {faq.answer}
                 </Markdown>

@@ -45,6 +45,7 @@ import type * as uploads from "../uploads.js";
 import type * as users_ids from "../users/ids.js";
 import type * as users_mutations from "../users/mutations.js";
 import type * as users_ownership from "../users/ownership.js";
+import type * as users_permissions from "../users/permissions.js";
 import type * as users_queries from "../users/queries.js";
 import type * as users_utils from "../users/utils.js";
 import type * as utils_aeryprompt from "../utils/aeryprompt.js";
@@ -105,6 +106,7 @@ declare const fullApi: ApiFromModules<{
   "users/ids": typeof users_ids;
   "users/mutations": typeof users_mutations;
   "users/ownership": typeof users_ownership;
+  "users/permissions": typeof users_permissions;
   "users/queries": typeof users_queries;
   "users/utils": typeof users_utils;
   "utils/aeryprompt": typeof utils_aeryprompt;

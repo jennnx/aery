@@ -806,7 +806,7 @@ export const siteConfig = {
   ],
   faqSection: {
     title: 'Frequently asked questions',
-    description: 'Short, straight answers for buyers and ops.',
+    description: 'Clear, practical answers for Marketing and RevOps.',
     faQitems: [
       {
         question: 'What is Aery?',
@@ -821,7 +821,7 @@ export const siteConfig = {
       {
         question: 'How does it work (3 steps)?',
         answer:
-          '1. Paste your URL—Aery researches your business and proposes a high-ROI assessment.\n\n2. One-click generate, then refine copy/logic/scoring in a simple editor.\n\n3. Publish a conversational experience that scores/qualifies and syncs every response.',
+          '1) Paste your URL — Aery researches your business and proposes a high-ROI assessment.\n\n2) One‑click generate, then refine copy, logic, and scoring in a simple editor.\n\n3) Publish a conversational experience that scores/qualifies and syncs every response.',
       },
       {
         question: 'Why is it better than forms/typical quiz tools?',
@@ -843,6 +843,26 @@ export const siteConfig = {
         answer:
           'Launch $79/mo (100 leads, 300 AI credits), Pro $199/mo (500 leads, 1,000 credits), Scale $499/mo (3,000 leads, 5,000 credits). Unlimited assessments on all plans. **14-day trial**.',
       },
+      {
+        question: 'Is there a free trial?',
+        answer:
+          'Yes — 14‑day free trial. Generate an assessment, edit it to fit, and publish during the trial.',
+      },
+      {
+        question: 'Can we cancel anytime?',
+        answer:
+          'Yes. Cancel in account settings. You’ll keep access until the end of your billing period and your data remains intact.',
+      },
+      {
+        question: 'Can we change plans later?',
+        answer:
+          'Absolutely. Upgrades apply instantly. Downgrades take effect on the next cycle. No data loss—usage limits just adjust to the new plan.',
+      },
+      {
+        question: 'What happens if we downgrade?',
+        answer:
+          'Premium features lock, but your quizzes and data stay safe. You may need to reduce usage to fit plan limits.',
+      },
     ],
   },
   ctaSection: {
@@ -853,8 +873,7 @@ export const siteConfig = {
       text: 'Start free trial',
       href: '/app/signup',
     },
-    subtext:
-      'Prefer a guided tour? Email support@tryaery.com to book a walkthrough.',
+    subtext: '14-day free trial. Prefer a tour? Email support@tryaery.com.',
   },
   footerLinks: [
     {

@@ -130,32 +130,35 @@ export const createCheckoutSession = action({
     const cancelUrl = args.cancelUrl ?? `${appBaseUrl}/settings/billing`;
 
     const idempotencyKey = `checkout:${me.workosUserId}:${plan}:${interval}`;
-    const session = await stripe.checkout.sessions.create({
-      mode: 'subscription',
-      customer: customerId,
-      client_reference_id: me.workosUserId,
-      line_items: [
-        {
-          price: priceId,
-          quantity: 1,
+    const session = await stripe.checkout.sessions.create(
+      {
+        mode: 'subscription',
+        customer: customerId,
+        client_reference_id: me.workosUserId,
+        line_items: [
+          {
+            price: priceId,
+            quantity: 1,
+          },
+        ],
+        allow_promotion_codes: true,
+        billing_address_collection: 'auto',
+        automatic_tax: { enabled: true },
+        success_url: successUrl,
+        cancel_url: cancelUrl,
+        subscription_data: {
+          metadata: {
+            userId: me.workosUserId,
+            planTier: plan,
+          },
         },
-      ],
-      allow_promotion_codes: true,
-      billing_address_collection: 'auto',
-      automatic_tax: { enabled: true },
-      success_url: successUrl,
-      cancel_url: cancelUrl,
-      subscription_data: {
         metadata: {
           userId: me.workosUserId,
           planTier: plan,
         },
       },
-      metadata: {
-        userId: me.workosUserId,
-        planTier: plan,
-      },
-    }, { idempotencyKey });
+      { idempotencyKey }
+    );
 
     if (!session.url) throw new Error('Stripe did not return a Checkout URL');
     return { url: session.url };

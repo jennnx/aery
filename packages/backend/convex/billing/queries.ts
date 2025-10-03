@@ -55,10 +55,7 @@ export const findUserByStripeCustomerId = query({
       stripeCustomerId: v.optional(v.string()),
     })
   ),
-  handler: async (
-    ctx: QueryCtx,
-    args: { stripeCustomerId: string }
-  ) => {
+  handler: async (ctx: QueryCtx, args: { stripeCustomerId: string }) => {
     const u = await ctx.db
       .query('users')
       .withIndex('by_stripe_customer_id', (q: any) =>
