@@ -13,7 +13,8 @@
     "./convex": "./convex/*.ts",
     "./_generated/api": "./convex/_generated/api.js",
     "./_generated/api.d.ts": "./convex/_generated/api.d.ts",
-    "./types": "./convex/types.ts"
+    "./types": "./convex/types.ts",
+    "./email": "./convex/email/index.ts"
   },
   "devDependencies": {
     "@aery/eslint-config": "workspace:*",
@@ -30,8 +31,9 @@
     "ai": "^5.0.51",
     "convex": "^1.26.2",
     "convex-helpers": "^0.1.103",
-    "stripe": "^16.0.0",
     "fast-json-stable-stringify": "^2.1.0",
+    "resend": "^4",
+    "stripe": "^16.0.0",
     "zod": "^3.25.76"
   }
 }

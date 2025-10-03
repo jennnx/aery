@@ -30,3 +30,9 @@ Auth-related emails are sent by WorkOS. Subscription/billing emails are sent by 
 - Respect notification preferences (toggle per email type). Critical failures may bypass preferences.
 - Deduplicate on `email_type + quiz_id + release_id + submission_id` where relevant.
 - Track `Email Sent` / `Email Suppressed` / `Email Failed` to PostHog with `email_type`, `recipient_user_id`, `quiz_id`, `release_id`, and provider message id.
+
+### Infrastructure
+
+- Provider: Resend (transactional).
+- Environment variables: `RESEND_API_KEY` (Convex + local dev).
+- Authenticated sender domain: `tryaery.con` (default from address: `Aery <notifications@tryaery.con>`).
