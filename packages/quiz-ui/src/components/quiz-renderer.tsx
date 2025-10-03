@@ -25,6 +25,12 @@ export interface QuizRendererProps {
   footerSlot?: React.ReactNode;
   surfaceProps?: Omit<QuizSurfaceProps, 'content' | 'children'>;
   surfaceContentClassName?: string;
+  // Optional subtle progress indicator at the top of the surface content
+  progress?: {
+    currentIndex: number; // zero-based current question index
+    total: number; // total number of questions
+    visible?: boolean; // allow caller to explicitly show/hide; defaults true
+  };
 }
 
 export function QuizRenderer({
@@ -35,10 +41,38 @@ export function QuizRenderer({
   footerSlot,
   surfaceProps,
   surfaceContentClassName,
+  progress,
 }: QuizRendererProps) {
   const surfaceContent = React.useMemo(() => {
+    const showProgress = progress ? progress.visible !== false : false;
+    const clampedTotal = Math.max(0, progress?.total ?? 0);
+    const clampedIndex = Math.min(
+      Math.max(0, progress?.currentIndex ?? 0),
+      Math.max(0, clampedTotal - 1)
+    );
+    const value = clampedTotal > 0 ? ((clampedIndex + 1) / clampedTotal) * 100 : 0;
     return (
       <div className="flex h-full min-h-0 flex-col">
+        {showProgress ? (
+          <div className="mb-3 sm:mb-4">
+            <div className="flex items-center justify-between pb-1">
+              <div className="text-foreground/60 text-xs font-medium">
+                {clampedTotal > 0 ? `${clampedIndex + 1} / ${clampedTotal}` : ''}
+              </div>
+            </div>
+            {/* progress bar */}
+            <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'color-mix(in oklab, var(--primary) 20%, var(--background) 80%)' }}>
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.max(0, Math.min(100, value))}%`,
+                  backgroundColor: 'var(--primary)',
+                  transition: 'width 160ms ease-out',
+                }}
+              />
+            </div>
+          </div>
+        ) : null}
         {history?.length && history.length > 0 ? (
           <div className="flex min-h-0 flex-1 flex-col gap-6">
             {history?.map(message => {
@@ -75,7 +109,7 @@ export function QuizRenderer({
         ) : null}
       </div>
     );
-  }, [composer, history, logoUrl]);
+  }, [composer, history, logoUrl, progress]);
 
   return (
     <QuizThemeProvider theme={theme}>

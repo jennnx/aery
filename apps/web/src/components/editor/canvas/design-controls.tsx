@@ -1,3 +1,4 @@
+import type { QuizDraftPayload } from '@aery/types';
 import { Card } from '@aery/ui/components/card';
 import { Label } from '@aery/ui/components/label';
 import { Select } from '@aery/ui/components/select';
@@ -7,6 +8,7 @@ import { ColorPickerField } from './color-picker-field';
 import { LogoControls } from './logo-controls';
 import { SPACE_MAX, SPACE_MIN } from '@aery/types';
 import { cn } from '@aery/ui/lib/utils';
+import { Switch } from '@aery/ui/components/switch';
 
 const FONT_OPTIONS = [
   {
@@ -117,6 +119,7 @@ function SpacePreview({ value }: { value: number }) {
 
 export default function DesignControls() {
   const theme = useQuizDraftStore(s => s.draft?.C?.theme);
+  const showProgress = useQuizDraftStore(s => s.draft?.C?.showProgress ?? true);
   const setTheme = useQuizDraftStore(s => s.setTheme);
   const setPrimary = useQuizDraftStore(s => s.setThemePrimary);
   const setText = useQuizDraftStore(s => s.setThemeText);
@@ -125,6 +128,7 @@ export default function DesignControls() {
   const setFontScale = useQuizDraftStore(s => s.setThemeFontScale);
   const setSpaceScale = useQuizDraftStore(s => s.setThemeSpaceScale);
   const setRadius = useQuizDraftStore(s => s.setThemeRadius);
+  const setStatePatch = useQuizDraftStore(s => s.setStatePatch);
 
   if (!theme) return null;
 
@@ -157,6 +161,32 @@ export default function DesignControls() {
 
   return (
     <div className="flex flex-col gap-6">
+      <SectionCard
+        title="Progress"
+        description="Show a subtle progress indicator during the quiz runtime."
+      >
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <Label className="text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase">
+              Show progress
+            </Label>
+            <p className="text-xs text-slate-500">Recommended. Helps orient respondents.</p>
+          </div>
+          <Switch
+            checked={showProgress}
+            onCheckedChange={(checked: boolean) => {
+              const currentDraft = useQuizDraftStore.getState().draft;
+              const draftTheme = currentDraft?.C?.theme ?? theme;
+              const nextC: QuizDraftPayload['C'] = {
+                ...(currentDraft?.C ?? { theme: draftTheme }),
+                theme: draftTheme,
+                showProgress: checked,
+              };
+              setStatePatch({ C: nextC });
+            }}
+          />
+        </div>
+      </SectionCard>
       <SectionCard
         title="Brand"
         description="Upload your logo and tune the palette so the quiz feels unmistakably yours."

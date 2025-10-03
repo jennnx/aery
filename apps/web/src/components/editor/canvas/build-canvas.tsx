@@ -132,7 +132,7 @@ export function BuildCanvas({
         </div>
         {/* Preview (Right) */}
         <div className="h-full w-full max-w-[40%] flex-shrink-0">
-          <BuildPreview question={q} />
+          <BuildPreview question={q} index={index} />
         </div>
       </div>
     </div>

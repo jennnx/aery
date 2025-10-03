@@ -119,6 +119,7 @@ export default function QuizPreviewPage() {
   const draft = useQuizDraftStore(s => s.draft);
   const theme = draft?.C.theme ?? DEFAULT_QUIZ_THEME;
   const logoStorageId = draft?.C.logoStorageId ?? null;
+  const showProgress = draft?.C.showProgress ?? true;
   const logoUrl = useStorageUrl(logoStorageId);
   const questions = useMemo(() => (draft?.Q ? [...draft.Q] : []), [draft?.Q]);
 
@@ -425,6 +426,11 @@ export default function QuizPreviewPage() {
             theme={theme}
             logoUrl={logoUrl ?? undefined}
             history={rendererHistory}
+            progress={{
+              currentIndex,
+              total: questions.length,
+              visible: showProgress,
+            }}
             composer={composer}
             surfaceProps={surfaceProps}
           />

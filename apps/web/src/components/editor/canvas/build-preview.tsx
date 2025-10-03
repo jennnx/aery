@@ -9,11 +9,15 @@ import { useStorageUrl } from '@/hooks/use-storage-url';
 
 type BuildPreviewProps = {
   question: Question;
+  index?: number;
+  total?: number;
 };
 
-export function BuildPreview({ question }: BuildPreviewProps) {
+export function BuildPreview({ question, index, total }: BuildPreviewProps) {
   const theme = useQuizDraftStore(s => s.draft?.C.theme ?? DEFAULT_QUIZ_THEME);
   const currentStorageId = useQuizDraftStore(s => s.draft?.C.logoStorageId);
+  const showProgress = useQuizDraftStore(s => s.draft?.C.showProgress ?? true);
+  const totalQuestions = useQuizDraftStore(s => s.draft?.Q.length ?? 1);
   const currentLogoUrl = useStorageUrl(currentStorageId);
   const model = React.useMemo(
     () =>
@@ -32,6 +36,11 @@ export function BuildPreview({ question }: BuildPreviewProps) {
     <QuizRenderer
       theme={theme}
       logoUrl={currentLogoUrl ?? undefined}
+      progress={{
+        currentIndex: index ?? 0,
+        total: total ?? totalQuestions,
+        visible: showProgress,
+      }}
       composer={{
         model,
         inputValue: inputRaw,

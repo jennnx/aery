@@ -411,6 +411,8 @@ export const ConfigSchema = z.object({
   loading: LoadingSchema.optional(),
   leadScoring: LeadScoringSchema.optional(),
   logoStorageId: zid('_storage').optional(),
+  // Controls whether the runtime surfaces display a subtle progress indicator
+  showProgress: z.boolean().default(true),
   theme: QuizThemeSchema,
 });
 

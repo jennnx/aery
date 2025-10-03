@@ -270,6 +270,11 @@ function InProgressSurface({
       theme={payload.C.theme}
       logoUrl={logoUrl}
       history={history}
+      progress={{
+        currentIndex,
+        total: payload.Q.length,
+        visible: payload.C.showProgress !== false,
+      }}
       composer={{
         model,
         inputValue: inputRaw,

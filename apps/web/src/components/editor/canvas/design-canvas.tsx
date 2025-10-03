@@ -64,7 +64,8 @@ export default function DesignCanvas() {
           </div>
         </div>
         <div className="border-border/30 flex-1 overflow-hidden rounded-2xl border bg-white/70">
-          <BuildPreview question={sampleQuestion} />
+          <BuildPreview question={sampleQuestion} index={0} total={1} />
+          <BuildPreview question={sampleQuestion} index={0} total={1} />
         </div>
       </aside>
     </div>
