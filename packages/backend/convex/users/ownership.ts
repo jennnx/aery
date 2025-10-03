@@ -33,3 +33,45 @@ export const ensureQuizOwnedBy = async (
   }
   return quiz;
 };
+
+// Convenience: return null instead of throwing when not found or unauthorized
+export const getOwnedQuizOrNull = async (
+  ctx: DbCtx,
+  quizId: Id<'quizzes'>,
+  ownerId: WorkOSUserId
+) => {
+  try {
+    return await ensureQuizOwnedBy(ctx, quizId, ownerId);
+  } catch (error) {
+    if (error instanceof Error) {
+      if (
+        error.message === 'Quiz not found' ||
+        error.message === 'Unauthorized'
+      ) {
+        return null;
+      }
+    }
+    throw error;
+  }
+};
+
+// Convenience: return null instead of throwing when not found or unauthorized
+export const getOwnedBusinessProfileOrNull = async (
+  ctx: DbCtx,
+  businessProfileId: Id<'businessProfiles'>,
+  ownerId: WorkOSUserId
+) => {
+  try {
+    return await ensureBusinessProfileOwnedBy(ctx, businessProfileId, ownerId);
+  } catch (error) {
+    if (error instanceof Error) {
+      if (
+        error.message === 'Business profile not found' ||
+        error.message === 'Unauthorized'
+      ) {
+        return null;
+      }
+    }
+    throw error;
+  }
+};

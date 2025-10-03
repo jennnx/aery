@@ -1,4 +1,5 @@
 import { httpAction } from '../_generated/server';
+import { getHttpUserOrNull } from '../users/permissions';
 import { ai } from '../lib/ai';
 import { cors } from '../utils/cors';
 import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
@@ -30,7 +31,11 @@ const onboardingAgent = new Agent({
   tools: onboardingTools,
 });
 
-export const streamOnboardingChat = httpAction(async (_, request) => {
+export const streamOnboardingChat = httpAction(async (ctx, request) => {
+  const user = await getHttpUserOrNull(ctx);
+  if (!user) {
+    return new Response('Unauthorized', { status: 401 });
+  }
   const {
     messages,
   }: { messages: UIMessage<unknown, never, OnboardingToolSet>[] } =

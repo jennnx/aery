@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { zid, zodToConvex } from 'convex-helpers/server/zod';
 import { requireAuth } from '../users/utils';
+import { getOwnedQuizOrNull } from '../users/ownership';
 import { validateReleasePayload } from '../quizzes/validate';
 import { zQuery } from '../utils/zod';
 import { QuizDraftPayloadSchema, QuizReleasePayloadSchema } from '@aery/types';
@@ -21,10 +22,8 @@ export const getDraft = query({
   ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    const quiz = await ctx.db.get(args.quizId);
-    if (!quiz || quiz.userId !== user.workosUserId) {
-      return null;
-    }
+    const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
+    if (!quiz) return null;
 
     const draft = await ctx.db
       .query('quizDrafts')
@@ -58,8 +57,8 @@ export const getQuizMeta = zQuery({
   ]),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    const quiz = await ctx.db.get(args.quizId);
-    if (!quiz || quiz.userId !== user.workosUserId) return null;
+    const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
+    if (!quiz) return null;
     return {
       title: quiz.title,
       purpose: quiz.purpose,
@@ -124,10 +123,8 @@ export const listReleasesForQuiz = zQuery({
   }),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    const quiz = await ctx.db.get(args.quizId);
-    if (!quiz || quiz.userId !== user.workosUserId) {
-      return { activeReleaseId: null, releases: [] };
-    }
+    const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
+    if (!quiz) return { activeReleaseId: null, releases: [] };
 
     const rows = await ctx.db
       .query('quizReleases')
@@ -163,10 +160,8 @@ export const getQuizCreationStatus = zQuery({
   }),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    const quiz = await ctx.db.get(args.quizId);
-    if (!quiz || quiz.userId !== user.workosUserId) {
-      return { state: 'idle' as const, jobId: null };
-    }
+    const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
+    if (!quiz) return { state: 'idle' as const, jobId: null };
 
     const jobId = quiz.creationJobId ?? null;
     if (!jobId) return { state: 'idle' as const, jobId: null };

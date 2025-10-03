@@ -7,7 +7,7 @@ import {
   createDefaultResultsDraft,
 } from '@aery/types';
 import { requireAuth } from '../users/utils';
-import { ensureQuizOwnedBy } from '../users/ownership';
+import { ensureQuizOwnedBy, getOwnedQuizOrNull } from '../users/ownership';
 import stringify from 'fast-json-stable-stringify';
 import { zMutation } from '../utils/zod';
 import { v } from 'convex/values';
@@ -18,26 +18,6 @@ import type { WorkOSUserId } from '../users/ids';
 import { api, internal } from '../_generated/api';
 import { buildYesIdeaPrompt, buildNoIdeaPrompt } from './prompts';
 import { internalMutation } from '../_generated/server';
-
-const loadOwnedQuizOrNull = async (
-  ctx: MutationCtx,
-  quizId: Id<'quizzes'>,
-  ownerId: WorkOSUserId
-): Promise<Doc<'quizzes'> | null> => {
-  try {
-    return await ensureQuizOwnedBy(ctx, quizId, ownerId);
-  } catch (error) {
-    if (error instanceof Error) {
-      if (
-        error.message === 'Quiz not found' ||
-        error.message === 'Unauthorized'
-      ) {
-        return null;
-      }
-    }
-    throw error;
-  }
-};
 
 // Upsert the single draft for a quiz (autosave target)
 export const upsertDraft = zMutation({
@@ -63,7 +43,7 @@ export const upsertDraft = zMutation({
   ]),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    if (!(await loadOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
+    if (!(await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
       return { ok: false as const, code: 'UNAUTHORIZED', message: 'Not found' };
     }
     const parsed = QuizDraftPayloadSchema.safeParse(args.payload);
@@ -438,7 +418,7 @@ export const publishDraft = zMutation({
   ]),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    if (!(await loadOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
+    if (!(await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
       return { ok: false as const, code: 'UNAUTHORIZED', message: 'Not found' };
     }
 
@@ -539,7 +519,7 @@ export const activateRelease = zMutation({
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
 
-    if (!(await loadOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
+    if (!(await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
       return { ok: false as const, code: 'UNAUTHORIZED', message: 'Not found' };
     }
 
@@ -570,7 +550,7 @@ export const deactivateQuiz = zMutation({
   ]),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    if (!(await loadOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
+    if (!(await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
       return { ok: false as const, code: 'UNAUTHORIZED', message: 'Not found' };
     }
     await ctx.db.patch(args.quizId, { activeReleaseId: null });
@@ -590,7 +570,7 @@ export const updateQuizTitle = zMutation({
   ]),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    if (!(await loadOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
+    if (!(await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
       return { ok: false as const, code: 'UNAUTHORIZED', message: 'Not found' };
     }
     await ctx.db.patch(args.quizId, {
