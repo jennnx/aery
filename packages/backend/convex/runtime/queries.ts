@@ -1,0 +1,64 @@
+import { z } from 'zod';
+import { zid } from 'convex-helpers/server/zod';
+import { zQuery } from '../utils/zod';
+import type { QueryCtx } from '../_generated/server';
+import { QuizReleasePayloadSchema, validateReleasePayload } from '@aery/types';
+
+// Public runtime query: load release payload by quiz slug
+// Returns { quizId, releaseId, payload } or null if not published/not found
+export const getRuntimeReleaseBySlug = zQuery({
+  args: { slug: z.string().optional() },
+  returns: z.union([
+    z.object({
+      quizId: zid('quizzes'),
+      title: z.string(),
+      slug: z.string(),
+      logoUrl: z.string().url().optional(),
+      releaseId: zid('quizReleases'),
+      payload: QuizReleasePayloadSchema,
+    }),
+    z.null(),
+  ]),
+  handler: async (ctx: QueryCtx, args: { slug?: string }) => {
+    const slug = args.slug;
+    if (!slug) return null;
+
+    // Locate quiz by slug (defensive against legacy duplicates)
+    const quiz = await ctx.db
+      .query('quizzes')
+      // Type of `q` is inferred by Convex; no explicit annotation required
+      .withIndex('by_slug', q => q.eq('slug', slug))
+      .unique();
+    if (!quiz || !quiz.activeReleaseId) return null;
+
+    // Load active release payload
+    const releaseId = quiz.activeReleaseId;
+    const release = await ctx.db.get(releaseId);
+    if (!release) return null;
+    const validation = validateReleasePayload(release.payload);
+    if (!validation.ok) return null;
+
+    const payload = QuizReleasePayloadSchema.parse(release.payload);
+    let logoUrl: string | undefined = undefined;
+    try {
+      const storageId = payload.C?.logoStorageId;
+      // Get Logo with logo query
+      if (storageId) {
+        const url = await ctx.storage.getUrl(storageId);
+        if (url) {
+          logoUrl = url;
+        }
+      }
+    } catch {
+      // best effort; ignore errors
+    }
+    return {
+      quizId: quiz._id,
+      title: quiz.title,
+      slug: quiz.slug,
+      releaseId,
+      payload,
+      logoUrl,
+    };
+  },
+});

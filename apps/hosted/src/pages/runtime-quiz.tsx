@@ -292,7 +292,7 @@ function InProgressSurface({
 export default function RuntimeQuiz() {
   const { slug } = useParams();
   const data = useQuery(
-    api.quizzes.queries.getRuntimeReleaseBySlug,
+    api.runtime.queries.getRuntimeReleaseBySlug,
     slug ? { slug } : { slug: undefined }
   );
 
@@ -339,7 +339,7 @@ export default function RuntimeQuiz() {
 
   if (phase === 'result' && payload) {
     const transcript: Array<QuizChatMessage> = [];
-    payload.Q.forEach((question: any, index: number) => {
+    payload.Q.forEach((question: Question, index: number) => {
       transcript.push(buildQuestionHistoryEntry(question));
       const answerValue = answers[index];
       let recordedAnswer: Answer | null = null;

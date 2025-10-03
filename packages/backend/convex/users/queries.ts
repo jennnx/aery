@@ -1,4 +1,4 @@
-import { query, internalQuery } from '../_generated/server';
+import { query } from '../_generated/server';
 import { auth, requireAuth } from './utils';
 import { v } from 'convex/values';
 import type { Id, Doc } from '../_generated/dataModel';
@@ -71,30 +71,6 @@ export const authState = query({
       planTier,
       subscriptionStatus,
       isOnboarded: user.isOnboarded,
-    };
-  },
-});
-
-export const getCurrentUserBilling = internalQuery({
-  args: {},
-  handler: async ctx => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error('Unauthorized');
-    const workosUserId = identity.subject;
-    const userDoc = await ctx.db
-      .query('users')
-      .withIndex('by_workos_user_id', q =>
-        q.eq('workosUserId', `workos:${workosUserId}`)
-      )
-      .first();
-    if (!userDoc) throw new Error('User not found');
-    return {
-      convexUserId: userDoc._id,
-      workosUserId: userDoc.workosUserId,
-      email: identity.email as string,
-      first_name: identity.first_name as string | null,
-      last_name: identity.last_name as string | null,
-      stripeCustomerId: userDoc.stripeCustomerId ?? null,
     };
   },
 });

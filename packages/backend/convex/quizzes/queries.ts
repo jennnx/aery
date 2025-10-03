@@ -183,63 +183,9 @@ export const getQuizCreationStatus = zQuery({
   },
 });
 
-// Public runtime query: load release payload by quiz slug
-// Returns { quizId, releaseId, payload } or null if not published/not found
-export const getRuntimeReleaseBySlug = zQuery({
-  args: { slug: z.string().optional() },
-  returns: z.union([
-    z.object({
-      quizId: zid('quizzes'),
-      title: z.string(),
-      slug: z.string(),
-      logoUrl: z.string().url().optional(),
-      releaseId: zid('quizReleases'),
-      payload: QuizReleasePayloadSchema,
-    }),
-    z.null(),
-  ]),
-  handler: async (ctx, args) => {
-    const slug = args.slug;
-    if (!slug) return null;
-
-    // Locate quiz by slug (defensive against legacy duplicates)
-    const quiz = await ctx.db
-      .query('quizzes')
-      .withIndex('by_slug', q => q.eq('slug', slug))
-      .unique();
-    if (!quiz || !quiz.activeReleaseId) return null;
-
-    // Load active release payload
-    const releaseId = quiz.activeReleaseId;
-    const release = await ctx.db.get(releaseId);
-    if (!release) return null;
-    const validation = validateReleasePayload(release.payload);
-    if (!validation.ok) return null;
-
-    const payload = QuizReleasePayloadSchema.parse(release.payload);
-    let logoUrl: string | undefined = undefined;
-    try {
-      const storageId = payload.C?.logoStorageId;
-      // Get Logo with logo query
-      if (storageId) {
-        const url = await ctx.storage.getUrl(storageId);
-        if (url) {
-          logoUrl = url;
-        }
-      }
-    } catch {
-      // best effort; ignore errors
-    }
-    return {
-      quizId: quiz._id,
-      title: quiz.title,
-      slug: quiz.slug,
-      releaseId,
-      payload,
-      logoUrl,
-    };
-  },
-});
+// Re-export runtime query here to maintain backwards compatibility for clients
+// that still reference `api.quizzes.queries.getRuntimeReleaseBySlug`.
+export { getRuntimeReleaseBySlug } from '../runtime/queries';
 
 // Status query: returns a running/scheduled quiz-creation job id if any, else null
 export const getRunningQuizCreationJobId = query({

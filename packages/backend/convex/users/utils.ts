@@ -18,10 +18,11 @@ export type WorkOSIdentity = {
 };
 
 /** A `User` type for convenience & more natural use in our codebase */
-export type User = WorkOSIdentity & {
-  workosUserId: WorkOSUserId;
-  convexUserId: GenericId<'users'>;
-} & Pick<Doc<'users'>, 'activeBusinessProfileId' | 'isOnboarded'>;
+export type User = WorkOSIdentity &
+  Doc<'users'> & {
+    workosUserId: WorkOSUserId;
+    convexUserId: GenericId<'users'>;
+  };
 
 /**
  * @param ctx - The query context
@@ -52,6 +53,7 @@ export const auth = async (
   // We have to cast fields directly, since Convex does not know about our custom JWT fields.
   // This is the recommended approach by Convex.
   return {
+    ...convexUser,
     email: identity.email as string,
     first_name: identity.first_name as string | null,
     last_name: identity.last_name as string | null,
@@ -59,8 +61,6 @@ export const auth = async (
     subject: workosUserId,
     workosUserId,
     convexUserId: convexUser._id,
-    isOnboarded: convexUser.isOnboarded,
-    activeBusinessProfileId: convexUser.activeBusinessProfileId,
   };
 };
 

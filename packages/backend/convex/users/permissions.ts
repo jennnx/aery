@@ -59,7 +59,7 @@ export async function requireOwnerOrAdminForBusinessProfile(
 // Helper for HTTP actions: load current user or return null
 // Keep extremely permissive typing to avoid function-variance conflicts across packages/builds
 type MinimalHttpCtx = {
-	runQuery: (...args: any[]) => Promise<unknown>;
+  runQuery: (...args: any[]) => Promise<unknown>;
 };
 
 export async function getHttpUserOrNull(
