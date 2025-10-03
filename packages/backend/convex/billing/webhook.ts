@@ -1,6 +1,7 @@
 'use node';
 import Stripe from 'stripe';
 import { internalAction } from '../_generated/server';
+import type { ActionCtx } from '../_generated/server';
 import { v } from 'convex/values';
 import { internal, api } from '../_generated/api';
 
@@ -37,6 +38,9 @@ function resolvePlanFromPriceId(priceId: string | null): PlanTier | null {
   return null;
 }
 
+if (!stripeSecretKey) {
+  console.warn('STRIPE_SECRET_KEY not set; webhook handler will reject events');
+}
 const stripe: Stripe = new Stripe(stripeSecretKey ?? 'sk_placeholder', {
   apiVersion: stripeApiVersion as Stripe.LatestApiVersion | undefined,
 });
@@ -47,11 +51,17 @@ export const handle = internalAction({
     signature: v.string(),
   },
   returns: v.null(),
-  handler: async (ctx, args) => {
+  handler: async (
+    ctx: ActionCtx,
+    args: { payload: ArrayBuffer; signature: string }
+  ): Promise<null> => {
     if (!webhookSecret) {
       throw new Error('Webhook secret not set');
     }
 
+    if (!stripeSecretKey) {
+      throw new Error('Stripe not configured');
+    }
     let event: Stripe.Event;
     try {
       event = stripe.webhooks.constructEvent(

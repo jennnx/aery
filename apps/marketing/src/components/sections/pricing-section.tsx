@@ -5,6 +5,7 @@ import { siteConfig } from '@/lib/config';
 import { cn } from '@/lib/utils';
 import { motion } from '@/lib/motion';
 import { useState } from 'react';
+import { ShineBorder } from '@/components/ui/shine-border';
 
 interface TabsProps {
   activeTab: 'yearly' | 'monthly';
@@ -74,7 +75,17 @@ export function PricingSection() {
   }: {
     tier: (typeof siteConfig.pricing.pricingItems)[0];
   }) => {
-    const price = billingCycle === 'yearly' ? tier.yearlyPrice : tier.price;
+    const getDisplayPrice = () => {
+      if (billingCycle === 'monthly') {
+        return tier.price;
+      }
+      // Calculate monthly equivalent from yearly price
+      const yearlyAmount = parseFloat(tier.yearlyPrice.replace(/[$,]/g, ''));
+      const monthlyEquivalent = Math.round(yearlyAmount / 12);
+      return `$${monthlyEquivalent}`;
+    };
+
+    const price = getDisplayPrice();
 
     return (
       <motion.span
@@ -126,6 +137,13 @@ export function PricingSection() {
                   : 'border-border border bg-[#F3F4F6] dark:bg-[#F9FAFB]/[0.02]'
               )}
             >
+              {tier.isPopular && (
+                <ShineBorder
+                  borderWidth={2}
+                  duration={14}
+                  shineColor={['#F0FDF7', '#CBFBE5', '#6EE7B7', '#58BC94']}
+                />
+              )}
               <div className="flex flex-col gap-4 p-4">
                 <p className="text-sm">
                   {tier.name}
@@ -137,14 +155,12 @@ export function PricingSection() {
                 </p>
                 <div className="mt-2 flex items-baseline">
                   <PriceDisplay tier={tier} />
-                  <span className="ml-2">
-                    /{billingCycle === 'yearly' ? 'year' : 'month'}
-                  </span>
+                  <span className="ml-2">/month</span>
                 </div>
-                <p className="mt-2 text-sm">{tier.description}</p>
+                <p className="mt-4 text-sm">{tier.description}</p>
               </div>
 
-              <div className="flex flex-col gap-2 p-4">
+              <div className="flex flex-col gap-2 p-4 pt-0">
                 <button
                   className={`flex h-10 w-full cursor-pointer items-center justify-center rounded-full px-4 text-sm font-normal tracking-wide transition-all ease-out active:scale-95 ${
                     // Replace all button colors with color-primary

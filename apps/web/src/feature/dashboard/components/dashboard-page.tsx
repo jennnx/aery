@@ -2,8 +2,10 @@ import {
   Card,
   CardContent,
   CardHeader,
+  CardDescription,
   CardTitle,
 } from '@aery/ui/components/card';
+import { Button } from '@aery/ui/components/button';
 import { Badge } from '@aery/ui/components/badge';
 import { Progress } from '@aery/ui/components/progress';
 import {
@@ -71,7 +73,7 @@ export default function Dashboard() {
   return (
     <UniversalMainPadding>
       <div className="flex w-full flex-col gap-6 py-4">
-        <HeaderDateRange />
+        <DashboardHeader />
         <MetricHero />
         <DailyLeadsChart />
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -89,11 +91,50 @@ export default function Dashboard() {
   );
 }
 
-function HeaderDateRange() {
+function DashboardHeader() {
+  const [range, setRange] = useState('mtd');
+
   return (
-    <div className="flex items-center justify-end">
-      <div className="text-muted-foreground text-xs">MTD (fixed)</div>
-    </div>
+    <section className="border-border/60 bg-card/80 ring-border/40 rounded-3xl border p-6 shadow-sm ring-1 backdrop-blur">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="space-y-2">
+          <Badge
+            variant="outline"
+            className="border-primary/40 bg-primary/10 text-primary w-fit text-xs font-semibold tracking-wide uppercase"
+          >
+            Analytics overview
+          </Badge>
+          <div className="space-y-1">
+            <h1 className="text-foreground text-3xl font-semibold tracking-tight">
+              Dashboard
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              Monitor quiz performance, lead quality, and sync health at a
+              glance.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="border-border/70 bg-muted/40 flex items-center gap-3 rounded-full border px-4 py-2 shadow-inner">
+            <span className="text-muted-foreground text-[11px] font-semibold tracking-[0.2em] uppercase">
+              Range
+            </span>
+            <Select.Root value={range} onValueChange={value => setRange(value)}>
+              <Select.Trigger className="min-w-[160px] bg-transparent text-sm font-medium" />
+              <Select.Content>
+                <Select.Item value="mtd">Month to date</Select.Item>
+                <Select.Item value="7d">Last 7 days</Select.Item>
+                <Select.Item value="30d">Last 30 days</Select.Item>
+                <Select.Item value="qtd">Quarter to date</Select.Item>
+              </Select.Content>
+            </Select.Root>
+          </div>
+          <Button variant="outline" size="sm" className="h-9 px-4">
+            Export CSV
+          </Button>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -108,40 +149,58 @@ function MetricHero() {
     Math.round(((last(s) - (s[0]?.y ?? 1)) / Math.max(1, s[0]?.y ?? 1)) * 100);
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <MetricCard
-        title="Leads (MTD)"
-        value={last(dailySeries).toLocaleString()}
-        delta={delta(dailySeries)}
-        data={dailySeries}
-        seriesKey="leads"
-        color="hsl(var(--primary))"
-      />
-      <MetricCard
-        title="Quiz starts (MTD)"
-        value={last(startSeries).toLocaleString()}
-        delta={delta(startSeries)}
-        data={startSeries}
-        seriesKey="starts"
-        color="#6366f1"
-      />
-      <MetricCard
-        title="Completion rate (MTD)"
-        value={`${last(completionSeries)}%`}
-        delta={delta(completionSeries)}
-        data={completionSeries}
-        seriesKey="completion"
-        color="#22c55e"
-      />
-      <MetricCard
-        title="Qualified lead % (MTD)"
-        value={`${last(qualifiedPctSeries)}%`}
-        delta={delta(qualifiedPctSeries)}
-        data={qualifiedPctSeries}
-        seriesKey="qualified"
-        color="#f59e0b"
-      />
-    </div>
+    <section className="border-border/60 bg-card/80 space-y-6 rounded-3xl border p-6 shadow-sm">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h2 className="text-foreground text-2xl font-semibold tracking-tight">
+            Funnel health
+          </h2>
+          <p className="text-muted-foreground text-sm">
+            Key conversion signals across your quizzes for the selected range.
+          </p>
+        </div>
+        <Badge
+          variant="secondary"
+          className="border-secondary/40 bg-secondary/20 text-secondary-foreground w-fit border"
+        >
+          Live refresh
+        </Badge>
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard
+          title="Leads (MTD)"
+          value={last(dailySeries).toLocaleString()}
+          delta={delta(dailySeries)}
+          data={dailySeries}
+          seriesKey="leads"
+          color="hsl(var(--chart-1))"
+        />
+        <MetricCard
+          title="Quiz starts (MTD)"
+          value={last(startSeries).toLocaleString()}
+          delta={delta(startSeries)}
+          data={startSeries}
+          seriesKey="starts"
+          color="hsl(var(--chart-2))"
+        />
+        <MetricCard
+          title="Completion rate (MTD)"
+          value={`${last(completionSeries)}%`}
+          delta={delta(completionSeries)}
+          data={completionSeries}
+          seriesKey="completion"
+          color="hsl(var(--chart-3))"
+        />
+        <MetricCard
+          title="Qualified lead % (MTD)"
+          value={`${last(qualifiedPctSeries)}%`}
+          delta={delta(qualifiedPctSeries)}
+          data={qualifiedPctSeries}
+          seriesKey="qualified"
+          color="hsl(var(--chart-4))"
+        />
+      </div>
+    </section>
   );
 }
 
@@ -160,19 +219,34 @@ function MetricCard({
   seriesKey: string;
   color: string;
 }) {
-  const deltaColor =
-    delta !== undefined && delta >= 0 ? 'text-emerald-600' : 'text-rose-600';
   const deltaPrefix = delta !== undefined && delta >= 0 ? '+' : '';
+  const deltaStyle =
+    delta !== undefined
+      ? {
+          color: delta >= 0 ? 'var(--chart-3)' : 'var(--destructive)',
+        }
+      : undefined;
   return (
-    <Card className="relative overflow-hidden">
+    <Card className="border-border/60 bg-card/90 relative overflow-hidden border shadow-sm">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-6 top-4 h-20 rounded-full opacity-30 blur-2xl"
+        style={{
+          background: `linear-gradient(135deg, ${color} 0%, transparent 70%)`,
+        }}
+      />
       <CardHeader className="pb-2">
-        <CardTitle className="text-muted-foreground text-sm">{title}</CardTitle>
+        <CardTitle className="text-muted-foreground text-sm font-medium">
+          {title}
+        </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-4">
         <div className="flex items-baseline justify-between">
-          <div className="text-3xl font-semibold tracking-tight">{value}</div>
+          <div className="text-foreground text-3xl font-semibold tracking-tight">
+            {value}
+          </div>
           {typeof delta === 'number' && (
-            <div className={cn('text-sm font-medium', deltaColor)}>
+            <div className="text-sm font-medium" style={deltaStyle}>
               {deltaPrefix}
               {delta}%
             </div>
@@ -231,11 +305,16 @@ function MetricCard({
 function DailyLeadsChart() {
   const data = useMemo(() => generateDailyLeads(30), []);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Daily leads</CardTitle>
+    <Card className="border-border/60 bg-card/90 border shadow-sm">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-foreground text-lg font-semibold">
+          Daily leads
+        </CardTitle>
+        <CardDescription>
+          Lead generation momentum for the selected timeframe.
+        </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-2">
         <ChartContainer
           config={{ leads: { label: 'Leads', color: 'hsl(var(--primary))' } }}
           className="aspect-[16/7]"
@@ -288,14 +367,14 @@ function LeadQuality() {
   const data = showQualifiedOnly ? bucketsQualified : buckets;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          <span>Lead Quality (MTD)</span>
+    <Card className="border-border/60 bg-card/90 border shadow-sm">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-foreground flex items-center justify-between text-lg font-semibold">
+          <span>Lead quality</span>
           <div className="flex items-center gap-2">
             <Badge
               className={cn(
-                'cursor-pointer',
+                'border-border/60 bg-background/70 cursor-pointer border shadow-sm transition',
                 !showQualifiedOnly && 'ring-primary/30 ring-2'
               )}
               variant="secondary"
@@ -305,7 +384,7 @@ function LeadQuality() {
             </Badge>
             <Badge
               className={cn(
-                'cursor-pointer',
+                'border-border/60 bg-background/70 cursor-pointer border shadow-sm transition',
                 showQualifiedOnly && 'ring-primary/30 ring-2'
               )}
               variant="secondary"
@@ -315,8 +394,11 @@ function LeadQuality() {
             </Badge>
           </div>
         </CardTitle>
+        <CardDescription>
+          Score distribution compared with your qualification threshold.
+        </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-2">
         <QualityBarChart data={data} qualifiedThreshold={threshold} />
       </CardContent>
     </Card>
@@ -342,10 +424,10 @@ function QualityBarChart({
   return (
     <ChartContainer
       config={{
-        bucket: { label: 'Leads', color: 'hsl(var(--primary))' },
+        bucket: { label: 'Leads', color: 'hsl(var(--chart-2))' },
         threshold: {
           label: 'Qualified',
-          color: 'hsl(var(--muted-foreground))',
+          color: 'var(--muted-foreground)',
         },
       }}
       className="aspect-[16/7]"
@@ -415,64 +497,91 @@ function LeadExplorer() {
   }, [query, qualified, scoreRange, quizFilter]);
 
   return (
-    <Card className="mb-6">
-      <CardHeader>
-        <CardTitle>Lead Explorer</CardTitle>
+    <Card className="border-border/60 bg-card/90 border shadow-sm">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-foreground text-lg font-semibold">
+          Lead explorer
+        </CardTitle>
+        <CardDescription>
+          Inspect the latest leads, filter by intent signals, and launch
+          conversational replays.
+        </CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
-          <Input
-            placeholder="Search…"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-          />
-          <div className="flex items-center gap-2">
-            <label className="text-sm">Qualified</label>
-            <Select.Root
-              value={qualified}
-              onValueChange={v => setQualified(v as typeof qualified)}
-            >
-              <Select.Trigger />
-              <Select.Content>
-                <Select.Item value="all">All</Select.Item>
-                <Select.Item value="Y">Y</Select.Item>
-                <Select.Item value="N">N</Select.Item>
-              </Select.Content>
-            </Select.Root>
-          </div>
-          <div className="flex items-center gap-2">
-            <label className="text-sm">Score</label>
-            <Input
-              type="number"
-              className="w-20"
-              value={scoreRange[0]}
-              onChange={e =>
-                setScoreRange([Number(e.target.value) || 0, scoreRange[1]])
-              }
-            />
-            <span className="text-muted-foreground text-xs">to</span>
-            <Input
-              type="number"
-              className="w-20"
-              value={scoreRange[1]}
-              onChange={e =>
-                setScoreRange([scoreRange[0], Number(e.target.value) || 100])
-              }
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <label className="text-sm">Quiz</label>
-            <Select.Root
-              value={quizFilter}
-              onValueChange={v => setQuizFilter(v)}
-            >
-              <Select.Trigger />
-              <Select.Content>
-                <Select.Item value="all">All</Select.Item>
-                <Select.Item value="Product Fit">Product Fit</Select.Item>
-                <Select.Item value="Pricing Helper">Pricing Helper</Select.Item>
-              </Select.Content>
-            </Select.Root>
+      <CardContent className="pt-2">
+        <div className="border-border/60 bg-muted/20 mb-6 rounded-2xl border p-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="flex flex-col gap-2">
+              <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                Search
+              </span>
+              <Input
+                placeholder="Search by name or email"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                className="h-10"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                Qualified
+              </span>
+              <Select.Root
+                value={qualified}
+                onValueChange={v => setQualified(v as typeof qualified)}
+              >
+                <Select.Trigger className="bg-background/70" />
+                <Select.Content>
+                  <Select.Item value="all">All</Select.Item>
+                  <Select.Item value="Y">Qualified</Select.Item>
+                  <Select.Item value="N">Unqualified</Select.Item>
+                </Select.Content>
+              </Select.Root>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                Score range
+              </span>
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                <Input
+                  type="number"
+                  className="h-10"
+                  value={scoreRange[0]}
+                  onChange={e =>
+                    setScoreRange([Number(e.target.value) || 0, scoreRange[1]])
+                  }
+                />
+                <span className="text-muted-foreground text-xs">to</span>
+                <Input
+                  type="number"
+                  className="h-10"
+                  value={scoreRange[1]}
+                  onChange={e =>
+                    setScoreRange([
+                      scoreRange[0],
+                      Number(e.target.value) || 100,
+                    ])
+                  }
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                Quiz
+              </span>
+              <Select.Root
+                value={quizFilter}
+                onValueChange={v => setQuizFilter(v)}
+              >
+                <Select.Trigger className="bg-background/70" />
+                <Select.Content>
+                  <Select.Item value="all">All</Select.Item>
+                  <Select.Item value="Product Fit">Product Fit</Select.Item>
+                  <Select.Item value="Pricing Helper">
+                    Pricing Helper
+                  </Select.Item>
+                </Select.Content>
+              </Select.Root>
+            </div>
           </div>
         </div>
 
@@ -485,7 +594,7 @@ function LeadExplorer() {
 function ExplorerTable({ rows }: { rows: Array<LeadRow> }) {
   const [openId, setOpenId] = useState<string | null>(null);
   return (
-    <div>
+    <div className="border-border/60 bg-background overflow-hidden rounded-2xl border">
       <Table>
         <TableHeader>
           <TableRow>
@@ -502,35 +611,46 @@ function ExplorerTable({ rows }: { rows: Array<LeadRow> }) {
           {rows.map(r => (
             <TableRow
               key={r.id}
-              className="cursor-pointer"
+              className="hover:bg-muted/40 cursor-pointer transition-colors"
               onClick={() => setOpenId(r.id)}
             >
-              <TableCell>{new Date(r.ts).toLocaleString()}</TableCell>
-              <TableCell>{r.nameOrEmail}</TableCell>
-              <TableCell>{r.source ?? '-'}</TableCell>
+              <TableCell className="text-muted-foreground">
+                {new Date(r.ts).toLocaleString()}
+              </TableCell>
+              <TableCell className="text-foreground font-medium">
+                {r.nameOrEmail}
+              </TableCell>
+              <TableCell>{r.source ?? '—'}</TableCell>
               <TableCell>{r.quiz}</TableCell>
               <TableCell>{r.score}</TableCell>
               <TableCell>
                 <Checkbox checked={r.qualified} disabled />
               </TableCell>
               <TableCell>
-                <span className="text-blue-600">Open</span>
+                <Button
+                  variant="link"
+                  size="sm"
+                  className="px-0 text-sm"
+                  onClick={() => setOpenId(r.id)}
+                >
+                  Open
+                </Button>
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
-        <TableCaption>Most recent 50 (MTD)</TableCaption>
+        <TableCaption>Most recent 50 captured this month</TableCaption>
       </Table>
 
       <Sheet open={!!openId} onOpenChange={o => !o && setOpenId(null)}>
-        <SheetContent side="right" className="w-full sm:max-w-xl">
+        <SheetContent side="right" className="bg-card/95 w-full sm:max-w-xl">
           <SheetHeader>
             <SheetTitle>Replay</SheetTitle>
           </SheetHeader>
           <div className="mt-4 space-y-3">
-            <div className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-sm">
               Conversational replay placeholder with captured answers.
-            </div>
+            </p>
           </div>
         </SheetContent>
       </Sheet>
@@ -548,24 +668,30 @@ function UsageAndLimits() {
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Leads this month</CardTitle>
+      <Card className="border-border/60 bg-card/90 h-full border shadow-sm">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-foreground text-lg font-semibold">
+            Leads this month
+          </CardTitle>
+          <CardDescription>
+            Track captured leads against your plan capacity.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="mb-2 text-sm">
-            <span className="font-medium">{consumed}</span> / {planCap}
+        <CardContent className="pt-2">
+          <div className="text-muted-foreground mb-3 text-sm">
+            <span className="text-foreground font-semibold">{consumed}</span> /{' '}
+            {planCap} leads
           </div>
-          <Progress value={percent} />
+          <Progress value={percent} className="h-2" />
           <div className="text-muted-foreground mt-2 text-xs">
             Resets on Oct 1
           </div>
-          <div className="text-muted-foreground mt-4 mb-1 text-xs">
-            Daily leads (MTD)
+          <div className="text-muted-foreground mt-6 mb-2 text-xs font-medium tracking-wide uppercase">
+            Daily leads trend
           </div>
           <ChartContainer
-            config={{ leads: { label: 'Leads', color: 'hsl(var(--primary))' } }}
-            className="aspect-[5/1] h-20"
+            config={{ leads: { label: 'Leads', color: 'hsl(var(--chart-1))' } }}
+            className="aspect-[5/2]"
           >
             <AreaChart data={dailyLeads}>
               <defs>
@@ -582,8 +708,16 @@ function UsageAndLimits() {
                   />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="date" hide />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                opacity={0.35}
+              />
+              <XAxis dataKey="date" tickLine={false} axisLine={false} />
               <YAxis hide />
+              <ChartTooltip
+                content={props => <ChartTooltipContent {...props} />}
+              />
               <Area
                 type="monotone"
                 dataKey="leads"
@@ -595,24 +729,29 @@ function UsageAndLimits() {
           </ChartContainer>
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Credits</CardTitle>
+      <Card className="border-border/60 bg-card/90 h-full border shadow-sm">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-foreground text-lg font-semibold">
+            Credits
+          </CardTitle>
+          <CardDescription>
+            Monitor how AI actions are consuming your monthly credits.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="text-3xl font-semibold">
+        <CardContent className="pt-2">
+          <div className="text-foreground text-3xl font-semibold">
             {creditsRemaining.toLocaleString()}
           </div>
-          <div className="text-muted-foreground mt-2 mb-1 text-xs">
-            Daily credits burn (MTD)
+          <div className="text-muted-foreground mt-2 mb-2 text-xs font-medium tracking-wide uppercase">
+            Daily burn (MTD)
           </div>
           <ChartContainer
             config={{
-              ideation: { label: 'Ideation', color: 'hsl(var(--primary))' },
-              edits: { label: 'Edits', color: '#10b981' },
-              runtime: { label: 'Runtime', color: '#f59e0b' },
+              ideation: { label: 'Ideation', color: 'hsl(var(--chart-2))' },
+              edits: { label: 'Edits', color: 'hsl(var(--chart-3))' },
+              runtime: { label: 'Runtime', color: 'hsl(var(--chart-4))' },
             }}
-            className="aspect-[5/2] h-28"
+            className="aspect-[5/2]"
           >
             <LineChart data={creditsBurn}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -623,9 +762,9 @@ function UsageAndLimits() {
               />
               <ChartLegend
                 verticalAlign="top"
+                wrapperStyle={{ paddingBottom: '0.5rem' }}
                 content={props => (
                   <ChartLegendContent
-                    // Fix: ensure payload is mutable array for recharts type compatibility
                     {...props}
                     payload={props.payload ? [...props.payload] : undefined}
                   />
@@ -655,7 +794,7 @@ function UsageAndLimits() {
             </LineChart>
           </ChartContainer>
           <div className="text-muted-foreground mt-3 text-xs">
-            Legend: Ideation / Edits / Runtime — 10 / 24 / 5
+            Ideation / Edits / Runtime — 10 / 24 / 5 sessions yesterday
           </div>
         </CardContent>
       </Card>
@@ -666,11 +805,16 @@ function UsageAndLimits() {
 function CRMSync() {
   return (
     <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>CRM sync</CardTitle>
+      <Card className="border-border/60 bg-card/90 border shadow-sm">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-foreground text-lg font-semibold">
+            CRM sync
+          </CardTitle>
+          <CardDescription>
+            Ensure downstream systems stay aligned with your latest leads.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-2">
           <div className="space-y-3">
             <DestinationRow
               name="HubSpot"
@@ -687,13 +831,13 @@ function CRMSync() {
               failures={0}
             />
           </div>
-          <div className="mt-4 flex gap-2 text-sm">
-            <button className="hover:bg-muted rounded-md border px-3 py-1.5 text-blue-600 transition-colors">
+          <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <Button variant="outline" size="sm" className="border-border/70">
               Open mapping
-            </button>
-            <button className="hover:bg-muted rounded-md border px-3 py-1.5 text-blue-600 transition-colors">
+            </Button>
+            <Button variant="ghost" size="sm" className="text-primary">
               View logs
-            </button>
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -714,26 +858,35 @@ function DestinationRow({
   events: number;
   failures: number;
 }) {
-  const color =
+  const tone =
     status === 'ok'
-      ? 'bg-green-500'
+      ? 'var(--chart-3)'
       : status === 'warning'
-        ? 'bg-yellow-500'
-        : 'bg-red-500';
+        ? 'var(--chart-4)'
+        : 'var(--destructive)';
   return (
-    <div className="hover:bg-muted/40 flex items-center justify-between rounded border p-3 transition-colors">
+    <div className="hover:bg-muted/40 border-border/60 bg-background/70 flex items-center justify-between rounded-xl border p-3 transition-colors">
       <div className="flex items-center gap-2">
-        <span className={cn('inline-block size-2 rounded-full', color)} />
-        <span className="text-sm font-medium">{name}</span>
+        <span
+          className="inline-block size-2 rounded-full"
+          style={{ backgroundColor: tone }}
+        />
+        <span className="text-foreground text-sm font-medium">{name}</span>
       </div>
-      <div className="text-right text-xs">
-        <div className="text-muted-foreground">Last sync {lastSync}</div>
+      <div className="text-muted-foreground text-right text-xs">
+        <div>Last sync {lastSync}</div>
         <div>
-          Events synced (24h): <span className="font-medium">{events}</span>
+          Events synced (24h):{' '}
+          <span className="text-foreground font-medium">{events}</span>
         </div>
-        <div>
-          Failures (24h): <span className="font-medium">{failures}</span>{' '}
-          <button className="text-blue-600">View errors</button>
+        <div className="flex items-center justify-end gap-1">
+          <span>
+            Failures (24h):{' '}
+            <span className="text-foreground font-medium">{failures}</span>
+          </span>
+          <Button variant="link" size="sm" className="px-0 text-xs">
+            View errors
+          </Button>
         </div>
       </div>
     </div>

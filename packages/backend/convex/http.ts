@@ -1,5 +1,6 @@
 import { httpRouter } from 'convex/server';
 import { httpAction } from './_generated/server';
+import type { ActionCtx } from './_generated/server';
 import { streamIdeationChat } from './quizIdeas/http';
 import { streamProfileChat } from './businessProfiles/http';
 import { streamOnboardingChat } from './onboarding/http';
@@ -28,7 +29,7 @@ http.route({
 http.route({
   path: '/ideate/chat',
   method: 'OPTIONS',
-  handler: httpAction(async (_, request) => preflightResponse(request)),
+  handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
 });
 
 http.route({
@@ -40,7 +41,7 @@ http.route({
 http.route({
   path: '/profile/chat',
   method: 'OPTIONS',
-  handler: httpAction(async (_, request) => preflightResponse(request)),
+  handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
 });
 
 http.route({
@@ -52,21 +53,32 @@ http.route({
 http.route({
   path: '/onboarding/chat',
   method: 'OPTIONS',
-  handler: httpAction(async (_, request) => preflightResponse(request)),
+  handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
 });
 
 http.route({
   path: '/stripe/webhook',
   method: 'POST',
-  handler: httpAction(async (ctx, req) => {
+  handler: httpAction(async (ctx: ActionCtx, req: Request) => {
     const sig = req.headers.get('stripe-signature');
     if (!sig) return new Response('Missing signature', { status: 400 });
     const body = await req.arrayBuffer();
-    await ctx.runAction(internal.billing.webhook.handle, {
-      payload: body,
-      signature: sig,
-    });
-    return new Response(null, { status: 200 });
+    try {
+      await ctx.runAction(internal.billing.webhook.handle, {
+        payload: body,
+        signature: sig,
+      });
+      return new Response(null, { status: 200 });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (message.includes('Invalid signature')) {
+        return new Response('Invalid signature', { status: 400 });
+      }
+      if (message.includes('Webhook secret not set')) {
+        return new Response('Webhook not configured', { status: 500 });
+      }
+      return new Response('Webhook error', { status: 500 });
+    }
   }),
 });
 

@@ -33,6 +33,7 @@ export function NewQuizChatContainer() {
   const [inputValue, setInputValue] = useState('');
   const [loadingDelayDone, setLoadingDelayDone] = useState(false);
   const [ideating, setIdeating] = useState(false);
+  const [userRequests, setUserRequests] = useState<string>('');
 
   const { activeBusinessProfileId } = useAuthState();
   const navigate = useNavigate();
@@ -180,6 +181,9 @@ export function NewQuizChatContainer() {
         return;
       }
 
+      // Store user requests for later use when an idea is chosen
+      setUserRequests(toolCall.details);
+
       const result = await ideateQuizAction({
         userRequests: toolCall.details,
         businessProfileId: activeBusinessProfileId,
@@ -228,6 +232,7 @@ export function NewQuizChatContainer() {
                   ideaFullDescription: idea.ideaFullDescription,
                   ideaSupportingStat: idea.ideaSupportingStat,
                   ideaSlot: idea.ideaSlot,
+                  userRequests,
                 },
               },
             });
@@ -245,6 +250,7 @@ export function NewQuizChatContainer() {
       activeBusinessProfileId,
       beginCreation,
       navigate,
+      userRequests,
     ]
   );
 

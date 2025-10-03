@@ -18,6 +18,7 @@ import FeedbackPage from '@/pages/feedback';
 import NewQuizPage from '@/pages/new-quiz';
 import QuizEditorPage from '@/pages/quiz-editor';
 import QuizPreviewPage from '@/pages/quiz-preview';
+import QuizDetailPage from '@/pages/quiz-detail';
 import AuthGate from '@/routes/auth-gate';
 import OnboardingGate from '@/routes/onboarding-gate';
 import type { BreadcrumbHandle } from '@/lib/breadcrumbs';
@@ -32,6 +33,11 @@ const router = createBrowserRouter([
       {
         element: <AuthGate />,
         children: [
+          // Public marketing-style routes (no sidebar/app layout)
+          {
+            path: 'pricing',
+            element: <PricingPage />,
+          },
           // Onboarding routes - accessible without being onboarded
           {
             path: 'onboarding',
@@ -126,6 +132,11 @@ const router = createBrowserRouter([
                     path: 'quizzes/new',
                     element: <NewQuizPage />,
                     handle: { breadcrumb: 'New Quiz' } as BreadcrumbHandle,
+                  },
+                  {
+                    path: 'quizzes/:quizId',
+                    element: <QuizDetailPage />,
+                    handle: { breadcrumb: 'Quiz Detail' } as BreadcrumbHandle,
                   },
                   { path: 'pricing', element: <PricingPage /> },
                   { path: 'callback', element: <CallbackPage /> },

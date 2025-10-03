@@ -1,4 +1,5 @@
 import { query } from '../_generated/server';
+import type { QueryCtx } from '../_generated/server';
 import { v } from 'convex/values';
 import { requireAuth } from '../users/utils';
 
@@ -25,7 +26,7 @@ export const billingState = query({
       ),
     })
   ),
-  handler: async ctx => {
+  handler: async (ctx: QueryCtx) => {
     const user = await requireAuth(ctx);
     const userDoc = await ctx.db.get(user.convexUserId);
     if (!userDoc) return null;
@@ -47,14 +48,24 @@ export const billingState = query({
 
 export const findUserByStripeCustomerId = query({
   args: { stripeCustomerId: v.string() },
-  returns: v.union(v.null(), v.any()),
-  handler: async (ctx, args) => {
+  returns: v.union(
+    v.null(),
+    v.object({
+      _id: v.id('users'),
+      stripeCustomerId: v.optional(v.string()),
+    })
+  ),
+  handler: async (
+    ctx: QueryCtx,
+    args: { stripeCustomerId: string }
+  ) => {
     const u = await ctx.db
       .query('users')
-      .withIndex('by_stripe_customer_id', q =>
+      .withIndex('by_stripe_customer_id', (q: any) =>
         q.eq('stripeCustomerId', args.stripeCustomerId)
       )
       .first();
-    return u ?? null;
+    if (!u) return null;
+    return { _id: u._id, stripeCustomerId: u.stripeCustomerId };
   },
 });

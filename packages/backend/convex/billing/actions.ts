@@ -1,6 +1,7 @@
 'use node';
 import Stripe from 'stripe';
 import { action } from '../_generated/server';
+import type { ActionCtx } from '../_generated/server';
 import { v } from 'convex/values';
 import { internal } from '../_generated/api';
 // Note: actions cannot use ctx.db directly. For user identity and DB access,
@@ -24,15 +25,8 @@ const priceScaleMonth: string | undefined =
   process.env.STRIPE_PRICE_SCALE_MONTH;
 const priceScaleYear: string | undefined = process.env.STRIPE_PRICE_SCALE_YEAR;
 
-type PlanTier = 'launch' | 'pro' | 'scale';
-type SubscriptionStatus =
-  | 'incomplete'
-  | 'incomplete_expired'
-  | 'trialing'
-  | 'active'
-  | 'past_due'
-  | 'canceled'
-  | 'unpaid';
+// Use shared billing types to avoid divergence from schema
+import type { PlanTier } from '../types';
 
 function resolvePriceId(plan: PlanTier, interval: 'month' | 'year'): string {
   if (plan === 'launch' && interval === 'month' && priceLaunchMonth)
@@ -53,7 +47,7 @@ function resolvePriceId(plan: PlanTier, interval: 'month' | 'year'): string {
 export const ensureStripeCustomer = action({
   args: {},
   returns: v.object({ customerId: v.string() }),
-  handler: async (ctx): Promise<{ customerId: string }> => {
+  handler: async (ctx: ActionCtx): Promise<{ customerId: string }> => {
     if (!stripeSecretKey) throw new Error('STRIPE_SECRET_KEY not set');
     // Current user identity
     const me = await ctx.runQuery(
@@ -91,7 +85,15 @@ export const createCheckoutSession = action({
     cancelUrl: v.optional(v.string()),
   },
   returns: v.object({ url: v.string() }),
-  handler: async (ctx, args): Promise<{ url: string }> => {
+  handler: async (
+    ctx: ActionCtx,
+    args: {
+      plan?: 'launch' | 'pro' | 'scale';
+      interval?: 'month' | 'year';
+      successUrl?: string;
+      cancelUrl?: string;
+    }
+  ): Promise<{ url: string }> => {
     const plan: PlanTier = (args.plan as PlanTier | undefined) ?? 'pro';
     const interval = (args.interval as 'month' | 'year' | undefined) ?? 'month';
     if (!stripeSecretKey) throw new Error('STRIPE_SECRET_KEY not set');
@@ -127,9 +129,11 @@ export const createCheckoutSession = action({
       `${appBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`;
     const cancelUrl = args.cancelUrl ?? `${appBaseUrl}/settings/billing`;
 
+    const idempotencyKey = `checkout:${me.workosUserId}:${plan}:${interval}`;
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer: customerId,
+      client_reference_id: me.workosUserId,
       line_items: [
         {
           price: priceId,
@@ -137,6 +141,8 @@ export const createCheckoutSession = action({
         },
       ],
       allow_promotion_codes: true,
+      billing_address_collection: 'auto',
+      automatic_tax: { enabled: true },
       success_url: successUrl,
       cancel_url: cancelUrl,
       subscription_data: {
@@ -149,7 +155,7 @@ export const createCheckoutSession = action({
         userId: me.workosUserId,
         planTier: plan,
       },
-    });
+    }, { idempotencyKey });
 
     if (!session.url) throw new Error('Stripe did not return a Checkout URL');
     return { url: session.url };
@@ -161,7 +167,10 @@ export const createBillingPortalSession = action({
     returnUrl: v.optional(v.string()),
   },
   returns: v.object({ url: v.string() }),
-  handler: async (ctx, args): Promise<{ url: string }> => {
+  handler: async (
+    ctx: ActionCtx,
+    args: { returnUrl?: string }
+  ): Promise<{ url: string }> => {
     if (!stripeSecretKey) throw new Error('STRIPE_SECRET_KEY not set');
     const me = await ctx.runQuery(
       internal.users.queries.getCurrentUserBilling,

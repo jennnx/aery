@@ -4,6 +4,7 @@ import { useSelectedQuestion } from '@/hooks/use-quiz-draft-store';
 import { BuildCanvas } from '@/components/editor/canvas/build-canvas';
 import ResultsCanvas from '@/components/editor/canvas/results-canvas';
 import DesignCanvas from './canvas/design-canvas';
+import LeadsCanvas from '@/components/editor/canvas/leads-canvas';
 
 export default function Canvas() {
   const activeTab = useEditorStore(s => s.activeTab);
@@ -16,9 +17,7 @@ export default function Canvas() {
     <Card className="flex flex-1 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
       <div className="flex flex-1 items-start overflow-auto p-6 md:py-12">
         {isLeads ? (
-          <div className="text-sm text-gray-500">
-            Lead collection happens automatically during chat.
-          </div>
+          <LeadsCanvas />
         ) : isDesign ? (
           <DesignCanvas />
         ) : isResults ? (
