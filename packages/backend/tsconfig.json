@@ -4,6 +4,7 @@
     "baseUrl": ".",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
     "paths": {
       "@aery/backend/*": ["./convex/*"],
       "@aery/types": ["../types/src/index.ts"],
