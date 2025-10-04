@@ -2,14 +2,7 @@ import { Link } from 'react-router';
 import { useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import { Button } from '@aery/ui/components/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@aery/ui/components/table';
+import { Card } from '@aery/ui/components/card';
 
 export function QuizList() {
   const quizzes = useQuery(api.quizzes.queries.listForActiveProfile, {});
@@ -31,56 +24,80 @@ export function QuizList() {
     );
   }
 
+  const computePseudoLeads = (id: string) => {
+    let hash = 0;
+    for (let i = 0; i < id.length; i += 1) {
+      hash = (hash * 31 + id.charCodeAt(i)) % 9973;
+    }
+    return 120 + (Math.abs(hash) % 380);
+  };
+
   return (
-    <div className="rounded-xl border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="pl-4">Quiz</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Leads</TableHead>
-            <TableHead className="pr-4 text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {quizzes.map(q => {
-            const isActive = q.activeReleaseId !== null;
-            const leads = Math.floor(50 + Math.random() * 450);
-            return (
-              <TableRow key={q._id} className="group">
-                <TableCell className="pl-4">
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-medium tracking-tight">
-                      {q.title}
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
-                    <span
-                      className={`inline-block size-1.5 rounded-full ${isActive ? 'bg-emerald-500/80' : 'bg-amber-500/80'}`}
-                    />
-                    {isActive ? 'Active' : 'Inactive'}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <span className="text-sm">{leads.toLocaleString()}</span>
-                </TableCell>
-                <TableCell className="pr-4">
-                  <div className="flex items-center justify-end gap-2">
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link to={`/quiz/${q._id}/edit`}>Edit</Link>
-                    </Button>
-                    <Button variant="outline" size="sm" asChild>
-                      <Link to={`/quizzes/${q._id}`}>Details</Link>
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      {quizzes.map(q => {
+        const isActive = q.activeReleaseId !== null;
+        const leads = computePseudoLeads(q._id);
+
+        return (
+          <Card
+            key={q._id}
+            className="group border-border/60 hover:border-primary/40 flex h-full flex-col justify-between transition duration-200 hover:-translate-y-1 hover:shadow-xl"
+          >
+            <div className="flex flex-1 flex-col gap-6 p-6">
+              <div className="flex items-start justify-between gap-4">
+                <Link
+                  to={`/quizzes/${q._id}`}
+                  className="focus-visible:ring-primary flex-1 space-y-3 text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                >
+                  <h2 className="text-foreground group-hover:text-primary line-clamp-2 text-lg font-semibold tracking-tight transition-colors">
+                    {q.title}
+                  </h2>
+                  <p className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">
+                    {q.purpose || 'No description provided yet.'}
+                  </p>
+                </Link>
+                <span className="border-border/60 bg-muted text-muted-foreground inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium">
+                  <span
+                    className={`size-1.5 rounded-full ${isActive ? 'bg-emerald-500/80' : 'bg-amber-500/80'}`}
+                  />
+                  {isActive ? 'Active' : 'Draft'}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-sm">
+                <div className="space-y-1">
+                  <p className="text-muted-foreground text-xs tracking-wide uppercase">
+                    Leads
+                  </p>
+                  <p className="font-medium">{leads.toLocaleString()}</p>
+                </div>
+                <div className="bg-border/60 hidden h-10 w-px sm:block" />
+                <div className="space-y-1">
+                  <p className="text-muted-foreground text-xs tracking-wide uppercase">
+                    Created
+                  </p>
+                  <p className="font-medium">
+                    {new Date(q._creationTime).toLocaleDateString(undefined, {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-border/60 bg-muted/40 flex items-center justify-end gap-2 border-t px-6 py-4">
+              <Button variant="ghost" size="sm" asChild>
+                <Link to={`/quiz/${q._id}/edit`}>Edit</Link>
+              </Button>
+              <Button variant="secondary" size="sm" asChild>
+                <Link to={`/quizzes/${q._id}`}>Details</Link>
+              </Button>
+            </div>
+          </Card>
+        );
+      })}
     </div>
   );
 }
