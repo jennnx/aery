@@ -204,14 +204,14 @@ useEffect(() => {
   - [x] Vanilla TS build output: `dist/index.iife.js` (ES2015 target)
   - [x] No external runtime deps; configured with tsdown 0.15.6
   - [x] Add size budget in CI (8 KB limit via check-size.js)
-- [ ] 3. Implement loader scanning and mount API
-  - [ ] Scan `.aery-embed`
-  - [ ] Implement `inline` and `fill` flows; multi-instance safe
-  - [ ] Add `window.AeryEmbed.mount({ el, slug, mode })`
-- [ ] 4. Add security and sandboxing
-  - [ ] Enforce HTTPS; set iframe `sandbox` attrs
-  - [ ] Strict origin checks for `postMessage`
-  - [ ] Add optional allowlist hook (read allowlisted domains by slug in future)
+- [x] 3. Implement loader scanning and mount API
+  - [x] Scan `.aery-embed`
+  - [x] Implement `inline` and `fill` flows; multi-instance safe
+  - [x] Add `window.AeryEmbed.mount({ el, slug, mode })`
+- [x] 4. Add security and sandboxing
+  - [x] Enforce HTTPS; set iframe `sandbox` attrs
+  - [x] Strict origin checks for `postMessage`
+  - [x] Add optional allowlist hook (read allowlisted domains by slug in future)
 - [ ] 5. Implement auto-resize protocol
   - [ ] Listen for `AERY_SET_HEIGHT`; update style height
   - [ ] Debounce height updates to avoid jank
