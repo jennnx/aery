@@ -5,6 +5,7 @@ import { motion } from '@aery/ui/lib/motion';
 import { cn } from '@aery/ui/lib/utils';
 import { ShineBorder } from '@/components/shine-border';
 import { Loader } from 'lucide-react';
+import { InteractiveGridPattern } from '@aery/ui/components/interactive-grid';
 
 type Interval = 'monthly' | 'yearly';
 
@@ -54,7 +55,7 @@ function PricingTabs({ activeTab, setActiveTab, className }: PricingTabsProps) {
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
             {tab === 'yearly' && (
-              <span className="text-secondary bg-secondary/15 ml-2 w-[calc(100%+1rem)] rounded-full px-1 py-0.5 text-xs font-semibold">
+              <span className="text-primary bg-primary/10 ml-2 w-[calc(100%+1rem)] rounded-full px-1 py-0.5 text-xs font-semibold">
                 -20%
               </span>
             )}
@@ -176,22 +177,32 @@ export default function PricingPage() {
   return (
     <section
       id="pricing"
-      className="relative flex w-full flex-col items-center justify-center gap-10 pb-10"
+      className="relative flex min-h-screen w-full flex-col items-center justify-center gap-10 overflow-hidden pb-10"
     >
+      {/* Subtle background grid */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)]">
+        <InteractiveGridPattern
+          width={40}
+          height={40}
+          squares={[50, 50]}
+          className="opacity-60 dark:opacity-50"
+          squaresClassName="fill-gray-300/30 stroke-gray-300/30 dark:fill-gray-600/30 dark:stroke-gray-600/30"
+        />
+      </div>
+
       <div className="h-full w-full border-b p-10 md:p-14">
         <div className="mx-auto flex max-w-xl flex-col items-center justify-center gap-2">
-          <h2 className="text-center text-3xl font-medium tracking-tighter text-balance md:text-4xl">
-            Pricing
+          <h2 className="text-center text-3xl font-medium tracking-tighter text-balance md:text-5xl">
+            Get started for free
           </h2>
           <p className="text-muted-foreground text-center font-medium text-balance">
-            Every plan starts with a 14-day free trial. Scale with transparent
-            monthly or annual billing when you're ready.
+            Every plan comes with a 14-day free trial.
           </p>
         </div>
       </div>
 
       <div className="relative h-full w-full">
-        <div className="absolute -top-14 left-1/2 -translate-x-1/2">
+        <div className="absolute -top-18 left-1/2 -translate-x-1/2">
           <PricingTabs
             activeTab={billingCycle}
             setActiveTab={setBillingCycle}
@@ -206,7 +217,7 @@ export default function PricingPage() {
               className={cn(
                 'relative grid h-fit grid-rows-[180px_auto_1fr] rounded-xl min-[650px]:h-full min-[900px]:h-fit',
                 tier.isPopular
-                  ? 'bg-accent md:shadow-[0px_61px_24px_-10px_rgba(0,0,0,0.01),0px_34px_20px_-8px_rgba(0,0,0,0.05),0px_15px_15px_-6px_rgba(0,0,0,0.09),0px_4px_8px_-2px_rgba(0,0,0,0.10),0px_0px_0px_1px_rgba(0,0,0,0.08)]'
+                  ? 'bg-accent scale-105 md:shadow-[0px_61px_24px_-10px_rgba(0,0,0,0.01),0px_34px_20px_-8px_rgba(0,0,0,0.05),0px_15px_15px_-6px_rgba(0,0,0,0.09),0px_4px_8px_-2px_rgba(0,0,0,0.10),0px_0px_0px_1px_rgba(0,0,0,0.08)]'
                   : 'border-border border bg-[#F3F4F6] dark:bg-[#F9FAFB]/[0.02]'
               )}
             >
@@ -221,7 +232,7 @@ export default function PricingPage() {
                 <p className="text-sm">
                   {tier.name}
                   {tier.isPopular && (
-                    <span className="from-secondary/50 to-secondary ml-2 inline-flex h-6 w-fit items-center justify-center rounded-full bg-gradient-to-b from-[1.92%] to-[100%] px-2 text-sm text-white shadow-[0px_6px_6px_-3px_rgba(0,0,0,0.08),0px_3px_3px_-1.5px_rgba(0,0,0,0.08),0px_1px_1px_-0.5px_rgba(0,0,0,0.08),0px_0px_0px_1px_rgba(255,255,255,0.12)_inset,0px_1px_0px_0px_rgba(255,255,255,0.12)_inset]">
+                    <span className="bg-secondary ml-2 inline-flex h-6 w-fit items-center justify-center rounded-full px-2 text-sm text-white shadow-[0px_6px_6px_-3px_rgba(0,0,0,0.08),0px_3px_3px_-1.5px_rgba(0,0,0,0.08),0px_1px_1px_-0.5px_rgba(0,0,0,0.08),0px_0px_0px_1px_rgba(255,255,255,0.12)_inset,0px_1px_0px_0px_rgba(255,255,255,0.12)_inset]">
                       Popular
                     </span>
                   )}
@@ -310,6 +321,16 @@ export default function PricingPage() {
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="mt-8 flex flex-col items-center gap-2">
+        <img src="/cat.svg" alt="Cat" className="size-10" />
+        <p className="text-muted-foreground text-center text-base font-semibold">
+          Rest assured!
+        </p>
+        <p className="text-muted-foreground text-center text-sm">
+          We'll send you a reminder 7 days before your trial ends.
+        </p>
       </div>
     </section>
   );
