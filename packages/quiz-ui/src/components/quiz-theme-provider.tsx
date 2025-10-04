@@ -38,6 +38,13 @@ export function QuizThemeProvider({
 }: QuizThemeProviderProps) {
   const radius = computeRadiusPx(theme.radius);
   const fontScale = computeFontScale(theme.fontScale);
+  const spaceScale =
+    typeof theme.spaceScale[0] === 'number'
+      ? Math.max(0.8, Math.min(1.3, theme.spaceScale[0]))
+      : 1;
+  const radiusValue = Number.parseFloat(radius) || 10;
+  const clampRadius = (value: number) => `${Math.max(0, value)}px`;
+  const createSpacing = (px: number) => `calc(${px}px * ${spaceScale})`;
   const borderColor = `color-mix(in oklab, ${theme.textColor} 14%, ${theme.backgroundColor} 86%)`;
   const mutedBackground =
     theme.messageBackgroundColor ??
@@ -64,7 +71,23 @@ export function QuizThemeProvider({
     fontFamily: theme.fontFamily,
     fontSize: `calc(1rem * ${fontScale})`,
     ['--quiz-font-scale' as never]: String(fontScale),
-    ['--quiz-space-scale' as never]: String(theme.spaceScale[0] || 1),
+    ['--quiz-space-scale' as never]: String(spaceScale),
+    ['--radius-sm' as never]: clampRadius(radiusValue - 4),
+    ['--radius-md' as never]: clampRadius(radiusValue - 2),
+    ['--radius-lg' as never]: clampRadius(radiusValue),
+    ['--radius-xl' as never]: clampRadius(radiusValue + 4),
+    ['--quiz-space-0' as never]: '0px',
+    ['--quiz-space-1' as never]: createSpacing(4),
+    ['--quiz-space-1-5' as never]: createSpacing(6),
+    ['--quiz-space-2' as never]: createSpacing(8),
+    ['--quiz-space-2-5' as never]: createSpacing(10),
+    ['--quiz-space-3' as never]: createSpacing(12),
+    ['--quiz-space-3-5' as never]: createSpacing(14),
+    ['--quiz-space-4' as never]: createSpacing(16),
+    ['--quiz-space-5' as never]: createSpacing(20),
+    ['--quiz-space-6' as never]: createSpacing(24),
+    ['--quiz-space-8' as never]: createSpacing(32),
+    ['--quiz-space-10' as never]: createSpacing(40),
     // Chat-specific subtle tokens (neutrals-forward)
     ['--chat-accent' as never]: theme.primaryColor,
     ['--chat-accent-foreground' as never]:
