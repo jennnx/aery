@@ -2,7 +2,6 @@
   height: 100%;
   min-height: inherit;
   font-size: calc(1rem * var(--quiz-font-scale, 1));
-  --quiz-space-scale: 1;
   color: var(--foreground);
   background-color: var(--background);
   background-image: radial-gradient(
@@ -24,15 +23,212 @@
   color: var(--background);
 }
 
-.aery-quiz-theme .text-xs,
-.aery-quiz-theme .text-sm,
-.aery-quiz-theme .text-base,
-.aery-quiz-theme .text-lg,
-.aery-quiz-theme .text-xl,
-.aery-quiz-theme .text-2xl,
-.aery-quiz-theme .text-3xl,
-.aery-quiz-theme .text-4xl,
-.aery-quiz-theme .text-5xl,
+/* Typography scaling */
+.aery-quiz-theme .text-xs {
+  font-size: calc(0.75rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-sm {
+  font-size: calc(0.875rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-base {
+  font-size: calc(1rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-lg {
+  font-size: calc(1.125rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-xl {
+  font-size: calc(1.25rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-2xl {
+  font-size: calc(1.5rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-3xl {
+  font-size: calc(1.875rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-4xl {
+  font-size: calc(2.25rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-5xl {
+  font-size: calc(3rem * var(--quiz-font-scale, 1));
+}
 .aery-quiz-theme .text-6xl {
-  font-size: inherit;
+  font-size: calc(3.75rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-\[0\.85rem\] {
+  font-size: calc(0.85rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-\[0\.9rem\] {
+  font-size: calc(0.9rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-\[0\.95rem\] {
+  font-size: calc(0.95rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-\[1\.05rem\] {
+  font-size: calc(1.05rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-\[11px\] {
+  font-size: calc(11px * var(--quiz-font-scale, 1));
+}
+
+/* Radius helpers */
+.aery-quiz-theme .rounded-sm {
+  border-radius: var(--radius-sm, var(--radius));
+}
+.aery-quiz-theme .rounded-md {
+  border-radius: var(--radius-md, var(--radius));
+}
+.aery-quiz-theme .rounded-lg {
+  border-radius: var(--radius-lg, var(--radius));
+}
+.aery-quiz-theme .rounded-xl {
+  border-radius: var(--radius-xl, var(--radius));
+}
+
+/* Padding utilities */
+.aery-quiz-theme .px-1 {
+  padding-left: var(--quiz-space-1, 4px);
+  padding-right: var(--quiz-space-1, 4px);
+}
+.aery-quiz-theme .px-2 {
+  padding-left: var(--quiz-space-2, 8px);
+  padding-right: var(--quiz-space-2, 8px);
+}
+.aery-quiz-theme .px-2\.5 {
+  padding-left: var(--quiz-space-2-5, 10px);
+  padding-right: var(--quiz-space-2-5, 10px);
+}
+.aery-quiz-theme .px-3 {
+  padding-left: var(--quiz-space-3, 12px);
+  padding-right: var(--quiz-space-3, 12px);
+}
+.aery-quiz-theme .px-3\.5 {
+  padding-left: var(--quiz-space-3-5, 14px);
+  padding-right: var(--quiz-space-3-5, 14px);
+}
+.aery-quiz-theme .px-4 {
+  padding-left: var(--quiz-space-4, 16px);
+  padding-right: var(--quiz-space-4, 16px);
+}
+.aery-quiz-theme .px-6 {
+  padding-left: var(--quiz-space-6, 24px);
+  padding-right: var(--quiz-space-6, 24px);
+}
+.aery-quiz-theme .px-8 {
+  padding-left: var(--quiz-space-8, 32px);
+  padding-right: var(--quiz-space-8, 32px);
+}
+
+.aery-quiz-theme .py-1\.5 {
+  padding-top: var(--quiz-space-1-5, 6px);
+  padding-bottom: var(--quiz-space-1-5, 6px);
+}
+.aery-quiz-theme .py-2 {
+  padding-top: var(--quiz-space-2, 8px);
+  padding-bottom: var(--quiz-space-2, 8px);
+}
+.aery-quiz-theme .py-2\.5 {
+  padding-top: var(--quiz-space-2-5, 10px);
+  padding-bottom: var(--quiz-space-2-5, 10px);
+}
+.aery-quiz-theme .py-4 {
+  padding-top: var(--quiz-space-4, 16px);
+  padding-bottom: var(--quiz-space-4, 16px);
+}
+.aery-quiz-theme .py-6 {
+  padding-top: var(--quiz-space-6, 24px);
+  padding-bottom: var(--quiz-space-6, 24px);
+}
+.aery-quiz-theme .py-10 {
+  padding-top: var(--quiz-space-10, 40px);
+  padding-bottom: var(--quiz-space-10, 40px);
+}
+
+.aery-quiz-theme .p-5 {
+  padding: var(--quiz-space-5, 20px);
+}
+.aery-quiz-theme .pb-1 {
+  padding-bottom: var(--quiz-space-1, 4px);
+}
+
+/* Margin utilities */
+.aery-quiz-theme .mt-3 {
+  margin-top: var(--quiz-space-3, 12px);
+}
+.aery-quiz-theme .mt-4 {
+  margin-top: var(--quiz-space-4, 16px);
+}
+.aery-quiz-theme .mb-3 {
+  margin-bottom: var(--quiz-space-3, 12px);
+}
+.aery-quiz-theme .mb-4 {
+  margin-bottom: var(--quiz-space-4, 16px);
+}
+
+/* Gap utilities */
+.aery-quiz-theme .gap-2 {
+  gap: var(--quiz-space-2, 8px);
+}
+.aery-quiz-theme .gap-3 {
+  gap: var(--quiz-space-3, 12px);
+}
+.aery-quiz-theme .gap-4 {
+  gap: var(--quiz-space-4, 16px);
+}
+.aery-quiz-theme .gap-6 {
+  gap: var(--quiz-space-6, 24px);
+}
+
+/* Space-y replacements */
+.aery-quiz-theme .space-y-2 {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--quiz-space-2, 8px);
+}
+.aery-quiz-theme .space-y-4 {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--quiz-space-4, 16px);
+}
+
+/* Height helpers */
+.aery-quiz-theme .h-1\.5 {
+  height: var(--quiz-space-1-5, 6px);
+}
+
+/* Responsive overrides */
+@media (min-width: 640px) {
+  .aery-quiz-theme .sm\:px-2 {
+    padding-left: var(--quiz-space-2, 8px);
+    padding-right: var(--quiz-space-2, 8px);
+  }
+  .aery-quiz-theme .sm\:px-3\.5 {
+    padding-left: var(--quiz-space-3-5, 14px);
+    padding-right: var(--quiz-space-3-5, 14px);
+  }
+  .aery-quiz-theme .sm\:px-4 {
+    padding-left: var(--quiz-space-4, 16px);
+    padding-right: var(--quiz-space-4, 16px);
+  }
+  .aery-quiz-theme .sm\:px-6 {
+    padding-left: var(--quiz-space-6, 24px);
+    padding-right: var(--quiz-space-6, 24px);
+  }
+  .aery-quiz-theme .sm\:px-8 {
+    padding-left: var(--quiz-space-8, 32px);
+    padding-right: var(--quiz-space-8, 32px);
+  }
+  .aery-quiz-theme .sm\:py-2\.5 {
+    padding-top: var(--quiz-space-2-5, 10px);
+    padding-bottom: var(--quiz-space-2-5, 10px);
+  }
+  .aery-quiz-theme .sm\:py-10 {
+    padding-top: var(--quiz-space-10, 40px);
+    padding-bottom: var(--quiz-space-10, 40px);
+  }
+  .aery-quiz-theme .sm\:mb-4 {
+    margin-bottom: var(--quiz-space-4, 16px);
+  }
+  .aery-quiz-theme .sm\:gap-3 {
+    gap: var(--quiz-space-3, 12px);
+  }
 }
