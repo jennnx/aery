@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@aery/ai": "workspace:*",
+    "@aery/email": "workspace:*",
     "@aery/types": "workspace:*",
     "@convex-dev/workflow": "^0.2.5",
     "ai": "^5.0.51",

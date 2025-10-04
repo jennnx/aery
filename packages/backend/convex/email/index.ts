@@ -1,4 +1,6 @@
+import { renderEmail, type RenderEmailOptions } from '@aery/email';
 import { Resend, type CreateEmailOptions, type ErrorResponse } from 'resend';
+import type { ReactElement } from 'react';
 
 type Recipient = string | { email: string; name?: string };
 
@@ -19,14 +21,28 @@ type BaseEmailOptions = {
 type HtmlEmail = {
   html: string;
   text?: string;
+  react?: never;
 };
 
 type TextEmail = {
   text: string;
   html?: string;
+  react?: never;
 };
 
-export type SendEmailOptions = BaseEmailOptions & (HtmlEmail | TextEmail);
+type ReactEmailContent = {
+  react: ReactElement;
+  renderOptions?: RenderEmailOptions;
+  html?: never;
+  text?: string;
+};
+
+export type SendEmailOptions = BaseEmailOptions &
+  (HtmlEmail | TextEmail | ReactEmailContent);
+
+const isReactEmailContent = (
+  options: HtmlEmail | TextEmail | ReactEmailContent
+): options is ReactEmailContent => 'react' in options;
 
 export type SendEmailResult = {
   id: string;
@@ -126,9 +142,18 @@ export const email = {
       throw new Error('At least one recipient is required to send an email.');
     }
 
-    if (!html && !text) {
+    let emailHtml = html;
+    let emailText = text;
+
+    if (isReactEmailContent(options)) {
+      const rendered = await renderEmail(options.react, options.renderOptions);
+      emailHtml = rendered.html;
+      emailText = options.text ?? rendered.text;
+    }
+
+    if (!emailHtml && !emailText) {
       throw new Error(
-        'Either an HTML or text body is required to send an email.'
+        'Either an HTML, React, or text body is required to send an email.'
       );
     }
 
@@ -138,12 +163,12 @@ export const email = {
       subject,
     } as CreateEmailOptions;
 
-    if (html) {
-      payload.html = html;
+    if (emailHtml) {
+      payload.html = emailHtml;
     }
 
-    if (text) {
-      payload.text = text;
+    if (emailText) {
+      payload.text = emailText;
     }
 
     if (headers) {
