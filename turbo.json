@@ -2,6 +2,7 @@
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
   "globalEnv": [
+    "ADMIN_EMAILS",
     "WORKOS_CLIENT_ID",
     "PROVIDER_USER_HASH_SECRET",
     "CLIENT_ORIGIN",

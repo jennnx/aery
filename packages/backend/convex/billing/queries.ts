@@ -58,7 +58,7 @@ export const findUserByStripeCustomerId = query({
   handler: async (ctx: QueryCtx, args: { stripeCustomerId: string }) => {
     const u = await ctx.db
       .query('users')
-      .withIndex('by_stripe_customer_id', (q: any) =>
+      .withIndex('by_stripe_customer_id', q =>
         q.eq('stripeCustomerId', args.stripeCustomerId)
       )
       .first();

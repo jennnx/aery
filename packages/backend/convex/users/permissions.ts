@@ -59,6 +59,7 @@ export async function requireOwnerOrAdminForBusinessProfile(
 // Helper for HTTP actions: load current user or return null
 // Keep extremely permissive typing to avoid function-variance conflicts across packages/builds
 type MinimalHttpCtx = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   runQuery: (...args: any[]) => Promise<unknown>;
 };
 

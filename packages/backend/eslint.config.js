@@ -5,6 +5,9 @@ import globals from 'globals'; // Ensure 'globals' is installed
 export default [
   ...config,
   {
+    ignores: ['convex/_generated/**'],
+  },
+  {
     files: ['scripts/**/*.mjs'],
     languageOptions: {
       globals: {

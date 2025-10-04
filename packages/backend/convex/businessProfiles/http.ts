@@ -10,7 +10,6 @@ import { getHttpUserOrNull } from '../users/permissions';
 import { includeContext } from '../lib/ui_context';
 import { cors } from '../utils/cors';
 import { ai, tools as globalTools } from '../lib/ai';
-import { api } from '../_generated/api';
 import {
   type OpenRouterProviderOptions,
   urlValidatorTool,

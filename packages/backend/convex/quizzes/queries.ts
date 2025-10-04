@@ -2,9 +2,8 @@ import { z } from 'zod';
 import { zid, zodToConvex } from 'convex-helpers/server/zod';
 import { requireAuth } from '../users/utils';
 import { getOwnedQuizOrNull } from '../users/ownership';
-import { validateReleasePayload } from '../quizzes/validate';
 import { zQuery } from '../utils/zod';
-import { QuizDraftPayloadSchema, QuizReleasePayloadSchema } from '@aery/types';
+import { QuizDraftPayloadSchema } from '@aery/types';
 import { query } from '../_generated/server';
 import { v } from 'convex/values';
 
