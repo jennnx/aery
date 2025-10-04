@@ -37,11 +37,11 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
         ref={ref}
         {...containerProps}
         className={cn(
-          'relative px-3 py-4 sm:px-6 sm:py-8',
+          'relative px-0 py-0 sm:px-0 sm:py-0',
           containerProps.className
         )}
       >
-        <div className="bg-card/80 relative flex h-full w-full flex-col overflow-hidden rounded-lg border border-[var(--border)] shadow-[0_12px_48px_rgba(15,23,42,0.06)] backdrop-blur-sm">
+        <div className="relative flex h-full w-full flex-col overflow-hidden">
           {content ? (
             <div
               className={cn(
@@ -54,17 +54,15 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
             </div>
           ) : null}
           {children ? (
-            <div className="bg-background/70 border-t border-[var(--border)] px-4 py-4 sm:px-6">
-              {children}
-            </div>
+            <div className="px-4 py-4 sm:px-6">{children}</div>
           ) : null}
           {showAeryWatermark ? (
-            <div className="pointer-events-none absolute right-4 bottom-3 sm:right-6 sm:bottom-4">
+            <div className="pointer-events-none absolute right-6 bottom-6 sm:right-8 sm:bottom-8">
               <a
                 href="https://tryaery.com"
                 target="_blank"
                 rel="noreferrer"
-                className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3 py-1 text-[11px] font-medium text-slate-600 shadow-[0_6px_24px_rgba(15,23,42,0.08)] backdrop-blur transition-colors hover:text-slate-700"
+                className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3 py-1.5 text-[11px] font-medium text-slate-600 shadow-[0_6px_24px_rgba(15,23,42,0.08)] backdrop-blur transition-colors hover:text-slate-700"
               >
                 <span>Made with Aery</span>
                 <img
