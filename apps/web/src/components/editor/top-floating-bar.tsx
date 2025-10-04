@@ -2,7 +2,7 @@ import { Card } from '@aery/ui/components/card';
 import { Button } from '@aery/ui/components/button';
 import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
 import { Avatar, AvatarFallback } from '@aery/ui/components/avatar';
-import { Eye, Upload, ChevronRight } from 'lucide-react';
+import { Eye, Upload, ChevronRight, ArrowLeft } from 'lucide-react';
 import { useEditorStore } from '@/hooks/use-editor-store';
 import SaveStatus from '@/components/editor/save-status';
 import { Link } from 'react-router';
@@ -39,6 +39,16 @@ export default function TopFloatingBar({
       <div className="absolute top-4 right-4 left-4 z-10 flex items-center justify-between">
         <Card className="border-0 bg-white/95 px-4 py-2 shadow-lg backdrop-blur">
           <div className="flex items-center gap-3">
+            <Link to="/quizzes" aria-label="Back to quizzes">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 w-8 p-0 hover:bg-gray-100"
+              >
+                <ArrowLeft className="h-4 w-4 text-gray-600" />
+              </Button>
+            </Link>
+            <div className="h-6 w-px bg-gray-200" />
             <Link to="/" aria-label="Go to home">
               <div className="flex h-8 w-8 items-center justify-center">
                 <img

@@ -19,6 +19,7 @@ import type * as businessProfiles_mutations from "../businessProfiles/mutations.
 import type * as businessProfiles_prompts from "../businessProfiles/prompts.js";
 import type * as businessProfiles_queries from "../businessProfiles/queries.js";
 import type * as businessProfiles_utils from "../businessProfiles/utils.js";
+import type * as email_index from "../email/index.js";
 import type * as feedback from "../feedback.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
@@ -82,6 +83,7 @@ declare const fullApi: ApiFromModules<{
   "businessProfiles/prompts": typeof businessProfiles_prompts;
   "businessProfiles/queries": typeof businessProfiles_queries;
   "businessProfiles/utils": typeof businessProfiles_utils;
+  "email/index": typeof email_index;
   feedback: typeof feedback;
   files: typeof files;
   http: typeof http;

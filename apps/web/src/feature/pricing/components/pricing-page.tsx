@@ -184,7 +184,7 @@ export default function PricingPage() {
         <InteractiveGridPattern
           width={40}
           height={40}
-          squares={[50, 50]}
+          squares={[100, 50]}
           className="opacity-60 dark:opacity-50"
           squaresClassName="fill-gray-300/30 stroke-gray-300/30 dark:fill-gray-600/30 dark:stroke-gray-600/30"
         />

@@ -12,10 +12,12 @@ import {
   useSidebar,
 } from '@aery/ui/components/sidebar';
 import { LogOut } from 'lucide-react';
+import { useAuthState } from '../hooks/use-auth-state';
 
 export function NavUser() {
   useSidebar();
   const { user, signOut } = useAuth();
+  const { planTier } = useAuthState();
 
   const name =
     [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
@@ -24,6 +26,10 @@ export function NavUser() {
   const email = user?.email ?? '';
   const avatar = user?.profilePictureUrl ?? '';
   const initials = (user?.firstName?.[0] ?? '') + (user?.lastName?.[0] ?? '');
+
+  const planDisplay = planTier
+    ? `${planTier.charAt(0).toUpperCase()}${planTier.slice(1)} Plan`
+    : 'Free Plan';
 
   return (
     <SidebarMenu>
@@ -38,6 +44,9 @@ export function NavUser() {
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{name}</span>
+              <span className="text-muted-foreground truncate text-xs">
+                {planDisplay}
+              </span>
             </div>
           </Menu.Trigger>
           <Menu.Portal>
@@ -55,6 +64,9 @@ export function NavUser() {
                       <span className="truncate font-medium">{name}</span>
                       <span className="text-muted-foreground truncate text-xs">
                         {email}
+                      </span>
+                      <span className="text-muted-foreground truncate text-xs">
+                        {planDisplay}
                       </span>
                     </div>
                   </div>

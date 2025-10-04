@@ -141,11 +141,12 @@ const router = createBrowserRouter([
                   { path: 'pricing', element: <PricingPage /> },
                   { path: 'callback', element: <CallbackPage /> },
                   { path: 'success', element: <SuccessPage /> },
+                  {
+                    path: 'feedback',
+                    element: <FeedbackPage />,
+                    handle: { breadcrumb: 'Feedback' } as BreadcrumbHandle,
+                  },
                 ],
-              },
-              {
-                path: 'feedback',
-                element: <FeedbackPage />,
               },
               {
                 path: 'quiz/:id/edit',

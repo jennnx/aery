@@ -44,7 +44,7 @@ export function EditQuizModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <form onSubmit={handleSubmit}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[700px]">
           <DialogHeader>
             <DialogTitle>Edit quiz details</DialogTitle>
           </DialogHeader>
@@ -64,7 +64,7 @@ export function EditQuizModal({
                 id="purpose-1"
                 value={inputPurpose}
                 onChange={event => setPurpose(event.target.value)}
-                rows={4}
+                rows={6}
                 placeholder="Describe what this quiz should accomplish, who it serves, and what outcome it should deliver."
               />
               <p className="text-muted-foreground text-xs">
