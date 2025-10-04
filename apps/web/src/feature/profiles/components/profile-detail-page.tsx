@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { useMutation, useQuery } from 'convex/react';
 import type { Id } from '@aery/backend/_generated/dataModel';
@@ -26,8 +26,16 @@ import {
 import { Skeleton } from '@aery/ui/components/skeleton';
 import { toast } from '@aery/ui/components/sonner';
 import { cn } from '@aery/ui/lib/utils';
-import { ArrowUpRight, ChevronDown, Globe, Loader2, Star } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Globe,
+  Loader2,
+  Pencil,
+  Star,
+} from 'lucide-react';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
+import { MarkdownEditor } from '@/components/editor/markdown-editor';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { formatWebsite } from '@/feature/profiles/utils/format-website';
 
@@ -45,8 +53,14 @@ export default function ProfileDetailPage() {
   const setActiveBusinessProfile = useMutation(
     api.businessProfiles.mutations.setActiveBusinessProfile
   );
+  const updateBusinessResearch = useMutation(
+    api.businessProfiles.mutations.updateBusinessResearch
+  );
   const [isSwitching, setIsSwitching] = useState(false);
   const [isResearchOpen, setIsResearchOpen] = useState(false);
+  const [isEditingResearch, setIsEditingResearch] = useState(false);
+  const [researchDraft, setResearchDraft] = useState('');
+  const [isSavingResearch, setIsSavingResearch] = useState(false);
 
   const isLoading = profileId ? profile === undefined : false;
 
@@ -57,6 +71,13 @@ export default function ProfileDetailPage() {
 
   const initials = profile ? getInitials(profile.name) : null;
   const isActive = profile ? profile._id === activeBusinessProfileId : false;
+  const researchValue = profile?.research ?? '';
+
+  useEffect(() => {
+    if (!isEditingResearch) {
+      setResearchDraft(researchValue);
+    }
+  }, [isEditingResearch, researchValue]);
 
   const handleSwitchProfile = useCallback(async () => {
     if (!profile) return;
@@ -79,6 +100,49 @@ export default function ProfileDetailPage() {
       setIsSwitching(false);
     }
   }, [profile, activeBusinessProfileId, setActiveBusinessProfile]);
+
+  const handleStartEditingResearch = useCallback(() => {
+    setResearchDraft(researchValue);
+    setIsResearchOpen(true);
+    setIsEditingResearch(true);
+  }, [researchValue]);
+
+  const handleCancelResearchEdit = useCallback(() => {
+    setResearchDraft(researchValue);
+    setIsEditingResearch(false);
+  }, [researchValue]);
+
+  const handleSaveResearch = useCallback(async () => {
+    if (!profile) return;
+    if (researchDraft === researchValue) {
+      setIsEditingResearch(false);
+      return;
+    }
+
+    setIsSavingResearch(true);
+    try {
+      await updateBusinessResearch({
+        businessProfileId: profile._id,
+        research: researchDraft,
+      });
+      toast.success('Research updated', {
+        description: 'Business research notes were saved.',
+      });
+      setIsEditingResearch(false);
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Please try again in a moment.';
+      toast.error('Unable to save research', {
+        description: message,
+      });
+    } finally {
+      setIsSavingResearch(false);
+    }
+  }, [profile, researchDraft, researchValue, updateBusinessResearch]);
+
+  const isResearchChanged = researchDraft !== researchValue;
 
   if (!profileId) {
     return <Navigate to="/profiles" replace />;
@@ -257,25 +321,76 @@ export default function ProfileDetailPage() {
                   Structured notes from Aery’s agents
                 </CardDescription>
               </div>
-              <CollapsibleTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="gap-2 text-sm"
-                  aria-expanded={isResearchOpen}
-                >
-                  {isResearchOpen ? 'Hide details' : 'View details'}
-                  <ChevronDown
-                    className={cn(
-                      'size-4 transition-transform',
-                      isResearchOpen && 'rotate-180'
-                    )}
-                  />
-                </Button>
-              </CollapsibleTrigger>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {isEditingResearch ? (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleCancelResearchEdit}
+                      disabled={isSavingResearch}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={handleSaveResearch}
+                      disabled={isSavingResearch || !isResearchChanged}
+                    >
+                      {isSavingResearch ? (
+                        <Loader2 className="mr-2 size-4 animate-spin" />
+                      ) : null}
+                      Save
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleStartEditingResearch}
+                    aria-label="Edit business research"
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
+                )}
+                <CollapsibleTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="gap-2 text-sm"
+                    aria-expanded={isResearchOpen}
+                    disabled={isEditingResearch}
+                  >
+                    {isResearchOpen ? 'Hide details' : 'View details'}
+                    <ChevronDown
+                      className={cn(
+                        'size-4 transition-transform',
+                        isResearchOpen && 'rotate-180'
+                      )}
+                    />
+                  </Button>
+                </CollapsibleTrigger>
+              </div>
             </CardHeader>
             <CollapsibleContent>
               <CardContent className="pt-0">
-                {profile.research ? (
+                {isEditingResearch ? (
+                  <div className="border-border/60 bg-muted/30 text-foreground rounded-2xl border p-4">
+                    <MarkdownEditor
+                      value={researchDraft}
+                      onChange={setResearchDraft}
+                      namespace="BusinessResearchEditor"
+                      ariaLabel="Business research"
+                      contentClassName="min-h-[280px]"
+                      className="border-none bg-transparent shadow-none"
+                      placeholder={
+                        <div className="pointer-events-none select-none px-4 py-3 text-sm text-slate-400">
+                          Capture the highlights, structure with headings, and
+                          use lists for clarity.
+                        </div>
+                      }
+                    />
+                  </div>
+                ) : profile.research ? (
                   <div className="border-border/60 bg-muted/30 text-foreground rounded-2xl border p-6 text-sm leading-6 break-words whitespace-pre-wrap">
                     <Response>{profile.research}</Response>
                   </div>

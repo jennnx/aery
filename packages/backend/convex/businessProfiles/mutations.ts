@@ -104,6 +104,26 @@ export const setBusinessProfileLogoId = mutation({
   },
 });
 
+export const updateBusinessResearch = mutation({
+  args: {
+    businessProfileId: v.id('businessProfiles'),
+    research: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+
+    await ensureBusinessProfileOwnedBy(
+      ctx,
+      args.businessProfileId,
+      user.workosUserId
+    );
+
+    await ctx.db.patch(args.businessProfileId, {
+      research: args.research,
+    });
+  },
+});
+
 /**
  * Creates a new business profile for the user.
  */
