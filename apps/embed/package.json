@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "tsdown --watch",
     "build": "tsdown",
-    "check-size": "node check-size.js",
     "lint": "eslint .",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "test": "pnpm run build && vitest run",
+    "test:watch": "pnpm run build && vitest --watch"
   },
   "engines": {
     "node": ">=22"
@@ -19,8 +20,10 @@
     "@eslint/js": "^9.20.1",
     "@types/node": "^22.16.0",
     "eslint": "^9.20.1",
+    "jsdom": "^26.1.0",
     "tsdown": "^0.15.6",
     "typescript": "5.7.3",
-    "typescript-eslint": "^8.24.1"
+    "typescript-eslint": "^8.24.1",
+    "vitest": "^2.1.9"
   }
 }
