@@ -322,19 +322,15 @@ export default function RuntimeQuiz() {
 
   if (phase === 'inProgress' && payload) {
     return (
-      <div className="flex h-screen min-h-screen items-center justify-center">
-        <div className="h-screen lg:h-[85dvh] xl:h-[75dvh]">
-          <div className="h-full">
-            <InProgressSurface
-              payload={payload}
-              logoUrl={data.logoUrl}
-              currentIndex={currentIndex}
-              answers={answers}
-              setAnswer={setAnswer}
-              next={next}
-            />
-          </div>
-        </div>
+      <div className="h-screen min-h-screen">
+        <InProgressSurface
+          payload={payload}
+          logoUrl={data.logoUrl}
+          currentIndex={currentIndex}
+          answers={answers}
+          setAnswer={setAnswer}
+          next={next}
+        />
       </div>
     );
   }
@@ -374,18 +370,14 @@ export default function RuntimeQuiz() {
       },
     ];
     return (
-      <div className="flex h-screen min-h-screen items-center justify-center">
-        <div className="h-screen lg:h-[85dvh] xl:h-[75dvh]">
-          <div className="h-full">
-            <QuizRenderer
-              theme={payload.C.theme}
-              logoUrl={data.logoUrl ?? undefined}
-              history={history}
-              surfaceProps={{ className: 'h-full w-full' }}
-              displayAeryLogo={payload.C.displayAeryLogo !== false}
-            />
-          </div>
-        </div>
+      <div className="h-screen min-h-screen">
+        <QuizRenderer
+          theme={payload.C.theme}
+          logoUrl={data.logoUrl ?? undefined}
+          history={history}
+          surfaceProps={{ className: 'h-full w-full' }}
+          displayAeryLogo={payload.C.displayAeryLogo !== false}
+        />
       </div>
     );
   }
@@ -397,20 +389,16 @@ export default function RuntimeQuiz() {
       return null;
     }
     return (
-      <div className="flex h-screen min-h-screen items-center justify-center">
-        <div className="h-screen lg:h-[85dvh] xl:h-[75dvh]">
-          <div className="h-full">
-            <WelcomeScreen
-              config={welcomeConfig}
-              theme={payload.C.theme}
-              logoUrl={data.logoUrl ?? undefined}
-              imageUrl={data.welcomeImageUrl ?? undefined}
-              onStart={start}
-              surfaceProps={{ className: 'h-full w-full' }}
-              displayAeryLogo={payload.C.displayAeryLogo !== false}
-            />
-          </div>
-        </div>
+      <div className="h-screen min-h-screen">
+        <WelcomeScreen
+          config={welcomeConfig}
+          theme={payload.C.theme}
+          logoUrl={data.logoUrl ?? undefined}
+          imageUrl={data.welcomeImageUrl ?? undefined}
+          onStart={start}
+          surfaceProps={{ className: 'h-full w-full' }}
+          displayAeryLogo={payload.C.displayAeryLogo !== false}
+        />
       </div>
     );
   }

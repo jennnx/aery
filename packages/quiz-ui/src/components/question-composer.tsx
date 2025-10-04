@@ -413,62 +413,43 @@ export function QuestionComposer(props: QuestionComposerProps) {
 
   const hintId = React.useId();
   return (
-    <div className="flex h-full w-full flex-col gap-8 px-1 py-2 sm:px-2">
-      {logoUrl ? (
-        <div className="flex justify-center">
-          <div className="border-border/30 bg-background/90 rounded-full border px-5 py-2 shadow-sm">
-            <img
-              src={logoUrl}
-              alt="Brand logo"
-              className="h-9 w-auto object-contain"
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-            />
+    <div className="flex h-full w-full flex-col gap-6 px-1 py-2 sm:px-2">
+      <AssistantMessage
+        message={
+          <div className="space-y-2">
+            <p className="text-foreground text-[1.05rem] leading-relaxed font-semibold">
+              {model.prompt}
+            </p>
+            {model.hint ? (
+              <p
+                className="text-foreground/70 text-[0.9rem] leading-relaxed font-normal"
+                id={hintId}
+              >
+                {model.hint}
+              </p>
+            ) : null}
           </div>
-        </div>
-      ) : null}
+        }
+        assistantLogoSrc={logoUrl}
+        messageContentClassName="bg-card/90"
+      />
 
-      <div className="flex h-full flex-col">
-        <div className="h-full flex-1">
-          <AssistantMessage
-            message={
-              <div className="space-y-2">
-                <p className="text-foreground text-[1.05rem] leading-relaxed font-semibold">
-                  {model.prompt}
-                </p>
-                {model.hint ? (
-                  <p
-                    className="text-foreground/70 text-[0.9rem] leading-relaxed font-normal"
-                    id={hintId}
-                  >
-                    {model.hint}
-                  </p>
-                ) : null}
-              </div>
-            }
-            assistantLogoSrc={logoUrl}
-            messageContentClassName="bg-card/90"
-          />
-        </div>
-
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.div
-            key={model.kind}
-            layout
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="bg-background/80 min-h-0 flex-shrink-0 rounded-lg border border-[var(--border)] p-5 shadow-[0_16px_48px_rgba(15,23,42,0.06)] backdrop-blur-sm"
-            style={{
-              rowGap: 'calc(1.25rem * var(--quiz-space-scale, 1))',
-            }}
-          >
-            {renderers[model.kind]()}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.div
+          key={model.kind}
+          layout
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="bg-background/80 min-h-0 flex-shrink-0 rounded-lg border border-[var(--border)] p-5 shadow-[0_16px_48px_rgba(15,23,42,0.06)] backdrop-blur-sm"
+          style={{
+            rowGap: 'calc(1.25rem * var(--quiz-space-scale, 1))',
+          }}
+        >
+          {renderers[model.kind]()}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

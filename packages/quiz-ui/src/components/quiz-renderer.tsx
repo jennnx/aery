@@ -118,7 +118,7 @@ export function QuizRenderer({
           </div>
         ) : null}
         {composer ? (
-          <div className="h-full">
+          <div className="flex-none">
             <QuestionComposer {...composer} logoUrl={logoUrl} />
           </div>
         ) : null}
