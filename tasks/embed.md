@@ -197,9 +197,9 @@ useEffect(() => {
 
 ## Detailed Implementation Tasks (>10)
 
-- [ ] 1. Provision domains and routes
-  - [ ] Point `cdn.tryaery.com` to Vercel project serving static `embed/v1.js` (loader script only)
-  - [ ] Ensure `quiz.tryaery.com` hosts `apps/hosted` with dynamic `/q/:slug` route for all runtime requests
+- [x] 1. Provision domains and routes
+  - [x] Point `cdn.tryaery.com` to Vercel project serving static `embed/v1.js` (loader script only)
+  - [x] Ensure `quiz.tryaery.com` hosts `apps/hosted` with dynamic `/q/:slug` route for all runtime requests
 - [x] 2. Create `apps/embed` package for loader build
   - [x] Vanilla TS build output: `dist/index.iife.js` (ES2015 target)
   - [x] No external runtime deps; configured with tsdown 0.15.6
