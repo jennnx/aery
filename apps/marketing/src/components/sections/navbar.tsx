@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 const INITIAL_WIDTH = '70rem';
-const MAX_WIDTH = '800px';
+const MAX_WIDTH = '900px';
 
 // Animation variants
 const overlayVariants = {
@@ -123,7 +123,7 @@ export function Navbar() {
                   className="text-primary/70 hover:text-primary hidden text-sm font-medium underline-offset-4 md:flex"
                   href={liveBuildCta.href}
                 >
-                  {liveBuildCta.text}
+                  Book a Demo
                 </Link>
                 <Link
                   className="bg-primary text-primary-foreground dark:text-secondary-foreground hidden h-8 w-fit items-center justify-center rounded-full border border-white/[0.12] px-4 text-sm font-normal tracking-wide shadow-[inset_0_1px_2px_rgba(255,255,255,0.25),0_3px_3px_-1.5px_rgba(16,24,40,0.06),0_1px_1px_rgba(16,24,40,0.08)] md:flex"
