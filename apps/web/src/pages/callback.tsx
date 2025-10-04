@@ -33,7 +33,10 @@ export default function CallbackPage() {
           clearPendingPlanSelection();
           window.location.assign(session.url);
         } catch (error) {
-          console.error('Failed to create checkout session from callback', error);
+          console.error(
+            'Failed to create checkout session from callback',
+            error
+          );
           clearPendingPlanSelection();
           navigate('/pricing', { replace: true });
         }

@@ -34,9 +34,7 @@ export type CreateAccountUrlOptions = {
   source?: string | null;
 };
 
-export function getCreateAccountUrl(
-  options?: CreateAccountUrlOptions
-): string {
+export function getCreateAccountUrl(options?: CreateAccountUrlOptions): string {
   const base = getBaseCreateAccountUrl();
   const url = new URL(base);
 

@@ -243,13 +243,7 @@ export function NewQuizChatContainer() {
         });
       },
     }),
-    [
-      onChoiceSelect,
-      onStartIdeation,
-      ideating,
-      startQuizCreation,
-      userRequests,
-    ]
+    [onChoiceSelect, onStartIdeation, ideating, startQuizCreation, userRequests]
   );
 
   const renderNewQuizMessage = useCallback(

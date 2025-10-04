@@ -62,7 +62,7 @@ const formatRecipient = (recipient: Recipient): string => {
 };
 
 const normalizeRecipients = (
-  recipients?: Recipient | Recipient[],
+  recipients?: Recipient | Recipient[]
 ): string | string[] | undefined => {
   if (!recipients) {
     return undefined;
@@ -80,13 +80,15 @@ const normalizeRecipients = (
 };
 
 const normalizeTags = (
-  tags?: Record<string, string>,
+  tags?: Record<string, string>
 ): CreateEmailOptions['tags'] | undefined => {
   if (!tags) {
     return undefined;
   }
 
-  const entries = Object.entries(tags).filter(([, value]) => value !== undefined);
+  const entries = Object.entries(tags).filter(
+    ([, value]) => value !== undefined
+  );
 
   if (entries.length === 0) {
     return undefined;
@@ -125,7 +127,9 @@ export const email = {
     }
 
     if (!html && !text) {
-      throw new Error('Either an HTML or text body is required to send an email.');
+      throw new Error(
+        'Either an HTML or text body is required to send an email.'
+      );
     }
 
     const payload: CreateEmailOptions = {
@@ -176,7 +180,7 @@ export const email = {
 
     const response = await resendClient.emails.send(
       payload,
-      idempotencyKey ? { idempotencyKey } : undefined,
+      idempotencyKey ? { idempotencyKey } : undefined
     );
 
     if (response.error) {

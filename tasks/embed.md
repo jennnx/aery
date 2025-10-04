@@ -21,7 +21,7 @@ We will serve the embed loader at `cdn.tryaery.com/embed/v1.js`. Customers copy-
 ### Domains and Origins
 
 - Loader CDN: `https://cdn.tryaery.com/embed/v1.js`
-- Runtime App (all modes): `https://quiz.tryaery.com/:slug`
+- Runtime App (all modes): `https://quiz.tryaery.com/q/:slug`
 - Backend API: Convex (`VITE_CONVEX_URL`) used only by runtime app
 
 The loader is served from `cdn.tryaery.com` for performance (edge caching), but both embed iframes and direct hosted pages use the same `quiz.tryaery.com` origin. This keeps API calls same-origin to the runtime, minimizes cross-origin complexity, and avoids duplicate deployments.
@@ -77,9 +77,9 @@ We support two snippets to cover both copy-paste and advanced placement.
 
 ### Runtime App Responsibilities
 
-The single React app at `https://quiz.tryaery.com/:slug` serves both direct visitors and embedded iframes.
+The single React app at `https://quiz.tryaery.com/q/:slug` serves both direct visitors and embedded iframes.
 
-- Route: `/:slug`
+- Route: `/q/:slug`
   - Uses Convex query `runtime.getRuntimeReleaseBySlug` to load `{ payload, releaseId, quizId, logoUrl }`
 - UI lifecycle:
   - Welcome/in-progress/result stages via `useQuizRuntimeStore`
@@ -118,7 +118,7 @@ The single React app at `https://quiz.tryaery.com/:slug` serves both direct visi
     var lazy = container.getAttribute('data-aery-lazy') !== 'off';
 
     var iframe = document.createElement('iframe');
-    iframe.src = RUNTIME_ORIGIN + '/' + encodeURIComponent(slug);
+    iframe.src = RUNTIME_ORIGIN + '/q/' + encodeURIComponent(slug);
     iframe.style.width = width;
     iframe.style.border = '0';
     iframe.setAttribute('allow', 'clipboard-write; encrypted-media;');
@@ -197,74 +197,60 @@ useEffect(() => {
 
 ## Detailed Implementation Tasks (>10)
 
-1. Provision domains and routes
-   - Point `cdn.tryaery.com` to Vercel project serving static `embed/v1.js` (loader script only)
-   - Ensure `quiz.tryaery.com` hosts `apps/hosted` with dynamic `/:slug` route for all runtime requests
-2. Create `apps/embed` package for loader build
-   - Vanilla TS build output: `dist/embed/v1.js` (ES5 target)
-   - No external runtime deps; add size budget in CI
-3. Implement loader scanning and mount API
-   - Scan `.aery-embed`
-   - Implement `inline` and `fill` flows; multi-instance safe
-   - Add `window.AeryEmbed.mount({ el, slug, mode })`
-4. Add security and sandboxing
-   - Enforce HTTPS; set iframe `sandbox` attrs
-   - Strict origin checks for `postMessage`
-   - Add optional allowlist hook (read allowlisted domains by slug in future)
-5. Implement auto-resize protocol
-   - Listen for `AERY_SET_HEIGHT`; update style height
-   - Debounce height updates to avoid jank
-   - Respect `fill` mode by pinning 100% height where container dictates
-6. Add global callbacks and DOM events
-   - Attributes: `data-aery-on-submit`, `data-aery-on-load`
-   - Dispatch `aery:loaded`, `aery:submit`, `aery:error` CustomEvents with details
-7. Runtime integration (single React app)
-   - Ensure `/:slug` route stable; add `AERY_IFRAME_READY` post on mount
-   - Add `ResizeObserver`-based height emitter
-   - Detect iframe context with `window.self !== window.top` and emit `postMessage` events only when embedded
-   - On completion, persist submission to Convex; emit `AERY_SUBMITTED` with `submissionId`
-8. Convex endpoints and schema checks
-   - Confirm `runtime.queries.getRuntimeReleaseBySlug` returns `{ quizId, releaseId, payload, logoUrl }`
-   - Add `runtime.mutations.recordSubmission` if not present; validate via `@aery/types`
-   - Optional: `runtime.actions.generateQuizResult` wired for AI result
-9. Theming and mode-aware UI in runtime
-
-- Add `surfaceProps` to chat renderer for contained vs full-height
-- Respect `displayAeryLogo` flag; pass `logoUrl` down
-
-10. QA across host platforms
-
-- Test HTML file, Squarespace/WordPress/Shopify sandbox pages
-- Verify multiple widgets per page; different slugs; mixed modes
-- Check mobile responsiveness and scrolling correctness
-
-11. Performance and lazy
-
-- Ensure loader small and async; add `loading="lazy"` for inline by default
-- Preconnect to `quiz.tryaery.com` via `<link rel="preconnect">` from loader (optional)
-
-12. Error handling & observability
-
-- Loader fallbacks and console warnings if slug missing or 404
-- Post `AERY_ERROR` to host; dispatch `aery:error`
-- Add lightweight ping (optional) when widget initializes with `document.referrer`
-
-13. Docs in `apps/web` marketing/editor
-
-- Create "Share & Embed" UI to copy snippet; choose mode and options
-- Show React/HTML examples; mobile guidance; CSP notes
-
-14. Versioning and caching strategy
-
-- Publish as `/embed/v1.js`; long cache with `immutable` + file content hash at deploy level
-- Process to roll `/v2.js` and keep `/v1.js` for backward compatibility
-
-15. E2E tests
-
-- Playwright to load a host page with loader injected; validate mount, resize, submit callbacks
-- Visual snapshots for inline and fill
-
-16. Governance
-
-- Add security review checklist for embeds; document domain allowlist toggle
-- Record decisions in `docs/` and link from developer handbook
+- [ ] 1. Provision domains and routes
+  - [ ] Point `cdn.tryaery.com` to Vercel project serving static `embed/v1.js` (loader script only)
+  - [ ] Ensure `quiz.tryaery.com` hosts `apps/hosted` with dynamic `/q/:slug` route for all runtime requests
+- [x] 2. Create `apps/embed` package for loader build
+  - [x] Vanilla TS build output: `dist/index.iife.js` (ES2015 target)
+  - [x] No external runtime deps; configured with tsdown 0.15.6
+  - [x] Add size budget in CI (8 KB limit via check-size.js)
+- [ ] 3. Implement loader scanning and mount API
+  - [ ] Scan `.aery-embed`
+  - [ ] Implement `inline` and `fill` flows; multi-instance safe
+  - [ ] Add `window.AeryEmbed.mount({ el, slug, mode })`
+- [ ] 4. Add security and sandboxing
+  - [ ] Enforce HTTPS; set iframe `sandbox` attrs
+  - [ ] Strict origin checks for `postMessage`
+  - [ ] Add optional allowlist hook (read allowlisted domains by slug in future)
+- [ ] 5. Implement auto-resize protocol
+  - [ ] Listen for `AERY_SET_HEIGHT`; update style height
+  - [ ] Debounce height updates to avoid jank
+  - [ ] Respect `fill` mode by pinning 100% height where container dictates
+- [ ] 6. Add global callbacks and DOM events
+  - [ ] Attributes: `data-aery-on-submit`, `data-aery-on-load`
+  - [ ] Dispatch `aery:loaded`, `aery:submit`, `aery:error` CustomEvents with details
+- [ ] 7. Runtime integration (single React app)
+  - [ ] Ensure `/q/:slug` route stable; add `AERY_IFRAME_READY` post on mount
+  - [ ] Add `ResizeObserver`-based height emitter
+  - [ ] Detect iframe context with `window.self !== window.top` and emit `postMessage` events only when embedded
+  - [ ] On completion, persist submission to Convex; emit `AERY_SUBMITTED` with `submissionId`
+- [ ] 8. Convex endpoints and schema checks
+  - [ ] Confirm `runtime.queries.getRuntimeReleaseBySlug` returns `{ quizId, releaseId, payload, logoUrl }`
+  - [ ] Add `runtime.mutations.recordSubmission` if not present; validate via `@aery/types`
+  - [ ] Optional: `runtime.actions.generateQuizResult` wired for AI result
+- [ ] 9. Theming and mode-aware UI in runtime
+  - [ ] Add `surfaceProps` to chat renderer for contained vs full-height
+  - [ ] Respect `displayAeryLogo` flag; pass `logoUrl` down
+- [ ] 10. QA across host platforms
+  - [ ] Test HTML file, Squarespace/WordPress/Shopify sandbox pages
+  - [ ] Verify multiple widgets per page; different slugs; mixed modes
+  - [ ] Check mobile responsiveness and scrolling correctness
+- [ ] 11. Performance and lazy
+  - [ ] Ensure loader small and async; add `loading="lazy"` for inline by default
+  - [ ] Preconnect to `quiz.tryaery.com` via `<link rel="preconnect">` from loader (optional)
+- [ ] 12. Error handling & observability
+  - [ ] Loader fallbacks and console warnings if slug missing or 404
+  - [ ] Post `AERY_ERROR` to host; dispatch `aery:error`
+  - [ ] Add lightweight ping (optional) when widget initializes with `document.referrer`
+- [ ] 13. Docs in `apps/web` marketing/editor
+  - [ ] Create "Share & Embed" UI to copy snippet; choose mode and options
+  - [ ] Show React/HTML examples; mobile guidance; CSP notes
+- [ ] 14. Versioning and caching strategy
+  - [ ] Publish as `/embed/v1.js`; long cache with `immutable` + file content hash at deploy level
+  - [ ] Process to roll `/v2.js` and keep `/v1.js` for backward compatibility
+- [ ] 15. E2E tests
+  - [ ] Playwright to load a host page with loader injected; validate mount, resize, submit callbacks
+  - [ ] Visual snapshots for inline and fill
+- [ ] 16. Governance
+  - [ ] Add security review checklist for embeds; document domain allowlist toggle
+  - [ ] Record decisions in `docs/` and link from developer handbook

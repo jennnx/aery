@@ -120,7 +120,7 @@ export function Navbar() {
             <div className="flex shrink-0 flex-row items-center gap-1 md:gap-3">
               <div className="flex items-center space-x-6">
                 <Link
-                  className="text-primary/70 hidden text-sm font-medium underline-offset-4 hover:text-primary md:flex"
+                  className="text-primary/70 hover:text-primary hidden text-sm font-medium underline-offset-4 md:flex"
                   href={liveBuildCta.href}
                 >
                   {liveBuildCta.text}
@@ -230,7 +230,7 @@ export function Navbar() {
                   </Link>
                   <Link
                     href={liveBuildCta.href}
-                    className="text-primary/80 text-sm font-medium underline-offset-4 hover:text-primary"
+                    className="text-primary/80 hover:text-primary text-sm font-medium underline-offset-4"
                   >
                     {liveBuildCta.text}
                   </Link>

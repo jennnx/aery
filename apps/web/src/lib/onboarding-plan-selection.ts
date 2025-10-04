@@ -74,13 +74,18 @@ export function parsePlanSelectionFromState(
 ): PlanSelection | null {
   if (!state) return null;
 
-  const directPlan = normalizePlan(state.onboardingPlan as string | null | undefined);
+  const directPlan = normalizePlan(
+    state.onboardingPlan as string | null | undefined
+  );
   const directInterval = normalizeInterval(
     state.onboardingInterval as string | null | undefined
   );
 
   if (directPlan && directInterval) {
-    return { plan: directPlan, interval: directInterval } satisfies PlanSelection;
+    return {
+      plan: directPlan,
+      interval: directInterval,
+    } satisfies PlanSelection;
   }
 
   const nested = state.onboarding as

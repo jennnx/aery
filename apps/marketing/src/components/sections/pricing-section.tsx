@@ -140,102 +140,102 @@ export function PricingSection() {
               <div
                 key={tier.name}
                 className={cn(
-                'relative grid h-fit grid-rows-[180px_auto_1fr] rounded-xl min-[650px]:h-full min-[900px]:h-fit',
-                tier.isPopular
-                  ? 'bg-accent md:shadow-[0px_61px_24px_-10px_rgba(0,0,0,0.01),0px_34px_20px_-8px_rgba(0,0,0,0.05),0px_15px_15px_-6px_rgba(0,0,0,0.09),0px_4px_8px_-2px_rgba(0,0,0,0.10),0px_0px_0px_1px_rgba(0,0,0,0.08)]'
-                  : 'border-border border bg-[#F3F4F6] dark:bg-[#F9FAFB]/[0.02]'
-              )}
-            >
-              {tier.isPopular && (
-                <ShineBorder
-                  borderWidth={2}
-                  duration={14}
-                  shineColor={['#F0FDF7', '#CBFBE5', '#6EE7B7', '#58BC94']}
-                />
-              )}
-              <div className="flex flex-col gap-4 p-4">
-                <p className="text-sm">
-                  {tier.name}
-                  {tier.isPopular && (
-                    <span className="from-secondary/50 to-secondary ml-2 inline-flex h-6 w-fit items-center justify-center rounded-full bg-gradient-to-b from-[1.92%] to-[100%] px-2 text-sm text-white shadow-[0px_6px_6px_-3px_rgba(0,0,0,0.08),0px_3px_3px_-1.5px_rgba(0,0,0,0.08),0px_1px_1px_-0.5px_rgba(0,0,0,0.08),0px_0px_0px_1px_rgba(255,255,255,0.12)_inset,0px_1px_0px_0px_rgba(255,255,255,0.12)_inset]">
-                      Popular
-                    </span>
-                  )}
-                </p>
-                <div className="mt-2 flex items-baseline">
-                  <PriceDisplay tier={tier} />
-                  <span className="ml-2">/month</span>
-                </div>
-                <p className="mt-4 text-sm">{tier.description}</p>
-              </div>
-
-              <div className="flex flex-col gap-2 p-4 pt-0">
-                <Link
-                  href={href}
-                  {...(isTrialCta ? { prefetch: false } : {})}
-                  className="bg-primary flex h-10 w-full items-center justify-center rounded-full px-4 text-sm font-normal tracking-wide text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.25),0_3px_3px_-1.5px_rgba(16,24,40,0.06),0_1px_1px_rgba(16,24,40,0.08)] transition-all ease-out active:scale-95"
-                >
-                  {tier.buttonText}
-                </Link>
-              </div>
-              <hr className="border-border dark:border-white/20" />
-              <div className="p-4">
-                {tier.name !== 'Basic' && (
-                  <p className="mb-4 text-sm">
-                    Everything in {tier.name === 'Pro' ? 'Basic' : 'Pro'} +
-                  </p>
+                  'relative grid h-fit grid-rows-[180px_auto_1fr] rounded-xl min-[650px]:h-full min-[900px]:h-fit',
+                  tier.isPopular
+                    ? 'bg-accent md:shadow-[0px_61px_24px_-10px_rgba(0,0,0,0.01),0px_34px_20px_-8px_rgba(0,0,0,0.05),0px_15px_15px_-6px_rgba(0,0,0,0.09),0px_4px_8px_-2px_rgba(0,0,0,0.10),0px_0px_0px_1px_rgba(0,0,0,0.08)]'
+                    : 'border-border border bg-[#F3F4F6] dark:bg-[#F9FAFB]/[0.02]'
                 )}
-                <ul className="space-y-3">
-                  {tier.features.map(feature => (
-                    <li key={feature} className="flex items-center gap-2">
-                      <div
-                        className={cn(
-                          'border-primary/20 flex size-5 items-center justify-center rounded-full border',
-                          tier.isPopular &&
-                            'bg-muted-foreground/40 border-border'
-                        )}
-                      >
-                        <div className="flex size-3 items-center justify-center">
-                          <svg
-                            width="8"
-                            height="7"
-                            viewBox="0 0 8 7"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="block dark:hidden"
-                          >
-                            <path
-                              d="M1.5 3.48828L3.375 5.36328L6.5 0.988281"
-                              stroke="#101828"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
+              >
+                {tier.isPopular && (
+                  <ShineBorder
+                    borderWidth={2}
+                    duration={14}
+                    shineColor={['#F0FDF7', '#CBFBE5', '#6EE7B7', '#58BC94']}
+                  />
+                )}
+                <div className="flex flex-col gap-4 p-4">
+                  <p className="text-sm">
+                    {tier.name}
+                    {tier.isPopular && (
+                      <span className="from-secondary/50 to-secondary ml-2 inline-flex h-6 w-fit items-center justify-center rounded-full bg-gradient-to-b from-[1.92%] to-[100%] px-2 text-sm text-white shadow-[0px_6px_6px_-3px_rgba(0,0,0,0.08),0px_3px_3px_-1.5px_rgba(0,0,0,0.08),0px_1px_1px_-0.5px_rgba(0,0,0,0.08),0px_0px_0px_1px_rgba(255,255,255,0.12)_inset,0px_1px_0px_0px_rgba(255,255,255,0.12)_inset]">
+                        Popular
+                      </span>
+                    )}
+                  </p>
+                  <div className="mt-2 flex items-baseline">
+                    <PriceDisplay tier={tier} />
+                    <span className="ml-2">/month</span>
+                  </div>
+                  <p className="mt-4 text-sm">{tier.description}</p>
+                </div>
 
-                          <svg
-                            width="8"
-                            height="7"
-                            viewBox="0 0 8 7"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="hidden dark:block"
-                          >
-                            <path
-                              d="M1.5 3.48828L3.375 5.36328L6.5 0.988281"
-                              stroke="#FAFAFA"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
+                <div className="flex flex-col gap-2 p-4 pt-0">
+                  <Link
+                    href={href}
+                    {...(isTrialCta ? { prefetch: false } : {})}
+                    className="bg-primary flex h-10 w-full items-center justify-center rounded-full px-4 text-sm font-normal tracking-wide text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.25),0_3px_3px_-1.5px_rgba(16,24,40,0.06),0_1px_1px_rgba(16,24,40,0.08)] transition-all ease-out active:scale-95"
+                  >
+                    {tier.buttonText}
+                  </Link>
+                </div>
+                <hr className="border-border dark:border-white/20" />
+                <div className="p-4">
+                  {tier.name !== 'Basic' && (
+                    <p className="mb-4 text-sm">
+                      Everything in {tier.name === 'Pro' ? 'Basic' : 'Pro'} +
+                    </p>
+                  )}
+                  <ul className="space-y-3">
+                    {tier.features.map(feature => (
+                      <li key={feature} className="flex items-center gap-2">
+                        <div
+                          className={cn(
+                            'border-primary/20 flex size-5 items-center justify-center rounded-full border',
+                            tier.isPopular &&
+                              'bg-muted-foreground/40 border-border'
+                          )}
+                        >
+                          <div className="flex size-3 items-center justify-center">
+                            <svg
+                              width="8"
+                              height="7"
+                              viewBox="0 0 8 7"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="block dark:hidden"
+                            >
+                              <path
+                                d="M1.5 3.48828L3.375 5.36328L6.5 0.988281"
+                                stroke="#101828"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+
+                            <svg
+                              width="8"
+                              height="7"
+                              viewBox="0 0 8 7"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="hidden dark:block"
+                            >
+                              <path
+                                d="M1.5 3.48828L3.375 5.36328L6.5 0.988281"
+                                stroke="#FAFAFA"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          </div>
                         </div>
-                      </div>
-                      <span className="text-sm">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                        <span className="text-sm">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             );
           })}

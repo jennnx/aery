@@ -43,7 +43,11 @@ export const useEditorStore = create<EditorStore>(set => ({
   jumpToBuildQuestion: id =>
     set({ activeTab: 'build', selectedQuestionId: id, selectedWelcome: false }),
   jumpToWelcome: () =>
-    set({ activeTab: 'build', selectedQuestionId: null, selectedWelcome: true }),
+    set({
+      activeTab: 'build',
+      selectedQuestionId: null,
+      selectedWelcome: true,
+    }),
   jumpToLeads: () => set({ activeTab: 'leads' }),
   clearSelectionIfMatches: id =>
     set(state => ({

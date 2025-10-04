@@ -1,8 +1,5 @@
 import * as React from 'react';
-import type {
-  QuizTheme,
-  WelcomeScreenConfig,
-} from '@aery/types';
+import type { QuizTheme, WelcomeScreenConfig } from '@aery/types';
 import { QuizThemeProvider } from './quiz-theme-provider';
 import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
 import { Button } from '@aery/ui/components/button';
@@ -15,7 +12,10 @@ export interface WelcomeScreenProps {
   imageUrl?: string | null;
   onStart?: () => void;
   preview?: boolean;
-  surfaceProps?: Omit<QuizSurfaceProps, 'content' | 'children' | 'showAeryWatermark'>;
+  surfaceProps?: Omit<
+    QuizSurfaceProps,
+    'content' | 'children' | 'showAeryWatermark'
+  >;
   surfaceContentClassName?: string;
   displayAeryLogo?: boolean;
 }
@@ -38,8 +38,11 @@ export function WelcomeScreen({
     }
   }, [interactive, onStart]);
 
-  const { contentClassName: contentClassNameProp, scrollContent, ...surfaceRest } =
-    surfaceProps ?? {};
+  const {
+    contentClassName: contentClassNameProp,
+    scrollContent,
+    ...surfaceRest
+  } = surfaceProps ?? {};
   const contentClassName = cn(
     'flex min-h-[420px] flex-1 flex-col p-0',
     contentClassNameProp,
@@ -86,7 +89,8 @@ export function WelcomeScreen({
   );
 
   const renderSplitLayout = () => {
-    const fitClass = config.image?.objectFit === 'contain' ? 'object-contain' : 'object-cover';
+    const fitClass =
+      config.image?.objectFit === 'contain' ? 'object-contain' : 'object-cover';
     return (
       <div className="flex h-full flex-1 flex-col gap-6 overflow-hidden md:flex-row">
         <div className="order-2 flex flex-1 items-center justify-center px-6 py-10 text-center md:order-1 md:items-start md:text-left">
@@ -102,12 +106,10 @@ export function WelcomeScreen({
                 {config.subtitle}
               </p>
             ) : null}
-            <div className="md:justify-start md:text-left">
-              {renderCTA()}
-            </div>
+            <div className="md:justify-start md:text-left">{renderCTA()}</div>
           </div>
         </div>
-        <div className="order-1 flex min-h-[240px] flex-1 items-center justify-center bg-muted/60 md:order-2">
+        <div className="bg-muted/60 order-1 flex min-h-[240px] flex-1 items-center justify-center md:order-2">
           {imageUrl ? (
             <img
               src={imageUrl}
@@ -116,7 +118,7 @@ export function WelcomeScreen({
               loading="lazy"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-lg border border-dashed border-[var(--border)] bg-background/60 px-6 text-center text-sm text-foreground/60">
+            <div className="bg-background/60 text-foreground/60 flex h-full w-full items-center justify-center rounded-lg border border-dashed border-[var(--border)] px-6 text-center text-sm">
               Add an image in the editor to complete this layout.
             </div>
           )}
@@ -125,7 +127,8 @@ export function WelcomeScreen({
     );
   };
 
-  const content = config.layout === 'split' ? renderSplitLayout() : renderFullLayout();
+  const content =
+    config.layout === 'split' ? renderSplitLayout() : renderFullLayout();
 
   return (
     <QuizThemeProvider theme={theme}>

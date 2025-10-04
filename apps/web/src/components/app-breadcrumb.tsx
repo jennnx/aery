@@ -39,9 +39,11 @@ export default function AppBreadcrumb() {
     const defaultHref = matches[index]?.pathname ?? '#';
     const href = crumb.href ?? defaultHref;
 
-    const content = isLast
-      ? <BreadcrumbPage>{crumb.node}</BreadcrumbPage>
-      : renderLink(href, crumb.node);
+    const content = isLast ? (
+      <BreadcrumbPage>{crumb.node}</BreadcrumbPage>
+    ) : (
+      renderLink(href, crumb.node)
+    );
 
     return (
       <React.Fragment key={crumb.key}>

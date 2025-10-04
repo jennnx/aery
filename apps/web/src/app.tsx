@@ -28,7 +28,11 @@ function App() {
       const url = new URL(window.location.href);
       url.searchParams.delete('plan');
       url.searchParams.delete('interval');
-      window.history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`);
+      window.history.replaceState(
+        {},
+        document.title,
+        `${url.pathname}${url.search}${url.hash}`
+      );
 
       signIn({
         state: {

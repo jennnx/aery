@@ -42,23 +42,24 @@ function ImageControls({
   objectFit: WelcomeScreenImageFit;
   onFitChange: (fit: WelcomeScreenImageFit) => void;
 }) {
-  const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
-    onDrop: async accepted => {
-      const file = accepted[0];
-      if (file) {
-        await onUpload(file);
-      }
-    },
-    accept: {
-      'image/png': ['.png'],
-      'image/jpeg': ['.jpg', '.jpeg'],
-      'image/webp': ['.webp'],
-      'image/svg+xml': ['.svg'],
-    },
-    maxSize: 2_000_000,
-    multiple: false,
-    disabled,
-  });
+  const { getRootProps, getInputProps, isDragActive, fileRejections } =
+    useDropzone({
+      onDrop: async accepted => {
+        const file = accepted[0];
+        if (file) {
+          await onUpload(file);
+        }
+      },
+      accept: {
+        'image/png': ['.png'],
+        'image/jpeg': ['.jpg', '.jpeg'],
+        'image/webp': ['.webp'],
+        'image/svg+xml': ['.svg'],
+      },
+      maxSize: 2_000_000,
+      multiple: false,
+      disabled,
+    });
 
   const activeImage = localPreview ?? imageUrl;
 
@@ -66,9 +67,7 @@ function ImageControls({
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div
-            className="flex h-20 w-32 items-center justify-center rounded border border-dashed border-gray-200 bg-gray-50"
-          >
+          <div className="flex h-20 w-32 items-center justify-center rounded border border-dashed border-gray-200 bg-gray-50">
             {activeImage ? (
               <img
                 src={activeImage}
@@ -132,7 +131,7 @@ function ImageControls({
             value={objectFit}
             onValueChange={value => onFitChange(value as WelcomeScreenImageFit)}
           >
-            <Select.Trigger className="w-32 text-xs justify-between">
+            <Select.Trigger className="w-32 justify-between text-xs">
               <Select.Value />
               <Select.Icon />
             </Select.Trigger>
@@ -165,7 +164,9 @@ export function WelcomeCanvas() {
   const setImage = useQuizDraftStore(s => s.setWelcomeImage);
   const setImageFit = useQuizDraftStore(s => s.setWelcomeImageFit);
   const welcome = useMemo(() => getWelcomeConfig(draft), [draft]);
-  const logoStorageId = useQuizDraftStore(s => s.draft?.C.logoStorageId ?? null);
+  const logoStorageId = useQuizDraftStore(
+    s => s.draft?.C.logoStorageId ?? null
+  );
   const logoUrl = useStorageUrl(logoStorageId);
   const welcomeImageUrl = useStorageUrl(welcome.image?.storageId ?? null);
 
@@ -243,7 +244,8 @@ export function WelcomeCanvas() {
               <div className="space-y-1">
                 <h2 className="text-lg font-semibold">Welcome screen</h2>
                 <p className="text-sm text-gray-500">
-                  Greet respondents before Question 1 and set the tone for the experience.
+                  Greet respondents before Question 1 and set the tone for the
+                  experience.
                 </p>
               </div>
               <SettingsSwitch
@@ -256,7 +258,8 @@ export function WelcomeCanvas() {
             {!welcome.enabled ? (
               <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/70 p-6 text-center">
                 <p className="text-sm text-gray-600">
-                  The welcome screen is currently disabled. Respondents will jump straight to the first question.
+                  The welcome screen is currently disabled. Respondents will
+                  jump straight to the first question.
                 </p>
                 <Button className="mt-4" onClick={() => setEnabled(true)}>
                   Enable welcome screen
@@ -287,17 +290,22 @@ export function WelcomeCanvas() {
                   </Select.Root>
                   {welcome.layout === 'full' ? (
                     <p className="text-xs text-gray-500">
-                      Full page layout centers your message and hides the image panel.
+                      Full page layout centers your message and hides the image
+                      panel.
                     </p>
                   ) : (
                     <p className="text-xs text-gray-500">
-                      Half page layout splits the screen between your copy and a supporting image.
+                      Half page layout splits the screen between your copy and a
+                      supporting image.
                     </p>
                   )}
                 </div>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="welcome-title" className="text-sm font-medium">
+                    <Label
+                      htmlFor="welcome-title"
+                      className="text-sm font-medium"
+                    >
                       Title
                     </Label>
                     <Input
@@ -309,7 +317,10 @@ export function WelcomeCanvas() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="welcome-subtitle" className="text-sm font-medium">
+                    <Label
+                      htmlFor="welcome-subtitle"
+                      className="text-sm font-medium"
+                    >
                       Subtitle
                     </Label>
                     <Textarea
@@ -322,7 +333,10 @@ export function WelcomeCanvas() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="welcome-cta" className="text-sm font-medium">
+                    <Label
+                      htmlFor="welcome-cta"
+                      className="text-sm font-medium"
+                    >
                       CTA label
                     </Label>
                     <Input
@@ -342,7 +356,9 @@ export function WelcomeCanvas() {
                     localPreview={localPreview}
                     onUpload={handleUpload}
                     onRemove={handleRemove}
-                    objectFit={welcome.image?.objectFit ?? DEFAULT_WELCOME_IMAGE_FIT}
+                    objectFit={
+                      welcome.image?.objectFit ?? DEFAULT_WELCOME_IMAGE_FIT
+                    }
                     onFitChange={setImageFit}
                   />
                 ) : null}

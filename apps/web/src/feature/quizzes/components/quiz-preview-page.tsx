@@ -395,11 +395,7 @@ export default function QuizPreviewPage() {
   } as const;
 
   const rendererHistory =
-    phase === 'welcome'
-      ? []
-      : phase === 'complete'
-        ? completeHistory
-        : history;
+    phase === 'welcome' ? [] : phase === 'complete' ? completeHistory : history;
   const composer =
     phase === 'inProgress' && model
       ? {

@@ -5,10 +5,7 @@ import type {
   WelcomeScreenImageFit,
   WelcomeScreenLayout,
 } from '@aery/types';
-import {
-  DEFAULT_WELCOME_IMAGE_FIT,
-  DEFAULT_WELCOME_SCREEN,
-} from '@aery/types';
+import { DEFAULT_WELCOME_IMAGE_FIT, DEFAULT_WELCOME_SCREEN } from '@aery/types';
 import type { Id } from '@aery/backend/_generated/dataModel';
 
 const isLayout = (value: unknown): value is WelcomeScreenLayout =>
@@ -51,7 +48,7 @@ export function getWelcomeConfig(
   const subtitle =
     typeof raw.subtitle === 'string'
       ? raw.subtitle
-      : DEFAULT_WELCOME_SCREEN.subtitle ?? '';
+      : (DEFAULT_WELCOME_SCREEN.subtitle ?? '');
 
   const config: WelcomeScreenConfig = {
     enabled: Boolean(raw.enabled),
