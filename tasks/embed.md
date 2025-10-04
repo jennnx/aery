@@ -212,6 +212,11 @@ useEffect(() => {
   - [x] Enforce HTTPS; set iframe `sandbox` attrs
   - [x] Strict origin checks for `postMessage`
   - [x] Add optional allowlist hook (read allowlisted domains by slug in future)
+- [ ] 4.5 Set up testing suite and vitest system
+  - [ ] Install and setup vitest
+  - [ ] Add basic tests to all the already-implemented list items above
+  - [ ] Migrate the already existing max package size checker to use our test suite
+  - [ ] Ensure tests are integrated to package.json and CI process naturally
 - [ ] 5. Implement auto-resize protocol
   - [ ] Listen for `AERY_SET_HEIGHT`; update style height
   - [ ] Debounce height updates to avoid jank
