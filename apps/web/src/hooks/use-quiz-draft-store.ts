@@ -16,13 +16,16 @@ import type { ThemeSliceActions } from './quiz-draft-theme';
 import { createThemeSlice } from './quiz-draft-theme';
 import type { ResultsSliceActions } from '@/hooks/quiz-draft-results';
 import { createResultsSlice } from '@/hooks/quiz-draft-results';
+import type { WelcomeSliceActions } from '@/hooks/quiz-draft-welcome';
+import { createWelcomeSlice } from '@/hooks/quiz-draft-welcome';
 
 export type DraftStoreState = CoreSliceState;
 export type DraftStoreActions = CoreSliceActions &
   QuestionsSliceActions &
   LeadSliceActions &
   ResultsSliceActions &
-  ThemeSliceActions & {
+  ThemeSliceActions &
+  WelcomeSliceActions & {
     // Enhanced actions that coordinate between slices
     removeQuestionWithCleanup: (questionId: string) => string | null;
   };
@@ -66,6 +69,7 @@ export const useQuizDraftStore = create<DraftStore>()(
         ...createLeadSlice(S),
         ...createResultsSlice(S),
         ...createThemeSlice(S),
+        ...createWelcomeSlice(S),
       };
       return {
         ...slices,
@@ -108,7 +112,9 @@ export function useSelectedQuestion(): {
 } | null {
   const questions = useQuizDraftStore(s => s.draft?.Q ?? []);
   const selectedId = useEditorStore(s => s.selectedQuestionId);
+  const selectedWelcome = useEditorStore(s => s.selectedWelcome);
   return useMemo(() => {
+    if (selectedWelcome) return null;
     const selectedIndex = questions.findIndex(
       (q: Question) => q.id === selectedId
     );
@@ -117,5 +123,5 @@ export function useSelectedQuestion(): {
       question: questions[selectedIndex] as Question,
       index: selectedIndex,
     };
-  }, [questions, selectedId]);
+  }, [questions, selectedId, selectedWelcome]);
 }

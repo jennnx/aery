@@ -42,6 +42,7 @@ export default function QuizEditorPage() {
   const draft = useQuizDraftStore(s => s.draft);
   const questions = useMemo(() => draft?.Q ?? [], [draft]);
   const selectedId = useEditorStore(s => s.selectedQuestionId);
+  const selectedWelcome = useEditorStore(s => s.selectedWelcome);
   const selectQuestion = useEditorStore(s => s.selectQuestion);
 
   const publishDraftMutation = useMutation(api.quizzes.mutations.publishDraft);
@@ -155,12 +156,13 @@ export default function QuizEditorPage() {
 
   // Ensure a selection exists when questions load or change
   useEffect(() => {
+    if (selectedWelcome) return;
     const first = questions[0];
     const firstId = first ? first.id : null;
     if (!selectedId && firstId) selectQuestion(firstId);
     else if (selectedId && !questions.some(q => q.id === selectedId))
       selectQuestion(firstId);
-  }, [questions, selectedId, selectQuestion]);
+  }, [questions, selectedId, selectQuestion, selectedWelcome]);
 
   if (gate) return gate;
 

@@ -9,6 +9,7 @@ import {
   type QuizChatMessage,
 } from '@aery/quiz-ui/components/quiz-renderer';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
+import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import {
   DEFAULT_QUIZ_THEME,
   isQuestionSkippable,
@@ -22,6 +23,7 @@ import { useHydrateDraft } from '@/hooks/use-hydrate-draft';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { api } from '@aery/backend/_generated/api';
+import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
 
 function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
   return {
@@ -117,11 +119,13 @@ export default function QuizPreviewPage() {
   useHydrateDraft(quizId);
 
   const draft = useQuizDraftStore(s => s.draft);
+  const welcome = useMemo(() => getWelcomeConfig(draft), [draft]);
   const theme = draft?.C.theme ?? DEFAULT_QUIZ_THEME;
   const logoStorageId = draft?.C.logoStorageId ?? null;
   const showProgress = draft?.C.showProgress ?? true;
   const displayAeryLogo = draft?.C.displayAeryLogo ?? true;
   const logoUrl = useStorageUrl(logoStorageId);
+  const welcomeImageUrl = useStorageUrl(welcome.image?.storageId ?? null);
   const questions = useMemo(() => (draft?.Q ? [...draft.Q] : []), [draft?.Q]);
 
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
@@ -130,14 +134,24 @@ export default function QuizPreviewPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Array<Answer | null>>([]);
   const [inputValue, setInputValue] = useState('');
-  const [phase, setPhase] = useState<'inProgress' | 'complete'>('inProgress');
+  const [phase, setPhase] = useState<'welcome' | 'inProgress' | 'complete'>(
+    welcome.enabled ? 'welcome' : 'inProgress'
+  );
 
   const resetState = useCallback(() => {
     setHistory([]);
     setCurrentIndex(0);
     setInputValue('');
-    setPhase('inProgress');
     setAnswers(Array.from({ length: questions.length }, () => null));
+    setPhase(welcome.enabled ? 'welcome' : 'inProgress');
+  }, [questions.length, welcome.enabled]);
+
+  const handleStart = useCallback(() => {
+    setHistory([]);
+    setCurrentIndex(0);
+    setInputValue('');
+    setAnswers(Array.from({ length: questions.length }, () => null));
+    setPhase('inProgress');
   }, [questions.length]);
 
   useEffect(() => {
@@ -380,18 +394,24 @@ export default function QuizPreviewPage() {
     className: 'mx-auto w-full max-w-3xl',
   } as const;
 
-  const rendererHistory = phase === 'complete' ? completeHistory : history;
-  const composer = model
-    ? {
-        model,
-        inputValue,
-        onInputChange: setInputValue,
-        onPick,
-        onToggle,
-        onSubmit,
-        onSkip,
-      }
-    : undefined;
+  const rendererHistory =
+    phase === 'welcome'
+      ? []
+      : phase === 'complete'
+        ? completeHistory
+        : history;
+  const composer =
+    phase === 'inProgress' && model
+      ? {
+          model,
+          inputValue,
+          onInputChange: setInputValue,
+          onPick,
+          onToggle,
+          onSubmit,
+          onSkip,
+        }
+      : undefined;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-100/80">
@@ -422,7 +442,17 @@ export default function QuizPreviewPage() {
         </div>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 py-8">
-        {question || phase === 'complete' ? (
+        {welcome.enabled && phase === 'welcome' ? (
+          <WelcomeScreen
+            config={welcome}
+            theme={theme}
+            logoUrl={logoUrl ?? undefined}
+            imageUrl={welcomeImageUrl ?? undefined}
+            onStart={handleStart}
+            surfaceProps={surfaceProps}
+            displayAeryLogo={displayAeryLogo}
+          />
+        ) : question || phase === 'complete' ? (
           <QuizRenderer
             theme={theme}
             logoUrl={logoUrl ?? undefined}

@@ -6,6 +6,7 @@ export type EditorTab = (typeof EDITOR_TABS)[number];
 type EditorUiState = {
   activeTab: EditorTab;
   selectedQuestionId: string | null;
+  selectedWelcome: boolean;
   leftPanelWidthPx: number;
   rightPanelWidthPx: number;
 };
@@ -13,9 +14,11 @@ type EditorUiState = {
 type EditorUiActions = {
   setActiveTab: (tab: EditorTab) => void;
   selectQuestion: (id: string | null) => void;
+  selectWelcome: () => void;
   setLeftPanelWidth: (px: number) => void;
   setRightPanelWidth: (px: number) => void;
   jumpToBuildQuestion: (id: string) => void;
+  jumpToWelcome: () => void;
   jumpToLeads: () => void;
   clearSelectionIfMatches: (id: string) => void;
 };
@@ -28,15 +31,19 @@ const clampPx = (px: number, min = 240, max = 1200, fallback = 320) =>
 export const useEditorStore = create<EditorStore>(set => ({
   activeTab: 'build',
   selectedQuestionId: null,
+  selectedWelcome: false,
   leftPanelWidthPx: 320,
   rightPanelWidthPx: 320,
 
   setActiveTab: tab => set({ activeTab: tab }),
-  selectQuestion: id => set({ selectedQuestionId: id }),
+  selectQuestion: id => set({ selectedQuestionId: id, selectedWelcome: false }),
+  selectWelcome: () => set({ selectedWelcome: true, selectedQuestionId: null }),
   setLeftPanelWidth: px => set({ leftPanelWidthPx: clampPx(px) }),
   setRightPanelWidth: px => set({ rightPanelWidthPx: clampPx(px) }),
   jumpToBuildQuestion: id =>
-    set({ activeTab: 'build', selectedQuestionId: id }),
+    set({ activeTab: 'build', selectedQuestionId: id, selectedWelcome: false }),
+  jumpToWelcome: () =>
+    set({ activeTab: 'build', selectedQuestionId: null, selectedWelcome: true }),
   jumpToLeads: () => set({ activeTab: 'leads' }),
   clearSelectionIfMatches: id =>
     set(state => ({

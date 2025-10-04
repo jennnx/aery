@@ -16,7 +16,13 @@ const baseQ = [
 
 const baseC = {
   brandColor: '#4F46E5',
-  welcome: { title: 'Welcome', bodyMarkdown: '...' },
+  welcome: {
+    enabled: true,
+    layout: 'full',
+    title: 'Welcome',
+    subtitle: 'We are glad you are here',
+    ctaLabel: 'Start quiz',
+  },
   theme: {
     primaryColor: '#4F46E5',
     textColor: '#111827',

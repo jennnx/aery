@@ -5,10 +5,12 @@ import { BuildCanvas } from '@/components/editor/canvas/build-canvas';
 import ResultsCanvas from '@/components/editor/canvas/results-canvas';
 import DesignCanvas from './canvas/design-canvas';
 import LeadsCanvas from '@/components/editor/canvas/leads-canvas';
+import { WelcomeCanvas } from '@/components/editor/canvas/welcome-canvas';
 
 export default function Canvas() {
   const activeTab = useEditorStore(s => s.activeTab);
   const selected = useSelectedQuestion();
+  const selectedWelcome = useEditorStore(s => s.selectedWelcome);
   const isLeads = activeTab === 'leads';
   const isDesign = activeTab === 'design';
   const isResults = activeTab === 'results';
@@ -22,6 +24,8 @@ export default function Canvas() {
           <DesignCanvas />
         ) : isResults ? (
           <ResultsCanvas />
+        ) : selectedWelcome ? (
+          <WelcomeCanvas key="welcome" />
         ) : selected ? (
           <BuildCanvas
             // Prevent stale state when switching questions

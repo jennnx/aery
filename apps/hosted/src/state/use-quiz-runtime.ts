@@ -38,7 +38,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
   completedAt: null,
 
   initialize: payload => {
-    const hasWelcome = Boolean(payload.C?.welcome);
+    const hasWelcome = payload.C.welcome.enabled;
     set({
       payload,
       phase: hasWelcome ? 'welcome' : 'inProgress',
@@ -87,7 +87,9 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
         set({ currentIndex: currentIndex - 1 });
         return;
       }
-      set({ phase: 'welcome' });
+      if (payload && payload.C.welcome.enabled) {
+        set({ phase: 'welcome', startedAt: null });
+      }
       return;
     }
     if (phase === 'result') {

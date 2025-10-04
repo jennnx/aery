@@ -20,6 +20,7 @@ import {
 import type { ChatOption } from '@aery/ui/components/chat-options';
 import { ChatThinking } from '@aery/ui/components/chat-thinking';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
+import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 
 // Helpers
 
@@ -303,7 +304,7 @@ export default function RuntimeQuiz() {
   const currentIndex = useQuizRuntimeStore(s => s.currentIndex);
   const answers = useQuizRuntimeStore(s => s.answers);
   const initialize = useQuizRuntimeStore(s => s.initialize);
-  // const start = useQuizRuntimeStore(s => s.start);
+  const start = useQuizRuntimeStore(s => s.start);
   const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
   const next = useQuizRuntimeStore(s => s.next);
 
@@ -389,7 +390,30 @@ export default function RuntimeQuiz() {
     );
   }
 
-  // const welcome = payload?.C?.welcome;
-  // TODO: Implement welcome surface
-  return <div>unimplemented</div>;
+  if (phase === 'welcome' && payload) {
+    const welcomeConfig = payload.C.welcome;
+    if (!welcomeConfig.enabled) {
+      start();
+      return null;
+    }
+    return (
+      <div className="flex h-screen min-h-screen items-center justify-center">
+        <div className="h-screen lg:h-[85dvh] xl:h-[75dvh]">
+          <div className="h-full">
+            <WelcomeScreen
+              config={welcomeConfig}
+              theme={payload.C.theme}
+              logoUrl={data.logoUrl ?? undefined}
+              imageUrl={data.welcomeImageUrl ?? undefined}
+              onStart={start}
+              surfaceProps={{ className: 'h-full w-full' }}
+              displayAeryLogo={payload.C.displayAeryLogo !== false}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return <LoadingSurface />;
 }

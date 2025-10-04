@@ -1,7 +1,7 @@
 import { Card } from '@aery/ui/components/card';
 import Menu from '@aery/ui/components/dropdown-menu';
 import { Badge } from '@aery/ui/components/badge';
-import { GripVertical } from 'lucide-react';
+import { GripVertical, Sparkles } from 'lucide-react';
 import type { Question } from '@aery/types';
 import { useMemo } from 'react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
@@ -12,23 +12,33 @@ import {
   coerceToUIValue,
   getUIOptionByValue,
 } from '@/components/editor/ui-question-type-options';
+import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
 
 export default function QuestionsPanel() {
   const draft = useQuizDraftStore(s => s.draft);
   const addQuestion = useQuizDraftStore(s => s.addQuestion);
   const selectQuestion = useEditorStore(s => s.selectQuestion);
+  const selectWelcome = useEditorStore(s => s.selectWelcome);
+  const jumpToWelcome = useEditorStore(s => s.jumpToWelcome);
   const jumpToBuildQuestion = useEditorStore(s => s.jumpToBuildQuestion);
   const selectedQuestionId = useEditorStore(s => s.selectedQuestionId);
+  const selectedWelcome = useEditorStore(s => s.selectedWelcome);
   const activeTab = useEditorStore(s => s.activeTab);
   const isBuild = activeTab === 'build';
   const questions: Array<Question> = useMemo(() => draft?.Q ?? [], [draft]);
+  const welcomeConfig = useMemo(() => getWelcomeConfig(draft), [draft]);
 
-  type Item = { kind: 'question'; question: Question } | { kind: 'results' };
+  type Item =
+    | { kind: 'welcome' }
+    | { kind: 'question'; question: Question }
+    | { kind: 'results' };
   const items: Array<Item> = useMemo(() => {
-    const arr: Array<Item> = questions.map(q => ({
+    const arr: Array<Item> = [{ kind: 'welcome' }];
+    const questionItems: Array<Item> = questions.map(question => ({
       kind: 'question',
-      question: q,
+      question,
     }));
+    arr.push(...questionItems);
     // Always show Results as the final pseudo-item for quick access
     arr.push({ kind: 'results' });
     return arr;
@@ -45,6 +55,70 @@ export default function QuestionsPanel() {
     <Card className="relative z-10 flex w-80 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
       <div className="flex-1 overflow-y-auto p-2">
         {items.map((item, idx) => {
+          if (item.kind === 'welcome') {
+            const selected = isBuild && selectedWelcome;
+            const baseClasses = selected
+              ? 'border border-blue-200 bg-blue-50'
+              : welcomeConfig.enabled
+                ? 'hover:bg-gray-50'
+                : 'bg-gray-50/80';
+            const textMuted = welcomeConfig.enabled
+              ? 'text-gray-700'
+              : 'text-gray-500';
+            return (
+              <div
+                key="welcome"
+                className={`group mb-2 flex items-center gap-3 rounded-lg p-3 transition-colors ${baseClasses} ${
+                  isBuild ? 'cursor-pointer' : 'cursor-default'
+                }`}
+                role="button"
+                tabIndex={0}
+                aria-current={selected ? 'true' : undefined}
+                onClick={() => {
+                  if (!isBuild) {
+                    jumpToWelcome();
+                  } else {
+                    selectWelcome();
+                  }
+                }}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (!isBuild) {
+                      jumpToWelcome();
+                    } else {
+                      selectWelcome();
+                    }
+                  }
+                }}
+              >
+                <Sparkles className="h-4 w-4 text-indigo-500" />
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex items-center gap-2">
+                    <span className="text-xs font-medium text-gray-500">
+                      Welcome
+                    </span>
+                    <Badge variant="outline" className="text-xs">
+                      {welcomeConfig.layout === 'split'
+                        ? 'Half page'
+                        : 'Full page'}
+                    </Badge>
+                    {!welcomeConfig.enabled ? (
+                      <Badge variant="secondary" className="text-xs">
+                        Disabled
+                      </Badge>
+                    ) : null}
+                  </div>
+                  <p className={`truncate text-sm ${textMuted}`}>
+                    {welcomeConfig.enabled
+                      ? welcomeConfig.title?.trim() ||
+                        'Add a title to welcome visitors'
+                      : 'Respondents start on Question 1'}
+                  </p>
+                </div>
+              </div>
+            );
+          }
           if (item.kind === 'results') {
             const isResults = activeTab === 'results';
             return (

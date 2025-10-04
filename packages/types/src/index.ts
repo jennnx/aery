@@ -404,9 +404,57 @@ export const DEFAULT_QUIZ_THEME: QuizTheme = {
   radius: 'md',
 } as const;
 
+export const WelcomeScreenImageFitSchema = z.enum(['cover', 'contain']);
+export type WelcomeScreenImageFit = z.infer<typeof WelcomeScreenImageFitSchema>;
+
+export const WelcomeScreenLayoutSchema = z.enum(['full', 'split']);
+export type WelcomeScreenLayout = z.infer<typeof WelcomeScreenLayoutSchema>;
+
+export const WelcomeScreenImageSchema = z.object({
+  storageId: zid('_storage'),
+  objectFit: WelcomeScreenImageFitSchema.default('cover'),
+});
+export type WelcomeScreenImage = z.infer<typeof WelcomeScreenImageSchema>;
+
+export const DEFAULT_WELCOME_IMAGE_FIT: WelcomeScreenImageFit = 'cover';
+
+export const WelcomeScreenSchema = z
+  .object({
+    enabled: z.boolean(),
+    layout: WelcomeScreenLayoutSchema,
+    title: z.string().min(1).max(160),
+    subtitle: z.string().max(400).optional(),
+    ctaLabel: z.string().min(1).max(80),
+    image: WelcomeScreenImageSchema.nullable().optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.layout === 'full' && value.image) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['image'],
+        message: 'image is not supported for full layout',
+      });
+    }
+  });
+export type WelcomeScreenConfig = z.infer<typeof WelcomeScreenSchema>;
+
+export const createDefaultWelcomeScreen = (): WelcomeScreenConfig => ({
+  enabled: false,
+  layout: 'full',
+  title: 'Ready to get started?',
+  subtitle: 'Take a quick quiz so we can personalize your recommendations.',
+  ctaLabel: "Let's begin",
+  image: null,
+});
+
+export const DEFAULT_WELCOME_SCREEN: WelcomeScreenConfig =
+  createDefaultWelcomeScreen();
+
 export const ConfigSchema = z.object({
   brandColor: hex('brandColor').optional(),
-  welcome: z.object({ title: z.string(), bodyMarkdown: z.string() }).optional(),
+  welcome: WelcomeScreenSchema.default({
+    ...DEFAULT_WELCOME_SCREEN,
+  }),
   lead: LeadSchema.optional(),
   loading: LoadingSchema.optional(),
   leadScoring: LeadScoringSchema.optional(),
