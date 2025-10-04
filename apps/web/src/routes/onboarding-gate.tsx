@@ -7,7 +7,11 @@ export default function OnboardingGate() {
 
   // If no plan yet, allow /pricing and /success; otherwise send to pricing
   if (!planTier) {
-    if (location.pathname === '/pricing' || location.pathname === '/success') {
+    if (
+      location.pathname === '/pricing' ||
+      location.pathname === '/success' ||
+      location.pathname === '/callback'
+    ) {
       return <Outlet />;
     }
     return <Navigate to="/pricing" replace />;

@@ -8,6 +8,10 @@ import { useEffect } from 'react';
 import { Toaster } from '@aery/ui/components/sonner';
 import { TooltipProvider } from '@aery/ui/components/tooltip';
 import { Outlet } from 'react-router';
+import {
+  parsePlanSelectionFromSearch,
+  storePendingPlanSelection,
+} from '@/lib/onboarding-plan-selection';
 
 function App() {
   const { isLoading, isAuthenticated } = useAuthState();
@@ -15,9 +19,27 @@ function App() {
 
   // Only trigger WorkOS sign-in if WorkOS itself reports unauthenticated
   useEffect(() => {
-    if (!workosLoading && !workosUser) {
-      signIn();
+    if (workosLoading || workosUser) return;
+
+    const selection = parsePlanSelectionFromSearch(window.location.search);
+    if (selection) {
+      storePendingPlanSelection(selection);
+
+      const url = new URL(window.location.href);
+      url.searchParams.delete('plan');
+      url.searchParams.delete('interval');
+      window.history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`);
+
+      signIn({
+        state: {
+          onboardingPlan: selection.plan,
+          onboardingInterval: selection.interval,
+        },
+      });
+      return;
     }
+
+    signIn();
   }, [workosLoading, workosUser, signIn]);
 
   // Non-authenticated routes (loading/intermediary states)

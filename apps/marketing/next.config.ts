@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  env: {
+    VITE_AERYS_CREATE_ACCOUNT_URL: process.env.VITE_AERYS_CREATE_ACCOUNT_URL,
+  },
   transpilePackages: ['@aery/ui'],
 
   async rewrites() {

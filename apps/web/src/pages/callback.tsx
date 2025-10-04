@@ -1,20 +1,62 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuthState } from '@/hooks/use-auth-state';
+import { useAction } from 'convex/react';
+import { api } from '@aery/backend/_generated/api';
+import {
+  clearPendingPlanSelection,
+  peekPendingPlanSelection,
+} from '@/lib/onboarding-plan-selection';
 
 export default function CallbackPage() {
   const navigate = useNavigate();
-  const { isLoading, isAuthenticated, isOnboarded } = useAuthState();
+  const { isLoading, isAuthenticated, isOnboarded, planTier } = useAuthState();
+  const createCheckoutSession = useAction(
+    api.billing.actions.createCheckoutSession
+  );
+  const hasHandledRedirect = useRef(false);
 
   useEffect(() => {
-    if (isLoading) return;
-    // After WorkOS redirects back, our auth hook will create the user if needed.
-    // Then we can route: if onboarded, go to home; else go to onboarding.
-    if (isAuthenticated) {
-      if (isOnboarded) navigate('/', { replace: true });
-      else navigate('/onboarding', { replace: true });
+    if (isLoading || !isAuthenticated) return;
+    if (hasHandledRedirect.current) return;
+
+    const pendingPlan = peekPendingPlanSelection();
+
+    if (pendingPlan && !planTier) {
+      hasHandledRedirect.current = true;
+      void (async () => {
+        try {
+          const session = await createCheckoutSession({
+            plan: pendingPlan.plan,
+            interval: pendingPlan.interval,
+          });
+          clearPendingPlanSelection();
+          window.location.assign(session.url);
+        } catch (error) {
+          console.error('Failed to create checkout session from callback', error);
+          clearPendingPlanSelection();
+          navigate('/pricing', { replace: true });
+        }
+      })();
+      return;
     }
-  }, [isAuthenticated, isLoading, isOnboarded, navigate]);
+
+    clearPendingPlanSelection();
+    hasHandledRedirect.current = true;
+
+    if (isOnboarded) {
+      navigate('/', { replace: true });
+    } else {
+      navigate('/onboarding', { replace: true });
+    }
+  }, [
+    createCheckoutSession,
+    isAuthenticated,
+    isLoading,
+    isOnboarded,
+    navigate,
+    planTier,
+  ]);
 
   return (
     <div className="text-muted-foreground p-6 text-sm">Signing you in…</div>

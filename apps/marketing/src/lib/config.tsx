@@ -4,6 +4,7 @@ import { SecondBentoAnimation } from '@/components/second-bento-animation';
 import { ThirdBentoAnimation } from '@/components/third-bento-animation';
 import { FlickeringGrid } from '@/components/ui/flickering-grid';
 import { Globe } from '@/components/ui/globe';
+import { CREATE_ACCOUNT_URL } from '@/lib/create-account-url';
 import { cn } from '@/lib/utils';
 // motion is client-only; avoid importing it in shared config
 
@@ -34,6 +35,7 @@ export const siteConfig = {
     'Aery turns any company URL into a high-converting, AI-personalized quiz that captures, qualifies, and syncs leads automatically.',
   cta: 'Start your free trial',
   url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+  createAccountUrl: CREATE_ACCOUNT_URL,
   keywords: [
     'Aery',
     'AI quiz',
@@ -80,7 +82,7 @@ export const siteConfig = {
     cta: {
       primary: {
         text: 'Start free trial',
-        href: '/app/signup',
+        href: CREATE_ACCOUNT_URL,
       },
     },
   },
@@ -699,7 +701,7 @@ export const siteConfig = {
     pricingItems: [
       {
         name: 'Launch',
-        href: '/app/signup?plan=launch',
+        plan: 'launch',
         price: '$79',
         period: 'month',
         yearlyPrice: '$750',
@@ -719,7 +721,7 @@ export const siteConfig = {
       },
       {
         name: 'Pro',
-        href: '/app/signup?plan=pro',
+        plan: 'pro',
         price: '$199',
         period: 'month',
         yearlyPrice: '$1,910',
@@ -740,7 +742,8 @@ export const siteConfig = {
       },
       {
         name: 'Scale',
-        href: '/contact?topic=sales',
+        plan: 'scale',
+        contactHref: '/contact?topic=sales',
         price: '$499',
         period: 'month',
         yearlyPrice: '$4,789',
@@ -875,7 +878,7 @@ export const siteConfig = {
     backgroundImage: '/agent-cta-background.png',
     button: {
       text: 'Start free trial',
-      href: '/app/signup',
+      href: CREATE_ACCOUNT_URL,
     },
     subtext: '14-day free trial.',
   },

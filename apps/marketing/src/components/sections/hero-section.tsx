@@ -27,7 +27,11 @@ export function HeroSection() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <Button variant="default" size="lg" asChild>
-              <Link href={hero.cta.primary.href} className="hero-cta">
+              <Link
+                href={hero.cta.primary.href}
+                className="hero-cta"
+                prefetch={false}
+              >
                 {hero.cta.primary.text}
               </Link>
             </Button>

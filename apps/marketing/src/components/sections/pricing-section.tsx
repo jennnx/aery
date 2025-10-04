@@ -2,8 +2,10 @@
 
 import { SectionHeader } from '@/components/section-header';
 import { siteConfig } from '@/lib/config';
+import { getCreateAccountUrl } from '@/lib/create-account-url';
 import { cn } from '@/lib/utils';
 import { motion } from '@/lib/motion';
+import Link from 'next/link';
 import { useState } from 'react';
 import { ShineBorder } from '@/components/ui/shine-border';
 
@@ -127,10 +129,17 @@ export function PricingSection() {
         </div>
 
         <div className="mx-auto grid w-full max-w-6xl gap-4 px-6 min-[650px]:grid-cols-2 min-[900px]:grid-cols-3">
-          {siteConfig.pricing.pricingItems.map(tier => (
-            <div
-              key={tier.name}
-              className={cn(
+          {siteConfig.pricing.pricingItems.map(tier => {
+            const interval = billingCycle === 'monthly' ? 'month' : 'year';
+            const isTrialCta = !tier.contactHref;
+            const href = isTrialCta
+              ? getCreateAccountUrl({ plan: tier.plan, interval })
+              : tier.contactHref;
+
+            return (
+              <div
+                key={tier.name}
+                className={cn(
                 'relative grid h-fit grid-rows-[180px_auto_1fr] rounded-xl min-[650px]:h-full min-[900px]:h-fit',
                 tier.isPopular
                   ? 'bg-accent md:shadow-[0px_61px_24px_-10px_rgba(0,0,0,0.01),0px_34px_20px_-8px_rgba(0,0,0,0.05),0px_15px_15px_-6px_rgba(0,0,0,0.09),0px_4px_8px_-2px_rgba(0,0,0,0.10),0px_0px_0px_1px_rgba(0,0,0,0.08)]'
@@ -161,14 +170,13 @@ export function PricingSection() {
               </div>
 
               <div className="flex flex-col gap-2 p-4 pt-0">
-                <button
-                  className={`flex h-10 w-full cursor-pointer items-center justify-center rounded-full px-4 text-sm font-normal tracking-wide transition-all ease-out active:scale-95 ${
-                    // Replace all button colors with color-primary
-                    'bg-primary text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.25),0_3px_3px_-1.5px_rgba(16,24,40,0.06),0_1px_1px_rgba(16,24,40,0.08)]'
-                  }`}
+                <Link
+                  href={href}
+                  {...(isTrialCta ? { prefetch: false } : {})}
+                  className="bg-primary flex h-10 w-full items-center justify-center rounded-full px-4 text-sm font-normal tracking-wide text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.25),0_3px_3px_-1.5px_rgba(16,24,40,0.06),0_1px_1px_rgba(16,24,40,0.08)] transition-all ease-out active:scale-95"
                 >
                   {tier.buttonText}
-                </button>
+                </Link>
               </div>
               <hr className="border-border dark:border-white/20" />
               <div className="p-4">
@@ -228,8 +236,9 @@ export function PricingSection() {
                   ))}
                 </ul>
               </div>
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
