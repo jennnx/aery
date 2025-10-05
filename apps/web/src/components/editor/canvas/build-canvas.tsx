@@ -122,10 +122,15 @@ export function BuildCanvas({
         {/* Main Editor (Left) */}
         <div className="mx-auto h-full max-w-sm flex-1 overflow-auto md:max-w-2xl">
           {/* Common header now inside left editor */}
-          <div className="pb-4">
+          <div className="space-y-8 pb-4">
             <CommonHeader q={q} index={index} />
-            <QuestionMediaManager question={q} />
             <AnswerSection q={q} />
+            <CanvasSection
+              title="Media"
+              subtitle="Illustrate the question with an optional hero image or a four-image grid."
+            >
+              <QuestionMediaManager question={q} />
+            </CanvasSection>
           </div>
         </div>
         {/* Preview (Right) */}

@@ -2,11 +2,24 @@ import { useCallback, useEffect, useState } from 'react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone, type FileRejection } from 'react-dropzone';
 import type { QuizDraftPayload, QuizTheme } from '@aery/types';
 import { DEFAULT_QUIZ_THEME } from '@aery/types';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import { useStorageUrl } from '@/hooks/use-storage-url';
+import { toast } from '@aery/ui/components/sonner';
+import { cn } from '@aery/ui/lib/utils';
+import { Badge } from '@aery/ui/components/badge';
+import { Button } from '@aery/ui/components/button';
+
+const ACCEPTED_IMAGE_TYPES = {
+  'image/png': ['.png'],
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/webp': ['.webp'],
+  'image/svg+xml': ['.svg'],
+} as const;
+
+const MAX_SIZE_BYTES = 2 * 1024 * 1024;
 
 export function LogoControls() {
   const draft = useQuizDraftStore(s => s.draft);
@@ -22,8 +35,8 @@ export function LogoControls() {
 
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  // Cleanup object URL on unmount
   useEffect(() => {
     return () => {
       if (previewUrl && previewUrl.startsWith('blob:')) {
@@ -35,8 +48,13 @@ export function LogoControls() {
   const handleUpload = useCallback(
     async (file: File) => {
       if (!file || !quizId) return;
-      if (file.size > 2_000_000) return;
+      if (file.size > MAX_SIZE_BYTES) {
+        setError('Logo must be under 2 MB.');
+        toast.error('Logo must be under 2 MB.');
+        return;
+      }
       setIsUploading(true);
+      setError(null);
       try {
         const url = await generateUploadUrl({});
         const res = await fetch(url, {
@@ -67,6 +85,10 @@ export function LogoControls() {
           logoStorageId: storageId,
         };
         setStatePatch({ C: nextC });
+        toast.success('Logo uploaded successfully!');
+      } catch (err) {
+        setError('Upload failed. Please try again.');
+        toast.error('Upload failed. Please try again.');
       } finally {
         setIsUploading(false);
       }
@@ -78,100 +100,133 @@ export function LogoControls() {
     async (acceptedFiles: Array<File>) => {
       const file = acceptedFiles[0];
       if (!file) return;
-      if (file.size > 2_000_000) return;
       await handleUpload(file);
     },
     [handleUpload]
   );
 
-  const { getRootProps, getInputProps, isDragActive, fileRejections } =
-    useDropzone({
-      onDrop,
-      accept: {
-        'image/png': ['.png'],
-        'image/jpeg': ['.jpg', '.jpeg'],
-        'image/webp': ['.webp'],
-        'image/svg+xml': ['.svg'],
-      },
-      maxSize: 2_000_000,
-      multiple: false,
-      disabled: isUploading,
-    });
+  const handleRejected = useCallback((rejections: FileRejection[]) => {
+    if (rejections.length === 0) return;
+    const first = rejections[0];
+    if (first?.errors && first.errors.length > 0) {
+      setError('Logo must be PNG, JPG, WebP, or SVG under 2 MB.');
+      toast.error('Logo must be PNG, JPG, WebP, or SVG under 2 MB.');
+    } else {
+      setError('File was not accepted.');
+      toast.error('File was not accepted.');
+    }
+  }, []);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    onDropRejected: handleRejected,
+    accept: ACCEPTED_IMAGE_TYPES,
+    maxSize: MAX_SIZE_BYTES,
+    multiple: false,
+    disabled: isUploading,
+  });
+
+  const handleRemove = useCallback(async () => {
+    if (!quizId) return;
+    try {
+      await clearQuizLogo({ quizId });
+      const theme: QuizTheme = draft?.C?.theme ?? DEFAULT_QUIZ_THEME;
+      const nextC: QuizDraftPayload['C'] = {
+        ...(draft?.C ?? { theme }),
+        theme,
+      };
+      delete nextC.logoStorageId;
+      setStatePatch({ C: nextC });
+      if (previewUrl && previewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(previewUrl);
+      }
+      setPreviewUrl(null);
+      toast.success('Logo removed.');
+    } catch {
+      toast.error('Failed to remove logo.');
+    }
+  }, [quizId, draft?.C, clearQuizLogo, setStatePatch, previewUrl]);
+
+  const displayUrl = previewUrl ?? currentLogoUrl;
 
   return (
-    <div className="rounded-md border p-3">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          {(previewUrl ?? currentLogoUrl) ? (
-            <div
-              className="h-10 w-10 rounded bg-contain bg-center bg-no-repeat ring-1 ring-gray-200"
-              style={{
-                backgroundImage: `url(${previewUrl ?? currentLogoUrl})`,
-              }}
-              aria-label="Logo preview"
+    <div className="space-y-3">
+      <div
+        {...getRootProps({
+          className: cn(
+            'group relative flex cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed text-xs transition',
+            'aspect-[16/9]',
+            isDragActive
+              ? 'border-primary bg-primary/5 text-primary'
+              : 'border-slate-300 bg-slate-50/60 text-slate-500 hover:border-slate-400 hover:bg-slate-100',
+            isUploading && 'cursor-not-allowed opacity-60'
+          ),
+        })}
+      >
+        <input {...getInputProps()} />
+        {displayUrl ? (
+          <div className="flex h-full w-full items-center justify-center p-6">
+            <img
+              src={displayUrl}
+              alt="Logo preview"
+              className="max-h-full max-w-full object-contain"
             />
-          ) : (
-            <div className="h-10 w-10 rounded bg-gray-100 ring-1 ring-gray-200" />
-          )}
-          <div className="min-w-0">
-            <div className="text-sm font-medium">Quiz logo</div>
-            <div className="text-muted-foreground truncate text-xs">
-              {currentLogoUrl || 'No logo set'}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-2 px-4 text-center">
+            <svg
+              className="h-10 w-10 text-slate-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+            <div>
+              <span className="font-medium">
+                {isUploading ? 'Uploading...' : 'Drop logo here'}
+              </span>
+              <span className="mt-1 block text-[11px] text-slate-500">
+                or click to browse
+              </span>
             </div>
           </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {currentLogoUrl ? (
-            <button
-              type="button"
-              className="text-xs text-red-600 underline"
-              onClick={async () => {
-                if (!quizId) return;
-                await clearQuizLogo({
-                  quizId,
-                });
-                const theme: QuizTheme = draft?.C?.theme ?? DEFAULT_QUIZ_THEME;
-                const nextC: QuizDraftPayload['C'] = {
-                  ...(draft?.C ?? { theme }),
-                  theme,
-                };
-                delete nextC.logoStorageId;
-                setStatePatch({ C: nextC });
-                if (previewUrl && previewUrl.startsWith('blob:')) {
-                  URL.revokeObjectURL(previewUrl);
-                }
-                setPreviewUrl(null);
-              }}
-            >
-              Remove
-            </button>
-          ) : null}
-          <div className="min-w-[180px]">
-            <label className="text-xs font-medium">Upload</label>
-            <div
-              {...getRootProps({
-                className:
-                  'mt-1 flex h-9 cursor-pointer items-center justify-center rounded border border-dashed text-xs ' +
-                  (isDragActive
-                    ? 'border-primary bg-primary/5'
-                    : 'border-gray-300 hover:bg-gray-50'),
-              })}
-            >
-              <input {...getInputProps()} />
-              {isUploading
-                ? 'Uploading…'
-                : isDragActive
-                  ? 'Drop file here'
-                  : 'Drag & drop or click'}
-            </div>
-            {fileRejections && fileRejections.length > 0 ? (
-              <div className="text-[10px] text-red-600">
-                File must be an image under 2MB
-              </div>
-            ) : null}
-          </div>
-        </div>
+        )}
+        {isUploading ? (
+          <Badge
+            variant="outline"
+            className="absolute top-2 right-2 bg-white/90 text-[10px] uppercase backdrop-blur-sm"
+          >
+            Uploading...
+          </Badge>
+        ) : null}
       </div>
+      {error ? (
+        <p className="text-[11px] text-rose-600">{error}</p>
+      ) : (
+        <p className="text-[11px] text-slate-500">
+          PNG, JPG, WebP, or SVG · up to 2 MB
+        </p>
+      )}
+      {displayUrl ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="text-slate-600 hover:text-slate-900"
+          onClick={e => {
+            e.preventDefault();
+            handleRemove();
+          }}
+        >
+          Remove logo
+        </Button>
+      ) : null}
     </div>
   );
 }

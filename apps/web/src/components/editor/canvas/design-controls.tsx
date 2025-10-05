@@ -149,10 +149,7 @@ export default function DesignControls() {
                   </Tooltip>
                 </TooltipProvider>
               </div>
-              <p className="text-xs text-slate-500">
-                A subtle “Made with Aery” badge helps prospects discover the
-                platform powering their experience.
-              </p>
+              <p className="text-xs text-slate-500">Get 100 leads for free.</p>
             </div>
             <Switch
               checked={displayAeryLogo}

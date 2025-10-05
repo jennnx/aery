@@ -293,14 +293,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
   }, [clearPendingForSlot, question.id, setQuestionImages]);
 
   return (
-    <section className="space-y-4">
-      <div className="space-y-1">
-        <h3 className="text-base font-semibold">Question media</h3>
-        <p className="text-muted-foreground text-sm">
-          Illustrate the question with an optional hero image or a four-image
-          grid.
-        </p>
-      </div>
+    <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
@@ -432,6 +425,6 @@ export function QuestionMediaManager({ question }: { question: Question }) {
           </p>
         </div>
       ) : null}
-    </section>
+    </div>
   );
 }
