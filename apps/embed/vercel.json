@@ -1,7 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "echo 'Using pre-built files'",
-  "installCommand": "echo 'No install needed'",
+  "buildCommand": "cd ../.. && pnpm install --frozen-lockfile && pnpm --filter=embed build",
   "outputDirectory": "dist",
   "rewrites": [
     {
