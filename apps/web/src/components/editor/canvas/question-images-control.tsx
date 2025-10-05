@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import type { Question } from '@aery/types';
 import type { Id } from '@aery/backend/_generated/dataModel';
@@ -11,6 +12,8 @@ import { useStorageUrl } from '@/hooks/use-storage-url';
 import { useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import { Loader2 } from 'lucide-react';
+import { ImageCropDialog } from './image-crop-dialog';
+import { processImageForUpload } from '@/lib/image-processing';
 
 type Mode = 'none' | 'single' | 'grid';
 
@@ -23,8 +26,10 @@ const ACCEPTED_IMAGE_TYPES = {
 const MAX_SIZE_BYTES = 10 * 1024 * 1024;
 
 const deriveMode = (question: Question): Mode => {
-  if (question.images?.length === 1) return 'single';
-  if (question.images?.length === 4) return 'grid';
+  if (!question.images || question.images.length === 0) return 'none';
+  const firstImage = question.images[0];
+  if (firstImage?.role === 'single') return 'single';
+  if (firstImage?.role === 'grid') return 'grid';
   return 'none';
 };
 
@@ -150,14 +155,28 @@ export function QuestionMediaManager({ question }: { question: Question }) {
     api.quizzes.mutations.clearQuestionImages
   );
 
+  // Track user's selected mode - only derive initially, then let user control it
   const [mode, setMode] = useState<Mode>(() => deriveMode(question));
   const [uploadingSlot, setUploadingSlot] = useState<number | null>(null);
   const [localPreviews, setLocalPreviews] = useState<Record<number, string>>(
     {}
   );
 
+  // State for crop dialog
+  const [cropDialog, setCropDialog] = useState<{
+    open: boolean;
+    imageSrc: string;
+    fileName: string;
+    slotIndex: number;
+  } | null>(null);
+
+  // Only update mode if question ID changes (switching to a different question)
+  const prevQuestionIdRef = React.useRef(question.id);
   useEffect(() => {
-    setMode(deriveMode(question));
+    if (prevQuestionIdRef.current !== question.id) {
+      setMode(deriveMode(question));
+      prevQuestionIdRef.current = question.id;
+    }
   }, [question]);
 
   useEffect(() => {
@@ -171,31 +190,25 @@ export function QuestionMediaManager({ question }: { question: Question }) {
       ? (question.images[0]?.storageId ?? null)
       : null
   );
-  const gridUrl0 = useStorageUrl(
-    question.images?.length === 4
-      ? (question.images[0]?.storageId ?? null)
-      : null
-  );
-  const gridUrl1 = useStorageUrl(
-    question.images?.length === 4
-      ? (question.images[1]?.storageId ?? null)
-      : null
-  );
-  const gridUrl2 = useStorageUrl(
-    question.images?.length === 4
-      ? (question.images[2]?.storageId ?? null)
-      : null
-  );
-  const gridUrl3 = useStorageUrl(
-    question.images?.length === 4
-      ? (question.images[3]?.storageId ?? null)
-      : null
-  );
+  // For grid, find images by their slotIndex
+  const findGridImage = (slotIdx: number) =>
+    question.images?.find(
+      img => img.role === 'grid' && img.slotIndex === slotIdx
+    );
+
+  const gridUrl0 = useStorageUrl(findGridImage(0)?.storageId ?? null);
+  const gridUrl1 = useStorageUrl(findGridImage(1)?.storageId ?? null);
+  const gridUrl2 = useStorageUrl(findGridImage(2)?.storageId ?? null);
+  const gridUrl3 = useStorageUrl(findGridImage(3)?.storageId ?? null);
   const gridUrls = [gridUrl0, gridUrl1, gridUrl2, gridUrl3];
 
   const handleModeChange = useCallback(
     (next: Mode) => {
+      const currentRole = question.images?.[0]?.role;
+
       setMode(next);
+
+      // Clear images when switching modes or selecting 'none'
       if (next === 'none') {
         setQuestionImages(question.id, null);
         setLocalPreviews(prev => {
@@ -204,27 +217,51 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         });
         return;
       }
-      if (next === 'single') {
-        if (question.images?.length !== 1) {
-          setQuestionImages(question.id, null);
-        }
+
+      // Clear images when switching between single <-> grid
+      if (next === 'single' && currentRole === 'grid') {
+        setQuestionImages(question.id, null);
         setLocalPreviews(prev => {
           Object.values(prev).forEach(url => revokeUrl(url));
           return {};
         });
         return;
       }
-      if (next === 'grid') {
-        if (question.images?.length !== 4) {
-          setQuestionImages(question.id, null);
-        }
+
+      if (next === 'grid' && currentRole === 'single') {
+        setQuestionImages(question.id, null);
         setLocalPreviews(prev => {
           Object.values(prev).forEach(url => revokeUrl(url));
           return {};
         });
+        return;
       }
     },
     [question, setQuestionImages]
+  );
+
+  /**
+   * Process and upload a file to storage
+   */
+  const uploadFileToStorage = useCallback(
+    async (file: File): Promise<Id<'_storage'>> => {
+      const url = await generateUploadUrl({});
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file,
+      });
+      if (!res.ok) {
+        throw new Error(`Upload failed (${res.status})`);
+      }
+      const json = (await res.json()) as { storageId?: string };
+      const storageId = json.storageId as Id<'_storage'> | undefined;
+      if (!storageId) {
+        throw new Error('Upload succeeded but no storageId returned');
+      }
+      return storageId;
+    },
+    [generateUploadUrl]
   );
 
   const handleUploadSingle = useCallback(
@@ -232,80 +269,98 @@ export function QuestionMediaManager({ question }: { question: Question }) {
       if (uploadingSlot !== null) return;
       setUploadingSlot(0);
       try {
-        const url = await generateUploadUrl({});
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': file.type || 'application/octet-stream' },
-          body: file,
+        // Process image (resize and compress to ~1MB)
+        const { file: processedFile } = await processImageForUpload(file, {
+          role: 'single',
         });
-        if (!res.ok) {
-          throw new Error(`Upload failed (${res.status})`);
-        }
-        const json = (await res.json()) as { storageId?: string };
-        const storageId = json.storageId as Id<'_storage'> | undefined;
-        if (!storageId) {
-          throw new Error('Upload succeeded but no storageId returned');
-        }
+
+        // Upload processed file
+        const storageId = await uploadFileToStorage(processedFile);
 
         setQuestionImages(question.id, [
           { storageId, role: 'single' as const },
         ]);
 
-        const objectUrl = URL.createObjectURL(file);
+        const objectUrl = URL.createObjectURL(processedFile);
         setLocalPreviews(prev => {
           if (prev[0]) revokeUrl(prev[0]);
           return { 0: objectUrl };
         });
         toast.success('Image uploaded successfully!');
-      } catch {
+      } catch (error) {
+        console.error('Upload error:', error);
         toast.error('Upload failed. Please try again.');
       } finally {
         setUploadingSlot(null);
       }
     },
-    [generateUploadUrl, question.id, setQuestionImages, uploadingSlot]
+    [question.id, setQuestionImages, uploadFileToStorage, uploadingSlot]
   );
 
+  /**
+   * Handle grid image file selection - open crop dialog first
+   */
   const handleUploadGrid = useCallback(
     async (file: File, slotIndex: number) => {
       if (uploadingSlot !== null) return;
+
+      // Create blob URL for cropping
+      const imageSrc = URL.createObjectURL(file);
+
+      // Open crop dialog
+      setCropDialog({
+        open: true,
+        imageSrc,
+        fileName: file.name,
+        slotIndex,
+      });
+    },
+    [uploadingSlot]
+  );
+
+  /**
+   * Handle completed crop - process and upload
+   */
+  const handleCropComplete = useCallback(
+    async (croppedFile: File) => {
+      const slotIndex = cropDialog?.slotIndex;
+      if (slotIndex === undefined) return;
+
       setUploadingSlot(slotIndex);
       try {
-        const url = await generateUploadUrl({});
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': file.type || 'application/octet-stream' },
-          body: file,
-        });
-        if (!res.ok) {
-          throw new Error(`Upload failed (${res.status})`);
-        }
-        const json = (await res.json()) as { storageId?: string };
-        const storageId = json.storageId as Id<'_storage'> | undefined;
-        if (!storageId) {
-          throw new Error('Upload succeeded but no storageId returned');
-        }
+        // Process cropped image (resize and compress to ~1MB)
+        const { file: processedFile } = await processImageForUpload(
+          croppedFile,
+          {
+            role: 'grid',
+          }
+        );
 
+        // Upload processed file
+        const storageId = await uploadFileToStorage(processedFile);
+
+        // Get existing grid images or create new array
         const currentImages =
-          question.images?.length === 4
-            ? question.images
-            : [null, null, null, null];
-        const nextImages = [...currentImages];
-        nextImages[slotIndex] = { storageId, role: 'grid' as const };
+          question.images?.filter(img => img.role === 'grid') ?? [];
 
-        if (nextImages.every(img => img !== null)) {
-          setQuestionImages(
-            question.id,
-            nextImages.filter(img => img !== null)
-          );
-        } else {
-          setQuestionImages(
-            question.id,
-            nextImages.filter(img => img !== null)
-          );
-        }
+        // Remove any existing image at this slot and add the new one
+        const filteredImages = currentImages.filter(
+          img => img.slotIndex !== slotIndex
+        );
+        const newImage = {
+          storageId,
+          role: 'grid' as const,
+          slotIndex,
+        };
 
-        const objectUrl = URL.createObjectURL(file);
+        // Add new image and sort by slotIndex
+        const nextImages = [...filteredImages, newImage].sort(
+          (a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0)
+        );
+
+        setQuestionImages(question.id, nextImages);
+
+        const objectUrl = URL.createObjectURL(processedFile);
         setLocalPreviews(prev => {
           const next = { ...prev };
           if (next[slotIndex]) revokeUrl(next[slotIndex]);
@@ -313,18 +368,24 @@ export function QuestionMediaManager({ question }: { question: Question }) {
           return next;
         });
         toast.success(`Image ${slotIndex + 1} uploaded successfully!`);
-      } catch {
+      } catch (error) {
+        console.error('Upload error:', error);
         toast.error('Upload failed. Please try again.');
       } finally {
         setUploadingSlot(null);
+        // Clean up crop dialog
+        if (cropDialog?.imageSrc) {
+          URL.revokeObjectURL(cropDialog.imageSrc);
+        }
+        setCropDialog(null);
       }
     },
     [
-      generateUploadUrl,
+      cropDialog,
       question.id,
       question.images,
       setQuestionImages,
-      uploadingSlot,
+      uploadFileToStorage,
     ]
   );
 
@@ -366,94 +427,118 @@ export function QuestionMediaManager({ question }: { question: Question }) {
     }
   }, [question.id, quizId, setQuestionImages, clearQuestionImages]);
 
+  const handleCloseCropDialog = useCallback(() => {
+    if (cropDialog?.imageSrc) {
+      URL.revokeObjectURL(cropDialog.imageSrc);
+    }
+    setCropDialog(null);
+  }, [cropDialog]);
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant={mode === 'none' ? 'default' : 'outline'}
-          size="sm"
-          onClick={() => handleModeChange('none')}
-          disabled={uploadingSlot !== null}
-        >
-          No image
-        </Button>
-        <Button
-          type="button"
-          variant={mode === 'single' ? 'default' : 'outline'}
-          size="sm"
-          onClick={() => handleModeChange('single')}
-          disabled={uploadingSlot !== null}
-        >
-          Single image
-        </Button>
-        <Button
-          type="button"
-          variant={mode === 'grid' ? 'default' : 'outline'}
-          size="sm"
-          onClick={() => handleModeChange('grid')}
-          disabled={uploadingSlot !== null}
-        >
-          4-image grid
-        </Button>
+    <>
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant={mode === 'none' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => handleModeChange('none')}
+            disabled={uploadingSlot !== null}
+          >
+            No image
+          </Button>
+          <Button
+            type="button"
+            variant={mode === 'single' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => handleModeChange('single')}
+            disabled={uploadingSlot !== null}
+          >
+            Single image
+          </Button>
+          <Button
+            type="button"
+            variant={mode === 'grid' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => handleModeChange('grid')}
+            disabled={uploadingSlot !== null}
+          >
+            4-image grid
+          </Button>
+        </div>
+
+        {mode === 'single' ? (
+          <div className="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
+            <ImageSlot
+              id={`${question.id}-single`}
+              label="Featured image"
+              existingUrl={singleUrl ?? null}
+              localPreview={localPreviews[0] ?? null}
+              onUpload={handleUploadSingle}
+              uploading={uploadingSlot === 0}
+            />
+            {question.images?.length === 1 ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-slate-600 hover:text-slate-900"
+                onClick={onClearSingle}
+                disabled={uploadingSlot !== null}
+              >
+                Remove image
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {mode === 'grid' ? (
+          <div className="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[0, 1, 2, 3].map(index => (
+                <ImageSlot
+                  key={index}
+                  id={`${question.id}-grid-${index}`}
+                  label={`Image ${index + 1}`}
+                  existingUrl={gridUrls[index] ?? null}
+                  localPreview={localPreviews[index] ?? null}
+                  onUpload={file => handleUploadGrid(file, index)}
+                  uploading={uploadingSlot === index}
+                  disabled={uploadingSlot !== null && uploadingSlot !== index}
+                  compact
+                />
+              ))}
+            </div>
+            {question.images?.length === 4 ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-slate-600 hover:text-slate-900"
+                onClick={onClearGrid}
+                disabled={uploadingSlot !== null}
+              >
+                Clear all images
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
-      {mode === 'single' ? (
-        <div className="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
-          <ImageSlot
-            id={`${question.id}-single`}
-            label="Featured image"
-            existingUrl={singleUrl ?? null}
-            localPreview={localPreviews[0] ?? null}
-            onUpload={handleUploadSingle}
-            uploading={uploadingSlot === 0}
-          />
-          {question.images?.length === 1 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-slate-600 hover:text-slate-900"
-              onClick={onClearSingle}
-              disabled={uploadingSlot !== null}
-            >
-              Remove image
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
-      {mode === 'grid' ? (
-        <div className="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[0, 1, 2, 3].map(index => (
-              <ImageSlot
-                key={index}
-                id={`${question.id}-grid-${index}`}
-                label={`Image ${index + 1}`}
-                existingUrl={gridUrls[index] ?? null}
-                localPreview={localPreviews[index] ?? null}
-                onUpload={file => handleUploadGrid(file, index)}
-                uploading={uploadingSlot === index}
-                disabled={uploadingSlot !== null && uploadingSlot !== index}
-                compact
-              />
-            ))}
-          </div>
-          {question.images?.length === 4 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-slate-600 hover:text-slate-900"
-              onClick={onClearGrid}
-              disabled={uploadingSlot !== null}
-            >
-              Clear all images
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
+      {/* Crop dialog for grid images */}
+      {cropDialog && (
+        <ImageCropDialog
+          open={cropDialog.open}
+          onOpenChange={open => {
+            if (!open) {
+              handleCloseCropDialog();
+            }
+          }}
+          imageSrc={cropDialog.imageSrc}
+          onCropComplete={handleCropComplete}
+          originalFileName={cropDialog.fileName}
+        />
+      )}
+    </>
   );
 }
