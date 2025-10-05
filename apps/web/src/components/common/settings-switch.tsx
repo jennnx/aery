@@ -30,7 +30,7 @@ export default function SettingsSwitch({
       : { defaultChecked: defaultChecked as boolean | undefined };
 
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between gap-3">
       <Label
         htmlFor={id}
         title={title}

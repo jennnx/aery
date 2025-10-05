@@ -13,6 +13,7 @@ import {
   getUIOptionByValue,
 } from '@/components/editor/ui-question-type-options';
 import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
+import { motion, AnimatePresence } from '@aery/ui/lib/motion';
 
 export default function QuestionsPanel() {
   const draft = useQuizDraftStore(s => s.draft);
@@ -54,182 +55,231 @@ export default function QuestionsPanel() {
   return (
     <Card className="relative z-10 flex w-80 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
       <div className="flex-1 overflow-y-auto p-2">
-        {items.map((item, idx) => {
-          if (item.kind === 'welcome') {
-            const selected = isBuild && selectedWelcome;
-            const baseClasses = selected
-              ? 'border border-blue-200 bg-blue-50'
-              : welcomeConfig.enabled
-                ? 'hover:bg-gray-50'
-                : 'bg-gray-50/80';
-            const textMuted = welcomeConfig.enabled
-              ? 'text-gray-700'
-              : 'text-gray-500';
-            return (
-              <div
-                key="welcome"
-                className={`group mb-2 flex items-center gap-3 rounded-lg p-3 transition-colors ${baseClasses} ${
-                  isBuild ? 'cursor-pointer' : 'cursor-default'
-                }`}
-                role="button"
-                tabIndex={0}
-                aria-current={selected ? 'true' : undefined}
-                onClick={() => {
-                  if (!isBuild) {
-                    jumpToWelcome();
-                  } else {
-                    selectWelcome();
-                  }
-                }}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
+        <AnimatePresence initial={false}>
+          {items.map((item, idx) => {
+            if (item.kind === 'welcome') {
+              const selected = isBuild && selectedWelcome;
+              const textMuted = welcomeConfig.enabled
+                ? 'text-gray-700'
+                : 'text-gray-500';
+              return (
+                <motion.div
+                  key="welcome"
+                  className={`group relative mb-2 flex items-center gap-3 rounded-lg border border-transparent p-3 transition-colors duration-200 ease-out ${
+                    welcomeConfig.enabled
+                      ? 'bg-white hover:bg-gray-50'
+                      : 'bg-gray-50/80'
+                  } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-current={selected ? 'true' : undefined}
+                  onClick={() => {
                     if (!isBuild) {
                       jumpToWelcome();
                     } else {
                       selectWelcome();
                     }
-                  }
-                }}
-              >
-                <Sparkles className="h-4 w-4 text-indigo-500" />
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex items-center gap-2">
-                    <span className="text-xs font-medium text-gray-500">
-                      Welcome
-                    </span>
-                    <Badge variant="outline" className="text-xs">
-                      {welcomeConfig.layout === 'split'
-                        ? 'Half page'
-                        : 'Full page'}
-                    </Badge>
-                    {!welcomeConfig.enabled ? (
-                      <Badge variant="secondary" className="text-xs">
-                        Disabled
+                  }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      if (!isBuild) {
+                        jumpToWelcome();
+                      } else {
+                        selectWelcome();
+                      }
+                    }
+                  }}
+                  layout
+                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                  transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                >
+                  {selected ? (
+                    <motion.div
+                      layoutId="question-selected-highlight"
+                      className={`pointer-events-none absolute inset-0 z-0 rounded-lg border ${
+                        welcomeConfig.enabled
+                          ? 'border-blue-200 bg-blue-50'
+                          : 'border-gray-200 bg-gray-50/80'
+                      }`}
+                      transition={{
+                        type: 'spring',
+                        stiffness: 500,
+                        damping: 40,
+                        mass: 0.6,
+                      }}
+                    />
+                  ) : null}
+                  <Sparkles className="relative z-10 h-4 w-4 text-indigo-500" />
+                  <div className="relative z-10 min-w-0 flex-1">
+                    <div className="mb-1 flex items-center gap-2">
+                      <span className="text-xs font-medium text-gray-500">
+                        Welcome
+                      </span>
+                      <Badge variant="outline" className="text-xs">
+                        {welcomeConfig.layout === 'split'
+                          ? 'Half page'
+                          : 'Full page'}
                       </Badge>
-                    ) : null}
+                      {!welcomeConfig.enabled ? (
+                        <Badge variant="secondary" className="text-xs">
+                          Disabled
+                        </Badge>
+                      ) : null}
+                    </div>
+                    <p className={`truncate text-sm ${textMuted}`}>
+                      {welcomeConfig.enabled
+                        ? welcomeConfig.title?.trim() ||
+                          'Add a title to welcome visitors'
+                        : 'Respondents start on Question 1'}
+                    </p>
                   </div>
-                  <p className={`truncate text-sm ${textMuted}`}>
-                    {welcomeConfig.enabled
-                      ? welcomeConfig.title?.trim() ||
-                        'Add a title to welcome visitors'
-                      : 'Respondents start on Question 1'}
-                  </p>
-                </div>
-              </div>
-            );
-          }
-          if (item.kind === 'results') {
-            const isResults = activeTab === 'results';
-            return (
-              <div
-                key="results"
-                className={`group mb-2 flex items-center gap-2 rounded-lg p-3 transition-colors ${
-                  isResults
-                    ? 'border border-indigo-200 bg-indigo-50'
-                    : 'bg-white hover:bg-gray-50'
-                }`}
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  if (!isResults) {
-                    useEditorStore.getState().setActiveTab('results');
-                  }
-                }}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
+                </motion.div>
+              );
+            }
+            if (item.kind === 'results') {
+              const isResults = activeTab === 'results';
+              return (
+                <motion.div
+                  key="results"
+                  className={`group relative mb-2 flex items-center gap-2 rounded-lg border border-transparent bg-white p-3 transition-colors duration-200 ease-out hover:bg-gray-50`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
                     if (!isResults) {
                       useEditorStore.getState().setActiveTab('results');
                     }
+                  }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      if (!isResults) {
+                        useEditorStore.getState().setActiveTab('results');
+                      }
+                    }
+                  }}
+                  layout
+                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                  transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                >
+                  {isResults ? (
+                    <motion.div
+                      layoutId="question-selected-highlight"
+                      className="pointer-events-none absolute inset-0 z-0 rounded-lg border border-indigo-200 bg-indigo-50"
+                      transition={{
+                        type: 'spring',
+                        stiffness: 500,
+                        damping: 40,
+                        mass: 0.6,
+                      }}
+                    />
+                  ) : null}
+                  <GripVertical className="relative z-10 h-4 w-4 text-gray-400" />
+                  <div className="relative z-10 min-w-0 flex-1">
+                    <div className="mb-1 flex items-center gap-2">
+                      <span className="text-xs font-medium text-gray-500">
+                        Results
+                      </span>
+                    </div>
+                    <p className="truncate text-sm text-gray-700">
+                      Craft the AI prompt that powers personalized results
+                    </p>
+                  </div>
+                  <Award className="relative z-10 h-4 w-4 text-indigo-500" />
+                </motion.div>
+              );
+            }
+            const question = item.question;
+            const questionNumber =
+              items.slice(0, idx).filter(it => it.kind === 'question').length +
+              1;
+            const selected = isBuild && selectedQuestionId === question.id;
+            return (
+              <motion.div
+                key={question.id}
+                className={`group relative mb-2 flex items-center gap-2 rounded-lg border border-transparent bg-white p-3 transition-colors duration-200 ease-out hover:bg-gray-50 ${
+                  isBuild ? 'cursor-pointer' : 'cursor-default'
+                }`}
+                role={isBuild ? 'button' : undefined}
+                tabIndex={isBuild ? 0 : -1}
+                aria-current={selected ? 'true' : undefined}
+                onClick={() => {
+                  if (!isBuild) {
+                    // Always route to Build tab focused on this question when not already in Build
+                    jumpToBuildQuestion(question.id);
+                  } else {
+                    selectQuestion(question.id);
                   }
                 }}
+                onKeyDown={e => {
+                  if (!isBuild) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectQuestion(question.id);
+                  }
+                }}
+                layout
+                initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
               >
-                <GripVertical className="h-4 w-4 text-gray-400" />
-                <div className="min-w-0 flex-1">
+                {selected ? (
+                  <motion.div
+                    layoutId="question-selected-highlight"
+                    className="pointer-events-none absolute inset-0 z-0 rounded-lg border border-blue-200 bg-blue-50"
+                    transition={{
+                      type: 'spring',
+                      stiffness: 500,
+                      damping: 40,
+                      mass: 0.6,
+                    }}
+                  />
+                ) : null}
+                <GripVertical className="relative z-10 h-4 w-4 text-gray-400" />
+                <div className="relative z-10 min-w-0 flex-1">
                   <div className="mb-1 flex items-center gap-2">
                     <span className="text-xs font-medium text-gray-500">
-                      Results
+                      Q{questionNumber}
                     </span>
+                    {!question.required && (
+                      <Badge variant="outline" className="text-xs">
+                        Optional
+                      </Badge>
+                    )}
                   </div>
-                  <p className="truncate text-sm text-gray-700">
-                    Craft the AI prompt that powers personalized results
+                  <p className="truncate text-sm">
+                    {question.prompt?.trim()
+                      ? question.prompt
+                      : 'Untitled question'}
                   </p>
+                  <div className="mt-1 flex items-center gap-2">
+                    {(() => {
+                      const opt = getUIOptionByValue(
+                        coerceToUIValue(question.type)
+                      );
+                      const Icon = opt.icon;
+                      return (
+                        <>
+                          <div className="flex h-5 w-5 items-center justify-center rounded border border-gray-200 bg-white text-gray-500">
+                            <Icon className="h-3 w-3" />
+                          </div>
+                          <span className="text-xs text-gray-600">
+                            {opt.label}
+                          </span>
+                        </>
+                      );
+                    })()}
+                  </div>
                 </div>
-                <Award className="h-4 w-4 text-indigo-500" />
-              </div>
+              </motion.div>
             );
-          }
-          const question = item.question;
-          const questionNumber =
-            items.slice(0, idx).filter(it => it.kind === 'question').length + 1;
-          const selected = isBuild && selectedQuestionId === question.id;
-          return (
-            <div
-              key={question.id}
-              className={`group mb-2 flex items-center gap-2 rounded-lg p-3 ${
-                selected
-                  ? 'border border-blue-200 bg-blue-50'
-                  : 'hover:bg-gray-50'
-              } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
-              role={isBuild ? 'button' : undefined}
-              tabIndex={isBuild ? 0 : -1}
-              aria-current={selected ? 'true' : undefined}
-              onClick={() => {
-                if (!isBuild) {
-                  // Always route to Build tab focused on this question when not already in Build
-                  jumpToBuildQuestion(question.id);
-                } else {
-                  selectQuestion(question.id);
-                }
-              }}
-              onKeyDown={e => {
-                if (!isBuild) return;
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  selectQuestion(question.id);
-                }
-              }}
-            >
-              <GripVertical className="h-4 w-4 text-gray-400" />
-              <div className="min-w-0 flex-1">
-                <div className="mb-1 flex items-center gap-2">
-                  <span className="text-xs font-medium text-gray-500">
-                    Q{questionNumber}
-                  </span>
-                  {!question.required && (
-                    <Badge variant="outline" className="text-xs">
-                      Optional
-                    </Badge>
-                  )}
-                </div>
-                <p className="truncate text-sm">
-                  {question.prompt?.trim()
-                    ? question.prompt
-                    : 'Untitled question'}
-                </p>
-                <div className="mt-1 flex items-center gap-2">
-                  {(() => {
-                    const opt = getUIOptionByValue(
-                      coerceToUIValue(question.type)
-                    );
-                    const Icon = opt.icon;
-                    return (
-                      <>
-                        <div className="flex h-5 w-5 items-center justify-center rounded border border-gray-200 bg-white text-gray-500">
-                          <Icon className="h-3 w-3" />
-                        </div>
-                        <span className="text-xs text-gray-600">
-                          {opt.label}
-                        </span>
-                      </>
-                    );
-                  })()}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+          })}
+        </AnimatePresence>
       </div>
       <div className="relative border-t border-gray-100 p-2">
         <AddQuestionMenu onAdd={handleAdd} />
