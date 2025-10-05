@@ -23,6 +23,8 @@ import type * as email_index from "../email/index.js";
 import type * as feedback from "../feedback.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
+import type * as leads_index from "../leads/index.js";
+import type * as leads_queries from "../leads/queries.js";
 import type * as lib_ai from "../lib/ai.js";
 import type * as lib_ui_context from "../lib/ui_context.js";
 import type * as onboarding_http from "../onboarding/http.js";
@@ -87,6 +89,8 @@ declare const fullApi: ApiFromModules<{
   feedback: typeof feedback;
   files: typeof files;
   http: typeof http;
+  "leads/index": typeof leads_index;
+  "leads/queries": typeof leads_queries;
   "lib/ai": typeof lib_ai;
   "lib/ui_context": typeof lib_ui_context;
   "onboarding/http": typeof onboarding_http;
