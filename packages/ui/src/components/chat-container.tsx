@@ -29,8 +29,9 @@ const ChatContainer = React.forwardRef<HTMLDivElement, ChatContainerProps>(
       >
         <div
           className={cn(
-            'relative z-10 mx-auto flex h-full min-h-0 w-full max-w-2xl flex-col'
+            'relative z-10 mx-auto flex h-full min-h-0 w-full max-w-2xl flex-1 flex-col'
           )}
+          style={{ minHeight: 0 }}
         >
           {children}
         </div>

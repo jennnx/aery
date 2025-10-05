@@ -21,7 +21,7 @@ export type QuizChatMessage = {
 export interface QuizRendererProps {
   theme: QuizTheme;
   logoUrl?: string;
-  history?: ReadonlyArray<QuizChatMessage>;
+  messages?: ReadonlyArray<QuizChatMessage>;
   composer?: Omit<QuestionComposerProps, 'logoUrl'>;
   footerSlot?: React.ReactNode;
   surfaceProps?: Omit<
@@ -41,7 +41,7 @@ export interface QuizRendererProps {
 export function QuizRenderer({
   theme,
   logoUrl,
-  history,
+  messages,
   composer,
   footerSlot,
   surfaceProps,
@@ -88,9 +88,9 @@ export function QuizRenderer({
             </div>
           </div>
         ) : null}
-        {history?.length && history.length > 0 ? (
+        {messages?.length && messages.length > 0 ? (
           <div className="flex min-h-0 flex-1 flex-col gap-6">
-            {history?.map(message => {
+            {messages?.map(message => {
               if (message.role === 'assistant') {
                 return (
                   <AssistantMessage
@@ -119,12 +119,12 @@ export function QuizRenderer({
         ) : null}
         {composer ? (
           <div className="flex-none">
-            <QuestionComposer {...composer} logoUrl={logoUrl} />
+            <QuestionComposer {...composer} />
           </div>
         ) : null}
       </div>
     );
-  }, [composer, history, logoUrl, progress]);
+  }, [composer, messages, logoUrl, progress]);
 
   const { contentClassName: surfaceContentClassNameProp, ...surfaceRest } =
     surfaceProps ?? {};
@@ -134,7 +134,7 @@ export function QuizRenderer({
   );
 
   return (
-    <QuizThemeProvider theme={theme}>
+    <QuizThemeProvider theme={theme} className="h-full w-full">
       <QuizSurface
         {...surfaceRest}
         showAeryWatermark={displayAeryLogo}

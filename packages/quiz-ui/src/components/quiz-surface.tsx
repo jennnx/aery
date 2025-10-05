@@ -41,7 +41,7 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
           containerProps.className
         )}
       >
-        <div className="relative flex h-full w-full flex-col overflow-hidden">
+        <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
           {content ? (
             <div
               className={cn(
@@ -57,12 +57,12 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
             <div className="px-4 py-4 sm:px-6">{children}</div>
           ) : null}
           {showAeryWatermark ? (
-            <div className="pointer-events-none absolute right-6 bottom-6 sm:right-8 sm:bottom-8">
+            <div className="flex justify-center border-t border-white/20 bg-gradient-to-b from-transparent to-black/5 px-4 py-3 sm:px-8">
               <a
                 href="https://tryaery.com"
                 target="_blank"
                 rel="noreferrer"
-                className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3 py-1.5 text-[11px] font-medium text-slate-600 shadow-[0_6px_24px_rgba(15,23,42,0.08)] backdrop-blur transition-colors hover:text-slate-700"
+                className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3 py-1.5 text-[11px] font-medium text-slate-600 shadow-[0_6px_24px_rgba(15,23,42,0.08)] backdrop-blur transition-colors hover:text-slate-700"
               >
                 <span>Made with Aery</span>
                 <img

@@ -4,7 +4,6 @@ import type { ChatOption } from '@aery/ui/components/chat-options';
 import { ChatInput } from '@aery/ui/components/chat-input';
 import { ChatSendButton } from '@aery/ui/components/chat-send-button';
 import { Button } from '@aery/ui/components/button';
-import { AssistantMessage } from './message';
 import { MultipleChoiceOptions } from './multiple-choice-options';
 import { cn } from '@aery/ui/lib/utils';
 import { AnimatePresence, motion } from 'motion/react';
@@ -135,7 +134,6 @@ export type QuestionComposerProps = {
 export function QuestionComposer(props: QuestionComposerProps) {
   const {
     model,
-    logoUrl,
     inputValue,
     onPick,
     onToggle,
@@ -414,25 +412,11 @@ export function QuestionComposer(props: QuestionComposerProps) {
   const hintId = React.useId();
   return (
     <div className="flex h-full w-full flex-col gap-6 px-1 py-2 sm:px-2">
-      <AssistantMessage
-        message={
-          <div className="space-y-2">
-            <p className="text-foreground text-[1.05rem] leading-relaxed font-semibold">
-              {model.prompt}
-            </p>
-            {model.hint ? (
-              <p
-                className="text-foreground/70 text-[0.9rem] leading-relaxed font-normal"
-                id={hintId}
-              >
-                {model.hint}
-              </p>
-            ) : null}
-          </div>
-        }
-        assistantLogoSrc={logoUrl}
-        messageContentClassName="bg-card/90"
-      />
+      {model.hint ? (
+        <p id={hintId} className="sr-only">
+          {model.hint}
+        </p>
+      ) : null}
 
       <AnimatePresence initial={false} mode="popLayout">
         <motion.div

@@ -1,7 +1,10 @@
 import * as React from 'react';
 import type { Question } from '@aery/types';
 import { isQuestionSkippable } from '@aery/types';
-import { QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
+import {
+  QuizRenderer,
+  type QuizChatMessage,
+} from '@aery/quiz-ui/components/quiz-renderer';
 import { DEFAULT_QUIZ_THEME } from '@aery/types';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
@@ -35,10 +38,33 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
   );
   const [inputRaw, setInputRaw] = React.useState<string>('');
 
+  const messages = React.useMemo<Array<QuizChatMessage>>(
+    () => [
+      {
+        id: `assistant-${question.id}`,
+        role: 'assistant',
+        content: (
+          <div className="space-y-1">
+            <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
+              {question.prompt}
+            </p>
+            {question.hintText ? (
+              <p className="text-foreground/70 text-sm leading-relaxed">
+                {question.hintText}
+              </p>
+            ) : null}
+          </div>
+        ),
+      },
+    ],
+    [question]
+  );
+
   return (
     <QuizRenderer
       theme={theme}
       logoUrl={currentLogoUrl ?? undefined}
+      messages={messages}
       progress={{
         currentIndex: index ?? 0,
         total: total ?? totalQuestions,

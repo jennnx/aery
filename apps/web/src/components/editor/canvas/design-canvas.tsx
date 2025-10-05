@@ -23,8 +23,8 @@ export default function DesignCanvas() {
 
   return (
     <div className="grid h-full w-full gap-6 lg:grid-cols-[minmax(0,1fr)_480px] 2xl:grid-cols-[minmax(0,1fr)_560px]">
-      <section className="border-border/40 flex h-full flex-col overflow-hidden rounded-3xl border bg-white/70 p-6 shadow-[0px_16px_48px_rgba(15,23,42,0.08)] backdrop-blur">
-        <header className="border-border/30 flex flex-col gap-2 border-b pb-4">
+      <section className="flex h-full flex-col overflow-hidden">
+        <header className="flex flex-col gap-2 pb-6">
           <span className="text-[0.75rem] font-semibold tracking-[0.18em] text-slate-500 uppercase">
             Design
           </span>
@@ -38,33 +38,16 @@ export default function DesignCanvas() {
             </p>
           </div>
         </header>
-        <div className="mt-4 flex-1 overflow-y-auto pr-1">
+        <div className="flex-1 overflow-y-auto pr-1">
           <DesignControls />
         </div>
-        <div className="border-border/30 mt-6 rounded-2xl border bg-white/60 p-3 shadow-sm lg:hidden">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-800">Preview</h3>
-            <span className="text-xs text-slate-500">Live</span>
-          </div>
-          <div className="border-border/20 rounded-xl border">
-            <BuildPreview question={sampleQuestion} />
-          </div>
+        <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:hidden">
+          <BuildPreview question={sampleQuestion} />
         </div>
       </section>
 
-      <aside className="border-border/40 hidden h-full min-h-0 flex-col overflow-hidden rounded-3xl border bg-white/60 p-4 shadow-[0px_24px_80px_rgba(15,23,42,0.12)] backdrop-blur lg:flex">
-        <div className="mb-4 flex items-center justify-between px-2">
-          <div className="space-y-1">
-            <h3 className="text-sm font-semibold text-slate-800">
-              Live Preview
-            </h3>
-            <p className="text-xs text-slate-500">
-              All theme tweaks render instantly.
-            </p>
-          </div>
-        </div>
-        <div className="border-border/30 flex-1 overflow-hidden rounded-2xl border bg-white/70">
-          <BuildPreview question={sampleQuestion} index={0} total={1} />
+      <aside className="hidden h-full min-h-0 flex-col overflow-hidden lg:flex">
+        <div className="h-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <BuildPreview question={sampleQuestion} index={0} total={1} />
         </div>
       </aside>

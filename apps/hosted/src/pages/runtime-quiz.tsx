@@ -190,6 +190,10 @@ function InProgressSurface({
     return items;
   }, [answers, currentIndex, payload.Q]);
 
+  const messages = React.useMemo(() => {
+    return [...history, ...(q ? [buildQuestionHistoryEntry(q)] : [])];
+  }, [history, q]);
+
   const onPick = React.useCallback(
     (opt: ChatOption) => {
       if (!q || q.type !== 'single') return;
@@ -270,7 +274,7 @@ function InProgressSurface({
     <QuizRenderer
       theme={payload.C.theme}
       logoUrl={logoUrl}
-      history={history}
+      messages={messages}
       progress={{
         currentIndex,
         total: payload.Q.length,
@@ -350,7 +354,7 @@ export default function RuntimeQuiz() {
         content: formatAnswerForHistory(question, recordedAnswer),
       });
     });
-    const history: Array<QuizChatMessage> = [
+    const messages: Array<QuizChatMessage> = [
       ...transcript,
       {
         id: 'results-coming-soon',
@@ -374,7 +378,7 @@ export default function RuntimeQuiz() {
         <QuizRenderer
           theme={payload.C.theme}
           logoUrl={data.logoUrl ?? undefined}
-          history={history}
+          messages={messages}
           surfaceProps={{ className: 'h-full w-full' }}
           displayAeryLogo={payload.C.displayAeryLogo !== false}
         />

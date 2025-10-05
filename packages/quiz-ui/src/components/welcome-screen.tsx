@@ -131,7 +131,7 @@ export function WelcomeScreen({
     config.layout === 'split' ? renderSplitLayout() : renderFullLayout();
 
   return (
-    <QuizThemeProvider theme={theme}>
+    <QuizThemeProvider theme={theme} className="h-full w-full">
       <QuizSurface
         {...surfaceRest}
         scrollContent={scrollContent ?? false}

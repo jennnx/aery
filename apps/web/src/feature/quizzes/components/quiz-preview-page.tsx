@@ -382,6 +382,18 @@ export default function QuizPreviewPage() {
     ];
   }, [phase, history, logoUrl]);
 
+  const rendererMessages = useMemo<Array<QuizChatMessage>>(() => {
+    const isWelcome = phase === 'welcome';
+    const isComplete = phase === 'complete';
+    if (isWelcome) return [];
+    if (isComplete) return completeHistory;
+    const currentQ = question;
+    return [
+      ...history,
+      ...(currentQ ? [buildQuestionHistoryEntry(currentQ)] : []),
+    ];
+  }, [phase, completeHistory, history, question]);
+
   if (!draft) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100">
@@ -391,11 +403,9 @@ export default function QuizPreviewPage() {
   }
 
   const surfaceProps = {
-    className: 'mx-auto w-full max-w-3xl',
+    className: 'h-full w-full',
   } as const;
 
-  const rendererHistory =
-    phase === 'welcome' ? [] : phase === 'complete' ? completeHistory : history;
   const composer =
     phase === 'inProgress' && model
       ? {
@@ -410,7 +420,7 @@ export default function QuizPreviewPage() {
       : undefined;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-100/80">
+    <div className="flex h-screen min-h-screen flex-col bg-slate-100/80">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-6 py-4 shadow-sm backdrop-blur">
         <div className="flex flex-wrap items-center gap-3">
           <Link to={`/quiz/${quizId}/edit`} aria-label="Back to editor">
@@ -437,42 +447,46 @@ export default function QuizPreviewPage() {
           </Button>
         </div>
       </header>
-      <main className="flex flex-1 items-center justify-center px-4 py-8">
-        {welcome.enabled && phase === 'welcome' ? (
-          <WelcomeScreen
-            config={welcome}
-            theme={theme}
-            logoUrl={logoUrl ?? undefined}
-            imageUrl={welcomeImageUrl ?? undefined}
-            onStart={handleStart}
-            surfaceProps={surfaceProps}
-            displayAeryLogo={displayAeryLogo}
-          />
-        ) : question || phase === 'complete' ? (
-          <QuizRenderer
-            theme={theme}
-            logoUrl={logoUrl ?? undefined}
-            history={rendererHistory}
-            progress={{
-              currentIndex,
-              total: questions.length,
-              visible: showProgress,
-            }}
-            composer={composer}
-            surfaceProps={surfaceProps}
-            displayAeryLogo={displayAeryLogo}
-          />
-        ) : (
-          <div className="flex h-full w-full max-w-2xl flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/80 p-12 text-center shadow-inner">
-            <p className="text-lg font-semibold text-slate-800">
-              Add a question to preview
-            </p>
-            <p className="mt-2 text-sm text-slate-500">
-              Theme tweaks still render here so you can fine tune the look and
-              feel.
-            </p>
-          </div>
-        )}
+      <main className="h-full min-h-0 flex-1">
+        <div className="h-full w-full">
+          {welcome.enabled && phase === 'welcome' ? (
+            <WelcomeScreen
+              config={welcome}
+              theme={theme}
+              logoUrl={logoUrl ?? undefined}
+              imageUrl={welcomeImageUrl ?? undefined}
+              onStart={handleStart}
+              surfaceProps={surfaceProps}
+              displayAeryLogo={displayAeryLogo}
+            />
+          ) : question || phase === 'complete' ? (
+            <QuizRenderer
+              theme={theme}
+              logoUrl={logoUrl ?? undefined}
+              messages={rendererMessages}
+              progress={{
+                currentIndex,
+                total: questions.length,
+                visible: showProgress,
+              }}
+              composer={composer}
+              surfaceProps={surfaceProps}
+              displayAeryLogo={displayAeryLogo}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center">
+              <div className="max-w-2xl rounded-3xl border border-dashed border-slate-300 bg-white/80 p-12 text-center shadow-inner">
+                <p className="text-lg font-semibold text-slate-800">
+                  Add a question to preview
+                </p>
+                <p className="mt-2 text-sm text-slate-500">
+                  Theme tweaks still render here so you can fine tune the look
+                  and feel.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );
