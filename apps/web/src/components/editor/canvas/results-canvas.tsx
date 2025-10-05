@@ -10,6 +10,7 @@ import { Button } from '@aery/ui/components/button';
 import { Sparkles } from 'lucide-react';
 import { CanvasLayout } from './canvas-layout';
 import { SectionHeader } from './section-header';
+import { CanvasSection } from './ui';
 
 export default function ResultsCanvas() {
   const results = useQuizDraftStore(s => s.draft?.results);
@@ -36,35 +37,40 @@ export default function ResultsCanvas() {
           }
         />
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          <span className="rounded-full bg-slate-100 px-3 py-1 font-medium">
-            Tone: {knobs.tone}
-          </span>
-          <span className="rounded-full bg-slate-100 px-3 py-1 font-medium">
-            Length: {knobs.length}
-          </span>
-          <span>
-            {charactersUsed}/{RESULT_PROMPT_MAX_LENGTH} characters
-          </span>
-        </div>
-
-        <ResultsPromptEditor
-          key={quizId}
-          value={prompt}
-          onChange={setPrompt}
-          maxLength={RESULT_PROMPT_MAX_LENGTH}
-        />
-
-        <div className="flex items-center justify-between text-xs text-slate-500">
-          <p>
-            Keep the XML blocks so the AI can understand each part of your
-            instructions. Feel free to add new blocks if you need extra
-            structure.
-          </p>
-          <Button variant="ghost" size="sm" onClick={resetPrompt}>
-            Reset template
-          </Button>
-        </div>
+        <CanvasSection
+          title="Results prompt"
+          subtitle="Write clear, concise instructions. The runtime will combine this with answers and context."
+          actions={
+            <Button variant="ghost" size="sm" onClick={resetPrompt}>
+              Reset template
+            </Button>
+          }
+        >
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span className="rounded-full bg-slate-100 px-3 py-1 font-medium">
+              Tone: {knobs.tone}
+            </span>
+            <span className="rounded-full bg-slate-100 px-3 py-1 font-medium">
+              Length: {knobs.length}
+            </span>
+            <span>
+              {charactersUsed}/{RESULT_PROMPT_MAX_LENGTH} characters
+            </span>
+          </div>
+          <ResultsPromptEditor
+            key={quizId}
+            value={prompt}
+            onChange={setPrompt}
+            maxLength={RESULT_PROMPT_MAX_LENGTH}
+          />
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <p>
+              Keep the XML blocks so the AI can understand each part of your
+              instructions. Feel free to add new blocks if you need extra
+              structure.
+            </p>
+          </div>
+        </CanvasSection>
       </section>
     </CanvasLayout>
   );

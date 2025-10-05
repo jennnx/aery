@@ -13,6 +13,7 @@ import {
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
 import { DesignSelect } from './design-select';
+import { CanvasSection } from './ui';
 
 const FONT_OPTIONS = [
   {
@@ -91,16 +92,13 @@ export default function DesignControls() {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="space-y-4">
-        <div>
-          <h3 className="text-base font-semibold text-slate-900">Progress</h3>
-          <p className="mt-1 text-sm text-slate-500">
-            Show a subtle progress indicator during the quiz runtime.
-          </p>
-        </div>
+      <CanvasSection
+        title="Progress"
+        subtitle="Show a subtle progress indicator during the quiz runtime."
+      >
         <div className="flex items-center justify-between">
           <div className="space-y-1">
-            <Label className="text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase">
+            <Label className="text-sm font-medium text-slate-700">
               Show progress
             </Label>
             <p className="text-xs text-slate-500">
@@ -121,20 +119,16 @@ export default function DesignControls() {
             }}
           />
         </div>
-      </section>
-      <section className="space-y-4">
-        <div>
-          <h3 className="text-base font-semibold text-slate-900">Brand</h3>
-          <p className="mt-1 text-sm text-slate-500">
-            Upload your logo and tune the palette so the quiz feels unmistakably
-            yours.
-          </p>
-        </div>
+      </CanvasSection>
+      <CanvasSection
+        title="Brand"
+        subtitle="Upload your logo and tune the palette so the quiz feels unmistakably yours."
+      >
         <div className="space-y-6">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Label className="text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase">
+                <Label className="text-sm font-medium text-slate-700">
                   Display Aery logo
                 </Label>
                 <TooltipProvider delayDuration={120}>
@@ -175,13 +169,11 @@ export default function DesignControls() {
             />
           </div>
           <div className="space-y-3">
-            <Label className="text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase">
-              Logo
-            </Label>
+            <Label className="text-sm font-medium text-slate-700">Logo</Label>
             <LogoControls />
           </div>
           <div className="space-y-3">
-            <Label className="text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase">
+            <Label className="text-sm font-medium text-slate-700">
               Palette
             </Label>
             <div className="grid gap-4 md:grid-cols-2">
@@ -218,15 +210,12 @@ export default function DesignControls() {
             </div>
           </div>
         </div>
-      </section>
+      </CanvasSection>
 
-      <section className="space-y-4">
-        <div>
-          <h3 className="text-base font-semibold text-slate-900">Typography</h3>
-          <p className="mt-1 text-sm text-slate-500">
-            Choose a voice and scale that mirrors your brand tone.
-          </p>
-        </div>
+      <CanvasSection
+        title="Typography"
+        subtitle="Choose a voice and scale that mirrors your brand tone."
+      >
         <div className="space-y-4">
           <DesignSelect
             label="Font Family"
@@ -261,20 +250,15 @@ export default function DesignControls() {
             }
           />
         </div>
-      </section>
+      </CanvasSection>
 
-      <section className="space-y-4">
-        <div>
-          <h3 className="text-base font-semibold text-slate-900">
-            Density & Corners
-          </h3>
-          <p className="mt-1 text-sm text-slate-500">
-            Dial in breathing room and the softness of interface elements.
-          </p>
-        </div>
+      <CanvasSection
+        title="Density & Corners"
+        subtitle="Dial in breathing room and the softness of interface elements."
+      >
         <div className="space-y-5">
           <div className="space-y-3">
-            <Label className="text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase">
+            <Label className="text-sm font-medium text-slate-700">
               Spacing
             </Label>
             <div className="flex items-center gap-4">
@@ -305,7 +289,7 @@ export default function DesignControls() {
             onValueChange={(v: string) => setRadius(v as 'sm' | 'md' | 'lg')}
           />
         </div>
-      </section>
+      </CanvasSection>
     </div>
   );
 }

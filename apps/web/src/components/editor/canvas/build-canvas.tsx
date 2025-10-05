@@ -15,6 +15,7 @@ import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { CanvasLayout } from './canvas-layout';
 import { SectionHeader } from './section-header';
 import { Wrench } from 'lucide-react';
+import { CanvasSection, CanvasSwitch } from './ui';
 
 function CommonHeader({ q, index }: { q: Question; index: number }) {
   return (
@@ -37,40 +38,25 @@ export function AnswerSection({ q }: { q: Question }) {
   const setOptional = useQuizDraftStore(s => s.setOptional);
   return (
     <div className="space-y-8">
-      {/* Question Settings */}
-      <section
-        aria-labelledby="question-settings-heading"
-        className="space-y-4"
+      <CanvasSection
+        title="Question settings"
+        subtitle="Choose the answer type and basic behaviors."
       >
-        <h3 id="question-settings-heading" className="text-base font-semibold">
-          Question Settings
-        </h3>
-        <div className="space-y-3">
-          {/* Question Type row */}
-          <div className="mb-4 flex items-center justify-between">
-            <Label className="text-sm font-medium">Question Type</Label>
-            <QuestionTypeSelector question={q} />
-          </div>
-
-          {/* Optional (skip) row */}
-          <SettingsSwitch
-            id={`optional-${q.id}`}
-            label="Optional"
-            title="Users can skip this question"
-            checked={!q.required}
-            onCheckedChange={checked => setOptional(q.id, checked)}
-          />
-
-          {/* Enable Hint row */}
-          <EnableHintRow q={q} />
+        <div className="mb-2 flex items-center justify-between">
+          <Label className="text-sm font-medium">Question type</Label>
+          <QuestionTypeSelector question={q} />
         </div>
-      </section>
+        <CanvasSwitch
+          id={`optional-${q.id}`}
+          label="Optional"
+          description="Users can skip this question"
+          checked={!q.required}
+          onCheckedChange={checked => setOptional(q.id, checked)}
+        />
+        <EnableHintRow q={q} />
+      </CanvasSection>
 
-      {/* Answer Settings */}
-      <section aria-labelledby="answer-settings-heading" className="space-y-4">
-        <h3 id="answer-settings-heading" className="text-base font-semibold">
-          Configure Answer
-        </h3>
+      <CanvasSection title="Configure answer">
         {(() => {
           switch (q.type) {
             case 'single':
@@ -85,7 +71,7 @@ export function AnswerSection({ q }: { q: Question }) {
               return <NumberQuestionEditor question={q} />;
           }
         })()}
-      </section>
+      </CanvasSection>
     </div>
   );
 }
