@@ -9,7 +9,7 @@ import { cn } from '@aery/ui/lib/utils';
 import { toast } from '@aery/ui/components/sonner';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { useMutation } from 'convex/react';
+import { useMutation, useAction } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import { Loader2 } from 'lucide-react';
 import { ImageCropDialog } from './image-crop-dialog';
@@ -154,6 +154,9 @@ export function QuestionMediaManager({ question }: { question: Question }) {
   const clearQuestionImages = useMutation(
     api.quizzes.mutations.clearQuestionImages
   );
+  const processImageVariants = useAction(
+    api.images.process.processImageVariants
+  );
 
   // Track user's selected mode - only derive initially, then let user control it
   const [mode, setMode] = useState<Mode>(() => deriveMode(question));
@@ -277,8 +280,15 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         // Upload processed file
         const storageId = await uploadFileToStorage(processedFile);
 
+        // Generate WebP variants on server
+        const variants = await processImageVariants({
+          storageId,
+          role: 'single',
+        });
+
+        // Update question with complete image data
         setQuestionImages(question.id, [
-          { storageId, role: 'single' as const },
+          { storageId, role: 'single' as const, variants },
         ]);
 
         const objectUrl = URL.createObjectURL(processedFile);
@@ -294,7 +304,13 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         setUploadingSlot(null);
       }
     },
-    [question.id, setQuestionImages, uploadFileToStorage, uploadingSlot]
+    [
+      question.id,
+      setQuestionImages,
+      uploadFileToStorage,
+      processImageVariants,
+      uploadingSlot,
+    ]
   );
 
   /**
@@ -339,6 +355,12 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         // Upload processed file
         const storageId = await uploadFileToStorage(processedFile);
 
+        // Generate WebP variants on server
+        const variants = await processImageVariants({
+          storageId,
+          role: 'grid',
+        });
+
         // Get existing grid images or create new array
         const currentImages =
           question.images?.filter(img => img.role === 'grid') ?? [];
@@ -351,6 +373,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
           storageId,
           role: 'grid' as const,
           slotIndex,
+          variants,
         };
 
         // Add new image and sort by slotIndex
@@ -386,6 +409,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
       question.images,
       setQuestionImages,
       uploadFileToStorage,
+      processImageVariants,
     ]
   );
 
