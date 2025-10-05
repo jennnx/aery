@@ -9,6 +9,7 @@ import {
 import { Button } from '@aery/ui/components/button';
 import { Sparkles } from 'lucide-react';
 import { CanvasLayout } from './canvas-layout';
+import { SectionHeader } from './section-header';
 
 export default function ResultsCanvas() {
   const results = useQuizDraftStore(s => s.draft?.results);
@@ -26,22 +27,14 @@ export default function ResultsCanvas() {
         className="flex h-full w-full flex-col gap-6"
         aria-label="Results prompt editor"
       >
-        <header className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-600">
-            <Sparkles className="h-3 w-3" /> Results Prompt
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-slate-900">
-              Tell Aery how to write your personalized results
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              The runtime will send this prompt, along with the
-              respondent&apos;s answers and your quiz context, to the LLM. Edit
-              any section below or reset back to the starter template at any
-              time.
-            </p>
-          </div>
-        </header>
+        <SectionHeader
+          icon={Sparkles}
+          pillLabel="Results"
+          title="Tell Aery how to write your personalized results"
+          subtitle={
+            "The runtime will send this prompt, along with the respondent's answers and your quiz context, to the LLM. Edit any section below or reset back to the starter template at any time."
+          }
+        />
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
           <span className="rounded-full bg-slate-100 px-3 py-1 font-medium">

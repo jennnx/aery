@@ -13,12 +13,22 @@ import { Input } from '@aery/ui/components/input';
 import SettingsSwitch from '@/components/common/settings-switch';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { CanvasLayout } from './canvas-layout';
+import { SectionHeader } from './section-header';
+import { Wrench } from 'lucide-react';
 
 function CommonHeader({ q, index }: { q: Question; index: number }) {
   return (
-    <div>
-      <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide">{`Question ${index + 1}`}</div>
-      <QuestionPrompt question={q} />
+    <div className="space-y-4">
+      <SectionHeader
+        icon={Wrench}
+        pillLabel="Build"
+        title="Compose your question"
+        subtitle="Set the prompt, answer type, and settings. Live preview updates on the right."
+      />
+      <div>
+        <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide">{`Question ${index + 1}`}</div>
+        <QuestionPrompt question={q} />
+      </div>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import SettingsSwitch from '@/components/common/settings-switch';
 import { LeadSettings } from '@/components/editor/settings/lead-settings';
 import { Users, Link2, Settings2 } from 'lucide-react';
 import { CanvasLayout } from './canvas-layout';
+import { SectionHeader } from './section-header';
 
 export default function LeadsCanvas() {
   const [mode, setMode] = useState<'smart' | 'custom'>('smart');
@@ -27,21 +28,14 @@ export default function LeadsCanvas() {
         className="flex h-full w-full flex-col gap-6"
         aria-label="Lead management settings"
       >
-        <header className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-600">
-            <Users className="h-3 w-3" /> Leads
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-slate-900">
-              Decide how Aery should capture and manage your leads
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Aery will automatically fill your preferred lead fields from the
-              respondent’s answers — make sure your quiz includes questions for
-              any fields you want to collect (like email).
-            </p>
-          </div>
-        </header>
+        <SectionHeader
+          icon={Users}
+          pillLabel="Leads"
+          title="Decide how Aery should capture and manage your leads"
+          subtitle={
+            'Aery will automatically fill your preferred lead fields from the respondent’s answers — make sure your quiz includes questions for any fields you want to collect (like email).'
+          }
+        />
 
         <section className="grid gap-4">
           <div className="flex items-center justify-between">

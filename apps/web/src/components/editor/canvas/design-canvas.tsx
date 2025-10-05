@@ -3,6 +3,8 @@ import DesignControls from '@/components/editor/canvas/design-controls';
 import { BuildPreview } from './build-preview';
 import type { Question } from '@aery/types';
 import { CanvasLayout } from './canvas-layout';
+import { SectionHeader } from './section-header';
+import { Palette } from 'lucide-react';
 
 export default function DesignCanvas() {
   const sampleQuestion: Question = {
@@ -26,20 +28,12 @@ export default function DesignCanvas() {
     <CanvasLayout>
       <div className="grid h-full w-full gap-6 lg:grid-cols-[minmax(0,1fr)_480px] 2xl:grid-cols-[minmax(0,1fr)_560px]">
         <section className="flex h-full flex-col overflow-hidden">
-          <header className="flex flex-col gap-2">
-            <span className="text-[0.75rem] font-semibold tracking-[0.18em] text-slate-500 uppercase">
-              Design
-            </span>
-            <div>
-              <h2 className="text-xl font-semibold text-slate-900">
-                Theme & Appearance
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Adjust colors, typography, and spacing. Live preview updates on
-                the right.
-              </p>
-            </div>
-          </header>
+          <SectionHeader
+            icon={Palette}
+            pillLabel="Design"
+            title="Theme & Appearance"
+            subtitle="Adjust colors, typography, and spacing. Live preview updates on the right."
+          />
           <div className="mt-6 flex-1 overflow-y-auto pr-1">
             <DesignControls />
           </div>
