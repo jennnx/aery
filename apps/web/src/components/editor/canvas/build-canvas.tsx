@@ -6,6 +6,7 @@ import { TextQuestionEditor } from './editor-types/text-question-editor';
 import { NumberQuestionEditor } from './editor-types/number-question-editor';
 import { BuildPreview } from './build-preview';
 import { QuestionPrompt } from './question-prompt';
+import { QuestionMediaManager } from './question-images-control';
 import { QuestionTypeSelector } from '@/components/editor/question-type-selector';
 import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
@@ -124,11 +125,11 @@ export function BuildCanvas({
       <div className="flex min-h-0 flex-1 gap-4 md:gap-6">
         {/* Main Editor (Left) */}
         <div className="mx-auto h-full max-w-sm flex-1 overflow-auto px-6 md:max-w-2xl">
-          {/* Common header now inside left editor */}
-          <div className="pb-4">
+          <div className="space-y-8 pb-8">
             <CommonHeader q={q} index={index} />
+            <QuestionMediaManager question={q} />
+            <AnswerSection q={q} />
           </div>
-          <AnswerSection q={q} />
         </div>
         {/* Preview (Right) */}
         <div className="h-full w-full max-w-[40%] flex-shrink-0">

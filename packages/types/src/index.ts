@@ -113,12 +113,24 @@ export const createDefaultResultsDraft = (): ResultsDraft => ({
 });
 
 // Questions
+const QuestionImagesSchema = z
+  .array(zid('_storage'))
+  .superRefine((value, ctx) => {
+    if (value.length !== 1 && value.length !== 4) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'images must contain either 1 or 4 items',
+      });
+    }
+  });
+
 const QuestionBaseSchema = z.object({
   id: z.string(),
   type: z.enum(['single', 'multi', 'likert', 'text', 'number']),
   prompt: z.string(),
   hintText: z.string().optional(),
   required: z.boolean(),
+  images: QuestionImagesSchema.optional(),
 });
 
 const SingleQuestionSchema = QuestionBaseSchema.extend({

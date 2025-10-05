@@ -1,4 +1,5 @@
 import type { Question } from '@aery/types';
+import type { Id } from '@aery/backend/_generated/dataModel';
 import {
   createDefaultQuestion,
   generateQuestionId,
@@ -54,6 +55,10 @@ export type QuestionsSliceActions = {
   setOptional: (questionId: string, optional: boolean) => void;
   setAllowCustomInput: (questionId: string, allow: boolean) => void;
   setHintText: (questionId: string, hintText: string | null) => void;
+  setQuestionImages: (
+    questionId: string,
+    images: Array<Id<'_storage'>> | null
+  ) => void;
   updateQuestionType: (
     questionId: string,
     target: 'single' | 'multi' | 'likert' | 'text' | 'number',
@@ -150,6 +155,19 @@ export const createQuestionsSlice = <
     setHintText: (questionId, hintText) => {
       withQuestion(questionId, q => {
         q.hintText = hintText ?? undefined;
+      });
+    },
+
+    setQuestionImages: (questionId, images) => {
+      withQuestion(questionId, q => {
+        if (images === null) {
+          delete q.images;
+          return;
+        }
+        if (images.length !== 1 && images.length !== 4) {
+          return;
+        }
+        q.images = images;
       });
     },
 
