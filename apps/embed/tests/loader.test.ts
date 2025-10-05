@@ -5,7 +5,11 @@ type ReadyState = 'loading' | 'interactive' | 'complete';
 declare global {
   interface Window {
     AeryEmbed?: {
-      mount?: (options: { el: HTMLElement; slug: string; mode?: 'inline' | 'fill' }) => void;
+      mount?: (options: {
+        el: HTMLElement;
+        slug: string;
+        mode?: 'inline' | 'fill';
+      }) => void;
       setDomainAllowlistChecker?: (
         checker: ((host: string, slug: string) => boolean) | null
       ) => void;
@@ -147,7 +151,9 @@ describe('Aery Embed Loader', () => {
     expect(iframe?.getAttribute('sandbox')).toBe(
       'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation'
     );
-    expect(iframe?.getAttribute('allow')).toBe('clipboard-write; encrypted-media;');
+    expect(iframe?.getAttribute('allow')).toBe(
+      'clipboard-write; encrypted-media;'
+    );
   });
 
   it('applies fill mode sizing rules to the iframe and container', async () => {
@@ -156,7 +162,11 @@ describe('Aery Embed Loader', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
-    window.AeryEmbed!.mount!({ el: container, slug: 'demo-fill', mode: 'fill' });
+    window.AeryEmbed!.mount!({
+      el: container,
+      slug: 'demo-fill',
+      mode: 'fill',
+    });
 
     const iframe = container.querySelector('iframe');
     expect(iframe).not.toBeNull();
@@ -215,6 +225,8 @@ describe('Aery Embed Loader', () => {
 
     const iframe = container.querySelector('iframe');
     expect(iframe).not.toBeNull();
-    expect(iframe?.src).toBe(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}auto-slug`);
+    expect(iframe?.src).toBe(
+      `${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}auto-slug`
+    );
   });
 });

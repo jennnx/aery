@@ -12,6 +12,7 @@ import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
 import SettingsSwitch from '@/components/common/settings-switch';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+import { CanvasLayout } from './canvas-layout';
 
 function CommonHeader({ q, index }: { q: Question; index: number }) {
   return (
@@ -120,22 +121,22 @@ export function BuildCanvas({
   const q = question;
 
   return (
-    <div className="flex h-full w-full flex-col gap-4 md:gap-6">
-      {/* Two-column content */}
-      <div className="flex min-h-0 flex-1 gap-4 md:gap-6">
+    <CanvasLayout>
+      <div className="flex h-full w-full gap-6">
         {/* Main Editor (Left) */}
-        <div className="mx-auto h-full max-w-sm flex-1 overflow-auto px-6 md:max-w-2xl">
-          <div className="space-y-8 pb-8">
+        <div className="mx-auto h-full max-w-sm flex-1 overflow-auto md:max-w-2xl">
+          {/* Common header now inside left editor */}
+          <div className="pb-4">
             <CommonHeader q={q} index={index} />
             <QuestionMediaManager question={q} />
             <AnswerSection q={q} />
           </div>
         </div>
         {/* Preview (Right) */}
-        <div className="h-full w-full max-w-[40%] flex-shrink-0 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="h-full w-full max-w-[40%] flex-shrink-0 rounded-xl border border-slate-200 bg-white shadow-sm lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
           <BuildPreview question={q} index={index} />
         </div>
       </div>
-    </div>
+    </CanvasLayout>
   );
 }

@@ -85,7 +85,12 @@ const THEME = {
   code: 'block rounded bg-slate-900 p-3 font-mono text-sm text-slate-100 overflow-x-auto',
 };
 
-function ToolbarButton({ onClick, icon: Icon, label, active }: ToolbarButtonProps) {
+function ToolbarButton({
+  onClick,
+  icon: Icon,
+  label,
+  active,
+}: ToolbarButtonProps) {
   return (
     <Button
       type="button"
@@ -112,26 +117,28 @@ function FormatToolbar() {
   const [isCodeBlock, setIsCodeBlock] = useState(false);
 
   useEffect(() => {
-    const unregisterUpdate = editor.registerUpdateListener(({ editorState }) => {
-      editorState.read(() => {
-        const selection = $getSelection();
-        if ($isRangeSelection(selection)) {
-          setIsBold(selection.hasFormat('bold'));
-          setIsItalic(selection.hasFormat('italic'));
-          setIsUnderline(selection.hasFormat('underline'));
-          setIsCodeInline(selection.hasFormat('code'));
+    const unregisterUpdate = editor.registerUpdateListener(
+      ({ editorState }) => {
+        editorState.read(() => {
+          const selection = $getSelection();
+          if ($isRangeSelection(selection)) {
+            setIsBold(selection.hasFormat('bold'));
+            setIsItalic(selection.hasFormat('italic'));
+            setIsUnderline(selection.hasFormat('underline'));
+            setIsCodeInline(selection.hasFormat('code'));
 
-          const top = selection.anchor.getNode().getTopLevelElementOrThrow();
-          setIsCodeBlock($isCodeNode(top));
-        } else {
-          setIsBold(false);
-          setIsItalic(false);
-          setIsUnderline(false);
-          setIsCodeInline(false);
-          setIsCodeBlock(false);
-        }
-      });
-    });
+            const top = selection.anchor.getNode().getTopLevelElementOrThrow();
+            setIsCodeBlock($isCodeNode(top));
+          } else {
+            setIsBold(false);
+            setIsItalic(false);
+            setIsUnderline(false);
+            setIsCodeInline(false);
+            setIsCodeBlock(false);
+          }
+        });
+      }
+    );
 
     const unregisterSelection = editor.registerCommand(
       SELECTION_CHANGE_COMMAND,
@@ -144,9 +151,7 @@ function FormatToolbar() {
             setIsItalic(selection.hasFormat('italic'));
             setIsUnderline(selection.hasFormat('underline'));
             setIsCodeInline(selection.hasFormat('code'));
-            const top = selection.anchor
-              .getNode()
-              .getTopLevelElementOrThrow();
+            const top = selection.anchor.getNode().getTopLevelElementOrThrow();
             setIsCodeBlock($isCodeNode(top));
           }
         });
@@ -205,17 +210,21 @@ function FormatToolbar() {
   );
 }
 
-function CharacterLimitPlugin({ maxLength = Infinity }: CharacterLimitPluginProps) {
+function CharacterLimitPlugin({
+  maxLength = Infinity,
+}: CharacterLimitPluginProps) {
   const [editor] = useLexicalComposerContext();
   const currentLengthRef = useRef(0);
 
   useEffect(() => {
-    const unregisterUpdate = editor.registerUpdateListener(({ editorState }) => {
-      editorState.read(() => {
-        const markdown = $convertToMarkdownString(TRANSFORMERS);
-        currentLengthRef.current = markdown.length;
-      });
-    });
+    const unregisterUpdate = editor.registerUpdateListener(
+      ({ editorState }) => {
+        editorState.read(() => {
+          const markdown = $convertToMarkdownString(TRANSFORMERS);
+          currentLengthRef.current = markdown.length;
+        });
+      }
+    );
 
     const exceedsLimit = (incoming: number) =>
       currentLengthRef.current + incoming > maxLength;
@@ -223,7 +232,8 @@ function CharacterLimitPlugin({ maxLength = Infinity }: CharacterLimitPluginProp
     const unregisterTyping = editor.registerCommand(
       CONTROLLED_TEXT_INSERTION_COMMAND,
       (payload: string | InputEvent) => {
-        const text = typeof payload === 'string' ? payload : payload.data ?? '';
+        const text =
+          typeof payload === 'string' ? payload : (payload.data ?? '');
         return exceedsLimit(text.length);
       },
       COMMAND_PRIORITY_HIGH
@@ -331,17 +341,31 @@ export function MarkdownEditor({
       onError(error: Error) {
         throw error;
       },
-      nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, CodeNode, LinkNode],
+      nodes: [
+        HeadingNode,
+        QuoteNode,
+        ListNode,
+        ListItemNode,
+        CodeNode,
+        LinkNode,
+      ],
     }),
     [namespace]
   );
   const placeholderElement =
-    placeholder === null || placeholder === undefined ? null : <>{placeholder}</>;
+    placeholder === null || placeholder === undefined ? null : (
+      <>{placeholder}</>
+    );
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
       <FormatToolbar />
-      <div className={cn('rounded-lg border border-slate-200 bg-white shadow-sm', className)}>
+      <div
+        className={cn(
+          'rounded-lg border border-slate-200 bg-white shadow-sm',
+          className
+        )}
+      >
         <RichTextPlugin
           contentEditable={
             <ContentEditable

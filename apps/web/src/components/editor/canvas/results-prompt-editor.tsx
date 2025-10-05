@@ -8,7 +8,11 @@ type Props = {
   maxLength?: number;
 };
 
-export default function ResultsPromptEditor({ value, onChange, maxLength }: Props) {
+export default function ResultsPromptEditor({
+  value,
+  onChange,
+  maxLength,
+}: Props) {
   return (
     <MarkdownEditor
       value={value}
@@ -18,7 +22,7 @@ export default function ResultsPromptEditor({ value, onChange, maxLength }: Prop
       contentClassName="min-h-[320px]"
       maxLength={maxLength}
       placeholder={
-        <div className="pointer-events-none select-none px-4 py-3 text-sm text-slate-400">
+        <div className="pointer-events-none px-4 py-3 text-sm text-slate-400 select-none">
           Draft the instructions the AI should follow. Supports **Markdown**:
           lists, `inline code`, ```code blocks```, and quotes.
         </div>

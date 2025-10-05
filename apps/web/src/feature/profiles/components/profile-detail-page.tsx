@@ -383,7 +383,7 @@ export default function ProfileDetailPage() {
                       contentClassName="min-h-[280px]"
                       className="border-none bg-transparent shadow-none"
                       placeholder={
-                        <div className="pointer-events-none select-none px-4 py-3 text-sm text-slate-400">
+                        <div className="pointer-events-none px-4 py-3 text-sm text-slate-400 select-none">
                           Capture the highlights, structure with headings, and
                           use lists for clarity.
                         </div>

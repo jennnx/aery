@@ -17,7 +17,7 @@ export default function Canvas() {
 
   return (
     <Card className="flex flex-1 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
-      <div className="flex flex-1 items-start overflow-auto p-6 md:py-12">
+      <div className="flex flex-1 items-start overflow-hidden py-6 md:py-12">
         {isLeads ? (
           <LeadsCanvas />
         ) : isDesign ? (
@@ -34,7 +34,7 @@ export default function Canvas() {
             index={selected.index}
           />
         ) : (
-          <div className="text-sm text-gray-500">
+          <div className="px-8 text-sm text-gray-500">
             Select a question to preview.
           </div>
         )}

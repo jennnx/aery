@@ -57,7 +57,7 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
             <div className="px-4 py-4 sm:px-6">{children}</div>
           ) : null}
           {showAeryWatermark ? (
-            <div className="flex justify-center border-t border-white/20 bg-gradient-to-b from-transparent to-black/5 px-4 py-3 sm:px-8">
+            <div className="flex justify-center border-t border-white/20 px-4 pb-6 sm:px-8">
               <a
                 href="https://tryaery.com"
                 target="_blank"

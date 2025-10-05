@@ -19,6 +19,7 @@ import {
 } from '@aery/types';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import type { Id } from '@aery/backend/_generated/dataModel';
+import { CanvasLayout } from './canvas-layout';
 
 const isStorageId = (value: unknown): value is Id<'_storage'> =>
   typeof value === 'string';
@@ -236,9 +237,9 @@ export function WelcomeCanvas() {
   const effectiveImageUrl = localPreview ?? welcomeImageUrl ?? null;
 
   return (
-    <div className="flex h-full w-full flex-col gap-4 md:gap-6">
-      <div className="flex min-h-0 flex-1 gap-4 md:gap-6">
-        <div className="mx-auto h-full w-full max-w-2xl flex-1 overflow-auto px-6">
+    <CanvasLayout>
+      <div className="flex h-full w-full gap-6">
+        <div className="mx-auto h-full w-full max-w-2xl flex-1 overflow-auto">
           <section className="space-y-4">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
@@ -384,6 +385,6 @@ export function WelcomeCanvas() {
           )}
         </div>
       </div>
-    </div>
+    </CanvasLayout>
   );
 }
