@@ -542,7 +542,11 @@ export function QuestionMediaManager({ question }: { question: Question }) {
                     const next: Question['images'] = existing
                       .filter(img => img.slotIndex !== index)
                       .sort((a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0));
-                    setQuestionImages(question.id, next ?? null);
+                    // Send null when array is empty to avoid Zod validation error
+                    setQuestionImages(
+                      question.id,
+                      next.length === 0 ? null : next
+                    );
                     setLocalPreviews(prev => {
                       if (prev[index]) revokeUrl(prev[index]);
                       const p = { ...prev };

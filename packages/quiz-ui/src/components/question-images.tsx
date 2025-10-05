@@ -22,8 +22,8 @@ export function QuestionImages({ images }: QuestionImagesProps) {
     return (
       <img
         className="h-auto max-h-[30svh] w-full rounded-xl object-contain"
-        src={medium}
-        srcSet={`${medium} 640w, ${large} 1080w`}
+        src={`/_image?u=${encodeURIComponent(medium)}`}
+        srcSet={`/_image?u=${encodeURIComponent(medium)} 640w, /_image?u=${encodeURIComponent(large)} 1080w`}
         sizes="(min-width: 720px) 538px, 80vw"
         alt=""
         loading="lazy"
@@ -57,8 +57,8 @@ export function QuestionImages({ images }: QuestionImagesProps) {
                 <img
                   key={index}
                   className="aspect-square w-full rounded-md border border-slate-200/60 object-cover shadow-sm"
-                  src={medium}
-                  srcSet={`${medium} 320w, ${large} 560w`}
+                  src={`/_image?u=${encodeURIComponent(medium)}`}
+                  srcSet={`/_image?u=${encodeURIComponent(medium)} 320w, /_image?u=${encodeURIComponent(large)} 560w`}
                   sizes="(min-width: 720px) 267px, calc((80vw - 4px)/2)"
                   alt=""
                   loading="lazy"
