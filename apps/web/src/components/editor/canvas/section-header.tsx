@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { cn } from '@aery/ui/lib/utils';
 
-type IconComponent = (props: { className?: string }) => JSX.Element;
+type IconComponent = ComponentType<{ className?: string }>;
 
 interface SectionHeaderProps {
   icon: IconComponent;

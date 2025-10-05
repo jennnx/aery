@@ -161,6 +161,54 @@ export function QuestionComposer(props: QuestionComposerProps) {
 
   const messageId = React.useId();
 
+  // Keyboard shortcuts: when freeform input is NOT allowed for single/multi,
+  // let users press A, B, C... to select. Auto-submit for single.
+  React.useEffect(() => {
+    if (disabled || model.preview) return;
+    const isChoice = model.kind === 'single' || model.kind === 'multi';
+    const allowShortcuts = isChoice && !shouldAllowTyping;
+    if (!allowShortcuts) return;
+    const opts = model.options ?? [];
+    const letterToIndex: Record<string, number> = {};
+    for (let i = 0; i < opts.length; i++) {
+      const letter = letterForIndex(i).toUpperCase();
+      const key = letter.charAt(0);
+      if (!(key in letterToIndex)) letterToIndex[key] = i;
+    }
+    const handler = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName.toLowerCase();
+        const typing =
+          tag === 'input' || tag === 'textarea' || target.isContentEditable;
+        if (typing) return;
+      }
+      const idx = letterToIndex[e.key.toUpperCase()];
+      if (idx === undefined) return;
+      const opt = opts[idx];
+      if (!opt) return;
+      e.preventDefault();
+      const chosen: ChatOption = { id: opt.id, label: opt.label } as ChatOption;
+      if (model.kind === 'single') {
+        onPick?.(chosen);
+        onSubmit?.();
+      } else {
+        onToggle?.(chosen);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [
+    disabled,
+    model.preview,
+    model.kind,
+    model.options,
+    shouldAllowTyping,
+    onPick,
+    onToggle,
+    onSubmit,
+  ]);
+
   const createEnterSubmitKeyDown =
     (isDisabled: boolean, submit?: () => void) =>
     (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -177,6 +225,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const handlePick = (opt: ChatOption) => {
       if (disabled) return;
       onPick?.(opt);
+      if (!model.preview) onSubmit?.();
     };
     const handleInput = inputReadOnly
       ? () => {}
@@ -197,18 +246,20 @@ export function QuestionComposer(props: QuestionComposerProps) {
           selectedIds={selectedIds}
           messageId={messageId}
         />
-        <AnswerInput
-          value={inputValue ?? ''}
-          placeholder={model.input?.placeholder}
-          type={model.input?.type}
-          min={model.input?.min}
-          max={model.input?.max}
-          step={model.input?.step}
-          readOnly={inputReadOnly}
-          onChange={handleInput}
-          onKeyDown={onKeyDown}
-          describedById={model.hint ? hintId : undefined}
-        />
+        {shouldAllowTyping ? (
+          <AnswerInput
+            value={inputValue ?? ''}
+            placeholder={model.input?.placeholder}
+            type={model.input?.type}
+            min={model.input?.min}
+            max={model.input?.max}
+            step={model.input?.step}
+            readOnly={inputReadOnly}
+            onChange={handleInput}
+            onKeyDown={onKeyDown}
+            describedById={model.hint ? hintId : undefined}
+          />
+        ) : null}
         <SkipAndSendRow
           showSkip
           canSkip={model.canSkip}
@@ -248,18 +299,20 @@ export function QuestionComposer(props: QuestionComposerProps) {
           orientation="grid"
           messageId={messageId}
         />
-        <AnswerInput
-          value={inputValue ?? ''}
-          placeholder={model.input?.placeholder}
-          type={model.input?.type}
-          min={model.input?.min}
-          max={model.input?.max}
-          step={model.input?.step}
-          readOnly={inputReadOnly}
-          onChange={handleInput}
-          onKeyDown={onKeyDown}
-          describedById={model.hint ? hintId : undefined}
-        />
+        {shouldAllowTyping ? (
+          <AnswerInput
+            value={inputValue ?? ''}
+            placeholder={model.input?.placeholder}
+            type={model.input?.type}
+            min={model.input?.min}
+            max={model.input?.max}
+            step={model.input?.step}
+            readOnly={inputReadOnly}
+            onChange={handleInput}
+            onKeyDown={onKeyDown}
+            describedById={model.hint ? hintId : undefined}
+          />
+        ) : null}
         <SkipAndSendRow
           showSkip={false}
           canSkip={false}
@@ -274,23 +327,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
   };
 
   const renderLikert = () => {
-    const handleInput = inputReadOnly
-      ? () => {}
-      : (e: React.ChangeEvent<HTMLInputElement>) => {
-          const next = e.target.value;
-          onInputChange?.(next);
-        };
-    const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
-    const inputText = (inputValue ?? '').trim();
-    const num = Number(inputText);
-    const hasNum = inputText.length > 0 && Number.isFinite(num);
-    const minBound = model.input?.min;
-    const maxBound = model.input?.max;
-    const within =
-      hasNum &&
-      (minBound === undefined || num >= minBound) &&
-      (maxBound === undefined || num <= maxBound);
-    const canSubmitLocal = within || model.canSkip;
+    const canSubmitLocal = true; // auto-submit on click; keep skip enabled
     const min = model.scale?.min ?? 1;
     const max = model.scale?.max ?? 5;
     const left = model.scale?.leftLabel ?? 'Left';
@@ -308,14 +345,23 @@ export function QuestionComposer(props: QuestionComposerProps) {
         <div className="bg-card rounded-md border border-[var(--border)] p-5 shadow-sm">
           <div className="text-foreground/80 flex items-center justify-between gap-2 text-sm">
             {values.map(v => (
-              <div key={v} className="flex flex-1 flex-col items-center gap-3">
-                <div className="bg-background text-foreground/70 flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-xs font-medium">
+              <button
+                key={v}
+                type="button"
+                className="flex flex-1 flex-col items-center gap-3"
+                onClick={() => {
+                  if (disabled) return;
+                  onInputChange?.(String(v));
+                  if (!model.preview) onSubmit?.();
+                }}
+              >
+                <div className="bg-background text-foreground/70 flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-xs font-medium hover:border-[var(--chat-accent)]">
                   {v}
                 </div>
                 {values.length <= 7 ? (
                   <div className="h-1 w-full rounded-sm bg-[var(--border)]/70" />
                 ) : null}
-              </div>
+              </button>
             ))}
           </div>
           <div className="text-foreground/60 mt-3 flex justify-between text-[0.85rem]">
@@ -323,18 +369,6 @@ export function QuestionComposer(props: QuestionComposerProps) {
             <span>{right}</span>
           </div>
         </div>
-        <AnswerInput
-          value={inputValue ?? ''}
-          placeholder={model.input?.placeholder}
-          type={model.input?.type}
-          min={model.input?.min}
-          max={model.input?.max}
-          step={model.input?.step}
-          readOnly={inputReadOnly}
-          onChange={handleInput}
-          onKeyDown={onKeyDown}
-          describedById={model.hint ? hintId : undefined}
-        />
         <SkipAndSendRow
           showSkip
           canSkip={model.canSkip}

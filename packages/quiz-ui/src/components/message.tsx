@@ -51,13 +51,7 @@ export const AssistantMessage: React.FC<
   assistantLogoSrc,
   avatarLayoutId,
 }) => {
-  const avatarProps = {
-    alt: 'Assistant avatar',
-    src: assistantLogoSrc ?? '/aery_logo.webp',
-    className: 'h-9 w-auto drop-shadow-sm',
-    'aria-hidden': 'true' as const,
-    draggable: 'false' as const,
-  };
+  const hasAvatar = Boolean(assistantLogoSrc);
 
   return (
     <MessageComponent
@@ -68,11 +62,26 @@ export const AssistantMessage: React.FC<
         messageClassName
       )}
     >
-      {avatarLayoutId ? (
-        <motion.img {...avatarProps} layoutId={avatarLayoutId} />
-      ) : (
-        <img {...avatarProps} />
-      )}
+      {hasAvatar ? (
+        avatarLayoutId ? (
+          <motion.img
+            alt=""
+            src={assistantLogoSrc}
+            className="h-9 w-auto drop-shadow-sm"
+            aria-hidden="true"
+            draggable="false"
+            layoutId={avatarLayoutId}
+          />
+        ) : (
+          <img
+            alt=""
+            src={assistantLogoSrc}
+            className="h-9 w-auto drop-shadow-sm"
+            aria-hidden="true"
+            draggable="false"
+          />
+        )
+      ) : null}
       <MessageContent
         className={cn(
           'bg-card w-full rounded-md border border-[var(--border)] px-3 py-2 text-[0.95rem] leading-relaxed shadow-sm',

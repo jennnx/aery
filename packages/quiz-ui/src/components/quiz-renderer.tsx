@@ -88,43 +88,36 @@ export function QuizRenderer({
             </div>
           </div>
         ) : null}
-        {messages?.length && messages.length > 0 ? (
-          <div className="flex min-h-0 flex-1 flex-col gap-6">
-            {messages?.map(message => {
-              if (message.role === 'assistant') {
-                return (
-                  <AssistantMessage
-                    key={message.id}
-                    message={message.content}
-                    assistantLogoSrc={
-                      message.assistantLogoSrc !== undefined
-                        ? message.assistantLogoSrc
-                        : logoUrl
-                    }
-                    messageClassName={message.messageClassName}
-                    messageContentClassName={message.messageContentClassName}
-                  />
-                );
-              }
+        <div className="flex min-h-0 flex-1 flex-col gap-6">
+          {messages?.map(message => {
+            if (message.role === 'assistant') {
               return (
-                <UserMessage
+                <AssistantMessage
                   key={message.id}
                   message={message.content}
+                  assistantLogoSrc={
+                    message.assistantLogoSrc !== undefined
+                      ? message.assistantLogoSrc
+                      : logoUrl
+                  }
                   messageClassName={message.messageClassName}
                   messageContentClassName={message.messageContentClassName}
                 />
               );
-            })}
-          </div>
-        ) : null}
-        {composer ? (
-          <div className="flex-none">
-            <QuestionComposer {...composer} />
-          </div>
-        ) : null}
+            }
+            return (
+              <UserMessage
+                key={message.id}
+                message={message.content}
+                messageClassName={message.messageClassName}
+                messageContentClassName={message.messageContentClassName}
+              />
+            );
+          })}
+        </div>
       </div>
     );
-  }, [composer, messages, logoUrl, progress]);
+  }, [messages, logoUrl, progress]);
 
   const { contentClassName: surfaceContentClassNameProp, ...surfaceRest } =
     surfaceProps ?? {};
@@ -141,6 +134,11 @@ export function QuizRenderer({
         contentClassName={mergedSurfaceContentClassName}
         content={surfaceContent}
       >
+        {composer ? (
+          <div className="flex-none">
+            <QuestionComposer {...composer} />
+          </div>
+        ) : null}
         {footerSlot}
       </QuizSurface>
     </QuizThemeProvider>

@@ -43,15 +43,27 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
       >
         <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
           {content ? (
-            <div
-              className={cn(
-                'flex flex-1 flex-col px-4 py-6 sm:px-8 sm:py-10',
-                scrollContent ? 'overflow-y-auto' : undefined,
-                contentClassName
-              )}
-            >
-              {content}
-            </div>
+            scrollContent ? (
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <div
+                  className={cn(
+                    'flex min-h-full flex-col px-4 py-6 sm:px-8 sm:py-10',
+                    contentClassName
+                  )}
+                >
+                  {content}
+                </div>
+              </div>
+            ) : (
+              <div
+                className={cn(
+                  'flex flex-1 flex-col px-4 py-6 sm:px-8 sm:py-10',
+                  contentClassName
+                )}
+              >
+                {content}
+              </div>
+            )
           ) : null}
           {children ? (
             <div className="px-4 py-4 sm:px-6">{children}</div>

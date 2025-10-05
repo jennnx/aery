@@ -33,13 +33,25 @@ export function CanvasSelect<T extends string | number = string>({
           <div className="text-xs text-slate-500">{description}</div>
         ) : null}
       </div>
-      <Select
+      <Select.Root
         value={String(value)}
-        placeholder={placeholder}
-        options={options.map(o => ({ value: String(o.value), label: o.label }))}
         onValueChange={v => onValueChange(v as unknown as T)}
         disabled={disabled}
-      />
+      >
+        <Select.Trigger />
+        <Select.Content>
+          {placeholder ? (
+            <Select.Item value="" disabled>
+              {placeholder}
+            </Select.Item>
+          ) : null}
+          {options.map(o => (
+            <Select.Item key={String(o.value)} value={String(o.value)}>
+              {o.label}
+            </Select.Item>
+          ))}
+        </Select.Content>
+      </Select.Root>
     </div>
   );
 }
