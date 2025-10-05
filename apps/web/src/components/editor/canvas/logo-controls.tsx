@@ -86,7 +86,7 @@ export function LogoControls() {
         };
         setStatePatch({ C: nextC });
         toast.success('Logo uploaded successfully!');
-      } catch (err) {
+      } catch {
         setError('Upload failed. Please try again.');
         toast.error('Upload failed. Please try again.');
       } finally {

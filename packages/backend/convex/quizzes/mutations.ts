@@ -391,6 +391,59 @@ export const clearQuizLogo = mutation({
     return null;
   },
 });
+
+// Clear question images and delete the underlying blobs from storage
+export const clearQuestionImages = mutation({
+  args: {
+    quizId: v.id('quizzes'),
+    questionId: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
+
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    if (!draft) return null;
+
+    const payload = QuizDraftPayloadSchema.parse(draft.payload);
+    const questionIndex = payload.Q.findIndex(q => q.id === args.questionId);
+
+    if (questionIndex === -1) return null;
+
+    const question = payload.Q[questionIndex];
+    if (!question) return null;
+
+    const storageIds = question.images ?? [];
+
+    // Clear images from question
+    const nextQ = [...payload.Q];
+    const nextQuestion = { ...nextQ[questionIndex]! };
+    delete nextQuestion.images;
+    nextQ[questionIndex] = nextQuestion;
+
+    await ctx.db.patch(draft._id, {
+      payload: { ...payload, Q: nextQ },
+      updatedAt: Date.now(),
+      updatedBy: user.workosUserId,
+    });
+
+    // Best-effort cleanup of storage blobs
+    for (const storageId of storageIds) {
+      try {
+        await ctx.storage.delete(storageId);
+      } catch {
+        // best-effort cleanup - file may already be deleted or not exist
+      }
+    }
+
+    return null;
+  },
+});
 // Publish Draft -> Release, validate strictly, reject if identical to previous release
 //
 export const publishDraft = zMutation({
