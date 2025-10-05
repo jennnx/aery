@@ -1,8 +1,7 @@
 import { Card } from '@aery/ui/components/card';
 import { Button } from '@aery/ui/components/button';
 import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
-import { Avatar, AvatarFallback } from '@aery/ui/components/avatar';
-import { Eye, Upload, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Eye, Upload, ChevronRight, ArrowLeft, Check } from 'lucide-react';
 import { useEditorStore } from '@/hooks/use-editor-store';
 import SaveStatus from '@/components/editor/save-status';
 import { Link } from 'react-router';
@@ -12,6 +11,7 @@ import { useMutation, useQuery } from 'convex/react';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { EditQuizModal } from './edit-quiz-modal';
 import { useState } from 'react';
+import { UserMenu } from '@/components/user-menu';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;
@@ -27,7 +27,7 @@ export default function TopFloatingBar({
   const activeTab = useEditorStore(s => s.activeTab);
   const setActiveTab = useEditorStore(s => s.setActiveTab);
   const quizId = useQuizId();
-  const businessProfile = useAuthState().activeBusinessProfile;
+  const { activeBusinessProfile } = useAuthState();
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
   const updateQuizTitleMutation = useMutation(
     api.quizzes.mutations.updateQuizTitle
@@ -67,7 +67,7 @@ export default function TopFloatingBar({
                 size="sm"
                 className="h-auto p-0 text-sm text-gray-600 hover:text-gray-900"
               >
-                {businessProfile?.name ?? 'Your Business'}
+                {activeBusinessProfile?.name ?? 'Your Business'}
               </Button>
               <ChevronRight className="h-3 w-3 text-gray-400" />
               <span
@@ -136,16 +136,16 @@ export default function TopFloatingBar({
               size="sm"
               onClick={onPublishClick}
               disabled={publishDisabled}
-              variant={isPublished ? 'secondary' : 'default'}
+              variant={'default'}
             >
-              <Upload className="h-4 w-4" />
+              {isPublished ? (
+                <Check className="h-4 w-4" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
               {isPublished ? 'Published' : 'Publish'}
             </Button>
-            <Avatar className="h-8 w-8">
-              <AvatarFallback className="bg-primary text-primary-foreground">
-                JD
-              </AvatarFallback>
-            </Avatar>
+            <UserMenu triggerClassName="h-8 w-8" />
           </div>
         </Card>
       </div>
