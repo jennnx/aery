@@ -10,6 +10,7 @@ import {
 } from '@aery/quiz-ui/components/quiz-renderer';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
+import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import {
   DEFAULT_QUIZ_THEME,
   isQuestionSkippable,
@@ -30,15 +31,21 @@ function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
     id: `assistant-${question.id}`,
     role: 'assistant',
     content: (
-      <div className="space-y-1">
-        <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
-          {question.prompt}
-        </p>
-        {question.hintText ? (
-          <p className="text-foreground/70 text-sm leading-relaxed">
-            {question.hintText}
+      <div className="space-y-4">
+        {/* Question text */}
+        <div className="space-y-1">
+          <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
+            {question.prompt}
           </p>
-        ) : null}
+          {question.hintText ? (
+            <p className="text-foreground/70 text-sm leading-relaxed">
+              {question.hintText}
+            </p>
+          ) : null}
+        </div>
+
+        {/* Question images */}
+        <QuestionImages images={question.images} />
       </div>
     ),
   };

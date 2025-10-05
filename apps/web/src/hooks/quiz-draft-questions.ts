@@ -163,10 +163,29 @@ export const createQuestionsSlice = <
           delete q.images;
           return;
         }
-        if (images.length !== 1 && images.length !== 4) {
+
+        if (images.length === 0) {
+          delete q.images;
           return;
         }
-        q.images = images;
+
+        const role = images[0]?.role;
+
+        if (role === 'single') {
+          if (images.length !== 1) return;
+          q.images = images;
+          return;
+        }
+
+        if (role === 'grid') {
+          // Allow partial 1-4 images for grid, tracked by slotIndex
+          const valid = images.filter(img => img.role === 'grid');
+          if (valid.length < 1 || valid.length > 4) return;
+          // sort by slotIndex for consistency
+          valid.sort((a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0));
+          q.images = valid as unknown as Array<ImageVariant>;
+          return;
+        }
       });
     },
 

@@ -11,7 +11,7 @@ import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { useMutation, useAction } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import { Loader2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { ImageCropDialog } from './image-crop-dialog';
 import { processImageForUpload } from '@/lib/image-processing';
 
@@ -44,6 +44,7 @@ function ImageSlot({
   label,
   existingUrl,
   localPreview,
+  onRemove,
   onUpload,
   disabled,
   uploading,
@@ -53,6 +54,7 @@ function ImageSlot({
   label: string;
   existingUrl: string | null;
   localPreview: string | null;
+  onRemove?: () => void;
   onUpload: (file: File) => Promise<void>;
   disabled?: boolean;
   uploading?: boolean;
@@ -130,6 +132,22 @@ function ImageSlot({
             </span>
           </div>
         )}
+        {displayUrl && onRemove ? (
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation();
+              onRemove();
+            }}
+            className={cn(
+              'absolute top-2 right-2 hidden rounded-full bg-black/30 p-1 text-white shadow-sm transition group-hover:flex',
+              'cursor-pointer hover:bg-black/70'
+            )}
+            aria-label="Remove image"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        ) : null}
         {uploading && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40">
             <Loader2 className="h-6 w-6 animate-spin text-white" />
@@ -498,21 +516,11 @@ export function QuestionMediaManager({ question }: { question: Question }) {
               label="Featured image"
               existingUrl={singleUrl ?? null}
               localPreview={localPreviews[0] ?? null}
+              onRemove={onClearSingle}
               onUpload={handleUploadSingle}
               uploading={uploadingSlot === 0}
             />
-            {question.images?.length === 1 ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-slate-600 hover:text-slate-900"
-                onClick={onClearSingle}
-                disabled={uploadingSlot !== null}
-              >
-                Remove image
-              </Button>
-            ) : null}
+            {/* remove button now inline as hover 'x' */}
           </div>
         ) : null}
 
@@ -526,6 +534,22 @@ export function QuestionMediaManager({ question }: { question: Question }) {
                   label={`Image ${index + 1}`}
                   existingUrl={gridUrls[index] ?? null}
                   localPreview={localPreviews[index] ?? null}
+                  onRemove={async () => {
+                    // remove only this slot
+                    const existing = (question.images ?? []).filter(
+                      img => img.role === 'grid'
+                    );
+                    const next: Question['images'] = existing
+                      .filter(img => img.slotIndex !== index)
+                      .sort((a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0));
+                    setQuestionImages(question.id, next ?? null);
+                    setLocalPreviews(prev => {
+                      if (prev[index]) revokeUrl(prev[index]);
+                      const p = { ...prev };
+                      delete p[index];
+                      return p;
+                    });
+                  }}
                   onUpload={file => handleUploadGrid(file, index)}
                   uploading={uploadingSlot === index}
                   disabled={uploadingSlot !== null && uploadingSlot !== index}
@@ -533,7 +557,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
                 />
               ))}
             </div>
-            {question.images?.length === 4 ? (
+            {question.images?.some(img => img.role === 'grid') ? (
               <Button
                 type="button"
                 variant="ghost"

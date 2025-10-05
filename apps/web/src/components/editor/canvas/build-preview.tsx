@@ -5,6 +5,7 @@ import {
   QuizRenderer,
   type QuizChatMessage,
 } from '@aery/quiz-ui/components/quiz-renderer';
+import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { DEFAULT_QUIZ_THEME } from '@aery/types';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
@@ -44,15 +45,21 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
         id: `assistant-${question.id}`,
         role: 'assistant',
         content: (
-          <div className="space-y-1">
-            <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
-              {question.prompt}
-            </p>
-            {question.hintText ? (
-              <p className="text-foreground/70 text-sm leading-relaxed">
-                {question.hintText}
+          <div className="space-y-4">
+            {/* Question text */}
+            <div className="space-y-1">
+              <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
+                {question.prompt}
               </p>
-            ) : null}
+              {question.hintText ? (
+                <p className="text-foreground/70 text-sm leading-relaxed">
+                  {question.hintText}
+                </p>
+              ) : null}
+            </div>
+
+            {/* Question images */}
+            <QuestionImages images={question.images} />
           </div>
         ),
       },
