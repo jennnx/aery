@@ -418,7 +418,7 @@ export const clearQuestionImages = mutation({
     const question = payload.Q[questionIndex];
     if (!question) return null;
 
-    const storageIds = question.images ?? [];
+    const storageIds = question.images?.map(img => img.storageId) ?? [];
 
     // Clear images from question
     const nextQ = [...payload.Q];

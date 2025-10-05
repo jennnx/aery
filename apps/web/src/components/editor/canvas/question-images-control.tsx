@@ -167,19 +167,29 @@ export function QuestionMediaManager({ question }: { question: Question }) {
   }, [localPreviews]);
 
   const singleUrl = useStorageUrl(
-    question.images?.length === 1 ? (question.images[0] ?? null) : null
+    question.images?.length === 1
+      ? (question.images[0]?.storageId ?? null)
+      : null
   );
   const gridUrl0 = useStorageUrl(
-    question.images?.length === 4 ? (question.images[0] ?? null) : null
+    question.images?.length === 4
+      ? (question.images[0]?.storageId ?? null)
+      : null
   );
   const gridUrl1 = useStorageUrl(
-    question.images?.length === 4 ? (question.images[1] ?? null) : null
+    question.images?.length === 4
+      ? (question.images[1]?.storageId ?? null)
+      : null
   );
   const gridUrl2 = useStorageUrl(
-    question.images?.length === 4 ? (question.images[2] ?? null) : null
+    question.images?.length === 4
+      ? (question.images[2]?.storageId ?? null)
+      : null
   );
   const gridUrl3 = useStorageUrl(
-    question.images?.length === 4 ? (question.images[3] ?? null) : null
+    question.images?.length === 4
+      ? (question.images[3]?.storageId ?? null)
+      : null
   );
   const gridUrls = [gridUrl0, gridUrl1, gridUrl2, gridUrl3];
 
@@ -237,7 +247,9 @@ export function QuestionMediaManager({ question }: { question: Question }) {
           throw new Error('Upload succeeded but no storageId returned');
         }
 
-        setQuestionImages(question.id, [storageId]);
+        setQuestionImages(question.id, [
+          { storageId, role: 'single' as const },
+        ]);
 
         const objectUrl = URL.createObjectURL(file);
         setLocalPreviews(prev => {
@@ -279,14 +291,17 @@ export function QuestionMediaManager({ question }: { question: Question }) {
             ? question.images
             : [null, null, null, null];
         const nextImages = [...currentImages];
-        nextImages[slotIndex] = storageId;
+        nextImages[slotIndex] = { storageId, role: 'grid' as const };
 
-        if (nextImages.every(id => id !== null)) {
-          setQuestionImages(question.id, nextImages as Array<Id<'_storage'>>);
+        if (nextImages.every(img => img !== null)) {
+          setQuestionImages(
+            question.id,
+            nextImages.filter(img => img !== null)
+          );
         } else {
           setQuestionImages(
             question.id,
-            nextImages as Array<Id<'_storage'> | null> as Array<Id<'_storage'>>
+            nextImages.filter(img => img !== null)
           );
         }
 

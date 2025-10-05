@@ -84,8 +84,7 @@ export const AssistantMessage: React.FC<
       ) : null}
       <MessageContent
         className={cn(
-          'bg-card w-full rounded-md border border-[var(--border)] px-3 py-2 text-[0.95rem] leading-relaxed shadow-sm',
-          'sm:px-3.5 sm:py-2.5',
+          'w-full text-[0.95rem] leading-relaxed',
           '[&_div]:font-medium [&_p]:font-medium [&_span]:font-medium [&>*]:font-medium',
           messageContentClassName
         )}

@@ -1,5 +1,4 @@
-import type { Question } from '@aery/types';
-import type { Id } from '@aery/backend/_generated/dataModel';
+import type { Question, ImageVariant } from '@aery/types';
 import {
   createDefaultQuestion,
   generateQuestionId,
@@ -57,7 +56,7 @@ export type QuestionsSliceActions = {
   setHintText: (questionId: string, hintText: string | null) => void;
   setQuestionImages: (
     questionId: string,
-    images: Array<Id<'_storage'>> | null
+    images: Array<ImageVariant> | null
   ) => void;
   updateQuestionType: (
     questionId: string,

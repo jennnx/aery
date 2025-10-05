@@ -113,13 +113,66 @@ export const createDefaultResultsDraft = (): ResultsDraft => ({
 });
 
 // Questions
+// Image variant schema - stores processed WebP variants
+const ImageVariantSchema = z.object({
+  storageId: zid('_storage'), // Original uploaded file
+  role: z.enum(['single', 'grid']), // Context of the image
+  slotIndex: z.number().int().min(0).max(3).optional(), // For grid: which slot (0-3)
+  variants: z
+    .object({
+      medium: z.string(), // URL to medium-sized WebP
+      large: z.string(), // URL to large-sized WebP
+    })
+    .optional(), // Optional until server-side processing completes
+});
+
 const QuestionImagesSchema = z
-  .array(zid('_storage'))
+  .array(ImageVariantSchema)
   .superRefine((value, ctx) => {
-    if (value.length !== 1 && value.length !== 4) {
+    if (value.length === 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'images must contain either 1 or 4 items',
+        message: 'images array cannot be empty',
+      });
+      return;
+    }
+
+    const firstRole = value[0]?.role;
+
+    // Cannot mix single and grid images
+    if (value.some(img => img.role !== firstRole)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'cannot mix single and grid images',
+      });
+    }
+
+    // Single images: must have exactly 1 item
+    if (firstRole === 'single' && value.length !== 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'single images must have exactly 1 item',
+      });
+    }
+
+    // Grid images: can have 1-4 items, each must have a slotIndex
+    if (firstRole === 'grid') {
+      if (value.length > 4) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'grid images cannot exceed 4 items',
+        });
+      }
+
+      // All grid images must have a slotIndex
+      value.forEach((img, idx) => {
+        if (img.slotIndex === undefined) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [idx, 'slotIndex'],
+            message: 'grid images must have a slotIndex',
+          });
+        }
       });
     }
   });
@@ -336,6 +389,7 @@ export const QuestionSchema = z.union([
   NumberQuestionSchema,
 ]);
 export type Question = z.infer<typeof QuestionSchema>;
+export type ImageVariant = z.infer<typeof ImageVariantSchema>;
 
 // Config (C)
 export const LeadSchema = z
