@@ -104,6 +104,11 @@ export const handle = internalAction({
             const priceId = sub.items.data[0]?.price?.id ?? null;
             const planFromPrice: PlanTier | null =
               resolvePlanFromPriceId(priceId);
+            const interval =
+              (sub.items.data[0]?.price?.recurring?.interval as
+                | 'month'
+                | 'year'
+                | undefined) ?? 'month';
             const currentPeriodStart = sub.current_period_start * 1000;
             const currentPeriodEnd = sub.current_period_end * 1000;
             const cancelAtPeriodEnd = Boolean(sub.cancel_at_period_end);
@@ -116,6 +121,7 @@ export const handle = internalAction({
                 planTier: (planFromMetadata ??
                   planFromPrice ??
                   'pro') as PlanTier,
+                billingInterval: interval,
                 currentPeriodStart,
                 currentPeriodEnd,
                 cancelAtPeriodEnd,
@@ -142,6 +148,11 @@ export const handle = internalAction({
           const priceId = sub.items.data[0]?.price?.id ?? null;
           const planFromPrice: PlanTier | null =
             resolvePlanFromPriceId(priceId);
+          const interval =
+            (sub.items.data[0]?.price?.recurring?.interval as
+              | 'month'
+              | 'year'
+              | undefined) ?? 'month';
           await ctx.runMutation(
             internal.billing.mutations.setSubscriptionState,
             {
@@ -149,6 +160,7 @@ export const handle = internalAction({
               stripeSubscriptionId: sub.id,
               status: sub.status as SubscriptionStatus,
               planTier: (planFromPrice ?? 'pro') as PlanTier,
+              billingInterval: interval,
               currentPeriodStart,
               currentPeriodEnd,
               cancelAtPeriodEnd,

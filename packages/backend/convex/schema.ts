@@ -26,6 +26,7 @@ export default defineSchema({
         v.literal('unpaid')
       )
     ),
+    billingInterval: v.optional(v.union(v.literal('month'), v.literal('year'))),
     currentPeriodStart: v.optional(v.number()),
     currentPeriodEnd: v.optional(v.number()),
     cancelAtPeriodEnd: v.optional(v.boolean()),

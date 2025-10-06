@@ -3,6 +3,7 @@ import type { QueryCtx } from '../_generated/server';
 import { v } from 'convex/values';
 import { requireAuth } from '../users/utils';
 import { getPlanUsageForUser } from './usage';
+import { PLAN_POLICIES } from './policies';
 
 export const billingState = query({
   args: {},
@@ -25,6 +26,7 @@ export const billingState = query({
         v.literal('unpaid'),
         v.null()
       ),
+      billingInterval: v.union(v.literal('month'), v.literal('year'), v.null()),
     })
   ),
   handler: async (ctx: QueryCtx) => {
@@ -43,6 +45,8 @@ export const billingState = query({
           | 'canceled'
           | 'unpaid'
           | null) ?? null,
+      billingInterval:
+        (userDoc.billingInterval as 'month' | 'year' | null) ?? null,
     };
   },
 });
@@ -58,6 +62,26 @@ export const planUsage = query({
     );
 
     return usage;
+  },
+});
+
+export const promotionalPricing = query({
+  args: {},
+  handler: async ctx => {
+    const user = await requireAuth(ctx);
+    const userDoc = await ctx.db.get(user.convexUserId);
+    if (!userDoc) return null;
+
+    return {
+      currentPlanTier: userDoc.planTier,
+      billingInterval: userDoc.billingInterval,
+      launchMonthlyPrice: PLAN_POLICIES.launch.monthlyPrice,
+      launchYearlyPrice: PLAN_POLICIES.launch.yearlyPrice,
+      proMonthlyPrice: PLAN_POLICIES.pro.monthlyPrice,
+      proYearlyPrice: PLAN_POLICIES.pro.yearlyPrice,
+      scaleMonthlyPrice: PLAN_POLICIES.scale.monthlyPrice,
+      scaleYearlyPrice: PLAN_POLICIES.scale.yearlyPrice,
+    };
   },
 });
 

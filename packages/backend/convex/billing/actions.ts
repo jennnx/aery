@@ -24,6 +24,7 @@ const priceProYear: string | undefined = process.env.STRIPE_PRICE_PRO_YEAR;
 const priceScaleMonth: string | undefined =
   process.env.STRIPE_PRICE_SCALE_MONTH;
 const priceScaleYear: string | undefined = process.env.STRIPE_PRICE_SCALE_YEAR;
+const proFiftyOffCoupon: string | undefined = process.env.PRO_FIFTY_OFF_COUPON;
 
 // Use shared billing types to avoid divergence from schema
 import type { PlanTier } from '../types';
@@ -123,6 +124,163 @@ export const createCheckoutSession = action({
     const cancelUrl = args.cancelUrl ?? `${appBaseUrl}/settings/billing`;
 
     const idempotencyKey = `checkout:v2:${me.workosUserId}:${plan}:${interval}`;
+    const session = await stripe.checkout.sessions.create(
+      {
+        mode: 'subscription',
+        customer: customerId,
+        client_reference_id: me.workosUserId,
+        line_items: [
+          {
+            price: priceId,
+            quantity: 1,
+          },
+        ],
+        allow_promotion_codes: true,
+        billing_address_collection: 'auto',
+        automatic_tax: { enabled: true },
+        customer_update: {
+          address: 'auto',
+          shipping: 'auto',
+        },
+        success_url: successUrl,
+        cancel_url: cancelUrl,
+        subscription_data: {
+          metadata: {
+            userId: me.workosUserId,
+            planTier: plan,
+          },
+        },
+        metadata: {
+          userId: me.workosUserId,
+          planTier: plan,
+        },
+      },
+      { idempotencyKey }
+    );
+
+    if (!session.url) throw new Error('Stripe did not return a Checkout URL');
+    return { url: session.url };
+  },
+});
+
+export const createProUpgradeCheckoutSession = action({
+  args: {
+    successUrl: v.optional(v.string()),
+    cancelUrl: v.optional(v.string()),
+  },
+  returns: v.object({ url: v.string() }),
+  handler: async (
+    ctx: ActionCtx,
+    args: {
+      successUrl?: string;
+      cancelUrl?: string;
+    }
+  ): Promise<{ url: string }> => {
+    if (!stripeSecretKey) throw new Error('STRIPE_SECRET_KEY not set');
+    if (!proFiftyOffCoupon) throw new Error('PRO_FIFTY_OFF_COUPON env not set');
+
+    const plan: PlanTier = 'pro';
+    const me = await ctx.runQuery(api.users.queries.me, {});
+
+    // Require existing customer ID
+    const customerId = me?.stripeCustomerId;
+    if (!customerId) {
+      throw new Error(
+        'User must have an existing Stripe customer ID to upgrade'
+      );
+    }
+
+    // Use user's current billing interval from database
+    const interval: 'month' | 'year' = me?.billingInterval ?? 'month';
+
+    const priceId = resolvePriceId(plan, interval);
+    const successUrl =
+      args.successUrl ??
+      `${appBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`;
+    const cancelUrl = args.cancelUrl ?? `${appBaseUrl}/settings/billing`;
+
+    const idempotencyKey = `checkout:v2:promo:${me.workosUserId}:${plan}:${interval}`;
+    const session = await stripe.checkout.sessions.create(
+      {
+        mode: 'subscription',
+        customer: customerId,
+        client_reference_id: me.workosUserId,
+        line_items: [
+          {
+            price: priceId,
+            quantity: 1,
+          },
+        ],
+        discounts: [
+          {
+            coupon: proFiftyOffCoupon,
+          },
+        ],
+        billing_address_collection: 'auto',
+        automatic_tax: { enabled: true },
+        customer_update: {
+          address: 'auto',
+          shipping: 'auto',
+        },
+        success_url: successUrl,
+        cancel_url: cancelUrl,
+        subscription_data: {
+          metadata: {
+            userId: me.workosUserId,
+            planTier: plan,
+          },
+        },
+        metadata: {
+          userId: me.workosUserId,
+          planTier: plan,
+        },
+      },
+      { idempotencyKey }
+    );
+
+    if (!session.url) throw new Error('Stripe did not return a Checkout URL');
+    return { url: session.url };
+  },
+});
+
+export const createUpgradeCheckoutSession = action({
+  args: {
+    plan: v.union(v.literal('launch'), v.literal('pro'), v.literal('scale')),
+    successUrl: v.optional(v.string()),
+    cancelUrl: v.optional(v.string()),
+  },
+  returns: v.object({ url: v.string() }),
+  handler: async (
+    ctx: ActionCtx,
+    args: {
+      plan: 'launch' | 'pro' | 'scale';
+      successUrl?: string;
+      cancelUrl?: string;
+    }
+  ): Promise<{ url: string }> => {
+    if (!stripeSecretKey) throw new Error('STRIPE_SECRET_KEY not set');
+
+    const plan: PlanTier = args.plan;
+    const me = await ctx.runQuery(api.users.queries.me, {});
+
+    // Require existing customer ID since this is an upgrade
+    const customerId = me?.stripeCustomerId;
+    if (!customerId) {
+      throw new Error(
+        'User must have an existing Stripe customer ID to upgrade'
+      );
+    }
+
+    // Use user's current billing interval from database
+    const interval: 'month' | 'year' = me?.billingInterval ?? 'month';
+
+    const priceId = resolvePriceId(plan, interval);
+    const successUrl =
+      args.successUrl ??
+      `${appBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`;
+    const cancelUrl = args.cancelUrl ?? `${appBaseUrl}/settings/billing`;
+
+    const idempotencyKey = `checkout:v2:upgrade:${me.workosUserId}:${plan}:${interval}`;
     const session = await stripe.checkout.sessions.create(
       {
         mode: 'subscription',

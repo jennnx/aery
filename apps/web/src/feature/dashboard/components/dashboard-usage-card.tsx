@@ -8,11 +8,10 @@ import {
 } from '@aery/ui/components/card';
 import { Progress } from '@aery/ui/components/progress';
 import { Gift } from 'lucide-react';
-import { useMemo } from 'react';
-import { useQuery } from 'convex/react';
+import { useCallback, useMemo } from 'react';
+import { useAction, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-
-const PROMOTION_COPY = 'Upgrade to Pro for 10% off';
+import { getPromotionalCopy } from '../lib/get-promotional-copy';
 
 function formatQuotaLabel(used: number, limit: number | null) {
   if (limit === null) {
@@ -32,6 +31,58 @@ function formatResetLabel(periodEnd: number | null) {
 
 export function DashboardUsageCard() {
   const usage = useQuery(api.billing.queries.planUsage);
+  const promotionalPricing = useQuery(api.billing.queries.promotionalPricing);
+  const createUpgradeCheckoutSession = useAction(
+    api.billing.actions.createUpgradeCheckoutSession
+  );
+  const createProUpgradeCheckoutSession = useAction(
+    api.billing.actions.createProUpgradeCheckoutSession
+  );
+
+  const promotionalCopy = useMemo(() => {
+    if (
+      !promotionalPricing?.currentPlanTier ||
+      !promotionalPricing.billingInterval
+    )
+      return null;
+    return getPromotionalCopy({
+      ...promotionalPricing,
+      currentPlanTier: promotionalPricing.currentPlanTier!,
+      billingInterval: promotionalPricing.billingInterval!,
+    });
+  }, [promotionalPricing]);
+
+  const handleUpgrade = useCallback(async () => {
+    if (!promotionalPricing?.currentPlanTier) return null;
+
+    let url: string | null = null;
+    if (promotionalPricing.currentPlanTier === 'launch') {
+      url = (await createProUpgradeCheckoutSession({})).url;
+    }
+    if (promotionalPricing.currentPlanTier === 'pro') {
+      url = (
+        await createUpgradeCheckoutSession({
+          plan: 'pro',
+        })
+      ).url;
+    }
+    if (promotionalPricing.currentPlanTier === 'scale') {
+      url = (
+        await createUpgradeCheckoutSession({
+          plan: 'scale',
+        })
+      ).url;
+    }
+    if (!url) {
+      return null;
+    }
+
+    window.location.assign(url);
+  }, [
+    promotionalPricing,
+    createUpgradeCheckoutSession,
+    createProUpgradeCheckoutSession,
+  ]);
 
   const leadStats = useMemo(() => {
     if (!usage) return { used: 0, limit: null, percent: 0 };
@@ -55,9 +106,7 @@ export function DashboardUsageCard() {
     };
   }, [usage]);
 
-  const resetLabel = usage
-    ? formatResetLabel(usage.periodEnd)
-    : 'Usage resets at the end of your billing cycle';
+  const resetLabel = formatResetLabel(usage?.periodEnd ?? null);
   const isLoading = usage === undefined;
 
   return (
@@ -109,12 +158,19 @@ export function DashboardUsageCard() {
           )}
         </div>
       </CardContent>
-      <CardFooter>
-        <div className="bg-primary/10 text-primary flex w-full items-center gap-3 rounded-2xl px-5 py-4 text-sm font-medium">
-          <Gift className="h-4 w-4" aria-hidden />
-          <span>{PROMOTION_COPY}</span>
-        </div>
-      </CardFooter>
+      {promotionalCopy && (
+        <CardFooter>
+          <button
+            className="bg-primary/10 text-primary group flex w-full cursor-pointer items-center justify-start gap-3 rounded-2xl px-5 py-4 text-sm font-medium"
+            onClick={() => handleUpgrade()}
+          >
+            <Gift className="h-4 w-4" aria-hidden />
+            <span className="underline-offset-4 group-hover:underline">
+              {promotionalCopy}
+            </span>
+          </button>
+        </CardFooter>
+      )}
     </Card>
   );
 }

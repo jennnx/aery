@@ -42,6 +42,7 @@ export const setSubscriptionState = internalMutation({
       v.literal('pro'),
       v.literal('scale')
     ),
+    billingInterval: v.union(v.literal('month'), v.literal('year')),
     currentPeriodEnd: v.number(),
     cancelAtPeriodEnd: v.boolean(),
   },
@@ -53,6 +54,7 @@ export const setSubscriptionState = internalMutation({
       stripeSubscriptionId: args.stripeSubscriptionId,
       subscriptionStatus: args.status as SubscriptionStatus,
       planTier: args.planTier,
+      billingInterval: args.billingInterval,
       currentPeriodStart: args.currentPeriodStart,
       currentPeriodEnd: args.currentPeriodEnd,
       cancelAtPeriodEnd: args.cancelAtPeriodEnd,
