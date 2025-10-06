@@ -27,6 +27,7 @@ export const setSubscriptionState = internalMutation({
   args: {
     userId: v.id('users'),
     stripeSubscriptionId: v.string(),
+    currentPeriodStart: v.number(),
     status: v.union(
       v.literal('incomplete'),
       v.literal('incomplete_expired'),
@@ -52,6 +53,7 @@ export const setSubscriptionState = internalMutation({
       stripeSubscriptionId: args.stripeSubscriptionId,
       subscriptionStatus: args.status as SubscriptionStatus,
       planTier: args.planTier,
+      currentPeriodStart: args.currentPeriodStart,
       currentPeriodEnd: args.currentPeriodEnd,
       cancelAtPeriodEnd: args.cancelAtPeriodEnd,
     });

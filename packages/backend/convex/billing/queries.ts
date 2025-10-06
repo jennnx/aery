@@ -2,6 +2,7 @@ import { query } from '../_generated/server';
 import type { QueryCtx } from '../_generated/server';
 import { v } from 'convex/values';
 import { requireAuth } from '../users/utils';
+import { getPlanUsageForUser } from './usage';
 
 export const billingState = query({
   args: {},
@@ -43,6 +44,20 @@ export const billingState = query({
           | 'unpaid'
           | null) ?? null,
     };
+  },
+});
+
+export const planUsage = query({
+  args: {},
+  handler: async ctx => {
+    const user = await requireAuth(ctx);
+    const usage = await getPlanUsageForUser(
+      ctx,
+      user.convexUserId,
+      user.activeBusinessProfileId
+    );
+
+    return usage;
   },
 });
 

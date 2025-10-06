@@ -26,6 +26,7 @@ export default defineSchema({
         v.literal('unpaid')
       )
     ),
+    currentPeriodStart: v.optional(v.number()),
     currentPeriodEnd: v.optional(v.number()),
     cancelAtPeriodEnd: v.optional(v.boolean()),
   })
@@ -195,6 +196,20 @@ export default defineSchema({
     partialMessage: v.boolean(),
     quizChatId: v.id('quizChats'),
   }).index('by_quiz_chat', ['quizChatId']),
+
+  billingUsage: defineTable({
+    userId: v.id('users'),
+    businessProfileId: v.union(v.id('businessProfiles'), v.null()),
+    periodStart: v.number(),
+    periodEnd: v.number(),
+    leadCount: v.number(),
+    aiCredits: v.number(),
+    quizCount: v.number(),
+    source: v.union(v.literal('snapshot'), v.literal('incremental')),
+    lastUpdatedAt: v.number(),
+  })
+    .index('by_user_period', ['userId', 'periodStart'])
+    .index('by_profile_period', ['businessProfileId', 'periodStart']),
 
   // Lightweight user feedback for the app
   feedbacks: defineTable({

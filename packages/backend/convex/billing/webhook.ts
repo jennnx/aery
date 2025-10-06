@@ -104,6 +104,7 @@ export const handle = internalAction({
             const priceId = sub.items.data[0]?.price?.id ?? null;
             const planFromPrice: PlanTier | null =
               resolvePlanFromPriceId(priceId);
+            const currentPeriodStart = sub.current_period_start * 1000;
             const currentPeriodEnd = sub.current_period_end * 1000;
             const cancelAtPeriodEnd = Boolean(sub.cancel_at_period_end);
             await ctx.runMutation(
@@ -115,6 +116,7 @@ export const handle = internalAction({
                 planTier: (planFromMetadata ??
                   planFromPrice ??
                   'pro') as PlanTier,
+                currentPeriodStart,
                 currentPeriodEnd,
                 cancelAtPeriodEnd,
               }
@@ -133,6 +135,7 @@ export const handle = internalAction({
           { stripeCustomerId: customerId }
         );
         if (user) {
+          const currentPeriodStart = sub.current_period_start * 1000;
           const currentPeriodEnd = sub.current_period_end * 1000;
           const cancelAtPeriodEnd = Boolean(sub.cancel_at_period_end);
           // Derive plan from the first line item price id when possible
@@ -146,6 +149,7 @@ export const handle = internalAction({
               stripeSubscriptionId: sub.id,
               status: sub.status as SubscriptionStatus,
               planTier: (planFromPrice ?? 'pro') as PlanTier,
+              currentPeriodStart,
               currentPeriodEnd,
               cancelAtPeriodEnd,
             }

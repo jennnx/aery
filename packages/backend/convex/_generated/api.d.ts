@@ -11,7 +11,9 @@
 import type * as billing_actions from "../billing/actions.js";
 import type * as billing_index from "../billing/index.js";
 import type * as billing_mutations from "../billing/mutations.js";
+import type * as billing_policies from "../billing/policies.js";
 import type * as billing_queries from "../billing/queries.js";
+import type * as billing_usage from "../billing/usage.js";
 import type * as billing_webhook from "../billing/webhook.js";
 import type * as businessProfiles_actions from "../businessProfiles/actions.js";
 import type * as businessProfiles_http from "../businessProfiles/http.js";
@@ -79,7 +81,9 @@ declare const fullApi: ApiFromModules<{
   "billing/actions": typeof billing_actions;
   "billing/index": typeof billing_index;
   "billing/mutations": typeof billing_mutations;
+  "billing/policies": typeof billing_policies;
   "billing/queries": typeof billing_queries;
+  "billing/usage": typeof billing_usage;
   "billing/webhook": typeof billing_webhook;
   "businessProfiles/actions": typeof businessProfiles_actions;
   "businessProfiles/http": typeof businessProfiles_http;

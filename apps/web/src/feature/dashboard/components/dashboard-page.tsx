@@ -12,7 +12,7 @@ export default function Dashboard() {
 
   return (
     <UniversalMainPadding>
-      <div className="flex flex-col gap-10 xl:gap-14 pb-12">
+      <div className="flex flex-col gap-10 pb-12 xl:gap-14">
         <div className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
           <DashboardDateRangeSelect
