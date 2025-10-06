@@ -1,52 +1,31 @@
-import { useState } from 'react';
-
-import { useQuery } from 'convex/react';
-
+import { useDashboardDateRange } from '../hooks/use-dashboard-date-range';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
-import { api } from '@aery/backend/_generated/api';
 
-import { DashboardHeader } from './dashboard-header';
-import { MetricHero } from './metric-hero';
-import { DailyLeadsChart } from './daily-leads-chart';
-import { LeadExplorer } from './lead-explorer';
-import { UsageAndLimits } from './usage-and-limits';
-import { CRMSync } from './crm-sync';
-import { LeadQuality } from './lead-quality';
-import type { DashboardRange } from './types';
+import { DashboardDateRangeSelect } from './dashboard-date-range-select';
+import { DashboardStats } from './dashboard-stats';
+import { DashboardLeadsChart } from './dashboard-leads-chart';
+import { DashboardUsageCard } from './dashboard-usage-card';
+import { DashboardTopQuizzesCard } from './dashboard-top-quizzes-card';
 
 export default function Dashboard() {
-  const [range, setRange] = useState<DashboardRange>('mtd');
-  const overview = useQuery(api.leads.queries.getDashboardOverview, { range });
-
-  const metrics = overview?.metrics ?? null;
-  const dailyLeads = overview?.dailyLeads ?? [];
-  const leads = overview?.leads ?? [];
-  const plan = overview?.plan ?? {
-    tier: null,
-    leadLimit: null,
-    currentPeriodEnd: null,
-  };
-  const isLoading = overview === undefined;
+  const { dateRange, handleRangeChange } = useDashboardDateRange();
 
   return (
     <UniversalMainPadding>
-      <div className="flex w-full flex-col gap-6 py-4">
-        <DashboardHeader range={range} onRangeChange={setRange} />
-        <MetricHero metrics={metrics} isLoading={isLoading} />
-        <DailyLeadsChart data={dailyLeads} isLoading={isLoading} />
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <div className="space-y-6 xl:col-span-2">
-            <LeadExplorer rows={leads} isLoading={isLoading} />
-            <UsageAndLimits
-              plan={plan}
-              metrics={metrics}
-              isLoading={isLoading}
-            />
-            <CRMSync />
-          </div>
-          <div className="xl:col-span-1">
-            <LeadQuality leads={leads} />
-          </div>
+      <div className="flex flex-col gap-10 xl:gap-14 pb-12">
+        <div className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+          <DashboardDateRangeSelect
+            value={dateRange}
+            onValueChange={handleRangeChange}
+          />
+        </div>
+
+        <DashboardStats range={dateRange} />
+        <DashboardLeadsChart range={dateRange} />
+        <div className="grid gap-10 xl:grid-cols-2 xl:gap-12">
+          <DashboardUsageCard />
+          <DashboardTopQuizzesCard />
         </div>
       </div>
     </UniversalMainPadding>

@@ -3,7 +3,7 @@ import { api } from '@aery/backend/_generated/api';
 import Select from '@aery/ui/components/select';
 import { cn } from '@aery/ui/lib/utils';
 import { useMutation, useQuery } from 'convex/react';
-import { ChevronDown } from 'lucide-react';
+import { buttonVariants } from '@aery/ui/components/button';
 
 export function BusinessProfileSelector() {
   const profiles = useQuery(api.businessProfiles.queries.getBusinessProfiles);
@@ -35,9 +35,13 @@ export function BusinessProfileSelector() {
         });
       }}
     >
-      <Select.Trigger className="hover:bg-primary/10 flex max-h-8 w-fit cursor-pointer items-center gap-1">
-        <Select.Value className="text-xs" />
-        <ChevronDown className="h-3 w-auto" />
+      <Select.Trigger
+        className={cn(
+          buttonVariants({ variant: 'ghost' }),
+          'w-fit border-none px-4 text-sm shadow-none hover:cursor-pointer'
+        )}
+      >
+        <Select.Value className="text-base" />
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner>
@@ -47,7 +51,7 @@ export function BusinessProfileSelector() {
                 key={option.value}
                 value={option.value}
                 className={cn(
-                  'rounded-none px-4 text-xs',
+                  'rounded-none px-4 text-sm',
                   activeBusinessProfileId === option.value && 'bg-accent'
                 )}
               >
