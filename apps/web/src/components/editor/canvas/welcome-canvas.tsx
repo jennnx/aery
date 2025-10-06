@@ -6,11 +6,11 @@ import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
 import { Textarea } from '@aery/ui/components/textarea';
 import { Button } from '@aery/ui/components/button';
+import { cn } from '@aery/ui/lib/utils';
 import SettingsSwitch from '@/components/common/settings-switch';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { useDropzone } from 'react-dropzone';
 import {
   DEFAULT_QUIZ_THEME,
   DEFAULT_WELCOME_IMAGE_FIT,
@@ -21,6 +21,8 @@ import {
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import { CanvasLayout } from './canvas-layout';
+import { ImageUploader } from '@aery/ui/components/image-uploader';
+import { processImageForUpload } from '@aery/ui/lib/image-processing';
 
 const isStorageId = (value: unknown): value is Id<'_storage'> =>
   typeof value === 'string';
@@ -54,118 +56,128 @@ function ImageControls({
   objectFit: WelcomeScreenImageFit;
   onFitChange: (fit: WelcomeScreenImageFit) => void;
 }) {
-  const { getRootProps, getInputProps, isDragActive, fileRejections } =
-    useDropzone({
-      onDrop: async accepted => {
-        const file = accepted[0];
-        if (file) {
-          await onUpload(file);
-        }
-      },
-      accept: {
+  return (
+    <ImageUploader
+      remoteUrl={imageUrl}
+      previewUrl={localPreview}
+      onSelect={onUpload}
+      onRemove={imageUrl || localPreview ? onRemove : undefined}
+      disabled={disabled}
+      uploading={uploading}
+      accept={{
         'image/png': ['.png'],
         'image/jpeg': ['.jpg', '.jpeg'],
         'image/webp': ['.webp'],
         'image/svg+xml': ['.svg'],
-      },
-      maxSize: 2_000_000,
-      multiple: false,
-      disabled,
-    });
-
-  const activeImage = localPreview ?? imageUrl;
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-20 w-32 items-center justify-center rounded border border-dashed border-gray-200 bg-gray-50">
-            {activeImage ? (
-              <img
-                src={activeImage}
-                alt="Welcome preview"
-                className={`h-full w-full rounded object-${objectFit === 'contain' ? 'contain' : 'cover'}`}
-              />
-            ) : (
-              <span className="px-3 text-center text-xs text-gray-500">
-                Upload an image to fill the visual side of the welcome screen.
-              </span>
-            )}
-          </div>
-          <div className="min-w-0">
-            <div className="text-sm font-medium">Welcome image</div>
-            <div className="text-xs text-gray-500">
-              JPG, PNG, SVG or WebP under 2MB
-            </div>
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          {activeImage ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onRemove}
-              disabled={uploading}
-            >
-              Remove
-            </Button>
-          ) : null}
-          <div className="min-w-[200px]">
-            <label className="text-xs font-medium">Upload</label>
-            <div
-              {...getRootProps({
-                className:
-                  'mt-1 flex h-9 cursor-pointer items-center justify-center rounded border border-dashed text-xs ' +
-                  (isDragActive
-                    ? 'border-primary bg-primary/5'
-                    : 'border-gray-300 hover:bg-gray-50'),
-              })}
-            >
-              <input {...getInputProps()} />
-              {uploading
-                ? 'Uploading…'
-                : isDragActive
-                  ? 'Drop file here'
-                  : 'Drag & drop or click'}
-            </div>
-            {fileRejections.length > 0 ? (
-              <div className="text-[10px] text-red-600">
-                File must be an image under 2MB
+      }}
+      maxSizeBytes={2_000_000}
+      removeLabel={null}
+      helpText={null}
+    >
+      {({
+        getRootProps,
+        getInputProps,
+        isDragActive,
+        displayUrl,
+        remove,
+        error,
+      }) => (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-20 w-32 items-center justify-center rounded border border-dashed border-gray-200 bg-gray-50">
+                {displayUrl ? (
+                  <img
+                    src={displayUrl}
+                    alt="Welcome preview"
+                    className={`h-full w-full rounded object-${objectFit === 'contain' ? 'contain' : 'cover'}`}
+                  />
+                ) : (
+                  <span className="px-3 text-center text-xs text-gray-500">
+                    Upload an image to fill the visual side of the welcome
+                    screen.
+                  </span>
+                )}
               </div>
-            ) : null}
+              <div className="min-w-0">
+                <div className="text-sm font-medium">Welcome image</div>
+                <div className="text-xs text-gray-500">
+                  JPG, PNG, SVG or WebP under 2MB
+                </div>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-2">
+              {displayUrl ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    remove?.();
+                  }}
+                  disabled={uploading}
+                >
+                  Remove
+                </Button>
+              ) : null}
+              <div className="min-w-[200px]">
+                <label className="text-xs font-medium">Upload</label>
+                <div
+                  {...getRootProps({
+                    className: cn(
+                      'mt-1 flex h-9 cursor-pointer items-center justify-center rounded border border-dashed text-xs',
+                      isDragActive
+                        ? 'border-primary bg-primary/5'
+                        : 'border-gray-300 hover:bg-gray-50'
+                    ),
+                  })}
+                >
+                  <input {...getInputProps()} />
+                  {uploading
+                    ? 'Uploading…'
+                    : isDragActive
+                      ? 'Drop file here'
+                      : 'Drag & drop or click'}
+                </div>
+                {error ? (
+                  <div className="text-[10px] text-red-600">{error}</div>
+                ) : null}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-      {activeImage ? (
-        <div className="flex items-center gap-2">
-          <Label className="text-xs font-medium">Fit</Label>
-          <Select.Root
-            value={objectFit}
-            onValueChange={value => onFitChange(value as WelcomeScreenImageFit)}
-          >
-            <Select.Trigger className="w-32 justify-between text-xs">
-              <Select.Value>
-                {value =>
-                  value
-                    ? IMAGE_FIT_LABELS[value as WelcomeScreenImageFit] ??
-                      String(value)
-                    : ''
+          {displayUrl ? (
+            <div className="flex items-center gap-2">
+              <Label className="text-xs font-medium">Fit</Label>
+              <Select.Root
+                value={objectFit}
+                onValueChange={value =>
+                  onFitChange(value as WelcomeScreenImageFit)
                 }
-              </Select.Value>
-              <Select.Icon />
-            </Select.Trigger>
-            <Select.Portal>
-              <Select.Positioner>
-                <Select.Popup>
-                  <Select.Item value="cover">Fill (cover)</Select.Item>
-                  <Select.Item value="contain">Fit</Select.Item>
-                </Select.Popup>
-              </Select.Positioner>
-            </Select.Portal>
-          </Select.Root>
+              >
+                <Select.Trigger className="w-32 justify-between text-xs">
+                  <Select.Value>
+                    {value =>
+                      value
+                        ? (IMAGE_FIT_LABELS[value as WelcomeScreenImageFit] ??
+                          String(value))
+                        : ''
+                    }
+                  </Select.Value>
+                  <Select.Icon />
+                </Select.Trigger>
+                <Select.Portal>
+                  <Select.Positioner>
+                    <Select.Popup>
+                      <Select.Item value="cover">Fill (cover)</Select.Item>
+                      <Select.Item value="contain">Fit</Select.Item>
+                    </Select.Popup>
+                  </Select.Positioner>
+                </Select.Portal>
+              </Select.Root>
+            </div>
+          ) : null}
         </div>
-      ) : null}
-    </div>
+      )}
+    </ImageUploader>
   );
 }
 
@@ -214,11 +226,26 @@ export function WelcomeCanvas() {
       if (!file || uploading) return;
       setUploading(true);
       try {
+        const isVector = file.type === 'image/svg+xml';
+        const processed = isVector
+          ? { file }
+          : await processImageForUpload(file, {
+              preset: 'welcome',
+              outputMimeType:
+                file.type === 'image/png' || file.type === 'image/webp'
+                  ? (file.type as 'image/png' | 'image/webp')
+                  : 'image/jpeg',
+              convertToOutputType: file.type !== 'image/png',
+            });
+
+        const uploadFile = processed.file ?? file;
         const url = await generateUploadUrl({});
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': file.type || 'application/octet-stream' },
-          body: file,
+          headers: {
+            'Content-Type': uploadFile.type || 'application/octet-stream',
+          },
+          body: uploadFile,
         });
         if (!res.ok) {
           throw new Error(`Upload failed (${res.status})`);
@@ -232,7 +259,7 @@ export function WelcomeCanvas() {
           objectFit: welcome.image?.objectFit ?? DEFAULT_WELCOME_IMAGE_FIT,
         };
         setImage(nextImage);
-        const objectUrl = URL.createObjectURL(file);
+        const objectUrl = URL.createObjectURL(uploadFile);
         setLocalPreview(prev => {
           if (prev) URL.revokeObjectURL(prev);
           return objectUrl;
@@ -298,9 +325,9 @@ export function WelcomeCanvas() {
                       <Select.Value>
                         {value =>
                           value
-                            ? WELCOME_LAYOUT_LABELS[
+                            ? (WELCOME_LAYOUT_LABELS[
                                 value as WelcomeScreenConfig['layout']
-                              ] ?? String(value)
+                              ] ?? String(value))
                             : ''
                         }
                       </Select.Value>

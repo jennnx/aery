@@ -1,5 +1,6 @@
 import { Button } from '@aery/ui/components/button';
-import { useCallback, useRef } from 'react';
+import { ImageUploader } from '@aery/ui/components/image-uploader';
+import { useCallback } from 'react';
 
 type ScreenshotUploaderProps = {
   disabled: boolean;
@@ -14,68 +15,89 @@ export default function ScreenshotUploader({
   file,
   onFileChange,
 }: ScreenshotUploaderProps) {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const onPickFile = useCallback(() => {
-    fileInputRef.current?.click();
-  }, []);
-
-  const onChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const f = e.target.files?.[0] ?? null;
-      if (!f) return;
-      const url = URL.createObjectURL(f);
-      onFileChange(f, url);
+  const handleSelect = useCallback(
+    async (next: File) => {
+      const url = URL.createObjectURL(next);
+      onFileChange(next, url);
     },
     [onFileChange]
   );
 
+  const handleRemove = useCallback(() => {
+    if (previewUrl && previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(previewUrl);
+    }
+    onFileChange(null, null);
+  }, [onFileChange, previewUrl]);
+
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <div className="text-sm font-medium">Optional screenshot</div>
-        <div className="text-muted-foreground text-xs">Paste or upload</div>
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="h-16 w-24 shrink-0 overflow-hidden rounded border bg-gray-50">
-          {previewUrl ? (
-            <img
-              src={previewUrl}
-              alt="Preview"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="text-muted-foreground flex h-full w-full items-center justify-center text-xs">
-              No image
+    <ImageUploader
+      remoteUrl={previewUrl}
+      onSelect={handleSelect}
+      onRemove={file ? handleRemove : undefined}
+      disabled={disabled}
+      uploading={false}
+      accept={{
+        'image/png': ['.png'],
+        'image/jpeg': ['.jpg', '.jpeg'],
+        'image/webp': ['.webp'],
+        'image/svg+xml': ['.svg'],
+      }}
+      helpText={null}
+      removeLabel={file ? 'Remove' : null}
+      multiple={false}
+      maxSizeBytes={5 * 1024 * 1024}
+    >
+      {({
+        getRootProps,
+        getInputProps,
+        openFileDialog,
+        displayUrl,
+        isDragActive,
+      }) => (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <div className="text-sm font-medium">Optional screenshot</div>
+            <div className="text-muted-foreground text-xs">Paste or upload</div>
+          </div>
+          <div
+            {...getRootProps({
+              className:
+                'flex items-center gap-3 rounded border border-dashed border-gray-200 px-3 py-2 transition hover:bg-gray-50 ' +
+                (isDragActive ? 'border-primary bg-primary/5' : ''),
+            })}
+          >
+            <input {...getInputProps()} />
+            <div className="h-16 w-24 shrink-0 overflow-hidden rounded border bg-gray-50">
+              {displayUrl ? (
+                <img
+                  src={displayUrl}
+                  alt="Preview"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="text-muted-foreground flex h-full w-full items-center justify-center text-xs">
+                  No image
+                </div>
+              )}
             </div>
-          )}
+            <div className="flex flex-1 items-center justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={openFileDialog}
+                disabled={disabled}
+              >
+                {isDragActive ? 'Release to add' : 'Upload'}
+              </Button>
+              {file ? (
+                <Button variant="ghost" onClick={handleRemove}>
+                  Remove
+                </Button>
+              ) : null}
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/svg+xml"
-            className="hidden"
-            onChange={onChange}
-          />
-          <Button variant="outline" onClick={onPickFile} disabled={disabled}>
-            Upload
-          </Button>
-          {file ? (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                if (previewUrl && previewUrl.startsWith('blob:')) {
-                  URL.revokeObjectURL(previewUrl);
-                }
-                onFileChange(null, null);
-              }}
-            >
-              Remove
-            </Button>
-          ) : null}
-        </div>
-      </div>
-    </div>
+      )}
+    </ImageUploader>
   );
 }

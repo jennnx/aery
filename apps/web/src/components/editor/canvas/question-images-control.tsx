@@ -2,18 +2,17 @@ import * as React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import type { Question } from '@aery/types';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { useDropzone, type FileRejection } from 'react-dropzone';
 import { Button } from '@aery/ui/components/button';
 import { Label } from '@aery/ui/components/label';
-import { cn } from '@aery/ui/lib/utils';
 import { toast } from '@aery/ui/components/sonner';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { useMutation, useAction } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import { Loader2, X } from 'lucide-react';
 import { ImageCropDialog } from './image-crop-dialog';
-import { processImageForUpload } from '@/lib/image-processing';
+import { ImageUploader } from '@aery/ui/components/image-uploader';
+import { processImageForUpload } from '@aery/ui/lib/image-processing';
+import type { FileRejection } from 'react-dropzone';
 
 type Mode = 'none' | 'single' | 'grid';
 
@@ -60,40 +59,10 @@ function ImageSlot({
   uploading?: boolean;
   compact?: boolean;
 }) {
-  const [error, setError] = useState<string | null>(null);
-
-  const handleDrop = useCallback(
-    async (files: Array<File>) => {
-      const file = files[0];
-      if (!file) return;
-      setError(null);
-      await onUpload(file);
-    },
-    [onUpload]
-  );
-
   const handleRejected = useCallback((rejections: FileRejection[]) => {
     if (rejections.length === 0) return;
-    const first = rejections[0];
-    if (first?.errors && first.errors.length > 0) {
-      setError('Images must be JPG, PNG, or WebP under 10 MB.');
-      toast.error('Images must be JPG, PNG, or WebP under 10 MB.');
-    } else {
-      setError('File was not accepted.');
-      toast.error('File was not accepted.');
-    }
+    toast.error('Images must be JPG, PNG, or WebP under 10 MB.');
   }, []);
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop: handleDrop,
-    onDropRejected: handleRejected,
-    multiple: false,
-    maxSize: MAX_SIZE_BYTES,
-    disabled: disabled || uploading,
-    accept: ACCEPTED_IMAGE_TYPES,
-  });
-
-  const displayUrl = localPreview ?? existingUrl;
 
   return (
     <div className="space-y-2">
@@ -105,62 +74,22 @@ function ImageSlot({
           {label}
         </Label>
       </div>
-      <div
-        {...getRootProps({
-          className: cn(
-            'group relative flex cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed text-xs transition',
-            compact ? 'aspect-square' : 'aspect-[4/3]',
-            isDragActive
-              ? 'border-primary bg-primary/5 text-primary'
-              : 'border-slate-300 bg-slate-50/60 text-slate-500 hover:border-slate-400 hover:bg-slate-100',
-            (disabled || uploading) && 'cursor-not-allowed opacity-60'
-          ),
-        })}
-      >
-        <input id={id} {...getInputProps()} />
-        {displayUrl ? (
-          <img
-            src={displayUrl}
-            alt="Question illustration"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-1 text-center">
-            <span className="font-medium">Drop image</span>
-            <span className="text-[11px] text-slate-500">
-              or click to browse
-            </span>
-          </div>
-        )}
-        {displayUrl && onRemove ? (
-          <button
-            type="button"
-            onClick={e => {
-              e.stopPropagation();
-              onRemove();
-            }}
-            className={cn(
-              'absolute top-2 right-2 hidden rounded-full bg-black/30 p-1 text-white shadow-sm transition group-hover:flex',
-              'cursor-pointer hover:bg-black/70'
-            )}
-            aria-label="Remove image"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        ) : null}
-        {uploading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-            <Loader2 className="h-6 w-6 animate-spin text-white" />
-          </div>
-        )}
-      </div>
-      {error ? (
-        <p className="text-[11px] text-rose-600">{error}</p>
-      ) : (
-        <p className="text-[11px] text-slate-500">
-          JPG, PNG, or WebP · up to 10 MB
-        </p>
-      )}
+      <ImageUploader
+        id={id}
+        remoteUrl={existingUrl}
+        previewUrl={localPreview}
+        onSelect={onUpload}
+        onRemove={onRemove}
+        disabled={disabled}
+        uploading={uploading}
+        accept={ACCEPTED_IMAGE_TYPES}
+        maxSizeBytes={MAX_SIZE_BYTES}
+        aspectRatioClassName={compact ? 'aspect-square' : 'aspect-[4/3]'}
+        helpText="JPG, PNG, or WebP · up to 10 MB"
+        removeLabel={null}
+        onRejected={handleRejected}
+        errorFormatter={() => 'Images must be JPG, PNG, or WebP under 10 MB.'}
+      />
     </div>
   );
 }
@@ -292,7 +221,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
       try {
         // Process image (resize and compress to ~1MB)
         const { file: processedFile } = await processImageForUpload(file, {
-          role: 'single',
+          preset: 'question-single',
         });
 
         // Upload processed file
@@ -366,7 +295,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         const { file: processedFile } = await processImageForUpload(
           croppedFile,
           {
-            role: 'grid',
+            preset: 'question-grid',
           }
         );
 

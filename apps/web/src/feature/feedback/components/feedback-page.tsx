@@ -10,6 +10,7 @@ import FeedbackHeader from '@/feature/feedback/components/feedback-header';
 import FeedbackTypeToggle from '@/feature/feedback/components/feedback-type-toggle';
 import AutosizeTextarea from '@/feature/feedback/components/autosize-textarea';
 import ScreenshotUploader from '@/feature/feedback/components/screenshot-uploader';
+import { processImageForUpload } from '@aery/ui/lib/image-processing';
 
 export default function FeedbackPage() {
   const [type, setType] = useState<FeedbackType>('bug');
@@ -67,13 +68,24 @@ export default function FeedbackPage() {
     if (screenshotFile) {
       setUploading(true);
       try {
+        let uploadFile = screenshotFile;
+        try {
+          const processed = await processImageForUpload(screenshotFile, {
+            preset: 'default',
+            outputMimeType: 'image/jpeg',
+          });
+          uploadFile = processed.file;
+        } catch {
+          // fall back to original file if processing fails
+          uploadFile = screenshotFile;
+        }
         const url = await generateUploadUrl({});
         const res = await fetch(url, {
           method: 'POST',
           headers: {
-            'Content-Type': screenshotFile.type || 'application/octet-stream',
+            'Content-Type': uploadFile.type || 'application/octet-stream',
           },
-          body: screenshotFile,
+          body: uploadFile,
         });
         if (res.ok) {
           const json = (await res.json()) as { storageId?: string };

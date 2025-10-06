@@ -22,6 +22,7 @@ import { ChatThinking } from '@aery/ui/components/chat-thinking';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
+import { rewriteStorageUrlForCdn } from '@aery/ui/lib/image-processing';
 
 // Helpers
 
@@ -331,12 +332,15 @@ export default function RuntimeQuiz() {
   if (data === undefined) return <LoadingSurface />;
   if (data === null) return <NotPublishedSurface />;
 
+  const cdnLogoUrl = rewriteStorageUrlForCdn(data.logoUrl);
+  const cdnWelcomeImageUrl = rewriteStorageUrlForCdn(data.welcomeImageUrl);
+
   if (phase === 'inProgress' && payload) {
     return (
       <div className="h-screen min-h-screen">
         <InProgressSurface
           payload={payload}
-          logoUrl={data.logoUrl}
+          logoUrl={cdnLogoUrl ?? undefined}
           currentIndex={currentIndex}
           answers={answers}
           setAnswer={setAnswer}
@@ -366,7 +370,7 @@ export default function RuntimeQuiz() {
       {
         id: 'results-coming-soon',
         role: 'assistant',
-        assistantLogoSrc: data.logoUrl ?? undefined,
+        assistantLogoSrc: cdnLogoUrl ?? undefined,
         content: (
           <div className="space-y-2">
             <p className="text-foreground text-base font-semibold">
@@ -384,7 +388,7 @@ export default function RuntimeQuiz() {
       <div className="h-screen min-h-screen">
         <QuizRenderer
           theme={payload.C.theme}
-          logoUrl={data.logoUrl ?? undefined}
+          logoUrl={cdnLogoUrl ?? undefined}
           messages={messages}
           surfaceProps={{ className: 'h-full w-full' }}
           displayAeryLogo={payload.C.displayAeryLogo !== false}
@@ -404,8 +408,8 @@ export default function RuntimeQuiz() {
         <WelcomeScreen
           config={welcomeConfig}
           theme={payload.C.theme}
-          logoUrl={data.logoUrl ?? undefined}
-          imageUrl={data.welcomeImageUrl ?? undefined}
+          logoUrl={cdnLogoUrl ?? undefined}
+          imageUrl={cdnWelcomeImageUrl ?? undefined}
           onStart={start}
           surfaceProps={{ className: 'h-full w-full' }}
           displayAeryLogo={payload.C.displayAeryLogo !== false}

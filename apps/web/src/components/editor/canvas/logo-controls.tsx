@@ -2,15 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
 import { useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import { useDropzone, type FileRejection } from 'react-dropzone';
 import type { QuizDraftPayload, QuizTheme } from '@aery/types';
 import { DEFAULT_QUIZ_THEME } from '@aery/types';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { toast } from '@aery/ui/components/sonner';
-import { cn } from '@aery/ui/lib/utils';
-import { Badge } from '@aery/ui/components/badge';
-import { Button } from '@aery/ui/components/button';
+import { ImageUploader } from '@aery/ui/components/image-uploader';
+import { processImageForUpload } from '@aery/ui/lib/image-processing';
+import type { FileRejection } from 'react-dropzone';
 
 const ACCEPTED_IMAGE_TYPES = {
   'image/png': ['.png'],
@@ -47,7 +46,7 @@ export function LogoControls() {
 
   const handleUpload = useCallback(
     async (file: File) => {
-      if (!file || !quizId) return;
+      if (!quizId) return;
       if (file.size > MAX_SIZE_BYTES) {
         setError('Logo must be under 2 MB.');
         toast.error('Logo must be under 2 MB.');
@@ -56,11 +55,27 @@ export function LogoControls() {
       setIsUploading(true);
       setError(null);
       try {
+        const isVector = file.type === 'image/svg+xml';
+        const processed = isVector
+          ? { file }
+          : await processImageForUpload(file, {
+              preset: 'logo',
+              outputMimeType:
+                file.type === 'image/png' || file.type === 'image/webp'
+                  ? (file.type as 'image/png' | 'image/webp')
+                  : 'image/jpeg',
+              convertToOutputType: file.type !== 'image/png',
+            });
+
+        const uploadFile = processed.file ?? file;
+
         const url = await generateUploadUrl({});
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': file.type || 'application/octet-stream' },
-          body: file,
+          headers: {
+            'Content-Type': uploadFile.type || 'application/octet-stream',
+          },
+          body: uploadFile,
         });
         if (!res.ok) {
           throw new Error(`Upload failed (${res.status})`);
@@ -73,7 +88,7 @@ export function LogoControls() {
 
         await setQuizLogo({ quizId, storageId });
 
-        const objectUrl = URL.createObjectURL(file);
+        const objectUrl = URL.createObjectURL(uploadFile);
         setPreviewUrl(prev => {
           if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
           return objectUrl;
@@ -93,38 +108,21 @@ export function LogoControls() {
         setIsUploading(false);
       }
     },
-    [draft?.C, generateUploadUrl, quizId, setQuizLogo, setStatePatch]
-  );
-
-  const onDrop = useCallback(
-    async (acceptedFiles: Array<File>) => {
-      const file = acceptedFiles[0];
-      if (!file) return;
-      await handleUpload(file);
-    },
-    [handleUpload]
+    [
+      draft?.C,
+      generateUploadUrl,
+      quizId,
+      setQuizLogo,
+      setStatePatch,
+      setPreviewUrl,
+    ]
   );
 
   const handleRejected = useCallback((rejections: FileRejection[]) => {
     if (rejections.length === 0) return;
-    const first = rejections[0];
-    if (first?.errors && first.errors.length > 0) {
-      setError('Logo must be PNG, JPG, WebP, or SVG under 2 MB.');
-      toast.error('Logo must be PNG, JPG, WebP, or SVG under 2 MB.');
-    } else {
-      setError('File was not accepted.');
-      toast.error('File was not accepted.');
-    }
+    setError('Logo must be PNG, JPG, WebP, or SVG under 2 MB.');
+    toast.error('Logo must be PNG, JPG, WebP, or SVG under 2 MB.');
   }, []);
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    onDropRejected: handleRejected,
-    accept: ACCEPTED_IMAGE_TYPES,
-    maxSize: MAX_SIZE_BYTES,
-    multiple: false,
-    disabled: isUploading,
-  });
 
   const handleRemove = useCallback(async () => {
     if (!quizId) return;
@@ -151,28 +149,17 @@ export function LogoControls() {
 
   return (
     <div className="space-y-3">
-      <div
-        {...getRootProps({
-          className: cn(
-            'group relative flex cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed text-xs transition',
-            'aspect-[16/9]',
-            isDragActive
-              ? 'border-primary bg-primary/5 text-primary'
-              : 'border-slate-300 bg-slate-50/60 text-slate-500 hover:border-slate-400 hover:bg-slate-100',
-            isUploading && 'cursor-not-allowed opacity-60'
-          ),
-        })}
-      >
-        <input {...getInputProps()} />
-        {displayUrl ? (
-          <div className="flex h-full w-full items-center justify-center p-6">
-            <img
-              src={displayUrl}
-              alt="Logo preview"
-              className="max-h-full max-w-full object-contain"
-            />
-          </div>
-        ) : (
+      <ImageUploader
+        id="quiz-logo"
+        remoteUrl={displayUrl}
+        onSelect={handleUpload}
+        onRemove={displayUrl ? handleRemove : undefined}
+        disabled={isUploading}
+        uploading={isUploading}
+        accept={ACCEPTED_IMAGE_TYPES}
+        maxSizeBytes={MAX_SIZE_BYTES}
+        aspectRatioClassName="aspect-[16/9]"
+        placeholder={
           <div className="flex flex-col items-center gap-2 px-4 text-center">
             <svg
               className="h-10 w-10 text-slate-400"
@@ -189,44 +176,25 @@ export function LogoControls() {
             </svg>
             <div>
               <span className="font-medium">
-                {isUploading ? 'Uploading...' : 'Drop logo here'}
+                {isUploading ? 'Uploading…' : 'Drop logo here'}
               </span>
               <span className="mt-1 block text-[11px] text-slate-500">
                 or click to browse
               </span>
             </div>
           </div>
-        )}
-        {isUploading ? (
-          <Badge
-            variant="outline"
-            className="absolute top-2 right-2 bg-white/90 text-[10px] uppercase backdrop-blur-sm"
-          >
-            Uploading...
-          </Badge>
-        ) : null}
-      </div>
-      {error ? (
-        <p className="text-[11px] text-rose-600">{error}</p>
-      ) : (
-        <p className="text-[11px] text-slate-500">
-          PNG, JPG, WebP, or SVG · up to 2 MB
-        </p>
-      )}
-      {displayUrl ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="text-slate-600 hover:text-slate-900"
-          onClick={e => {
-            e.preventDefault();
-            handleRemove();
-          }}
-        >
-          Remove logo
-        </Button>
-      ) : null}
+        }
+        helpText={
+          error ? (
+            <span className="text-[11px] text-rose-600">{error}</span>
+          ) : (
+            'PNG, JPG, WebP, or SVG · up to 2 MB'
+          )
+        }
+        removeLabel={null}
+        onRejected={handleRejected}
+        errorFormatter={() => 'Logo must be PNG, JPG, WebP, or SVG under 2 MB.'}
+      />
     </div>
   );
 }

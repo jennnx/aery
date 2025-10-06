@@ -46,6 +46,7 @@ import type * as researchPacks_mutations from "../researchPacks/mutations.js";
 import type * as researchPacks_queries from "../researchPacks/queries.js";
 import type * as runtime_actions from "../runtime/actions.js";
 import type * as runtime_queries from "../runtime/queries.js";
+import type * as seed from "../seed.js";
 import type * as types from "../types.js";
 import type * as uploads from "../uploads.js";
 import type * as users_ids from "../users/ids.js";
@@ -113,6 +114,7 @@ declare const fullApi: ApiFromModules<{
   "researchPacks/queries": typeof researchPacks_queries;
   "runtime/actions": typeof runtime_actions;
   "runtime/queries": typeof runtime_queries;
+  seed: typeof seed;
   types: typeof types;
   uploads: typeof uploads;
   "users/ids": typeof users_ids;
