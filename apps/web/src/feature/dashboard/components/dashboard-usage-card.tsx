@@ -111,7 +111,7 @@ export function DashboardUsageCard() {
 
   return (
     <Card className="border-border/50 bg-card/80 ring-border/40 flex h-full flex-col border shadow-sm ring-1">
-      <CardHeader className="gap-2 px-8 pt-10 pb-0">
+      <CardHeader className="gap-2 px-8 pt-10 pb-4">
         <CardTitle className="">Plan usage</CardTitle>
         <CardDescription className="text-muted-foreground/80 text-sm">
           {resetLabel}

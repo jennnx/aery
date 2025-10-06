@@ -1,3 +1,6 @@
+import { useMemo } from 'react';
+import { useQuery } from 'convex/react';
+
 import {
   Card,
   CardContent,
@@ -13,42 +16,27 @@ import {
   TableHeader,
   TableRow,
 } from '@aery/ui/components/table';
+import { api } from '@aery/backend/_generated/api';
 
-type TopQuizRow = {
-  quiz: string;
-  leads: number;
-  impressions: number;
-  averageLeadScore: number;
+import type { DashboardDateRangeValue } from '../lib/dashboard-date-range-options';
+
+type Props = {
+  range: DashboardDateRangeValue;
 };
 
-const MOCK_TOP_QUIZZES: TopQuizRow[] = [
-  {
-    quiz: 'AI Readiness Assessment',
-    leads: 187,
-    impressions: 1_240,
-    averageLeadScore: 86,
-  },
-  {
-    quiz: 'Revenue Acceleration Planner',
-    leads: 132,
-    impressions: 980,
-    averageLeadScore: 79,
-  },
-  {
-    quiz: 'Lifecycle Marketing Gaps',
-    leads: 98,
-    impressions: 722,
-    averageLeadScore: 83,
-  },
-  {
-    quiz: 'Personalization Health Check',
-    leads: 64,
-    impressions: 610,
-    averageLeadScore: 74,
-  },
-];
+export function DashboardTopQuizzesCard({ range }: Props) {
+  const timeZoneOffsetMinutes = useMemo(
+    () => new Date().getTimezoneOffset(),
+    []
+  );
+  const topQuizzes = useQuery(api.leads.queries.getTopQuizzes, {
+    range,
+    timeZoneOffsetMinutes,
+  });
 
-export function DashboardTopQuizzesCard() {
+  const isLoading = topQuizzes === undefined;
+  const rows = topQuizzes ?? [];
+
   return (
     <Card className="border-border/50 bg-card/80 ring-border/40 flex h-full flex-col rounded-3xl border shadow-sm ring-1">
       <CardHeader className="gap-2 px-8 pt-10 pb-4">
@@ -68,22 +56,53 @@ export function DashboardTopQuizzesCard() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {MOCK_TOP_QUIZZES.map(row => (
-              <TableRow key={row.quiz} className="last:border-0">
-                <TableCell className="text-foreground py-4 text-left">
-                  {row.quiz}
-                </TableCell>
-                <TableCell className="py-4 text-left">
-                  {row.leads.toLocaleString()}
-                </TableCell>
-                <TableCell className="py-4 text-left">
-                  {row.impressions.toLocaleString()}
-                </TableCell>
-                <TableCell className="py-4 text-left">
-                  {row.averageLeadScore}%
+            {isLoading ? (
+              Array.from({ length: 4 }).map((_, index) => (
+                <TableRow
+                  key={`top-quizzes-skeleton-${index}`}
+                  className="last:border-0"
+                >
+                  <TableCell className="py-4">
+                    <div className="bg-muted/40 h-4 w-48 animate-pulse rounded" />
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <div className="bg-muted/40 h-4 w-20 animate-pulse rounded" />
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <div className="bg-muted/40 h-4 w-24 animate-pulse rounded" />
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <div className="bg-muted/40 h-4 w-16 animate-pulse rounded" />
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : rows.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={4}
+                  className="text-muted-foreground py-10 text-center text-sm"
+                >
+                  No quiz activity in this range yet.
                 </TableCell>
               </TableRow>
-            ))}
+            ) : (
+              rows.map(row => (
+                <TableRow key={row.quizId} className="last:border-0">
+                  <TableCell className="text-foreground py-4 text-left">
+                    {row.title}
+                  </TableCell>
+                  <TableCell className="py-4 text-left">
+                    {row.leads.toLocaleString()}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground py-4 text-left">
+                    {row.impressions.toLocaleString()}
+                  </TableCell>
+                  <TableCell className="py-4 text-left">
+                    {row.averageLeadScore.toFixed(1)}%
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </CardContent>

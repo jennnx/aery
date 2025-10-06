@@ -177,7 +177,8 @@ export default defineSchema({
   })
     .index('by_quiz_and_created_at', ['quizId', 'createdAt'])
     .index('by_submission_and_created_at', ['submissionId', 'createdAt'])
-    .index('by_submission', ['submissionId']),
+    .index('by_submission', ['submissionId'])
+    .index('by_created_at', ['createdAt']),
 
   quizChats: defineTable({
     quizId: v.id('quizzes'),
