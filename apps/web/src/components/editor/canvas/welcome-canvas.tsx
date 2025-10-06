@@ -14,6 +14,7 @@ import { useDropzone } from 'react-dropzone';
 import {
   DEFAULT_QUIZ_THEME,
   DEFAULT_WELCOME_IMAGE_FIT,
+  type WelcomeScreenConfig,
   type WelcomeScreenImage,
   type WelcomeScreenImageFit,
 } from '@aery/types';
@@ -23,6 +24,16 @@ import { CanvasLayout } from './canvas-layout';
 
 const isStorageId = (value: unknown): value is Id<'_storage'> =>
   typeof value === 'string';
+
+const WELCOME_LAYOUT_LABELS: Record<WelcomeScreenConfig['layout'], string> = {
+  full: 'Full page',
+  split: 'Half page',
+};
+
+const IMAGE_FIT_LABELS: Record<WelcomeScreenImageFit, string> = {
+  cover: 'Fill (cover)',
+  contain: 'Fit',
+};
 
 function ImageControls({
   disabled,
@@ -133,7 +144,14 @@ function ImageControls({
             onValueChange={value => onFitChange(value as WelcomeScreenImageFit)}
           >
             <Select.Trigger className="w-32 justify-between text-xs">
-              <Select.Value />
+              <Select.Value>
+                {value =>
+                  value
+                    ? IMAGE_FIT_LABELS[value as WelcomeScreenImageFit] ??
+                      String(value)
+                    : ''
+                }
+              </Select.Value>
               <Select.Icon />
             </Select.Trigger>
             <Select.Portal>
@@ -277,7 +295,15 @@ export function WelcomeCanvas() {
                     }
                   >
                     <Select.Trigger className="w-48 justify-between text-xs">
-                      <Select.Value />
+                      <Select.Value>
+                        {value =>
+                          value
+                            ? WELCOME_LAYOUT_LABELS[
+                                value as WelcomeScreenConfig['layout']
+                              ] ?? String(value)
+                            : ''
+                        }
+                      </Select.Value>
                       <Select.Icon />
                     </Select.Trigger>
                     <Select.Portal>
