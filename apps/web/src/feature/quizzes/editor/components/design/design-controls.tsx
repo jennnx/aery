@@ -13,37 +13,18 @@ import {
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
 import { DesignSelect } from '../ui/design-select';
+import { SUPPORTED_FONTS, findFontByStack } from '@aery/quiz-ui';
 import { CanvasSection } from '../ui/canvas-section';
 
-const FONT_OPTIONS = [
-  {
-    key: 'inter',
-    label: 'Inter (Default)',
-    value:
-      'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"',
-  },
-  {
-    key: 'system',
-    label: 'System UI',
-    value:
-      'ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"',
-  },
-  {
-    key: 'serif',
-    label: 'Serif',
-    value: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
-  },
-  {
-    key: 'mono',
-    label: 'Monospace',
-    value:
-      'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-  },
-];
+const FONT_OPTIONS = SUPPORTED_FONTS.map(f => ({
+  key: f.key,
+  label: f.label,
+  value: f.cssStack,
+}));
 
 function resolveFontKey(current: string | undefined): string {
   if (!current) return 'inter';
-  const found = FONT_OPTIONS.find(opt => opt.value === current);
+  const found = findFontByStack(current);
   return found ? found.key : 'custom';
 }
 
@@ -222,7 +203,7 @@ export default function DesignControls() {
             value={fontKey}
             placeholder={fontLabel}
             options={[
-              ...FONT_OPTIONS.map(opt => ({
+              ...SUPPORTED_FONTS.map(opt => ({
                 value: opt.key,
                 label: opt.label,
               })),
@@ -231,8 +212,8 @@ export default function DesignControls() {
                 : []),
             ]}
             onValueChange={(key: string) => {
-              const opt = FONT_OPTIONS.find(o => o.key === key);
-              if (opt) setFontFamily(opt.value);
+              const opt = SUPPORTED_FONTS.find(o => o.key === key);
+              if (opt) setFontFamily(opt.cssStack);
             }}
           />
           <DesignSelect

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import type { QuizTheme } from '@aery/types';
 import '../styles/quiz-typography.css';
+import { findFontByStack } from '../lib/supported-fonts';
 
 export type QuizThemeProviderProps = {
   theme: QuizTheme;
@@ -36,6 +37,21 @@ export function QuizThemeProvider({
   className,
   children,
 }: QuizThemeProviderProps) {
+  // Best-effort runtime font loader for supported Google Fonts
+  React.useEffect(() => {
+    const font = findFontByStack(theme.fontFamily);
+    if (!font || !font.googleHref) return;
+    const id = `aery-font-${font.key}`;
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = font.googleHref;
+    link.id = id;
+    document.head.appendChild(link);
+    return () => {
+      // Keep the font link for subsequent navigations; do not remove on unmount
+    };
+  }, [theme.fontFamily]);
   const radius = computeRadiusPx(theme.radius);
   const fontScale = computeFontScale(theme.fontScale);
   const spaceScale =
