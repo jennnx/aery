@@ -437,8 +437,8 @@ export const LeadScoringSchema = z.object({
   model: z.string(),
 });
 
-export const SPACE_MIN = 0.8;
-export const SPACE_MAX = 1.3;
+export const SPACE_MIN = 0.7;
+export const SPACE_MAX = 1.5;
 
 // Quiz visual theme
 export const QuizThemeSchema = z.object({
@@ -452,7 +452,7 @@ export const QuizThemeSchema = z.object({
     z.enum(['sm', 'md', 'lg', 'xl']),
     z.number().min(0.8).max(1.3),
   ]),
-  spaceScale: z.array(z.number().min(0.8).max(1.3)).default([1]),
+  spaceScale: z.array(z.number().min(0.7).max(1.5)).default([0.9]),
   radius: z.union([z.enum(['sm', 'md', 'lg']), z.number().min(0).max(64)]),
 });
 export type QuizTheme = z.infer<typeof QuizThemeSchema>;
@@ -466,7 +466,7 @@ export const DEFAULT_QUIZ_THEME: QuizTheme = {
   fontFamily:
     'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"',
   fontScale: 'md',
-  spaceScale: [1],
+  spaceScale: [0.9],
   radius: 'md',
 } as const;
 

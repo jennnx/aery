@@ -29,7 +29,7 @@ const baseC = {
     backgroundColor: '#FFFFFF',
     fontFamily: 'Inter',
     fontScale: 'md',
-    spaceScale: [1],
+    spaceScale: [0.9],
     radius: 'md',
   },
 };

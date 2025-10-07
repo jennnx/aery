@@ -4,7 +4,8 @@
   font-size: calc(1rem * var(--quiz-font-scale, 1));
   color: var(--foreground);
   background-color: var(--background);
-  background-image: radial-gradient(
+  background-image:
+    radial-gradient(
       120% 120% at 50% 0%,
       color-mix(in oklab, var(--primary) 5%, transparent) 0%,
       transparent 65%
@@ -59,6 +60,9 @@
 }
 .aery-quiz-theme .text-\[0\.9rem\] {
   font-size: calc(0.9rem * var(--quiz-font-scale, 1));
+}
+.aery-quiz-theme .text-\[0\.94rem\] {
+  font-size: calc(0.94rem * var(--quiz-font-scale, 1));
 }
 .aery-quiz-theme .text-\[0\.95rem\] {
   font-size: calc(0.95rem * var(--quiz-font-scale, 1));

@@ -13,13 +13,13 @@ function computeRadiusPx(radius: QuizTheme['radius']): string {
     return `${Math.max(0, Math.min(64, radius))}px`;
   switch (radius) {
     case 'sm':
-      return '6px';
+      return '3px';
     case 'md':
-      return '10px';
-    case 'lg':
       return '14px';
+    case 'lg':
+      return '20px';
     default:
-      return '10px';
+      return '14px';
   }
 }
 
@@ -40,8 +40,8 @@ export function QuizThemeProvider({
   const fontScale = computeFontScale(theme.fontScale);
   const spaceScale =
     typeof theme.spaceScale[0] === 'number'
-      ? Math.max(0.8, Math.min(1.3, theme.spaceScale[0]))
-      : 1;
+      ? Math.max(0.7, Math.min(1.5, theme.spaceScale[0]))
+      : 0.9;
   const radiusValue = Number.parseFloat(radius) || 10;
   const clampRadius = (value: number) => `${Math.max(0, value)}px`;
   const createSpacing = (px: number) => `calc(${px}px * ${spaceScale})`;

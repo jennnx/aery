@@ -394,7 +394,7 @@ function createMockQuizPayload(title: string): QuizDraftPayload {
         backgroundColor: '#ffffff',
         fontFamily: 'Inter',
         fontScale: 'md' as const,
-        spaceScale: [1],
+        spaceScale: [0.9],
         radius: 'md' as const,
       },
       brandColor: faker.color.rgb(),

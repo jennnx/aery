@@ -115,6 +115,9 @@ function SkipAndSendRow(props: {
       <ChatSendButton
         onClick={props.preview ? undefined : props.onSubmit}
         disabled={props.preview ? false : props.disabled || !props.canSubmit}
+        label={props.align === 'end' ? 'Next' : 'Send'}
+        icon="send"
+        className="rounded-[var(--chat-radius-message)] border-0 bg-[var(--primary)] font-semibold text-[var(--primary-foreground)] hover:bg-[color-mix(in_oklab,var(--primary)_92%,black_8%)]"
       />
     </div>
   );

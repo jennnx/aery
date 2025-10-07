@@ -1,23 +1,50 @@
 import * as React from 'react';
-import { Send } from 'lucide-react';
+import { ArrowRight, Send } from 'lucide-react';
 import { Button, type ButtonProps } from './button';
 
-export interface ChatSendButtonProps extends Omit<ButtonProps, 'children'> {
+export interface ChatSendButtonProps extends ButtonProps {
   submitting?: boolean;
+  label?: string; // If provided, renders text label instead of icon-only
+  icon?: 'send' | 'arrow' | 'none';
 }
 
 const ChatSendButton = React.forwardRef<HTMLButtonElement, ChatSendButtonProps>(
-  ({ submitting, disabled: disabledProp, ...props }, ref) => {
+  (
+    {
+      submitting,
+      disabled: disabledProp,
+      label,
+      icon = 'arrow',
+      className,
+      size,
+      variant,
+      ...props
+    },
+    ref
+  ) => {
+    const isIconOnly = !label && icon !== 'none';
+    const Icon = icon === 'send' ? Send : ArrowRight;
     return (
       <Button
         ref={ref}
-        size="icon"
-        className="text-foreground h-9 w-9 rounded-full border border-[var(--border)] bg-[color-mix(in_oklab,var(--chat-accent)_8%,var(--background)_92%)] shadow-[0_1px_0_rgba(15,23,42,0.04)] transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--chat-accent)_14%,var(--background)_86%)] disabled:opacity-60"
+        // Use primary theme colors and respect radius tokens
+        variant={variant ?? 'default'}
+        size={size ?? (isIconOnly ? 'icon' : 'default')}
+        className={
+          isIconOnly
+            ? // Icon-only: compact but still respect chat radius
+              `rounded-[var(--chat-radius-message)] ${className ?? ''}`
+            : // Labeled: default sizing, respect chat radius
+              `rounded-[var(--chat-radius-message)] ${className ?? ''}`
+        }
         disabled={Boolean(submitting || disabledProp)}
-        onClick={props.onClick}
-        aria-label="Send"
+        aria-label={label ?? 'Next'}
+        {...props}
       >
-        <Send aria-hidden="true" className="h-4 w-4" />
+        {icon !== 'none' ? (
+          <Icon aria-hidden="true" className={label ? '' : 'h-4 w-4'} />
+        ) : null}
+        {label ? <span>{label}</span> : null}
       </Button>
     );
   }
