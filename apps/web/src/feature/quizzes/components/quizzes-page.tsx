@@ -1,4 +1,4 @@
-import { QuizList } from '@/components/quiz-list';
+import { QuizList } from './quiz-list';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 import { Button } from '@aery/ui/components/button';
 import { Plus } from 'lucide-react';

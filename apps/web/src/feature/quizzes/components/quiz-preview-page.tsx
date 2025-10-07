@@ -19,9 +19,9 @@ import {
 } from '@aery/types';
 import type { Answer, MultiAnswer, Question } from '@aery/types';
 import type { ChatOption } from '@aery/ui/components/chat-options';
-import { useQuizId } from '@/hooks/use-quiz-id';
-import { useHydrateDraft } from '@/hooks/use-hydrate-draft';
-import { useQuizDraftStore } from '@/hooks/use-quiz-draft-store';
+import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
+import { useHydrateDraft } from '@/feature/quizzes/editor/hooks/use-hydrate-draft';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { api } from '@aery/backend/_generated/api';
 import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';

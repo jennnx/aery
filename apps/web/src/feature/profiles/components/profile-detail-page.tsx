@@ -35,7 +35,7 @@ import {
   Star,
 } from 'lucide-react';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
-import { MarkdownEditor } from '@/components/editor/markdown-editor';
+import { MarkdownEditor } from '@/feature/quizzes/editor/components/ui/markdown-editor';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { formatWebsite } from '@/feature/profiles/utils/format-website';
 
