@@ -92,6 +92,7 @@ function SkipAndSendRow(props: {
   onSkip?: () => void;
   onSubmit?: () => void;
   align?: 'between' | 'end';
+  centerText?: string;
 }) {
   return (
     <div
@@ -104,14 +105,24 @@ function SkipAndSendRow(props: {
         <Button
           variant="ghost"
           onClick={props.preview ? undefined : props.onSkip}
-          className="shrink-0"
+          className="shrink-0 text-xs"
           disabled={props.preview ? false : props.disabled}
         >
           Skip
         </Button>
-      ) : props.align === 'between' ? (
+      ) : props.align === 'between' && !props.centerText ? (
         <div />
       ) : null}
+      {props.centerText && (
+        <span
+          className={cn(
+            'text-foreground/60 text-xs italic',
+            props.showSkip ? 'pl-2' : ''
+          )}
+        >
+          {props.centerText}
+        </span>
+      )}
       <ChatSendButton
         onClick={props.preview ? undefined : props.onSubmit}
         disabled={props.preview ? false : props.disabled || !props.canSubmit}
@@ -317,13 +328,15 @@ export function QuestionComposer(props: QuestionComposerProps) {
           />
         ) : null}
         <SkipAndSendRow
-          showSkip={false}
-          canSkip={false}
+          showSkip
+          canSkip={model.canSkip}
           disabled={disabled}
           canSubmit={canSubmitLocal}
           preview={model.preview}
+          onSkip={onSkip}
           onSubmit={onSubmit}
-          align="end"
+          align="between"
+          centerText="Select all that apply"
         />
       </div>
     );

@@ -1,6 +1,6 @@
 import GridBackground from '../ui/grid-background';
 import TopFloatingBar from './top-floating-bar';
-import QuestionsPanel from './questions-panel';
+import QuestionsPanel from './questions-panel/questions-panel';
 import Canvas from './canvas';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 
