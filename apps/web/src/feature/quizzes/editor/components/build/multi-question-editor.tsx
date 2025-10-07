@@ -1,9 +1,15 @@
-import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
 import type { Question } from '@aery/types';
-import SettingsSwitch from '@/components/common/settings-switch';
 import { OptionListEditor } from './option-list-editor';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@aery/ui/components/field';
+import { Switch } from '@aery/ui/components/switch';
 
 export function MultiQuestionEditor({
   question,
@@ -16,35 +22,42 @@ export function MultiQuestionEditor({
   const setAllowCustomInput = useQuizDraftStore(s => s.setAllowCustomInput);
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3">
-        <SettingsSwitch
-          label="Allow multiple selections"
+    <FieldGroup>
+      <Field orientation="horizontal">
+        <FieldLabel className="text-sm font-medium">
+          Allow multiple selections
+        </FieldLabel>
+        <Switch
           checked={question.type === 'multi'}
           onCheckedChange={checked =>
             updateQuestionType(question.id, checked ? 'multi' : 'single')
           }
         />
-        <SettingsSwitch
+      </Field>
+
+      <Field orientation="horizontal">
+        <FieldContent>
+          <FieldLabel className="text-sm font-medium">
+            Allow custom answers
+          </FieldLabel>
+          <FieldDescription>Users can type in custom answers</FieldDescription>
+        </FieldContent>
+        <Switch
           id={`allow-custom-${question.id}`}
-          label="Allow users to enter custom answers"
           checked={Boolean(question.allowCustomInput)}
           onCheckedChange={checked =>
             setAllowCustomInput(question.id, Boolean(checked))
           }
         />
-      </div>
+      </Field>
 
-      <div>
-        <Label className="mb-2 block text-sm font-medium">Answer Options</Label>
-        <OptionListEditor questionId={question.id} options={question.options} />
-      </div>
+      <OptionListEditor questionId={question.id} options={question.options} />
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <Label className="mb-2 block text-sm font-medium">
+      <FieldGroup className="grid grid-cols-2 gap-3">
+        <Field>
+          <FieldLabel className="text-sm font-medium">
             Min selections
-          </Label>
+          </FieldLabel>
           <Input
             type="number"
             min={0}
@@ -62,11 +75,11 @@ export function MultiQuestionEditor({
               setMinSelections(question.id, Math.min(min, maxAllowed));
             }}
           />
-        </div>
-        <div>
-          <Label className="mb-2 block text-sm font-medium">
+        </Field>
+        <Field>
+          <FieldLabel className="text-sm font-medium">
             Max selections
-          </Label>
+          </FieldLabel>
           <Input
             type="number"
             min={question.validation?.minSelections ?? 0}
@@ -86,8 +99,8 @@ export function MultiQuestionEditor({
               );
             }}
           />
-        </div>
-      </div>
-    </div>
+        </Field>
+      </FieldGroup>
+    </FieldGroup>
   );
 }

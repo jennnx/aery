@@ -466,7 +466,6 @@ export const QuizThemeSchema = z.object({
   primaryForegroundColor: hex('primaryForegroundColor').optional(),
   textColor: hex('textColor'),
   backgroundColor: hex('backgroundColor'),
-  messageBackgroundColor: hex('messageBackgroundColor').optional(),
   fontFamily: z.string().min(1).max(200),
   fontScale: z.union([
     z.enum(['sm', 'md', 'lg', 'xl']),
@@ -482,7 +481,6 @@ export const DEFAULT_QUIZ_THEME: QuizTheme = {
   primaryForegroundColor: '#FFFFFF',
   textColor: '#111827',
   backgroundColor: '#FFFFFF',
-  messageBackgroundColor: '#F9FAFB',
   fontFamily:
     'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"',
   fontScale: 'md',

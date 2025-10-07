@@ -62,9 +62,7 @@ export function QuizThemeProvider({
   const clampRadius = (value: number) => `${Math.max(0, value)}px`;
   const createSpacing = (px: number) => `calc(${px}px * ${spaceScale})`;
   const borderColor = `color-mix(in oklab, ${theme.textColor} 14%, ${theme.backgroundColor} 86%)`;
-  const mutedBackground =
-    theme.messageBackgroundColor ??
-    `color-mix(in oklab, ${theme.backgroundColor} 94%, white 6%)`;
+  const mutedBackground = `color-mix(in oklab, ${theme.backgroundColor} 94%, white 6%)`;
 
   const style: React.CSSProperties = {
     // Scoped Tailwind design tokens
@@ -77,9 +75,7 @@ export function QuizThemeProvider({
       theme.primaryForegroundColor ?? '#ffffff',
     ['--secondary' as never]: mutedBackground,
     ['--secondary-foreground' as never]: theme.textColor,
-    ['--card' as never]:
-      theme.messageBackgroundColor ??
-      'color-mix(in oklab, var(--background), black 2%)',
+    ['--card' as never]: 'color-mix(in oklab, var(--background), black 2%)',
     ['--card-foreground' as never]: theme.textColor,
     ['--border' as never]: borderColor,
     ['--ring' as never]: theme.primaryColor,

@@ -17,7 +17,7 @@ export default function EditorShell({
 }: Props) {
   const activeTab = useEditorStore(s => s.activeTab);
   return (
-    <main className="relative h-screen w-full overflow-hidden bg-slate-50">
+    <main className="relative min-h-screen w-full bg-slate-50">
       <GridBackground />
       <TopFloatingBar
         onPublishClick={onPublishClick}

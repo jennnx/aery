@@ -1,7 +1,7 @@
 import { Input } from '@aery/ui/components/input';
-import { Label } from '@aery/ui/components/label';
 import type { Question } from '@aery/types';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field';
 
 export function NumberQuestionEditor({
   question,
@@ -12,52 +12,50 @@ export function NumberQuestionEditor({
   const setNumberMaxValue = useQuizDraftStore(s => s.setNumberMaxValue);
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <Label
-            htmlFor={`number-min-${question.id}`}
-            className="mb-2 block text-sm font-medium"
-          >
-            Min value
-          </Label>
-          <Input
-            id={`number-min-${question.id}`}
-            type="number"
-            min={0}
-            max={question.validation?.maxValue ?? 100}
-            step="any"
-            value={question.validation?.minValue ?? 0}
-            onChange={e => {
-              const v = Number(e.target.value);
-              const next = Number.isFinite(v) ? v : 0;
-              const max = question.validation?.maxValue ?? 100;
-              setNumberMinValue(question.id, Math.min(next, max));
-            }}
-          />
-        </div>
-        <div>
-          <Label
-            htmlFor={`number-max-${question.id}`}
-            className="mb-2 block text-sm font-medium"
-          >
-            Max value
-          </Label>
-          <Input
-            id={`number-max-${question.id}`}
-            type="number"
-            min={question.validation?.minValue ?? 0}
-            step="any"
-            value={question.validation?.maxValue ?? 100}
-            onChange={e => {
-              const v = Number(e.target.value);
-              const next = Number.isFinite(v) ? v : 100;
-              const min = question.validation?.minValue ?? 0;
-              setNumberMaxValue(question.id, Math.max(next, min));
-            }}
-          />
-        </div>
-      </div>
-    </div>
+    <FieldGroup className="grid grid-cols-2 gap-3">
+      <Field>
+        <FieldLabel
+          htmlFor={`number-min-${question.id}`}
+          className="text-sm font-medium"
+        >
+          Min value
+        </FieldLabel>
+        <Input
+          id={`number-min-${question.id}`}
+          type="number"
+          min={0}
+          max={question.validation?.maxValue ?? 100}
+          step="any"
+          value={question.validation?.minValue ?? 0}
+          onChange={e => {
+            const v = Number(e.target.value);
+            const next = Number.isFinite(v) ? v : 0;
+            const max = question.validation?.maxValue ?? 100;
+            setNumberMinValue(question.id, Math.min(next, max));
+          }}
+        />
+      </Field>
+      <Field>
+        <FieldLabel
+          htmlFor={`number-max-${question.id}`}
+          className="text-sm font-medium"
+        >
+          Max value
+        </FieldLabel>
+        <Input
+          id={`number-max-${question.id}`}
+          type="number"
+          min={question.validation?.minValue ?? 0}
+          step="any"
+          value={question.validation?.maxValue ?? 100}
+          onChange={e => {
+            const v = Number(e.target.value);
+            const next = Number.isFinite(v) ? v : 100;
+            const min = question.validation?.minValue ?? 0;
+            setNumberMaxValue(question.id, Math.max(next, min));
+          }}
+        />
+      </Field>
+    </FieldGroup>
   );
 }

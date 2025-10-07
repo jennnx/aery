@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Question } from '@aery/types';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import { Button } from '@aery/ui/components/button';
+import { ButtonGroup } from '@aery/ui/components/button-group';
 import { Label } from '@aery/ui/components/label';
 import { toast } from '@aery/ui/components/sonner';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
@@ -408,7 +409,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
   return (
     <>
       <div className="space-y-4">
-        <div className="flex flex-wrap gap-2">
+        <ButtonGroup orientation="horizontal">
           <Button
             type="button"
             variant={mode === 'none' ? 'default' : 'outline'}
@@ -436,7 +437,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
           >
             4-image grid
           </Button>
-        </div>
+        </ButtonGroup>
 
         {mode === 'single' ? (
           <div className="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">

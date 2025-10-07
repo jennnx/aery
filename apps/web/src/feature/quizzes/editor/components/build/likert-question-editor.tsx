@@ -1,7 +1,7 @@
-import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
 import type { Question } from '@aery/types';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field';
 
 export function LikertQuestionEditor({
   question,
@@ -19,11 +19,12 @@ export function LikertQuestionEditor({
   const MAX_POINTS = 11 as const;
   const count = Math.min(MAX_POINTS, Math.max(0, end - start + 1));
   const values = Array.from({ length: count }, (_, i) => start + i);
+
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <Label className="mb-2 block text-sm font-medium">Min</Label>
+    <FieldGroup>
+      <FieldGroup className="grid grid-cols-2 gap-3">
+        <Field>
+          <FieldLabel className="text-sm font-medium">Min</FieldLabel>
           <Input
             type="number"
             value={question.validation?.min ?? 1}
@@ -37,9 +38,9 @@ export function LikertQuestionEditor({
               setLikertMin(question.id, Math.min(next, max));
             }}
           />
-        </div>
-        <div>
-          <Label className="mb-2 block text-sm font-medium">Max</Label>
+        </Field>
+        <Field>
+          <FieldLabel className="text-sm font-medium">Max</FieldLabel>
           <Input
             type="number"
             value={question.validation?.max ?? 5}
@@ -54,8 +55,9 @@ export function LikertQuestionEditor({
               setLikertMax(question.id, Math.min(Math.max(next, min), upper));
             }}
           />
-        </div>
-      </div>
+        </Field>
+      </FieldGroup>
+
       <div className="flex items-center justify-between">
         {values.map(value => (
           <div key={value} className="flex flex-col items-center gap-2">
@@ -65,9 +67,10 @@ export function LikertQuestionEditor({
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <Label className="mb-2 block text-sm font-medium">Left Label</Label>
+
+      <FieldGroup className="grid grid-cols-2 gap-3">
+        <Field>
+          <FieldLabel className="text-sm font-medium">Left Label</FieldLabel>
           <Input
             type="text"
             value={question.leftLabel ?? ''}
@@ -75,9 +78,9 @@ export function LikertQuestionEditor({
             maxLength={64}
             onChange={e => setLeft(question.id, e.target.value)}
           />
-        </div>
-        <div>
-          <Label className="mb-2 block text-sm font-medium">Right Label</Label>
+        </Field>
+        <Field>
+          <FieldLabel className="text-sm font-medium">Right Label</FieldLabel>
           <Input
             type="text"
             value={question.rightLabel ?? ''}
@@ -85,8 +88,8 @@ export function LikertQuestionEditor({
             maxLength={64}
             onChange={e => setRight(question.id, e.target.value)}
           />
-        </div>
-      </div>
-    </div>
+        </Field>
+      </FieldGroup>
+    </FieldGroup>
   );
 }

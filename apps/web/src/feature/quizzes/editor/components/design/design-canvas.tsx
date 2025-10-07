@@ -37,9 +37,6 @@ export default function DesignCanvas() {
           <div className="mt-6 pr-1">
             <DesignControls />
           </div>
-          <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:hidden">
-            <BuildPreview question={sampleQuestion} />
-          </div>
         </section>
 
         {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}

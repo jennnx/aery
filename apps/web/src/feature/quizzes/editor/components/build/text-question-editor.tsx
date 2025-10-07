@@ -1,7 +1,7 @@
 import { Input } from '@aery/ui/components/input';
-import { Label } from '@aery/ui/components/label';
 import type { Question } from '@aery/types';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field';
 
 export function TextQuestionEditor({
   question,
@@ -12,52 +12,50 @@ export function TextQuestionEditor({
   const setTextMaxLength = useQuizDraftStore(s => s.setTextMaxLength);
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <Label
-            htmlFor={`text-min-${question.id}`}
-            className="mb-2 block text-sm font-medium"
-          >
-            Min length
-          </Label>
-          <Input
-            id={`text-min-${question.id}`}
-            type="number"
-            min={0}
-            step={1}
-            value={question.validation?.minLength ?? 0}
-            max={question.validation?.maxLength ?? 280}
-            onChange={e => {
-              const v = Number.parseInt(e.target.value, 10);
-              const next = Number.isFinite(v) && v >= 0 ? v : 0;
-              const max = question.validation?.maxLength ?? 280;
-              setTextMinLength(question.id, Math.min(next, max));
-            }}
-          />
-        </div>
-        <div>
-          <Label
-            htmlFor={`text-max-${question.id}`}
-            className="mb-2 block text-sm font-medium"
-          >
-            Max length
-          </Label>
-          <Input
-            id={`text-max-${question.id}`}
-            type="number"
-            min={question.validation?.minLength ?? 0}
-            step={1}
-            value={question.validation?.maxLength ?? 280}
-            onChange={e => {
-              const v = Number.parseInt(e.target.value, 10);
-              const next = Number.isFinite(v) && v >= 0 ? v : 280;
-              const min = question.validation?.minLength ?? 0;
-              setTextMaxLength(question.id, Math.max(next, min));
-            }}
-          />
-        </div>
-      </div>
-    </div>
+    <FieldGroup className="grid grid-cols-2 gap-3">
+      <Field>
+        <FieldLabel
+          htmlFor={`text-min-${question.id}`}
+          className="text-sm font-medium"
+        >
+          Min length
+        </FieldLabel>
+        <Input
+          id={`text-min-${question.id}`}
+          type="number"
+          min={0}
+          step={1}
+          value={question.validation?.minLength ?? 0}
+          max={question.validation?.maxLength ?? 280}
+          onChange={e => {
+            const v = Number.parseInt(e.target.value, 10);
+            const next = Number.isFinite(v) && v >= 0 ? v : 0;
+            const max = question.validation?.maxLength ?? 280;
+            setTextMinLength(question.id, Math.min(next, max));
+          }}
+        />
+      </Field>
+      <Field>
+        <FieldLabel
+          htmlFor={`text-max-${question.id}`}
+          className="text-sm font-medium"
+        >
+          Max length
+        </FieldLabel>
+        <Input
+          id={`text-max-${question.id}`}
+          type="number"
+          min={question.validation?.minLength ?? 0}
+          step={1}
+          value={question.validation?.maxLength ?? 280}
+          onChange={e => {
+            const v = Number.parseInt(e.target.value, 10);
+            const next = Number.isFinite(v) && v >= 0 ? v : 280;
+            const min = question.validation?.minLength ?? 0;
+            setTextMaxLength(question.id, Math.max(next, min));
+          }}
+        />
+      </Field>
+    </FieldGroup>
   );
 }

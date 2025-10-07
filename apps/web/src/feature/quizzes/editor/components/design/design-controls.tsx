@@ -1,5 +1,4 @@
 import type { QuizDraftPayload } from '@aery/types';
-import { Label } from '@aery/ui/components/label';
 import { Slider } from '@aery/ui/components/slider';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { ColorPickerField } from '../ui/color-picker-field';
@@ -15,6 +14,13 @@ import {
 import { DesignSelect } from '../ui/design-select';
 import { SUPPORTED_FONTS, findFontByStack } from '@aery/quiz-ui';
 import { CanvasSection } from '../ui/canvas-section';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@aery/ui/components/field';
 
 const FONT_OPTIONS = SUPPORTED_FONTS.map(f => ({
   key: f.key,
@@ -77,41 +83,43 @@ export default function DesignControls() {
         title="Progress"
         subtitle="Show a subtle progress indicator during the quiz runtime."
       >
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <Label className="text-sm font-medium text-slate-700">
-              Show progress
-            </Label>
-            <p className="text-xs text-slate-500">
-              Recommended. Helps orient respondents.
-            </p>
-          </div>
-          <Switch
-            checked={showProgress}
-            onCheckedChange={(checked: boolean) => {
-              const currentDraft = useQuizDraftStore.getState().draft;
-              const draftTheme = currentDraft?.C?.theme ?? theme;
-              const nextC: QuizDraftPayload['C'] = {
-                ...(currentDraft?.C ?? { theme: draftTheme }),
-                theme: draftTheme,
-                showProgress: checked,
-              };
-              setStatePatch({ C: nextC });
-            }}
-          />
-        </div>
+        <FieldGroup>
+          <Field orientation="horizontal">
+            <FieldContent>
+              <FieldLabel className="text-sm font-medium">
+                Show progress
+              </FieldLabel>
+              <FieldDescription>
+                Recommended. Helps orient respondents.
+              </FieldDescription>
+            </FieldContent>
+            <Switch
+              checked={showProgress}
+              onCheckedChange={(checked: boolean) => {
+                const currentDraft = useQuizDraftStore.getState().draft;
+                const draftTheme = currentDraft?.C?.theme ?? theme;
+                const nextC: QuizDraftPayload['C'] = {
+                  ...(currentDraft?.C ?? { theme: draftTheme }),
+                  theme: draftTheme,
+                  showProgress: checked,
+                };
+                setStatePatch({ C: nextC });
+              }}
+            />
+          </Field>
+        </FieldGroup>
       </CanvasSection>
       <CanvasSection
         title="Brand"
         subtitle="Upload your logo and tune the palette so the quiz feels unmistakably yours."
       >
-        <div className="space-y-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
+        <FieldGroup>
+          <Field orientation="horizontal">
+            <FieldContent>
               <div className="flex items-center gap-2">
-                <Label className="text-sm font-medium text-slate-700">
+                <FieldLabel className="text-sm font-medium">
                   Display Aery watermark
-                </Label>
+                </FieldLabel>
                 <TooltipProvider delayDuration={120}>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -130,8 +138,8 @@ export default function DesignControls() {
                   </Tooltip>
                 </TooltipProvider>
               </div>
-              <p className="text-xs text-slate-500">Get 100 leads for free.</p>
-            </div>
+              <FieldDescription>Get 100 leads for free.</FieldDescription>
+            </FieldContent>
             <Switch
               checked={displayAeryLogo}
               onCheckedChange={(checked: boolean) => {
@@ -145,11 +153,10 @@ export default function DesignControls() {
                 setStatePatch({ C: nextC });
               }}
             />
-          </div>
-          <div className="space-y-3">
-            <Label className="text-sm font-medium text-slate-700">
-              Palette
-            </Label>
+          </Field>
+
+          <Field>
+            <FieldLabel className="text-sm font-medium">Palette</FieldLabel>
             <div className="grid gap-4 md:grid-cols-2">
               <ColorPickerField
                 label="Background"
@@ -175,15 +182,9 @@ export default function DesignControls() {
                 placeholder="#RRGGBB"
                 onChange={hex => setTheme({ primaryForegroundColor: hex })}
               />
-              <ColorPickerField
-                label="Message Surface"
-                value={theme.messageBackgroundColor ?? '#F9FAFB'}
-                placeholder="#RRGGBB"
-                onChange={hex => setTheme({ messageBackgroundColor: hex })}
-              />
             </div>
-          </div>
-        </div>
+          </Field>
+        </FieldGroup>
       </CanvasSection>
 
       <CanvasSection
@@ -197,7 +198,7 @@ export default function DesignControls() {
         title="Typography"
         subtitle="Choose a voice and scale that mirrors your brand tone."
       >
-        <div className="space-y-4">
+        <FieldGroup>
           <DesignSelect
             label="Font Family"
             value={fontKey}
@@ -230,18 +231,16 @@ export default function DesignControls() {
               setFontScale(v as 'sm' | 'md' | 'lg' | 'xl')
             }
           />
-        </div>
+        </FieldGroup>
       </CanvasSection>
 
       <CanvasSection
         title="Density & Corners"
         subtitle="Dial in breathing room and the softness of interface elements."
       >
-        <div className="space-y-5">
-          <div className="space-y-3">
-            <Label className="text-sm font-medium text-slate-700">
-              Spacing
-            </Label>
+        <FieldGroup>
+          <Field>
+            <FieldLabel className="text-sm font-medium">Spacing</FieldLabel>
             <div className="flex items-center gap-4">
               <span className="text-[11px] text-slate-500">Cozy</span>
               <Slider
@@ -257,7 +256,7 @@ export default function DesignControls() {
               />
               <span className="text-[11px] text-slate-500">Spacious</span>
             </div>
-          </div>
+          </Field>
           <DesignSelect
             label="Corner Radius"
             value={radiusKey}
@@ -269,7 +268,7 @@ export default function DesignControls() {
             ]}
             onValueChange={(v: string) => setRadius(v as 'sm' | 'md' | 'lg')}
           />
-        </div>
+        </FieldGroup>
       </CanvasSection>
     </div>
   );

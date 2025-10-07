@@ -25,6 +25,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@aery/ui/components/tabs';
+import { Field, FieldDescription, FieldLabel } from '@aery/ui/components/field';
 
 const ACCEPTED_IMAGE_TYPES = {
   'image/png': ['.png'],
@@ -247,44 +248,18 @@ export function AssistantLogoControls() {
         </TabsContent>
 
         <TabsContent value="initials" className="mt-4 space-y-3">
-          <div className="space-y-2">
-            <Label
-              htmlFor="initials-input"
-              className="text-sm font-medium text-slate-700"
-            >
-              Initials (max 2 letters)
-            </Label>
+          <Field>
+            <FieldLabel>Initials</FieldLabel>
             <Input
-              id="initials-input"
               type="text"
               maxLength={2}
               value={initialsValue}
               onChange={e => handleInitialsChange(e.target.value)}
               placeholder="AB"
-              className="w-24 text-center font-semibold uppercase"
+              className="max-w-24 text-center uppercase"
             />
-          </div>
-          {initialsValue && (
-            <div className="rounded-md border border-slate-200 bg-slate-50 p-4">
-              <div className="flex items-center gap-3">
-                <div
-                  className="ring-border flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold shadow-sm ring-1"
-                  style={{
-                    backgroundColor: theme.primaryColor,
-                    color: theme.primaryForegroundColor ?? '#ffffff',
-                  }}
-                >
-                  {initialsValue.toUpperCase()}
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-slate-700">Preview</p>
-                  <p className="text-xs text-slate-500">
-                    Shown in assistant messages
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+            <FieldDescription>Max 2 letters</FieldDescription>
+          </Field>
         </TabsContent>
 
         <TabsContent value="image" className="mt-4">

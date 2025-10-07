@@ -17,7 +17,7 @@ export default function Canvas() {
 
   return (
     <Card className="flex flex-1 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
-      <div className="flex flex-1 items-start overflow-hidden py-6 md:py-12">
+      <div className="flex flex-1 items-start py-6 md:py-12">
         {isLeads ? (
           <LeadsCanvas />
         ) : isDesign ? (

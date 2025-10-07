@@ -124,7 +124,11 @@ const Item = React.forwardRef<
     )}
     {...props}
   >
-    <BSelect.ItemText>{children}</BSelect.ItemText>
+    {typeof children === 'string' || typeof children === 'number' ? (
+      <BSelect.ItemText>{children}</BSelect.ItemText>
+    ) : (
+      children
+    )}
   </BSelect.Item>
 ));
 Item.displayName = 'BaseSelectItem';

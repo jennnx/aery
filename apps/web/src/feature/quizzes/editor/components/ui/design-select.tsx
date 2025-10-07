@@ -1,5 +1,5 @@
-import { Label } from '@aery/ui/components/label';
 import { Select } from '@aery/ui/components/select';
+import { Field, FieldLabel } from '@aery/ui/components/field';
 
 type DesignSelectOption = {
   value: string;
@@ -22,10 +22,8 @@ export function DesignSelect({
   placeholder,
 }: DesignSelectProps) {
   return (
-    <div className="max-w-xs">
-      <Label className="mb-1 block text-xs font-semibold tracking-[0.22em] text-slate-500 uppercase">
-        {label}
-      </Label>
+    <Field className="max-w-xs">
+      <FieldLabel className="text-sm font-medium">{label}</FieldLabel>
       <Select.Root value={value} onValueChange={onValueChange}>
         <Select.Trigger>
           <span>{placeholder ?? 'Select...'}</span>
@@ -43,6 +41,6 @@ export function DesignSelect({
           </Select.Positioner>
         </Select.Portal>
       </Select.Root>
-    </div>
+    </Field>
   );
 }

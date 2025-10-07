@@ -1,8 +1,14 @@
-import { Label } from '@aery/ui/components/label';
 import type { Question } from '@aery/types';
-import SettingsSwitch from '@/components/common/settings-switch';
 import { OptionListEditor } from './option-list-editor';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@aery/ui/components/field';
+import { Switch } from '@aery/ui/components/switch';
 
 export function SingleQuestionEditor({
   question,
@@ -13,30 +19,37 @@ export function SingleQuestionEditor({
   const setAllowCustomInput = useQuizDraftStore(s => s.setAllowCustomInput);
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3">
-        <SettingsSwitch
+    <FieldGroup>
+      <Field orientation="horizontal">
+        <FieldLabel className="text-sm font-medium">
+          Allow multiple selections
+        </FieldLabel>
+        <Switch
           id={`allow-multi-${question.id}`}
-          label="Allow multiple selections"
-          defaultChecked={false}
+          checked={false}
           onCheckedChange={checked =>
             updateQuestionType(question.id, checked ? 'multi' : 'single')
           }
         />
-        <SettingsSwitch
+      </Field>
+
+      <Field orientation="horizontal">
+        <FieldContent>
+          <FieldLabel className="text-sm font-medium">
+            Allow custom answers
+          </FieldLabel>
+          <FieldDescription>Users can type in custom answers</FieldDescription>
+        </FieldContent>
+        <Switch
           id={`allow-custom-${question.id}`}
-          label="Allow users to enter custom answers"
           checked={Boolean(question.allowCustomInput)}
           onCheckedChange={checked =>
             setAllowCustomInput(question.id, Boolean(checked))
           }
         />
-      </div>
+      </Field>
 
-      <div>
-        <Label className="mb-2 block text-sm font-medium">Answer Options</Label>
-        <OptionListEditor questionId={question.id} options={question.options} />
-      </div>
-    </div>
+      <OptionListEditor questionId={question.id} options={question.options} />
+    </FieldGroup>
   );
 }
