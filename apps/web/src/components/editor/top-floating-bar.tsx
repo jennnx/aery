@@ -12,6 +12,7 @@ import { useAuthState } from '@/hooks/use-auth-state';
 import { EditQuizModal } from './edit-quiz-modal';
 import { useState } from 'react';
 import { UserMenu } from '@/components/user-menu';
+import { motion } from 'motion/react';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;
@@ -95,30 +96,74 @@ export default function TopFloatingBar({
             }}
             className="p-1"
           >
-            <TabsList className="grid w-full grid-cols-4 bg-transparent">
+            <TabsList className="relative grid w-full grid-cols-4 bg-transparent">
               <TabsTrigger
                 value="build"
-                className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="relative z-10 data-[state=active]:bg-transparent data-[state=active]:text-slate-900"
               >
-                Build
+                {activeTab === 'build' && (
+                  <motion.div
+                    layoutId="activeTab"
+                    className="absolute inset-0 rounded-md bg-slate-100"
+                    transition={{
+                      type: 'tween',
+                      duration: 0.3,
+                      ease: 'easeInOut',
+                    }}
+                  />
+                )}
+                <span className="relative z-10">Build</span>
               </TabsTrigger>
               <TabsTrigger
                 value="design"
-                className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="relative z-10 data-[state=active]:bg-transparent data-[state=active]:text-slate-900"
               >
-                Design
+                {activeTab === 'design' && (
+                  <motion.div
+                    layoutId="activeTab"
+                    className="absolute inset-0 rounded-md bg-slate-100"
+                    transition={{
+                      type: 'tween',
+                      duration: 0.3,
+                      ease: 'easeInOut',
+                    }}
+                  />
+                )}
+                <span className="relative z-10">Design</span>
               </TabsTrigger>
               <TabsTrigger
                 value="results"
-                className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="relative z-10 data-[state=active]:bg-transparent data-[state=active]:text-slate-900"
               >
-                Results
+                {activeTab === 'results' && (
+                  <motion.div
+                    layoutId="activeTab"
+                    className="absolute inset-0 rounded-md bg-slate-100"
+                    transition={{
+                      type: 'tween',
+                      duration: 0.3,
+                      ease: 'easeInOut',
+                    }}
+                  />
+                )}
+                <span className="relative z-10">Results</span>
               </TabsTrigger>
               <TabsTrigger
                 value="leads"
-                className="data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="relative z-10 data-[state=active]:bg-transparent data-[state=active]:text-slate-900"
               >
-                Leads
+                {activeTab === 'leads' && (
+                  <motion.div
+                    layoutId="activeTab"
+                    className="absolute inset-0 rounded-md bg-slate-100"
+                    transition={{
+                      type: 'tween',
+                      duration: 0.3,
+                      ease: 'easeInOut',
+                    }}
+                  />
+                )}
+                <span className="relative z-10">Leads</span>
               </TabsTrigger>
             </TabsList>
           </Tabs>
