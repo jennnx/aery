@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { QuizTheme } from '@aery/types';
+import type { QuizTheme, AssistantLogo } from '@aery/types';
 import { QuizThemeProvider } from './quiz-theme-provider';
 import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
 import { cn } from '@aery/ui/lib/utils';
@@ -21,6 +21,7 @@ export type QuizChatMessage = {
 export interface QuizRendererProps {
   theme: QuizTheme;
   logoUrl?: string;
+  assistantLogo?: AssistantLogo;
   messages?: ReadonlyArray<QuizChatMessage>;
   composer?: Omit<QuestionComposerProps, 'logoUrl'>;
   footerSlot?: React.ReactNode;
@@ -41,6 +42,7 @@ export interface QuizRendererProps {
 export function QuizRenderer({
   theme,
   logoUrl,
+  assistantLogo,
   messages,
   composer,
   footerSlot,
@@ -58,6 +60,11 @@ export function QuizRenderer({
     );
     const value =
       clampedTotal > 0 ? ((clampedIndex + 1) / clampedTotal) * 100 : 0;
+
+    // Determine assistant logo image URL based on config type
+    const assistantLogoImageUrl =
+      assistantLogo?.type === 'image' ? logoUrl : undefined;
+
     return (
       <div className="flex h-full min-h-0 flex-col">
         {showProgress ? (
@@ -98,8 +105,9 @@ export function QuizRenderer({
                   assistantLogoSrc={
                     message.assistantLogoSrc !== undefined
                       ? message.assistantLogoSrc
-                      : logoUrl
+                      : assistantLogoImageUrl
                   }
+                  assistantLogoConfig={assistantLogo}
                   messageClassName={message.messageClassName}
                   messageContentClassName={message.messageContentClassName}
                 />
@@ -117,7 +125,7 @@ export function QuizRenderer({
         </div>
       </div>
     );
-  }, [messages, logoUrl, progress]);
+  }, [messages, logoUrl, assistantLogo, progress]);
 
   const { contentClassName: surfaceContentClassNameProp, ...surfaceRest } =
     surfaceProps ?? {};

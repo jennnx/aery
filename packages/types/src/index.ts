@@ -440,6 +440,26 @@ export const LeadScoringSchema = z.object({
 export const SPACE_MIN = 0.7;
 export const SPACE_MAX = 1.5;
 
+// Assistant logo configuration
+export const AssistantLogoTypeSchema = z.enum([
+  'sparkle',
+  'initials',
+  'image',
+  'none',
+]);
+export type AssistantLogoType = z.infer<typeof AssistantLogoTypeSchema>;
+
+export const AssistantLogoSchema = z.object({
+  type: AssistantLogoTypeSchema.default('sparkle'),
+  initials: z.string().max(2).optional(),
+  imageStorageId: zid('_storage').optional(),
+});
+export type AssistantLogo = z.infer<typeof AssistantLogoSchema>;
+
+export const DEFAULT_ASSISTANT_LOGO: AssistantLogo = {
+  type: 'sparkle',
+};
+
 // Quiz visual theme
 export const QuizThemeSchema = z.object({
   primaryColor: hex('primaryColor'),
@@ -524,7 +544,7 @@ export const ConfigSchema = z.object({
   lead: LeadSchema.optional(),
   loading: LoadingSchema.optional(),
   leadScoring: LeadScoringSchema.optional(),
-  logoStorageId: zid('_storage').optional(),
+  assistantLogo: AssistantLogoSchema.optional(),
   // Controls whether the runtime surfaces display a subtle progress indicator
   showProgress: z.boolean().default(true),
   // Controls whether we render the Aery watermark/logo attribution

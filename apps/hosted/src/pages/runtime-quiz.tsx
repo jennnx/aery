@@ -126,14 +126,14 @@ function formatAnswerForHistory(question: Question, answer: Answer | null) {
 
 function InProgressSurface({
   payload,
-  logoUrl,
+  assistantLogoUrl,
   currentIndex,
   answers,
   setAnswer,
   next,
 }: {
   payload: QuizReleasePayload;
-  logoUrl?: string;
+  assistantLogoUrl?: string;
   currentIndex: number;
   answers: Array<Answer | null>;
   setAnswer: (index: number, answer: Answer | null) => void;
@@ -281,7 +281,8 @@ function InProgressSurface({
   return (
     <QuizRenderer
       theme={payload.C.theme}
-      logoUrl={logoUrl}
+      logoUrl={assistantLogoUrl}
+      assistantLogo={payload.C.assistantLogo}
       messages={messages}
       progress={{
         currentIndex,
@@ -332,7 +333,7 @@ export default function RuntimeQuiz() {
   if (data === undefined) return <LoadingSurface />;
   if (data === null) return <NotPublishedSurface />;
 
-  const cdnLogoUrl = rewriteStorageUrlForCdn(data.logoUrl);
+  const cdnAssistantLogoUrl = rewriteStorageUrlForCdn(data.assistantLogoUrl);
   const cdnWelcomeImageUrl = rewriteStorageUrlForCdn(data.welcomeImageUrl);
 
   if (phase === 'inProgress' && payload) {
@@ -340,7 +341,7 @@ export default function RuntimeQuiz() {
       <div className="h-screen min-h-screen">
         <InProgressSurface
           payload={payload}
-          logoUrl={cdnLogoUrl ?? undefined}
+          assistantLogoUrl={cdnAssistantLogoUrl ?? undefined}
           currentIndex={currentIndex}
           answers={answers}
           setAnswer={setAnswer}
@@ -370,14 +371,14 @@ export default function RuntimeQuiz() {
       {
         id: 'results-coming-soon',
         role: 'assistant',
-        assistantLogoSrc: cdnLogoUrl ?? undefined,
+        assistantLogoSrc: cdnAssistantLogoUrl ?? undefined,
         content: (
           <div className="space-y-2">
             <p className="text-foreground text-base font-semibold">
               Thanks for completing the quiz!
             </p>
             <p className="text-foreground/70 text-sm">
-              Dynamic result rendering is shipping soon. In production we’ll
+              Dynamic result rendering is shipping soon. In production we'll
               synthesise your answers into a tailored outcome here.
             </p>
           </div>
@@ -388,7 +389,8 @@ export default function RuntimeQuiz() {
       <div className="h-screen min-h-screen">
         <QuizRenderer
           theme={payload.C.theme}
-          logoUrl={cdnLogoUrl ?? undefined}
+          logoUrl={cdnAssistantLogoUrl ?? undefined}
+          assistantLogo={payload.C.assistantLogo}
           messages={messages}
           surfaceProps={{ className: 'h-full w-full' }}
           displayAeryLogo={payload.C.displayAeryLogo !== false}
@@ -408,7 +410,6 @@ export default function RuntimeQuiz() {
         <WelcomeScreen
           config={welcomeConfig}
           theme={payload.C.theme}
-          logoUrl={cdnLogoUrl ?? undefined}
           imageUrl={cdnWelcomeImageUrl ?? undefined}
           onStart={start}
           surfaceProps={{ className: 'h-full w-full' }}

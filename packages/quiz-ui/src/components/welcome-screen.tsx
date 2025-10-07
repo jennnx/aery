@@ -53,7 +53,7 @@ export function WelcomeScreen({
     logoUrl ? (
       <img
         src={logoUrl}
-        alt="Quiz logo"
+        alt="Brand logo"
         className="h-10 w-auto"
         loading="lazy"
       />

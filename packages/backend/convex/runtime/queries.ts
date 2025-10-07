@@ -13,7 +13,7 @@ export const getRuntimeReleaseBySlug = zQuery({
       quizId: zid('quizzes'),
       title: z.string(),
       slug: z.string(),
-      logoUrl: z.string().url().optional(),
+      assistantLogoUrl: z.string().url().optional(),
       welcomeImageUrl: z.string().url().optional(),
       releaseId: zid('quizReleases'),
       payload: QuizReleasePayloadSchema,
@@ -40,15 +40,18 @@ export const getRuntimeReleaseBySlug = zQuery({
     if (!validation.ok) return null;
 
     const payload = QuizReleasePayloadSchema.parse(release.payload);
-    let logoUrl: string | undefined = undefined;
+    let assistantLogoUrl: string | undefined = undefined;
     let welcomeImageUrl: string | undefined = undefined;
     try {
-      const storageId = payload.C?.logoStorageId;
-      // Get Logo with logo query
-      if (storageId) {
-        const url = await ctx.storage.getUrl(storageId);
+      // Get assistant logo if type is 'image'
+      const assistantLogoStorageId = payload.C?.assistantLogo?.imageStorageId;
+      if (
+        assistantLogoStorageId &&
+        payload.C?.assistantLogo?.type === 'image'
+      ) {
+        const url = await ctx.storage.getUrl(assistantLogoStorageId);
         if (url) {
-          logoUrl = url;
+          assistantLogoUrl = url;
         }
       }
       const welcomeImageId = payload.C.welcome.image?.storageId;
@@ -67,7 +70,7 @@ export const getRuntimeReleaseBySlug = zQuery({
       slug: quiz.slug,
       releaseId,
       payload,
-      logoUrl,
+      assistantLogoUrl,
       welcomeImageUrl,
     };
   },

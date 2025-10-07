@@ -34,7 +34,7 @@ function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
       <div className="space-y-4">
         {/* Question text */}
         <div className="space-y-1">
-          <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
+          <p className="text-foreground rounded-none text-[0.95rem] leading-relaxed font-semibold">
             {question.prompt}
           </p>
           {question.hintText ? (
@@ -128,10 +128,11 @@ export default function QuizPreviewPage() {
   const draft = useQuizDraftStore(s => s.draft);
   const welcome = useMemo(() => getWelcomeConfig(draft), [draft]);
   const theme = draft?.C.theme ?? DEFAULT_QUIZ_THEME;
-  const logoStorageId = draft?.C.logoStorageId ?? null;
+  const assistantLogoStorageId = draft?.C.assistantLogo?.imageStorageId ?? null;
+  const assistantLogo = draft?.C.assistantLogo;
   const showProgress = draft?.C.showProgress ?? true;
   const displayAeryLogo = draft?.C.displayAeryLogo ?? true;
-  const logoUrl = useStorageUrl(logoStorageId);
+  const assistantLogoImageUrl = useStorageUrl(assistantLogoStorageId);
   const welcomeImageUrl = useStorageUrl(welcome.image?.storageId ?? null);
   const questions = useMemo(() => (draft?.Q ? [...draft.Q] : []), [draft?.Q]);
 
@@ -384,10 +385,10 @@ export default function QuizPreviewPage() {
             </p>
           </div>
         ),
-        assistantLogoSrc: logoUrl ?? undefined,
+        assistantLogoSrc: assistantLogoImageUrl ?? undefined,
       } as QuizChatMessage,
     ];
-  }, [phase, history, logoUrl]);
+  }, [phase, history, assistantLogoImageUrl]);
 
   const rendererMessages = useMemo<Array<QuizChatMessage>>(() => {
     const isWelcome = phase === 'welcome';
@@ -460,7 +461,6 @@ export default function QuizPreviewPage() {
             <WelcomeScreen
               config={welcome}
               theme={theme}
-              logoUrl={logoUrl ?? undefined}
               imageUrl={welcomeImageUrl ?? undefined}
               onStart={handleStart}
               surfaceProps={surfaceProps}
@@ -469,7 +469,8 @@ export default function QuizPreviewPage() {
           ) : question || phase === 'complete' ? (
             <QuizRenderer
               theme={theme}
-              logoUrl={logoUrl ?? undefined}
+              logoUrl={assistantLogoImageUrl ?? undefined}
+              assistantLogo={assistantLogo}
               messages={rendererMessages}
               progress={{
                 currentIndex,

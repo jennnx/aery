@@ -3,7 +3,7 @@ import { Label } from '@aery/ui/components/label';
 import { Slider } from '@aery/ui/components/slider';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { ColorPickerField } from '../ui/color-picker-field';
-import { LogoControls } from './logo-controls';
+import { AssistantLogoControls } from './assistant-logo-controls';
 import { SPACE_MAX, SPACE_MIN } from '@aery/types';
 import { Switch } from '@aery/ui/components/switch';
 import {
@@ -129,7 +129,7 @@ export default function DesignControls() {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Label className="text-sm font-medium text-slate-700">
-                  Display Aery logo
+                  Display Aery watermark
                 </Label>
                 <TooltipProvider delayDuration={120}>
                   <Tooltip>
@@ -164,10 +164,6 @@ export default function DesignControls() {
                 setStatePatch({ C: nextC });
               }}
             />
-          </div>
-          <div className="space-y-3">
-            <Label className="text-sm font-medium text-slate-700">Logo</Label>
-            <LogoControls />
           </div>
           <div className="space-y-3">
             <Label className="text-sm font-medium text-slate-700">
@@ -207,6 +203,13 @@ export default function DesignControls() {
             </div>
           </div>
         </div>
+      </CanvasSection>
+
+      <CanvasSection
+        title="Assistant Logo"
+        subtitle="Choose how the assistant appears in chat messages."
+      >
+        <AssistantLogoControls />
       </CanvasSection>
 
       <CanvasSection

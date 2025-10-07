@@ -6,12 +6,15 @@ import { Response } from '@aery/ui/components/ai-elements/response';
 import { cn } from '@aery/ui/lib/utils';
 import { isValidElement, type ReactNode } from 'react';
 import { motion } from 'motion/react';
+import type { AssistantLogo } from '@aery/types';
+import { AssistantAvatar } from '../lib/assistant-logo';
 
 interface CommonMessageProps {
   message: ReactNode;
   messageClassName?: string;
   messageContentClassName?: string;
   assistantLogoSrc?: string;
+  assistantLogoConfig?: AssistantLogo;
 }
 
 type UserMessageProps = CommonMessageProps;
@@ -49,9 +52,11 @@ export const AssistantMessage: React.FC<
   messageClassName,
   messageContentClassName,
   assistantLogoSrc,
+  assistantLogoConfig,
   avatarLayoutId,
 }) => {
-  const hasAvatar = Boolean(assistantLogoSrc);
+  const showAvatar =
+    assistantLogoConfig?.type !== 'none' || Boolean(assistantLogoSrc);
 
   return (
     <MessageComponent
@@ -62,23 +67,18 @@ export const AssistantMessage: React.FC<
         messageClassName
       )}
     >
-      {hasAvatar ? (
+      {showAvatar ? (
         avatarLayoutId ? (
-          <motion.img
-            alt=""
-            src={assistantLogoSrc}
-            className="h-9 w-auto drop-shadow-sm"
-            aria-hidden="true"
-            draggable="false"
-            layoutId={avatarLayoutId}
-          />
+          <motion.div layoutId={avatarLayoutId}>
+            <AssistantAvatar
+              config={assistantLogoConfig}
+              imageUrl={assistantLogoSrc}
+            />
+          </motion.div>
         ) : (
-          <img
-            alt=""
-            src={assistantLogoSrc}
-            className="h-9 w-auto drop-shadow-sm"
-            aria-hidden="true"
-            draggable="false"
+          <AssistantAvatar
+            config={assistantLogoConfig}
+            imageUrl={assistantLogoSrc}
           />
         )
       ) : null}
@@ -86,6 +86,7 @@ export const AssistantMessage: React.FC<
         className={cn(
           'w-full text-[0.95rem] leading-relaxed',
           '[&_div]:font-medium [&_p]:font-medium [&_span]:font-medium [&>*]:font-medium',
+          'rounded-none',
           messageContentClassName
         )}
         variant="flat"

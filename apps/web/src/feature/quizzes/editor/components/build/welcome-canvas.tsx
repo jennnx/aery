@@ -195,10 +195,6 @@ export function WelcomeCanvas() {
   const setImage = useQuizDraftStore(s => s.setWelcomeImage);
   const setImageFit = useQuizDraftStore(s => s.setWelcomeImageFit);
   const welcome = useMemo(() => getWelcomeConfig(draft), [draft]);
-  const logoStorageId = useQuizDraftStore(
-    s => s.draft?.C.logoStorageId ?? null
-  );
-  const logoUrl = useStorageUrl(logoStorageId);
   const welcomeImageUrl = useStorageUrl(welcome.image?.storageId ?? null);
 
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
@@ -425,7 +421,6 @@ export function WelcomeCanvas() {
             <WelcomeScreen
               config={welcome}
               theme={theme}
-              logoUrl={logoUrl ?? undefined}
               imageUrl={effectiveImageUrl ?? undefined}
               displayAeryLogo={displayAeryLogo}
               surfaceProps={{ className: 'h-full w-full' }}
