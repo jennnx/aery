@@ -12,6 +12,7 @@ import { Input } from '@aery/ui/components/input';
 import { Label } from '@aery/ui/components/label';
 import { Switch } from '@aery/ui/components/switch';
 import { toast } from '@aery/ui/components/sonner';
+import { Copy } from 'lucide-react';
 
 type Props = {
   open: boolean;
@@ -33,9 +34,11 @@ export default function PublishDialog({
   onDeactivate,
 }: Props) {
   const runtimeUrl = useMemo(() => {
-    // Placeholder base; will be replaced later. Keep `/q/slug` format.
+    const base = import.meta.env?.VITE_RUNTIME_URL as string | undefined;
+    const resolvedBase =
+      base && base.length > 0 ? base : 'http://localhost:5174';
     const s = slug ?? 'your-quiz-slug';
-    return `https://example.com/q/${s}`;
+    return `${resolvedBase.replace(/\/$/, '')}/q/${s}`;
   }, [slug]);
 
   const handleCopy = useCallback(async () => {
@@ -72,8 +75,13 @@ export default function PublishDialog({
             <Label htmlFor="quiz-url">Quiz URL</Label>
             <div className="flex items-center gap-2">
               <Input id="quiz-url" readOnly value={runtimeUrl} />
-              <Button variant="secondary" onClick={handleCopy}>
-                Link
+              <Button
+                variant="secondary"
+                onClick={handleCopy}
+                aria-label="Copy link"
+                title="Copy link"
+              >
+                <Copy className="h-4 w-4" />
               </Button>
             </div>
           </div>

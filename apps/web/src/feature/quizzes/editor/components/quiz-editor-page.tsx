@@ -10,7 +10,6 @@ import { useRegisterSaver } from '@/feature/quizzes/editor/hooks/use-register-sa
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
 import EditorShell from './layout/editor-shell';
 import PublishDialog from './publish-dialog';
-import PublishSuccessModal from '@/components/PublishSuccessModal';
 import CreationSplash from '@/feature/quizzes/components/creation-splash';
 
 export default function QuizEditorPage() {
@@ -52,12 +51,7 @@ export default function QuizEditorPage() {
 
   const [submitting, setSubmitting] = useState(false);
 
-  const [success, setSuccess] = useState<{
-    version: number;
-    releaseId: string;
-  } | null>(null);
-
-  const [successOpen, setSuccessOpen] = useState(false);
+  // Removed success modal state; toast + PublishDialog suffice
 
   const [publishOpen, setPublishOpen] = useState(false);
 
@@ -110,8 +104,6 @@ export default function QuizEditorPage() {
       });
 
       if (res.ok) {
-        setSuccess({ version: res.version, releaseId: res.releaseId });
-        setSuccessOpen(true);
         toast.success(`Published v${res.version}`);
       } else {
         switch (res.code) {
@@ -182,12 +174,7 @@ export default function QuizEditorPage() {
         onPublish={onPublish}
         onDeactivate={onDeactivate}
       />
-      <PublishSuccessModal
-        open={successOpen}
-        onOpenChange={setSuccessOpen}
-        version={success?.version ?? null}
-        releaseId={success?.releaseId ?? null}
-      />
+      {/* Success modal removed; toasts + copy link in PublishDialog are sufficient */}
     </div>
   );
 }
