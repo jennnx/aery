@@ -212,18 +212,18 @@ useEffect(() => {
   - [x] Enforce HTTPS; set iframe `sandbox` attrs
   - [x] Strict origin checks for `postMessage`
   - [x] Add optional allowlist hook (read allowlisted domains by slug in future)
-- [ ] 4.5 Set up testing suite and vitest system
-  - [ ] Install and setup vitest
-  - [ ] Add basic tests to all the already-implemented list items above
-  - [ ] Migrate the already existing max package size checker to use our test suite
-  - [ ] Ensure tests are integrated to package.json and CI process naturally
-- [ ] 5. Implement auto-resize protocol
-  - [ ] Listen for `AERY_SET_HEIGHT`; update style height
-  - [ ] Debounce height updates to avoid jank
-  - [ ] Respect `fill` mode by pinning 100% height where container dictates
-- [ ] 6. Add global callbacks and DOM events
-  - [ ] Attributes: `data-aery-on-submit`, `data-aery-on-load`
-  - [ ] Dispatch `aery:loaded`, `aery:submit`, `aery:error` CustomEvents with details
+- [x] 4.5 Set up testing suite and vitest system
+  - [x] Install and setup vitest
+  - [x] Add basic tests to all the already-implemented list items above
+  - [x] Migrate the already existing max package size checker to use our test suite
+  - [x] Ensure tests are integrated to package.json and CI process naturally
+- [x] 5. Implement auto-resize protocol
+  - [x] Listen for `AERY_SET_HEIGHT`; update style height
+  - [x] Debounce height updates to avoid jank
+  - [x] Respect `fill` mode by pinning 100% height where container dictates
+- [x] 6. Add global callbacks and DOM events
+  - [x] Attributes: `data-aery-on-submit`, `data-aery-on-load`
+  - [x] Dispatch `aery:loaded`, `aery:submit`, `aery:error` CustomEvents with details
 - [ ] 7. Runtime integration (single React app)
   - [ ] Ensure `/q/:slug` route stable; add `AERY_IFRAME_READY` post on mount
   - [ ] Add `ResizeObserver`-based height emitter

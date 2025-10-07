@@ -229,4 +229,278 @@ describe('Aery Embed Loader', () => {
       `${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}auto-slug`
     );
   });
+
+  function simulateIframeMessage(
+    iframe: HTMLIFrameElement,
+    data: Record<string, unknown>
+  ): void {
+    const messageEvent = new MessageEvent('message', {
+      data,
+      origin: RUNTIME_ORIGIN,
+      source: iframe.contentWindow,
+    });
+    window.dispatchEvent(messageEvent);
+  }
+
+  describe('auto-resize protocol', () => {
+    it('updates iframe height on AERY_SET_HEIGHT message', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed!.mount!({ el: container, slug: 'test-slug' });
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      iframe!.style.height = '600px';
+
+      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: 800 });
+
+      await vi.waitFor(
+        () => {
+          const heightPx = iframe!.style.height;
+          return heightPx === '800px';
+        },
+        { timeout: 500 }
+      );
+    });
+
+    it('debounces rapid height updates', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed!.mount!({ el: container, slug: 'test-slug' });
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      iframe!.style.height = '600px';
+
+      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: 700 });
+      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: 800 });
+      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: 900 });
+
+      await new Promise(resolve => setTimeout(resolve, 200));
+
+      expect(iframe!.style.height).toBe('900px');
+    });
+
+    it('ignores height updates for fill mode', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed!.mount!({
+        el: container,
+        slug: 'test-fill',
+        mode: 'fill',
+      });
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      const initialHeight = iframe!.style.height;
+
+      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: 999 });
+
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      expect(iframe!.style.height).toBe(initialHeight);
+      expect(iframe!.style.height).not.toContain('999');
+    });
+
+    it('ignores invalid height values', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed!.mount!({ el: container, slug: 'test-slug' });
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      iframe!.style.height = '600px';
+
+      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: -100 });
+      simulateIframeMessage(iframe!, {
+        type: 'AERY_SET_HEIGHT',
+        height: 'invalid' as unknown as number,
+      });
+      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT' });
+
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      expect(iframe!.style.height).toBe('600px');
+    });
+  });
+
+  describe('custom events and callbacks', () => {
+    it('dispatches aery:loaded event on AERY_IFRAME_READY', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed!.mount!({ el: container, slug: 'test-slug' });
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      const eventPromise = new Promise(resolve => {
+        container.addEventListener('aery:loaded', (e: Event) => {
+          resolve((e as CustomEvent).detail);
+        });
+      });
+
+      simulateIframeMessage(iframe!, { type: 'AERY_IFRAME_READY' });
+
+      const detail = await eventPromise;
+      expect(detail).toEqual({ type: 'AERY_IFRAME_READY' });
+    });
+
+    it('dispatches aery:submit event on AERY_SUBMITTED', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed!.mount!({ el: container, slug: 'test-slug' });
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      const eventPromise = new Promise(resolve => {
+        container.addEventListener('aery:submit', (e: Event) => {
+          resolve((e as CustomEvent).detail);
+        });
+      });
+
+      const submissionData = {
+        type: 'AERY_SUBMITTED',
+        submissionId: 'sub-123',
+        metrics: { completed: true },
+      };
+
+      simulateIframeMessage(iframe!, submissionData);
+
+      const detail = await eventPromise;
+      expect(detail).toEqual(submissionData);
+    });
+
+    it('dispatches aery:error event on AERY_ERROR', async () => {
+      await loadEmbedModule();
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed!.mount!({ el: container, slug: 'test-slug' });
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      const eventPromise = new Promise(resolve => {
+        container.addEventListener('aery:error', (e: Event) => {
+          resolve((e as CustomEvent).detail);
+        });
+      });
+
+      const errorData = {
+        type: 'AERY_ERROR',
+        message: 'Something went wrong',
+      };
+
+      simulateIframeMessage(iframe!, errorData);
+
+      const detail = await eventPromise;
+      expect(detail).toEqual(errorData);
+      expect(errorSpy).toHaveBeenCalledWith(
+        '[AeryEmbed] Error from runtime:',
+        errorData
+      );
+    });
+
+    it('calls global callback on load when data-aery-on-load is set', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      container.setAttribute('data-aery-on-load', 'myLoadHandler');
+      document.body.appendChild(container);
+
+      const callbackPromise = new Promise(resolve => {
+        (
+          window as typeof window & { myLoadHandler?: (data: unknown) => void }
+        ).myLoadHandler = (data: unknown) => {
+          resolve(data);
+        };
+      });
+
+      window.AeryEmbed!.mount!({ el: container, slug: 'test-slug' });
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      const loadData = { type: 'AERY_IFRAME_READY', timestamp: Date.now() };
+      simulateIframeMessage(iframe!, loadData);
+
+      const result = await callbackPromise;
+      expect(result).toEqual(loadData);
+    });
+
+    it('calls global callback on submit when data-aery-on-submit is set', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      container.setAttribute('data-aery-on-submit', 'mySubmitHandler');
+      document.body.appendChild(container);
+
+      const callbackPromise = new Promise(resolve => {
+        (
+          window as typeof window & {
+            mySubmitHandler?: (data: unknown) => void;
+          }
+        ).mySubmitHandler = (data: unknown) => {
+          resolve(data);
+        };
+      });
+
+      window.AeryEmbed!.mount!({ el: container, slug: 'test-slug' });
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      const submitData = {
+        type: 'AERY_SUBMITTED',
+        submissionId: 'sub-456',
+      };
+      simulateIframeMessage(iframe!, submitData);
+
+      const result = await callbackPromise;
+      expect(result).toEqual(submitData);
+    });
+
+    it('handles callback errors gracefully', async () => {
+      await loadEmbedModule();
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      const container = document.createElement('div');
+      container.setAttribute('data-aery-on-load', 'faultyHandler');
+      document.body.appendChild(container);
+
+      (window as typeof window & { faultyHandler?: () => void }).faultyHandler =
+        () => {
+          throw new Error('Callback error');
+        };
+
+      window.AeryEmbed!.mount!({ el: container, slug: 'test-slug' });
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+
+      simulateIframeMessage(iframe!, { type: 'AERY_IFRAME_READY' });
+
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Error calling callback faultyHandler'),
+        expect.any(Error)
+      );
+    });
+  });
 });

@@ -286,9 +286,7 @@ export const countRecentLeads = query({
     const allLeads = await ctx.db
       .query('leads')
       .withIndex('by_created_at', q =>
-        q
-          .gte('createdAt', rangeStartUtc)
-          .lt('createdAt', rangeEndUtcExclusive)
+        q.gte('createdAt', rangeStartUtc).lt('createdAt', rangeEndUtcExclusive)
       )
       .collect();
 

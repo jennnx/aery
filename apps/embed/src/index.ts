@@ -23,7 +23,10 @@ type DomainAllowlistChecker = (host: string, slug: string) => boolean;
 
 interface EmbedInstance {
   iframe: HTMLIFrameElement;
+  container: HTMLElement;
+  mode: EmbedMode;
   listener: (event: MessageEvent) => void;
+  heightDebounceTimer: number | null;
 }
 
 interface AeryEmbedAPI {
@@ -73,6 +76,9 @@ function cleanupInstance(container: HTMLElement): void {
   const existing = instances.get(container);
   if (!existing) return;
 
+  if (existing.heightDebounceTimer !== null) {
+    clearTimeout(existing.heightDebounceTimer);
+  }
   window.removeEventListener('message', existing.listener);
   instances.delete(container);
 }
@@ -81,10 +87,48 @@ function createIframeSrc(slug: string): string {
   return `${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}${encodeURIComponent(slug)}`;
 }
 
+function dispatchCustomEvent(
+  container: HTMLElement,
+  eventName: string,
+  detail: unknown
+): void {
+  const event = new CustomEvent(eventName, { detail });
+  container.dispatchEvent(event);
+}
+
+function callGlobalCallback(
+  container: HTMLElement,
+  attributeName: string,
+  data: unknown
+): void {
+  const callbackName = container.getAttribute(attributeName);
+  if (!callbackName) return;
+
+  const globalWindow = window as typeof window & {
+    [key: string]: unknown;
+  };
+
+  const callback = globalWindow[callbackName];
+  if (typeof callback === 'function') {
+    try {
+      callback(data);
+    } catch (error) {
+      console.error(
+        `[AeryEmbed] Error calling callback ${callbackName}:`,
+        error
+      );
+    }
+  }
+}
+
 function createMessageListener(
+  container: HTMLElement,
   iframe: HTMLIFrameElement,
+  mode: EmbedMode,
   slug: string
 ): (event: MessageEvent) => void {
+  const DEBOUNCE_MS = 150;
+
   return (event: MessageEvent) => {
     if (event.origin !== RUNTIME_ORIGIN) {
       return;
@@ -99,15 +143,59 @@ function createMessageListener(
       return;
     }
 
-    // Placeholder for future message handling; ensures listener attached for
-    // subsequent tasks (auto-resize, callbacks, etc.).
     const type = (data as { type?: string }).type;
-    if (
-      type &&
-      typeof console !== 'undefined' &&
-      typeof console.debug === 'function'
-    ) {
-      console.debug('[AeryEmbed] Received message', type, 'for slug', slug);
+    if (!type) return;
+
+    const instance = instances.get(container);
+    if (!instance) return;
+
+    switch (type) {
+      case 'AERY_SET_HEIGHT': {
+        if (mode === 'fill') {
+          return;
+        }
+
+        const height = (data as { height?: number }).height;
+        if (typeof height !== 'number' || height < 0) {
+          return;
+        }
+
+        if (instance.heightDebounceTimer !== null) {
+          clearTimeout(instance.heightDebounceTimer);
+        }
+
+        instance.heightDebounceTimer = window.setTimeout(() => {
+          iframe.style.height = `${Math.ceil(height)}px`;
+          instance.heightDebounceTimer = null;
+        }, DEBOUNCE_MS);
+        break;
+      }
+
+      case 'AERY_IFRAME_READY': {
+        dispatchCustomEvent(container, 'aery:loaded', data);
+        callGlobalCallback(container, 'data-aery-on-load', data);
+        break;
+      }
+
+      case 'AERY_SUBMITTED': {
+        dispatchCustomEvent(container, 'aery:submit', data);
+        callGlobalCallback(container, 'data-aery-on-submit', data);
+        break;
+      }
+
+      case 'AERY_ERROR': {
+        dispatchCustomEvent(container, 'aery:error', data);
+        console.error('[AeryEmbed] Error from runtime:', data);
+        break;
+      }
+
+      default:
+        if (
+          typeof console !== 'undefined' &&
+          typeof console.debug === 'function'
+        ) {
+          console.debug('[AeryEmbed] Received message', type, 'for slug', slug);
+        }
     }
   };
 }
@@ -168,9 +256,15 @@ function mount(options: MountOptions): void {
   el.innerHTML = '';
   el.appendChild(iframe);
 
-  const listener = createMessageListener(iframe, slug);
+  const listener = createMessageListener(el, iframe, mode, slug);
   window.addEventListener('message', listener);
-  instances.set(el, { iframe, listener });
+  instances.set(el, {
+    iframe,
+    container: el,
+    mode,
+    listener,
+    heightDebounceTimer: null,
+  });
 }
 
 function scanAndMount(): void {
