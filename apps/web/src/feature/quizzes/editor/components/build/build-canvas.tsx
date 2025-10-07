@@ -118,9 +118,9 @@ export function BuildCanvas({
 
   return (
     <CanvasLayout>
-      <div className="flex h-full w-full gap-6">
+      <div className="flex h-full w-full gap-8">
         {/* Main Editor (Left) */}
-        <div className="mx-auto h-full max-w-sm flex-1 overflow-auto md:max-w-2xl">
+        <div className="mx-auto h-full max-w-sm flex-1 md:max-w-2xl">
           {/* Common header now inside left editor */}
           <div className="space-y-8 pb-4">
             <CommonHeader q={q} index={index} />
@@ -133,8 +133,8 @@ export function BuildCanvas({
             </CanvasSection>
           </div>
         </div>
-        {/* Preview (Right) */}
-        <div className="h-full w-full max-w-[40%] flex-shrink-0 rounded-xl border border-slate-200 bg-white shadow-sm lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
+        {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}
+        <div className="sticky top-0 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start border border-slate-200 bg-white shadow-sm lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
           <BuildPreview question={q} index={index} />
         </div>
       </div>

@@ -26,15 +26,15 @@ export default function DesignCanvas() {
 
   return (
     <CanvasLayout>
-      <div className="grid h-full w-full gap-6 lg:grid-cols-[minmax(0,1fr)_480px] 2xl:grid-cols-[minmax(0,1fr)_560px]">
-        <section className="flex h-full flex-col overflow-hidden">
+      <div className="flex h-full w-full gap-8">
+        <section className="flex h-full flex-1 flex-col">
           <SectionHeader
             icon={Palette}
             pillLabel="Design"
             title="Theme & Appearance"
             subtitle="Adjust colors, typography, and spacing. Live preview updates on the right."
           />
-          <div className="mt-6 flex-1 overflow-y-auto pr-1">
+          <div className="mt-6 pr-1">
             <DesignControls />
           </div>
           <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:hidden">
@@ -42,8 +42,9 @@ export default function DesignCanvas() {
           </div>
         </section>
 
-        <aside className="hidden h-full min-h-0 flex-col overflow-hidden lg:flex">
-          <div className="h-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}
+        <aside className="sticky top-0 hidden h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start lg:flex lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
+          <div className="h-full w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <BuildPreview question={sampleQuestion} index={0} total={1} />
           </div>
         </aside>

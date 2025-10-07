@@ -279,8 +279,8 @@ export function WelcomeCanvas() {
 
   return (
     <CanvasLayout>
-      <div className="flex h-full w-full gap-6">
-        <div className="mx-auto h-full w-full max-w-2xl flex-1 overflow-auto">
+      <div className="flex h-full w-full gap-8">
+        <div className="mx-auto h-full w-full max-w-2xl flex-1">
           <section className="space-y-4">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
@@ -416,7 +416,8 @@ export function WelcomeCanvas() {
             )}
           </section>
         </div>
-        <div className="h-full w-full max-w-[40%] flex-shrink-0">
+        {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}
+        <div className="sticky top-0 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start">
           {welcome.enabled ? (
             <WelcomeScreen
               config={welcome}
