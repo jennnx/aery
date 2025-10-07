@@ -1,12 +1,17 @@
 import { Card } from '@aery/ui/components/card';
 import Menu from '@aery/ui/components/dropdown-menu';
 import { Badge } from '@aery/ui/components/badge';
-import { GripVertical, Sparkles } from 'lucide-react';
+import {
+  GripVertical,
+  Sparkles,
+  ChevronLeft,
+  ChevronRight,
+  Award,
+} from 'lucide-react';
 import type { Question } from '@aery/types';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
-import { Award } from 'lucide-react';
 import {
   UI_QUESTION_TYPE_OPTIONS,
   coerceToUIValue,
@@ -16,6 +21,7 @@ import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
 import { motion, AnimatePresence } from '@aery/ui/lib/motion';
 
 export default function QuestionsPanel() {
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const draft = useQuizDraftStore(s => s.draft);
   const addQuestion = useQuizDraftStore(s => s.addQuestion);
   const selectQuestion = useEditorStore(s => s.selectQuestion);
@@ -53,7 +59,9 @@ export default function QuestionsPanel() {
   };
 
   return (
-    <Card className="relative z-10 flex w-80 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
+    <Card
+      className={`relative z-10 flex ${isCollapsed ? 'w-12' : 'w-80'} flex-col border-0 bg-white/95 shadow-lg backdrop-blur transition-all duration-200`}
+    >
       <div className="flex-1 overflow-y-auto p-2">
         <AnimatePresence initial={false}>
           {items.map((item, idx) => {
@@ -62,6 +70,48 @@ export default function QuestionsPanel() {
               const textMuted = welcomeConfig.enabled
                 ? 'text-gray-700'
                 : 'text-gray-500';
+              if (isCollapsed) {
+                return (
+                  <motion.div
+                    key="welcome"
+                    className={`group relative mb-2 flex h-8 w-8 items-center justify-center rounded-md border ${
+                      selected
+                        ? 'border-blue-200 bg-blue-50'
+                        : 'border-gray-200 bg-white hover:bg-gray-50'
+                    } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-current={selected ? 'true' : undefined}
+                    title={
+                      welcomeConfig.enabled ? 'Welcome' : 'Welcome (disabled)'
+                    }
+                    onClick={() => {
+                      if (!isBuild) {
+                        jumpToWelcome();
+                      } else {
+                        selectWelcome();
+                      }
+                    }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (!isBuild) {
+                          jumpToWelcome();
+                        } else {
+                          selectWelcome();
+                        }
+                      }
+                    }}
+                    layout
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                  >
+                    <Sparkles className="h-4 w-4 text-indigo-500" />
+                  </motion.div>
+                );
+              }
               return (
                 <motion.div
                   key="welcome"
@@ -141,6 +191,41 @@ export default function QuestionsPanel() {
             }
             if (item.kind === 'results') {
               const isResults = activeTab === 'results';
+              if (isCollapsed) {
+                return (
+                  <motion.div
+                    key="results"
+                    className={`group relative mb-2 flex h-8 w-8 items-center justify-center rounded-md border ${
+                      isResults
+                        ? 'border-indigo-200 bg-indigo-50'
+                        : 'border-gray-200 bg-white hover:bg-gray-50'
+                    }`}
+                    role="button"
+                    tabIndex={0}
+                    title="Results"
+                    onClick={() => {
+                      if (!isResults) {
+                        useEditorStore.getState().setActiveTab('results');
+                      }
+                    }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (!isResults) {
+                          useEditorStore.getState().setActiveTab('results');
+                        }
+                      }
+                    }}
+                    layout
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                  >
+                    <Award className="h-4 w-4 text-indigo-500" />
+                  </motion.div>
+                );
+              }
               return (
                 <motion.div
                   key="results"
@@ -198,6 +283,45 @@ export default function QuestionsPanel() {
               items.slice(0, idx).filter(it => it.kind === 'question').length +
               1;
             const selected = isBuild && selectedQuestionId === question.id;
+            if (isCollapsed) {
+              return (
+                <motion.div
+                  key={question.id}
+                  className={`group relative mb-2 flex h-8 w-8 items-center justify-center rounded-md border ${
+                    selected
+                      ? 'border-blue-200 bg-blue-50'
+                      : 'border-gray-200 bg-white hover:bg-gray-50'
+                  } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
+                  role={isBuild ? 'button' : undefined}
+                  tabIndex={isBuild ? 0 : -1}
+                  aria-current={selected ? 'true' : undefined}
+                  title={question.prompt?.trim() || 'Untitled question'}
+                  onClick={() => {
+                    if (!isBuild) {
+                      jumpToBuildQuestion(question.id);
+                    } else {
+                      selectQuestion(question.id);
+                    }
+                  }}
+                  onKeyDown={e => {
+                    if (!isBuild) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      selectQuestion(question.id);
+                    }
+                  }}
+                  layout
+                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                  transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                >
+                  <span className="text-xs font-medium text-gray-700">
+                    {questionNumber}
+                  </span>
+                </motion.div>
+              );
+            }
             return (
               <motion.div
                 key={question.id}
@@ -282,7 +406,30 @@ export default function QuestionsPanel() {
         </AnimatePresence>
       </div>
       <div className="relative border-t border-gray-100 p-2">
-        <AddQuestionMenu onAdd={handleAdd} />
+        <div className="flex gap-1">
+          <button
+            type="button"
+            aria-label={
+              isCollapsed
+                ? 'Expand questions panel'
+                : 'Collapse questions panel'
+            }
+            aria-pressed={isCollapsed}
+            onClick={() => setIsCollapsed(v => !v)}
+            className="border-input hover:bg-accent rounded-md border px-2"
+          >
+            {isCollapsed ? (
+              <ChevronRight className="h-6 w-4" />
+            ) : (
+              <ChevronLeft className="h-4 w-5" />
+            )}
+          </button>
+          {!isCollapsed && (
+            <div className="min-w-0 flex-1">
+              <AddQuestionMenu onAdd={handleAdd} />
+            </div>
+          )}
+        </div>
       </div>
     </Card>
   );
