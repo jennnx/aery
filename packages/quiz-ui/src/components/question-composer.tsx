@@ -64,7 +64,7 @@ function AnswerInput(props: {
   describedById?: string;
 }) {
   return (
-    <div className="bg-background rounded-md border border-[var(--border)] px-2.5 py-2 shadow-inner">
+    <div className="rounded-[var(--radius-xl)] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_98%,white_2%)] px-2 py-1 shadow-[inset_0_1px_0_rgba(15,23,42,0.04)]">
       <ChatInput
         value={props.value}
         onChange={props.onChange}
@@ -77,7 +77,7 @@ function AnswerInput(props: {
         onKeyDown={props.onKeyDown}
         aria-describedby={props.describedById}
         condensed
-        className="border-none bg-transparent px-2 py-1.5 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="h-8 border-none bg-transparent px-1.5 py-1 text-[calc(0.88rem_*_var(--quiz-font-scale,1))] shadow-none placeholder:[font-size:calc(0.86rem_*_var(--quiz-font-scale,1))] focus-visible:ring-0 focus-visible:ring-offset-0"
       />
     </div>
   );
@@ -355,11 +355,11 @@ export function QuestionComposer(props: QuestionComposerProps) {
                   if (!model.preview) onSubmit?.();
                 }}
               >
-                <div className="bg-background text-foreground/70 flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-xs font-medium hover:border-[var(--chat-accent)]">
+                <div className="text-foreground/70 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_96%,white_4%)] text-[11px] font-semibold transition-colors duration-150 hover:border-[var(--chat-accent)]">
                   {v}
                 </div>
                 {values.length <= 7 ? (
-                  <div className="h-1 w-full rounded-sm bg-[var(--border)]/70" />
+                  <div className="h-px w-full rounded-full bg-[var(--border)]/70" />
                 ) : null}
               </button>
             ))}
@@ -460,7 +460,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="bg-background/80 min-h-0 flex-shrink-0 rounded-lg border border-[var(--border)] p-5 shadow-[0_16px_48px_rgba(15,23,42,0.06)] backdrop-blur-sm"
+          className="min-h-0 flex-shrink-0 rounded-[calc(var(--radius-xl))] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_97%,white_3%)] p-4 shadow-[0_8px_28px_rgba(15,23,42,0.06)]"
           style={{
             rowGap: 'calc(1.25rem * var(--quiz-space-scale, 1))',
           }}

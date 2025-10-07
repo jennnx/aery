@@ -368,7 +368,7 @@ export const getRecentLeads = query({
 
     while (collected.length < limit && !done) {
       const previousLength = collected.length;
-      
+
       const pageResult = await ctx.db
         .query('leads')
         .withIndex('by_created_at', q =>
