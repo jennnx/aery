@@ -35,7 +35,7 @@ This v1 focuses on two AI edit entry points and a simple chat workbench:
   - When mode is Build or Design, the context chooser should show between "Current Question" "Entire Quiz". (When in welcome, it shuold show "Welcome Screen" and "Entire Quiz")
   - When mode is Results, the context chooser should show between "Results" and "Entire Quiz"
   - When mode is Leads, the context chooser should show between "Leads" and "Entire Quiz"
-- [ ] 3.5 Basic chat thread; tool output renders inline (read-only).
+- [x] 3.5 Basic chat thread; tool output renders inline (read-only).
 - [x] 3.6 Input send with tokenized button: **`1 [wand]`** for context scope, **`3 [wand]`** for whole file.
 
 ---

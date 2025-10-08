@@ -87,6 +87,7 @@ export function MagicInput({
     if (!suggestion) return;
     prevRef.current = value;
     onChange(suggestion);
+    setSuggestion(null);
     setOpen(false);
     toast.success('Applied', {
       action: {
