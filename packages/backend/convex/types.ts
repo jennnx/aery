@@ -10,3 +10,5 @@ export type PlanTier = NonNullable<Doc<'users'>['planTier']>;
 export type SubscriptionStatus = NonNullable<
   Doc<'users'>['subscriptionStatus']
 >;
+
+export type { EditorUIMessage } from './quizzes/editor/types';

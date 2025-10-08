@@ -6,6 +6,7 @@ import { streamProfileChat } from './businessProfiles/http';
 import { streamOnboardingChat } from './onboarding/http';
 import { preflightResponse } from './utils/cors';
 import { internal } from './_generated/api';
+import { streamQuizEditorChat } from './quizzes/editor/http';
 
 const http = httpRouter();
 
@@ -56,6 +57,20 @@ http.route({
 
 http.route({
   path: '/onboarding/chat',
+  method: 'OPTIONS',
+  handler: httpAction(async (_: ActionCtx, request: Request) =>
+    preflightResponse(request)
+  ),
+});
+
+http.route({
+  path: '/editor/chat',
+  method: 'POST',
+  handler: streamQuizEditorChat,
+});
+
+http.route({
+  path: '/editor/chat',
   method: 'OPTIONS',
   handler: httpAction(async (_: ActionCtx, request: Request) =>
     preflightResponse(request)

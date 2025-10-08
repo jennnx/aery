@@ -75,3 +75,48 @@ export const getOwnedBusinessProfileOrNull = async (
     throw error;
   }
 };
+
+export const ensureQuizEditChatOwnedBy = async (
+  ctx: DbCtx,
+  chatId: Id<'quizEditChats'>,
+  ownerId: WorkOSUserId
+) => {
+  const chat = await ctx.db.get(chatId);
+  if (!chat) {
+    throw new Error('Quiz edit chat not found');
+  }
+
+  // Get the quiz to check ownership
+  const quiz = await ctx.db.get(chat.quizId);
+  if (!quiz) {
+    throw new Error('Quiz not found');
+  }
+
+  if (quiz.userId !== ownerId) {
+    throw new Error('Unauthorized');
+  }
+
+  return chat;
+};
+
+// Convenience: return null instead of throwing when not found or unauthorized
+export const getOwnedQuizEditChatOrNull = async (
+  ctx: DbCtx,
+  chatId: Id<'quizEditChats'>,
+  ownerId: WorkOSUserId
+) => {
+  try {
+    return await ensureQuizEditChatOwnedBy(ctx, chatId, ownerId);
+  } catch (error) {
+    if (error instanceof Error) {
+      if (
+        error.message === 'Quiz edit chat not found' ||
+        error.message === 'Quiz not found' ||
+        error.message === 'Unauthorized'
+      ) {
+        return null;
+      }
+    }
+    throw error;
+  }
+};

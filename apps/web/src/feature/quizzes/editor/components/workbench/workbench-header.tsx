@@ -2,29 +2,56 @@ import { CardTitle } from '@aery/ui/components/card';
 import { Plus } from 'lucide-react';
 import { Button } from '@aery/ui/components/button';
 import { Item, ItemHeader, ItemActions } from '@aery/ui/components/item';
-import { ChatHistory } from './chat-history';
-
-// Placeholder; Once AI chat is implemented, title will be from the chat history
-const getChatTitle = () => null;
+import { Skeleton } from '@aery/ui/components/skeleton';
+import { ChatHistoryPopover } from './chat-history-popover';
+import { useWorkbenchStore } from '../../hooks/use-workbench-store';
+import { api } from '@aery/backend/_generated/api';
+import { useQuery } from 'convex/react';
+import { motion } from 'motion/react';
 
 export function WorkbenchHeader() {
-  const chatTitle = getChatTitle() ?? 'New Chat';
+  const { currentChatId, setChatId } = useWorkbenchStore();
+  const info = useQuery(
+    api.quizzes.editor.queries.getChatInfo,
+    currentChatId
+      ? {
+          chatId: currentChatId,
+        }
+      : 'skip'
+  );
+
+  const handleNewChat = () => {
+    setChatId(null);
+  };
 
   return (
     <Item variant="default" className="p-4">
       <ItemHeader className="items-center">
-        <CardTitle className="font-medium">{chatTitle}</CardTitle>
+        <CardTitle className="font-semibold">
+          {info === undefined && currentChatId ? (
+            <Skeleton className="h-6 w-32" />
+          ) : (
+            <motion.span
+              key={info?.title ?? 'New chat'}
+              initial={false}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5 }}
+            >
+              {info?.title ?? 'New chat'}
+            </motion.span>
+          )}
+        </CardTitle>
         <ItemActions className="gap-1">
           <Button
             variant="ghost"
             size="sm"
             className="h-8 w-8 p-0"
-            onClick={() => console.log('New chat')}
+            onClick={handleNewChat}
             aria-label="New chat"
           >
             <Plus className="h-4 w-4" />
           </Button>
-          <ChatHistory />
+          <ChatHistoryPopover />
         </ItemActions>
       </ItemHeader>
     </Item>

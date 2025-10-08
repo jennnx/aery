@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { zid, zodToConvex } from 'convex-helpers/server/zod';
 import { requireAuth } from '../users/utils';
-import { getOwnedQuizOrNull } from '../users/ownership';
+import { getOwnedQuizOrNull, ensureQuizOwnedBy } from '../users/ownership';
 import { zQuery } from '../utils/zod';
 import { QuizDraftPayloadSchema } from '@aery/types';
 import { query } from '../_generated/server';
@@ -38,6 +38,54 @@ export const getDraft = query({
       draftId: draft._id,
       payload,
       updatedAt: draft.updatedAt,
+    };
+  },
+});
+
+// Get quiz summary for editor agent
+export const getQuizSummary = query({
+  args: {
+    quizId: v.id('quizzes'),
+  },
+  returns: v.object({
+    purpose: v.string(),
+    title: v.string(),
+    numQuestions: v.number(),
+    questions: v.array(
+      v.object({
+        index: v.number(),
+        prompt: v.string(),
+      })
+    ),
+  }),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+
+    // Verify ownership
+    await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
+
+    // Get quiz basic info
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz) {
+      throw new Error('Quiz not found');
+    }
+
+    // Get the current draft
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    const questions = draft?.payload?.Q || [];
+
+    return {
+      purpose: quiz.purpose,
+      title: quiz.title,
+      numQuestions: questions.length,
+      questions: questions.map((q: { prompt?: string }, index: number) => ({
+        index,
+        prompt: q.prompt || '',
+      })),
     };
   },
 });

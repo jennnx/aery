@@ -232,6 +232,36 @@ export default defineSchema({
     .index('by_status', ['status'])
     .index('by_user_id', ['userId']),
 
+  // AI editing conversations for quiz editor
+  quizEditChats: defineTable({
+    quizId: v.id('quizzes'),
+    title: v.string(),
+    totalTokenCount: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_quiz', ['quizId'])
+    .index('by_quiz_and_updated_at', ['quizId', 'updatedAt']),
+
+  // Individual messages within AI editing conversations
+  messages: defineTable({
+    chatId: v.id('quizEditChats'),
+    role: v.union(
+      v.literal('system'),
+      v.literal('user'),
+      v.literal('assistant')
+    ),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    toolCallId: v.optional(v.string()),
+    // Validate manually based on tools with zod
+    parts: v.array(v.any()),
+    // Validate manually based on metadata with zod
+    metadata: v.optional(v.any()),
+  })
+    .index('by_chat', ['chatId'])
+    .index('by_chat_and_created_at', ['chatId', 'createdAt']),
+
   // Health check table
   health: defineTable({
     count: v.number(),

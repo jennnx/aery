@@ -3,7 +3,7 @@ import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store'
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { WorkbenchHeader } from './workbench-header';
-import { ChatInterface } from './chat-interface';
+import { WorkbenchChat } from './workbench-chat';
 import { ContextChooser } from './context-chooser';
 
 export function WorkbenchPanel() {
@@ -40,7 +40,7 @@ export function WorkbenchPanel() {
           <div className="flex flex-1 flex-col">
             <WorkbenchHeader />
             <ContextChooser />
-            <ChatInterface />
+            <WorkbenchChat />
           </div>
         </motion.div>
       )}

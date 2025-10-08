@@ -83,7 +83,7 @@ useEffect(() => {
                 <p className="text-muted-foreground text-sm">
                   Choose how much context to provide to the AI assistant. More
                   precise context selection gives faster, cheaper, and more
-                  accurate results, while passing in the entire file allows for
+                  accurate results, while passing in the entire quiz allows for
                   broader and more flexible edits.
                 </p>
               </div>

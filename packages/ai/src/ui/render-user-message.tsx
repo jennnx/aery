@@ -5,6 +5,7 @@ import { UserMessage } from '@aery/quiz-ui/components/message';
 export type UserMessageRenderOptions = {
   messageClassName?: string;
   messageContentClassName?: string;
+  userMessageContentClassName?: string;
 };
 
 export function renderUserMessage<TOOLS extends UITools>(
@@ -29,7 +30,10 @@ export function renderUserMessage<TOOLS extends UITools>(
             key={`${message.id}-text-${index}`}
             message={text}
             messageClassName={options?.messageClassName}
-            messageContentClassName={options?.messageContentClassName}
+            messageContentClassName={
+              options?.userMessageContentClassName ??
+              options?.messageContentClassName
+            }
           />
         );
       }

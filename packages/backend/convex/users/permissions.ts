@@ -1,11 +1,16 @@
-import type { Id } from '../_generated/dataModel';
+import type { DataModel, Id } from '../_generated/dataModel';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Node types available at runtime; build provides @types/node in repo
 declare const process: { env: Record<string, string | undefined> };
 import type { MutationCtx, QueryCtx } from '../_generated/server';
 import { api } from '../_generated/api';
 import { requireAuth, type User } from './utils';
-import { ensureBusinessProfileOwnedBy, ensureQuizOwnedBy } from './ownership';
+import {
+  ensureBusinessProfileOwnedBy,
+  ensureQuizOwnedBy,
+  ensureQuizEditChatOwnedBy,
+} from './ownership';
+import type { GenericActionCtx } from 'convex/server';
 
 type DbCtx = QueryCtx | MutationCtx;
 
@@ -56,15 +61,21 @@ export async function requireOwnerOrAdminForBusinessProfile(
   );
 }
 
-// Helper for HTTP actions: load current user or return null
-// Keep extremely permissive typing to avoid function-variance conflicts across packages/builds
-type MinimalHttpCtx = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  runQuery: (...args: any[]) => Promise<unknown>;
-};
+export async function requireOwnerOrAdminForQuizEditChat(
+  ctx: DbCtx,
+  chatId: Id<'quizEditChats'>
+) {
+  const user = await requireAuth(ctx as QueryCtx);
+  if (isAdmin(user)) {
+    const chat = await ctx.db.get(chatId);
+    if (!chat) throw new Error('Quiz edit chat not found');
+    return chat;
+  }
+  return ensureQuizEditChatOwnedBy(ctx, chatId, user.workosUserId);
+}
 
 export async function getHttpUserOrNull(
-  ctx: MinimalHttpCtx
+  ctx: GenericActionCtx<DataModel>
 ): Promise<User | null> {
   try {
     // `me` throws if unauthenticated; catch and return null

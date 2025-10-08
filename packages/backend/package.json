@@ -29,6 +29,7 @@
     "@aery/ai": "workspace:*",
     "@aery/email": "workspace:*",
     "@aery/types": "workspace:*",
+    "@convex-dev/agent": "^0.2.10",
     "@convex-dev/workflow": "^0.2.5",
     "ai": "^5.0.51",
     "convex": "^1.26.2",
