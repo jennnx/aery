@@ -5,8 +5,8 @@ import {
   AccordionTrigger,
 } from '@aery/ui/components/accordion';
 import { SectionHeader } from '@/components/section-header';
-import { siteConfig } from '@/lib/config';
 import { Markdown } from '@/components/ui/markdown';
+import { siteConfig } from '@/lib/config';
 
 export function FAQSection() {
   const { faqSection } = siteConfig;

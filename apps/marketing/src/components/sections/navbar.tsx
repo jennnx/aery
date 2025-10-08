@@ -1,14 +1,14 @@
 'use client';
 
+import { Menu, X } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { Icons } from '@/components/icons';
 import { NavMenu } from '@/components/nav-menu';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { siteConfig } from '@/lib/config';
-import { cn } from '@/lib/utils';
-import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useScroll } from '@/lib/motion';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils';
 
 const INITIAL_WIDTH = '70rem';
 const MAX_WIDTH = '900px';
@@ -112,7 +112,6 @@ export function Navbar() {
           <div className="flex h-[56px] items-center justify-between p-4">
             {/* Logo section */}
             <div className="mr-4 flex items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/aery_logo.svg" alt="Aery" className="h-10 w-auto" />
               <span className="text-primary text-lg font-semibold">Aery</span>
             </div>

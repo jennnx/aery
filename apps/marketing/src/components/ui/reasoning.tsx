@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import { ChevronDownIcon } from 'lucide-react';
 import React, {
   createContext,
@@ -10,6 +9,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { cn } from '@/lib/utils';
 import { Markdown } from './markdown';
 
 type Mode = 'typewriter' | 'fade';

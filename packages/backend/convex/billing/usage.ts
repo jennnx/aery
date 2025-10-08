@@ -1,7 +1,7 @@
 import type { Doc, Id } from '../_generated/dataModel';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
-import { resolvePlanLimits } from './policies';
 import type { PlanTier } from '../types';
+import { resolvePlanLimits } from './policies';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

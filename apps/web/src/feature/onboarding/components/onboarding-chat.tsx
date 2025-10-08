@@ -1,28 +1,28 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { confirmOnboardingQuizTool } from '@aery/ai';
+import { renderMessage } from '@aery/ai/ui';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
 } from '@aery/ui/components/ai-elements/conversation';
+import { Button } from '@aery/ui/components/button';
+import { LightRays } from '@aery/ui/components/light-rays';
+import { Loader } from '@aery/ui/components/loader';
 import {
   PromptInput,
-  PromptInputActions,
   PromptInputAction,
-  PromptInputTextarea,
+  PromptInputActions,
   type PromptInputHandle,
+  PromptInputTextarea,
 } from '@aery/ui/components/prompt-input';
-import { Button } from '@aery/ui/components/button';
-import { ArrowUp } from 'lucide-react';
-import { Loader } from '@aery/ui/components/loader';
-import { LightRays } from '@aery/ui/components/light-rays';
-import { renderMessage } from '@aery/ai/ui';
-import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
-import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import { useAuthState } from '@/hooks/use-auth-state';
-import { useNavigate } from 'react-router';
 import type { InferUITool } from 'ai';
-import { confirmOnboardingQuizTool } from '@aery/ai';
-import type { Id } from '@aery/backend/_generated/dataModel';
+import { ArrowUp } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
+import { useAuthState } from '@/hooks/use-auth-state';
 
 export type OnboardingLoadingStatePayload = {
   researchJobId: Id<'_scheduled_functions'> | null;

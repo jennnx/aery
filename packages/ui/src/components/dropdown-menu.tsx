@@ -1,6 +1,6 @@
-import * as React from 'react';
-import { Menu as BMenu } from '@base-ui-components/react/menu';
 import { cn } from '@aery/ui/lib/utils';
+import { Menu as BMenu } from '@base-ui-components/react/menu';
+import * as React from 'react';
 
 type PositionerProps = React.ComponentPropsWithoutRef<typeof BMenu.Positioner>;
 type PopupProps = React.ComponentPropsWithoutRef<typeof BMenu.Popup>;

@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { ArrowRight, Send } from 'lucide-react';
+import * as React from 'react';
 import { Button, type ButtonProps } from './button';
 
 export interface ChatSendButtonProps extends ButtonProps {

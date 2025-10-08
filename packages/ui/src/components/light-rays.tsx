@@ -1,14 +1,13 @@
+import { cn } from '@aery/ui/lib/utils';
+import { motion } from 'motion/react';
 import {
-  forwardRef,
-  useEffect,
-  useState,
   type CSSProperties,
+  forwardRef,
   type HTMLAttributes,
   type ReactNode,
+  useEffect,
+  useState,
 } from 'react';
-import { motion } from 'motion/react';
-
-import { cn } from '@aery/ui/lib/utils';
 
 export type LightRaysProps = Omit<HTMLAttributes<HTMLDivElement>, 'color'> & {
   children?: ReactNode;

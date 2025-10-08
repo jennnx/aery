@@ -2,8 +2,8 @@
 'use client';
 
 import { Play, XIcon } from 'lucide-react';
-import { AnimatePresence, motion } from '@/lib/motion';
 import { useState } from 'react';
+import { AnimatePresence, motion } from '@/lib/motion';
 
 import { cn } from '@/lib/utils';
 

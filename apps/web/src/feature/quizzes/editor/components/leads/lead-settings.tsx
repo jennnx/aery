@@ -1,12 +1,12 @@
-import { Label } from '@aery/ui/components/label';
-import { Input } from '@aery/ui/components/input';
-import SettingsSwitch from '@/components/common/settings-switch';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import LeadFieldGrid from './lead-field-grid';
-import type { LeadFields } from '@/lib/quiz-lead-utils';
 import type { CustomField } from '@aery/types';
+import { Input } from '@aery/ui/components/input';
+import { Label } from '@aery/ui/components/label';
 import { useCallback, useMemo } from 'react';
 import { shallow } from 'zustand/shallow';
+import SettingsSwitch from '@/components/common/settings-switch';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import type { LeadFields } from '@/lib/quiz-lead-utils';
+import LeadFieldGrid from './lead-field-grid';
 
 export function LeadSettings() {
   const {

@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { cn } from '@aery/ui/lib/utils';
+import type { ReactNode } from 'react';
 
 type CanvasSectionVariant = 'card' | 'soft';
 

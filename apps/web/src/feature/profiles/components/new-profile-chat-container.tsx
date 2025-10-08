@@ -1,30 +1,29 @@
 import {
+  createUrlCheckHandler,
+  getCurrentMultipleChoiceTool,
+  ruleBlockInputWhenUrlValidatorOpen,
+  ruleBlockSubmitWhenUrlValidatorOpen,
+  shouldAllowSubmit,
+  shouldBlockInput,
+  startResearchTool,
+} from '@aery/ai';
+import { renderMessage } from '@aery/ai/ui';
+import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import { AssistantMessage } from '@aery/quiz-ui/components/message';
+import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
 } from '@aery/ui/components/ai-elements/conversation';
-import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
+import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
+import type { InferUITool } from 'ai';
 import { useAction, useMutation, useQuery } from 'convex/react';
-import { api } from '@aery/backend/_generated/api';
-import type { Id } from '@aery/backend/_generated/dataModel';
-
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { NewQuizInput } from '@/feature/new-quiz/components/new-quiz-input';
 import { useProfileChat } from '../hooks/use-profile-chat';
-import { renderMessage } from '@aery/ai/ui';
-import {
-  shouldBlockInput,
-  shouldAllowSubmit,
-  getCurrentMultipleChoiceTool,
-  ruleBlockInputWhenUrlValidatorOpen,
-  ruleBlockSubmitWhenUrlValidatorOpen,
-  createUrlCheckHandler,
-  startResearchTool,
-} from '@aery/ai';
-import type { InferUITool } from 'ai';
-import { useNavigate } from 'react-router';
 
 export function NewProfileChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);

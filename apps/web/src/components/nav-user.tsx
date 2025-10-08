@@ -1,4 +1,3 @@
-import { useAuth } from '@workos-inc/authkit-react';
 import {
   Avatar,
   AvatarFallback,
@@ -9,6 +8,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@aery/ui/components/sidebar';
+import { useAuth } from '@workos-inc/authkit-react';
 import { useAuthState } from '../hooks/use-auth-state';
 import { UserMenu } from './user-menu';
 

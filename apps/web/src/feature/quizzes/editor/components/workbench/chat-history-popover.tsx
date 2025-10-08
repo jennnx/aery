@@ -1,17 +1,17 @@
+import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
 import { Button } from '@aery/ui/components/button';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@aery/ui/components/popover';
-import { History, Plus } from 'lucide-react';
 import { cn } from '@aery/ui/lib/utils';
+import { useQuery } from 'convex/react';
+import { History, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { useQuizId } from '../../hooks/use-quiz-id';
 import { useWorkbenchStore } from '../../hooks/use-workbench-store';
-import type { Id } from '@aery/backend/_generated/dataModel';
-import { useQuery } from 'convex/react';
-import { api } from '@aery/backend/_generated/api';
-import { useState } from 'react';
 
 export function ChatHistoryPopover() {
   const quizId = useQuizId();

@@ -1,23 +1,24 @@
+import type { UIDataTypes, UIMessage, UITools } from 'ai';
 import type { ReactNode } from 'react';
-import type { UIMessage, UITools } from 'ai';
+import type { AssistantChooseIdeaRenderOptions } from './assistant/render-assistant-choose-idea';
+import type { AssistantConfirmOnboardingQuizRenderOptions } from './assistant/render-assistant-confirm-onboarding-quiz';
+import type { AssistantMultipleChoiceRenderOptions } from './assistant/render-assistant-multiple-choice';
+import type { AssistantSaveCustomBusinessInfoRenderOptions } from './assistant/render-assistant-save-custom-business-info';
+import type { AssistantStartIdeationRenderOptions } from './assistant/render-assistant-start-ideation';
+import type { AssistantStartResearchRenderOptions } from './assistant/render-assistant-start-research';
+import type { AssistantUrlValidatorRenderOptions } from './assistant/render-assistant-url-validator';
+import {
+  type AssistantTextRenderOptions,
+  renderAssistantMessage,
+} from './render-assistant-message';
 import {
   renderUserMessage,
   type UserMessageRenderOptions,
 } from './render-user-message';
-import {
-  renderAssistantMessage,
-  type AssistantTextRenderOptions,
-} from './render-assistant-message';
-import type { AssistantMultipleChoiceRenderOptions } from './assistant/render-assistant-multiple-choice';
-import type { AssistantUrlValidatorRenderOptions } from './assistant/render-assistant-url-validator';
-import type { AssistantStartResearchRenderOptions } from './assistant/render-assistant-start-research';
-import type { AssistantStartIdeationRenderOptions } from './assistant/render-assistant-start-ideation';
-import type { AssistantChooseIdeaRenderOptions } from './assistant/render-assistant-choose-idea';
-import type { AssistantSaveCustomBusinessInfoRenderOptions } from './assistant/render-assistant-save-custom-business-info';
-import type { AssistantConfirmOnboardingQuizRenderOptions } from './assistant/render-assistant-confirm-onboarding-quiz';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const isHidden = (message: UIMessage<unknown, any, any>): boolean => {
+const isHidden = (
+  message: UIMessage<unknown, UIDataTypes, UITools>
+): boolean => {
   if (!message?.metadata) return false;
   return (
     Object.hasOwn(message.metadata, 'hidden') &&

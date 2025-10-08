@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
-import type { Id } from '@aery/backend/_generated/dataModel';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
 import { createDefaultResultsDraft } from '@aery/types';
+import { useQuery } from 'convex/react';
+import { useEffect } from 'react';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 
 /**
  * Initialize the draft store from the server payload only.
@@ -108,7 +108,6 @@ export function useHydrateDraft(quizId: Id<'quizzes'>) {
     }
 
     // Otherwise, keep local state
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     quizId,
     serverResponse,

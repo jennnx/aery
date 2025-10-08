@@ -1,8 +1,8 @@
-import * as React from 'react';
+import { cn } from '@aery/ui/lib/utils';
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
 } from 'embla-carousel-react';
-import { cn } from '@aery/ui/lib/utils';
+import * as React from 'react';
 
 export type CarouselApi = UseEmblaCarouselType[1];
 type CarouselOptions = Parameters<typeof useEmblaCarousel>[0];

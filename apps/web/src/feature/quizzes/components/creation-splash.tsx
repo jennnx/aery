@@ -1,5 +1,5 @@
-import { SparklesText } from '@/components/splash/sparkles-text';
 import { MorphingText } from '@/components/splash/morphing-text';
+import { SparklesText } from '@/components/splash/sparkles-text';
 
 export default function CreationSplash({
   state,

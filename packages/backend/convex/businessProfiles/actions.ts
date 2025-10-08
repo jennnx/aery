@@ -1,15 +1,15 @@
-import { action, internalAction } from '../_generated/server';
+import type { OpenRouterProviderOptions } from '@aery/ai';
+import { generateObject, generateText, stepCountIs } from 'ai';
 import { v } from 'convex/values';
+import z from 'zod';
 import { internal } from '../_generated/api';
+import { action, internalAction } from '../_generated/server';
+import { ai, tools } from '../lib/ai';
+import type { Categories } from './prompts';
 import {
   buildBusinessProfilePrompt,
   summarizeBusinessResearchPrompt,
 } from './prompts';
-import type { Categories } from './prompts';
-import { ai, tools } from '../lib/ai';
-import { generateObject, generateText, stepCountIs } from 'ai';
-import type { OpenRouterProviderOptions } from '@aery/ai';
-import z from 'zod';
 
 // Internal scheduled action to perform business profiling via LLM.
 export const runBusinessProfiling = internalAction({

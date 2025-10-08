@@ -1,20 +1,20 @@
-import { useMemo, useState } from 'react';
+import type { CustomField } from '@aery/types';
+import { Button } from '@aery/ui/components/button';
 import { Input } from '@aery/ui/components/input';
 import { Select } from '@aery/ui/components/select';
-import { Button } from '@aery/ui/components/button';
-import FieldOptionButton from '@/feature/onboarding/components/common/field-option-button';
 import {
+  Hash,
   Mail,
+  MapPin,
+  Phone,
+  Plus,
+  Type,
   User,
   UserCheck,
-  Phone,
-  MapPin,
-  Type,
-  Hash,
-  Plus,
   X,
 } from 'lucide-react';
-import type { CustomField } from '@aery/types';
+import { useMemo, useState } from 'react';
+import FieldOptionButton from '@/feature/onboarding/components/common/field-option-button';
 import type { LeadFields } from '@/lib/quiz-lead-utils';
 
 type Props = {

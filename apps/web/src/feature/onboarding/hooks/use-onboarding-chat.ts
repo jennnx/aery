@@ -1,11 +1,3 @@
-import { useChat } from '@ai-sdk/react';
-import {
-  lastAssistantMessageIsCompleteWithToolCalls,
-  type UIMessage,
-  type InferUITool,
-} from 'ai';
-import { useAuth } from '@workos-inc/authkit-react';
-import { useMemo, useRef, useState } from 'react';
 import {
   confirmOnboardingQuizTool,
   createAuthedChatTransport,
@@ -13,10 +5,18 @@ import {
   startResearchSilentlyTool,
   startResearchSilentlyToolName,
 } from '@aery/ai';
-import { useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import type { OnboardingToolSet } from '@aery/backend/types';
+import { useChat } from '@ai-sdk/react';
+import { useAuth } from '@workos-inc/authkit-react';
+import {
+  type InferUITool,
+  lastAssistantMessageIsCompleteWithToolCalls,
+  type UIMessage,
+} from 'ai';
+import { useMutation } from 'convex/react';
+import { useMemo, useRef, useState } from 'react';
 
 export type OnboardingChatMetadata = {
   first?: boolean;

@@ -1,6 +1,6 @@
-import { siteConfig } from '@/lib/config';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { siteConfig } from '@/lib/config';
 
 export function CompanyShowcase() {
   const { companyShowcase } = siteConfig;

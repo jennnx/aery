@@ -1,10 +1,10 @@
 'use client';
 
-import { colorWithOpacity, getRGBA } from '@/lib/utils';
 import NumberFlow from '@number-flow/react';
-import { motion, useInView } from '@/lib/motion';
 import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, useInView } from '@/lib/motion';
+import { colorWithOpacity, getRGBA } from '@/lib/utils';
 
 interface LineChartProps {
   data: number[];

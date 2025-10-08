@@ -8,7 +8,6 @@ export function SimpleNavbar() {
     <header className="bg-background/80 sticky top-0 z-40 w-full border-b backdrop-blur">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/aery_logo.svg" alt="Aery" className="h-6 w-auto" />
           <span className="text-primary text-sm font-semibold">Aery</span>
         </Link>

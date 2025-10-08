@@ -1,7 +1,7 @@
-import * as React from 'react';
+import { cn } from '@aery/ui/lib/utils';
 import { Select as BSelect } from '@base-ui-components/react/select';
 import { ChevronDown } from 'lucide-react';
-import { cn } from '@aery/ui/lib/utils';
+import * as React from 'react';
 
 type PositionerProps = React.ComponentPropsWithoutRef<
   typeof BSelect.Positioner

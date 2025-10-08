@@ -1,7 +1,7 @@
-import { query } from '../_generated/server';
 import { v } from 'convex/values';
-import { requireAuth } from '../users/utils';
+import { query } from '../_generated/server';
 import { ensureBusinessProfileOwnedBy } from '../users/ownership';
+import { requireAuth } from '../users/utils';
 
 type ProfilingStatus = {
   state:

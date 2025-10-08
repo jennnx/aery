@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { Input } from './input';
 import { cn } from '../lib/utils';
+import { Input } from './input';
 
 export interface ChatInputProps extends React.ComponentProps<typeof Input> {
   /** Shows a rounded container suitable for being placed next to a send button */

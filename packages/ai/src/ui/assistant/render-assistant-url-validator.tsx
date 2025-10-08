@@ -1,6 +1,5 @@
-import type { ReactNode, KeyboardEvent } from 'react';
-import type { UIMessage, UITools, UIMessagePart } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
+import { Button } from '@aery/ui/components/button';
 import {
   Card,
   CardContent,
@@ -8,10 +7,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@aery/ui/components/card';
-import { Button } from '@aery/ui/components/button';
 import { Input } from '@aery/ui/components/input';
+import type { UIMessage, UIMessagePart, UITools } from 'ai';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import { useState, useCallback, useRef, useEffect } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isUrlValidatorPart } from '../../tools/profile/url-validator';
 
 export type AssistantUrlValidatorRenderOptions = {

@@ -1,30 +1,29 @@
-import * as React from 'react';
+import type { Id } from '@aery/backend/_generated/dataModel';
 import { Button } from '@aery/ui/components/button';
-import { Plus } from 'lucide-react';
+import { FieldSet, FieldTitle } from '@aery/ui/components/field';
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from '@aery/ui/components/input-group';
-import { useAuthState } from '@/hooks/use-auth-state';
-import { FieldSet, FieldTitle } from '@aery/ui/components/field';
-import { useQuizDraftStore } from '../../hooks/use-quiz-draft-store';
-import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@aery/ui/components/popover';
 import { toast } from '@aery/ui/components/sonner';
-import { FieldEditPopoverContent } from '../ui/field-edit-popover-content';
+import { Plus, Wand2 } from 'lucide-react';
+import * as React from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useAuthState } from '@/hooks/use-auth-state';
 import {
-  useEditorFieldEdit,
   type FieldEditTarget,
+  useEditorFieldEdit,
 } from '../../hooks/use-editor-field-edit';
-import type { Id } from '@aery/backend/_generated/dataModel';
-import { Wand2 } from 'lucide-react';
+import { useQuizDraftStore } from '../../hooks/use-quiz-draft-store';
 import { getInstructionPlaceholderForTarget } from '../../lib/magic-placeholders';
+import { FieldEditPopoverContent } from '../ui/field-edit-popover-content';
 
 type Option = {
   id: string;

@@ -1,15 +1,15 @@
-import {
-  RESULT_PROMPT_MAX_LENGTH,
-  createDefaultResultsDraft,
-  DEFAULT_RESULTS_PROMPT,
-  DEFAULT_RESULTS_KNOBS,
-} from '@aery/types';
 import type { ResultsKnobs } from '@aery/types';
-import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import {
+  createDefaultResultsDraft,
+  DEFAULT_RESULTS_KNOBS,
+  DEFAULT_RESULTS_PROMPT,
+  RESULT_PROMPT_MAX_LENGTH,
+} from '@aery/types';
 import type {
   SliceSet,
   SliceStoreBase,
 } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 
 export type ResultsSliceActions = {
   setResultsPrompt: (prompt: string) => void;

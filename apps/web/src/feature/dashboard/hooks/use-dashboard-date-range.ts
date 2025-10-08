@@ -1,9 +1,9 @@
 import { useLocalStorage } from '@uidotdev/usehooks';
-import {
-  isDashboardDateRangeValue,
-  type DashboardDateRangeValue,
-} from '../lib/dashboard-date-range-options';
 import { useEffect } from 'react';
+import {
+  type DashboardDateRangeValue,
+  isDashboardDateRangeValue,
+} from '../lib/dashboard-date-range-options';
 
 export function useDashboardDateRange() {
   const [storedRange, setStoredRange] = useLocalStorage<string>(

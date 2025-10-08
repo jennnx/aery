@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { Icons } from '@/components/icons';
 import {
   Reasoning,
@@ -8,7 +9,6 @@ import {
   ReasoningResponse,
 } from '@/components/ui/reasoning';
 import { AnimatePresence, motion, useInView } from '@/lib/motion';
-import { useEffect, useRef, useState } from 'react';
 
 export function ReasoningBasic() {
   const reasoningText = `Based on your calendar patterns and preferences, I recommend scheduling the team meeting for Tuesday at 2pm. This time slot has historically had the highest attendance rate, and it avoids conflicts with other recurring meetings.`;

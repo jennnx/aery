@@ -4,9 +4,9 @@ import {
   ONBOARDING_LOADING_STATE_KEY,
   type OnboardingLoadingStatePayload,
 } from '@/feature/onboarding/components/onboarding-chat';
-import { useAuthState } from '@/hooks/use-auth-state';
-import { useOnboardingLoading } from '@/feature/onboarding/hooks/use-onboarding-loading';
 import { OnboardingLoadingScreen } from '@/feature/onboarding/components/onboarding-loading-screen';
+import { useOnboardingLoading } from '@/feature/onboarding/hooks/use-onboarding-loading';
+import { useAuthState } from '@/hooks/use-auth-state';
 
 export default function OnboardingLoadingPage() {
   const location = useLocation();

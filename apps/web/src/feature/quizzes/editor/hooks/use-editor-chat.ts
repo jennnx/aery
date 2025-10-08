@@ -1,12 +1,12 @@
-import { useMemo } from 'react';
-import { useAuth } from '@workos-inc/authkit-react';
-import {
-  useChat,
-  type UseChatHelpers,
-  type UseChatOptions,
-} from '@ai-sdk/react';
 import { createAuthedChatTransport } from '@aery/ai';
 import type { EditorUIMessage } from '@aery/backend/types';
+import {
+  type UseChatHelpers,
+  type UseChatOptions,
+  useChat,
+} from '@ai-sdk/react';
+import { useAuth } from '@workos-inc/authkit-react';
+import { useMemo } from 'react';
 
 type EditorChatOptions = Partial<UseChatOptions<EditorUIMessage>> & {
   initialMessages?: EditorUIMessage[];

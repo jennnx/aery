@@ -1,7 +1,7 @@
-import z from 'zod';
-import { createExaClient } from '../providers/exa';
 import { tool } from 'ai';
 import type { BaseSearchOptions } from 'exa-js';
+import z from 'zod';
+import { createExaClient } from '../providers/exa';
 
 export function createSearchTool(exaApiKey: string) {
   const search = async (query: string, options: BaseSearchOptions) => {

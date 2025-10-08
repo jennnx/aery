@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
-import type { UIMessage, UITools, UIMessagePart } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Loader } from '@aery/ui/components/loader';
+import type { UIMessage, UIMessagePart, UITools } from 'ai';
+import type { ReactNode } from 'react';
 import {
-  isChooseIdeaToolPart,
   type ChooseIdeaItem,
+  isChooseIdeaToolPart,
 } from '../../tools/new-quiz/choose-idea';
 import { ChooseIdeaCarousel } from './choose-idea-carousel';
 

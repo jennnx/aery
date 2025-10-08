@@ -1,46 +1,46 @@
+import type { UIMessage, UIMessagePart, UITools } from 'ai';
 import type { ReactNode } from 'react';
-import type { UIMessage, UITools, UIMessagePart } from 'ai';
+import { isStartResearchSilentlyPart } from '../tools/profile/start-research-silently';
 import {
-  renderAssistantTextPart,
-  type AssistantTextRenderOptions,
-} from './assistant/render-assistant-text';
-import {
-  renderAssistantMultipleChoiceToolPart,
-  type AssistantMultipleChoiceRenderOptions,
-} from './assistant/render-assistant-multiple-choice';
-import {
-  renderAssistantUrlValidatorToolPart,
-  type AssistantUrlValidatorRenderOptions,
-} from './assistant/render-assistant-url-validator';
-import {
-  renderAssistantFetchToolPart,
-  type AssistantFetchRenderOptions,
-} from './assistant/render-assistant-fetch';
-import {
-  renderAssistantStartResearchToolPart,
-  type AssistantStartResearchRenderOptions,
-} from './assistant/render-assistant-start-research';
-import {
-  renderAssistantStartIdeationToolPart,
-  type AssistantStartIdeationRenderOptions,
-} from './assistant/render-assistant-start-ideation';
-import {
-  renderAssistantChooseIdeaToolPart,
-  type AssistantChooseIdeaRenderOptions,
-} from './assistant/render-assistant-choose-idea';
-import {
-  renderAssistantCheckUrlToolPart,
   type AssistantCheckUrlRenderOptions,
+  renderAssistantCheckUrlToolPart,
 } from './assistant/render-assistant-check-url';
 import {
-  renderAssistantSaveCustomBusinessInformationPart,
+  type AssistantChooseIdeaRenderOptions,
+  renderAssistantChooseIdeaToolPart,
+} from './assistant/render-assistant-choose-idea';
+import {
+  type AssistantConfirmOnboardingQuizRenderOptions,
+  renderAssistantConfirmOnboardingQuizPart,
+} from './assistant/render-assistant-confirm-onboarding-quiz';
+import {
+  type AssistantFetchRenderOptions,
+  renderAssistantFetchToolPart,
+} from './assistant/render-assistant-fetch';
+import {
+  type AssistantMultipleChoiceRenderOptions,
+  renderAssistantMultipleChoiceToolPart,
+} from './assistant/render-assistant-multiple-choice';
+import {
   type AssistantSaveCustomBusinessInfoRenderOptions,
+  renderAssistantSaveCustomBusinessInformationPart,
 } from './assistant/render-assistant-save-custom-business-info';
 import {
-  renderAssistantConfirmOnboardingQuizPart,
-  type AssistantConfirmOnboardingQuizRenderOptions,
-} from './assistant/render-assistant-confirm-onboarding-quiz';
-import { isStartResearchSilentlyPart } from '../tools/profile/start-research-silently';
+  type AssistantStartIdeationRenderOptions,
+  renderAssistantStartIdeationToolPart,
+} from './assistant/render-assistant-start-ideation';
+import {
+  type AssistantStartResearchRenderOptions,
+  renderAssistantStartResearchToolPart,
+} from './assistant/render-assistant-start-research';
+import {
+  type AssistantTextRenderOptions,
+  renderAssistantTextPart,
+} from './assistant/render-assistant-text';
+import {
+  type AssistantUrlValidatorRenderOptions,
+  renderAssistantUrlValidatorToolPart,
+} from './assistant/render-assistant-url-validator';
 
 export type AssistantRenderOptions =
   | AssistantTextRenderOptions

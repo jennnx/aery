@@ -1,6 +1,4 @@
-import { useMemo } from 'react';
-import { useQuery } from 'convex/react';
-
+import { api } from '@aery/backend/_generated/api';
 import {
   Card,
   CardContent,
@@ -16,7 +14,8 @@ import {
   TableHeader,
   TableRow,
 } from '@aery/ui/components/table';
-import { api } from '@aery/backend/_generated/api';
+import { useQuery } from 'convex/react';
+import { useMemo } from 'react';
 
 import type { DashboardDateRangeValue } from '../lib/dashboard-date-range-options';
 

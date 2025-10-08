@@ -1,24 +1,23 @@
-import { Card } from '@aery/ui/components/card';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Question } from '@aery/types';
-import { useMemo } from 'react';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
-import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
-import { AnimatePresence } from '@aery/ui/lib/motion';
-import AddQuestionMenu from './add-question-menu.tsx';
-import WelcomeItem from './welcome-item.tsx';
-import ResultsItem from './results-item.tsx';
-import QuestionItem from './question-item.tsx';
-import { useLocalQuestionsCollapsed } from '@/feature/quizzes/editor/hooks/use-local-questions-collapsed';
-import { useEffect, useState } from 'react';
+import { Card } from '@aery/ui/components/card';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
+import { AnimatePresence } from '@aery/ui/lib/motion';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
+import { useLocalQuestionsCollapsed } from '@/feature/quizzes/editor/hooks/use-local-questions-collapsed';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { getOS } from '@/lib/get-operating-system';
+import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
+import AddQuestionMenu from './add-question-menu.tsx';
+import QuestionItem from './question-item.tsx';
+import ResultsItem from './results-item.tsx';
+import WelcomeItem from './welcome-item.tsx';
 
 export default function QuestionsPanel() {
   const [isCollapsed, setIsCollapsed] = useLocalQuestionsCollapsed();

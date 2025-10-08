@@ -1,6 +1,6 @@
 import type { Tool } from 'ai';
-import { createSearchTool } from './search';
 import { createFetchTool } from './fetch';
+import { createSearchTool } from './search';
 
 // Build-time factory for a toolset that is bound to a provider key.
 export function createToolSet(options: {

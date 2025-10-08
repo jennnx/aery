@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
-import type { UIMessage, UITools, UIMessagePart } from 'ai';
 import { Tool } from '@aery/ui/components/ai-elements/tool';
+import type { UIMessage, UIMessagePart, UITools } from 'ai';
+import type { ReactNode } from 'react';
 import { isCheckUrlToolPart } from '../../tools/onboarding/check-url-tool';
 
 export type AssistantCheckUrlRenderOptions = {

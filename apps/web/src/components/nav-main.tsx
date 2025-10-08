@@ -1,7 +1,3 @@
-import * as React from 'react';
-import { NavLink, useLocation } from 'react-router';
-import type { LucideIcon } from 'lucide-react';
-import { Plus, Home, Briefcase, ListChecks, Users } from 'lucide-react';
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -9,6 +5,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@aery/ui/components/sidebar';
+import type { LucideIcon } from 'lucide-react';
+import { Briefcase, Home, ListChecks, Plus, Users } from 'lucide-react';
+import * as React from 'react';
+import { NavLink, useLocation } from 'react-router';
 
 export type NavItem = {
   title: string;

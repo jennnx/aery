@@ -8,18 +8,19 @@
  * The flow is sequential: research must complete before quiz creation starts.
  * All polling logic is delegated to separate hooks in use-job-status.ts
  */
-import { useEffect, useReducer, useRef } from 'react';
-import { useMutation } from 'convex/react';
+
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
+import { useMutation } from 'convex/react';
+import { useEffect, useReducer, useRef } from 'react';
 import {
   ONBOARDING_LOADING_STATE_KEY,
   type OnboardingLoadingStatePayload,
 } from '@/feature/onboarding/components/onboarding-chat';
 import {
-  useResearchJobStatus,
-  useQuizCreationStatus,
   type TaskDisplayState,
+  useQuizCreationStatus,
+  useResearchJobStatus,
 } from './use-job-status';
 
 type UseOnboardingLoadingOptions = {

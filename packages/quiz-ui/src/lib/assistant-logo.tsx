@@ -1,11 +1,11 @@
 import type { AssistantLogo } from '@aery/types';
-import { Sparkles } from 'lucide-react';
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
 } from '@aery/ui/components/avatar';
 import { cn } from '@aery/ui/lib/utils';
+import { Sparkles } from 'lucide-react';
 
 interface AssistantAvatarProps {
   config: AssistantLogo | undefined;

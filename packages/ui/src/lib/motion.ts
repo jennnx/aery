@@ -1,1 +1,1 @@
-export { motion, AnimatePresence } from 'motion/react';
+export { AnimatePresence, motion } from 'motion/react';

@@ -1,8 +1,8 @@
 import type { UIMessage } from 'ai';
 import {
+  type SubmitDecision,
   type SubmitPolicyContext,
   type SubmitPolicyRule,
-  type SubmitDecision,
 } from './types';
 
 /**

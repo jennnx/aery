@@ -1,13 +1,13 @@
-import { useAuth } from '@workos-inc/authkit-react';
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
 } from '@aery/ui/components/avatar';
 import Menu from '@aery/ui/components/dropdown-menu';
+import { useAuth } from '@workos-inc/authkit-react';
 import { LogOut } from 'lucide-react';
-import { useAuthState } from '../hooks/use-auth-state';
 import type { ReactNode } from 'react';
+import { useAuthState } from '../hooks/use-auth-state';
 
 type UserMenuProps = {
   trigger?: ReactNode;

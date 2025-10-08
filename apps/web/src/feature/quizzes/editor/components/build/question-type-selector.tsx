@@ -1,10 +1,10 @@
-import { Select } from '@aery/ui/components/select';
 import type { Question } from '@aery/types';
+import { Select } from '@aery/ui/components/select';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import {
-  UI_QUESTION_TYPE_OPTIONS,
-  getUIOptionByValue,
   coerceToUIValue,
+  getUIOptionByValue,
+  UI_QUESTION_TYPE_OPTIONS,
   type UIQuestionType,
 } from '@/feature/quizzes/editor/lib/ui-question-type-options';
 

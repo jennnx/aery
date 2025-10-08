@@ -1,14 +1,14 @@
-import { useCallback, useMemo } from 'react';
-import { useAuth } from '@workos-inc/authkit-react';
+import { createAuthedChatTransport } from '@aery/ai';
+import type { ProfileFlowToolSet } from '@aery/backend/types';
 import {
-  useChat,
   type UseChatHelpers,
   type UseChatOptions,
+  useChat,
 } from '@ai-sdk/react';
-import { createAuthedChatTransport } from '@aery/ai';
+import { useAuth } from '@workos-inc/authkit-react';
 import type { UIMessage } from 'ai';
 import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
-import type { ProfileFlowToolSet } from '@aery/backend/types';
+import { useCallback, useMemo } from 'react';
 
 type ProfileMessageMeta = {
   hidden?: boolean;

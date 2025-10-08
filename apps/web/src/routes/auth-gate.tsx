@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router';
-import Spinner from '@/pages/spinner';
 import { useAuthState } from '@/hooks/use-auth-state';
+import Spinner from '@/pages/spinner';
 
 export default function AuthGate() {
   const { isLoading } = useAuthState();

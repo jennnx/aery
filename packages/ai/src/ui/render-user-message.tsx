@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
-import type { UIMessage, UITools, UIMessagePart } from 'ai';
 import { UserMessage } from '@aery/quiz-ui/components/message';
+import type { UIMessage, UIMessagePart, UITools } from 'ai';
+import type { ReactNode } from 'react';
 
 export type UserMessageRenderOptions = {
   messageClassName?: string;

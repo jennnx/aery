@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { cn } from '@/lib/utils';
+
 import { marked } from 'marked';
 import { memo, useId, useMemo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { cn } from '@/lib/utils';
 import { CodeBlock, CodeBlockCode } from './code-block';
 
 export type MarkdownProps = {

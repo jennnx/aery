@@ -1,8 +1,5 @@
 'use client';
 
-import * as React from 'react';
-import { Link } from 'react-router';
-
 import {
   Sidebar,
   SidebarContent,
@@ -12,8 +9,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@aery/ui/components/sidebar';
-import { NavMain, NewQuizButton } from '@/components/nav-main';
+import * as React from 'react';
+import { Link } from 'react-router';
 import { NavBottom } from '@/components/nav-bottom';
+import { NavMain, NewQuizButton } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {

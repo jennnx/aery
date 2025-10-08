@@ -1,9 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
-import { BrowserRouter, Routes, Route } from 'react-router';
-import { ConvexReactClient } from 'convex/react';
-import { ConvexProvider } from 'convex/react';
+import { ConvexProvider, ConvexReactClient } from 'convex/react';
+import { BrowserRouter, Route, Routes } from 'react-router';
 import App from './app';
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL);

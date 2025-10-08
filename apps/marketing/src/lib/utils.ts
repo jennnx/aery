@@ -1,4 +1,4 @@
-import { clsx, type ClassValue } from 'clsx';
+import { type ClassValue, clsx } from 'clsx';
 import * as Color from 'color-bits';
 import { twMerge } from 'tailwind-merge';
 

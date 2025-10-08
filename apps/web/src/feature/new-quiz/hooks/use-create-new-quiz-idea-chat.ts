@@ -1,17 +1,16 @@
-import { useMemo, useCallback } from 'react';
+import { createAuthedChatTransport } from '@aery/ai';
+import type { QuizIdeasToolSet } from '@aery/backend/types';
 import {
-  useChat,
-  type UseChatOptions,
   type UseChatHelpers,
+  type UseChatOptions,
+  useChat,
 } from '@ai-sdk/react';
 import { useAuth } from '@workos-inc/authkit-react';
-
-import { createAuthedChatTransport } from '@aery/ai';
 import {
   lastAssistantMessageIsCompleteWithToolCalls,
   type UIMessage,
 } from 'ai';
-import type { QuizIdeasToolSet } from '@aery/backend/types';
+import { useCallback, useMemo } from 'react';
 
 export type NewQuizIdeaMessage = UIMessage<unknown, never, QuizIdeasToolSet>;
 

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import Pica from 'pica';
+import { describe, expect, it, vi } from 'vitest';
 import {
   calculateTargetDimensions,
   processImageForUpload,

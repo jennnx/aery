@@ -1,8 +1,8 @@
-import { ThemeProvider } from '@/components/theme-provider';
-import { PostHogProvider } from '@/components/PostHogProvider';
-import { siteConfig } from '@/lib/site';
 import type { Metadata, Viewport } from 'next';
 import { Inter, Roboto_Mono } from 'next/font/google';
+import { PostHogProvider } from '@/components/PostHogProvider';
+import { ThemeProvider } from '@/components/theme-provider';
+import { siteConfig } from '@/lib/site';
 import './globals.css';
 
 const interSans = Inter({

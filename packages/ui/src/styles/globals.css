@@ -1,7 +1,7 @@
 @source "../../../../**/*.{ts,tsx}";
 
-@import 'tailwindcss';
-@import 'tw-animate-css';
+@import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -39,26 +39,26 @@
   --sidebar-border: oklch(1 0 0);
   --sidebar-ring: oklch(0.6081 0.0748 272.3466);
   --font-sans: Geist, sans-serif;
-  --font-serif: 'Lora', Georgia, serif;
-  --font-mono: 'Fira Code', 'Courier New', monospace;
+  --font-serif: "Lora", Georgia, serif;
+  --font-mono: "Fira Code", "Courier New", monospace;
   --radius: 0.5rem;
   --shadow-2xs: 1px 2px 5px 1px hsl(0 0% 10.1961% / 0.03);
   --shadow-xs: 1px 2px 5px 1px hsl(0 0% 10.1961% / 0.03);
   --shadow-sm:
-    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06),
-    1px 1px 2px 0px hsl(0 0% 10.1961% / 0.06);
+    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06), 1px 1px 2px 0px
+    hsl(0 0% 10.1961% / 0.06);
   --shadow:
-    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06),
-    1px 1px 2px 0px hsl(0 0% 10.1961% / 0.06);
+    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06), 1px 1px 2px 0px
+    hsl(0 0% 10.1961% / 0.06);
   --shadow-md:
-    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06),
-    1px 2px 4px 0px hsl(0 0% 10.1961% / 0.06);
+    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06), 1px 2px 4px 0px
+    hsl(0 0% 10.1961% / 0.06);
   --shadow-lg:
-    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06),
-    1px 4px 6px 0px hsl(0 0% 10.1961% / 0.06);
+    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06), 1px 4px 6px 0px
+    hsl(0 0% 10.1961% / 0.06);
   --shadow-xl:
-    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06),
-    1px 8px 10px 0px hsl(0 0% 10.1961% / 0.06);
+    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06), 1px 8px 10px 0px
+    hsl(0 0% 10.1961% / 0.06);
   --shadow-2xl: 1px 2px 5px 1px hsl(0 0% 10.1961% / 0.15);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
@@ -103,26 +103,26 @@
   --sidebar-border: oklch(0.3096 0.0463 290.4834);
   --sidebar-ring: oklch(0.8186 0.0534 302.4531);
   --font-sans: Geist, sans-serif;
-  --font-serif: 'Lora', Georgia, serif;
-  --font-mono: 'Fira Code', 'Courier New', monospace;
+  --font-serif: "Lora", Georgia, serif;
+  --font-mono: "Fira Code", "Courier New", monospace;
   --radius: 0.5rem;
   --shadow-2xs: 1px 2px 5px 1px hsl(0 0% 10.1961% / 0.03);
   --shadow-xs: 1px 2px 5px 1px hsl(0 0% 10.1961% / 0.03);
   --shadow-sm:
-    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06),
-    1px 1px 2px 0px hsl(0 0% 10.1961% / 0.06);
+    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06), 1px 1px 2px 0px
+    hsl(0 0% 10.1961% / 0.06);
   --shadow:
-    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06),
-    1px 1px 2px 0px hsl(0 0% 10.1961% / 0.06);
+    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06), 1px 1px 2px 0px
+    hsl(0 0% 10.1961% / 0.06);
   --shadow-md:
-    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06),
-    1px 2px 4px 0px hsl(0 0% 10.1961% / 0.06);
+    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06), 1px 2px 4px 0px
+    hsl(0 0% 10.1961% / 0.06);
   --shadow-lg:
-    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06),
-    1px 4px 6px 0px hsl(0 0% 10.1961% / 0.06);
+    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06), 1px 4px 6px 0px
+    hsl(0 0% 10.1961% / 0.06);
   --shadow-xl:
-    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06),
-    1px 8px 10px 0px hsl(0 0% 10.1961% / 0.06);
+    1px 2px 5px 1px hsl(0 0% 10.1961% / 0.06), 1px 8px 10px 0px
+    hsl(0 0% 10.1961% / 0.06);
   --shadow-2xl: 1px 2px 5px 1px hsl(0 0% 10.1961% / 0.15);
 }
 

@@ -1,9 +1,9 @@
-import SettingsSection from '@/feature/settings/components/settings-section';
-import { useAction, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import { useState } from 'react';
 import { Button } from '@aery/ui/components/button';
-import { CreditCard, Check } from 'lucide-react';
+import { useAction, useQuery } from 'convex/react';
+import { Check, CreditCard } from 'lucide-react';
+import { useState } from 'react';
+import SettingsSection from '@/feature/settings/components/settings-section';
 
 const PLAN_DETAILS = {
   launch: {

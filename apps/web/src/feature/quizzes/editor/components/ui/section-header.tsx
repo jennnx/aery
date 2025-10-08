@@ -1,5 +1,5 @@
-import type { ComponentType, ReactNode } from 'react';
 import { cn } from '@aery/ui/lib/utils';
+import type { ComponentType, ReactNode } from 'react';
 
 type IconComponent = ComponentType<{ className?: string }>;
 

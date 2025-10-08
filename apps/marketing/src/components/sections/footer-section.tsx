@@ -1,11 +1,11 @@
 'use client';
 
+import { ChevronRightIcon } from '@radix-ui/react-icons';
+import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { FlickeringGrid } from '@/components/ui/flickering-grid';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { siteConfig } from '@/lib/config';
-import { ChevronRightIcon } from '@radix-ui/react-icons';
-import Link from 'next/link';
 export function FooterSection() {
   const tablet = useMediaQuery('(max-width: 1024px)');
 

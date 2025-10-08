@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
 import { renderAsync } from '@react-email/render';
+import type { ReactElement } from 'react';
 
 export type RenderEmailOptions = {
   plainText?: string;

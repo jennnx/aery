@@ -1,12 +1,12 @@
-import { mutation } from '../_generated/server';
-import { v } from 'convex/values';
-import type { Id } from '../_generated/dataModel';
-import { requireAuth } from '../users/utils';
-import { ensureBusinessProfileOwnedBy } from '../users/ownership';
-import { api, internal } from '../_generated/api';
-import { createOnboardingQuizPrompt } from './prompts';
-import { ai } from '../lib/ai';
 import { generateText } from 'ai';
+import { v } from 'convex/values';
+import { api, internal } from '../_generated/api';
+import type { Id } from '../_generated/dataModel';
+import { mutation } from '../_generated/server';
+import { ai } from '../lib/ai';
+import { ensureBusinessProfileOwnedBy } from '../users/ownership';
+import { requireAuth } from '../users/utils';
+import { createOnboardingQuizPrompt } from './prompts';
 
 type SaveManualBusinessDetailsResult = { summary: string | null };
 

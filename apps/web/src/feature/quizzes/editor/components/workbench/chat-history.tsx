@@ -1,10 +1,10 @@
-import { History } from 'lucide-react';
+import { Button } from '@aery/ui/components/button';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@aery/ui/components/popover';
-import { Button } from '@aery/ui/components/button';
+import { History } from 'lucide-react';
 
 export function ChatHistory() {
   return (

@@ -1,11 +1,11 @@
-import { useEffect, useId, useMemo, useState } from 'react';
-import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
+import { Label } from '@aery/ui/components/label';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@aery/ui/components/popover';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 
 type ColorPickerFieldProps = {

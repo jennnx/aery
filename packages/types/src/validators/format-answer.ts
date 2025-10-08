@@ -1,9 +1,9 @@
 import type { Question } from '../index';
 import type { Answer } from './validate-answer';
 import {
-  validateAnswerForQuestion,
-  SingleAnswerSchema,
   MultiAnswerSchema,
+  SingleAnswerSchema,
+  validateAnswerForQuestion,
 } from './validate-answer';
 
 /**

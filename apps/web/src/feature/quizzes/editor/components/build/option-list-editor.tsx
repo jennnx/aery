@@ -1,4 +1,4 @@
-import { OptionsList, OptionListItem, OptionListButton } from './option-list';
+import { OptionListButton, OptionListItem, OptionsList } from './option-list';
 
 type Option = {
   id: string;

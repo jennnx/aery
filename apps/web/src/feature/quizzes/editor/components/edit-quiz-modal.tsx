@@ -9,8 +9,8 @@ import {
 } from '@aery/ui/components/dialog';
 import { Input } from '@aery/ui/components/input';
 import { Label } from '@aery/ui/components/label';
-import { useEffect, useState } from 'react';
 import { Textarea } from '@aery/ui/components/textarea';
+import { useEffect, useState } from 'react';
 
 export function EditQuizModal({
   open,

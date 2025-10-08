@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { formatJsonPath } from '../src/validators/format-json-path';
 
 describe('formatJsonPath', () => {

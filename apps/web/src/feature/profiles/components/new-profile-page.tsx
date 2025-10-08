@@ -1,5 +1,5 @@
-import { NewProfileChatContainer } from './new-profile-chat-container';
 import { Container } from '@/components/common/container';
+import { NewProfileChatContainer } from './new-profile-chat-container';
 
 export default function NewProfilePage() {
   return (

@@ -1,5 +1,4 @@
-import { useState, useCallback } from 'react';
-import Cropper, { type Area } from 'react-easy-crop';
+import { Button } from '@aery/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -8,9 +7,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@aery/ui/components/dialog';
-import { Button } from '@aery/ui/components/button';
-import { Slider } from '@aery/ui/components/slider';
 import { Label } from '@aery/ui/components/label';
+import { Slider } from '@aery/ui/components/slider';
+import { useCallback, useState } from 'react';
+import Cropper, { type Area } from 'react-easy-crop';
 
 interface ImageCropDialogProps {
   open: boolean;

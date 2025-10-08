@@ -1,31 +1,31 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
 import type {
-  QuizDraftPayload,
-  QuizTheme,
   AssistantLogo,
   AssistantLogoType,
+  QuizDraftPayload,
+  QuizTheme,
 } from '@aery/types';
 import { DEFAULT_QUIZ_THEME } from '@aery/types';
-import type { Id } from '@aery/backend/_generated/dataModel';
-import { useStorageUrl } from '@/hooks/use-storage-url';
-import { toast } from '@aery/ui/components/sonner';
+import { Field, FieldDescription, FieldLabel } from '@aery/ui/components/field';
 import { ImageUploader } from '@aery/ui/components/image-uploader';
-import { processImageForUpload } from '@aery/ui/lib/image-processing';
-import type { FileRejection } from 'react-dropzone';
-import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
-import { Sparkles } from 'lucide-react';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { Label } from '@aery/ui/components/label';
+import { toast } from '@aery/ui/components/sonner';
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from '@aery/ui/components/tabs';
-import { Field, FieldDescription, FieldLabel } from '@aery/ui/components/field';
+import { processImageForUpload } from '@aery/ui/lib/image-processing';
+import { useMutation, useQuery } from 'convex/react';
+import { Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import type { FileRejection } from 'react-dropzone';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import { useAuthState } from '@/hooks/use-auth-state';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 
 const ACCEPTED_IMAGE_TYPES = {
   'image/png': ['.png'],

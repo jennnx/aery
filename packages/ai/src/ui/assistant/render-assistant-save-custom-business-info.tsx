@@ -1,13 +1,12 @@
-import type { ReactNode } from 'react';
-import type { UIMessage, UITools, UIMessagePart } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Tool } from '@aery/ui/components/ai-elements/tool';
+import { Loader } from '@aery/ui/components/loader';
+import type { InferUITool, UIMessage, UIMessagePart, UITools } from 'ai';
+import type { ReactNode } from 'react';
 import {
   isSaveCustomBusinessInformationPart,
   saveCustomBusinessInformationTool,
 } from '../../tools/onboarding/save-custom-business-info';
-import type { InferUITool } from 'ai';
-import { Loader } from '@aery/ui/components/loader';
 
 export type AssistantSaveCustomBusinessInfoRenderOptions = {
   assistantLogoSrc?: string;

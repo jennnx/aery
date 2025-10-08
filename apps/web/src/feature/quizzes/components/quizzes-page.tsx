@@ -1,8 +1,8 @@
-import { QuizList } from './quiz-list';
-import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 import { Button } from '@aery/ui/components/button';
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
+import { UniversalMainPadding } from '@/components/common/universal-main-padding';
+import { QuizList } from './quiz-list';
 
 export default function QuizzesPage() {
   return (

@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { Switch } from '@aery/ui/components/switch';
+import type { ReactNode } from 'react';
 
 interface CanvasSwitchProps {
   id?: string;

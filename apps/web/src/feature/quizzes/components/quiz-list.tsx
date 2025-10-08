@@ -1,8 +1,8 @@
-import { Link } from 'react-router';
-import { useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import { Button } from '@aery/ui/components/button';
 import { Card } from '@aery/ui/components/card';
+import { useQuery } from 'convex/react';
+import { Link } from 'react-router';
 
 export function QuizList() {
   const quizzes = useQuery(api.quizzes.queries.listForActiveProfile, {});

@@ -1,7 +1,4 @@
-import { useMemo } from 'react';
-import { useQuery } from 'convex/react';
-import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
-
+import { api } from '@aery/backend/_generated/api';
 import {
   Card,
   CardContent,
@@ -9,15 +6,18 @@ import {
   CardTitle,
 } from '@aery/ui/components/card';
 import {
+  type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-  type ChartConfig,
 } from '@aery/ui/components/chart';
 import { Skeleton } from '@aery/ui/components/skeleton';
-import { api } from '@aery/backend/_generated/api';
+import { useQuery } from 'convex/react';
+import { useMemo } from 'react';
+import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 
 import type { DashboardDateRangeValue } from '../lib/dashboard-date-range-options';
+
 const chartConfig = {
   leads: {
     label: 'Leads',

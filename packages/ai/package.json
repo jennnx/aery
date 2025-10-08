@@ -23,14 +23,13 @@
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",
     "check-types": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "biome lint ."
   },
   "peerDependencies": {
     "ai": "^5.0.0",
     "zod": "^3.25.0"
   },
   "devDependencies": {
-    "@aery/eslint-config": "workspace:*",
     "@aery/typescript-config": "workspace:*",
     "@ai-sdk/provider-utils": "^3.0.9",
     "@openrouter/ai-sdk-provider": "latest",
@@ -38,7 +37,6 @@
     "@types/react": "19.1.8",
     "@types/react-dom": "19.1.6",
     "ai": "^5.0.51",
-    "eslint": "^9.20.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "typescript": "5.7.3",

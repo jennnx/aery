@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -7,7 +8,6 @@ import {
   useMotionValue,
   useSpring,
 } from '@/lib/motion';
-import { useEffect, useRef, useState } from 'react';
 
 interface BoxConfig {
   title: string;

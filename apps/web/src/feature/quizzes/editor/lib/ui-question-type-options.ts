@@ -1,6 +1,6 @@
-import type { ComponentType } from 'react';
-import { CheckSquare, BarChart3, Type as TypeIcon, Hash } from 'lucide-react';
 import type { Question } from '@aery/types';
+import { BarChart3, CheckSquare, Hash, Type as TypeIcon } from 'lucide-react';
+import type { ComponentType } from 'react';
 
 // Derive UI-facing type from source-of-truth Question type
 type BackendQuestionType = Question['type'];

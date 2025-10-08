@@ -1,8 +1,8 @@
-import { query } from '../_generated/server';
-import { auth, requireAuth } from './utils';
 import { v } from 'convex/values';
-import type { Id, Doc } from '../_generated/dataModel';
+import type { Doc, Id } from '../_generated/dataModel';
+import { query } from '../_generated/server';
 import type { PlanTier, SubscriptionStatus } from '../types';
+import { auth, requireAuth } from './utils';
 
 export const isOnboarded = query({
   args: {},

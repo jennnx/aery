@@ -1,8 +1,8 @@
 'use client';
 
+import React, { useRef, useState } from 'react';
 import { siteConfig } from '@/lib/config';
 import { motion } from '@/lib/motion';
-import React, { useRef, useState } from 'react';
 
 interface NavItem {
   name: string;

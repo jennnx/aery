@@ -1,9 +1,9 @@
-import { useEffect, useState, useRef } from 'react';
-import { useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import type { Id, Doc } from '@aery/backend/_generated/dataModel';
-import { useAuth } from '@workos-inc/authkit-react';
+import type { Doc, Id } from '@aery/backend/_generated/dataModel';
 import type { PlanTier, SubscriptionStatus } from '@aery/backend/types';
+import { useAuth } from '@workos-inc/authkit-react';
+import { useMutation, useQuery } from 'convex/react';
+import { useEffect, useRef, useState } from 'react';
 
 type WorkOSUser = {
   id: string;

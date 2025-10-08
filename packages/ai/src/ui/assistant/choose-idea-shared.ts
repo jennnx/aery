@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Trophy, Sparkles, Lightbulb } from 'lucide-react';
+import { Lightbulb, Sparkles, Trophy } from 'lucide-react';
 import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 
 export const slotAccentText: Record<ChooseIdeaItem['ideaSlot'], string> = {

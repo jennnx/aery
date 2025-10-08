@@ -1,3 +1,5 @@
+import { Badge } from '@aery/ui/components/badge';
+import { Button } from '@aery/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -6,20 +8,18 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@aery/ui/components/dialog';
-import { Button } from '@aery/ui/components/button';
 import { RainbowButton } from '@aery/ui/components/rainbow-button';
-import { Badge } from '@aery/ui/components/badge';
 import { Separator } from '@aery/ui/components/separator';
-import { ArrowRight, TrendingUp, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles, TrendingUp } from 'lucide-react';
+import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 import {
-  slotHoverBg,
+  slotAccentText,
   slotButtonBorder,
   slotButtonHoverBorder,
-  slotAccentText,
-  slotLabels,
+  slotHoverBg,
   slotIcons,
+  slotLabels,
 } from './choose-idea-shared';
-import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 
 type IdeaDetailDialogProps = {
   idea: ChooseIdeaItem;

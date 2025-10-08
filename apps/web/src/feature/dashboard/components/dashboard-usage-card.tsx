@@ -1,3 +1,4 @@
+import { api } from '@aery/backend/_generated/api';
 import {
   Card,
   CardContent,
@@ -7,10 +8,9 @@ import {
   CardTitle,
 } from '@aery/ui/components/card';
 import { Progress } from '@aery/ui/components/progress';
+import { useAction, useQuery } from 'convex/react';
 import { Gift } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
-import { useAction, useQuery } from 'convex/react';
-import { api } from '@aery/backend/_generated/api';
 import { getPromotionalCopy } from '../lib/get-promotional-copy';
 
 function formatQuotaLabel(used: number, limit: number | null) {

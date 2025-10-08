@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
-import { useMutation, useQuery } from 'convex/react';
-import type { Id } from '@aery/backend/_generated/dataModel';
 import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import { Response } from '@aery/ui/components/ai-elements/response';
 import {
   Avatar,
   AvatarFallback,
@@ -10,7 +8,6 @@ import {
 } from '@aery/ui/components/avatar';
 import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
-import { Response } from '@aery/ui/components/ai-elements/response';
 import {
   Card,
   CardContent,
@@ -26,6 +23,7 @@ import {
 import { Skeleton } from '@aery/ui/components/skeleton';
 import { toast } from '@aery/ui/components/sonner';
 import { cn } from '@aery/ui/lib/utils';
+import { useMutation, useQuery } from 'convex/react';
 import {
   ArrowUpRight,
   ChevronDown,
@@ -34,10 +32,12 @@ import {
   Pencil,
   Star,
 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
+import { formatWebsite } from '@/feature/profiles/utils/format-website';
 import { MarkdownEditor } from '@/feature/quizzes/editor/components/ui/markdown-editor';
 import { useAuthState } from '@/hooks/use-auth-state';
-import { formatWebsite } from '@/feature/profiles/utils/format-website';
 
 export default function ProfileDetailPage() {
   const params = useParams<{ profileId: string }>();

@@ -1,14 +1,14 @@
+import { ConvexProviderWithAuthKit } from '@convex-dev/workos';
+import { AuthKitProvider, useAuth } from '@workos-inc/authkit-react';
+import { ConvexReactClient } from 'convex/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AuthKitProvider, useAuth } from '@workos-inc/authkit-react';
-import { ConvexProviderWithAuthKit } from '@convex-dev/workos';
-import { ConvexReactClient } from 'convex/react';
 import { RouterProvider } from 'react-router';
-import router from '@/routes/router';
 import {
   parsePlanSelectionFromState,
   storePendingPlanSelection,
 } from '@/lib/onboarding-plan-selection';
+import router from '@/routes/router';
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL);
 

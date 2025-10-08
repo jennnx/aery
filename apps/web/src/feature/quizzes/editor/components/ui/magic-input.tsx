@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import type { Id } from '@aery/backend/_generated/dataModel';
 import { Input } from '@aery/ui/components/input';
 import {
   Popover,
@@ -6,14 +6,14 @@ import {
   PopoverTrigger,
 } from '@aery/ui/components/popover';
 import { toast } from '@aery/ui/components/sonner';
-import { FieldEditPopoverContent } from './field-edit-popover-content';
-import {
-  useEditorFieldEdit,
-  type FieldEditTarget,
-} from '../../hooks/use-editor-field-edit';
-import type { Id } from '@aery/backend/_generated/dataModel';
 import { Wand2 } from 'lucide-react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import {
+  type FieldEditTarget,
+  useEditorFieldEdit,
+} from '../../hooks/use-editor-field-edit';
 import { getInstructionPlaceholderForTarget } from '../../lib/magic-placeholders';
+import { FieldEditPopoverContent } from './field-edit-popover-content';
 
 export type MagicInputProps = {
   value: string;

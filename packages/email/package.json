@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "eslint . --max-warnings 0",
+    "lint": "biome lint .",
     "check-types": "tsc -p tsconfig.json --noEmit"
   },
   "exports": {
@@ -17,10 +17,8 @@
     "react": "^19.1.0"
   },
   "devDependencies": {
-    "@aery/eslint-config": "workspace:*",
     "@aery/typescript-config": "workspace:*",
     "@types/react": "^19.1.8",
-    "eslint": "^9.20.1",
     "typescript": "5.7.3"
   }
 }

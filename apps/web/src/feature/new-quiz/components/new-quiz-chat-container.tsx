@@ -1,32 +1,31 @@
 import {
+  type ChooseIdeaItem,
+  getCurrentMultipleChoiceTool,
+  ruleBlockInputWhenConfirmCreateVisible,
+  ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
+  shouldAllowSubmit,
+  shouldBlockInput,
+} from '@aery/ai';
+import type { AssistantStartIdeationRenderOptions } from '@aery/ai/ui';
+import { api } from '@aery/backend/_generated/api';
+import { AssistantMessage } from '@aery/quiz-ui/components/message';
+import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
 } from '@aery/ui/components/ai-elements/conversation';
-import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import { Loader } from '@aery/ui/components/loader';
-
-import { NewQuizInput } from './new-quiz-input';
-import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
-import { renderNewQuizMessage as renderNewQuizMessageUtil } from '../utils/render-new-quiz-message';
-import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
-import type { AssistantStartIdeationRenderOptions } from '@aery/ai/ui';
-import {
-  shouldBlockInput,
-  shouldAllowSubmit,
-  getCurrentMultipleChoiceTool,
-  ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
-  ruleBlockInputWhenConfirmCreateVisible,
-  type ChooseIdeaItem,
-} from '@aery/ai';
+import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
+import { toast } from '@aery/ui/components/sonner';
 import { useAction, useMutation } from 'convex/react';
-import { api } from '@aery/backend/_generated/api';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { useAuthState } from '@/hooks/use-auth-state';
 import type { NewQuizIdeaMessage } from '../hooks/use-create-new-quiz-idea-chat';
-import { useNavigate } from 'react-router';
-import { toast } from '@aery/ui/components/sonner';
+import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
+import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
+import { renderNewQuizMessage as renderNewQuizMessageUtil } from '../utils/render-new-quiz-message';
+import { NewQuizInput } from './new-quiz-input';
 
 export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);

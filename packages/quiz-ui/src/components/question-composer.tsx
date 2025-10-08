@@ -1,12 +1,12 @@
-import * as React from 'react';
-import type { QuestionRenderModel } from '../models/question-render-model';
-import type { ChatOption } from '@aery/ui/components/chat-options';
-import { ChatInput } from '@aery/ui/components/chat-input';
-import { ChatSendButton } from '@aery/ui/components/chat-send-button';
 import { Button } from '@aery/ui/components/button';
-import { MultipleChoiceOptions } from './multiple-choice-options';
+import { ChatInput } from '@aery/ui/components/chat-input';
+import type { ChatOption } from '@aery/ui/components/chat-options';
+import { ChatSendButton } from '@aery/ui/components/chat-send-button';
 import { cn } from '@aery/ui/lib/utils';
 import { AnimatePresence, motion } from 'motion/react';
+import * as React from 'react';
+import type { QuestionRenderModel } from '../models/question-render-model';
+import { MultipleChoiceOptions } from './multiple-choice-options';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 

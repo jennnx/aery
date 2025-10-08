@@ -1,10 +1,10 @@
-import { useLocalWorkbenchOpen } from '@/feature/quizzes/editor/hooks/use-local-workbench-open';
-import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { WorkbenchHeader } from './workbench-header';
-import { WorkbenchChat } from './workbench-chat';
+import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
+import { useLocalWorkbenchOpen } from '@/feature/quizzes/editor/hooks/use-local-workbench-open';
 import { ContextChooser } from './context-chooser';
+import { WorkbenchChat } from './workbench-chat';
+import { WorkbenchHeader } from './workbench-header';
 
 export function WorkbenchPanel() {
   const [localOpen, setLocalOpen] = useLocalWorkbenchOpen();

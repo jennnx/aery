@@ -1,8 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { useMutation, useQuery } from 'convex/react';
-import type { Doc, Id } from '@aery/backend/_generated/dataModel';
 import { api } from '@aery/backend/_generated/api';
+import type { Doc, Id } from '@aery/backend/_generated/dataModel';
 import {
   Avatar,
   AvatarFallback,
@@ -11,9 +8,12 @@ import {
 import { Button } from '@aery/ui/components/button';
 import { Skeleton } from '@aery/ui/components/skeleton';
 import { toast } from '@aery/ui/components/sonner';
+import { useMutation, useQuery } from 'convex/react';
 import { Loader2, Star } from 'lucide-react';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useCallback, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { getInitials } from '@/feature/profiles/utils/get-initials';
+import { useAuthState } from '@/hooks/use-auth-state';
 
 export function ProfilesList() {
   const navigate = useNavigate();

@@ -2,8 +2,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { UIMessage } from 'ai';
 
-export type ExtractTools<Message extends UIMessage> =
-  Message extends UIMessage<any, any, infer TOOLS> ? TOOLS : never;
+export type ExtractTools<Message extends UIMessage> = Message extends UIMessage<
+  any,
+  any,
+  infer TOOLS
+>
+  ? TOOLS
+  : never;
 
 export type InputPolicyContext<Message extends UIMessage> = {
   // Future-proof in case we want to add more context

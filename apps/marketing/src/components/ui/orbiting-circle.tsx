@@ -1,9 +1,9 @@
 'use client';
 
-import { cn } from '@/lib/utils';
-import { cubicBezier, motion, useInView } from '@/lib/motion';
-import React, { useEffect, useRef, useState } from 'react';
 import type { MotionProps } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { cubicBezier, motion, useInView } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 export interface OrbitingCirclesProps extends MotionProps {
   className?: string;

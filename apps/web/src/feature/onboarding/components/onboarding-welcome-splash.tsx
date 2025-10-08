@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useReducer } from 'react';
 import { motion } from 'motion/react';
+import { useCallback, useEffect, useReducer } from 'react';
 import { useTypewriter } from '@/hooks/use-typewriter';
 
 const WELCOME_TEXT_1 = 'Hey, welcome!';

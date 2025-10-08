@@ -1,10 +1,10 @@
-import { internalQuery, query } from '../_generated/server';
 import { v } from 'convex/values';
+import { internalQuery, query } from '../_generated/server';
+import { makeWorkOSUserId } from '../users/ids';
 import {
   ensureBusinessProfileOwnedBy,
   getOwnedBusinessProfileOrNull,
 } from '../users/ownership';
-import { makeWorkOSUserId } from '../users/ids';
 import { requireAuth } from '../users/utils';
 
 export const getBusinessProfiles = query({

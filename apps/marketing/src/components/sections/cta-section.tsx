@@ -1,12 +1,5 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import Link from 'next/link';
-import { siteConfig } from '@/lib/config';
-import { cn } from '@/lib/utils';
-import { Marquee } from '@/components/ui/marquee';
-import { motion, useInView } from '@/lib/motion';
 import {
   BarChart,
   ChevronRight,
@@ -16,6 +9,13 @@ import {
   Rss,
   Shield,
 } from 'lucide-react';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Marquee } from '@/components/ui/marquee';
+import { siteConfig } from '@/lib/config';
+import { motion, useInView } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 type Tile = {
   icon: ReactNode;

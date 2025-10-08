@@ -1,23 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import { Select } from '@aery/ui/components/select';
-import { Input } from '@aery/ui/components/input';
-import { MagicInput } from '../ui/magic-input';
-import { useAuthState } from '@/hooks/use-auth-state';
-import { Textarea } from '@aery/ui/components/textarea';
-import { Button } from '@aery/ui/components/button';
-import { Switch } from '@aery/ui/components/switch';
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from '@aery/ui/components/field';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
-import { useStorageUrl } from '@/hooks/use-storage-url';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import {
   DEFAULT_QUIZ_THEME,
   DEFAULT_WELCOME_IMAGE_FIT,
@@ -25,11 +8,28 @@ import {
   type WelcomeScreenImage,
   type WelcomeScreenImageFit,
 } from '@aery/types';
-import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
-import type { Id } from '@aery/backend/_generated/dataModel';
-import { CanvasLayout } from '../layout/canvas-layout';
+import { Button } from '@aery/ui/components/button';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@aery/ui/components/field';
 import { ImageUploader } from '@aery/ui/components/image-uploader';
+import { Input } from '@aery/ui/components/input';
+import { Select } from '@aery/ui/components/select';
+import { Switch } from '@aery/ui/components/switch';
+import { Textarea } from '@aery/ui/components/textarea';
 import { processImageForUpload } from '@aery/ui/lib/image-processing';
+import { useMutation } from 'convex/react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import { useAuthState } from '@/hooks/use-auth-state';
+import { useStorageUrl } from '@/hooks/use-storage-url';
+import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
+import { CanvasLayout } from '../layout/canvas-layout';
+import { MagicInput } from '../ui/magic-input';
 
 const isStorageId = (value: unknown): value is Id<'_storage'> =>
   typeof value === 'string';

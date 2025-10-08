@@ -1,7 +1,7 @@
+import type { Question } from '@aery/types';
 import { Badge } from '@aery/ui/components/badge';
 import { motion } from '@aery/ui/lib/motion';
 import { GripVertical } from 'lucide-react';
-import type { Question } from '@aery/types';
 import {
   coerceToUIValue,
   getUIOptionByValue,

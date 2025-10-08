@@ -1,5 +1,6 @@
 import { Button } from '@aery/ui/components/button';
 import type { JSX } from 'react';
+
 type FieldOptionButtonProps = {
   icon: JSX.Element;
   label: string;

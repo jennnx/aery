@@ -1,16 +1,14 @@
-import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
-import { includeContext } from '../lib/ui_context';
-
-import type { UIMessage } from 'ai';
-import { httpAction } from '../_generated/server';
-import { getHttpUserOrNull } from '../users/permissions';
-import { api } from '../_generated/api';
-import { type QuizIdeasToolSet } from './tools';
-import { noIdeaPrompt, yesIdeaPrompt } from './prompts';
-import { cors } from '../utils/cors';
-import { ai } from '../lib/ai';
 import { type OpenRouterProviderOptions } from '@aery/ai';
-import { createQuizIdeasToolSet } from './tools';
+import type { UIMessage } from 'ai';
+import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
+import { api } from '../_generated/api';
+import { httpAction } from '../_generated/server';
+import { ai } from '../lib/ai';
+import { includeContext } from '../lib/ui_context';
+import { getHttpUserOrNull } from '../users/permissions';
+import { cors } from '../utils/cors';
+import { noIdeaPrompt, yesIdeaPrompt } from './prompts';
+import { createQuizIdeasToolSet, type QuizIdeasToolSet } from './tools';
 
 type ConversationRoute = 'needsRouting' | 'hasIdea' | 'noIdea';
 

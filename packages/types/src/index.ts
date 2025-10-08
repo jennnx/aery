@@ -8,10 +8,11 @@
  * - R (Results): prompt and knobs that shape the generated result
  * - C (Config): presentation settings (brand color, welcome, lead collection, etc.)
  */
-import { z } from 'zod';
-import { refineQuestions } from './validators/release/refine-questions';
-import { CustomFieldSchema } from './shared';
+
 import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
+import { CustomFieldSchema } from './shared';
+import { refineQuestions } from './validators/release/refine-questions';
 
 // Shared validators
 export const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -607,24 +608,23 @@ export const GeneratedSubmissionResultSchema =
 export const SubmissionResultSchema = GeneratedSubmissionResultSchema;
 export type SubmissionResult = z.infer<typeof SubmissionResultSchema>;
 
-// Re-exports for validators
-export { validateReleasePayload } from './validators/validate-release-payload';
-export { validateSubmissionResult } from './validators/validate-submission-result';
-export * from './shared';
 export * from './onboarding';
+export * from './shared';
+export { formatAnswerForDisplay } from './validators/format-answer';
 export type {
   Answer,
-  SingleAnswer,
-  MultiAnswer,
-  LikertAnswer,
-  TextAnswer,
-  NumberAnswer,
   AnswerValidation,
+  LikertAnswer,
+  MultiAnswer,
+  NumberAnswer,
+  SingleAnswer,
+  TextAnswer,
 } from './validators/validate-answer';
 export {
   isQuestionSkippable,
-  validateAnswerForQuestion,
   NumberInputSchema,
+  validateAnswerForQuestion,
 } from './validators/validate-answer';
-
-export { formatAnswerForDisplay } from './validators/format-answer';
+// Re-exports for validators
+export { validateReleasePayload } from './validators/validate-release-payload';
+export { validateSubmissionResult } from './validators/validate-submission-result';

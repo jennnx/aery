@@ -1,9 +1,8 @@
 'use client';
 
-import * as React from 'react';
-import * as SliderPrimitive from '@radix-ui/react-slider';
-
 import { cn } from '@aery/ui/lib/utils';
+import * as SliderPrimitive from '@radix-ui/react-slider';
+import * as React from 'react';
 
 function Slider({
   className,

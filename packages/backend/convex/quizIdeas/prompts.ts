@@ -1,6 +1,6 @@
 import { ideationOutputSchema } from '@aery/ai';
-import { aeryPrompt } from '../utils/aeryprompt';
 import z from 'zod/v4';
+import { aeryPrompt } from '../utils/aeryprompt';
 
 export const yesIdeaPrompt = ({
   businessName,

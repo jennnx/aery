@@ -1,10 +1,10 @@
-import GridBackground from '../ui/grid-background';
-import TopFloatingBar from './top-floating-bar';
-import QuestionsPanel from './questions-panel/questions-panel';
-import Canvas from './canvas';
-import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useEffect } from 'react';
+import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
+import GridBackground from '../ui/grid-background';
 import { WorkbenchPanel } from '../workbench';
+import Canvas from './canvas';
+import QuestionsPanel from './questions-panel/questions-panel';
+import TopFloatingBar from './top-floating-bar';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;

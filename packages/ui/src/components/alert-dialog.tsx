@@ -1,10 +1,9 @@
 'use client';
 
-import * as React from 'react';
-import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
-
-import { cn } from '@aery/ui/lib/utils';
 import { buttonVariants } from '@aery/ui/components/button';
+import { cn } from '@aery/ui/lib/utils';
+import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
+import * as React from 'react';
 
 function AlertDialog({
   ...props

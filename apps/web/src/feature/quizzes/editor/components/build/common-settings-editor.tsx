@@ -1,9 +1,4 @@
 import type { Question } from '@aery/types';
-import { CanvasSection } from '../ui/canvas-section';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { Input } from '@aery/ui/components/input';
-import { MagicInput } from '../ui/magic-input';
-import { useAuthState } from '@/hooks/use-auth-state';
 import {
   Field,
   FieldContent,
@@ -11,14 +6,19 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@aery/ui/components/field';
+import { Input } from '@aery/ui/components/input';
+import Select from '@aery/ui/components/select';
 import { Switch } from '@aery/ui/components/switch';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import { useAuthState } from '@/hooks/use-auth-state';
 import {
   coerceToUIValue,
   getUIOptionByValue,
   UI_QUESTION_TYPE_OPTIONS,
   type UIQuestionType,
 } from '../../lib/ui-question-type-options';
-import Select from '@aery/ui/components/select';
+import { CanvasSection } from '../ui/canvas-section';
+import { MagicInput } from '../ui/magic-input';
 
 export function CommonSettingsEditor({ q }: { q: Question }) {
   const setOptional = useQuizDraftStore(s => s.setOptional);

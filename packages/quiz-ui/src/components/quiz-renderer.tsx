@@ -1,13 +1,13 @@
-import * as React from 'react';
-import type { QuizTheme, AssistantLogo } from '@aery/types';
-import { QuizThemeProvider } from './quiz-theme-provider';
-import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
+import type { AssistantLogo, QuizTheme } from '@aery/types';
 import { cn } from '@aery/ui/lib/utils';
+import * as React from 'react';
+import { AssistantMessage, UserMessage } from './message';
 import {
   QuestionComposer,
   type QuestionComposerProps,
 } from './question-composer';
-import { AssistantMessage, UserMessage } from './message';
+import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
+import { QuizThemeProvider } from './quiz-theme-provider';
 
 export type QuizChatMessage = {
   id: string;

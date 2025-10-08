@@ -1,9 +1,9 @@
-import { useAuthState } from '@/hooks/use-auth-state';
 import { api } from '@aery/backend/_generated/api';
+import { buttonVariants } from '@aery/ui/components/button';
 import Select from '@aery/ui/components/select';
 import { cn } from '@aery/ui/lib/utils';
 import { useMutation, useQuery } from 'convex/react';
-import { buttonVariants } from '@aery/ui/components/button';
+import { useAuthState } from '@/hooks/use-auth-state';
 
 export function BusinessProfileSelector() {
   const profiles = useQuery(api.businessProfiles.queries.getBusinessProfiles);

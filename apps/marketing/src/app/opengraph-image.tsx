@@ -19,28 +19,26 @@ export default async function Image() {
     const baseUrl = `${protocol}://${host}`;
 
     return new ImageResponse(
-      (
-        <div
+      <div
+        style={{
+          height: '100%',
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: 'black',
+        }}
+      >
+        <img
+          src={`${baseUrl}/agent-template-og.png`}
+          alt={alt}
           style={{
-            height: '100%',
             width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'black',
+            height: '100%',
+            objectFit: 'contain',
           }}
-        >
-          <img
-            src={`${baseUrl}/agent-template-og.png`}
-            alt={alt}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'contain',
-            }}
-          />
-        </div>
-      ),
+        />
+      </div>,
       { ...size }
     );
   } catch (error) {

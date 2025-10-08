@@ -1,13 +1,13 @@
+import { Loader2, X } from 'lucide-react';
 import * as React from 'react';
 import {
-  useDropzone,
   type Accept,
   type DropzoneInputProps,
   type DropzoneRootProps,
   type FileRejection,
+  useDropzone,
 } from 'react-dropzone';
 import { cn } from '../lib/utils';
-import { Loader2, X } from 'lucide-react';
 
 type ErrorFormatter = (rejections: FileRejection[]) => string | null;
 

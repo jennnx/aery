@@ -1,11 +1,11 @@
 import { v } from 'convex/values';
-import { internalMutation, mutation } from '../_generated/server';
-import type { MutationCtx } from '../_generated/server';
-import { requireAuth } from '../users/utils';
-import { ensureBusinessProfileOwnedBy } from '../users/ownership';
-import type { Id } from '../_generated/dataModel';
-import type { WorkOSUserId } from '../users/ids';
 import { api, internal } from '../_generated/api';
+import type { Id } from '../_generated/dataModel';
+import type { MutationCtx } from '../_generated/server';
+import { internalMutation, mutation } from '../_generated/server';
+import type { WorkOSUserId } from '../users/ids';
+import { ensureBusinessProfileOwnedBy } from '../users/ownership';
+import { requireAuth } from '../users/utils';
 
 export const setActiveBusinessProfile = mutation({
   args: {

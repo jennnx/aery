@@ -1,6 +1,5 @@
 'use client';
 
-import { cn, colorWithOpacity, getRGBA } from '@/lib/utils';
 import React, {
   useCallback,
   useEffect,
@@ -8,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { cn, colorWithOpacity, getRGBA } from '@/lib/utils';
 
 interface FlickeringGridProps extends React.HTMLAttributes<HTMLDivElement> {
   squareSize?: number;

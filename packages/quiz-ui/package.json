@@ -6,7 +6,7 @@
   "description": "Render-only quiz UI components and models built on @aery/ui and @aery/types",
   "types": "./src/index.ts",
   "scripts": {
-    "lint": "eslint . --max-warnings 0",
+    "lint": "biome lint .",
     "build": "echo 'quiz-ui is source-only; no build output'",
     "check-types": "tsc -p tsconfig.json --noEmit"
   },
@@ -19,11 +19,9 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@aery/eslint-config": "workspace:*",
     "@aery/typescript-config": "workspace:*",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
-    "eslint": "^9.20.1",
     "typescript": "5.7.3"
   },
   "exports": {

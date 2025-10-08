@@ -1,12 +1,12 @@
+import type { AssistantLogo } from '@aery/types';
 import {
   Message as MessageComponent,
   MessageContent,
 } from '@aery/ui/components/ai-elements/message';
 import { Response } from '@aery/ui/components/ai-elements/response';
 import { cn } from '@aery/ui/lib/utils';
-import { isValidElement, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import type { AssistantLogo } from '@aery/types';
+import { isValidElement, type ReactNode } from 'react';
 import { AssistantAvatar } from '../lib/assistant-logo';
 
 interface CommonMessageProps {

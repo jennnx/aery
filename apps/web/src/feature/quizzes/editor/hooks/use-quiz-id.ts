@@ -1,5 +1,5 @@
-import { useParams } from 'react-router';
 import type { Id } from '@aery/backend/_generated/dataModel';
+import { useParams } from 'react-router';
 
 export function useQuizId() {
   const params = useParams<Record<'id', string | undefined>>();

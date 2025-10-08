@@ -1,9 +1,9 @@
+import { v } from 'convex/values';
 import { mutation } from '../_generated/server';
 import { _createBusinessProfile } from '../businessProfiles/mutations';
 import { makeWorkOSUserId } from '../users/ids';
-import { v } from 'convex/values';
-import { requireAuth } from './utils';
 import { ensureQuizOwnedBy } from '../users/ownership';
+import { requireAuth } from './utils';
 
 /**
  * Returns app-specific auth fields from our Convex user

@@ -1,9 +1,9 @@
 'use client';
 
 import createGlobe, { type COBEOptions } from 'cobe';
-import { useMotionValue, useSpring } from '@/lib/motion';
-import { useEffect, useRef, useMemo } from 'react';
 import { useTheme } from 'next-themes';
+import { useEffect, useMemo, useRef } from 'react';
+import { useMotionValue, useSpring } from '@/lib/motion';
 
 import { cn } from '@/lib/utils';
 

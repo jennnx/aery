@@ -1,6 +1,5 @@
-import { SparklesText } from '@/components/splash/sparkles-text';
-import { MorphingText } from '@/components/splash/morphing-text';
 import { Button } from '@aery/ui/components/button';
+import { Card } from '@aery/ui/components/card';
 import {
   Dialog,
   DialogContent,
@@ -8,9 +7,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@aery/ui/components/dialog';
-import { Card } from '@aery/ui/components/card';
 import { cn } from '@aery/ui/lib/utils';
-import { Loader2, CheckCircle2, XCircle, Clock } from 'lucide-react';
+import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
+import { MorphingText } from '@/components/splash/morphing-text';
+import { SparklesText } from '@/components/splash/sparkles-text';
 
 const morphingTexts = [
   'Drafting questions',

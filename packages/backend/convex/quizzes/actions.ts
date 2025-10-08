@@ -1,10 +1,10 @@
-import { internalAction } from '../_generated/server';
-import { v } from 'convex/values';
-import { internal } from '../_generated/api';
-import { z } from 'zod';
-import { ai } from '../lib/ai';
-import { generateObject } from 'ai';
 import { QuestionSchema } from '@aery/types';
+import { generateObject } from 'ai';
+import { v } from 'convex/values';
+import { z } from 'zod';
+import { internal } from '../_generated/api';
+import { internalAction } from '../_generated/server';
+import { ai } from '../lib/ai';
 import { quizGenerationSystemPrompt } from './prompts';
 
 export const generateQuizFromPrompt = internalAction({

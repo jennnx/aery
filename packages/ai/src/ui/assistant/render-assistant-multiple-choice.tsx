@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react';
-import type { UIMessage, UITools, UIMessagePart } from 'ai';
 import {
   AssistantMessage,
   UserMessage,
 } from '@aery/quiz-ui/components/message';
 import { MultipleChoiceOptions } from '@aery/quiz-ui/components/multiple-choice-options';
 import { Loader } from '@aery/ui/components/loader';
+import type { UIMessage, UIMessagePart, UITools } from 'ai';
+import type { ReactNode } from 'react';
 import { isMultipleChoicePart } from '../../tools/multiple-choice';
 
 export type AssistantMultipleChoiceRenderOptions = {

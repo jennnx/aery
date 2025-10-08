@@ -6,7 +6,7 @@ import {
   type UITools,
 } from 'ai';
 import { z } from 'zod';
-import { isCustomToolPart, getLastAssistant } from '../../utils';
+import { getLastAssistant, isCustomToolPart } from '../../utils';
 
 export const businessCategories = z
   .enum(['saas', 'e-commerce', 'services', 'other'])

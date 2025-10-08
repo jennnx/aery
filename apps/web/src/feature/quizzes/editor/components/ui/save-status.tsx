@@ -1,7 +1,7 @@
-import { CheckCircle, AlertTriangle } from 'lucide-react';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { useStoreWithEqualityFn } from 'zustand/traditional';
+import { AlertTriangle, CheckCircle } from 'lucide-react';
 import { shallow } from 'zustand/shallow';
+import { useStoreWithEqualityFn } from 'zustand/traditional';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 
 export default function SaveStatus() {
   const { hasDraft, status, dirty, lastSavedAt } = useStoreWithEqualityFn(

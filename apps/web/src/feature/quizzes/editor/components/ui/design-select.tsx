@@ -1,5 +1,5 @@
-import { Select } from '@aery/ui/components/select';
 import { Field, FieldLabel } from '@aery/ui/components/field';
+import { Select } from '@aery/ui/components/select';
 
 type DesignSelectOption = {
   value: string;

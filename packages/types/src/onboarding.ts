@@ -1,6 +1,6 @@
+import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { CustomFieldSchema } from './shared';
-import { zid } from 'convex-helpers/server/zod';
 
 // Quiz goal
 export const OnboardingGoalSchema = z.enum([

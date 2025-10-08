@@ -1,12 +1,12 @@
-import { convertToModelMessages, streamText } from 'ai';
-import { httpAction } from '../../_generated/server';
-import { getHttpUserOrNull } from '../../users/permissions';
-import type { EditorUIMessage } from './types';
-import { cors } from '../../utils/cors';
-import { ai } from '../../lib/ai';
 import type { OpenRouterProviderOptions } from '@aery/ai';
+import { convertToModelMessages, streamText } from 'ai';
 import { internal } from '../../_generated/api';
 import type { Id } from '../../_generated/dataModel';
+import { httpAction } from '../../_generated/server';
+import { ai } from '../../lib/ai';
+import { getHttpUserOrNull } from '../../users/permissions';
+import { cors } from '../../utils/cors';
+import type { EditorUIMessage } from './types';
 
 export const streamQuizEditorChat = httpAction(async (ctx, request) => {
   const user = await getHttpUserOrNull(ctx);

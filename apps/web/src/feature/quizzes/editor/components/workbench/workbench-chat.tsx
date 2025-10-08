@@ -1,12 +1,12 @@
-import { useCallback } from 'react';
-import { useMutation, useQuery } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
-import { ChatConversation } from './chat-conversation';
-import { ChatInput } from './chat-input';
-import { useWorkbenchStore } from '../../hooks/use-workbench-store';
-import { useQuizId } from '../../hooks/use-quiz-id';
+import { useMutation, useQuery } from 'convex/react';
+import { useCallback } from 'react';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { useEditorChat } from '../../hooks/use-editor-chat';
+import { useQuizId } from '../../hooks/use-quiz-id';
+import { useWorkbenchStore } from '../../hooks/use-workbench-store';
+import { ChatConversation } from './chat-conversation';
+import { ChatInput } from './chat-input';
 
 export function WorkbenchChat() {
   const quizId = useQuizId();

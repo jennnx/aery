@@ -1,6 +1,6 @@
+import { Button } from '@aery/ui/components/button';
 import { Field } from '@aery/ui/components/field';
 import { Textarea } from '@aery/ui/components/textarea';
-import { Button } from '@aery/ui/components/button';
 import {
   Tooltip,
   TooltipContent,
@@ -8,7 +8,7 @@ import {
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
 import { Wand2 } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { useContextScope } from '../../hooks/use-context-scope';
 
 type ChatInputProps = {

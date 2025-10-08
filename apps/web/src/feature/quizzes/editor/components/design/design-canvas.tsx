@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
-import DesignControls from './design-controls';
-import { BuildPreview } from '../ui/build-preview';
 import type { Question } from '@aery/types';
-import { CanvasLayout } from '../layout/canvas-layout';
-import { SectionHeader } from '../ui/section-header';
 import { Palette } from 'lucide-react';
+import { useMemo } from 'react';
+import { CanvasLayout } from '../layout/canvas-layout';
+import { BuildPreview } from '../ui/build-preview';
+import { SectionHeader } from '../ui/section-header';
+import DesignControls from './design-controls';
 
 export default function DesignCanvas() {
   const sampleQuestion: Question = {

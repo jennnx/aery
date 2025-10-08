@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
-import type { UIMessage, UITools, UIMessagePart, InferUITool } from 'ai';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
+import type { InferUITool, UIMessage, UIMessagePart, UITools } from 'ai';
+import type { ReactNode } from 'react';
 import {
   confirmOnboardingQuizTool,
   isConfirmOnboardingQuizPart,

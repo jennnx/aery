@@ -1,10 +1,9 @@
 'use client';
 
-import * as React from 'react';
+import { cn } from '@aery/ui/lib/utils';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import { ChevronDownIcon } from 'lucide-react';
-
-import { cn } from '@aery/ui/lib/utils';
+import * as React from 'react';
 
 function Accordion({
   ...props

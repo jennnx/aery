@@ -1,13 +1,13 @@
 'use client';
 
-import { SectionHeader } from '@/components/section-header';
-import { siteConfig } from '@/lib/config';
-import { getCreateAccountUrl } from '@/lib/create-account-url';
-import { cn } from '@/lib/utils';
-import { motion } from '@/lib/motion';
 import Link from 'next/link';
 import { useState } from 'react';
+import { SectionHeader } from '@/components/section-header';
 import { ShineBorder } from '@/components/ui/shine-border';
+import { siteConfig } from '@/lib/config';
+import { getCreateAccountUrl } from '@/lib/create-account-url';
+import { motion } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 interface TabsProps {
   activeTab: 'yearly' | 'monthly';

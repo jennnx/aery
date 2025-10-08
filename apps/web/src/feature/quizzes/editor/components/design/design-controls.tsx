@@ -1,19 +1,6 @@
+import { findFontByStack, SUPPORTED_FONTS } from '@aery/quiz-ui';
 import type { QuizDraftPayload } from '@aery/types';
-import { Slider } from '@aery/ui/components/slider';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { ColorPickerField } from '../ui/color-picker-field';
-import { AssistantLogoControls } from './assistant-logo-controls';
 import { SPACE_MAX, SPACE_MIN } from '@aery/types';
-import { Switch } from '@aery/ui/components/switch';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@aery/ui/components/tooltip';
-import { DesignSelect } from '../ui/design-select';
-import { SUPPORTED_FONTS, findFontByStack } from '@aery/quiz-ui';
-import { CanvasSection } from '../ui/canvas-section';
 import {
   Field,
   FieldContent,
@@ -21,6 +8,19 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@aery/ui/components/field';
+import { Slider } from '@aery/ui/components/slider';
+import { Switch } from '@aery/ui/components/switch';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@aery/ui/components/tooltip';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import { CanvasSection } from '../ui/canvas-section';
+import { ColorPickerField } from '../ui/color-picker-field';
+import { DesignSelect } from '../ui/design-select';
+import { AssistantLogoControls } from './assistant-logo-controls';
 
 const FONT_OPTIONS = SUPPORTED_FONTS.map(f => ({
   key: f.key,

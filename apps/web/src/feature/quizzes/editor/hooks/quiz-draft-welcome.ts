@@ -3,11 +3,11 @@ import type {
   WelcomeScreenConfig,
   WelcomeScreenImage,
 } from '@aery/types';
-import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import type {
   SliceSet,
   SliceStoreBase,
 } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
 
 export type WelcomeSliceActions = {

@@ -1,18 +1,18 @@
-import { useMemo, useState } from 'react';
-import { Card, CardContent, CardHeader } from '@aery/ui/components/card';
-import { Button } from '@aery/ui/components/button';
-import { RainbowButton } from '@aery/ui/components/rainbow-button';
 import { Badge } from '@aery/ui/components/badge';
-import { ChevronRight, Sparkles } from 'lucide-react';
+import { Button } from '@aery/ui/components/button';
+import { Card, CardContent, CardHeader } from '@aery/ui/components/card';
+import { RainbowButton } from '@aery/ui/components/rainbow-button';
 import { AnimatePresence, motion } from '@aery/ui/lib/motion';
+import { ChevronRight, Sparkles } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 import {
   slotAccentText,
   slotHoverBorder,
-  slotLabels,
   slotIcons,
+  slotLabels,
 } from './choose-idea-shared';
 import { IdeaDetailDialog } from './idea-detail-dialog';
-import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 
 type ChooseIdeaCarouselProps = {
   callId: string;

@@ -1,9 +1,9 @@
 'use node';
-import { action } from '../_generated/server';
-import type { ActionCtx } from '../_generated/server';
-import { v } from 'convex/values';
-import { ai } from '../lib/ai';
 import { generateText } from 'ai';
+import { v } from 'convex/values';
+import type { ActionCtx } from '../_generated/server';
+import { action } from '../_generated/server';
+import { ai } from '../lib/ai';
 
 export const generateQuizResult = action({
   args: {

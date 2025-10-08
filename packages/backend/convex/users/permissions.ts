@@ -1,16 +1,18 @@
 import type { DataModel, Id } from '../_generated/dataModel';
+
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Node types available at runtime; build provides @types/node in repo
 declare const process: { env: Record<string, string | undefined> };
-import type { MutationCtx, QueryCtx } from '../_generated/server';
+
+import type { GenericActionCtx } from 'convex/server';
 import { api } from '../_generated/api';
-import { requireAuth, type User } from './utils';
+import type { MutationCtx, QueryCtx } from '../_generated/server';
 import {
   ensureBusinessProfileOwnedBy,
-  ensureQuizOwnedBy,
   ensureQuizEditChatOwnedBy,
+  ensureQuizOwnedBy,
 } from './ownership';
-import type { GenericActionCtx } from 'convex/server';
+import { requireAuth, type User } from './utils';
 
 type DbCtx = QueryCtx | MutationCtx;
 

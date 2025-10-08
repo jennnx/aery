@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { NewQuizIdeaMessage } from '../../../hooks/use-create-new-quiz-idea-chat';
 import ConfirmCreateQuizCard from '../../../components/confirm-create-quiz-card';
+import type { NewQuizIdeaMessage } from '../../../hooks/use-create-new-quiz-idea-chat';
 
 export type AssistantConfirmCreateQuizRenderOptions = {
   assistantLogoSrc?: string;
@@ -133,4 +133,6 @@ export function renderAssistantConfirmCreateQuizPart(
   return null;
 }
 
-export type { AssistantConfirmCreateQuizRenderOptions as ConfirmCreateQuizRenderOptions };
+export type {
+  AssistantConfirmCreateQuizRenderOptions as ConfirmCreateQuizRenderOptions,
+};

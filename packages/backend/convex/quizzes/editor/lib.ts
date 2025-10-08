@@ -1,6 +1,6 @@
 import { api } from '../../_generated/api';
-import type { MutationCtx } from '../../_generated/server';
 import type { Id } from '../../_generated/dataModel';
+import type { MutationCtx } from '../../_generated/server';
 
 export type QuizEditorContext = {
   businessSummary: string;

@@ -1,7 +1,7 @@
-import { defineConfig, type PluginOption } from 'vite';
-import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
 import path from 'path';
+import { defineConfig, type PluginOption } from 'vite';
 
 // https://vite.dev/config/
 // Cast tailwindcss plugin to PluginOption to avoid TS type mismatches across Vite versions

@@ -1,6 +1,0 @@
-# Ignore generated Convex files
-packages/backend/convex/_generated/
-
-# Ignore Next.js build output
-.next/
-**/dist/

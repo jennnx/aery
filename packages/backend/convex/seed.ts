@@ -1,8 +1,8 @@
-import { internalMutation } from './_generated/server';
-import { v } from 'convex/values';
-import { faker } from '@faker-js/faker';
-import type { Id } from './_generated/dataModel';
 import type { QuizDraftPayload } from '@aery/types';
+import { faker } from '@faker-js/faker';
+import { v } from 'convex/values';
+import type { Id } from './_generated/dataModel';
+import { internalMutation } from './_generated/server';
 
 /**
  * Seed mock data for testing the Dashboard.

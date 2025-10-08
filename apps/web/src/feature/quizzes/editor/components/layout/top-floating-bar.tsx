@@ -1,33 +1,33 @@
-import { Card } from '@aery/ui/components/card';
+import { api } from '@aery/backend/_generated/api';
 import { Button } from '@aery/ui/components/button';
+import { Card } from '@aery/ui/components/card';
 import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
+import { useMutation, useQuery } from 'convex/react';
 import {
-  Eye,
-  Upload,
-  ChevronRight,
   ArrowLeft,
   Check,
+  ChevronRight,
+  Eye,
+  Upload,
   Wand2,
 } from 'lucide-react';
-import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
-import SaveStatus from '../ui/save-status';
+import { motion } from 'motion/react';
+import { useState } from 'react';
 import { Link } from 'react-router';
+import { UserMenu } from '@/components/user-menu';
+import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
-import { api } from '@aery/backend/_generated/api';
-import { useMutation, useQuery } from 'convex/react';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { EditQuizModal } from '../edit-quiz-modal';
-import { useState } from 'react';
-import { UserMenu } from '@/components/user-menu';
-import { motion } from 'motion/react';
+import SaveStatus from '../ui/save-status';
 import './top-floating-bar.css';
-import { getOS } from '@/lib/get-operating-system';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
+import { getOS } from '@/lib/get-operating-system';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;

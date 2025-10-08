@@ -1,8 +1,8 @@
+import { api } from '@aery/backend/_generated/api';
+import { useAction } from 'convex/react';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuthState } from '@/hooks/use-auth-state';
-import { useAction } from 'convex/react';
-import { api } from '@aery/backend/_generated/api';
 import {
   clearPendingPlanSelection,
   peekPendingPlanSelection,

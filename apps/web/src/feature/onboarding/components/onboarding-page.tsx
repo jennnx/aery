@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { OnboardingWelcomeSplash } from '@/feature/onboarding/components/onboarding-welcome-splash';
-import { OnboardingChat } from '@/feature/onboarding/components/onboarding-chat';
 import { motion } from 'motion/react';
+import { useState } from 'react';
+import { OnboardingChat } from '@/feature/onboarding/components/onboarding-chat';
+import { OnboardingWelcomeSplash } from '@/feature/onboarding/components/onboarding-welcome-splash';
 
 export default function Onboarding() {
   const [chatStarted, setChatStarted] = useState(false);

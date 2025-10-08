@@ -1,3 +1,4 @@
+import type { Id } from '@aery/backend/_generated/dataModel';
 import type {
   QuizDraftPayload,
   WelcomeScreenConfig,
@@ -6,7 +7,6 @@ import type {
   WelcomeScreenLayout,
 } from '@aery/types';
 import { DEFAULT_WELCOME_IMAGE_FIT, DEFAULT_WELCOME_SCREEN } from '@aery/types';
-import type { Id } from '@aery/backend/_generated/dataModel';
 
 const isLayout = (value: unknown): value is WelcomeScreenLayout =>
   value === 'full' || value === 'split';

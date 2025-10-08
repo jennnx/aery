@@ -1,7 +1,4 @@
-import { Input } from '@aery/ui/components/input';
 import type { Question } from '@aery/types';
-import { OptionListEditor } from './option-list-editor';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import {
   Field,
   FieldContent,
@@ -9,7 +6,10 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@aery/ui/components/field';
+import { Input } from '@aery/ui/components/input';
 import { Switch } from '@aery/ui/components/switch';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import { OptionListEditor } from './option-list-editor';
 
 export function MultiQuestionEditor({
   question,

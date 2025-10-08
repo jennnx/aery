@@ -2,10 +2,10 @@ import { Card } from '@aery/ui/components/card';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useSelectedQuestion } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { BuildCanvas } from '../build/build-canvas';
-import ResultsCanvas from '../results/results-canvas';
+import { WelcomeCanvas } from '../build/welcome-canvas';
 import DesignCanvas from '../design/design-canvas';
 import LeadsCanvas from '../leads/leads-canvas';
-import { WelcomeCanvas } from '../build/welcome-canvas';
+import ResultsCanvas from '../results/results-canvas';
 
 export default function Canvas() {
   const activeTab = useEditorStore(s => s.activeTab);

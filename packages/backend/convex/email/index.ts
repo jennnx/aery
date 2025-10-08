@@ -1,6 +1,6 @@
-import { renderEmail, type RenderEmailOptions } from '@aery/email';
-import { Resend, type CreateEmailOptions, type ErrorResponse } from 'resend';
+import { type RenderEmailOptions, renderEmail } from '@aery/email';
 import type { ReactElement } from 'react';
+import { type CreateEmailOptions, type ErrorResponse, Resend } from 'resend';
 
 type Recipient = string | { email: string; name?: string };
 

@@ -1,12 +1,12 @@
-import { useDashboardDateRange } from '../hooks/use-dashboard-date-range';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
+import { useDashboardDateRange } from '../hooks/use-dashboard-date-range';
 
 import { DashboardDateRangeSelect } from './dashboard-date-range-select';
-import { DashboardStats } from './dashboard-stats';
 import { DashboardLeadsChart } from './dashboard-leads-chart';
-import { DashboardUsageCard } from './dashboard-usage-card';
-import { DashboardTopQuizzesCard } from './dashboard-top-quizzes-card';
 import { DashboardRecentLeadsTable } from './dashboard-recent-leads-table';
+import { DashboardStats } from './dashboard-stats';
+import { DashboardTopQuizzesCard } from './dashboard-top-quizzes-card';
+import { DashboardUsageCard } from './dashboard-usage-card';
 
 export default function Dashboard() {
   const { dateRange, handleRangeChange } = useDashboardDateRange();

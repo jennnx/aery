@@ -1,7 +1,7 @@
-import { Input } from '@aery/ui/components/input';
 import type { Question } from '@aery/types';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field';
+import { Input } from '@aery/ui/components/input';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 
 export function NumberQuestionEditor({
   question,

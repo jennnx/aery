@@ -1,15 +1,15 @@
-import * as React from 'react';
-import { Link, useMatches, type UIMatch } from 'react-router';
 import {
   Breadcrumb,
-  BreadcrumbList,
   BreadcrumbItem,
   BreadcrumbLink,
+  BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@aery/ui/components/breadcrumb';
-import { extractCrumbs, type BreadcrumbHandle } from '@/lib/breadcrumbs';
 import { Button } from '@aery/ui/components/button';
+import * as React from 'react';
+import { Link, type UIMatch, useMatches } from 'react-router';
+import { type BreadcrumbHandle, extractCrumbs } from '@/lib/breadcrumbs';
 
 export default function AppBreadcrumb() {
   // Pull matches from the data router

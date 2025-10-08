@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { useDebounce } from '@uidotdev/usehooks';
+import { useEffect } from 'react';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 
 const CLOUD_SAVE_DEBOUNCE_MS = 3000;
@@ -25,7 +25,6 @@ export function useQuizPersistence() {
     const { dirty, draft, quizId } = debounced;
     if (!dirty || !draft || !quizId) return;
     void forceSave();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
 
   useEffect(() => {

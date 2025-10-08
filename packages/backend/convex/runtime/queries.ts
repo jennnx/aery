@@ -1,8 +1,8 @@
-import { z } from 'zod';
-import { zid } from 'convex-helpers/server/zod';
-import { zQuery } from '../utils/zod';
-import type { QueryCtx } from '../_generated/server';
 import { QuizReleasePayloadSchema, validateReleasePayload } from '@aery/types';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
+import type { QueryCtx } from '../_generated/server';
+import { zQuery } from '../utils/zod';
 
 // Public runtime query: load release payload by quiz slug
 // Returns { quizId, releaseId, payload } or null if not published/not found

@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "lint": "eslint . --max-warnings 0",
+    "lint": "biome lint .",
     "build": "echo 'ui package is source-only; no build output'",
     "check-types": "tsc -p tsconfig.json --noEmit"
   },
@@ -61,7 +61,6 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "@aery/eslint-config": "workspace:*",
     "@aery/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "^4.0.8",
     "@turbo/gen": "^2.4.2",
@@ -70,7 +69,6 @@
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@types/react-syntax-highlighter": "^15.5.13",
-    "eslint": "^9.20.1",
     "tailwindcss": "^4.0.8",
     "typescript": "5.7.3"
   },

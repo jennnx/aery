@@ -1,4 +1,4 @@
-import { Outlet, useLocation, Navigate } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuthState } from '@/hooks/use-auth-state';
 
 export default function OnboardingGate() {

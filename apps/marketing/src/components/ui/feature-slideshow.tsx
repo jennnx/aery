@@ -1,8 +1,8 @@
 'use client';
 
-import React, { forwardRef, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
 import * as Accordion from '@radix-ui/react-accordion';
+import type { ReactNode } from 'react';
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { motion, useInView } from '@/lib/motion';
 
 import { cn } from '@/lib/utils';

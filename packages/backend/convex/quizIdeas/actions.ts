@@ -1,11 +1,11 @@
-import { z } from 'zod';
+import { ideationOutputSchemaV3 } from '@aery/ai';
+import { generateObject } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
+import { api, internal } from '../_generated/api';
+import { ai } from '../lib/ai';
 import { zAction } from '../utils/zod';
 import { createIdeateQuizPrompt } from './prompts';
-import { generateObject } from 'ai';
-import { ai } from '../lib/ai';
-import { ideationOutputSchemaV3 } from '@aery/ai';
-import { api, internal } from '../_generated/api';
 
 // =============================
 // Quiz Ideation

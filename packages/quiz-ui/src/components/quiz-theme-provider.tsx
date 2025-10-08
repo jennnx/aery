@@ -1,5 +1,5 @@
-import * as React from 'react';
 import type { QuizTheme } from '@aery/types';
+import * as React from 'react';
 import '../styles/quiz-typography.css';
 import { findFontByStack } from '../lib/supported-fonts';
 

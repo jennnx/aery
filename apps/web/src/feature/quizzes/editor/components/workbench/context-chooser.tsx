@@ -1,17 +1,16 @@
 import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
-import { useEffect } from 'react';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
-import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useEffect } from 'react';
 import {
-  useContextScope,
   type ContextScope,
+  useContextScope,
 } from '@/feature/quizzes/editor/hooks/use-context-scope';
+import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 
 export function ContextChooser() {
   const activeTab = useEditorStore(s => s.activeTab);

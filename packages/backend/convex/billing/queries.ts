@@ -1,9 +1,9 @@
-import { query } from '../_generated/server';
-import type { QueryCtx } from '../_generated/server';
 import { v } from 'convex/values';
+import type { QueryCtx } from '../_generated/server';
+import { query } from '../_generated/server';
 import { requireAuth } from '../users/utils';
-import { getPlanUsageForUser } from './usage';
 import { PLAN_POLICIES } from './policies';
+import { getPlanUsageForUser } from './usage';
 
 export const billingState = query({
   args: {},

@@ -1,9 +1,9 @@
-import * as React from 'react';
 import {
   ChatContainer,
   type ChatContainerProps,
 } from '@aery/ui/components/chat-container';
 import { cn } from '@aery/ui/lib/utils';
+import * as React from 'react';
 import { AERY_LOGO_SRC } from '../assets/aery-logo';
 
 export interface QuizSurfaceProps

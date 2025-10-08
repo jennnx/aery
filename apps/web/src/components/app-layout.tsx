@@ -1,17 +1,17 @@
-import * as React from 'react';
-import { Outlet } from 'react-router';
-import { SidebarProvider, SidebarTrigger } from '@aery/ui/components/sidebar';
-import { AppSidebar } from '@/components/app-sidebar';
-import { UniversalMainPadding } from './common/universal-main-padding';
 import { Separator } from '@aery/ui/components/separator';
-import AppBreadcrumb from '@/components/app-breadcrumb';
+import { SidebarProvider, SidebarTrigger } from '@aery/ui/components/sidebar';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
+import * as React from 'react';
+import { Outlet } from 'react-router';
+import AppBreadcrumb from '@/components/app-breadcrumb';
+import { AppSidebar } from '@/components/app-sidebar';
 import { getOS } from '@/lib/get-operating-system';
 import { BusinessProfileSelector } from './common/business-profile-selector';
+import { UniversalMainPadding } from './common/universal-main-padding';
 
 function AppHeader() {
   return (

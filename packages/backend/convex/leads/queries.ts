@@ -1,6 +1,6 @@
+import { v } from 'convex/values';
 import type { Doc, Id } from '../_generated/dataModel';
 import { query } from '../_generated/server';
-import { v } from 'convex/values';
 
 import { requireAuth } from '../users/utils';
 

@@ -1,4 +1,4 @@
-import type { QuizDraftPayload, CustomField } from '@aery/types';
+import type { CustomField, QuizDraftPayload } from '@aery/types';
 
 export type LeadFields = Array<
   'email' | 'firstName' | 'lastName' | 'fullName' | 'phone' | 'address'

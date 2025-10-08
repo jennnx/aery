@@ -1,14 +1,14 @@
 import {
+  type InferUITool,
   tool,
   type UIDataTypes,
   type UIMessage,
   type UIMessagePart,
   type UITools,
-  type InferUITool,
 } from 'ai';
 import z from 'zod/v4';
-import { ideationOutputSchema } from './start-ideation';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
+import { ideationOutputSchema } from './start-ideation';
 
 export const chooseIdeaToolName = 'chooseIdea';
 export const chooseIdeaTool = tool({

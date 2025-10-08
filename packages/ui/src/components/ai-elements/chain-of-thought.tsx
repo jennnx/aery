@@ -1,6 +1,5 @@
 'use client';
 
-import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { Badge } from '@aery/ui/components/badge';
 import {
   Collapsible,
@@ -8,6 +7,7 @@ import {
   CollapsibleTrigger,
 } from '@aery/ui/components/collapsible';
 import { cn } from '@aery/ui/lib/utils';
+import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import {
   BrainIcon,
   ChevronDownIcon,

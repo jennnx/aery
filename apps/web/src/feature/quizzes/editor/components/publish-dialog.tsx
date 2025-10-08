@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { Button } from '@aery/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -7,12 +7,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@aery/ui/components/dialog';
-import { Button } from '@aery/ui/components/button';
 import { Input } from '@aery/ui/components/input';
 import { Label } from '@aery/ui/components/label';
-import { Switch } from '@aery/ui/components/switch';
 import { toast } from '@aery/ui/components/sonner';
+import { Switch } from '@aery/ui/components/switch';
 import { Copy } from 'lucide-react';
+import { useCallback, useMemo } from 'react';
 
 type Props = {
   open: boolean;

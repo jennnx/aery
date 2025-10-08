@@ -1,14 +1,13 @@
 import { Button } from '@aery/ui/components/button';
+import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import {
   PromptInput,
-  PromptInputActions,
   PromptInputAction,
+  PromptInputActions,
   PromptInputTextarea,
 } from '@aery/ui/components/prompt-input';
 import { ArrowUp } from 'lucide-react';
 import type { KeyboardEventHandler, Ref } from 'react';
-
-import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 
 type NewQuizInputProps = {
   value: string;

@@ -1,6 +1,3 @@
-import * as React from 'react';
-import { NavLink } from 'react-router';
-import { MessageSquare, Settings } from 'lucide-react';
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -8,6 +5,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@aery/ui/components/sidebar';
+import { MessageSquare, Settings } from 'lucide-react';
+import * as React from 'react';
+import { NavLink } from 'react-router';
 
 export function NavBottom() {
   return (

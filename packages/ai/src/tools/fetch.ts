@@ -1,13 +1,13 @@
-import z from 'zod';
-import { createExaClient } from '../providers/exa';
 import {
   tool,
-  type UIMessagePart,
   type UIDataTypes,
-  type UITools,
   type UIMessage,
+  type UIMessagePart,
+  type UITools,
 } from 'ai';
 import type { ContentsOptions } from 'exa-js';
+import z from 'zod';
+import { createExaClient } from '../providers/exa';
 import { getLastAssistant, isCustomToolPart } from '../utils';
 
 export const fetchToolName = 'fetchTool' as const;

@@ -1,10 +1,10 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { Input } from '@aery/ui/components/input';
 import { Button } from '@aery/ui/components/button';
+import { Input } from '@aery/ui/components/input';
 import { Wand2 } from 'lucide-react';
-import { MagicDiffPreview } from './magic-diff-preview.tsx';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { useOperatingSystem } from '../../../../../hooks/use-operating-system';
 import { useMagicShortcuts } from '../../hooks/use-magic-shortcuts';
+import { MagicDiffPreview } from './magic-diff-preview.tsx';
 
 export type FieldEditPopoverContentProps = {
   canSuggest: boolean;

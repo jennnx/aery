@@ -1,9 +1,9 @@
-import { useAuth, getClaims } from '@workos-inc/authkit-react';
+import { getClaims, useAuth } from '@workos-inc/authkit-react';
 import {
-  WorkOsWidgets,
   UserProfile,
   UserSecurity,
   UserSessions,
+  WorkOsWidgets,
 } from '@workos-inc/widgets';
 import { useEffect, useMemo, useState } from 'react';
 import SettingsSection from '@/feature/settings/components/settings-section';

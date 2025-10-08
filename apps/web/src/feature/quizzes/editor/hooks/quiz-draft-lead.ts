@@ -1,17 +1,17 @@
-import type { QuizDraftPayload, CustomField } from '@aery/types';
+import type { CustomField, QuizDraftPayload } from '@aery/types';
+import type {
+  SliceSet,
+  SliceStoreBase,
+} from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import {
+  mutateDraft,
+  uniqueArray,
+} from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import {
   getLeadConfig,
   type LeadConfig,
   type LeadFields,
 } from '@/lib/quiz-lead-utils';
-import {
-  mutateDraft,
-  uniqueArray,
-} from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
-import type {
-  SliceSet,
-  SliceStoreBase,
-} from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 
 export type LeadSliceActions = {
   setLeadFields: (fields: LeadFields) => void;
