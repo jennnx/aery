@@ -4,7 +4,7 @@ import QuestionsPanel from './questions-panel/questions-panel';
 import Canvas from './canvas';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useEffect } from 'react';
-import { WorkbenchPanel } from './workbench-drawer';
+import { WorkbenchPanel } from '../workbench';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;

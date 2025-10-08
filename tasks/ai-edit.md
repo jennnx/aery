@@ -10,30 +10,34 @@ This v1 focuses on two AI edit entry points and a simple chat workbench:
 
 # Definition of Done (checklist)
 
-**Field Chip**
+**1. Field Chip**
 
-- [ ] Chip appears on hover/focus for target inputs and special choice rows.
-- [ ] Inset placement (right, 8px); inputs have 36–40px right padding; 28–32px hit target.
-- [ ] Popover opens with title `Editing {field}`; contains single prompt input + **`0 [wand]`** button.
-- [ ] Generate → Review mode with field highlight; **Apply** updates, **Reject** discards; Undo toast on Apply.
-- [ ] Animations and shortcuts: open (140–180ms), close (100–120ms), **⌘J**, **Esc**, Enter.
-- [ ] A11y labels present; outside click and × close.
+- [ ] 1.1 Chip appears on hover/focus for target inputs and special choice rows.
+- [ ] 1.2 Inset placement (right, 8px); inputs have 36–40px right padding; 28–32px hit target.
+- [ ] 1.3 Popover opens with title `Editing {field}`; contains single prompt input + **`0 [wand]`** button.
+- [ ] 1.4 Generate → Review mode with field highlight; **Apply** updates, **Reject** discards; Undo toast on Apply.
+- [ ] 1.5 Animations and shortcuts: open (140–180ms), close (100–120ms), **⌘J**, **Esc**, Enter.
+- [ ] 1.6 A11y labels present; outside click and × close.
 
-**Question-Header Chip**
+**2. Question-Header Chip**
 
-- [ ] Chip in question header, right-aligned with controls.
-- [ ] Popover mirrors Field Chip but token shows **`1 [wand]`**; applies to entire question.
-- [ ] Same transitions/shortcuts.
+- [ ] 2.1 Chip in question header, right-aligned with controls.
+- [ ] 2.2 Popover mirrors Field Chip but token shows **`1 [wand]`**; applies to entire question.
+- [ ] 2.3 Same transitions/shortcuts.
 
-**Workbench Panel**
+**3. Workbench Panel**
 
-- [x] Wand button next to profile toggles drawer; active state while open; **⌘/** works.
-- [x] Drawer opens right, 420–480px; open/close animations as specified; no scrim.
-- [ ] Header: title, small **+** (new chat), rewind (history popover).
-- [ ] Context chooser: **Current question** (default) / **Whole file**; greys out when no question selected.
-- [ ] Basic chat thread; tool output renders inline (read-only).
-- [ ] Input send with tokenized button: **`1 [wand]`** for question scope, **`3 [wand]`** for whole file.
-- [ ] Esc closes (confirm if draft present). A11y labels set.
+- [x] 3.1 Wand button next to profile toggles drawer; active state while open; **⌘/** works.
+- [x] 3.2 Drawer opens right, 420–480px; open/close animations as specified; no scrim.
+- [x] 3.3 Header: title, small **+** (new chat), rewind (history popover).
+- [x] 3.4 Context chooser: **Current context** (default) / **Whole file**
+  - Logic Explained: There are four tab modes: Build, Design, Results, and Leads. "Welcome" should be treated as a substate of "Build".
+  - When mode is Build or Design, the context chooser should show between "Current Question" "Entire Quiz". (When in welcome, it shuold show "Welcome Screen" and "Entire Quiz")
+  - When mode is Results, the context chooser should show between "Results" and "Entire Quiz"
+  - When mode is Leads, the context chooser should show between "Leads" and "Entire Quiz"
+- [ ] 3.5 Basic chat thread; tool output renders inline (read-only).
+- [ ] 3.6 Input send with tokenized button: **`1 [wand]`** for context scope, **`3 [wand]`** for whole file.
+- [ ] 3.7 Esc closes (confirm if draft present). A11y labels set.
 
 ---
 

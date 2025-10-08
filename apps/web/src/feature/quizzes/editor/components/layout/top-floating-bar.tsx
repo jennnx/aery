@@ -224,7 +224,10 @@ export default function TopFloatingBar({
                     <Wand2 className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">
+                <TooltipContent
+                  side="bottom"
+                  className="border-border bg-muted border"
+                >
                   <kbd className="text-primary bg-transparent px-1.5 py-0.5 font-mono text-xs">
                     {getOS() === 'macOS' ? '⌘' : 'Ctrl'} + /
                   </kbd>

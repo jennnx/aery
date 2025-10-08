@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { readWorkbenchOpen, writeWorkbenchOpen } from './workbench-storage';
 
 export const EDITOR_TABS = ['build', 'design', 'results', 'leads'] as const;
 export type EditorTab = (typeof EDITOR_TABS)[number];
@@ -36,7 +37,7 @@ export const useEditorStore = create<EditorStore>(set => ({
   selectedWelcome: false,
   leftPanelWidthPx: 320,
   rightPanelWidthPx: 320,
-  isWorkbenchOpen: false,
+  isWorkbenchOpen: readWorkbenchOpen(),
 
   setActiveTab: tab => set({ activeTab: tab }),
   selectQuestion: id => set({ selectedQuestionId: id, selectedWelcome: false }),
@@ -58,5 +59,9 @@ export const useEditorStore = create<EditorStore>(set => ({
         state.selectedQuestionId === id ? null : state.selectedQuestionId,
     })),
   toggleWorkbench: () =>
-    set(state => ({ isWorkbenchOpen: !state.isWorkbenchOpen })),
+    set(state => {
+      const next = !state.isWorkbenchOpen;
+      writeWorkbenchOpen(next);
+      return { isWorkbenchOpen: next };
+    }),
 }));
