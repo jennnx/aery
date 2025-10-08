@@ -1,8 +1,14 @@
+import {
+  Conversation,
+  ConversationEmptyState,
+} from '@aery/ui/components/ai-elements/conversation';
+
 export function ChatInterface() {
   return (
-    <div className="flex-1 p-4">
-      {/* Chat content will go here */}
-      <div className="text-muted-foreground">Chat interface placeholder</div>
+    <div className="relative flex size-full flex-1 flex-col divide-y overflow-hidden p-4">
+      <Conversation>
+        <ConversationEmptyState />
+      </Conversation>
     </div>
   );
 }

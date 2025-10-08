@@ -78,7 +78,7 @@ export function BuildCanvas({
         {/* Main Editor (Left) */}
         <div className="mx-auto h-full max-w-sm flex-1 md:max-w-2xl">
           {/* Common header now inside left editor */}
-          <div className="space-y-8 pb-4">
+          <div className="space-y-4 pb-4 @xl:space-y-6 @3xl:space-y-8">
             <CommonHeader />
             <QuestionSection q={q} index={index} />
             <CommonSettingsEditor q={q} />

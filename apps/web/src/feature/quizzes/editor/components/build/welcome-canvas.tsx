@@ -281,7 +281,7 @@ export function WelcomeCanvas() {
     <CanvasLayout>
       <div className="flex h-full w-full gap-8">
         <div className="mx-auto h-full w-full max-w-2xl flex-1">
-          <section className="space-y-4">
+          <section className="space-y-4 @xl:space-y-6 @3xl:space-y-8">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <h2 className="text-lg font-semibold">Welcome screen</h2>
@@ -308,7 +308,7 @@ export function WelcomeCanvas() {
                 </Button>
               </div>
             ) : (
-              <div className="space-y-6">
+              <div className="space-y-4 @xl:space-y-6 @3xl:space-y-8">
                 <div className="space-y-2">
                   <Label className="text-sm font-medium">Layout</Label>
                   <Select.Root

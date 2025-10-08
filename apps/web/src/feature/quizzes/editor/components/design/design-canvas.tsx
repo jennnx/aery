@@ -34,7 +34,7 @@ export default function DesignCanvas() {
             title="Theme & Appearance"
             subtitle="Adjust colors, typography, and spacing. Live preview updates on the right."
           />
-          <div className="mt-6 pr-1">
+          <div className="@xl:mt-6 mt-4 pr-1 @3xl:mt-8">
             <DesignControls />
           </div>
         </section>

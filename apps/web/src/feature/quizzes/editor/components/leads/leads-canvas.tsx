@@ -25,7 +25,7 @@ export default function LeadsCanvas() {
   return (
     <CanvasLayout className="max-w-5xl">
       <section
-        className="flex h-full w-full flex-col gap-6"
+        className="flex h-full w-full flex-col gap-4 @xl:gap-6 @3xl:gap-8"
         aria-label="Lead management settings"
       >
         <SectionHeader
@@ -33,7 +33,7 @@ export default function LeadsCanvas() {
           pillLabel="Leads"
           title="Decide how Aery should capture and manage your leads"
           subtitle={
-            'Aery will automatically fill your preferred lead fields from the respondent’s answers — make sure your quiz includes questions for any fields you want to collect (like email).'
+            "Aery will automatically fill your preferred lead fields from the respondent's answers — make sure your quiz includes questions for any fields you want to collect (like email)."
           }
         />
 

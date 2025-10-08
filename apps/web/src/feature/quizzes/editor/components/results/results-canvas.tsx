@@ -25,7 +25,7 @@ export default function ResultsCanvas() {
   return (
     <CanvasLayout className="max-w-3xl">
       <section
-        className="flex h-full w-full flex-col gap-6"
+        className="flex h-full w-full flex-col gap-4 @xl:gap-6 @3xl:gap-8"
         aria-label="Results prompt editor"
       >
         <SectionHeader
