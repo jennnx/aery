@@ -6,6 +6,7 @@ import {
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
+import { useEffect } from 'react';
 import {
   useContextScope,
   type ContextScope,
