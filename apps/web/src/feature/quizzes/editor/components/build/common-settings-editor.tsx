@@ -2,6 +2,8 @@ import type { Question } from '@aery/types';
 import { CanvasSection } from '../ui/canvas-section';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { Input } from '@aery/ui/components/input';
+import { MagicInput } from '../ui/magic-input';
+import { useAuthState } from '@/hooks/use-auth-state';
 import {
   Field,
   FieldContent,
@@ -21,6 +23,8 @@ import Select from '@aery/ui/components/select';
 export function CommonSettingsEditor({ q }: { q: Question }) {
   const setOptional = useQuizDraftStore(s => s.setOptional);
   const setHintText = useQuizDraftStore(s => s.setHintText);
+  const quizId = useQuizDraftStore(s => s.quizId);
+  const { activeBusinessProfileId } = useAuthState();
   const hintEnabled = typeof q.hintText !== 'undefined';
 
   return (
@@ -58,13 +62,28 @@ export function CommonSettingsEditor({ q }: { q: Question }) {
         </Field>
         {hintEnabled && (
           <Field>
-            <Input
-              id={`hint-text-${q.id}`}
-              value={q.hintText ?? ''}
-              onChange={e => setHintText(q.id, e.target.value)}
-              placeholder="Provide a short hint for this question"
-              className="placeholder:text-muted-foreground/80"
-            />
+            {activeBusinessProfileId && quizId ? (
+              <MagicInput
+                value={q.hintText ?? ''}
+                onChange={v => setHintText(q.id, v)}
+                placeholder="Provide a short hint for this question"
+                businessProfileId={activeBusinessProfileId}
+                quizId={quizId}
+                target={{
+                  kind: 'question',
+                  questionId: q.id,
+                  field: 'hintText',
+                }}
+              />
+            ) : (
+              <Input
+                id={`hint-text-${q.id}`}
+                value={q.hintText ?? ''}
+                onChange={e => setHintText(q.id, e.target.value)}
+                placeholder="Provide a short hint for this question"
+                className="placeholder:text-muted-foreground/80"
+              />
+            )}
           </Field>
         )}
       </FieldGroup>

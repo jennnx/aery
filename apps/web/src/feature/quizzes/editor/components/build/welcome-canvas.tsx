@@ -2,12 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation } from 'convex/react';
 import { api } from '@aery/backend/_generated/api';
 import { Select } from '@aery/ui/components/select';
-import { Label } from '@aery/ui/components/label';
 import { Input } from '@aery/ui/components/input';
+import { MagicInput } from '../ui/magic-input';
+import { useAuthState } from '@/hooks/use-auth-state';
 import { Textarea } from '@aery/ui/components/textarea';
 import { Button } from '@aery/ui/components/button';
-import { cn } from '@aery/ui/lib/utils';
-import SettingsSwitch from '@/components/common/settings-switch';
+import { Switch } from '@aery/ui/components/switch';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@aery/ui/components/field';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
 import { useStorageUrl } from '@/hooks/use-storage-url';
@@ -56,133 +63,71 @@ function ImageControls({
   objectFit: WelcomeScreenImageFit;
   onFitChange: (fit: WelcomeScreenImageFit) => void;
 }) {
+  const displayUrl = localPreview ?? imageUrl;
+
   return (
-    <ImageUploader
-      remoteUrl={imageUrl}
-      previewUrl={localPreview}
-      onSelect={onUpload}
-      onRemove={imageUrl || localPreview ? onRemove : undefined}
-      disabled={disabled}
-      uploading={uploading}
-      accept={{
-        'image/png': ['.png'],
-        'image/jpeg': ['.jpg', '.jpeg'],
-        'image/webp': ['.webp'],
-        'image/svg+xml': ['.svg'],
-      }}
-      maxSizeBytes={2_000_000}
-      removeLabel={null}
-      helpText={null}
-    >
-      {({
-        getRootProps,
-        getInputProps,
-        isDragActive,
-        displayUrl,
-        remove,
-        error,
-      }) => (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-20 w-32 items-center justify-center rounded border border-dashed border-gray-200 bg-gray-50">
-                {displayUrl ? (
-                  <img
-                    src={displayUrl}
-                    alt="Welcome preview"
-                    className={`h-full w-full rounded object-${objectFit === 'contain' ? 'contain' : 'cover'}`}
-                  />
-                ) : (
-                  <span className="px-3 text-center text-xs text-gray-500">
-                    Upload an image to fill the visual side of the welcome
-                    screen.
-                  </span>
-                )}
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-medium">Welcome image</div>
-                <div className="text-xs text-gray-500">
-                  JPG, PNG, SVG or WebP under 2MB
-                </div>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-2">
-              {displayUrl ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    remove?.();
-                  }}
-                  disabled={uploading}
-                >
-                  Remove
-                </Button>
-              ) : null}
-              <div className="min-w-[200px]">
-                <label className="text-xs font-medium">Upload</label>
-                <div
-                  {...getRootProps({
-                    className: cn(
-                      'mt-1 flex h-9 cursor-pointer items-center justify-center rounded border border-dashed text-xs',
-                      isDragActive
-                        ? 'border-primary bg-primary/5'
-                        : 'border-gray-300 hover:bg-gray-50'
-                    ),
-                  })}
-                >
-                  <input {...getInputProps()} />
-                  {uploading
-                    ? 'Uploading…'
-                    : isDragActive
-                      ? 'Drop file here'
-                      : 'Drag & drop or click'}
-                </div>
-                {error ? (
-                  <div className="text-[10px] text-red-600">{error}</div>
-                ) : null}
-              </div>
-            </div>
-          </div>
-          {displayUrl ? (
-            <div className="flex items-center gap-2">
-              <Label className="text-xs font-medium">Fit</Label>
-              <Select.Root
-                value={objectFit}
-                onValueChange={value =>
-                  onFitChange(value as WelcomeScreenImageFit)
+    <FieldGroup>
+      <Field>
+        <FieldContent>
+          <FieldLabel className="text-sm font-medium">Welcome image</FieldLabel>
+          <FieldDescription>JPG, PNG, SVG or WebP under 2MB</FieldDescription>
+        </FieldContent>
+      </Field>
+      <ImageUploader
+        id="welcome-image"
+        remoteUrl={imageUrl}
+        previewUrl={localPreview}
+        onSelect={onUpload}
+        onRemove={displayUrl ? onRemove : undefined}
+        disabled={disabled}
+        uploading={uploading}
+        accept={{
+          'image/png': ['.png'],
+          'image/jpeg': ['.jpg', '.jpeg'],
+          'image/webp': ['.webp'],
+          'image/svg+xml': ['.svg'],
+        }}
+        maxSizeBytes={2_000_000}
+        aspectRatioClassName="aspect-[4/3]"
+        helpText="JPG, PNG, SVG or WebP under 2MB"
+        removeLabel={null}
+      />
+      {displayUrl ? (
+        <Field orientation="horizontal">
+          <FieldLabel className="text-sm font-medium">Fit</FieldLabel>
+          <Select.Root
+            value={objectFit}
+            onValueChange={value => onFitChange(value as WelcomeScreenImageFit)}
+          >
+            <Select.Trigger className="w-32 justify-between text-sm">
+              <Select.Value>
+                {value =>
+                  value
+                    ? (IMAGE_FIT_LABELS[value as WelcomeScreenImageFit] ??
+                      String(value))
+                    : ''
                 }
-              >
-                <Select.Trigger className="w-32 justify-between text-xs">
-                  <Select.Value>
-                    {value =>
-                      value
-                        ? (IMAGE_FIT_LABELS[value as WelcomeScreenImageFit] ??
-                          String(value))
-                        : ''
-                    }
-                  </Select.Value>
-                  <Select.Icon />
-                </Select.Trigger>
-                <Select.Portal>
-                  <Select.Positioner>
-                    <Select.Popup>
-                      <Select.Item value="cover">Fill (cover)</Select.Item>
-                      <Select.Item value="contain">Fit</Select.Item>
-                    </Select.Popup>
-                  </Select.Positioner>
-                </Select.Portal>
-              </Select.Root>
-            </div>
-          ) : null}
-        </div>
-      )}
-    </ImageUploader>
+              </Select.Value>
+              <Select.Icon />
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner>
+                <Select.Popup>
+                  <Select.Item value="cover">Fill (cover)</Select.Item>
+                  <Select.Item value="contain">Fit</Select.Item>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        </Field>
+      ) : null}
+    </FieldGroup>
   );
 }
 
 export function WelcomeCanvas() {
   const draft = useQuizDraftStore(s => s.draft);
+  const quizId = useQuizDraftStore(s => s.quizId);
   const theme = useQuizDraftStore(s => s.draft?.C.theme ?? DEFAULT_QUIZ_THEME);
   const displayAeryLogo = useQuizDraftStore(
     s => s.draft?.C.displayAeryLogo ?? true
@@ -196,6 +141,7 @@ export function WelcomeCanvas() {
   const setImageFit = useQuizDraftStore(s => s.setWelcomeImageFit);
   const welcome = useMemo(() => getWelcomeConfig(draft), [draft]);
   const welcomeImageUrl = useStorageUrl(welcome.image?.storageId ?? null);
+  const { activeBusinessProfileId } = useAuthState();
 
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
 
@@ -290,13 +236,20 @@ export function WelcomeCanvas() {
                   experience.
                 </p>
               </div>
-              <SettingsSwitch
+            </div>
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldLabel className="text-sm font-medium">Enabled</FieldLabel>
+                <FieldDescription>
+                  Show welcome screen before quiz starts
+                </FieldDescription>
+              </FieldContent>
+              <Switch
                 id="welcome-enabled"
-                label="Enabled"
                 checked={welcome.enabled}
                 onCheckedChange={checked => setEnabled(Boolean(checked))}
               />
-            </div>
+            </Field>
             {!welcome.enabled ? (
               <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/70 p-6 text-center">
                 <p className="text-sm text-gray-600">
@@ -308,16 +261,25 @@ export function WelcomeCanvas() {
                 </Button>
               </div>
             ) : (
-              <div className="space-y-4 @xl:space-y-6 @3xl:space-y-8">
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium">Layout</Label>
+              <FieldGroup>
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <FieldLabel className="text-sm font-medium">
+                      Layout
+                    </FieldLabel>
+                    <FieldDescription>
+                      {welcome.layout === 'full'
+                        ? 'Full page layout centers your message and hides the image panel.'
+                        : 'Half page layout splits the screen between your copy and a supporting image.'}
+                    </FieldDescription>
+                  </FieldContent>
                   <Select.Root
                     value={welcome.layout}
                     onValueChange={value =>
                       setLayout(value as (typeof welcome)['layout'])
                     }
                   >
-                    <Select.Trigger className="w-48 justify-between text-xs">
+                    <Select.Trigger className="w-48 justify-between text-sm">
                       <Select.Value>
                         {value =>
                           value
@@ -338,26 +300,24 @@ export function WelcomeCanvas() {
                       </Select.Positioner>
                     </Select.Portal>
                   </Select.Root>
-                  {welcome.layout === 'full' ? (
-                    <p className="text-xs text-gray-500">
-                      Full page layout centers your message and hides the image
-                      panel.
-                    </p>
+                </Field>
+                <Field>
+                  <FieldLabel
+                    htmlFor="welcome-title"
+                    className="text-sm font-medium"
+                  >
+                    Title
+                  </FieldLabel>
+                  {activeBusinessProfileId && draft && quizId ? (
+                    <MagicInput
+                      value={welcome.title}
+                      onChange={setTitle}
+                      placeholder="Welcome to our quiz"
+                      businessProfileId={activeBusinessProfileId}
+                      quizId={quizId}
+                      target={{ kind: 'welcome', field: 'title' }}
+                    />
                   ) : (
-                    <p className="text-xs text-gray-500">
-                      Half page layout splits the screen between your copy and a
-                      supporting image.
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor="welcome-title"
-                      className="text-sm font-medium"
-                    >
-                      Title
-                    </Label>
                     <Input
                       id="welcome-title"
                       value={welcome.title}
@@ -365,14 +325,25 @@ export function WelcomeCanvas() {
                       placeholder="Welcome to our quiz"
                       maxLength={160}
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor="welcome-subtitle"
-                      className="text-sm font-medium"
-                    >
-                      Subtitle
-                    </Label>
+                  )}
+                </Field>
+                <Field>
+                  <FieldLabel
+                    htmlFor="welcome-subtitle"
+                    className="text-sm font-medium"
+                  >
+                    Subtitle
+                  </FieldLabel>
+                  {activeBusinessProfileId && draft && quizId ? (
+                    <MagicInput
+                      value={welcome.subtitle ?? ''}
+                      onChange={setSubtitle}
+                      placeholder="Set expectations or highlight what respondents will get."
+                      businessProfileId={activeBusinessProfileId}
+                      quizId={quizId}
+                      target={{ kind: 'welcome', field: 'subtitle' }}
+                    />
+                  ) : (
                     <Textarea
                       id="welcome-subtitle"
                       value={welcome.subtitle ?? ''}
@@ -381,14 +352,25 @@ export function WelcomeCanvas() {
                       maxLength={400}
                       rows={3}
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor="welcome-cta"
-                      className="text-sm font-medium"
-                    >
-                      CTA label
-                    </Label>
+                  )}
+                </Field>
+                <Field>
+                  <FieldLabel
+                    htmlFor="welcome-cta"
+                    className="text-sm font-medium"
+                  >
+                    CTA label
+                  </FieldLabel>
+                  {activeBusinessProfileId && draft && quizId ? (
+                    <MagicInput
+                      value={welcome.ctaLabel}
+                      onChange={setCtaLabel}
+                      placeholder="Start now"
+                      businessProfileId={activeBusinessProfileId}
+                      quizId={quizId}
+                      target={{ kind: 'welcome', field: 'ctaLabel' }}
+                    />
+                  ) : (
                     <Input
                       id="welcome-cta"
                       value={welcome.ctaLabel}
@@ -396,8 +378,8 @@ export function WelcomeCanvas() {
                       placeholder="Start now"
                       maxLength={80}
                     />
-                  </div>
-                </div>
+                  )}
+                </Field>
                 {welcome.layout === 'split' ? (
                   <ImageControls
                     disabled={uploading}
@@ -412,7 +394,7 @@ export function WelcomeCanvas() {
                     onFitChange={setImageFit}
                   />
                 ) : null}
-              </div>
+              </FieldGroup>
             )}
           </section>
         </div>

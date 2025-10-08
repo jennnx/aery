@@ -1,19 +1,168 @@
 import * as React from 'react';
 import { Button } from '@aery/ui/components/button';
 import { Plus } from 'lucide-react';
-import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from '@aery/ui/components/input-group';
+import { useAuthState } from '@/hooks/use-auth-state';
 import { FieldSet, FieldTitle } from '@aery/ui/components/field';
+import { useQuizDraftStore } from '../../hooks/use-quiz-draft-store';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@aery/ui/components/popover';
+import { toast } from '@aery/ui/components/sonner';
+import { FieldEditPopoverContent } from '../ui/field-edit-popover-content';
+import {
+  useEditorFieldEdit,
+  type FieldEditTarget,
+} from '../../hooks/use-editor-field-edit';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import { Wand2 } from 'lucide-react';
+import { getInstructionPlaceholderForTarget } from '../../lib/magic-placeholders';
 
 type Option = {
   id: string;
   label: string;
 };
+
+type MagicInputGroupProps = {
+  value: string;
+  onChange: (value: string) => void;
+  businessProfileId: Id<'businessProfiles'>;
+  quizId: Id<'quizzes'>;
+  target: FieldEditTarget;
+  placeholder?: string;
+  className?: string;
+  disabled?: boolean;
+};
+
+function MagicInputGroup({
+  value,
+  onChange,
+  businessProfileId,
+  quizId,
+  target,
+  placeholder,
+  className,
+  disabled,
+}: MagicInputGroupProps) {
+  const runFieldEdit = useEditorFieldEdit();
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [suggestion, setSuggestion] = useState<string | null>(null);
+  const [instruction, setInstruction] = useState('');
+  const prevRef = useRef<string | null>(null);
+
+  const canSuggest = useMemo(() => !disabled, [disabled]);
+  const [instructionPlaceholder] = useState(() =>
+    getInstructionPlaceholderForTarget(target)
+  );
+
+  const handleGenerate = useCallback(async () => {
+    if (!canSuggest || loading) return;
+    setLoading(true);
+    setSuggestion(null);
+    try {
+      const res = await runFieldEdit({
+        businessProfileId,
+        quizId,
+        target,
+        currentValue: value,
+        instruction:
+          instruction.trim() ||
+          'Improve clarity and punch while staying concise.',
+      });
+      if (res.ok) {
+        setSuggestion(res.value);
+      } else {
+        toast.info(res.message ?? 'No change');
+      }
+    } catch {
+      toast.error('Failed to generate');
+    } finally {
+      setLoading(false);
+    }
+  }, [
+    businessProfileId,
+    quizId,
+    target,
+    value,
+    canSuggest,
+    loading,
+    runFieldEdit,
+    instruction,
+  ]);
+
+  const handleApply = useCallback(() => {
+    if (!suggestion) return;
+    prevRef.current = value;
+    onChange(suggestion);
+    setOpen(false);
+    toast.success('Applied', {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (prevRef.current != null) onChange(prevRef.current);
+        },
+      },
+    });
+  }, [suggestion, value, onChange]);
+
+  const handleReject = useCallback(() => {
+    setSuggestion(null);
+    setOpen(false);
+  }, []);
+
+  return (
+    <div className="group relative flex-1">
+      <InputGroupInput
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={`${className ?? ''} placeholder:text-muted-foreground`}
+        disabled={disabled}
+      />
+
+      {/* Magic wand button - styled like original MagicInput */}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <div className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 opacity-0 transition group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
+            <button
+              type="button"
+              aria-label="AI edit"
+              className="bg-muted/90 ring-primary/20 hover:ring-primary/40 flex h-6 w-6 items-center justify-center rounded-full text-xs opacity-90 shadow-sm ring-1 transition hover:opacity-100 disabled:opacity-40"
+              disabled={!canSuggest}
+              onClick={() => setOpen(o => !o)}
+            >
+              <Wand2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </PopoverTrigger>
+        <PopoverContent className="w-[28rem] p-4" side="top" align="end">
+          <FieldEditPopoverContent
+            canSuggest={canSuggest}
+            loading={loading}
+            currentValue={value}
+            suggestion={suggestion}
+            instruction={instruction}
+            onInstructionChange={setInstruction}
+            onGenerate={handleGenerate}
+            onApply={handleApply}
+            onReject={handleReject}
+            tokenLabel="0"
+            instructionPlaceholder={instructionPlaceholder}
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
 
 type OptionsListContextValue = {
   questionId: string;
@@ -77,16 +226,37 @@ type OptionListItemProps = {
 };
 
 export function OptionListItem({ option, index }: OptionListItemProps) {
-  const { options, updateOptionLabel, removeOption } = useOptionsListContext();
+  const { options, updateOptionLabel, removeOption, questionId } =
+    useOptionsListContext();
+  const { activeBusinessProfileId } = useAuthState();
+  const quizId = useQuizDraftStore(s => s.quizId);
 
   return (
     <InputGroup>
-      <InputGroupInput
-        aria-label={`Option ${index + 1}`}
-        value={option.label}
-        onChange={e => updateOptionLabel(index, e.target.value)}
-        placeholder={`Option ${index + 1}`}
-      />
+      {activeBusinessProfileId && quizId ? (
+        <MagicInputGroup
+          value={option.label}
+          onChange={v => updateOptionLabel(index, v)}
+          placeholder={`Option ${index + 1}`}
+          businessProfileId={activeBusinessProfileId}
+          quizId={quizId}
+          target={{
+            kind: 'option',
+            questionId,
+            optionIndex: index,
+            field: 'label',
+          }}
+        />
+      ) : (
+        <InputGroupInput
+          aria-label={`Option ${index + 1}`}
+          value={option.label}
+          onChange={e => updateOptionLabel(index, e.target.value)}
+          placeholder={`Option ${index + 1}`}
+        />
+      )}
+
+      {/* Delete button */}
       <InputGroupAddon align="inline-end">
         <InputGroupButton
           aria-label="Remove option"

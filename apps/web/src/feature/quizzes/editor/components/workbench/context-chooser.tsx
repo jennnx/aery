@@ -1,4 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
+import { useEffect } from 'react';
 import {
   Tooltip,
   TooltipContent,
@@ -62,11 +63,11 @@ export function ContextChooser() {
 
   const { current, entire, currentDisabled } = getLabels();
 
-useEffect(() => {
-  if (currentDisabled && contextScope === 'current') {
-    setContextScope('entire');
-  }
-}, [currentDisabled, contextScope, setContextScope]);
+  useEffect(() => {
+    if (currentDisabled && contextScope === 'current') {
+      setContextScope('entire');
+    }
+  }, [currentDisabled, contextScope, setContextScope]);
 
   return (
     <TooltipProvider>

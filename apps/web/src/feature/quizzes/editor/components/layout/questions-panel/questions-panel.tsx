@@ -149,7 +149,7 @@ export default function QuestionsPanel() {
                   aria-pressed={isCollapsed}
                   onClick={handleToggle}
                   disabled={isWorkbenchOpen}
-                  className={`border-input rounded-md border px-2 ${
+                  className={`border-input mx-auto rounded-md border px-1.5 ${
                     isWorkbenchOpen
                       ? 'cursor-not-allowed opacity-50'
                       : 'hover:bg-accent'

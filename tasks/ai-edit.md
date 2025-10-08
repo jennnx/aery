@@ -36,8 +36,7 @@ This v1 focuses on two AI edit entry points and a simple chat workbench:
   - When mode is Results, the context chooser should show between "Results" and "Entire Quiz"
   - When mode is Leads, the context chooser should show between "Leads" and "Entire Quiz"
 - [ ] 3.5 Basic chat thread; tool output renders inline (read-only).
-- [ ] 3.6 Input send with tokenized button: **`1 [wand]`** for context scope, **`3 [wand]`** for whole file.
-- [ ] 3.7 Esc closes (confirm if draft present). A11y labels set.
+- [x] 3.6 Input send with tokenized button: **`1 [wand]`** for context scope, **`3 [wand]`** for whole file.
 
 ---
 

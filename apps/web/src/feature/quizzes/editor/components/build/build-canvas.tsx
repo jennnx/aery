@@ -13,7 +13,9 @@ import { CanvasSection } from '../ui/canvas-section';
 import { CommonSettingsEditor } from './common-settings-editor';
 import { Field } from '@aery/ui/components/field';
 import { Input } from '@aery/ui/components/input';
+import { MagicInput } from '../ui/magic-input';
 import { useQuizDraftStore } from '../../hooks/use-quiz-draft-store';
+import { useAuthState } from '@/hooks/use-auth-state';
 
 function CommonHeader() {
   return (
@@ -30,13 +32,32 @@ function CommonHeader() {
 
 function QuestionSection({ q, index }: { q: Question; index: number }) {
   const setPrompt = useQuizDraftStore(s => s.updatePrompt);
+  const { activeBusinessProfileId } = useAuthState();
+  const quizId = useQuizDraftStore(s => s.quizId);
+
   return (
     <CanvasSection title={`Question ${index + 1}`}>
       <Field>
-        <Input
-          value={q.prompt}
-          onChange={e => setPrompt(q.id, e.target.value)}
-        />
+        {activeBusinessProfileId && quizId ? (
+          <MagicInput
+            value={q.prompt}
+            onChange={v => setPrompt(q.id, v)}
+            placeholder="Enter your question..."
+            businessProfileId={activeBusinessProfileId}
+            quizId={quizId}
+            target={{
+              kind: 'question',
+              questionId: q.id,
+              field: 'prompt',
+            }}
+          />
+        ) : (
+          <Input
+            value={q.prompt}
+            onChange={e => setPrompt(q.id, e.target.value)}
+            placeholder="Enter your question..."
+          />
+        )}
       </Field>
     </CanvasSection>
   );

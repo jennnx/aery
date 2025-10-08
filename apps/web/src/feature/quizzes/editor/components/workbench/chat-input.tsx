@@ -1,8 +1,15 @@
 import { Field } from '@aery/ui/components/field';
 import { Textarea } from '@aery/ui/components/textarea';
 import { Button } from '@aery/ui/components/button';
-import { ArrowUp } from 'lucide-react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@aery/ui/components/tooltip';
+import { Wand2 } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useContextScope } from '../../hooks/use-context-scope';
 
 type ChatInputProps = {
   onSend: (message: string) => void;
@@ -12,6 +19,7 @@ type ChatInputProps = {
 export function ChatInput({ onSend, disabled }: ChatInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState('');
+  const contextScope = useContextScope(s => s.contextScope);
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -33,6 +41,9 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
     }
   };
 
+  // Determine token cost based on context scope
+  const tokenCost = contextScope === 'current' ? 1 : 3;
+
   return (
     <div className="relative">
       <Field>
@@ -46,14 +57,27 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
           disabled={disabled}
         />
       </Field>
-      <Button
-        variant="default"
-        className="absolute right-2 bottom-2 h-8 w-8 rounded-full"
-        onClick={handleSend}
-        disabled={!value.trim() || disabled}
-      >
-        <ArrowUp />
-      </Button>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="default"
+              className="absolute right-2 bottom-2 h-8 rounded-md px-3"
+              onClick={handleSend}
+              disabled={!value.trim() || disabled}
+            >
+              <span className="flex items-center gap-1 text-sm font-medium">
+                <Wand2 className="h-3 w-3" /> {tokenCost}
+              </span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>
+              Consumes {tokenCost} credit{tokenCost !== 1 ? 's' : ''}
+            </p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </div>
   );
 }

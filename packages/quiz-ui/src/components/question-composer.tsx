@@ -310,7 +310,6 @@ export function QuestionComposer(props: QuestionComposerProps) {
           onSelect={handleToggle}
           disabled={disabled}
           selectedIds={selectedIds}
-          orientation="grid"
           messageId={messageId}
         />
         {shouldAllowTyping ? (
