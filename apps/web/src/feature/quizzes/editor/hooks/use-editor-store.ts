@@ -9,11 +9,12 @@ type EditorUiState = {
   selectedWelcome: boolean;
   leftPanelWidthPx: number;
   rightPanelWidthPx: number;
+  isWorkbenchOpen: boolean;
 };
 
 type EditorUiActions = {
   setActiveTab: (tab: EditorTab) => void;
-  selectQuestion: (id: string | null) => void;
+  selectQuestion: (id: string) => void;
   selectWelcome: () => void;
   setLeftPanelWidth: (px: number) => void;
   setRightPanelWidth: (px: number) => void;
@@ -21,6 +22,7 @@ type EditorUiActions = {
   jumpToWelcome: () => void;
   jumpToLeads: () => void;
   clearSelectionIfMatches: (id: string) => void;
+  toggleWorkbench: () => void;
 };
 
 export type EditorStore = EditorUiState & EditorUiActions;
@@ -34,6 +36,7 @@ export const useEditorStore = create<EditorStore>(set => ({
   selectedWelcome: false,
   leftPanelWidthPx: 320,
   rightPanelWidthPx: 320,
+  isWorkbenchOpen: false,
 
   setActiveTab: tab => set({ activeTab: tab }),
   selectQuestion: id => set({ selectedQuestionId: id, selectedWelcome: false }),
@@ -54,4 +57,6 @@ export const useEditorStore = create<EditorStore>(set => ({
       selectedQuestionId:
         state.selectedQuestionId === id ? null : state.selectedQuestionId,
     })),
+  toggleWorkbench: () =>
+    set(state => ({ isWorkbenchOpen: !state.isWorkbenchOpen })),
 }));

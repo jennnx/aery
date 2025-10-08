@@ -16,7 +16,7 @@ export default function Canvas() {
   const isResults = activeTab === 'results';
 
   return (
-    <Card className="flex flex-1 flex-col border-0 bg-white/95 shadow-lg backdrop-blur">
+    <Card className="flex min-h-0 flex-1 flex-col overflow-y-auto border-0 bg-white/95 shadow-lg backdrop-blur">
       <div className="flex flex-1 items-start py-6 md:py-12">
         {isLeads ? (
           <LeadsCanvas />

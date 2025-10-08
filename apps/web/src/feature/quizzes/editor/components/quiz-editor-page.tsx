@@ -153,7 +153,7 @@ export default function QuizEditorPage() {
     const firstId = first ? first.id : null;
     if (!selectedId && firstId) selectQuestion(firstId);
     else if (selectedId && !questions.some(q => q.id === selectedId))
-      selectQuestion(firstId);
+      if (firstId) selectQuestion(firstId);
   }, [questions, selectedId, selectQuestion, selectedWelcome]);
 
   if (gate) return gate;

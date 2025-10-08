@@ -1,7 +1,7 @@
 import { Card } from '@aery/ui/components/card';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Question } from '@aery/types';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
@@ -10,9 +10,43 @@ import AddQuestionMenu from './add-question-menu.tsx';
 import WelcomeItem from './welcome-item.tsx';
 import ResultsItem from './results-item.tsx';
 import QuestionItem from './question-item.tsx';
+import { useLocalQuestionsCollapsed } from '@/feature/quizzes/editor/hooks/use-local-questions-collapsed';
+import { useEffect, useState } from 'react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@aery/ui/components/tooltip';
+import { getOS } from '@/lib/get-operating-system';
 
 export default function QuestionsPanel() {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useLocalQuestionsCollapsed();
+  const [forceCollapsed, setForceCollapsed] = useState(false);
+  const isWorkbenchOpen = useEditorStore(s => s.isWorkbenchOpen);
+
+  // Auto-collapse questions panel when workbench opens (only if not already collapsed)
+  useEffect(() => {
+    if (isWorkbenchOpen && !isCollapsed) {
+      setForceCollapsed(true);
+      setIsCollapsed(true);
+    }
+  }, [isWorkbenchOpen, isCollapsed, setIsCollapsed]);
+
+  // Restore to expanded if force-collapsed when workbench closes
+  useEffect(() => {
+    if (!isWorkbenchOpen && forceCollapsed) {
+      setIsCollapsed(false);
+      setForceCollapsed(false);
+    }
+  }, [isWorkbenchOpen, forceCollapsed, setIsCollapsed]);
+
+  const handleToggle = () => {
+    if (isWorkbenchOpen) return; // Disabled when open
+    setIsCollapsed(!isCollapsed);
+    setForceCollapsed(false); // Reset force flag on manual toggle
+  };
+
   const draft = useQuizDraftStore(s => s.draft);
   const addQuestion = useQuizDraftStore(s => s.addQuestion);
   const selectQuestion = useEditorStore(s => s.selectQuestion);
@@ -50,82 +84,109 @@ export default function QuestionsPanel() {
   };
 
   return (
-    <Card
-      className={`relative z-10 flex ${isCollapsed ? 'w-12' : 'w-80'} flex-col border-0 bg-white/95 shadow-lg backdrop-blur transition-all duration-200`}
-    >
-      <div className="flex-1 overflow-y-auto p-2">
-        <AnimatePresence initial={false}>
-          {items.map((item, idx) => {
-            if (item.kind === 'welcome') {
+    <TooltipProvider>
+      <Card
+        className={`relative z-10 flex h-full ${isCollapsed ? 'w-12' : 'w-80'} flex-col border-0 bg-white/95 shadow-lg backdrop-blur transition-all duration-200`}
+      >
+        <div className="flex-1 overflow-hidden p-2">
+          <AnimatePresence initial={false}>
+            {items.map((item, idx) => {
+              if (item.kind === 'welcome') {
+                return (
+                  <WelcomeItem
+                    key="welcome"
+                    isCollapsed={isCollapsed}
+                    isBuild={isBuild}
+                    selected={isBuild && selectedWelcome}
+                    welcomeConfig={welcomeConfig}
+                    onSelectWelcome={selectWelcome}
+                    onJumpToWelcome={jumpToWelcome}
+                  />
+                );
+              }
+              if (item.kind === 'results') {
+                return (
+                  <ResultsItem
+                    key="results"
+                    isCollapsed={isCollapsed}
+                    isResults={activeTab === 'results'}
+                    onSelectResults={() =>
+                      useEditorStore.getState().setActiveTab('results')
+                    }
+                  />
+                );
+              }
+              const question = item.question;
+              const questionNumber =
+                items.slice(0, idx).filter(it => it.kind === 'question')
+                  .length + 1;
               return (
-                <WelcomeItem
-                  key="welcome"
+                <QuestionItem
+                  key={question.id}
                   isCollapsed={isCollapsed}
                   isBuild={isBuild}
-                  selected={isBuild && selectedWelcome}
-                  welcomeConfig={welcomeConfig}
-                  onSelectWelcome={selectWelcome}
-                  onJumpToWelcome={jumpToWelcome}
+                  selected={isBuild && selectedQuestionId === question.id}
+                  question={question}
+                  questionNumber={questionNumber}
+                  onSelectQuestion={() => selectQuestion(question.id)}
+                  onJumpToBuildQuestion={() => jumpToBuildQuestion(question.id)}
                 />
               );
-            }
-            if (item.kind === 'results') {
-              return (
-                <ResultsItem
-                  key="results"
-                  isCollapsed={isCollapsed}
-                  isResults={activeTab === 'results'}
-                  onSelectResults={() =>
-                    useEditorStore.getState().setActiveTab('results')
-                  }
-                />
-              );
-            }
-            const question = item.question;
-            const questionNumber =
-              items.slice(0, idx).filter(it => it.kind === 'question').length +
-              1;
-            return (
-              <QuestionItem
-                key={question.id}
-                isCollapsed={isCollapsed}
-                isBuild={isBuild}
-                selected={isBuild && selectedQuestionId === question.id}
-                question={question}
-                questionNumber={questionNumber}
-                onSelectQuestion={() => selectQuestion(question.id)}
-                onJumpToBuildQuestion={() => jumpToBuildQuestion(question.id)}
-              />
-            );
-          })}
-        </AnimatePresence>
-      </div>
-      <div className="relative border-t border-gray-100 p-2">
-        <div className="flex gap-1">
-          <button
-            type="button"
-            aria-label={
-              isCollapsed
-                ? 'Expand questions panel'
-                : 'Collapse questions panel'
-            }
-            aria-pressed={isCollapsed}
-            onClick={() => setIsCollapsed(v => !v)}
-            className="border-input hover:bg-accent rounded-md border px-2"
-          >
-            {isCollapsed ? (
-              <ChevronRight className="h-6 w-4" />
-            ) : (
-              <ChevronLeft className="h-4 w-5" />
-            )}
-          </button>
-          {!isCollapsed && (
-            <div className="min-w-0 flex-1">
-              <AddQuestionMenu onAdd={handleAdd} />
-            </div>
-          )}
+            })}
+          </AnimatePresence>
         </div>
-      </div>
-    </Card>
+        <div className="relative border-t border-gray-100 p-2">
+          <div className="flex gap-1">
+            <Tooltip delayDuration={300}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={
+                    isCollapsed
+                      ? 'Expand questions panel'
+                      : 'Collapse questions panel'
+                  }
+                  aria-pressed={isCollapsed}
+                  onClick={handleToggle}
+                  disabled={isWorkbenchOpen}
+                  className={`border-input rounded-md border px-2 ${
+                    isWorkbenchOpen
+                      ? 'cursor-not-allowed opacity-50'
+                      : 'hover:bg-accent'
+                  }`}
+                >
+                  {isCollapsed ? (
+                    <ChevronRight className="h-6 w-4" />
+                  ) : (
+                    <ChevronLeft className="h-4 w-5" />
+                  )}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent
+                side="right"
+                className="border-border bg-muted border"
+              >
+                <div className="flex flex-col gap-1">
+                  <kbd className="text-primary bg-transparent px-1.5 py-0.5 font-mono text-xs">
+                    {getOS() === 'macOS' ? '⌘' : 'Ctrl'} + B
+                  </kbd>
+                  {isWorkbenchOpen && (
+                    <p className="text-muted-foreground text-xs">
+                      The question list is minimized when the AI workbench is
+                      open
+                    </p>
+                  )}
+                </div>
+              </TooltipContent>
+            </Tooltip>
+            {!isCollapsed && (
+              <div className="min-w-0 flex-1">
+                <AddQuestionMenu onAdd={handleAdd} />
+              </div>
+            )}
+          </div>
+        </div>
+      </Card>
+    </TooltipProvider>
   );
 }

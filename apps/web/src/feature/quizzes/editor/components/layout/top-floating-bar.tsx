@@ -1,7 +1,14 @@
 import { Card } from '@aery/ui/components/card';
 import { Button } from '@aery/ui/components/button';
 import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
-import { Eye, Upload, ChevronRight, ArrowLeft, Check } from 'lucide-react';
+import {
+  Eye,
+  Upload,
+  ChevronRight,
+  ArrowLeft,
+  Check,
+  Wand2,
+} from 'lucide-react';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import SaveStatus from '../ui/save-status';
 import { Link } from 'react-router';
@@ -13,6 +20,14 @@ import { EditQuizModal } from '../edit-quiz-modal';
 import { useState } from 'react';
 import { UserMenu } from '@/components/user-menu';
 import { motion } from 'motion/react';
+import './top-floating-bar.css';
+import { getOS } from '@/lib/get-operating-system';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@aery/ui/components/tooltip';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;
@@ -191,6 +206,31 @@ export default function TopFloatingBar({
               {isPublished ? 'Published' : 'Publish'}
             </Button>
             <UserMenu triggerClassName="h-8 w-8" />
+            <div className="h-6 w-px bg-gray-200" />
+            <TooltipProvider>
+              <Tooltip delayDuration={300}>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={
+                      useEditorStore(s => s.isWorkbenchOpen)
+                        ? 'default'
+                        : 'ghost'
+                    }
+                    size="sm"
+                    className={`h-8 w-8 p-0 ${useEditorStore(s => s.isWorkbenchOpen) ? 'rainbow-border' : ''}`}
+                    onClick={() => useEditorStore.getState().toggleWorkbench()}
+                    aria-label="Toggle AI Workbench"
+                  >
+                    <Wand2 className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  <kbd className="text-primary bg-transparent px-1.5 py-0.5 font-mono text-xs">
+                    {getOS() === 'macOS' ? '⌘' : 'Ctrl'} + /
+                  </kbd>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
         </Card>
       </div>

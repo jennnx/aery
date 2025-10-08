@@ -92,7 +92,7 @@ export function BuildCanvas({
           </div>
         </div>
         {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}
-        <div className="sticky top-0 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start border border-slate-200 bg-white shadow-sm lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
+        <div className="sticky top-12 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start border border-slate-200 bg-white shadow-sm lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
           <BuildPreview question={q} index={index} />
         </div>
       </div>

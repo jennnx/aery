@@ -417,7 +417,7 @@ export function WelcomeCanvas() {
           </section>
         </div>
         {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}
-        <div className="sticky top-0 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start">
+        <div className="sticky top-12 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start">
           {welcome.enabled ? (
             <WelcomeScreen
               config={welcome}

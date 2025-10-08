@@ -40,7 +40,7 @@ export default function DesignCanvas() {
         </section>
 
         {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}
-        <aside className="sticky top-0 hidden h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start lg:flex lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
+        <aside className="sticky top-12 hidden h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start lg:flex lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
           <div className="h-full w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <BuildPreview question={sampleQuestion} index={0} total={1} />
           </div>
