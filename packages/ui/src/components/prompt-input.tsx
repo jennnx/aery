@@ -95,11 +95,19 @@ function PromptInput({
         }}
       >
         <div
+          role="button"
+          tabIndex={0}
           className={cn(
             'border-input bg-background cursor-text rounded-3xl border p-2 shadow-xs',
             className
           )}
           onClick={() => textareaRef.current?.focus()}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              textareaRef.current?.focus();
+            }
+          }}
         >
           {children}
         </div>

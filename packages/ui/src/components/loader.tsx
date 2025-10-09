@@ -71,7 +71,7 @@ export function ClassicLoader({
       <div className="absolute h-full w-full">
         {[...Array(12)].map((_, i) => (
           <div
-            key={i}
+            key={`bar-${i}`}
             className="bg-primary absolute animate-[spinner-fade_1.2s_linear_infinite] rounded-full"
             style={{
               top: '0',
@@ -162,7 +162,7 @@ export function DotsLoader({
     <div className={cn('flex items-center space-x-1', containerSizes[size], className)}>
       {[...Array(3)].map((_, i) => (
         <div
-          key={i}
+          key={`dot-${i}`}
           className={cn(
             'bg-primary animate-[bounce-dots_1.4s_ease-in-out_infinite] rounded-full',
             dotSizes[size]
@@ -200,7 +200,7 @@ export function TypingLoader({
     <div className={cn('flex items-center space-x-1', containerSizes[size], className)}>
       {[...Array(3)].map((_, i) => (
         <div
-          key={i}
+          key={`dot-${i}`}
           className={cn('bg-primary animate-[typing_1s_infinite] rounded-full', dotSizes[size])}
           style={{
             animationDelay: `${i * 250}ms`,
@@ -241,7 +241,7 @@ export function WaveLoader({
     <div className={cn('flex items-center gap-0.5', containerSizes[size], className)}>
       {[...Array(5)].map((_, i) => (
         <div
-          key={i}
+          key={`bar-${i}`}
           className={cn(
             'bg-primary animate-[wave_1s_ease-in-out_infinite] rounded-full',
             barWidths[size]
@@ -280,7 +280,7 @@ export function BarsLoader({
     <div className={cn('flex', containerSizes[size], className)}>
       {[...Array(3)].map((_, i) => (
         <div
-          key={i}
+          key={`bar-${i}`}
           className={cn(
             'bg-primary h-full animate-[wave-bars_1.2s_ease-in-out_infinite]',
             barWidths[size]

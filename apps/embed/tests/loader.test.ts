@@ -244,7 +244,7 @@ describe('Aery Embed Loader', () => {
 
       iframe?.style.height = '600px';
 
-      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: 800 });
+      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 800 });
 
       await vi.waitFor(
         () => {
@@ -267,9 +267,9 @@ describe('Aery Embed Loader', () => {
 
       iframe?.style.height = '600px';
 
-      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: 700 });
-      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: 800 });
-      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: 900 });
+      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 700 });
+      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 800 });
+      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 900 });
 
       await new Promise(resolve => setTimeout(resolve, 200));
 
@@ -292,7 +292,7 @@ describe('Aery Embed Loader', () => {
 
       const initialHeight = iframe?.style.height;
 
-      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: 999 });
+      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 999 });
 
       await new Promise(resolve => setTimeout(resolve, 300));
 
@@ -312,12 +312,12 @@ describe('Aery Embed Loader', () => {
 
       iframe?.style.height = '600px';
 
-      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT', height: -100 });
-      simulateIframeMessage(iframe!, {
+      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: -100 });
+      simulateIframeMessage(iframe as HTMLIFrameElement, {
         type: 'AERY_SET_HEIGHT',
         height: 'invalid' as unknown as number,
       });
-      simulateIframeMessage(iframe!, { type: 'AERY_SET_HEIGHT' });
+      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT' });
 
       await new Promise(resolve => setTimeout(resolve, 300));
 
@@ -342,7 +342,7 @@ describe('Aery Embed Loader', () => {
         });
       });
 
-      simulateIframeMessage(iframe!, { type: 'AERY_IFRAME_READY' });
+      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_IFRAME_READY' });
 
       const detail = await eventPromise;
       expect(detail).toEqual({ type: 'AERY_IFRAME_READY' });
@@ -370,7 +370,7 @@ describe('Aery Embed Loader', () => {
         metrics: { completed: true },
       };
 
-      simulateIframeMessage(iframe!, submissionData);
+      simulateIframeMessage(iframe as HTMLIFrameElement, submissionData);
 
       const detail = await eventPromise;
       expect(detail).toEqual(submissionData);
@@ -398,7 +398,7 @@ describe('Aery Embed Loader', () => {
         message: 'Something went wrong',
       };
 
-      simulateIframeMessage(iframe!, errorData);
+      simulateIframeMessage(iframe as HTMLIFrameElement, errorData);
 
       const detail = await eventPromise;
       expect(detail).toEqual(errorData);
@@ -425,7 +425,7 @@ describe('Aery Embed Loader', () => {
       expect(iframe).not.toBeNull();
 
       const loadData = { type: 'AERY_IFRAME_READY', timestamp: Date.now() };
-      simulateIframeMessage(iframe!, loadData);
+      simulateIframeMessage(iframe as HTMLIFrameElement, loadData);
 
       const result = await callbackPromise;
       expect(result).toEqual(loadData);
@@ -456,7 +456,7 @@ describe('Aery Embed Loader', () => {
         type: 'AERY_SUBMITTED',
         submissionId: 'sub-456',
       };
-      simulateIframeMessage(iframe!, submitData);
+      simulateIframeMessage(iframe as HTMLIFrameElement, submitData);
 
       const result = await callbackPromise;
       expect(result).toEqual(submitData);
@@ -478,7 +478,7 @@ describe('Aery Embed Loader', () => {
       const iframe = container.querySelector('iframe');
       expect(iframe).not.toBeNull();
 
-      simulateIframeMessage(iframe!, { type: 'AERY_IFRAME_READY' });
+      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_IFRAME_READY' });
 
       await new Promise(resolve => setTimeout(resolve, 100));
 

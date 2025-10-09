@@ -333,8 +333,9 @@ export const Feature = ({
             }}
           >
             {featureItems.map((item, index) => (
-              <a
+              <button
                 key={item.id}
+                type="button"
                 className="card bg-background relative grid h-full max-w-64 shrink-0 items-start justify-center border-t border-b border-l p-3 first:rounded-tl-xl last:rounded-tr-xl last:border-r"
                 onClick={() => setCurrentIndex(index)}
                 style={{
@@ -382,7 +383,7 @@ export const Feature = ({
                     {item.content}
                   </p>
                 </div>
-              </a>
+              </button>
             ))}
           </ul>
         </div>

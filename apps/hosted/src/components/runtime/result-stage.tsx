@@ -55,6 +55,7 @@ export default function ResultStage({ payload, answers, onBack }: Props) {
         </style>
         {onBack ? (
           <button
+            type="button"
             className="mt-6 inline-flex items-center rounded bg-gray-100 px-4 py-2 text-gray-900 hover:bg-gray-200"
             onClick={onBack}
           >
@@ -71,6 +72,7 @@ export default function ResultStage({ payload, answers, onBack }: Props) {
       {onBack ? (
         <div className="mt-6">
           <button
+            type="button"
             className="inline-flex items-center rounded bg-gray-100 px-4 py-2 text-gray-900 hover:bg-gray-200"
             onClick={onBack}
           >

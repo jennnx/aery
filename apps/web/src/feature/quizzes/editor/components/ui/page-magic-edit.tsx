@@ -31,7 +31,6 @@ export function PageMagicEditButton({
   businessProfileId,
   quizId,
   questionId,
-  questionTitle,
 }: PageMagicEditButtonProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -53,9 +52,9 @@ export function PageMagicEditButton({
     if (!q) return {};
     const options = Array.isArray(q.options)
       ? q.options.map((o: { label?: string }, i: number) => ({
-          index: i,
-          label: o?.label ?? '',
-        }))
+        index: i,
+        label: o?.label ?? '',
+      }))
       : undefined;
     const base: any = {
       type: q.type,

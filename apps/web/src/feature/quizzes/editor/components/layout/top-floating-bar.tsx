@@ -70,8 +70,16 @@ export default function TopFloatingBar({ onPublishClick, publishDisabled, isPubl
               </Button>
               <ChevronRight className="h-3 w-3 text-gray-400" />
               <span
+                role="button"
+                tabIndex={0}
                 className="cursor-pointer text-[12px] no-underline"
                 onClick={() => setEditQuizModalOpen(true)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setEditQuizModalOpen(true);
+                  }
+                }}
               >
                 {quizMeta?.title ?? 'Untitled Quiz'}
               </span>

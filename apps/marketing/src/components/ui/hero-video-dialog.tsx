@@ -80,7 +80,18 @@ export function HeroVideoDialog({
 
   return (
     <div className={cn('relative', className)}>
-      <div className="group relative cursor-pointer" onClick={() => setIsVideoOpen(true)}>
+      <div
+        role="button"
+        tabIndex={0}
+        className="group relative cursor-pointer"
+        onClick={() => setIsVideoOpen(true)}
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setIsVideoOpen(true);
+          }
+        }}
+      >
         {thumbnailSrc ? (
           <img
             src={thumbnailSrc}
@@ -113,9 +124,17 @@ export function HeroVideoDialog({
       <AnimatePresence>
         {isVideoOpen && (
           <motion.div
+            role="button"
+            tabIndex={0}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             onClick={() => setIsVideoOpen(false)}
+            onKeyDown={e => {
+              if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setIsVideoOpen(false);
+              }
+            }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-md"
           >
