@@ -1,10 +1,6 @@
 import { createAuthedChatTransport } from '@aery/ai';
 import type { ProfileFlowToolSet } from '@aery/backend/types';
-import {
-  type UseChatHelpers,
-  type UseChatOptions,
-  useChat,
-} from '@ai-sdk/react';
+import { type UseChatHelpers, type UseChatOptions, useChat } from '@ai-sdk/react';
 import { useAuth } from '@workos-inc/authkit-react';
 import type { UIMessage } from 'ai';
 import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
@@ -14,16 +10,9 @@ type ProfileMessageMeta = {
   hidden?: boolean;
 };
 
-export type ProfileChatMessage = UIMessage<
-  ProfileMessageMeta,
-  never,
-  ProfileFlowToolSet
->;
+export type ProfileChatMessage = UIMessage<ProfileMessageMeta, never, ProfileFlowToolSet>;
 
-type ProfileChatOptions = Omit<
-  UseChatOptions<ProfileChatMessage>,
-  'transport'
-> & {
+type ProfileChatOptions = Omit<UseChatOptions<ProfileChatMessage>, 'transport'> & {
   initialMessages?: ProfileChatMessage[];
 };
 
@@ -46,7 +35,7 @@ export function useProfileChat({
         path: '/profile/chat',
         getAccessToken,
       }),
-    [base, getAccessToken]
+    [getAccessToken]
   );
 
   const chat = useChat<ProfileChatMessage>({

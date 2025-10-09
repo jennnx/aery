@@ -19,15 +19,8 @@ export function useRegisterSaver() {
 
   useEffect(() => {
     registerSaver(
-      async ({
-        quizId,
-        payload,
-      }: {
-        quizId: Id<'quizzes'>;
-        payload: QuizDraftPayload;
-      }) => {
-        return await upsertMutation({ quizId, payload });
-      }
+      async ({ quizId, payload }: { quizId: Id<'quizzes'>; payload: QuizDraftPayload }) =>
+        await upsertMutation({ quizId, payload })
     );
   }, [registerSaver, upsertMutation]);
 }

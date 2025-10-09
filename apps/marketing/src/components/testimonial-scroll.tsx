@@ -2,8 +2,7 @@
 import { Marquee } from '@/components/ui/marquee';
 import { cn } from '@/lib/utils';
 
-export interface TestimonialCardProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export interface TestimonialCardProps extends React.HTMLAttributes<HTMLDivElement> {
   name: string;
   role: string;
   img?: string;
@@ -29,9 +28,7 @@ export const TestimonialCard = ({
     )}
     {...props}
   >
-    <div className="text-primary/90 leading-relaxed font-normal select-none">
-      {description}
-    </div>
+    <div className="text-primary/90 leading-relaxed font-normal select-none">{description}</div>
 
     <div className="flex w-full items-center justify-start gap-3.5 select-none">
       <img src={img} alt={name} className="size-8 rounded-full" />
@@ -52,11 +49,7 @@ interface Testimonial {
   description: React.ReactNode;
 }
 
-export function SocialProofTestimonials({
-  testimonials,
-}: {
-  testimonials: Testimonial[];
-}) {
+export function SocialProofTestimonials({ testimonials }: { testimonials: Testimonial[] }) {
   return (
     <div className="h-full">
       <div className="px-10">
@@ -66,7 +59,7 @@ export function SocialProofTestimonials({
               .fill(0)
               .map((_, i) => (
                 <Marquee
-                  vertical
+                  vertical={true}
                   key={i}
                   className={cn({
                     '[--duration:60s]': i === 1,
@@ -80,8 +73,8 @@ export function SocialProofTestimonials({
                 </Marquee>
               ))}
           </div>
-          <div className="from-background pointer-events-none absolute inset-x-0 bottom-0 h-1/6 w-full bg-gradient-to-t from-20% md:h-1/5"></div>
-          <div className="from-background pointer-events-none absolute inset-x-0 top-0 h-1/6 w-full bg-gradient-to-b from-20% md:h-1/5"></div>
+          <div className="from-background pointer-events-none absolute inset-x-0 bottom-0 h-1/6 w-full bg-gradient-to-t from-20% md:h-1/5" />
+          <div className="from-background pointer-events-none absolute inset-x-0 top-0 h-1/6 w-full bg-gradient-to-b from-20% md:h-1/5" />
         </div>
       </div>
     </div>

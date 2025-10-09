@@ -1,23 +1,13 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import type {
-  AssistantLogo,
-  AssistantLogoType,
-  QuizDraftPayload,
-  QuizTheme,
-} from '@aery/types';
+import type { AssistantLogo, AssistantLogoType, QuizDraftPayload, QuizTheme } from '@aery/types';
 import { DEFAULT_QUIZ_THEME } from '@aery/types';
-import { Field, FieldDescription, FieldLabel } from '@aery/ui/components/field';
-import { ImageUploader } from '@aery/ui/components/image-uploader';
-import { Input } from '@aery/ui/components/input';
-import { Label } from '@aery/ui/components/label';
-import { toast } from '@aery/ui/components/sonner';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@aery/ui/components/tabs';
+import { Field, FieldDescription, FieldLabel } from '@aery/ui/components/field.tsx';
+import { ImageUploader } from '@aery/ui/components/image-uploader.tsx';
+import { Input } from '@aery/ui/components/input.tsx';
+import { Label } from '@aery/ui/components/label.tsx';
+import { toast } from '@aery/ui/components/sonner.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@aery/ui/components/tabs.tsx';
 import { processImageForUpload } from '@aery/ui/lib/image-processing';
 import { useMutation, useQuery } from 'convex/react';
 import { Sparkles } from 'lucide-react';
@@ -48,9 +38,7 @@ export function AssistantLogoControls() {
 
   const businessProfile = useQuery(
     api.businessProfiles.queries.getBusinessProfileById,
-    activeBusinessProfileId
-      ? { businessProfileId: activeBusinessProfileId }
-      : 'skip'
+    activeBusinessProfileId ? { businessProfileId: activeBusinessProfileId } : 'skip'
   );
 
   const currentStorageId = currentConfig?.imageStorageId;
@@ -59,9 +47,7 @@ export function AssistantLogoControls() {
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [initialsValue, setInitialsValue] = useState<string>(
-    currentConfig?.initials ?? ''
-  );
+  const [initialsValue, setInitialsValue] = useState<string>(currentConfig?.initials ?? '');
 
   const updateAssistantLogo = useCallback(
     (updates: Partial<AssistantLogo>) => {
@@ -80,11 +66,7 @@ export function AssistantLogoControls() {
 
   // Sync initials with business profile name when switching to initials mode
   useEffect(() => {
-    if (
-      logoType === 'initials' &&
-      !currentConfig?.initials &&
-      businessProfile?.name
-    ) {
+    if (logoType === 'initials' && !currentConfig?.initials && businessProfile?.name) {
       const defaultInitials = businessProfile.name
         .split(' ')
         .map(word => word[0])
@@ -94,20 +76,16 @@ export function AssistantLogoControls() {
       setInitialsValue(defaultInitials);
       updateAssistantLogo({ initials: defaultInitials });
     }
-  }, [
-    logoType,
-    businessProfile?.name,
-    currentConfig?.initials,
-    updateAssistantLogo,
-  ]);
+  }, [logoType, businessProfile?.name, currentConfig?.initials, updateAssistantLogo]);
 
-  useEffect(() => {
-    return () => {
-      if (previewUrl && previewUrl.startsWith('blob:')) {
+  useEffect(
+    () => () => {
+      if (previewUrl?.startsWith('blob:')) {
         URL.revokeObjectURL(previewUrl);
       }
-    };
-  }, [previewUrl]);
+    },
+    [previewUrl]
+  );
 
   const handleTypeChange = useCallback(
     (type: AssistantLogoType) => {
@@ -163,7 +141,7 @@ export function AssistantLogoControls() {
 
         const objectUrl = URL.createObjectURL(uploadFile);
         setPreviewUrl(prev => {
-          if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+          if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
           return objectUrl;
         });
 
@@ -188,7 +166,7 @@ export function AssistantLogoControls() {
   const handleRemove = useCallback(async () => {
     if (!quizId) return;
     try {
-      if (previewUrl && previewUrl.startsWith('blob:')) {
+      if (previewUrl?.startsWith('blob:')) {
         URL.revokeObjectURL(previewUrl);
       }
       setPreviewUrl(null);
@@ -203,10 +181,7 @@ export function AssistantLogoControls() {
 
   return (
     <div className="space-y-4">
-      <Tabs
-        value={logoType}
-        onValueChange={v => handleTypeChange(v as AssistantLogoType)}
-      >
+      <Tabs value={logoType} onValueChange={v => handleTypeChange(v as AssistantLogoType)}>
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="sparkle" className="text-xs">
             <Sparkles className="mr-1.5 h-3.5 w-3.5" />
@@ -236,12 +211,8 @@ export function AssistantLogoControls() {
                 <Sparkles className="h-5 w-5" strokeWidth={2} />
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-700">
-                  Sparkle Icon
-                </p>
-                <p className="text-xs text-slate-500">
-                  Default assistant avatar
-                </p>
+                <p className="text-sm font-medium text-slate-700">Sparkle Icon</p>
+                <p className="text-xs text-slate-500">Default assistant avatar</p>
               </div>
             </div>
           </div>
@@ -264,9 +235,7 @@ export function AssistantLogoControls() {
 
         <TabsContent value="image" className="mt-4">
           <div className="max-w-xs space-y-3">
-            <Label className="text-sm font-medium text-slate-700">
-              Upload Image
-            </Label>
+            <Label className="text-sm font-medium text-slate-700">Upload Image</Label>
             <ImageUploader
               id="assistant-logo"
               remoteUrl={displayUrl}
@@ -301,18 +270,14 @@ export function AssistantLogoControls() {
               }
               removeLabel={null}
               onRejected={handleRejected}
-              errorFormatter={() =>
-                'Assistant logo must be PNG, JPG, or WebP under 1 MB.'
-              }
+              errorFormatter={() => 'Assistant logo must be PNG, JPG, or WebP under 1 MB.'}
             />
           </div>
         </TabsContent>
 
         <TabsContent value="none" className="mt-4">
           <div className="rounded-md border border-slate-200 bg-slate-50 p-4">
-            <p className="text-sm text-slate-600">
-              No avatar will be shown in assistant messages.
-            </p>
+            <p className="text-sm text-slate-600">No avatar will be shown in assistant messages.</p>
           </div>
         </TabsContent>
       </Tabs>

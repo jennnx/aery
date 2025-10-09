@@ -1,8 +1,8 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { Button } from '@aery/ui/components/button';
-import { Card, CardContent } from '@aery/ui/components/card';
-import { toast } from '@aery/ui/components/sonner';
+import { Button } from '@aery/ui/components/button.tsx';
+import { Card, CardContent } from '@aery/ui/components/card.tsx';
+import { toast } from '@aery/ui/components/sonner.tsx';
 import { processImageForUpload } from '@aery/ui/lib/image-processing';
 import { useMutation } from 'convex/react';
 import { useCallback, useState } from 'react';
@@ -19,9 +19,7 @@ export default function FeedbackPage() {
   const [isDone, setIsDone] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
-  const [screenshotPreviewUrl, setScreenshotPreviewUrl] = useState<
-    string | null
-  >(null);
+  const [screenshotPreviewUrl, setScreenshotPreviewUrl] = useState<string | null>(null);
 
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
   const createFeedback = useMutation(api.feedback.create);
@@ -30,34 +28,26 @@ export default function FeedbackPage() {
   const maxChars = 1000;
   const disabled = uploading; // Only disable while screenshot upload is actively processing
 
-  const onFileChange = useCallback(
-    (file: File | null, previewUrl: string | null) => {
-      setScreenshotFile(file);
-      setScreenshotPreviewUrl(prev => {
-        if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
-        return previewUrl;
-      });
-    },
-    []
-  );
+  const onFileChange = useCallback((file: File | null, previewUrl: string | null) => {
+    setScreenshotFile(file);
+    setScreenshotPreviewUrl(prev => {
+      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return previewUrl;
+    });
+  }, []);
 
-  const handlePaste = useCallback(
-    (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-      const item = Array.from(e.clipboardData.items).find(
-        i => i.kind === 'file'
-      );
-      if (!item) return;
-      const f = item.getAsFile();
-      if (!f) return;
-      setScreenshotFile(f);
-      const url = URL.createObjectURL(f);
-      setScreenshotPreviewUrl(prev => {
-        if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
-        return url;
-      });
-    },
-    []
-  );
+  const handlePaste = useCallback((e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const item = Array.from(e.clipboardData.items).find(i => i.kind === 'file');
+    if (!item) return;
+    const f = item.getAsFile();
+    if (!f) return;
+    setScreenshotFile(f);
+    const url = URL.createObjectURL(f);
+    setScreenshotPreviewUrl(prev => {
+      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return url;
+    });
+  }, []);
 
   const doSubmit = useCallback(async () => {
     if (isSending) return; // prevent double submit without disabling CTA
@@ -113,15 +103,7 @@ export default function FeedbackPage() {
     } finally {
       setIsSending(false);
     }
-  }, [
-    createFeedback,
-    generateUploadUrl,
-    isSending,
-    maxChars,
-    message,
-    screenshotFile,
-    type,
-  ]);
+  }, [createFeedback, generateUploadUrl, isSending, message, screenshotFile, type]);
 
   if (isDone) {
     return (
@@ -132,10 +114,7 @@ export default function FeedbackPage() {
               <div className="text-lg font-medium">
                 Thanks — we read every comment within 24 hours.
               </div>
-              <Button
-                onClick={() => (window.location.href = '/')}
-                className="w-full"
-              >
+              <Button onClick={() => (window.location.href = '/')} className="w-full">
                 Done
               </Button>
             </div>
@@ -173,16 +152,8 @@ export default function FeedbackPage() {
             onFileChange={onFileChange}
           />
 
-          <Button
-            className="w-full"
-            onClick={doSubmit}
-            disabled={disabled || !message.trim()}
-          >
-            {uploading
-              ? 'Uploading screenshot…'
-              : isSending
-                ? 'Sending…'
-                : 'Send feedback'}
+          <Button className="w-full" onClick={doSubmit} disabled={disabled || !message.trim()}>
+            {uploading ? 'Uploading screenshot…' : isSending ? 'Sending…' : 'Send feedback'}
           </Button>
         </CardContent>
       </Card>

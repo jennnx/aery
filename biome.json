@@ -1,55 +1,74 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.2.5/schema.json",
-  "vcs": { "enabled": false, "clientKind": "git", "useIgnoreFile": false },
   "files": {
     "ignoreUnknown": false,
     "includes": [
       "**",
-      "!packages/backend/convex/_generated/**",
-      "!**/.next/**",
-      "!**/dist/**",
-      "!**/node_modules/**"
+      "!packages/backend/convex/_generated",
+      "!**/.next",
+      "!**/dist",
+      "!**/node_modules"
     ]
   },
-  "formatter": {
+  "assist": {
     "enabled": true,
-    "formatWithErrors": false,
-    "indentStyle": "space",
-    "indentWidth": 2,
-    "lineEnding": "lf",
-    "lineWidth": 80,
-    "attributePosition": "auto",
-    "bracketSameLine": false,
-    "bracketSpacing": true,
-    "expand": "auto",
-    "useEditorconfig": true,
-    "includes": ["**"]
+    "actions": {
+      "recommended": true
+    }
   },
   "linter": {
     "enabled": true,
-    "rules": { "recommended": false },
-    "includes": ["**", "apps/**", "packages/**"]
+    "rules": {
+      "recommended": true,
+      "style": {
+        "noNonNullAssertion": "error"
+      },
+      "complexity": {
+        "useOptionalChain": "error"
+      },
+      "suspicious": {
+        "noUnknownAtRules": "off"
+      },
+      "performance": {
+        "noImgElement": "off"
+      },
+      "correctness": {
+        "noUnknownTypeSelector": "off",
+        "useUniqueElementIds": "off"
+      }
+    }
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "lineEnding": "lf"
   },
   "javascript": {
     "formatter": {
-      "jsxQuoteStyle": "double",
+      "quoteStyle": "single",
       "quoteProperties": "asNeeded",
-      "trailingCommas": "es5",
       "semicolons": "always",
       "arrowParentheses": "asNeeded",
+      "bracketSpacing": true,
       "bracketSameLine": false,
-      "quoteStyle": "single",
-      "attributePosition": "auto",
-      "bracketSpacing": true
+      "trailingCommas": "es5"
     }
   },
-  "html": { "formatter": { "selfCloseVoidElements": "always" } },
-  "overrides": [
-    { "includes": ["*.ts", "*.tsx", "*.js", "*.jsx"] },
-    { "includes": ["*.md"] }
-  ],
-  "assist": {
-    "enabled": true,
-    "actions": { "source": { "organizeImports": "on" } }
+  "css": {
+    "formatter": {
+      "enabled": true
+    }
+  },
+  "html": {
+    "formatter": {
+      "enabled": true
+    }
+  },
+  "json": {
+    "formatter": {
+      "enabled": true
+    }
   }
 }

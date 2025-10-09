@@ -6,8 +6,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card';
-import { Progress } from '@aery/ui/components/progress';
+} from '@aery/ui/components/card.tsx';
+import { Progress } from '@aery/ui/components/progress.tsx';
 import { useAction, useQuery } from 'convex/react';
 import { Gift } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
@@ -32,19 +32,13 @@ function formatResetLabel(periodEnd: number | null) {
 export function DashboardUsageCard() {
   const usage = useQuery(api.billing.queries.planUsage);
   const promotionalPricing = useQuery(api.billing.queries.promotionalPricing);
-  const createUpgradeCheckoutSession = useAction(
-    api.billing.actions.createUpgradeCheckoutSession
-  );
+  const createUpgradeCheckoutSession = useAction(api.billing.actions.createUpgradeCheckoutSession);
   const createProUpgradeCheckoutSession = useAction(
     api.billing.actions.createProUpgradeCheckoutSession
   );
 
   const promotionalCopy = useMemo(() => {
-    if (
-      !promotionalPricing?.currentPlanTier ||
-      !promotionalPricing.billingInterval
-    )
-      return null;
+    if (!(promotionalPricing?.currentPlanTier && promotionalPricing.billingInterval)) return null;
     return getPromotionalCopy({
       ...promotionalPricing,
       currentPlanTier: promotionalPricing.currentPlanTier!,
@@ -78,11 +72,7 @@ export function DashboardUsageCard() {
     }
 
     window.location.assign(url);
-  }, [
-    promotionalPricing,
-    createUpgradeCheckoutSession,
-    createProUpgradeCheckoutSession,
-  ]);
+  }, [promotionalPricing, createUpgradeCheckoutSession, createProUpgradeCheckoutSession]);
 
   const leadStats = useMemo(() => {
     if (!usage) return { used: 0, limit: null, percent: 0 };
@@ -113,18 +103,14 @@ export function DashboardUsageCard() {
     <Card className="border-border/50 bg-card/80 ring-border/40 flex h-full flex-col border shadow-sm ring-1">
       <CardHeader className="gap-2 px-8 pt-10 pb-4">
         <CardTitle className="">Plan usage</CardTitle>
-        <CardDescription className="text-muted-foreground/80 text-sm">
-          {resetLabel}
-        </CardDescription>
+        <CardDescription className="text-muted-foreground/80 text-sm">{resetLabel}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-center gap-10 px-8">
         <div className="space-y-4">
           <div className="flex items-baseline justify-between text-sm font-medium">
             <span>Leads collected</span>
             <span className="text-muted-foreground text-sm">
-              {isLoading
-                ? '—'
-                : formatQuotaLabel(leadStats.used, leadStats.limit)}
+              {isLoading ? '—' : formatQuotaLabel(leadStats.used, leadStats.limit)}
             </span>
           </div>
           {isLoading ? (
@@ -164,10 +150,8 @@ export function DashboardUsageCard() {
             className="bg-primary/10 text-primary group flex w-full cursor-pointer items-center justify-start gap-3 rounded-2xl px-5 py-4 text-sm font-medium"
             onClick={() => handleUpgrade()}
           >
-            <Gift className="h-4 w-4" aria-hidden />
-            <span className="underline-offset-4 group-hover:underline">
-              {promotionalCopy}
-            </span>
+            <Gift className="h-4 w-4" aria-hidden={true} />
+            <span className="underline-offset-4 group-hover:underline">{promotionalCopy}</span>
           </button>
         </CardFooter>
       )}

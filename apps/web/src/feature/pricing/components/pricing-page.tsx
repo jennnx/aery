@@ -1,5 +1,5 @@
 import { api } from '@aery/backend/_generated/api';
-import { InteractiveGridPattern } from '@aery/ui/components/interactive-grid';
+import { InteractiveGridPattern } from '@aery/ui/components/interactive-grid.tsx';
 import { motion } from '@aery/ui/lib/motion';
 import { cn } from '@aery/ui/lib/utils';
 import { useAction } from 'convex/react';
@@ -27,12 +27,9 @@ function PricingTabs({ activeTab, setActiveTab, className }: PricingTabsProps) {
         <button
           key={tab}
           onClick={() => setActiveTab(tab as Interval)}
-          className={cn(
-            'relative z-[1] flex h-8 cursor-pointer items-center justify-center px-2',
-            {
-              'z-0': activeTab === tab,
-            }
-          )}
+          className={cn('relative z-[1] flex h-8 cursor-pointer items-center justify-center px-2', {
+            'z-0': activeTab === tab,
+          })}
         >
           {activeTab === tab && (
             <motion.div
@@ -117,8 +114,7 @@ const pricingTiers = [
       'Advanced analytics & reporting',
       'Dedicated support',
     ],
-    description:
-      'Enterprise-grade features and support for scaling businesses.',
+    description: 'Enterprise-grade features and support for scaling businesses.',
     buttonText: 'Start free trial',
     isPopular: false,
   },
@@ -150,7 +146,7 @@ export default function PricingPage() {
       if (billingCycle === 'monthly') {
         return tier.price;
       }
-      const yearlyAmount = parseFloat(tier.yearlyPrice.replace(/[$,]/g, ''));
+      const yearlyAmount = Number.parseFloat(tier.yearlyPrice.replace(/[$,]/g, ''));
       const monthlyEquivalent = Math.round(yearlyAmount / 12);
       return `$${monthlyEquivalent}`;
     };
@@ -273,8 +269,7 @@ export default function PricingPage() {
                       <div
                         className={cn(
                           'border-primary/20 flex size-5 items-center justify-center rounded-full border',
-                          tier.isPopular &&
-                            'bg-muted-foreground/40 border-border'
+                          tier.isPopular && 'bg-muted-foreground/40 border-border'
                         )}
                       >
                         <div className="flex size-3 items-center justify-center">
@@ -325,9 +320,7 @@ export default function PricingPage() {
 
       <div className="mt-8 flex flex-col items-center gap-2">
         <img src="/cat.svg" alt="Cat" className="size-10" />
-        <p className="text-muted-foreground text-center text-base font-semibold">
-          Rest assured!
-        </p>
+        <p className="text-muted-foreground text-center text-base font-semibold">Rest assured!</p>
         <p className="text-muted-foreground text-center text-sm">
           We'll send you a reminder 7 days before your trial ends.
         </p>

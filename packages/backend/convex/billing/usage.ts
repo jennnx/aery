@@ -15,10 +15,7 @@ type BillingWindow = {
   periodEnd: number;
 };
 
-function resolveBillingWindow(
-  user: UserDoc,
-  referenceTimestamp: number
-): BillingWindow {
+function resolveBillingWindow(user: UserDoc, referenceTimestamp: number): BillingWindow {
   const start = user.currentPeriodStart ?? startOfMonth(referenceTimestamp);
   const end = user.currentPeriodEnd ?? start + 30 * DAY_MS;
 
@@ -42,16 +39,11 @@ export async function getOrCreateBillingUsageRow(
   const user = (await ctx.db.get(userId)) as UserDoc | null;
   if (!user) throw new Error('User not found for usage recording');
 
-  const { periodStart, periodEnd } = resolveBillingWindow(
-    user,
-    referenceTimestamp
-  );
+  const { periodStart, periodEnd } = resolveBillingWindow(user, referenceTimestamp);
 
   const existing = await ctx.db
     .query('billingUsage')
-    .withIndex('by_user_period', q =>
-      q.eq('userId', userId).eq('periodStart', periodStart)
-    )
+    .withIndex('by_user_period', q => q.eq('userId', userId).eq('periodStart', periodStart))
     .first();
 
   if (existing) {
@@ -136,9 +128,7 @@ export async function getPlanUsageForUser(
 
   const usage = await ctx.db
     .query('billingUsage')
-    .withIndex('by_user_period', q =>
-      q.eq('userId', userId).eq('periodStart', periodStart)
-    )
+    .withIndex('by_user_period', q => q.eq('userId', userId).eq('periodStart', periodStart))
     .first();
 
   const limits = resolvePlanLimits(user.planTier as PlanTier | null);
@@ -151,13 +141,9 @@ export async function getPlanUsageForUser(
       ? ctx.db
           .query('quizzes')
           .withIndex('by_user_and_profile', q =>
-            q
-              .eq('userId', user.workosUserId)
-              .eq('businessProfileId', businessProfileId)
+            q.eq('userId', user.workosUserId).eq('businessProfileId', businessProfileId)
           )
-      : ctx.db
-          .query('quizzes')
-          .withIndex('by_user', q => q.eq('userId', user.workosUserId));
+      : ctx.db.query('quizzes').withIndex('by_user', q => q.eq('userId', user.workosUserId));
 
     const quizzes = await quizQuery.collect();
     quizCount = quizzes.length;
@@ -167,10 +153,7 @@ export async function getPlanUsageForUser(
       const leads = await ctx.db
         .query('leads')
         .withIndex('by_quiz_and_created_at', q =>
-          q
-            .eq('quizId', quiz._id)
-            .gte('createdAt', periodStart)
-            .lt('createdAt', periodEnd)
+          q.eq('quizId', quiz._id).gte('createdAt', periodStart).lt('createdAt', periodEnd)
         )
         .collect();
       totalLeads += leads.length;

@@ -21,12 +21,7 @@ export const authState = query({
       convexUserId: v.id('users'),
       activeBusinessProfileId: v.union(v.id('businessProfiles'), v.null()),
       activeBusinessProfile: v.union(v.any(), v.null()),
-      planTier: v.union(
-        v.literal('launch'),
-        v.literal('pro'),
-        v.literal('scale'),
-        v.null()
-      ),
+      planTier: v.union(v.literal('launch'), v.literal('pro'), v.literal('scale'), v.null()),
       subscriptionStatus: v.union(
         v.literal('incomplete'),
         v.literal('incomplete_expired'),
@@ -56,12 +51,10 @@ export const authState = query({
     const activeProfileRaw = user.activeBusinessProfileId
       ? await ctx.db.get(user.activeBusinessProfileId)
       : null;
-    const activeProfile =
-      activeProfileRaw && !activeProfileRaw.isDeleted ? activeProfileRaw : null;
+    const activeProfile = activeProfileRaw && !activeProfileRaw.isDeleted ? activeProfileRaw : null;
     const activeProfileId = activeProfile ? activeProfile._id : null;
 
-    const planTier: PlanTier | null =
-      (self?.planTier as PlanTier | undefined) ?? null;
+    const planTier: PlanTier | null = (self?.planTier as PlanTier | undefined) ?? null;
     const subscriptionStatus: SubscriptionStatus | null =
       (self?.subscriptionStatus as SubscriptionStatus | undefined) ?? null;
     return {

@@ -37,11 +37,7 @@ export const setSubscriptionState = internalMutation({
       v.literal('canceled'),
       v.literal('unpaid')
     ),
-    planTier: v.union(
-      v.literal('launch'),
-      v.literal('pro'),
-      v.literal('scale')
-    ),
+    planTier: v.union(v.literal('launch'), v.literal('pro'), v.literal('scale')),
     billingInterval: v.union(v.literal('month'), v.literal('year')),
     currentPeriodEnd: v.number(),
     cancelAtPeriodEnd: v.boolean(),

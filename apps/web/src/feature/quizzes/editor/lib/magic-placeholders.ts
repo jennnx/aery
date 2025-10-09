@@ -13,9 +13,7 @@ function pickRandom<T>(arr: Array<T>): T {
   return value;
 }
 
-export function getInstructionPlaceholderForTarget(
-  target: FieldEditTarget
-): string {
+export function getInstructionPlaceholderForTarget(target: FieldEditTarget): string {
   if (target.kind === 'welcome') {
     if (target.field === 'title') {
       return pickRandom([
@@ -92,21 +90,19 @@ export function getInstructionPlaceholderForTarget(
     }
   }
 
-  if (target.kind === 'option') {
-    if (target.field === 'label') {
-      return pickRandom([
-        'Make this option clearer in 3–4 words',
-        'Ensure options are mutually exclusive',
-        'Use parallel wording across options',
-        'Reduce ambiguity; be specific',
-        'Make it scannable at a glance',
-        'Match tone to the other options',
-        'Shorten without losing meaning',
-        'Avoid overlap with other choices',
-        'Use user language, not jargon',
-        'Keep capitalization consistent',
-      ]);
-    }
+  if (target.kind === 'option' && target.field === 'label') {
+    return pickRandom([
+      'Make this option clearer in 3–4 words',
+      'Ensure options are mutually exclusive',
+      'Use parallel wording across options',
+      'Reduce ambiguity; be specific',
+      'Make it scannable at a glance',
+      'Match tone to the other options',
+      'Shorten without losing meaning',
+      'Avoid overlap with other choices',
+      'Use user language, not jargon',
+      'Keep capitalization consistent',
+    ]);
   }
 
   return pickRandom([

@@ -1,13 +1,10 @@
 import type { AssistantLogo, QuizTheme } from '@aery/types';
 import { cn } from '@aery/ui/lib/utils';
 import * as React from 'react';
-import { AssistantMessage, UserMessage } from './message';
-import {
-  QuestionComposer,
-  type QuestionComposerProps,
-} from './question-composer';
-import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
-import { QuizThemeProvider } from './quiz-theme-provider';
+import { AssistantMessage, UserMessage } from './message.tsx';
+import { QuestionComposer, type QuestionComposerProps } from './question-composer.tsx';
+import { QuizSurface, type QuizSurfaceProps } from './quiz-surface.tsx';
+import { QuizThemeProvider } from './quiz-theme-provider.tsx';
 
 export type QuizChatMessage = {
   id: string;
@@ -25,10 +22,7 @@ export interface QuizRendererProps {
   messages?: ReadonlyArray<QuizChatMessage>;
   composer?: Omit<QuestionComposerProps, 'logoUrl'>;
   footerSlot?: React.ReactNode;
-  surfaceProps?: Omit<
-    QuizSurfaceProps,
-    'content' | 'children' | 'showAeryWatermark'
-  >;
+  surfaceProps?: Omit<QuizSurfaceProps, 'content' | 'children' | 'showAeryWatermark'>;
   surfaceContentClassName?: string;
   // Optional subtle progress indicator at the top of the surface content
   progress?: {
@@ -58,12 +52,10 @@ export function QuizRenderer({
       Math.max(0, progress?.currentIndex ?? 0),
       Math.max(0, clampedTotal - 1)
     );
-    const value =
-      clampedTotal > 0 ? ((clampedIndex + 1) / clampedTotal) * 100 : 0;
+    const value = clampedTotal > 0 ? ((clampedIndex + 1) / clampedTotal) * 100 : 0;
 
     // Determine assistant logo image URL based on config type
-    const assistantLogoImageUrl =
-      assistantLogo?.type === 'image' ? logoUrl : undefined;
+    const assistantLogoImageUrl = assistantLogo?.type === 'image' ? logoUrl : undefined;
 
     return (
       <div className="flex h-full min-h-0 flex-col">
@@ -71,17 +63,14 @@ export function QuizRenderer({
           <div className="mb-3 sm:mb-4">
             <div className="flex items-center justify-between pb-1">
               <div className="text-foreground/60 text-xs font-medium">
-                {clampedTotal > 0
-                  ? `${clampedIndex + 1} / ${clampedTotal}`
-                  : ''}
+                {clampedTotal > 0 ? `${clampedIndex + 1} / ${clampedTotal}` : ''}
               </div>
             </div>
             {/* progress bar */}
             <div
               className="h-1.5 w-full overflow-hidden rounded-full"
               style={{
-                backgroundColor:
-                  'color-mix(in oklab, var(--primary) 20%, var(--background) 80%)',
+                backgroundColor: 'color-mix(in oklab, var(--primary) 20%, var(--background) 80%)',
               }}
             >
               <div
@@ -127,12 +116,8 @@ export function QuizRenderer({
     );
   }, [messages, logoUrl, assistantLogo, progress]);
 
-  const { contentClassName: surfaceContentClassNameProp, ...surfaceRest } =
-    surfaceProps ?? {};
-  const mergedSurfaceContentClassName = cn(
-    surfaceContentClassNameProp,
-    surfaceContentClassName
-  );
+  const { contentClassName: surfaceContentClassNameProp, ...surfaceRest } = surfaceProps ?? {};
+  const mergedSurfaceContentClassName = cn(surfaceContentClassNameProp, surfaceContentClassName);
 
   return (
     <QuizThemeProvider theme={theme} className="h-full w-full">

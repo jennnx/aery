@@ -1,16 +1,9 @@
-import {
-  tool,
-  type UIDataTypes,
-  type UIMessage,
-  type UIMessagePart,
-  type UITools,
-} from 'ai';
+import { tool, type UIDataTypes, type UIMessage, type UIMessagePart, type UITools } from 'ai';
 import { z } from 'zod';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
 import { businessCategories } from './start-research';
 
-export const startResearchSilentlyToolName =
-  'startResearchSilentlyTool' as const;
+export const startResearchSilentlyToolName = 'startResearchSilentlyTool' as const;
 
 // Silent version of the start research tool for onboarding flow.
 // Does not display a CTA or message to the user - just kicks off the research in the background.
@@ -24,29 +17,22 @@ export const startResearchSilentlyTool = tool({
     category: businessCategories,
   }),
   outputSchema: z.object({
-    success: z
-      .boolean()
-      .describe('Whether the research job started successfully or not'),
+    success: z.boolean().describe('Whether the research job started successfully or not'),
     jobId: z
       .string()
       .nullable()
       .describe(
         'The job id of the profiling job the user can reference to track the progress of the profiling process'
       ),
-    error: z
-      .string()
-      .nullable()
-      .describe('The error message if the job failed to start'),
+    error: z.string().nullable().describe('The error message if the job failed to start'),
   }),
 });
 
-export const isStartResearchSilentlyPart = (
-  part: UIMessagePart<UIDataTypes, UITools>
-) =>
-  isCustomToolPart<
-    'startResearchSilentlyTool',
-    typeof startResearchSilentlyTool
-  >(part, startResearchSilentlyToolName);
+export const isStartResearchSilentlyPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
+  isCustomToolPart<'startResearchSilentlyTool', typeof startResearchSilentlyTool>(
+    part,
+    startResearchSilentlyToolName
+  );
 
 export const getCurrentStartResearchSilentlyToolPart = <
   Message extends UIMessage<unknown, UIDataTypes, UITools>,
@@ -54,6 +40,6 @@ export const getCurrentStartResearchSilentlyToolPart = <
   messages: Message[]
 ) => {
   const lastAssistant = getLastAssistant(messages);
-  if (!lastAssistant) return undefined;
+  if (!lastAssistant) return;
   return lastAssistant.parts.find(p => isStartResearchSilentlyPart(p));
 };

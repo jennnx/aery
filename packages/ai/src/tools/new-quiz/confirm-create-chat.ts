@@ -1,10 +1,4 @@
-import {
-  tool,
-  type UIDataTypes,
-  type UIMessage,
-  type UIMessagePart,
-  type UITools,
-} from 'ai';
+import { tool, type UIDataTypes, type UIMessage, type UIMessagePart, type UITools } from 'ai';
 import z from 'zod';
 import type { InputPolicyContext } from '../../policies/types';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
@@ -18,9 +12,7 @@ export const confirmCreateQuizTool = tool({
     shortMessage: z
       .string()
       .min(1)
-      .describe(
-        'Short message to display to the user above the confirmation component.'
-      ),
+      .describe('Short message to display to the user above the confirmation component.'),
     summary: z
       .string()
       .min(1)
@@ -36,9 +28,7 @@ export const confirmCreateQuizTool = tool({
   }),
 });
 
-const isConfirmCreateQuizToolPart = (
-  part: UIMessagePart<UIDataTypes, UITools>
-) =>
+const isConfirmCreateQuizToolPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
   isCustomToolPart<'confirmCreateQuiz', typeof confirmCreateQuizTool>(
     part,
     confirmCreateQuizToolName
@@ -50,7 +40,7 @@ export const getCurrentConfirmCreateQuizToolPart = <
   messages: Message[]
 ) => {
   const lastAssistant = getLastAssistant(messages);
-  if (!lastAssistant) return undefined;
+  if (!lastAssistant) return;
   return lastAssistant.parts.find(p => isConfirmCreateQuizToolPart(p));
 };
 
@@ -59,9 +49,7 @@ export const ruleBlockInputWhenConfirmCreateVisible = <
 >(
   ctx: InputPolicyContext<Message>
 ) => {
-  const confirmCreateQuizToolPart = getCurrentConfirmCreateQuizToolPart(
-    ctx.messages
-  );
+  const confirmCreateQuizToolPart = getCurrentConfirmCreateQuizToolPart(ctx.messages);
 
   return confirmCreateQuizToolPart?.state === 'input-available';
 };

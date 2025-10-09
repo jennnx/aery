@@ -14,9 +14,7 @@ export function FeatureSection() {
         <h2 className="text-center text-3xl font-medium tracking-tighter text-balance md:text-4xl">
           {title}
         </h2>
-        <p className="text-muted-foreground text-center font-medium text-balance">
-          {description}
-        </p>
+        <p className="text-muted-foreground text-center font-medium text-balance">{description}</p>
       </SectionHeader>
       <div className="flex h-full w-full items-center justify-center lg:h-[450px]">
         <FeatureComponent

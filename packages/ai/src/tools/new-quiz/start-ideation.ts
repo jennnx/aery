@@ -1,10 +1,4 @@
-import {
-  tool,
-  type UIDataTypes,
-  type UIMessage,
-  type UIMessagePart,
-  type UITools,
-} from 'ai';
+import { tool, type UIDataTypes, type UIMessage, type UIMessagePart, type UITools } from 'ai';
 import * as z3 from 'zod/v3';
 import z from 'zod/v4';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
@@ -52,9 +46,7 @@ export const confirmIdeateQuizTool = tool({
   outputSchema: z.array(z.string()),
 });
 
-export const isConfirmIdeateQuizFlowPart = (
-  part: UIMessagePart<UIDataTypes, UITools>
-) =>
+export const isConfirmIdeateQuizFlowPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
   isCustomToolPart<'confirmIdeateQuizFlow', typeof confirmIdeateQuizTool>(
     part,
     confirmIdeateQuizFlowName
@@ -66,6 +58,6 @@ export const getCurrentConfirmIdeateQuizFlowPart = <
   messages: Message[]
 ) => {
   const lastAssistant = getLastAssistant(messages);
-  if (!lastAssistant) return undefined;
+  if (!lastAssistant) return;
   return lastAssistant.parts.find(p => isConfirmIdeateQuizFlowPart(p));
 };

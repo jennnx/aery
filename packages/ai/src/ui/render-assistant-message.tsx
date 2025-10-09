@@ -4,43 +4,43 @@ import { isStartResearchSilentlyPart } from '../tools/profile/start-research-sil
 import {
   type AssistantCheckUrlRenderOptions,
   renderAssistantCheckUrlToolPart,
-} from './assistant/render-assistant-check-url';
+} from './assistant/render-assistant-check-url.tsx';
 import {
   type AssistantChooseIdeaRenderOptions,
   renderAssistantChooseIdeaToolPart,
-} from './assistant/render-assistant-choose-idea';
+} from './assistant/render-assistant-choose-idea.tsx';
 import {
   type AssistantConfirmOnboardingQuizRenderOptions,
   renderAssistantConfirmOnboardingQuizPart,
-} from './assistant/render-assistant-confirm-onboarding-quiz';
+} from './assistant/render-assistant-confirm-onboarding-quiz.tsx';
 import {
   type AssistantFetchRenderOptions,
   renderAssistantFetchToolPart,
-} from './assistant/render-assistant-fetch';
+} from './assistant/render-assistant-fetch.tsx';
 import {
   type AssistantMultipleChoiceRenderOptions,
   renderAssistantMultipleChoiceToolPart,
-} from './assistant/render-assistant-multiple-choice';
+} from './assistant/render-assistant-multiple-choice.tsx';
 import {
   type AssistantSaveCustomBusinessInfoRenderOptions,
   renderAssistantSaveCustomBusinessInformationPart,
-} from './assistant/render-assistant-save-custom-business-info';
+} from './assistant/render-assistant-save-custom-business-info.tsx';
 import {
   type AssistantStartIdeationRenderOptions,
   renderAssistantStartIdeationToolPart,
-} from './assistant/render-assistant-start-ideation';
+} from './assistant/render-assistant-start-ideation.tsx';
 import {
   type AssistantStartResearchRenderOptions,
   renderAssistantStartResearchToolPart,
-} from './assistant/render-assistant-start-research';
+} from './assistant/render-assistant-start-research.tsx';
 import {
   type AssistantTextRenderOptions,
   renderAssistantTextPart,
-} from './assistant/render-assistant-text';
+} from './assistant/render-assistant-text.tsx';
 import {
   type AssistantUrlValidatorRenderOptions,
   renderAssistantUrlValidatorToolPart,
-} from './assistant/render-assistant-url-validator';
+} from './assistant/render-assistant-url-validator.tsx';
 
 export type AssistantRenderOptions =
   | AssistantTextRenderOptions
@@ -55,7 +55,7 @@ export type AssistantRenderOptions =
   | AssistantConfirmOnboardingQuizRenderOptions
   | undefined;
 
-export type { AssistantTextRenderOptions } from './assistant/render-assistant-text';
+export type { AssistantTextRenderOptions } from './assistant/render-assistant-text.tsx';
 
 export function renderAssistantMessage<TOOLS extends UITools>(
   message: UIMessage<unknown, never, TOOLS>,

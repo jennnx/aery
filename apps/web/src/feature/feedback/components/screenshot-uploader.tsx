@@ -1,5 +1,5 @@
-import { Button } from '@aery/ui/components/button';
-import { ImageUploader } from '@aery/ui/components/image-uploader';
+import { Button } from '@aery/ui/components/button.tsx';
+import { ImageUploader } from '@aery/ui/components/image-uploader.tsx';
 import { useCallback } from 'react';
 
 type ScreenshotUploaderProps = {
@@ -24,7 +24,7 @@ export default function ScreenshotUploader({
   );
 
   const handleRemove = useCallback(() => {
-    if (previewUrl && previewUrl.startsWith('blob:')) {
+    if (previewUrl?.startsWith('blob:')) {
       URL.revokeObjectURL(previewUrl);
     }
     onFileChange(null, null);
@@ -48,13 +48,7 @@ export default function ScreenshotUploader({
       multiple={false}
       maxSizeBytes={5 * 1024 * 1024}
     >
-      {({
-        getRootProps,
-        getInputProps,
-        openFileDialog,
-        displayUrl,
-        isDragActive,
-      }) => (
+      {({ getRootProps, getInputProps, openFileDialog, displayUrl, isDragActive }) => (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium">Optional screenshot</div>
@@ -70,11 +64,7 @@ export default function ScreenshotUploader({
             <input {...getInputProps()} />
             <div className="h-16 w-24 shrink-0 overflow-hidden rounded border bg-gray-50">
               {displayUrl ? (
-                <img
-                  src={displayUrl}
-                  alt="Preview"
-                  className="h-full w-full object-cover"
-                />
+                <img src={displayUrl} alt="Preview" className="h-full w-full object-cover" />
               ) : (
                 <div className="text-muted-foreground flex h-full w-full items-center justify-center text-xs">
                   No image
@@ -82,11 +72,7 @@ export default function ScreenshotUploader({
               )}
             </div>
             <div className="flex flex-1 items-center justify-end gap-2">
-              <Button
-                variant="outline"
-                onClick={openFileDialog}
-                disabled={disabled}
-              >
+              <Button variant="outline" onClick={openFileDialog} disabled={disabled}>
                 {isDragActive ? 'Release to add' : 'Upload'}
               </Button>
               {file ? (

@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  BarChart,
-  ChevronRight,
-  File,
-  Globe,
-  HeartHandshake,
-  Rss,
-  Shield,
-} from 'lucide-react';
+import { BarChart, ChevronRight, File, Globe, HeartHandshake, Rss, Shield } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -115,37 +107,26 @@ export function CTASection() {
   }, []);
 
   return (
-    <section
-      id="cta"
-      className="flex w-full flex-col items-center justify-center"
-    >
+    <section id="cta" className="flex w-full flex-col items-center justify-center">
       <div className="w-full py-14">
         <div className="container flex w-full flex-col items-center justify-center p-4">
           <div className="relative flex w-full max-w-[1000px] flex-col items-center justify-center overflow-hidden rounded-[2rem] border">
-            <Marquee
-              reverse
-              className="-delay-[200ms] [--duration:20s]"
-              repeat={4}
-            >
+            <Marquee reverse={true} className="-delay-[200ms] [--duration:20s]" repeat={4}>
               {randomTiles1.map((t, idx) => (
                 <Card key={`m1-${idx}`} {...t} />
               ))}
             </Marquee>
-            <Marquee reverse className="[--duration:30s]" repeat={4}>
+            <Marquee reverse={true} className="[--duration:30s]" repeat={4}>
               {randomTiles2.map((t, idx) => (
                 <Card key={`m2-${idx}`} {...t} />
               ))}
             </Marquee>
-            <Marquee
-              reverse
-              className="-delay-[200ms] [--duration:20s]"
-              repeat={4}
-            >
+            <Marquee reverse={true} className="-delay-[200ms] [--duration:20s]" repeat={4}>
               {randomTiles3.map((t, idx) => (
                 <Card key={`m3-${idx}`} {...t} />
               ))}
             </Marquee>
-            <Marquee reverse className="[--duration:30s]" repeat={4}>
+            <Marquee reverse={true} className="[--duration:30s]" repeat={4}>
               {randomTiles4.map((t, idx) => (
                 <Card key={`m4-${idx}`} {...t} />
               ))}

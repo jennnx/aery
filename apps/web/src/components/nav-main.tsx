@@ -4,10 +4,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@aery/ui/components/sidebar';
+} from '@aery/ui/components/sidebar.tsx';
 import type { LucideIcon } from 'lucide-react';
 import { Briefcase, Home, ListChecks, Plus, Users } from 'lucide-react';
-import * as React from 'react';
 import { NavLink, useLocation } from 'react-router';
 
 export type NavItem = {
@@ -42,11 +41,7 @@ export function NavMain({ items = DEFAULT_ITEMS }: NavMainProps) {
               : location.pathname.startsWith(item.to);
             return (
               <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  asChild
-                  tooltip={item.title}
-                  isActive={isActive}
-                >
+                <SidebarMenuButton asChild={true} tooltip={item.title} isActive={isActive}>
                   <NavLink to={item.to}>
                     <item.icon />
                     <span>{item.title}</span>
@@ -66,7 +61,7 @@ export function NewQuizButton() {
     <SidebarMenu>
       <SidebarMenuItem>
         <SidebarMenuButton
-          asChild
+          asChild={true}
           tooltip="New Quiz"
           className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground duration-200 ease-linear"
         >

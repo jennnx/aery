@@ -24,8 +24,7 @@ export function isNumber(q: Question): q is NumberQ {
 
 export function generateQuestionId(): string {
   return (
-    globalThis.crypto?.randomUUID?.() ??
-    `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   );
 }
 

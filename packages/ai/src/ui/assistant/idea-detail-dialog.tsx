@@ -31,14 +31,10 @@ type IdeaDetailDialogProps = {
  * Dialog that displays the full details of a quiz idea, including
  * the full description and supporting statistics with sources.
  */
-export function IdeaDetailDialog({
-  idea,
-  disabled,
-  onCreate,
-}: IdeaDetailDialogProps) {
+export function IdeaDetailDialog({ idea, disabled, onCreate }: IdeaDetailDialogProps) {
   return (
     <Dialog>
-      <DialogTrigger asChild>
+      <DialogTrigger asChild={true}>
         <Button
           variant="outline"
           size="sm"
@@ -88,9 +84,7 @@ export function IdeaDetailDialog({
         {/* Content Section */}
         <div className="space-y-6 p-8 py-6">
           <div className="space-y-3">
-            <h4 className="text-foreground/90 text-sm font-medium">
-              Why this works
-            </h4>
+            <h4 className="text-foreground/90 text-sm font-medium">Why this works</h4>
             <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
               {idea.ideaFullDescription}
             </p>
@@ -127,9 +121,7 @@ export function IdeaDetailDialog({
         {/* CTA Section */}
         <div className="bg-muted/30 flex items-center justify-between gap-4 p-8 pt-6">
           <div className="flex-1">
-            <p className="text-muted-foreground text-sm">
-              Ready to bring this quiz to life?
-            </p>
+            <p className="text-muted-foreground text-sm">Ready to bring this quiz to life?</p>
           </div>
           <RainbowButton
             size="default"

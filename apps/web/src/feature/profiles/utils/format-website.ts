@@ -1,14 +1,11 @@
 export type FormattedWebsite = { href: string; label: string };
 
-export function formatWebsite(
-  websiteUrl: string | undefined
-): FormattedWebsite | null {
+export function formatWebsite(websiteUrl: string | undefined): FormattedWebsite | null {
   if (!websiteUrl) return null;
   const trimmed = websiteUrl.trim();
   if (!trimmed) return null;
 
-  const ensureProtocol = (url: string) =>
-    /^https?:\/\//i.test(url) ? url : `https://${url}`;
+  const ensureProtocol = (url: string) => (/^https?:\/\//i.test(url) ? url : `https://${url}`);
 
   try {
     const withProtocol = ensureProtocol(trimmed);

@@ -4,9 +4,7 @@ import type { ComponentType } from 'react';
 
 // Derive UI-facing type from source-of-truth Question type
 type BackendQuestionType = Question['type'];
-export type UIQuestionType =
-  | Exclude<BackendQuestionType, 'single' | 'multi'>
-  | 'choice';
+export type UIQuestionType = Exclude<BackendQuestionType, 'single' | 'multi'> | 'choice';
 
 export type UIQuestionTypeOption = {
   value: UIQuestionType;
@@ -42,9 +40,7 @@ export const UI_QUESTION_TYPE_OPTIONS: Array<UIQuestionTypeOption> = [
   },
 ];
 
-export function getUIOptionByValue(
-  value: UIQuestionType
-): UIQuestionTypeOption {
+export function getUIOptionByValue(value: UIQuestionType): UIQuestionTypeOption {
   const found = UI_QUESTION_TYPE_OPTIONS.find(o => o.value === value);
   if (!UI_QUESTION_TYPE_OPTIONS.length) {
     throw new Error('UI_QUESTION_TYPE_OPTIONS array cannot be empty');

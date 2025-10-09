@@ -1,9 +1,5 @@
 import type { UIMessage } from 'ai';
-import {
-  type SubmitDecision,
-  type SubmitPolicyContext,
-  type SubmitPolicyRule,
-} from './types';
+import type { SubmitDecision, SubmitPolicyContext, SubmitPolicyRule } from './types';
 
 /**
  * A general-purpose submit policy engine that runs a set of rules

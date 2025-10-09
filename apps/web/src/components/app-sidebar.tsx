@@ -8,8 +8,8 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@aery/ui/components/sidebar';
-import * as React from 'react';
+} from '@aery/ui/components/sidebar.tsx';
+import type * as React from 'react';
 import { Link } from 'react-router';
 import { NavBottom } from '@/components/nav-bottom';
 import { NavMain, NewQuizButton } from '@/components/nav-main';
@@ -22,7 +22,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              asChild
+              asChild={true}
               className="my-2 !bg-transparent data-[slot=sidebar-menu-button]:!py-4"
             >
               <Link to="/" aria-label="Go to home">

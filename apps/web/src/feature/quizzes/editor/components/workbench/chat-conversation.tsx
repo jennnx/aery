@@ -3,9 +3,9 @@ import type { EditorUIMessage } from '@aery/backend/types';
 import {
   Conversation,
   ConversationEmptyState,
-} from '@aery/ui/components/ai-elements/conversation';
-import { Message } from '@aery/ui/components/ai-elements/message';
-import { ChatLoadingSkeleton } from './chat-loading-skeleton';
+} from '@aery/ui/components/ai-elements/conversation.tsx';
+import { Message } from '@aery/ui/components/ai-elements/message.tsx';
+import { ChatLoadingSkeleton } from './chat-loading-skeleton.tsx';
 
 type ChatConversationProps = {
   messages: EditorUIMessage[];
@@ -13,11 +13,7 @@ type ChatConversationProps = {
   isInitialLoading?: boolean;
 };
 
-export function ChatConversation({
-  messages,
-  isLoading,
-  isInitialLoading,
-}: ChatConversationProps) {
+export function ChatConversation({ messages, isLoading, isInitialLoading }: ChatConversationProps) {
   // Show skeleton loading when initially loading messages
   if (isInitialLoading) {
     return <ChatLoadingSkeleton />;
@@ -43,7 +39,7 @@ export function ChatConversation({
         })
       )}
       {isLoading && (
-        <Message role="assistant" from="assistant">
+        <Message from="assistant">
           <span className="text-muted-foreground">Thinking...</span>
         </Message>
       )}

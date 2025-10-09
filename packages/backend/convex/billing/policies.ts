@@ -37,9 +37,7 @@ export const PLAN_POLICIES: Record<PlanTier, PlanLimits> = {
   },
 };
 
-export function resolvePlanLimits(
-  plan: PlanTier | null | undefined
-): PlanLimits | undefined {
-  if (!plan) return undefined;
+export function resolvePlanLimits(plan: PlanTier | null | undefined): PlanLimits | undefined {
+  if (!plan) return;
   return PLAN_POLICIES[plan];
 }

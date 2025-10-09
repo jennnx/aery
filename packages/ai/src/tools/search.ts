@@ -10,7 +10,8 @@ export function createSearchTool(exaApiKey: string) {
   };
 
   return tool({
-    description: `Search the web for information. Return up to n results of the most relevant cleaned, markdown-formatted webpages.`,
+    description:
+      'Search the web for information. Return up to n results of the most relevant cleaned, markdown-formatted webpages.',
     inputSchema: z.object({
       query: z.string(),
       n: z

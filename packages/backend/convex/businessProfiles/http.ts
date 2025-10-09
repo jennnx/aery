@@ -43,9 +43,7 @@ export const streamProfileChat = httpAction(async (ctx, request) => {
   }
   const userId = user.workosUserId;
 
-  const {
-    messages,
-  }: { messages: UIMessage<unknown, never, ProfileFlowToolSet>[] } =
+  const { messages }: { messages: UIMessage<unknown, never, ProfileFlowToolSet>[] } =
     await request.json();
 
   const responseStream = profileAgent

@@ -1,16 +1,9 @@
 import { api } from '@aery/backend/_generated/api';
-import { Button } from '@aery/ui/components/button';
-import { Card } from '@aery/ui/components/card';
-import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
+import { Button } from '@aery/ui/components/button.tsx';
+import { Card } from '@aery/ui/components/card.tsx';
+import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs.tsx';
 import { useMutation, useQuery } from 'convex/react';
-import {
-  ArrowLeft,
-  Check,
-  ChevronRight,
-  Eye,
-  Upload,
-  Wand2,
-} from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, Eye, Upload, Wand2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -18,15 +11,15 @@ import { UserMenu } from '@/components/user-menu';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
 import { useAuthState } from '@/hooks/use-auth-state';
-import { EditQuizModal } from '../edit-quiz-modal';
-import SaveStatus from '../ui/save-status';
+import { EditQuizModal } from '../edit-quiz-modal.tsx';
+import SaveStatus from '../ui/save-status.tsx';
 import './top-floating-bar.css';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip';
+} from '@aery/ui/components/tooltip.tsx';
 import { getOS } from '@/lib/get-operating-system';
 
 type Props = {
@@ -35,19 +28,13 @@ type Props = {
   isPublished?: boolean;
 };
 
-export default function TopFloatingBar({
-  onPublishClick,
-  publishDisabled,
-  isPublished,
-}: Props) {
+export default function TopFloatingBar({ onPublishClick, publishDisabled, isPublished }: Props) {
   const activeTab = useEditorStore(s => s.activeTab);
   const setActiveTab = useEditorStore(s => s.setActiveTab);
   const quizId = useQuizId();
   const { activeBusinessProfile } = useAuthState();
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
-  const updateQuizTitleMutation = useMutation(
-    api.quizzes.mutations.updateQuizTitle
-  );
+  const updateQuizTitleMutation = useMutation(api.quizzes.mutations.updateQuizTitle);
   const [editQuizModalOpen, setEditQuizModalOpen] = useState(false);
 
   return (
@@ -56,11 +43,7 @@ export default function TopFloatingBar({
         <Card className="border-0 bg-white/95 px-4 py-2 shadow-lg backdrop-blur">
           <div className="flex items-center gap-3">
             <Link to="/quizzes" aria-label="Back to quizzes">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0 hover:bg-gray-100"
-              >
+              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-gray-100">
                 <ArrowLeft className="h-4 w-4 text-gray-600" />
               </Button>
             </Link>
@@ -198,24 +181,16 @@ export default function TopFloatingBar({
               disabled={publishDisabled}
               variant={'default'}
             >
-              {isPublished ? (
-                <Check className="h-4 w-4" />
-              ) : (
-                <Upload className="h-4 w-4" />
-              )}
+              {isPublished ? <Check className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
               {isPublished ? 'Published' : 'Publish'}
             </Button>
             <UserMenu triggerClassName="h-8 w-8" />
             <div className="h-6 w-px bg-gray-200" />
             <TooltipProvider>
               <Tooltip delayDuration={300}>
-                <TooltipTrigger asChild>
+                <TooltipTrigger asChild={true}>
                   <Button
-                    variant={
-                      useEditorStore(s => s.isWorkbenchOpen)
-                        ? 'default'
-                        : 'ghost'
-                    }
+                    variant={useEditorStore(s => s.isWorkbenchOpen) ? 'default' : 'ghost'}
                     size="sm"
                     className={`h-8 w-8 p-0 ${useEditorStore(s => s.isWorkbenchOpen) ? 'rainbow-border' : ''}`}
                     onClick={() => useEditorStore.getState().toggleWorkbench()}
@@ -224,10 +199,7 @@ export default function TopFloatingBar({
                     <Wand2 className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent
-                  side="bottom"
-                  className="border-border bg-muted border"
-                >
+                <TooltipContent side="bottom" className="border-border bg-muted border">
                   <kbd className="text-primary bg-transparent px-1.5 py-0.5 font-mono text-xs">
                     {getOS() === 'macOS' ? '⌘' : 'Ctrl'} + /
                   </kbd>

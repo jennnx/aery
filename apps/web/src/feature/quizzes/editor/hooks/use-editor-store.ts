@@ -55,8 +55,7 @@ export const useEditorStore = create<EditorStore>(set => ({
   jumpToLeads: () => set({ activeTab: 'leads' }),
   clearSelectionIfMatches: id =>
     set(state => ({
-      selectedQuestionId:
-        state.selectedQuestionId === id ? null : state.selectedQuestionId,
+      selectedQuestionId: state.selectedQuestionId === id ? null : state.selectedQuestionId,
     })),
   toggleWorkbench: () =>
     set(state => {

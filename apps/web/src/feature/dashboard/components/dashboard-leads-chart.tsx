@@ -1,17 +1,12 @@
 import { api } from '@aery/backend/_generated/api';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@aery/ui/components/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@aery/ui/components/card.tsx';
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from '@aery/ui/components/chart';
-import { Skeleton } from '@aery/ui/components/skeleton';
+} from '@aery/ui/components/chart.tsx';
+import { Skeleton } from '@aery/ui/components/skeleton.tsx';
 import { useQuery } from 'convex/react';
 import { useMemo } from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
@@ -37,10 +32,7 @@ function formatDateLabel(ts: number) {
 }
 
 export function DashboardLeadsChart({ range }: DashboardLeadsChartProps) {
-  const timeZoneOffsetMinutes = useMemo(
-    () => new Date().getTimezoneOffset(),
-    []
-  );
+  const timeZoneOffsetMinutes = useMemo(() => new Date().getTimezoneOffset(), []);
   const points = useQuery(api.leads.queries.getDashboardDailyLeads, {
     range,
     timeZoneOffsetMinutes,
@@ -68,26 +60,12 @@ export function DashboardLeadsChart({ range }: DashboardLeadsChartProps) {
             No lead activity in this range yet.
           </div>
         ) : (
-          <ChartContainer
-            config={chartConfig}
-            className="aspect-auto h-[240px] w-full"
-          >
-            <AreaChart
-              data={chartData}
-              margin={{ left: 12, right: 12, top: 12, bottom: 0 }}
-            >
+          <ChartContainer config={chartConfig} className="aspect-auto h-[240px] w-full">
+            <AreaChart data={chartData} margin={{ left: 12, right: 12, top: 12, bottom: 0 }}>
               <defs>
                 <linearGradient id="fillLeads" x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="5%"
-                    stopColor="var(--color-leads)"
-                    stopOpacity={0.8}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor="var(--color-leads)"
-                    stopOpacity={0.1}
-                  />
+                  <stop offset="5%" stopColor="var(--color-leads)" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="var(--color-leads)" stopOpacity={0.1} />
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} strokeOpacity={0.1} />
@@ -107,8 +85,7 @@ export function DashboardLeadsChart({ range }: DashboardLeadsChartProps) {
                 }}
                 content={props => {
                   const firstPoint = props?.payload?.[0]?.payload;
-                  const ts =
-                    typeof firstPoint?.ts === 'number' ? firstPoint.ts : null;
+                  const ts = typeof firstPoint?.ts === 'number' ? firstPoint.ts : null;
                   return (
                     <ChartTooltipContent
                       {...props}

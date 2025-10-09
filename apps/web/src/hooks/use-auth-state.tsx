@@ -5,7 +5,7 @@ import { useAuth } from '@workos-inc/authkit-react';
 import { useMutation, useQuery } from 'convex/react';
 import { useEffect, useRef, useState } from 'react';
 
-type WorkOSUser = {
+type WorkOsUser = {
   id: string;
   email: string;
   firstName: string | null;
@@ -33,7 +33,7 @@ const REATTEMPT_DELAY_MS = 3000;
 export function useAuthState(): {
   isLoading: boolean;
   isAuthenticated: boolean;
-  user: WorkOSUser | null;
+  user: WorkOsUser | null;
   convexUserId: Id<'users'> | null;
   activeBusinessProfileId: Id<'businessProfiles'> | null;
   activeBusinessProfile: Doc<'businessProfiles'> | null;
@@ -45,9 +45,7 @@ export function useAuthState(): {
 
   const authState = useQuery(api.users.queries.authState);
   const syncUser = useMutation(api.users.mutations.syncUser);
-  const ensureActiveBusinessProfile = useMutation(
-    api.users.mutations.ensureActiveBusinessProfile
-  );
+  const ensureActiveBusinessProfile = useMutation(api.users.mutations.ensureActiveBusinessProfile);
 
   const [isSyncing, setIsSyncing] = useState(false);
 
@@ -92,11 +90,9 @@ export function useAuthState(): {
     authState?.activeBusinessProfile ?? null;
   const isOnboarded: boolean = authState?.isOnboarded ?? false;
   const planTier: PlanTier | null = authState?.planTier ?? null;
-  const subscriptionStatus: SubscriptionStatus | null =
-    authState?.subscriptionStatus ?? null;
+  const subscriptionStatus: SubscriptionStatus | null = authState?.subscriptionStatus ?? null;
 
-  const isAuthenticated =
-    Boolean(user) && authState !== undefined && authState !== null;
+  const isAuthenticated = Boolean(user) && authState !== undefined && authState !== null;
   const isLoading =
     workosLoading ||
     authState === undefined ||
@@ -107,8 +103,7 @@ export function useAuthState(): {
   useEffect(() => {
     if (!isAuthenticated) return;
     if (authState === undefined || authState === null) return;
-    const needsProfile =
-      !authState.activeBusinessProfileId || !authState.activeBusinessProfile;
+    const needsProfile = !(authState.activeBusinessProfileId && authState.activeBusinessProfile);
     if (!needsProfile) return;
     if (ensureInFlight.current) return;
     ensureInFlight.current = true;

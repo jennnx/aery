@@ -107,7 +107,7 @@ const router = createBrowserRouter([
                     children: [
                       {
                         index: true,
-                        element: <Navigate to="/settings/profile" replace />,
+                        element: <Navigate to="/settings/profile" replace={true} />,
                       },
                       {
                         path: 'profile',

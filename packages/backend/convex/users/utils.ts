@@ -70,7 +70,7 @@ export const auth = async (
  */
 export const requireAuth = async (ctx: QueryCtx): Promise<User> => {
   const user = await auth(ctx);
-  if (!user || !user.convexUserId) {
+  if (!user?.convexUserId) {
     throw new Error('Unauthorized');
   }
 

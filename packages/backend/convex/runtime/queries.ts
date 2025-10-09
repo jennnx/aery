@@ -30,7 +30,7 @@ export const getRuntimeReleaseBySlug = zQuery({
       // Type of `q` is inferred by Convex; no explicit annotation required
       .withIndex('by_slug', q => q.eq('slug', slug))
       .unique();
-    if (!quiz || !quiz.activeReleaseId) return null;
+    if (!quiz?.activeReleaseId) return null;
 
     // Load active release payload
     const releaseId = quiz.activeReleaseId;
@@ -40,15 +40,12 @@ export const getRuntimeReleaseBySlug = zQuery({
     if (!validation.ok) return null;
 
     const payload = QuizReleasePayloadSchema.parse(release.payload);
-    let assistantLogoUrl: string | undefined = undefined;
-    let welcomeImageUrl: string | undefined = undefined;
+    let assistantLogoUrl: string | undefined;
+    let welcomeImageUrl: string | undefined;
     try {
       // Get assistant logo if type is 'image'
       const assistantLogoStorageId = payload.C?.assistantLogo?.imageStorageId;
-      if (
-        assistantLogoStorageId &&
-        payload.C?.assistantLogo?.type === 'image'
-      ) {
+      if (assistantLogoStorageId && payload.C?.assistantLogo?.type === 'image') {
         const url = await ctx.storage.getUrl(assistantLogoStorageId);
         if (url) {
           assistantLogoUrl = url;

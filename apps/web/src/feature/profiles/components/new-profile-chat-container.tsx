@@ -5,7 +5,7 @@ import {
   ruleBlockSubmitWhenUrlValidatorOpen,
   shouldAllowSubmit,
   shouldBlockInput,
-  startResearchTool,
+  type startResearchTool,
 } from '@aery/ai';
 import { renderMessage } from '@aery/ai/ui';
 import { api } from '@aery/backend/_generated/api';
@@ -15,9 +15,9 @@ import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
-} from '@aery/ui/components/ai-elements/conversation';
-import { Loader } from '@aery/ui/components/loader';
-import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
+} from '@aery/ui/components/ai-elements/conversation.tsx';
+import { Loader } from '@aery/ui/components/loader.tsx';
+import type { PromptInputHandle } from '@aery/ui/components/prompt-input.tsx';
 import type { InferUITool } from 'ai';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -30,15 +30,11 @@ export function NewProfileChatContainer() {
   const [inputValue, setInputValue] = useState('');
   const navigate = useNavigate();
 
-  const { messages, sendMessage, addToolResult, status, ready, onStart } =
-    useProfileChat({});
+  const { messages, sendMessage, addToolResult, status, ready, onStart } = useProfileChat({});
 
-  const startResearchMutation = useMutation(
-    api.businessProfiles.mutations.startBusinessProfiling
-  );
+  const startResearchMutation = useMutation(api.businessProfiles.mutations.startBusinessProfiling);
 
-  const [trackedJobId, setTrackedJobId] =
-    useState<Id<'_scheduled_functions'> | null>(null);
+  const [trackedJobId, setTrackedJobId] = useState<Id<'_scheduled_functions'> | null>(null);
 
   const jobStatus = useQuery(
     api.utils.scheduled_functions.getScheduledFunctionStatus,
@@ -69,17 +65,16 @@ export function NewProfileChatContainer() {
 
   const resetInput = useCallback(() => setInputValue(''), []);
 
-  const currentMultipleChoiceTool = useMemo(() => {
-    return getCurrentMultipleChoiceTool(messages);
-  }, [messages]);
+  const currentMultipleChoiceTool = useMemo(
+    () => getCurrentMultipleChoiceTool(messages),
+    [messages]
+  );
 
   const handleSubmit = useCallback(async () => {
     if (inputValue.trim() === '') return;
 
     if (
-      !shouldAllowSubmit({ messages, input: inputValue }, [
-        ruleBlockSubmitWhenUrlValidatorOpen,
-      ]).ok
+      !shouldAllowSubmit({ messages, input: inputValue }, [ruleBlockSubmitWhenUrlValidatorOpen]).ok
     )
       return;
 
@@ -103,14 +98,7 @@ export function NewProfileChatContainer() {
 
     await sendMessage({ text: inputValue });
     resetInput();
-  }, [
-    messages,
-    inputValue,
-    sendMessage,
-    addToolResult,
-    resetInput,
-    currentMultipleChoiceTool,
-  ]);
+  }, [messages, inputValue, sendMessage, addToolResult, resetInput, currentMultipleChoiceTool]);
 
   const inputDisabled = useMemo(
     () =>
@@ -158,7 +146,7 @@ export function NewProfileChatContainer() {
       if (jobId === trackedJobId) {
         return jobStatus;
       }
-      return undefined;
+      return;
     },
     [trackedJobId, jobStatus]
   );
@@ -171,39 +159,37 @@ export function NewProfileChatContainer() {
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
         <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6 lg:px-8">
-          <>
-            {messages.map(message => (
-              <div key={message.id}>
-                {renderMessage(message, {
-                  assistantLogoSrc: '/aery_logo.webp',
-                  onUrlCheck,
-                  onNoUrl: (toolCallId: string) => {
-                    addToolResult({
-                      tool: 'urlValidatorTool',
-                      toolCallId,
-                      output: {
-                        hasUrl: false,
-                        normalizedUrl: null,
-                        reason: 'no_url',
-                      },
-                    });
-                    resetInput();
-                  },
-                  onStartResearch,
-                  onGoToNewProfile,
-                  getJobStatus,
-                  addToolResult,
-                })}
-              </div>
-            ))}
-            {status === 'submitted' && (
-              <AssistantMessage
-                messageContentClassName="mt-1"
-                message={<Loader variant="loading-dots" text="Thinking" />}
-                assistantLogoSrc="/aery_logo.webp"
-              />
-            )}
-          </>
+          {messages.map(message => (
+            <div key={message.id}>
+              {renderMessage(message, {
+                assistantLogoSrc: '/aery_logo.webp',
+                onUrlCheck,
+                onNoUrl: (toolCallId: string) => {
+                  addToolResult({
+                    tool: 'urlValidatorTool',
+                    toolCallId,
+                    output: {
+                      hasUrl: false,
+                      normalizedUrl: null,
+                      reason: 'no_url',
+                    },
+                  });
+                  resetInput();
+                },
+                onStartResearch,
+                onGoToNewProfile,
+                getJobStatus,
+                addToolResult,
+              })}
+            </div>
+          ))}
+          {status === 'submitted' && (
+            <AssistantMessage
+              messageContentClassName="mt-1"
+              message={<Loader variant="loading-dots" text="Thinking" />}
+              assistantLogoSrc="/aery_logo.webp"
+            />
+          )}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>

@@ -9,9 +9,7 @@ export const getChatInfo = query({
   args: {
     chatId: v.id('quizEditChats'),
   },
-  handler: async (ctx, args) => {
-    return await requireOwnerOrAdminForQuizEditChat(ctx, args.chatId);
-  },
+  handler: async (ctx, args) => await requireOwnerOrAdminForQuizEditChat(ctx, args.chatId),
 });
 
 export const getMessagesForChat = query({

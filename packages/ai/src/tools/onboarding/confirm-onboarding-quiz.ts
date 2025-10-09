@@ -1,10 +1,4 @@
-import {
-  tool,
-  type UIDataTypes,
-  type UIMessage,
-  type UIMessagePart,
-  type UITools,
-} from 'ai';
+import { tool, type UIDataTypes, type UIMessage, type UIMessagePart, type UITools } from 'ai';
 import { z } from 'zod';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
 
@@ -21,22 +15,18 @@ export const confirmOnboardingQuizTool = tool({
       ),
     specialRequests: z
       .string()
-      .describe(
-        'Any special requests the user has made for the quiz generation.'
-      ),
+      .describe('Any special requests the user has made for the quiz generation.'),
   }),
   outputSchema: z.object({
     confirmed: z.boolean(),
   }),
 });
 
-export const isConfirmOnboardingQuizPart = (
-  part: UIMessagePart<UIDataTypes, UITools>
-) =>
-  isCustomToolPart<
-    typeof confirmOnboardingQuizToolName,
-    typeof confirmOnboardingQuizTool
-  >(part, confirmOnboardingQuizToolName);
+export const isConfirmOnboardingQuizPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
+  isCustomToolPart<typeof confirmOnboardingQuizToolName, typeof confirmOnboardingQuizTool>(
+    part,
+    confirmOnboardingQuizToolName
+  );
 
 export const getCurrentConfirmOnboardingQuizPart = <
   Message extends UIMessage<unknown, UIDataTypes, UITools>,
@@ -44,6 +34,6 @@ export const getCurrentConfirmOnboardingQuizPart = <
   messages: Message[]
 ) => {
   const lastAssistant = getLastAssistant(messages);
-  if (!lastAssistant) return undefined;
+  if (!lastAssistant) return;
   return lastAssistant.parts.find(p => isConfirmOnboardingQuizPart(p));
 };

@@ -20,8 +20,7 @@ export function renderUserMessage<TOOLS extends UITools>(
     switch (part.type) {
       case 'text': {
         const text =
-          'text' in part &&
-          typeof (part as { text?: unknown }).text === 'string'
+          'text' in part && typeof (part as { text?: unknown }).text === 'string'
             ? (part as { text: string }).text
             : '';
         if (!text) return null;
@@ -31,8 +30,7 @@ export function renderUserMessage<TOOLS extends UITools>(
             message={text}
             messageClassName={options?.messageClassName}
             messageContentClassName={
-              options?.userMessageContentClassName ??
-              options?.messageContentClassName
+              options?.userMessageContentClassName ?? options?.messageContentClassName
             }
           />
         );

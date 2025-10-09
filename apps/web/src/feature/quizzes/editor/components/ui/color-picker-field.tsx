@@ -1,10 +1,6 @@
-import { Input } from '@aery/ui/components/input';
-import { Label } from '@aery/ui/components/label';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@aery/ui/components/popover';
+import { Input } from '@aery/ui/components/input.tsx';
+import { Label } from '@aery/ui/components/label.tsx';
+import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover.tsx';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 
@@ -25,29 +21,21 @@ function isValidHex(input: string): boolean {
   return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(input);
 }
 
-export function ColorPickerField({
-  label,
-  value,
-  onChange,
-  placeholder,
-}: ColorPickerFieldProps) {
+export function ColorPickerField({ label, value, onChange, placeholder }: ColorPickerFieldProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
-  const previewColor = useMemo(
-    () => (isValidHex(draft) ? draft : '#000000'),
-    [draft]
-  );
+  const previewColor = useMemo(() => (isValidHex(draft) ? draft : '#000000'), [draft]);
 
   return (
     <div>
-      <Label htmlFor={id} className="mb-1 block text-[12px]">
+      <Label for={id} className="mb-1 block text-[12px]">
         {label}
       </Label>
       <div className="flex items-center gap-2">
         <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
+          <PopoverTrigger asChild={true}>
             <button
               type="button"
               aria-label={`${label} color`}

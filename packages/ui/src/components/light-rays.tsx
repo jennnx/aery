@@ -56,39 +56,29 @@ const createRays = (count: number, cycle: number): LightRay[] => {
   });
 };
 
-const Ray = ({
-  left,
-  rotate,
-  width,
-  swing,
-  delay,
-  duration,
-  intensity,
-}: LightRay) => {
-  return (
-    <motion.div
-      className="pointer-events-none absolute -top-[12%] left-[var(--ray-left)] h-[var(--light-rays-length)] w-[var(--ray-width)] origin-top -translate-x-1/2 rounded-full bg-gradient-to-b from-[color-mix(in_srgb,var(--light-rays-color)_70%,transparent)] to-transparent opacity-0 mix-blend-screen blur-[var(--light-rays-blur)]"
-      style={
-        {
-          '--ray-left': `${left}%`,
-          '--ray-width': `${width}px`,
-        } as CSSProperties
-      }
-      initial={{ rotate: rotate }}
-      animate={{
-        opacity: [0, intensity, 0],
-        rotate: [rotate - swing, rotate + swing, rotate - swing],
-      }}
-      transition={{
-        duration: duration,
-        repeat: Infinity,
-        ease: 'easeInOut',
-        delay: delay,
-        repeatDelay: duration * 0.1,
-      }}
-    />
-  );
-};
+const Ray = ({ left, rotate, width, swing, delay, duration, intensity }: LightRay) => (
+  <motion.div
+    className="pointer-events-none absolute -top-[12%] left-[var(--ray-left)] h-[var(--light-rays-length)] w-[var(--ray-width)] origin-top -translate-x-1/2 rounded-full bg-gradient-to-b from-[color-mix(in_srgb,var(--light-rays-color)_70%,transparent)] to-transparent opacity-0 mix-blend-screen blur-[var(--light-rays-blur)]"
+    style={
+      {
+        '--ray-left': `${left}%`,
+        '--ray-width': `${width}px`,
+      } as CSSProperties
+    }
+    initial={{ rotate }}
+    animate={{
+      opacity: [0, intensity, 0],
+      rotate: [rotate - swing, rotate + swing, rotate - swing],
+    }}
+    transition={{
+      duration,
+      repeat: Number.POSITIVE_INFINITY,
+      ease: 'easeInOut',
+      delay,
+      repeatDelay: duration * 0.1,
+    }}
+  />
+);
 
 export const LightRays = forwardRef<HTMLDivElement, LightRaysProps>(
   (
@@ -130,7 +120,7 @@ export const LightRays = forwardRef<HTMLDivElement, LightRaysProps>(
       >
         <div className="absolute inset-0 overflow-hidden">
           <div
-            aria-hidden
+            aria-hidden={true}
             className="absolute inset-0 opacity-60"
             style={
               {
@@ -140,7 +130,7 @@ export const LightRays = forwardRef<HTMLDivElement, LightRaysProps>(
             }
           />
           <div
-            aria-hidden
+            aria-hidden={true}
             className="absolute inset-0 opacity-60"
             style={
               {

@@ -6,10 +6,7 @@ import { internal } from '../_generated/api';
 import { action, internalAction } from '../_generated/server';
 import { ai, tools } from '../lib/ai';
 import type { Categories } from './prompts';
-import {
-  buildBusinessProfilePrompt,
-  summarizeBusinessResearchPrompt,
-} from './prompts';
+import { buildBusinessProfilePrompt, summarizeBusinessResearchPrompt } from './prompts';
 
 // Internal scheduled action to perform business profiling via LLM.
 export const runBusinessProfiling = internalAction({
@@ -65,32 +62,24 @@ export const runBusinessProfiling = internalAction({
 
     if (args.overwriteExisting) {
       if (!args.businessProfileId) {
-        throw new Error(
-          'businessProfileId must be provided when overwriteExisting is true'
-        );
+        throw new Error('businessProfileId must be provided when overwriteExisting is true');
       }
-      await ctx.runMutation(
-        internal.businessProfiles.mutations.saveBusinessResearchAndSummary,
-        {
-          userId: args.userId,
-          businessProfileId: args.businessProfileId,
-          name: args.name,
-          websiteUrl: args.websiteUrl,
-          research: researchResult,
-          summary,
-        }
-      );
+      await ctx.runMutation(internal.businessProfiles.mutations.saveBusinessResearchAndSummary, {
+        userId: args.userId,
+        businessProfileId: args.businessProfileId,
+        name: args.name,
+        websiteUrl: args.websiteUrl,
+        research: researchResult,
+        summary,
+      });
     } else {
-      await ctx.runMutation(
-        internal.businessProfiles.mutations.saveProfileFromResearch,
-        {
-          userId: args.userId,
-          name: args.name,
-          websiteUrl: args.websiteUrl,
-          research: researchResult,
-          summary,
-        }
-      );
+      await ctx.runMutation(internal.businessProfiles.mutations.saveProfileFromResearch, {
+        userId: args.userId,
+        name: args.name,
+        websiteUrl: args.websiteUrl,
+        research: researchResult,
+        summary,
+      });
     }
     return null;
   },

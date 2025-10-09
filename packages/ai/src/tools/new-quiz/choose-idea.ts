@@ -29,17 +29,10 @@ export const chooseIdeaTool = tool({
  * Type representing a single quiz idea from the chooseIdea tool.
  * Derived directly from the AI SDK tool definition to ensure type safety.
  */
-export type ChooseIdeaItem = InferUITool<
-  typeof chooseIdeaTool
->['input']['ideas'][number];
+export type ChooseIdeaItem = InferUITool<typeof chooseIdeaTool>['input']['ideas'][number];
 
-export const isChooseIdeaToolPart = (
-  part: UIMessagePart<UIDataTypes, UITools>
-) =>
-  isCustomToolPart<'chooseIdea', typeof chooseIdeaTool>(
-    part,
-    chooseIdeaToolName
-  );
+export const isChooseIdeaToolPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
+  isCustomToolPart<'chooseIdea', typeof chooseIdeaTool>(part, chooseIdeaToolName);
 
 export const getCurrentChooseIdeaToolPart = <
   Message extends UIMessage<unknown, UIDataTypes, UITools>,
@@ -47,6 +40,6 @@ export const getCurrentChooseIdeaToolPart = <
   messages: Message[]
 ) => {
   const lastAssistant = getLastAssistant(messages);
-  if (!lastAssistant) return undefined;
+  if (!lastAssistant) return;
   return lastAssistant.parts.find(p => isChooseIdeaToolPart(p));
 };

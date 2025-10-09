@@ -1,5 +1,5 @@
-import { Button } from '@aery/ui/components/button';
-import { ButtonGroup } from '@aery/ui/components/button-group';
+import { Button } from '@aery/ui/components/button.tsx';
+import { ButtonGroup } from '@aery/ui/components/button-group.tsx';
 
 import {
   DASHBOARD_DATE_RANGE_OPTIONS,
@@ -12,10 +12,7 @@ type DashboardDateRangeSelectProps = {
   onValueChange: (value: DashboardDateRangeValue) => void;
 };
 
-export function DashboardDateRangeSelect({
-  value,
-  onValueChange,
-}: DashboardDateRangeSelectProps) {
+export function DashboardDateRangeSelect({ value, onValueChange }: DashboardDateRangeSelectProps) {
   return (
     <ButtonGroup aria-label="Dashboard date range">
       {DASHBOARD_DATE_RANGE_OPTIONS.map(option => {

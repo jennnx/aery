@@ -1,6 +1,13 @@
 import { api } from '../../_generated/api';
 import type { Id } from '../../_generated/dataModel';
 import type { MutationCtx } from '../../_generated/server';
+import {
+  buildQuestionPageContextBlock,
+  buildQuestionUIOverviewBlock,
+  buildWelcomePageContextBlock,
+  buildWelcomeUIOverviewBlock,
+  pageEditSystemPrompt,
+} from './prompts';
 
 export type QuizEditorContext = {
   businessSummary: string;
@@ -11,10 +18,9 @@ export async function buildQuizEditorContext(
   ctx: MutationCtx,
   args: { businessProfileId: Id<'businessProfiles'>; quizId: Id<'quizzes'> }
 ): Promise<QuizEditorContext> {
-  const businessProfile = await ctx.runQuery(
-    api.businessProfiles.queries.getBusinessProfileById,
-    { businessProfileId: args.businessProfileId }
-  );
+  const businessProfile = await ctx.runQuery(api.businessProfiles.queries.getBusinessProfileById, {
+    businessProfileId: args.businessProfileId,
+  });
   const quizSummary = await ctx.runQuery(api.quizzes.queries.getQuizSummary, {
     quizId: args.quizId,
   });
@@ -32,28 +38,206 @@ ${quizSummary.questions
   return { businessSummary, quizSummaryTemplate };
 }
 
-export const createSystemMessage = (prompt: string) => {
-  return {
-    role: 'system' as const,
-    parts: [
-      {
-        type: 'text',
-        text: prompt,
-      },
-    ],
-  };
+export const createSystemMessage = (prompt: string) => ({
+  role: 'system' as const,
+  parts: [
+    {
+      type: 'text',
+      text: prompt,
+    },
+  ],
+});
+
+export const createUserMessage = (prompt: string) => ({
+  role: 'user' as const,
+  parts: [{ type: 'text', text: prompt }],
+});
+
+export const createAssistantPlaceholderMessage = () => ({
+  role: 'assistant' as const,
+  parts: [{ type: 'text', text: 'Thinking...' }],
+});
+
+// -------------------
+// Page-edit helpers
+// -------------------
+
+export type QuizSummaryLite = {
+  title: string;
+  purpose: string;
+  numQuestions: number;
+  questions: Array<{ index: number; prompt: string }>;
 };
 
-export const createUserMessage = (prompt: string) => {
-  return {
-    role: 'user' as const,
-    parts: [{ type: 'text', text: prompt }],
-  };
-};
+export async function loadQuizSummaryLite(
+  ctx: MutationCtx,
+  quizId: Id<'quizzes'>
+): Promise<QuizSummaryLite> {
+  const summary = await ctx.runQuery(api.quizzes.queries.getQuizSummary, {
+    quizId,
+  });
+  return summary as unknown as QuizSummaryLite;
+}
 
-export const createAssistantPlaceholderMessage = () => {
+export async function loadBusinessSummary(
+  ctx: MutationCtx,
+  businessProfileId: Id<'businessProfiles'>
+): Promise<string> {
+  const profile: { summary?: string } | null = await ctx.runQuery(
+    api.businessProfiles.queries.getBusinessProfileById,
+    { businessProfileId }
+  );
+  return profile?.summary ?? '';
+}
+
+export async function loadDraftForContext(
+  ctx: MutationCtx,
+  quizId: Id<'quizzes'>
+): Promise<any | null> {
+  return await ctx.runQuery(api.quizzes.queries.getDraft, { quizId });
+}
+
+export function getQuestionById(draft: any, questionId: string): any | null {
+  const list: Array<any> = Array.isArray(draft?.payload?.Q) ? (draft.payload.Q as Array<any>) : [];
+  return list.find(q => q?.id === questionId) ?? null;
+}
+
+export function getWelcomeConfigFromDraft(draft: any): {
+  title?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+} {
+  const welcome = (draft?.payload as any)?.C?.welcome ?? {};
   return {
-    role: 'assistant' as const,
-    parts: [{ type: 'text', text: 'Thinking...' }],
+    title: typeof welcome.title === 'string' ? welcome.title : undefined,
+    subtitle: typeof welcome.subtitle === 'string' ? welcome.subtitle : undefined,
+    ctaLabel: typeof welcome.ctaLabel === 'string' ? welcome.ctaLabel : undefined,
   };
-};
+}
+
+export type FieldEditQuestionContextLite = {
+  prompt?: string;
+  hintText?: string;
+  optionLabels?: string[];
+} | null;
+
+export async function maybeLoadFieldEditQuestionContext(
+  ctx: MutationCtx,
+  quizId: Id<'quizzes'>,
+  target: { kind: 'question' | 'option'; questionId: string }
+): Promise<FieldEditQuestionContextLite> {
+  const draft = await loadDraftForContext(ctx, quizId);
+  const q = getQuestionById(draft, target.questionId);
+  if (!q) return null;
+  const optionLabels: string[] | undefined = Array.isArray(q.options)
+    ? q.options.map((o: { label?: string }) => o?.label ?? '').filter(Boolean)
+    : undefined;
+  return {
+    prompt: q.prompt ?? undefined,
+    hintText: q.hintText ?? undefined,
+    optionLabels,
+  };
+}
+
+// -------------------
+// Page edit composition helpers
+// -------------------
+
+export async function buildQuestionPageContextFromDraft(
+  ctx: MutationCtx,
+  quizId: Id<'quizzes'>,
+  questionId: string
+): Promise<string> {
+  const draft = await loadDraftForContext(ctx, quizId);
+  const q = getQuestionById(draft, questionId);
+  if (!q) return '';
+  const options = Array.isArray(q.options)
+    ? q.options.map((o: { label?: string }, i: number) => ({
+        index: i,
+        label: o?.label ?? '',
+      }))
+    : [];
+  return buildQuestionPageContextBlock({
+    questionId,
+    type: q.type,
+    prompt: q.prompt ?? undefined,
+    hintText: q.hintText ?? undefined,
+    required: !!q.required,
+    allowCustomInput: q.allowCustomInput ?? undefined,
+    options,
+    multi:
+      q.type === 'multi'
+        ? {
+            minSelections: q.validation?.minSelections,
+            maxSelections: q.validation?.maxSelections,
+          }
+        : undefined,
+    likert:
+      q.type === 'likert'
+        ? {
+            min: q.validation?.min,
+            max: q.validation?.max,
+            leftLabel: q.leftLabel,
+            rightLabel: q.rightLabel,
+          }
+        : undefined,
+    text:
+      q.type === 'text'
+        ? {
+            minLength: q.validation?.minLength,
+            maxLength: q.validation?.maxLength,
+          }
+        : undefined,
+    number:
+      q.type === 'number'
+        ? {
+            minValue: q.validation?.minValue,
+            maxValue: q.validation?.maxValue,
+            integer: q.validation?.integer,
+          }
+        : undefined,
+  });
+}
+
+export async function buildWelcomePageContextFromDraft(
+  ctx: MutationCtx,
+  quizId: Id<'quizzes'>
+): Promise<string> {
+  const draft = await loadDraftForContext(ctx, quizId);
+  const welcome = getWelcomeConfigFromDraft(draft);
+  return buildWelcomePageContextBlock({
+    title: welcome?.title ?? undefined,
+    subtitle: welcome?.subtitle ?? undefined,
+    ctaLabel: welcome?.ctaLabel ?? undefined,
+  });
+}
+
+export function selectPageEditUIBlock(kind: 'question' | 'welcome'): string {
+  return kind === 'question' ? buildQuestionUIOverviewBlock() : buildWelcomeUIOverviewBlock();
+}
+
+export function selectPageEditSystem(kind: 'question' | 'welcome'): string {
+  return pageEditSystemPrompt({ scope: kind });
+}
+
+export function composePageEditPrompt(params: {
+  overviewBlock: string;
+  outlineBlock: string;
+  uiBlock: string;
+  businessBlock?: string;
+  pageContextBlock: string;
+  instruction: string;
+}): string {
+  const business = params.businessBlock ?? '';
+  return `
+${params.overviewBlock}
+${params.outlineBlock}
+${params.uiBlock}
+${business}
+
+${params.pageContextBlock}
+
+<instruction>
+${params.instruction}
+</instruction>`;
+}

@@ -1,17 +1,7 @@
 import type { CustomField, QuizDraftPayload } from '@aery/types';
-import type {
-  SliceSet,
-  SliceStoreBase,
-} from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
-import {
-  mutateDraft,
-  uniqueArray,
-} from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
-import {
-  getLeadConfig,
-  type LeadConfig,
-  type LeadFields,
-} from '@/lib/quiz-lead-utils';
+import type { SliceSet, SliceStoreBase } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import { mutateDraft, uniqueArray } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import { getLeadConfig, type LeadConfig, type LeadFields } from '@/lib/quiz-lead-utils';
 
 export type LeadSliceActions = {
   setLeadFields: (fields: LeadFields) => void;
@@ -26,17 +16,13 @@ export const createLeadSlice = <TState extends SliceStoreBase>(
   set: SliceSet<TState>
 ): LeadSliceActions => {
   const updateLead = (
-    updater:
-      | Partial<LeadConfig>
-      | ((prev: LeadConfig) => Partial<LeadConfig> | LeadConfig)
+    updater: Partial<LeadConfig> | ((prev: LeadConfig) => Partial<LeadConfig> | LeadConfig)
   ): void => {
-    mutateDraft(set, (state, draft) => {
+    mutateDraft(set, (_state, draft) => {
       const prev = getLeadConfig(draft);
       const patch =
         typeof updater === 'function'
-          ? (updater as (p: LeadConfig) => Partial<LeadConfig> | LeadConfig)(
-              prev
-            )
+          ? (updater as (p: LeadConfig) => Partial<LeadConfig> | LeadConfig)(prev)
           : updater;
       const next: LeadConfig = { ...prev, ...patch };
       draft.C = { ...(draft.C ?? {}), lead: next } as QuizDraftPayload['C'];

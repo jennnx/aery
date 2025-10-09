@@ -37,9 +37,8 @@ export const processImageVariants = action({
     // Process based on role
     if (role === 'single') {
       return await processSingleImage(ctx, buffer);
-    } else {
-      return await processGridImage(ctx, buffer);
     }
+    return await processGridImage(ctx, buffer);
   },
 });
 
@@ -93,7 +92,7 @@ async function processSingleImage(
   const mediumUrl = await ctx.storage.getUrl(mediumId);
   const largeUrl = await ctx.storage.getUrl(largeId);
 
-  if (!mediumUrl || !largeUrl) {
+  if (!(mediumUrl && largeUrl)) {
     throw new Error('Failed to get URLs for processed images');
   }
 
@@ -152,7 +151,7 @@ async function processGridImage(
   const mediumUrl = await ctx.storage.getUrl(mediumId);
   const largeUrl = await ctx.storage.getUrl(largeId);
 
-  if (!mediumUrl || !largeUrl) {
+  if (!(mediumUrl && largeUrl)) {
     throw new Error('Failed to get URLs for processed images');
   }
 

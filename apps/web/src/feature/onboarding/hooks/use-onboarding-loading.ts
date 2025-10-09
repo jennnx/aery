@@ -52,10 +52,7 @@ type OnboardingAction =
   | { type: 'SHOW_DIALOG' }
   | { type: 'HIDE_DIALOG' };
 
-function onboardingReducer(
-  state: OnboardingState,
-  action: OnboardingAction
-): OnboardingState {
+function onboardingReducer(state: OnboardingState, action: OnboardingAction): OnboardingState {
   switch (action.type) {
     case 'RESET':
       return { phase: 'idle' };
@@ -130,21 +127,18 @@ export function useOnboardingLoading({
 
   const isMountedRef = useRef(true);
 
-  const startOnboardingQuiz = useMutation(
-    api.onboarding.mutations.startOnboardingQuiz
-  );
-  const markOnboardingComplete = useMutation(
-    api.users.mutations.completeOnboarding
-  );
+  const startOnboardingQuiz = useMutation(api.onboarding.mutations.startOnboardingQuiz);
+  const markOnboardingComplete = useMutation(api.users.mutations.completeOnboarding);
 
   // ============================================================================
   // LIFECYCLE: Track component unmount
   // ============================================================================
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       isMountedRef.current = false;
-    };
-  }, []);
+    },
+    []
+  );
 
   // ============================================================================
   // STEP 1: Poll research job status and transition when complete
@@ -166,7 +160,7 @@ export function useOnboardingLoading({
   // ============================================================================
   useEffect(() => {
     if (state.phase !== 'launching-quiz') return;
-    if (!payload || !activeBusinessProfileId) return;
+    if (!(payload && activeBusinessProfileId)) return;
 
     let cancelled = false;
 
@@ -182,10 +176,7 @@ export function useOnboardingLoading({
       } catch (error) {
         console.error('startOnboardingQuiz failed', error);
         if (cancelled) return;
-        const message =
-          error instanceof Error
-            ? error.message
-            : String(error ?? 'Unknown error');
+        const message = error instanceof Error ? error.message : String(error ?? 'Unknown error');
         dispatch({ type: 'QUIZ_LAUNCH_FAILED', error: message });
       }
     };
@@ -217,8 +208,7 @@ export function useOnboardingLoading({
   // ============================================================================
   // STEP 4: Mark onboarding complete when in marking-complete phase
   // ============================================================================
-  const markingCompleteQuizId =
-    state.phase === 'marking-complete' ? state.quizId : null;
+  const markingCompleteQuizId = state.phase === 'marking-complete' ? state.quizId : null;
 
   useEffect(() => {
     if (state.phase !== 'marking-complete' || !markingCompleteQuizId) return;
@@ -238,10 +228,7 @@ export function useOnboardingLoading({
       } catch (error) {
         console.error('completeOnboarding failed', error);
         if (cancelled) return;
-        const message =
-          error instanceof Error
-            ? error.message
-            : String(error ?? 'Unknown error');
+        const message = error instanceof Error ? error.message : String(error ?? 'Unknown error');
         dispatch({ type: 'COMPLETION_FAILED', error: message });
       }
     };
@@ -258,17 +245,15 @@ export function useOnboardingLoading({
   // ============================================================================
 
   // Compute research display state
-  const researchDisplayState: TaskDisplayState = !payload
-    ? 'idle'
-    : state.phase === 'idle' || state.phase === 'researching'
+  const researchDisplayState: TaskDisplayState = payload
+    ? state.phase === 'idle' || state.phase === 'researching'
       ? researchJobDisplayState
-      : 'complete';
+      : 'complete'
+    : 'idle';
 
   // Compute quiz display state
   const computedQuizDisplayState: TaskDisplayState =
-    state.phase === 'idle' ||
-    state.phase === 'researching' ||
-    state.phase === 'launching-quiz'
+    state.phase === 'idle' || state.phase === 'researching' || state.phase === 'launching-quiz'
       ? 'idle'
       : state.phase === 'generating-quiz'
         ? quizDisplayState
@@ -276,8 +261,7 @@ export function useOnboardingLoading({
 
   const hasError = state.phase === 'error';
 
-  const completionVisible =
-    state.phase === 'complete' ? state.dialogVisible : false;
+  const completionVisible = state.phase === 'complete' ? state.dialogVisible : false;
 
   const returnQuizId =
     state.phase === 'generating-quiz' ||

@@ -14,14 +14,10 @@ export const getResearchPack = internalAction({
       value: args.businessSummary,
     });
 
-    const researchPack = await ctx.vectorSearch(
-      'researchPacks',
-      'by_embedding',
-      {
-        vector: embedding,
-        limit: 1,
-      }
-    );
+    const researchPack = await ctx.vectorSearch('researchPacks', 'by_embedding', {
+      vector: embedding,
+      limit: 1,
+    });
 
     if (!researchPack[0]) {
       return null;
@@ -31,12 +27,9 @@ export const getResearchPack = internalAction({
       return null;
     }
 
-    const pack = await ctx.runQuery(
-      internal.researchPacks.queries.getResearchPackById,
-      {
-        id: researchPack[0]._id,
-      }
-    );
+    const pack = await ctx.runQuery(internal.researchPacks.queries.getResearchPackById, {
+      id: researchPack[0]._id,
+    });
 
     if (!pack?.report) {
       return null;

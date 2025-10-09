@@ -1,0 +1,47 @@
+'use node';
+
+import { z } from 'zod';
+
+/**
+ * Environment variable schema for Convex backend.
+ *
+ * All environment variables used in the backend should be defined here
+ * to ensure type safety and proper validation.
+ */
+const envSchema = z.object({
+  // Stripe configuration
+  STRIPE_SECRET_KEY: z.string().min(1, 'STRIPE_SECRET_KEY is required'),
+  STRIPE_WEBHOOK_SECRET: z.string().min(1, 'STRIPE_WEBHOOK_SECRET is required'),
+
+  // Stripe pricing IDs
+  STRIPE_PRICE_LAUNCH_MONTH: z.string().min(1, 'STRIPE_PRICE_LAUNCH_MONTH is required'),
+  STRIPE_PRICE_LAUNCH_YEAR: z.string().min(1, 'STRIPE_PRICE_LAUNCH_YEAR is required'),
+  STRIPE_PRICE_PRO_MONTH: z.string().min(1, 'STRIPE_PRICE_PRO_MONTH is required'),
+  STRIPE_PRICE_PRO_YEAR: z.string().min(1, 'STRIPE_PRICE_PRO_YEAR is required'),
+  STRIPE_PRICE_SCALE_MONTH: z.string().min(1, 'STRIPE_PRICE_SCALE_MONTH is required'),
+  STRIPE_PRICE_SCALE_YEAR: z.string().min(1, 'STRIPE_PRICE_SCALE_YEAR is required'),
+
+  // Stripe coupons
+  PRO_FIFTY_OFF_COUPON: z.string().min(1, 'PRO_FIFTY_OFF_COUPON is required'),
+
+  // AI API keys
+  OPENROUTER_API_KEY: z.string().min(1, 'OPENROUTER_API_KEY is required'),
+  EXA_API_KEY: z.string().min(1, 'EXA_API_KEY is required'),
+  OPENAI_API_KEY: z.string().min(1, 'OPENAI_API_KEY is required'),
+
+  // Application configuration
+  CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
+
+  // Admin configuration
+  ADMIN_EMAILS: z.string().default(''),
+});
+
+/**
+ * Validated and typed environment variables.
+ *
+ * Use this instead of accessing process.env directly.
+ * This ensures all required variables are present and properly typed.
+ */
+export const env = envSchema.parse(process.env);
+
+export type Env = z.infer<typeof envSchema>;

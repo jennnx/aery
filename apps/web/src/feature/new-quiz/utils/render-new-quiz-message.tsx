@@ -2,18 +2,12 @@ import type { ChooseIdeaItem } from '@aery/ai';
 import type { AssistantStartIdeationRenderOptions } from '@aery/ai/ui';
 import { renderMessage } from '@aery/ai/ui';
 import type { NewQuizIdeaMessage } from '../hooks/use-create-new-quiz-idea-chat';
-import { renderAssistantConfirmCreateQuizPart } from './message-renderers/assistant/render-assistant-confirm-create-quiz';
+import { renderAssistantConfirmCreateQuizPart } from './message-renderers/assistant/render-assistant-confirm-create-quiz.tsx';
 
-export type NewQuizRenderOptions = Pick<
-  AssistantStartIdeationRenderOptions,
-  'onStartIdeation'
-> & {
+export type NewQuizRenderOptions = Pick<AssistantStartIdeationRenderOptions, 'onStartIdeation'> & {
   assistantLogoSrc?: string;
   messageContentClassName?: string;
-  onMultipleChoiceSelect?: (args: {
-    toolCallId: string;
-    optionLabel: string;
-  }) => void;
+  onMultipleChoiceSelect?: (args: { toolCallId: string; optionLabel: string }) => void;
   researchStarted?: boolean;
   onChooseIdea?: (args: { toolCallId: string; idea: ChooseIdeaItem }) => void;
 };
@@ -31,9 +25,7 @@ export function renderNewQuizMessage(
   }
 ) {
   const parts = message.parts ?? [];
-  const confirmParts = parts.filter(
-    part => part.type === 'tool-confirmCreateQuiz'
-  );
+  const confirmParts = parts.filter(part => part.type === 'tool-confirmCreateQuiz');
 
   if (confirmParts.length === 0) {
     return renderMessage(message, {
@@ -46,9 +38,7 @@ export function renderNewQuizMessage(
     });
   }
 
-  const otherParts = parts.filter(
-    part => part.type !== 'tool-confirmCreateQuiz'
-  );
+  const otherParts = parts.filter(part => part.type !== 'tool-confirmCreateQuiz');
 
   const baseNode =
     otherParts.length > 0

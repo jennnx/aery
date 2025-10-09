@@ -1,5 +1,5 @@
 // prompts.ts
-import { businessCategories } from '@aery/ai';
+import type { businessCategories } from '@aery/ai';
 import { aeryPrompt } from '../utils/aeryprompt';
 
 export type Categories = typeof businessCategories.options;

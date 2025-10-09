@@ -7,18 +7,12 @@ type ResultsItemProps = {
   onSelectResults: () => void;
 };
 
-export default function ResultsItem({
-  isCollapsed,
-  isResults,
-  onSelectResults,
-}: ResultsItemProps) {
+export default function ResultsItem({ isCollapsed, isResults, onSelectResults }: ResultsItemProps) {
   if (isCollapsed) {
     return (
       <motion.div
         className={`group relative mb-2 flex h-8 w-8 items-center justify-center rounded-md border ${
-          isResults
-            ? 'border-indigo-200 bg-indigo-50'
-            : 'border-gray-200 bg-white hover:bg-gray-50'
+          isResults ? 'border-indigo-200 bg-indigo-50' : 'border-gray-200 bg-white hover:bg-gray-50'
         }`}
         role="button"
         tabIndex={0}
@@ -32,7 +26,7 @@ export default function ResultsItem({
             if (!isResults) onSelectResults();
           }
         }}
-        layout
+        layout={true}
         initial={{ opacity: 0, y: 8, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -45,7 +39,9 @@ export default function ResultsItem({
 
   return (
     <motion.div
-      className={`group relative mb-2 flex items-center gap-2 rounded-lg border border-transparent bg-white p-3 transition-colors duration-200 ease-out hover:bg-gray-50`}
+      className={
+        'group relative mb-2 flex items-center gap-2 rounded-lg border border-transparent bg-white p-3 transition-colors duration-200 ease-out hover:bg-gray-50'
+      }
       role="button"
       tabIndex={0}
       onClick={() => {
@@ -57,7 +53,7 @@ export default function ResultsItem({
           if (!isResults) onSelectResults();
         }
       }}
-      layout
+      layout={true}
       initial={{ opacity: 0, y: 8, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8, scale: 0.98 }}

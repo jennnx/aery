@@ -1,5 +1,5 @@
 import type { Question } from '@aery/types';
-import { Badge } from '@aery/ui/components/badge';
+import { Badge } from '@aery/ui/components/badge.tsx';
 import { motion } from '@aery/ui/lib/motion';
 import { GripVertical } from 'lucide-react';
 import {
@@ -30,19 +30,17 @@ export default function QuestionItem({
     return (
       <motion.div
         className={`group relative mb-2 flex h-8 w-8 items-center justify-center rounded-md border ${
-          selected
-            ? 'border-blue-200 bg-blue-50'
-            : 'border-gray-200 bg-white hover:bg-gray-50'
+          selected ? 'border-blue-200 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50'
         } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
         role={isBuild ? 'button' : undefined}
         tabIndex={isBuild ? 0 : -1}
         aria-current={selected ? 'true' : undefined}
         title={question.prompt?.trim() || 'Untitled question'}
         onClick={() => {
-          if (!isBuild) {
-            onJumpToBuildQuestion();
-          } else {
+          if (isBuild) {
             onSelectQuestion();
+          } else {
+            onJumpToBuildQuestion();
           }
         }}
         onKeyDown={e => {
@@ -52,15 +50,13 @@ export default function QuestionItem({
             onSelectQuestion();
           }
         }}
-        layout
+        layout={true}
         initial={{ opacity: 0, y: 8, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -8, scale: 0.98 }}
         transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
       >
-        <span className="text-xs font-medium text-gray-700">
-          {questionNumber}
-        </span>
+        <span className="text-xs font-medium text-gray-700">{questionNumber}</span>
       </motion.div>
     );
   }
@@ -77,10 +73,10 @@ export default function QuestionItem({
       tabIndex={isBuild ? 0 : -1}
       aria-current={selected ? 'true' : undefined}
       onClick={() => {
-        if (!isBuild) {
-          onJumpToBuildQuestion();
-        } else {
+        if (isBuild) {
           onSelectQuestion();
+        } else {
+          onJumpToBuildQuestion();
         }
       }}
       onKeyDown={e => {
@@ -90,7 +86,7 @@ export default function QuestionItem({
           onSelectQuestion();
         }
       }}
-      layout
+      layout={true}
       initial={{ opacity: 0, y: 8, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -111,9 +107,7 @@ export default function QuestionItem({
       <GripVertical className="relative z-10 h-4 w-4 text-gray-400" />
       <div className="relative z-10 min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
-          <span className="text-xs font-medium text-gray-500">
-            Q{questionNumber}
-          </span>
+          <span className="text-xs font-medium text-gray-500">Q{questionNumber}</span>
           {!question.required && (
             <Badge variant="outline" className="text-xs">
               Optional

@@ -21,11 +21,7 @@ export const saveManualBusinessDetails = mutation({
   returns: v.object({ summary: v.union(v.string(), v.null()) }),
   handler: async (ctx, args): Promise<SaveManualBusinessDetailsResult> => {
     const user = await requireAuth(ctx);
-    await ensureBusinessProfileOwnedBy(
-      ctx,
-      args.businessProfileId,
-      user.workosUserId
-    );
+    await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
 
     const prompt = [
       'You are a senior marketing strategist summarizing a business for internal onboarding.',
@@ -93,9 +89,7 @@ export const startOnboardingQuiz = mutation({
     );
 
     if (!profile.summary) {
-      throw new Error(
-        'Business summary unavailable. Complete profiling first.'
-      );
+      throw new Error('Business summary unavailable. Complete profiling first.');
     }
 
     const research = profile.research ?? '';
@@ -109,15 +103,12 @@ export const startOnboardingQuiz = mutation({
     const title = `${profile.name} Quiz`;
     const purpose = `Auto-generated onboarding quiz for ${profile.name}`;
 
-    const quizId = (await ctx.runMutation(
-      api.quizzes.mutations.createMinimalQuiz,
-      {
-        businessProfileId: args.businessProfileId,
-        title,
-        purpose,
-        markUserOnboarded: false,
-      }
-    )) as Id<'quizzes'>;
+    const quizId = (await ctx.runMutation(api.quizzes.mutations.createMinimalQuiz, {
+      businessProfileId: args.businessProfileId,
+      title,
+      purpose,
+      markUserOnboarded: false,
+    })) as Id<'quizzes'>;
 
     const jobId = (await ctx.scheduler.runAfter(
       0,
@@ -134,9 +125,7 @@ export const startOnboardingQuiz = mutation({
 
     const me = await ctx.db
       .query('users')
-      .withIndex('by_workos_user_id', q =>
-        q.eq('workosUserId', user.workosUserId)
-      )
+      .withIndex('by_workos_user_id', q => q.eq('workosUserId', user.workosUserId))
       .first();
     if (me) {
       const existing = me.quizCreationJobIds ?? [];

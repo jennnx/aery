@@ -21,8 +21,7 @@ export default function ContactPage() {
           <h2>Press & partnerships</h2>
           <p>
             For media or partnership inquiries, email
-            <strong> hello@tryaery.com</strong> with the subject line “Press” or
-            “Partnerships”.
+            <strong> hello@tryaery.com</strong> with the subject line “Press” or “Partnerships”.
           </p>
         </div>
       </section>

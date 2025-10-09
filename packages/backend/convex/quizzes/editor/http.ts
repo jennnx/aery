@@ -14,10 +14,7 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const {
-    messages,
-    chatId,
-  }: { messages: EditorUIMessage[]; chatId: Id<'quizEditChats'> } =
+  const { messages, chatId }: { messages: EditorUIMessage[]; chatId: Id<'quizEditChats'> } =
     await request.json();
 
   // save user message first
@@ -27,10 +24,10 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
     return new Response('No user message', { status: 400 });
   }
 
-  const { id, ...messageWithoutId } = userMessage;
+  const { id: _unused_id_1, ...messageWithoutId } = userMessage;
 
   await ctx.runMutation(internal.quizzes.editor.mutations.insertMessage, {
-    chatId: chatId,
+    chatId,
     message: messageWithoutId,
   });
 
@@ -46,13 +43,10 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
       } satisfies OpenRouterProviderOptions,
     },
     onFinish: async output => {
-      await ctx.runMutation(
-        internal.quizzes.editor.mutations.updateChatTotalTokenCount,
-        {
-          chatId: chatId,
-          totalTokenCount: output.totalUsage.totalTokens ?? 0,
-        }
-      );
+      await ctx.runMutation(internal.quizzes.editor.mutations.updateChatTotalTokenCount, {
+        chatId,
+        totalTokenCount: output.totalUsage.totalTokens ?? 0,
+      });
     },
   }).toUIMessageStreamResponse<EditorUIMessage>({
     onFinish: async output => {
@@ -62,11 +56,11 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
         return;
       }
 
-      const { id, ...messageWithoutId } = latestMessage;
+      const { id: _unused_id_2, ...messageWithoutId } = latestMessage;
 
       // Save assistant message
       await ctx.runMutation(internal.quizzes.editor.mutations.insertMessage, {
-        chatId: chatId,
+        chatId,
         message: messageWithoutId,
       });
     },

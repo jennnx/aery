@@ -146,29 +146,20 @@ export const seedMockData = internalMutation({
 
         // Generate a timestamp within the past 30 days
         // Weight more recent dates higher
-        const daysAgo =
-          Math.pow(faker.number.float({ min: 0, max: 1 }), 1.5) * 30;
+        const daysAgo = faker.number.float({ min: 0, max: 1 }) ** 1.5 * 30;
         const createdAt = now - daysAgo * 24 * 60 * 60 * 1000;
 
         // Generate realistic quiz metrics
-        const startedAt =
-          createdAt - faker.number.int({ min: 1000 * 30, max: 1000 * 60 * 10 }); // Started 30s-10min before completion
+        const startedAt = createdAt - faker.number.int({ min: 1000 * 30, max: 1000 * 60 * 10 }); // Started 30s-10min before completion
         const completedAt = createdAt;
         const durationMs = completedAt - startedAt;
         const nQuestionsAnswered = faker.number.int({ min: 3, max: 8 });
 
         // Generate mock answers
-        const answers = Array.from(
-          { length: nQuestionsAnswered },
-          (_, idx) => ({
-            questionId: `q${idx + 1}`,
-            value: faker.helpers.arrayElement([
-              'Option A',
-              'Option B',
-              'Option C',
-            ]),
-          })
-        );
+        const answers = Array.from({ length: nQuestionsAnswered }, (_, idx) => ({
+          questionId: `q${idx + 1}`,
+          value: faker.helpers.arrayElement(['Option A', 'Option B', 'Option C']),
+        }));
 
         const answersHash = faker.string.alphanumeric(32);
 
@@ -213,9 +204,7 @@ export const seedMockData = internalMutation({
           const firstName = faker.person.firstName();
           const lastName = faker.person.lastName();
           const fullName = `${firstName} ${lastName}`;
-          const email = faker.internet
-            .email({ firstName, lastName })
-            .toLowerCase();
+          const email = faker.internet.email({ firstName, lastName }).toLowerCase();
 
           // 60% chance of marketing consent
           const marketingConsent = faker.datatype.boolean({ probability: 0.6 });
@@ -231,9 +220,7 @@ export const seedMockData = internalMutation({
             lastName,
             fullName,
             name: fullName,
-            phone: faker.datatype.boolean({ probability: 0.3 })
-              ? faker.phone.number()
-              : undefined,
+            phone: faker.datatype.boolean({ probability: 0.3 }) ? faker.phone.number() : undefined,
             address: faker.datatype.boolean({ probability: 0.2 })
               ? faker.location.streetAddress()
               : undefined,
@@ -357,13 +344,10 @@ function createMockQuizPayload(title: string): QuizDraftPayload {
         'What matters most to you?',
       ]),
       required: true,
-      options: Array.from(
-        { length: faker.number.int({ min: 3, max: 5 }) },
-        () => ({
-          id: faker.string.uuid(),
-          label: faker.lorem.words(3),
-        })
-      ),
+      options: Array.from({ length: faker.number.int({ min: 3, max: 5 }) }, () => ({
+        id: faker.string.uuid(),
+        label: faker.lorem.words(3),
+      })),
       allowCustomInput: false,
     };
 
@@ -373,16 +357,15 @@ function createMockQuizPayload(title: string): QuizDraftPayload {
         type: 'single' as const,
         validation: {},
       };
-    } else {
-      return {
-        ...baseQuestion,
-        type: 'multi' as const,
-        validation: {
-          minSelections: 1,
-          maxSelections: 3,
-        },
-      };
     }
+    return {
+      ...baseQuestion,
+      type: 'multi' as const,
+      validation: {
+        minSelections: 1,
+        maxSelections: 3,
+      },
+    };
   });
 
   return {

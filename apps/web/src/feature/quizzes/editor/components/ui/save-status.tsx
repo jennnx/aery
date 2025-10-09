@@ -30,11 +30,7 @@ export default function SaveStatus() {
 
   if (status === 'error') {
     return (
-      <div
-        className="flex items-center gap-1"
-        role="status"
-        aria-live="assertive"
-      >
+      <div className="flex items-center gap-1" role="status" aria-live="assertive">
         <AlertTriangle className="h-3 w-3 text-red-500" />
         <span className="text-xs text-red-600">Save failed</span>
       </div>

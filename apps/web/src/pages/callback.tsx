@@ -11,9 +11,7 @@ import {
 export default function CallbackPage() {
   const navigate = useNavigate();
   const { isLoading, isAuthenticated, isOnboarded, planTier } = useAuthState();
-  const createCheckoutSession = useAction(
-    api.billing.actions.createCheckoutSession
-  );
+  const createCheckoutSession = useAction(api.billing.actions.createCheckoutSession);
   const hasHandledRedirect = useRef(false);
 
   useEffect(() => {
@@ -33,10 +31,7 @@ export default function CallbackPage() {
           clearPendingPlanSelection();
           window.location.assign(session.url);
         } catch (error) {
-          console.error(
-            'Failed to create checkout session from callback',
-            error
-          );
+          console.error('Failed to create checkout session from callback', error);
           clearPendingPlanSelection();
           navigate('/pricing', { replace: true });
         }
@@ -52,16 +47,7 @@ export default function CallbackPage() {
     } else {
       navigate('/onboarding', { replace: true });
     }
-  }, [
-    createCheckoutSession,
-    isAuthenticated,
-    isLoading,
-    isOnboarded,
-    navigate,
-    planTier,
-  ]);
+  }, [createCheckoutSession, isAuthenticated, isLoading, isOnboarded, navigate, planTier]);
 
-  return (
-    <div className="text-muted-foreground p-6 text-sm">Signing you in…</div>
-  );
+  return <div className="text-muted-foreground p-6 text-sm">Signing you in…</div>;
 }

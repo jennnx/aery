@@ -5,7 +5,7 @@ import { memo, useId, useMemo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/utils';
-import { CodeBlock, CodeBlockCode } from './code-block';
+import { CodeBlock, CodeBlockCode } from './code-block.tsx';
 
 export type MarkdownProps = {
   children: string;
@@ -26,7 +26,7 @@ function extractLanguage(className?: string): string {
 }
 
 const INITIAL_COMPONENTS: Partial<Components> = {
-  code: function CodeComponent({ className, children, ...props }: any) {
+  code({ className, children, ...props }: any) {
     const isInline =
       !props.node?.position?.start.line ||
       props.node?.position?.start.line === props.node?.position?.end.line;
@@ -34,10 +34,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
     if (isInline) {
       return (
         <span
-          className={cn(
-            'bg-primary-foreground rounded-sm px-1 font-mono text-sm',
-            className
-          )}
+          className={cn('bg-primary-foreground rounded-sm px-1 font-mono text-sm', className)}
           {...props}
         >
           {children}
@@ -53,7 +50,7 @@ const INITIAL_COMPONENTS: Partial<Components> = {
       </CodeBlock>
     );
   },
-  pre: function PreComponent({ children }: any) {
+  pre({ children }: any) {
     return <>{children}</>;
   },
 };
@@ -72,10 +69,7 @@ const MemoizedMarkdownBlock = memo(
       </ReactMarkdown>
     );
   },
-  function propsAreEqual(
-    prevProps: { content: string },
-    nextProps: { content: string }
-  ) {
+  function propsAreEqual(prevProps: { content: string }, nextProps: { content: string }) {
     return prevProps.content === nextProps.content;
   }
 );

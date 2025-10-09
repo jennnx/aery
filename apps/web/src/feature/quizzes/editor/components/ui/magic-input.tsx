@@ -1,19 +1,12 @@
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { Input } from '@aery/ui/components/input';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@aery/ui/components/popover';
-import { toast } from '@aery/ui/components/sonner';
+import { Input } from '@aery/ui/components/input.tsx';
+import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover.tsx';
+import { toast } from '@aery/ui/components/sonner.tsx';
 import { Wand2 } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  type FieldEditTarget,
-  useEditorFieldEdit,
-} from '../../hooks/use-editor-field-edit';
+import { type FieldEditTarget, useEditorFieldEdit } from '../../hooks/use-editor-field-edit';
 import { getInstructionPlaceholderForTarget } from '../../lib/magic-placeholders';
-import { FieldEditPopoverContent } from './field-edit-popover-content';
+import { FieldEditPopoverContent } from './field-edit-popover-content.tsx';
 
 export type MagicInputProps = {
   value: string;
@@ -44,9 +37,7 @@ export function MagicInput({
   const prevRef = useRef<string | null>(null);
 
   const canSuggest = useMemo(() => !disabled, [disabled]);
-  const [instructionPlaceholder] = useState(() =>
-    getInstructionPlaceholderForTarget(target)
-  );
+  const [instructionPlaceholder] = useState(() => getInstructionPlaceholderForTarget(target));
 
   const handleGenerate = useCallback(async () => {
     if (!canSuggest || loading) return;
@@ -58,9 +49,7 @@ export function MagicInput({
         quizId,
         target,
         currentValue: value,
-        instruction:
-          instruction.trim() ||
-          'Improve clarity and punch while staying concise.',
+        instruction: instruction.trim() || 'Improve clarity and punch while staying concise.',
       });
       if (res.ok) {
         setSuggestion(res.value);
@@ -72,16 +61,7 @@ export function MagicInput({
     } finally {
       setLoading(false);
     }
-  }, [
-    businessProfileId,
-    quizId,
-    target,
-    value,
-    canSuggest,
-    loading,
-    runFieldEdit,
-    instruction,
-  ]);
+  }, [businessProfileId, quizId, target, value, canSuggest, loading, runFieldEdit, instruction]);
 
   const handleApply = useCallback(() => {
     if (!suggestion) return;
@@ -116,7 +96,7 @@ export function MagicInput({
 
       {/* Trigger button styled as a small pill; icon consistency via Wand2 */}
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+        <PopoverTrigger asChild={true}>
           <div className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 opacity-0 transition group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
             <button
               type="button"

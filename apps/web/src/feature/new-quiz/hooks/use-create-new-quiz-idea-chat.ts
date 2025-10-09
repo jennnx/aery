@@ -1,15 +1,8 @@
 import { createAuthedChatTransport } from '@aery/ai';
 import type { QuizIdeasToolSet } from '@aery/backend/types';
-import {
-  type UseChatHelpers,
-  type UseChatOptions,
-  useChat,
-} from '@ai-sdk/react';
+import { type UseChatHelpers, type UseChatOptions, useChat } from '@ai-sdk/react';
 import { useAuth } from '@workos-inc/authkit-react';
-import {
-  lastAssistantMessageIsCompleteWithToolCalls,
-  type UIMessage,
-} from 'ai';
+import { lastAssistantMessageIsCompleteWithToolCalls, type UIMessage } from 'ai';
 import { useCallback, useMemo } from 'react';
 
 export type NewQuizIdeaMessage = UIMessage<unknown, never, QuizIdeasToolSet>;
@@ -36,7 +29,7 @@ export function useNewQuizIdeaChat({
         path: '/ideate/chat',
         getAccessToken,
       }),
-    [base, getAccessToken]
+    [getAccessToken]
   );
 
   const sendAutomaticallyWhen = lastAssistantMessageIsCompleteWithToolCalls;

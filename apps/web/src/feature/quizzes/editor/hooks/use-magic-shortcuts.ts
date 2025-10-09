@@ -39,16 +39,7 @@ export function useMagicShortcuts({
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [
-    active,
-    isMac,
-    canSuggest,
-    loading,
-    hasSuggestion,
-    onGenerate,
-    onApply,
-    onReject,
-  ]);
+  }, [active, isMac, canSuggest, loading, hasSuggestion, onGenerate, onApply, onReject]);
 
   const handleInstructionKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {

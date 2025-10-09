@@ -4,7 +4,7 @@ import { Check, ChevronsUpDown } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
-import { Button } from './button';
+import { Button } from './button.tsx';
 import {
   Command,
   CommandEmpty,
@@ -12,8 +12,8 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from './command';
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
+} from './command.tsx';
+import { Popover, PopoverContent, PopoverTrigger } from './popover.tsx';
 
 interface ComboboxOption {
   value: string;
@@ -45,7 +45,7 @@ export function Combobox({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+      <PopoverTrigger asChild={true}>
         <Button
           variant="outline"
           role="combobox"

@@ -42,18 +42,15 @@ export const ideateQuiz = zAction({
       };
     }
 
-    if (!businessProfile.summary || !businessProfile.research) {
+    if (!(businessProfile.summary && businessProfile.research)) {
       return {
         error: 'Business profiling incomplete',
       };
     }
 
-    const research = await ctx.runAction(
-      internal.researchPacks.actions.getResearchPack,
-      {
-        businessSummary: businessProfile.summary,
-      }
-    );
+    const research = await ctx.runAction(internal.researchPacks.actions.getResearchPack, {
+      businessSummary: businessProfile.summary,
+    });
 
     const prompt = createIdeateQuizPrompt({
       businessName: businessProfile.name,

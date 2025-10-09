@@ -1,37 +1,26 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { Response } from '@aery/ui/components/ai-elements/response';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@aery/ui/components/avatar';
-import { Badge } from '@aery/ui/components/badge';
-import { Button } from '@aery/ui/components/button';
+import { Response } from '@aery/ui/components/ai-elements/response.tsx';
+import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar.tsx';
+import { Badge } from '@aery/ui/components/badge.tsx';
+import { Button } from '@aery/ui/components/button.tsx';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card';
+} from '@aery/ui/components/card.tsx';
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from '@aery/ui/components/collapsible';
-import { Skeleton } from '@aery/ui/components/skeleton';
-import { toast } from '@aery/ui/components/sonner';
+} from '@aery/ui/components/collapsible.tsx';
+import { Skeleton } from '@aery/ui/components/skeleton.tsx';
+import { toast } from '@aery/ui/components/sonner.tsx';
 import { cn } from '@aery/ui/lib/utils';
 import { useMutation, useQuery } from 'convex/react';
-import {
-  ArrowUpRight,
-  ChevronDown,
-  Globe,
-  Loader2,
-  Pencil,
-  Star,
-} from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Globe, Loader2, Pencil, Star } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
@@ -53,9 +42,7 @@ export default function ProfileDetailPage() {
   const setActiveBusinessProfile = useMutation(
     api.businessProfiles.mutations.setActiveBusinessProfile
   );
-  const updateBusinessResearch = useMutation(
-    api.businessProfiles.mutations.updateBusinessResearch
-  );
+  const updateBusinessResearch = useMutation(api.businessProfiles.mutations.updateBusinessResearch);
   const [isSwitching, setIsSwitching] = useState(false);
   const [isResearchOpen, setIsResearchOpen] = useState(false);
   const [isEditingResearch, setIsEditingResearch] = useState(false);
@@ -89,10 +76,7 @@ export default function ProfileDetailPage() {
         description: `${profile.name} is now your working profile.`,
       });
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Please try again in a moment.';
+      const message = error instanceof Error ? error.message : 'Please try again in a moment.';
       toast.error('Unable to switch profiles', {
         description: message,
       });
@@ -130,10 +114,7 @@ export default function ProfileDetailPage() {
       });
       setIsEditingResearch(false);
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Please try again in a moment.';
+      const message = error instanceof Error ? error.message : 'Please try again in a moment.';
       toast.error('Unable to save research', {
         description: message,
       });
@@ -145,7 +126,7 @@ export default function ProfileDetailPage() {
   const isResearchChanged = researchDraft !== researchValue;
 
   if (!profileId) {
-    return <Navigate to="/profiles" replace />;
+    return <Navigate to="/profiles" replace={true} />;
   }
 
   if (isLoading) {
@@ -178,11 +159,10 @@ export default function ProfileDetailPage() {
           <div className="space-y-4">
             <p className="text-lg font-semibold">Profile not found</p>
             <p className="text-muted-foreground text-sm">
-              The profile you’re looking for may have been removed or you no
-              longer have access.
+              The profile you’re looking for may have been removed or you no longer have access.
             </p>
             <div>
-              <Button asChild>
+              <Button asChild={true}>
                 <Link to="/profiles">Back to profiles</Link>
               </Button>
             </div>
@@ -207,9 +187,7 @@ export default function ProfileDetailPage() {
               )}
             </Avatar>
             <div className="min-w-0">
-              <h1 className="truncate text-2xl font-semibold tracking-tight">
-                {profile.name}
-              </h1>
+              <h1 className="truncate text-2xl font-semibold tracking-tight">{profile.name}</h1>
               {websiteInfo ? (
                 <a
                   href={websiteInfo.href}
@@ -222,9 +200,7 @@ export default function ProfileDetailPage() {
                   <ArrowUpRight className="size-3.5" />
                 </a>
               ) : (
-                <span className="text-muted-foreground text-sm">
-                  Website pending setup
-                </span>
+                <span className="text-muted-foreground text-sm">Website pending setup</span>
               )}
             </div>
           </div>
@@ -238,14 +214,8 @@ export default function ProfileDetailPage() {
                 Active profile
               </Badge>
             ) : (
-              <Button
-                onClick={handleSwitchProfile}
-                disabled={isSwitching}
-                size="sm"
-              >
-                {isSwitching ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : null}
+              <Button onClick={handleSwitchProfile} disabled={isSwitching} size="sm">
+                {isSwitching ? <Loader2 className="size-4 animate-spin" /> : null}
                 {isSwitching ? 'Switching…' : 'Set active'}
               </Button>
             )}
@@ -260,13 +230,10 @@ export default function ProfileDetailPage() {
             </CardHeader>
             <CardContent>
               {profile.summary ? (
-                <p className="text-foreground text-base leading-relaxed">
-                  {profile.summary}
-                </p>
+                <p className="text-foreground text-base leading-relaxed">{profile.summary}</p>
               ) : (
                 <p className="text-muted-foreground text-sm">
-                  A summary will appear here after Aery finishes profiling this
-                  business.
+                  A summary will appear here after Aery finishes profiling this business.
                 </p>
               )}
             </CardContent>
@@ -308,18 +275,12 @@ export default function ProfileDetailPage() {
           </Card>
         </div>
 
-        <Collapsible
-          open={isResearchOpen}
-          onOpenChange={setIsResearchOpen}
-          className="w-full"
-        >
+        <Collapsible open={isResearchOpen} onOpenChange={setIsResearchOpen} className="w-full">
           <Card className="bg-background/60 border-border/60 border shadow-sm">
             <CardHeader className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <CardTitle>Full Research</CardTitle>
-                <CardDescription>
-                  Structured notes from Aery’s agents
-                </CardDescription>
+                <CardDescription>Structured notes from Aery’s agents</CardDescription>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
                 {isEditingResearch ? (
@@ -337,9 +298,7 @@ export default function ProfileDetailPage() {
                       onClick={handleSaveResearch}
                       disabled={isSavingResearch || !isResearchChanged}
                     >
-                      {isSavingResearch ? (
-                        <Loader2 className="mr-2 size-4 animate-spin" />
-                      ) : null}
+                      {isSavingResearch ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
                       Save
                     </Button>
                   </>
@@ -353,7 +312,7 @@ export default function ProfileDetailPage() {
                     <Pencil className="size-4" />
                   </Button>
                 )}
-                <CollapsibleTrigger asChild>
+                <CollapsibleTrigger asChild={true}>
                   <Button
                     variant="ghost"
                     className="gap-2 text-sm"
@@ -362,10 +321,7 @@ export default function ProfileDetailPage() {
                   >
                     {isResearchOpen ? 'Hide details' : 'View details'}
                     <ChevronDown
-                      className={cn(
-                        'size-4 transition-transform',
-                        isResearchOpen && 'rotate-180'
-                      )}
+                      className={cn('size-4 transition-transform', isResearchOpen && 'rotate-180')}
                     />
                   </Button>
                 </CollapsibleTrigger>
@@ -384,8 +340,8 @@ export default function ProfileDetailPage() {
                       className="border-none bg-transparent shadow-none"
                       placeholder={
                         <div className="pointer-events-none px-4 py-3 text-sm text-slate-400 select-none">
-                          Capture the highlights, structure with headings, and
-                          use lists for clarity.
+                          Capture the highlights, structure with headings, and use lists for
+                          clarity.
                         </div>
                       }
                     />
@@ -396,8 +352,8 @@ export default function ProfileDetailPage() {
                   </div>
                 ) : (
                   <p className="text-muted-foreground text-sm">
-                    Once Aery’s agents finish researching, the full transcript
-                    will be available here.
+                    Once Aery’s agents finish researching, the full transcript will be available
+                    here.
                   </p>
                 )}
               </CardContent>
@@ -412,6 +368,6 @@ export default function ProfileDetailPage() {
 function getInitials(name: string): string {
   const words = name.trim().split(/\s+/);
   if (words.length === 0) return '?';
-  if (words.length === 1) return words[0]!.slice(0, 2).toUpperCase();
-  return (words[0]![0]! + words[1]![0]!).toUpperCase();
+  if (words.length === 1) return words[0]?.slice(0, 2).toUpperCase();
+  return (words[0]?.[0]! + words[1]?.[0]!).toUpperCase();
 }

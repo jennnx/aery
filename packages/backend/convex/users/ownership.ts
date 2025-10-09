@@ -43,13 +43,11 @@ export const getOwnedQuizOrNull = async (
   try {
     return await ensureQuizOwnedBy(ctx, quizId, ownerId);
   } catch (error) {
-    if (error instanceof Error) {
-      if (
-        error.message === 'Quiz not found' ||
-        error.message === 'Unauthorized'
-      ) {
-        return null;
-      }
+    if (
+      error instanceof Error &&
+      (error.message === 'Quiz not found' || error.message === 'Unauthorized')
+    ) {
+      return null;
     }
     throw error;
   }
@@ -64,13 +62,11 @@ export const getOwnedBusinessProfileOrNull = async (
   try {
     return await ensureBusinessProfileOwnedBy(ctx, businessProfileId, ownerId);
   } catch (error) {
-    if (error instanceof Error) {
-      if (
-        error.message === 'Business profile not found' ||
-        error.message === 'Unauthorized'
-      ) {
-        return null;
-      }
+    if (
+      error instanceof Error &&
+      (error.message === 'Business profile not found' || error.message === 'Unauthorized')
+    ) {
+      return null;
     }
     throw error;
   }
@@ -108,14 +104,13 @@ export const getOwnedQuizEditChatOrNull = async (
   try {
     return await ensureQuizEditChatOwnedBy(ctx, chatId, ownerId);
   } catch (error) {
-    if (error instanceof Error) {
-      if (
-        error.message === 'Quiz edit chat not found' ||
+    if (
+      error instanceof Error &&
+      (error.message === 'Quiz edit chat not found' ||
         error.message === 'Quiz not found' ||
-        error.message === 'Unauthorized'
-      ) {
-        return null;
-      }
+        error.message === 'Unauthorized')
+    ) {
+      return null;
     }
     throw error;
   }

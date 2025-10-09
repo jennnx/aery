@@ -1,5 +1,5 @@
-import { Button } from '@aery/ui/components/button';
-import { Input } from '@aery/ui/components/input';
+import { Button } from '@aery/ui/components/button.tsx';
+import { Input } from '@aery/ui/components/input.tsx';
 import { Wand2 } from 'lucide-react';
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { useOperatingSystem } from '../../../../../hooks/use-operating-system';
@@ -18,6 +18,7 @@ export type FieldEditPopoverContentProps = {
   onReject: () => void;
   tokenLabel?: ReactNode;
   instructionPlaceholder?: string;
+  subtitle?: string;
 };
 
 export function FieldEditPopoverContent({
@@ -32,6 +33,7 @@ export function FieldEditPopoverContent({
   onReject,
   tokenLabel = '0',
   instructionPlaceholder = 'e.g. Make this punchier, keep tone friendly',
+  subtitle = 'How should we change this?',
 }: FieldEditPopoverContentProps) {
   const { isMac, formatModShortcut } = useOperatingSystem();
   const hasSuggestion = useMemo(
@@ -59,9 +61,7 @@ export function FieldEditPopoverContent({
     <div className="bg-background">
       <div className="mb-3 space-y-2">
         <div className="text-sm font-medium">Magic Edit</div>
-        <div className="text-muted-foreground text-xs">
-          How should we change this?
-        </div>
+        <div className="text-muted-foreground text-xs">{subtitle}</div>
         <div className="relative">
           <Input
             ref={inputRef}
@@ -93,20 +93,14 @@ export function FieldEditPopoverContent({
             <Button size="sm" onClick={onApply}>
               <span className="inline-flex items-center gap-2">
                 <span>Apply</span>
-                <span className="rounded border px-1 py-0.5 text-[10px]">
-                  {shortcut.apply}
-                </span>
+                <span className="rounded border px-1 py-0.5 text-[10px]">{shortcut.apply}</span>
               </span>
             </Button>
           </div>
         </div>
       ) : (
         <div className="mt-3 flex justify-end">
-          <Button
-            size="sm"
-            onClick={onGenerate}
-            disabled={!canSuggest || loading}
-          >
+          <Button size="sm" onClick={onGenerate} disabled={!canSuggest || loading}>
             {loading ? (
               'Generating…'
             ) : (

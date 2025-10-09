@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cn } from '../lib/utils';
-import { Button } from './button';
+import { Button } from './button.tsx';
 
 export type ChatOption = {
   id: string;
@@ -8,8 +8,7 @@ export type ChatOption = {
   letter?: string;
 };
 
-export interface ChatOptionsProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelect'> {
+export interface ChatOptionsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onSelect'> {
   options: ReadonlyArray<ChatOption>;
   selectedIds?: ReadonlyArray<string>;
   disabled?: boolean;
@@ -34,68 +33,54 @@ const letterForIndex = (index: number): string => {
  */
 const ChatOptions = React.forwardRef<HTMLDivElement, ChatOptionsProps>(
   (
-    {
-      options,
-      selectedIds,
-      disabled,
-      orientation = 'vertical',
-      className,
-      onSelect,
-      ...props
-    },
+    { options, selectedIds, disabled, orientation = 'vertical', className, onSelect, ...props },
     ref
-  ) => {
-    return (
-      <div
-        ref={ref}
-        className={cn(
-          orientation === 'grid'
-            ? 'grid grid-cols-1 gap-3 sm:grid-cols-2'
-            : 'flex flex-col gap-3',
-          className
-        )}
-        style={{
-          ...(props.style ?? {}),
-          gap: 'calc(0.75rem * var(--quiz-space-scale, 1))',
-        }}
-        {...props}
-      >
-        {options.map((opt, idx) => {
-          const isSelected = Array.isArray(selectedIds)
-            ? selectedIds.includes(opt.id)
-            : false;
-          const letter = opt.letter ?? letterForIndex(idx);
-          return (
-            <Button
-              key={opt.id}
-              type="button"
-              disabled={disabled}
-              data-selected={isSelected}
-              aria-pressed={isSelected}
-              variant="outline"
-              className={cn(
-                'h-auto w-full justify-start rounded-xl px-4 py-3 text-left transition-transform duration-300 hover:scale-[1.02]',
-                isSelected
-                  ? 'bg-primary/10 text-foreground border-primary border-2 shadow-sm'
-                  : 'border-border hover:bg-primary/10 hover:text-foreground hover:border-primary focus-visible:ring-primary focus-visible:ring-offset-background border-2 bg-transparent focus-visible:ring-2 focus-visible:ring-offset-2'
-              )}
-              onClick={() => onSelect?.(opt)}
+  ) => (
+    <div
+      ref={ref}
+      className={cn(
+        orientation === 'grid' ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'flex flex-col gap-3',
+        className
+      )}
+      style={{
+        ...(props.style ?? {}),
+        gap: 'calc(0.75rem * var(--quiz-space-scale, 1))',
+      }}
+      {...props}
+    >
+      {options.map((opt, idx) => {
+        const isSelected = Array.isArray(selectedIds) ? selectedIds.includes(opt.id) : false;
+        const letter = opt.letter ?? letterForIndex(idx);
+        return (
+          <Button
+            key={opt.id}
+            type="button"
+            disabled={disabled}
+            data-selected={isSelected}
+            aria-pressed={isSelected}
+            variant="outline"
+            className={cn(
+              'h-auto w-full justify-start rounded-xl px-4 py-3 text-left transition-transform duration-300 hover:scale-[1.02]',
+              isSelected
+                ? 'bg-primary/10 text-foreground border-primary border-2 shadow-sm'
+                : 'border-border hover:bg-primary/10 hover:text-foreground hover:border-primary focus-visible:ring-primary focus-visible:ring-offset-background border-2 bg-transparent focus-visible:ring-2 focus-visible:ring-offset-2'
+            )}
+            onClick={() => onSelect?.(opt)}
+          >
+            <span
+              aria-hidden="true"
+              className="text-primary mr-3 [font-size:calc(0.8125rem_*_var(--quiz-font-scale,1))] font-medium"
             >
-              <span
-                aria-hidden="true"
-                className="text-primary mr-3 [font-size:calc(0.8125rem_*_var(--quiz-font-scale,1))] font-medium"
-              >
-                {letter}.
-              </span>
-              <span className="[font-size:calc(1rem_*_var(--quiz-font-scale,1))] break-words">
-                {opt.label}
-              </span>
-            </Button>
-          );
-        })}
-      </div>
-    );
-  }
+              {letter}.
+            </span>
+            <span className="[font-size:calc(1rem_*_var(--quiz-font-scale,1))] break-words">
+              {opt.label}
+            </span>
+          </Button>
+        );
+      })}
+    </div>
+  )
 );
 
 ChatOptions.displayName = 'ChatOptions';

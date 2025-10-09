@@ -2,11 +2,8 @@ import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Loader } from '@aery/ui/components/loader';
 import type { UIMessage, UIMessagePart, UITools } from 'ai';
 import type { ReactNode } from 'react';
-import {
-  type ChooseIdeaItem,
-  isChooseIdeaToolPart,
-} from '../../tools/new-quiz/choose-idea';
-import { ChooseIdeaCarousel } from './choose-idea-carousel';
+import { type ChooseIdeaItem, isChooseIdeaToolPart } from '../../tools/new-quiz/choose-idea';
+import { ChooseIdeaCarousel } from './choose-idea-carousel.tsx';
 
 export type AssistantChooseIdeaRenderOptions = {
   assistantLogoSrc?: string;

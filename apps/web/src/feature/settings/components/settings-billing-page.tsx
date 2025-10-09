@@ -1,5 +1,5 @@
 import { api } from '@aery/backend/_generated/api';
-import { Button } from '@aery/ui/components/button';
+import { Button } from '@aery/ui/components/button.tsx';
 import { useAction, useQuery } from 'convex/react';
 import { Check, CreditCard } from 'lucide-react';
 import { useState } from 'react';
@@ -138,9 +138,7 @@ export default function SettingsBillingPage() {
                 <h3 className="text-xl font-semibold text-slate-900">
                   {currentPlan?.name ?? 'Free Plan'}
                 </h3>
-                {currentPlan && (
-                  <p className="text-slate-700">{currentPlan.price}</p>
-                )}
+                {currentPlan && <p className="text-slate-700">{currentPlan.price}</p>}
               </div>
               <div className="flex items-center gap-2">
                 <span
@@ -159,15 +157,11 @@ export default function SettingsBillingPage() {
               </div>
             </div>
 
-            <p className="mt-3 text-[15px] leading-6 text-slate-600">
-              {statusDisplay.description}
-            </p>
+            <p className="mt-3 text-[15px] leading-6 text-slate-600">{statusDisplay.description}</p>
 
             {currentPlan && (
               <div className="mt-6 space-y-3 border-t border-slate-200 pt-6">
-                <p className="text-sm font-medium text-slate-900">
-                  What's included:
-                </p>
+                <p className="text-sm font-medium text-slate-900">What's included:</p>
                 <ul className="space-y-2">
                   {currentPlan.features.map((feature, index) => (
                     <li

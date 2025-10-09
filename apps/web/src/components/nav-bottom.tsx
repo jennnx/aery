@@ -4,9 +4,8 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@aery/ui/components/sidebar';
+} from '@aery/ui/components/sidebar.tsx';
 import { MessageSquare, Settings } from 'lucide-react';
-import * as React from 'react';
 import { NavLink } from 'react-router';
 
 export function NavBottom() {
@@ -15,7 +14,7 @@ export function NavBottom() {
       <SidebarGroupContent>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Feedback">
+            <SidebarMenuButton asChild={true} tooltip="Feedback">
               <NavLink to="/feedback">
                 <MessageSquare />
                 <span>Feedback</span>
@@ -23,7 +22,7 @@ export function NavBottom() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Settings">
+            <SidebarMenuButton asChild={true} tooltip="Settings">
               <NavLink to="/settings">
                 <Settings />
                 <span>Settings</span>

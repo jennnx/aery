@@ -5,9 +5,7 @@ import { useMemo } from 'react';
 
 export type TaskDisplayState = 'idle' | 'working' | 'complete' | 'error';
 
-function backendStateToDisplayState(
-  state: string | undefined
-): TaskDisplayState {
+function backendStateToDisplayState(state: string | undefined): TaskDisplayState {
   if (!state) return 'working';
   if (state === 'success') return 'complete';
   if (state === 'pending' || state === 'inProgress') return 'working';
@@ -15,10 +13,7 @@ function backendStateToDisplayState(
 }
 
 export function useResearchJobStatus(jobId: Id<'_scheduled_functions'> | null) {
-  const query = useQuery(
-    api.onboarding.queries.getProfilingJobStatus,
-    jobId ? { jobId } : 'skip'
-  );
+  const query = useQuery(api.onboarding.queries.getProfilingJobStatus, jobId ? { jobId } : 'skip');
 
   const displayState = useMemo<TaskDisplayState>(() => {
     if (!jobId) return 'complete';
@@ -29,10 +24,7 @@ export function useResearchJobStatus(jobId: Id<'_scheduled_functions'> | null) {
 }
 
 export function useQuizCreationStatus(quizId: Id<'quizzes'> | null) {
-  const query = useQuery(
-    api.quizzes.queries.getQuizCreationStatus,
-    quizId ? { quizId } : 'skip'
-  );
+  const query = useQuery(api.quizzes.queries.getQuizCreationStatus, quizId ? { quizId } : 'skip');
 
   const displayState = useMemo<TaskDisplayState>(() => {
     if (!quizId) return 'idle';

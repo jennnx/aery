@@ -55,8 +55,8 @@ export const MultipleChoiceOptions = forwardRef<HTMLDivElement, Props>(
       if (options.length !== 4) return false;
 
       // Consider options "short" if they're 25 characters or less
-      const SHORT_THRESHOLD = 25;
-      return options.every(option => option.label.length <= SHORT_THRESHOLD);
+      const ShortThreshold = 25;
+      return options.every(option => option.label.length <= ShortThreshold);
     }, [options]);
 
     return (

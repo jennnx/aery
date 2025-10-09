@@ -85,19 +85,15 @@ const PRESET_DEFAULTS: Record<ImageProcessingPreset, ResolvedOptions> = {
 
 export const IMAGE_UPLOAD_PRESETS = PRESET_DEFAULTS;
 
-export function resolveImageProcessingOptions(
-  options: ProcessImageOptions
-): ResolvedOptions {
+export function resolveImageProcessingOptions(options: ProcessImageOptions): ResolvedOptions {
   const preset = options.preset ?? 'default';
   const defaults = PRESET_DEFAULTS[preset];
   const maxWidth = options.maxWidth ?? defaults.maxWidth;
   const maxHeight = options.maxHeight ?? defaults.maxHeight;
-  const convertToOutputType =
-    options.convertToOutputType ?? defaults.convertToOutputType;
+  const convertToOutputType = options.convertToOutputType ?? defaults.convertToOutputType;
   const outputMimeType = options.outputMimeType ?? defaults.outputMimeType;
   const targetSizeBytes = Math.round(
-    (options.targetSizeMB ?? defaults.targetSizeBytes / BYTES_IN_MB) *
-      BYTES_IN_MB
+    (options.targetSizeMB ?? defaults.targetSizeBytes / BYTES_IN_MB) * BYTES_IN_MB
   );
 
   return {
@@ -135,8 +131,8 @@ export function calculateTargetDimensions({
   };
 }
 
-export function needsProcessing(file: File, maxSizeMB: number = 10): boolean {
-  return file.size > maxSizeMB * BYTES_IN_MB;
+export function needsProcessing(file: File, maxSizeMb = 10): boolean {
+  return file.size > maxSizeMb * BYTES_IN_MB;
 }
 
 const defaultDependencies: Required<ImageProcessorDependencies> = {
@@ -170,13 +166,12 @@ export async function processImageForUpload(
   const img = await loadImage(file);
   const { width: originalWidth, height: originalHeight } = img;
 
-  const { width: targetWidth, height: targetHeight } =
-    calculateTargetDimensions({
-      originalWidth,
-      originalHeight,
-      maxWidth: resolved.maxWidth,
-      maxHeight: resolved.maxHeight,
-    });
+  const { width: targetWidth, height: targetHeight } = calculateTargetDimensions({
+    originalWidth,
+    originalHeight,
+    maxWidth: resolved.maxWidth,
+    maxHeight: resolved.maxHeight,
+  });
 
   const sourceCanvas = createCanvas(originalWidth, originalHeight);
   const sourceCtx = sourceCanvas.getContext('2d');
@@ -194,10 +189,7 @@ export async function processImageForUpload(
   });
 
   if (!resolved.convertToOutputType && file.type === resolved.outputMimeType) {
-    const blob = await picaInstance.toBlob(
-      targetCanvas,
-      resolved.outputMimeType
-    );
+    const blob = await picaInstance.toBlob(targetCanvas, resolved.outputMimeType);
     return {
       file: new File([blob], file.name, { type: resolved.outputMimeType }),
       width: targetWidth,
@@ -208,21 +200,13 @@ export async function processImageForUpload(
   let minQuality = 0.5;
   let maxQuality = 0.95;
   let currentQuality = 0.9;
-  let blob = await picaInstance.toBlob(
-    targetCanvas,
-    resolved.outputMimeType,
-    currentQuality
-  );
+  let blob = await picaInstance.toBlob(targetCanvas, resolved.outputMimeType, currentQuality);
 
   if (resolved.outputMimeType !== 'image/jpeg') {
     // Non-JPEG encoders typically ignore quality; skip binary search.
-    const processedFile = new File(
-      [blob],
-      adjustFileName(file, resolved.outputMimeType),
-      {
-        type: resolved.outputMimeType,
-      }
-    );
+    const processedFile = new File([blob], adjustFileName(file, resolved.outputMimeType), {
+      type: resolved.outputMimeType,
+    });
     return {
       file: processedFile,
       width: targetWidth,
@@ -230,16 +214,9 @@ export async function processImageForUpload(
     };
   }
 
-  while (
-    blob.size > resolved.targetSizeBytes &&
-    maxQuality - minQuality > 0.04
-  ) {
+  while (blob.size > resolved.targetSizeBytes && maxQuality - minQuality > 0.04) {
     currentQuality = (minQuality + maxQuality) / 2;
-    blob = await picaInstance.toBlob(
-      targetCanvas,
-      resolved.outputMimeType,
-      currentQuality
-    );
+    blob = await picaInstance.toBlob(targetCanvas, resolved.outputMimeType, currentQuality);
     if (blob.size > resolved.targetSizeBytes) {
       maxQuality = currentQuality;
     } else {
@@ -247,13 +224,9 @@ export async function processImageForUpload(
     }
   }
 
-  const processedFile = new File(
-    [blob],
-    adjustFileName(file, resolved.outputMimeType),
-    {
-      type: resolved.outputMimeType,
-    }
-  );
+  const processedFile = new File([blob], adjustFileName(file, resolved.outputMimeType), {
+    type: resolved.outputMimeType,
+  });
 
   return {
     file: processedFile,
@@ -293,9 +266,7 @@ function defaultCreateCanvas(width: number, height: number): HTMLCanvasElement {
   return canvas;
 }
 
-export function rewriteStorageUrlForCdn(
-  url: string | null | undefined
-): string | null {
+export function rewriteStorageUrlForCdn(url: string | null | undefined): string | null {
   if (!url) return null;
   const encoded = encodeURIComponent(url);
   return `/_image?u=${encoded}`;

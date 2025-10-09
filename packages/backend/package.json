@@ -13,8 +13,7 @@
     "./convex": "./convex/*.ts",
     "./_generated/api": "./convex/_generated/api.js",
     "./_generated/api.d.ts": "./convex/_generated/api.d.ts",
-    "./types": "./convex/types.ts",
-    "./email": "./convex/email/index.ts"
+    "./types": "./convex/types.ts"
   },
   "devDependencies": {
     "@aery/typescript-config": "workspace:*",

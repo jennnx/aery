@@ -6,13 +6,8 @@ import { AnimatePresence, motion } from '@aery/ui/lib/motion';
 import { ChevronRight, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
-import {
-  slotAccentText,
-  slotHoverBorder,
-  slotIcons,
-  slotLabels,
-} from './choose-idea-shared';
-import { IdeaDetailDialog } from './idea-detail-dialog';
+import { slotAccentText, slotHoverBorder, slotIcons, slotLabels } from './choose-idea-shared';
+import { IdeaDetailDialog } from './idea-detail-dialog.tsx';
 
 type ChooseIdeaCarouselProps = {
   callId: string;
@@ -43,12 +38,7 @@ type ChooseIdeaCarouselProps = {
  * - Pagination dots above indicate current position
  * - Circular navigation buttons on the sides
  */
-export function ChooseIdeaCarousel({
-  callId,
-  ideas,
-  disabled,
-  onCreate,
-}: ChooseIdeaCarouselProps) {
+export function ChooseIdeaCarousel({ callId, ideas, disabled, onCreate }: ChooseIdeaCarouselProps) {
   const [index, setIndex] = useState<number>(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [page, setPage] = useState<number>(0);
@@ -79,14 +69,8 @@ export function ChooseIdeaCarousel({
   );
 
   // Track cards behind (for backwards "undo" animation)
-  const prev1 = useMemo(
-    () => (index - 1 >= 0 ? ideas[index - 1] : undefined),
-    [ideas, index]
-  );
-  const prev2 = useMemo(
-    () => (index - 2 >= 0 ? ideas[index - 2] : undefined),
-    [ideas, index]
-  );
+  const prev1 = useMemo(() => (index - 1 >= 0 ? ideas[index - 1] : undefined), [ideas, index]);
+  const prev2 = useMemo(() => (index - 2 >= 0 ? ideas[index - 2] : undefined), [ideas, index]);
 
   /**
    * Animation variants for the main active card.
@@ -304,11 +288,7 @@ export function ChooseIdeaCarousel({
                   <Sparkles className="h-3.5 w-3.5" />
                   <span className="mt-0.5 font-normal">Create Quiz</span>
                 </RainbowButton>
-                <IdeaDetailDialog
-                  idea={active}
-                  onCreate={onCreate}
-                  disabled={disabled}
-                />
+                <IdeaDetailDialog idea={active} onCreate={onCreate} disabled={disabled} />
               </div>
             </CardContent>
           </Card>

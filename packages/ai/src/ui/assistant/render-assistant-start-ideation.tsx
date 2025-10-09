@@ -5,7 +5,7 @@ import type { InferUITool, UIMessage, UIMessagePart, UITools } from 'ai';
 import { CheckCircle2, LoaderCircleIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
-  confirmIdeateQuizTool,
+  type confirmIdeateQuizTool,
   isConfirmIdeateQuizFlowPart,
 } from '../../tools/new-quiz/start-ideation';
 
@@ -50,8 +50,7 @@ export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
         <div className="mt-2 ml-11 flex items-center gap-3">
           <Button
             onClick={() => {
-              if (!researchStarted)
-                options?.onStartIdeation?.(input, part.toolCallId);
+              if (!researchStarted) options?.onStartIdeation?.(input, part.toolCallId);
             }}
             disabled={researchStarted}
             className="!text-primary-foreground cursor-pointer"
@@ -74,14 +73,11 @@ export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
     const ideaCount = output.length;
 
     return (
-      <div
-        key={`${message.id}-sr-out-${index}`}
-        className="text-foreground mt-2 ml-11 text-sm"
-      >
+      <div key={`${message.id}-sr-out-${index}`} className="text-foreground mt-2 ml-11 text-sm">
         <div className="border-border/80 bg-muted/30 rounded-xl border p-4">
           <div className="flex items-start gap-3">
             <div className="flex size-9 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
-              <CheckCircle2 aria-hidden className="size-4" />
+              <CheckCircle2 aria-hidden={true} className="size-4" />
             </div>
             <div className="space-y-1">
               <p className="font-medium">Brainstorm ready</p>

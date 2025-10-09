@@ -13,14 +13,10 @@ const VALID_PLANS: ReadonlyArray<PlanTierId> = ['launch', 'pro', 'scale'];
 function normalizePlan(value: string | null | undefined): PlanTierId | null {
   if (!value) return null;
   const lower = value.toLowerCase();
-  return (VALID_PLANS as readonly string[]).includes(lower)
-    ? (lower as PlanTierId)
-    : null;
+  return (VALID_PLANS as readonly string[]).includes(lower) ? (lower as PlanTierId) : null;
 }
 
-function normalizeInterval(
-  value: string | null | undefined
-): PlanInterval | null {
+function normalizeInterval(value: string | null | undefined): PlanInterval | null {
   if (!value) return null;
   const lower = value.toLowerCase();
   if (lower === 'month' || lower === 'monthly') {
@@ -50,9 +46,7 @@ function withWindowStorage<T>(fn: (storage: Storage) => T): T | null {
   }
 }
 
-export function parsePlanSelectionFromSearch(
-  search: string
-): PlanSelection | null {
+export function parsePlanSelectionFromSearch(search: string): PlanSelection | null {
   if (!search) return null;
 
   let params: URLSearchParams;
@@ -65,7 +59,7 @@ export function parsePlanSelectionFromSearch(
   const plan = normalizePlan(params.get('plan'));
   const interval = normalizeInterval(params.get('interval'));
 
-  if (!plan || !interval) return null;
+  if (!(plan && interval)) return null;
   return { plan, interval } satisfies PlanSelection;
 }
 
@@ -74,12 +68,8 @@ export function parsePlanSelectionFromState(
 ): PlanSelection | null {
   if (!state) return null;
 
-  const directPlan = normalizePlan(
-    state.onboardingPlan as string | null | undefined
-  );
-  const directInterval = normalizeInterval(
-    state.onboardingInterval as string | null | undefined
-  );
+  const directPlan = normalizePlan(state.onboardingPlan as string | null | undefined);
+  const directInterval = normalizeInterval(state.onboardingInterval as string | null | undefined);
 
   if (directPlan && directInterval) {
     return {
@@ -88,14 +78,12 @@ export function parsePlanSelectionFromState(
     } satisfies PlanSelection;
   }
 
-  const nested = state.onboarding as
-    | { plan?: string | null; interval?: string | null }
-    | undefined;
+  const nested = state.onboarding as { plan?: string | null; interval?: string | null } | undefined;
   if (!nested) return null;
 
   const nestedPlan = normalizePlan(nested.plan);
   const nestedInterval = normalizeInterval(nested.interval);
-  if (!nestedPlan || !nestedInterval) return null;
+  if (!(nestedPlan && nestedInterval)) return null;
 
   return { plan: nestedPlan, interval: nestedInterval } satisfies PlanSelection;
 }

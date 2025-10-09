@@ -1,26 +1,29 @@
+'use node';
+
 import {
   AIClient,
-  createFetchTool,
-  createSearchTool,
+  type createFetchTool,
+  type createSearchTool,
   createToolSet,
   EmbeddingClient,
 } from '@aery/ai';
+import { env } from './env';
 
 export const ai = new AIClient({
-  apiKey: process.env.OPENROUTER_API_KEY!,
+  apiKey: env.OPENROUTER_API_KEY,
 });
 
 // Bind EXA API key centrally to avoid leaking secrets into tool schemas.
-// Server-only: reads process.env and constructs tool instances with key baked in.
+// Server-only: reads env and constructs tool instances with key baked in.
 export const tools = createToolSet({
   fetch: true,
   search: true,
-  exaApiKey: process.env.EXA_API_KEY!,
+  exaApiKey: env.EXA_API_KEY,
 }) as {
   fetch: ReturnType<typeof createFetchTool>;
   search: ReturnType<typeof createSearchTool>;
 };
 
 export const embedding = new EmbeddingClient({
-  apiKey: process.env.OPENAI_API_KEY!,
+  apiKey: env.OPENAI_API_KEY,
 });

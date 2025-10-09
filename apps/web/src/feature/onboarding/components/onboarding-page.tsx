@@ -8,10 +8,10 @@ export default function Onboarding() {
 
   return (
     <motion.div className="h-screen">
-      {!chatStarted ? (
-        <OnboardingWelcomeSplash onStart={() => setChatStarted(true)} />
-      ) : (
+      {chatStarted ? (
         <OnboardingChat />
+      ) : (
+        <OnboardingWelcomeSplash onStart={() => setChatStarted(true)} />
       )}
     </motion.div>
   );

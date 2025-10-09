@@ -6,7 +6,7 @@ import { cn } from '@aery/ui/lib/utils';
 import { AnimatePresence, motion } from 'motion/react';
 import * as React from 'react';
 import type { QuestionRenderModel } from '../models/question-render-model';
-import { MultipleChoiceOptions } from './multiple-choice-options';
+import { MultipleChoiceOptions } from './multiple-choice-options.tsx';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
@@ -41,12 +41,8 @@ function OptionsBlock(props: {
       options={enriched}
       onOptionClick={opt => props.onSelect(opt)}
       disabled={props.disabled}
-      selectedOptionId={
-        props.orientation === 'grid' ? undefined : props.selectedIds?.[0]
-      }
-      selectedOptionIds={
-        props.orientation === 'grid' ? props.selectedIds : undefined
-      }
+      selectedOptionId={props.orientation === 'grid' ? undefined : props.selectedIds?.[0]}
+      selectedOptionIds={props.orientation === 'grid' ? props.selectedIds : undefined}
     />
   );
 }
@@ -76,7 +72,7 @@ function AnswerInput(props: {
         readOnly={props.readOnly}
         onKeyDown={props.onKeyDown}
         aria-describedby={props.describedById}
-        condensed
+        condensed={true}
         className="h-8 border-none bg-transparent px-1.5 py-1 text-[calc(0.88rem_*_var(--quiz-font-scale,1))] shadow-none placeholder:[font-size:calc(0.86rem_*_var(--quiz-font-scale,1))] focus-visible:ring-0 focus-visible:ring-offset-0"
       />
     </div>
@@ -114,12 +110,7 @@ function SkipAndSendRow(props: {
         <div />
       ) : null}
       {props.centerText && (
-        <span
-          className={cn(
-            'text-foreground/60 text-xs italic',
-            props.showSkip ? 'pl-2' : ''
-          )}
-        >
+        <span className={cn('text-foreground/60 text-xs italic', props.showSkip ? 'pl-2' : '')}>
           {props.centerText}
         </span>
       )}
@@ -146,22 +137,12 @@ export type QuestionComposerProps = {
 };
 
 export function QuestionComposer(props: QuestionComposerProps) {
-  const {
-    model,
-    inputValue,
-    onPick,
-    onToggle,
-    onInputChange,
-    onSubmit,
-    onSkip,
-  } = props;
+  const { model, inputValue, onPick, onToggle, onInputChange, onSubmit, onSkip } = props;
   const disabled = Boolean(model.disabled);
   // Allow typing for all kinds except when (single | multi) AND custom input is not allowed.
   // "allowTyping" is only meaningful for single/multi; for other kinds it may be undefined.
   const shouldAllowTyping =
-    model.kind === 'single' || model.kind === 'multi'
-      ? Boolean(model.allowTyping)
-      : true;
+    model.kind === 'single' || model.kind === 'multi' ? Boolean(model.allowTyping) : true;
   const inputReadOnly = disabled || !shouldAllowTyping;
   const containerSpacing = React.useMemo(
     () => ({ gap: 'calc(1.5rem * var(--quiz-space-scale, 1))' }),
@@ -193,8 +174,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
       const target = e.target as HTMLElement | null;
       if (target) {
         const tag = target.tagName.toLowerCase();
-        const typing =
-          tag === 'input' || tag === 'textarea' || target.isContentEditable;
+        const typing = tag === 'input' || tag === 'textarea' || target.isContentEditable;
         if (typing) return;
       }
       const idx = letterToIndex[e.key.toUpperCase()];
@@ -224,8 +204,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
   ]);
 
   const createEnterSubmitKeyDown =
-    (isDisabled: boolean, submit?: () => void) =>
-    (e: React.KeyboardEvent<HTMLInputElement>) => {
+    (isDisabled: boolean, submit?: () => void) => (e: React.KeyboardEvent<HTMLInputElement>) => {
       const ne = e.nativeEvent as KeyboardEvent;
       if (ne && typeof ne.isComposing === 'boolean' && ne.isComposing) return;
       if (e.key === 'Enter') {
@@ -249,8 +228,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
         };
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
     const inputText = (inputValue ?? '').trim();
-    const canSubmitLocal =
-      Boolean(model.canSubmit) || (shouldAllowTyping && inputText.length > 0);
+    const canSubmitLocal = Boolean(model.canSubmit) || (shouldAllowTyping && inputText.length > 0);
     return (
       <div className="flex flex-col" style={containerSpacing}>
         <OptionsBlock
@@ -275,7 +253,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           />
         ) : null}
         <SkipAndSendRow
-          showSkip
+          showSkip={true}
           canSkip={model.canSkip}
           disabled={disabled}
           canSubmit={canSubmitLocal}
@@ -301,8 +279,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
         };
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
     const inputText = (inputValue ?? '').trim();
-    const canSubmitLocal =
-      Boolean(model.canSubmit) || (shouldAllowTyping && inputText.length > 0);
+    const canSubmitLocal = Boolean(model.canSubmit) || (shouldAllowTyping && inputText.length > 0);
     return (
       <div className="flex w-full flex-col" style={containerSpacing}>
         <OptionsBlock
@@ -327,7 +304,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           />
         ) : null}
         <SkipAndSendRow
-          showSkip
+          showSkip={true}
           canSkip={model.canSkip}
           disabled={disabled}
           canSubmit={canSubmitLocal}
@@ -347,9 +324,9 @@ export function QuestionComposer(props: QuestionComposerProps) {
     const max = model.scale?.max ?? 5;
     const left = model.scale?.leftLabel ?? 'Left';
     const right = model.scale?.rightLabel ?? 'Right';
-    const MAX_TICKS = 11;
+    const MaxTicks = 11;
     const total = Math.max(0, max - min + 1);
-    const tickCount = Math.min(MAX_TICKS, total);
+    const tickCount = Math.min(MaxTicks, total);
     const step = tickCount > 1 ? (max - min) / (tickCount - 1) : 0;
     const values = Array.from(
       { length: tickCount },
@@ -385,7 +362,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           </div>
         </div>
         <SkipAndSendRow
-          showSkip
+          showSkip={true}
           canSkip={model.canSkip}
           disabled={disabled}
           canSubmit={canSubmitLocal}
@@ -436,7 +413,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           onKeyDown={onKeyDown}
         />
         <SkipAndSendRow
-          showSkip
+          showSkip={true}
           canSkip={model.canSkip}
           disabled={disabled}
           canSubmit={canSubmitLocal}
@@ -449,14 +426,13 @@ export function QuestionComposer(props: QuestionComposerProps) {
     );
   };
 
-  const renderers: Record<QuestionRenderModel['kind'], () => React.ReactNode> =
-    {
-      single: renderSingle,
-      multi: renderMulti,
-      likert: renderLikert,
-      text: renderTextOrNumber,
-      number: renderTextOrNumber,
-    };
+  const renderers: Record<QuestionRenderModel['kind'], () => React.ReactNode> = {
+    single: renderSingle,
+    multi: renderMulti,
+    likert: renderLikert,
+    text: renderTextOrNumber,
+    number: renderTextOrNumber,
+  };
 
   const hintId = React.useId();
   return (
@@ -470,7 +446,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
       <AnimatePresence initial={false} mode="popLayout">
         <motion.div
           key={model.kind}
-          layout
+          layout={true}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}

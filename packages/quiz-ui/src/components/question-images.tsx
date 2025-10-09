@@ -37,11 +37,7 @@ export function QuestionImages({ images }: QuestionImagesProps) {
     // Create array of 4 slots, filling with existing images based on slotIndex
     const slots: Array<ImageVariant | null> = [null, null, null, null];
     images.forEach(img => {
-      if (
-        img.role === 'grid' &&
-        img.slotIndex !== undefined &&
-        img.slotIndex < 4
-      ) {
+      if (img.role === 'grid' && img.slotIndex !== undefined && img.slotIndex < 4) {
         slots[img.slotIndex] = img;
       }
     });

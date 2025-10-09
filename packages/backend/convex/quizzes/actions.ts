@@ -18,9 +18,7 @@ export const generateQuizFromPrompt = internalAction({
   handler: async (ctx, args) => {
     // Schema for the complete quiz generation output
     const QuizGenerationSchema = z.object({
-      title: z
-        .string()
-        .describe('A compelling, concise quiz title (max 10 words)'),
+      title: z.string().describe('A compelling, concise quiz title (max 10 words)'),
       purpose: z
         .string()
         .describe(

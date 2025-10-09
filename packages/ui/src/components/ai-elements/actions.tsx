@@ -1,12 +1,12 @@
 'use client';
 
-import { Button } from '@aery/ui/components/button';
+import { Button } from '@aery/ui/components/button.tsx';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip';
+} from '@aery/ui/components/tooltip.tsx';
 import { cn } from '@aery/ui/lib/utils';
 import type { ComponentProps } from 'react';
 
@@ -34,10 +34,7 @@ export const Action = ({
 }: ActionProps) => {
   const button = (
     <Button
-      className={cn(
-        'text-muted-foreground hover:text-foreground relative size-9 p-1.5',
-        className
-      )}
+      className={cn('text-muted-foreground hover:text-foreground relative size-9 p-1.5', className)}
       size={size}
       type="button"
       variant={variant}
@@ -52,7 +49,7 @@ export const Action = ({
     return (
       <TooltipProvider>
         <Tooltip>
-          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipTrigger asChild={true}>{button}</TooltipTrigger>
           <TooltipContent>
             <p>{tooltip}</p>
           </TooltipContent>

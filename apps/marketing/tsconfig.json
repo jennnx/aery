@@ -13,16 +13,6 @@
       }
     ]
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "next-env.d.ts",
-    ".next/types/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "../../packages/ui/src/components/ai-elements",
-    ".next",
-    "dist"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "next-env.d.ts", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", "../../packages/ui/src/components/ai-elements", ".next", "dist"]
 }

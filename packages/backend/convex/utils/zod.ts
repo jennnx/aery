@@ -1,9 +1,5 @@
 import { NoOp } from 'convex-helpers/server/customFunctions';
-import {
-  zCustomAction,
-  zCustomMutation,
-  zCustomQuery,
-} from 'convex-helpers/server/zod';
+import { zCustomAction, zCustomMutation, zCustomQuery } from 'convex-helpers/server/zod';
 import {
   action,
   internalAction,

@@ -1,3 +1,5 @@
+import process from 'node:process';
+
 const DEFAULT_APP_URL = 'http://localhost:3000';
 const FALLBACK_SIGNUP_PATH = '/signup';
 

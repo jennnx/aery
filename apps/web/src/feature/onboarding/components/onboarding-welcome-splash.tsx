@@ -59,9 +59,7 @@ type OnboardingWelcomeSplashProps = {
   onStart: () => void;
 };
 
-export function OnboardingWelcomeSplash({
-  onStart,
-}: OnboardingWelcomeSplashProps) {
+export function OnboardingWelcomeSplash({ onStart }: OnboardingWelcomeSplashProps) {
   const [machine, dispatch] = useReducer(reducer, initialMachineState);
 
   // Timers for animation and typewriter
@@ -192,9 +190,7 @@ export function OnboardingWelcomeSplash({
           <h1 className="min-h-12 text-center text-4xl font-bold">{typed1}</h1>
         </div>
         <div className="h-16">
-          <h2 className="min-h-10 text-center text-2xl font-medium">
-            {typed2}
-          </h2>
+          <h2 className="min-h-10 text-center text-2xl font-medium">{typed2}</h2>
         </div>
         <motion.div
           initial={{ opacity: 0 }}

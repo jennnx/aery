@@ -23,8 +23,7 @@ export function useHydrateDraft(quizId: Id<'quizzes'>) {
     quizId,
   });
 
-  const isGenerating =
-    creation?.state === 'pending' || creation?.state === 'inProgress';
+  const isGenerating = creation?.state === 'pending' || creation?.state === 'inProgress';
 
   useEffect(() => {
     // Wait until server query resolves.
@@ -89,10 +88,7 @@ export function useHydrateDraft(quizId: Id<'quizzes'>) {
     }
 
     // RULE 3: If server has newer data, accept it (e.g., edits from another tab/device)
-    if (
-      storeLastSavedAt !== undefined &&
-      serverResponse.updatedAt > storeLastSavedAt
-    ) {
+    if (storeLastSavedAt !== undefined && serverResponse.updatedAt > storeLastSavedAt) {
       const payload = serverResponse.payload;
       const payloadWithResults =
         payload.results === undefined
@@ -116,5 +112,6 @@ export function useHydrateDraft(quizId: Id<'quizzes'>) {
     isGenerating,
     storeLastSavedAt,
     storeDirty,
+    init,
   ]);
 }

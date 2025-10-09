@@ -51,20 +51,13 @@ export function formatDuration(durationMs: number) {
 export function getLeadDisplayName(lead: DashboardLead) {
   if (lead.fullName && lead.fullName.trim().length > 0) return lead.fullName;
   if (lead.name && lead.name.trim().length > 0) return lead.name;
-  const combined = [lead.firstName, lead.lastName]
-    .filter(Boolean)
-    .join(' ')
-    .trim();
+  const combined = [lead.firstName, lead.lastName].filter(Boolean).join(' ').trim();
   if (combined.length > 0) return combined;
   if (lead.email && lead.email.trim().length > 0) return lead.email;
   return 'Unknown lead';
 }
 
-export function makeHistogram(
-  values: Array<number>,
-  buckets: number,
-  maxValue: number
-) {
+export function makeHistogram(values: Array<number>, buckets: number, maxValue: number) {
   if (values.length === 0) return [];
   const width = Math.max(1, Math.ceil((maxValue + 1) / buckets));
   const out: Array<{ x0: number; x1: number; count: number }> = [];

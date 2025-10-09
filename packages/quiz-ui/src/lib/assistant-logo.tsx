@@ -1,9 +1,5 @@
 import type { AssistantLogo } from '@aery/types';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@aery/ui/components/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar';
 import { cn } from '@aery/ui/lib/utils';
 import { Sparkles } from 'lucide-react';
 
@@ -13,11 +9,7 @@ interface AssistantAvatarProps {
   className?: string;
 }
 
-export function AssistantAvatar({
-  config,
-  imageUrl,
-  className,
-}: AssistantAvatarProps) {
+export function AssistantAvatar({ config, imageUrl, className }: AssistantAvatarProps) {
   const type = config?.type ?? 'sparkle';
 
   if (type === 'none') {

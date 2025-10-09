@@ -3,14 +3,14 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 export default function SuccessPage() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [_params] = useSearchParams();
 
   useEffect(() => {
     const timeout = setTimeout(() => {
       navigate('/settings/billing', { replace: true });
     }, 1200);
     return () => clearTimeout(timeout);
-  }, [navigate, params]);
+  }, [navigate]);
 
   return (
     <div className="p-6">

@@ -1,3 +1,4 @@
+import process from 'node:process';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import type { QuizDraftPayload } from '@aery/types';
 import { QuizDraftPayloadSchema } from '@aery/types';
@@ -29,11 +30,7 @@ export type CoreSliceState = {
 };
 
 export type CoreSliceActions = {
-  init: (args: {
-    quizId: Id<'quizzes'>;
-    payload: QuizDraftPayload;
-    lastSavedAt?: number;
-  }) => void;
+  init: (args: { quizId: Id<'quizzes'>; payload: QuizDraftPayload; lastSavedAt?: number }) => void;
   setStatePatch: (patch: Partial<QuizDraftPayload>) => void;
   registerSaver: (fn: SaveFn) => void;
   forceSave: () => Promise<
@@ -92,7 +89,7 @@ export const createCoreSlice: CreateCoreSlice = (set, get) => ({
 
   forceSave: async () => {
     const { quizId, draft } = get();
-    if (!quizId || !draft || !registeredSaveFn)
+    if (!(quizId && draft && registeredSaveFn))
       return {
         success: false,
         error: {

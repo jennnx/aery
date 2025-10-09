@@ -20,13 +20,8 @@ export type GenerateFieldEditResult =
   | { ok: false; code: string; message?: string };
 
 export function useEditorFieldEdit() {
-  const action = useAction(
-    api.quizzes.editor.actions.generateFieldEditSuggestion
-  );
+  const action = useAction(api.quizzes.editor.actions.generateFieldEditSuggestion);
 
-  return async (
-    args: GenerateFieldEditArgs
-  ): Promise<GenerateFieldEditResult> => {
-    return await action(args);
-  };
+  return async (args: GenerateFieldEditArgs): Promise<GenerateFieldEditResult> =>
+    await action(args);
 }

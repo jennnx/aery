@@ -1,7 +1,7 @@
-import { Avatar, AvatarFallback } from '@aery/ui/components/avatar';
-import { Badge } from '@aery/ui/components/badge';
-import { Button } from '@aery/ui/components/button';
-import { Card } from '@aery/ui/components/card';
+import { Avatar, AvatarFallback } from '@aery/ui/components/avatar.tsx';
+import { Badge } from '@aery/ui/components/badge.tsx';
+import { Button } from '@aery/ui/components/button.tsx';
+import { Card } from '@aery/ui/components/card.tsx';
 import { CheckCircle2, ExternalLink } from 'lucide-react';
 import SettingsSection from '@/feature/settings/components/settings-section';
 
@@ -20,8 +20,7 @@ const INTEGRATIONS: ReadonlyArray<IntegrationItem> = [
   {
     id: 'salesforce',
     name: 'Salesforce',
-    description:
-      'Sync new leads to Salesforce automatically and keep contact records up to date.',
+    description: 'Sync new leads to Salesforce automatically and keep contact records up to date.',
     brandColor: '#00A1E0',
     initials: 'SF',
     connected: false,
@@ -29,8 +28,7 @@ const INTEGRATIONS: ReadonlyArray<IntegrationItem> = [
   {
     id: 'hubspot',
     name: 'HubSpot',
-    description:
-      'Push leads into HubSpot and enrich contacts for downstream workflows.',
+    description: 'Push leads into HubSpot and enrich contacts for downstream workflows.',
     brandColor: '#FF5C35',
     initials: 'HS',
     connected: true,
@@ -38,8 +36,7 @@ const INTEGRATIONS: ReadonlyArray<IntegrationItem> = [
   {
     id: 'pipedrive',
     name: 'Pipedrive',
-    description:
-      'Create and update Pipedrive people and deals as new leads arrive.',
+    description: 'Create and update Pipedrive people and deals as new leads arrive.',
     brandColor: '#2BB774',
     initials: 'PD',
     connected: false,
@@ -53,17 +50,14 @@ export default function SettingsIntegrationsPage() {
         title="Integrations"
         description={
           <>
-            Connect your CRM to automatically capture new leads from Aery. You
-            can manage settings any time. No logic yet — UI only.
+            Connect your CRM to automatically capture new leads from Aery. You can manage settings
+            any time. No logic yet — UI only.
           </>
         }
       >
         <div className="grid max-w-2xl gap-4">
           {INTEGRATIONS.map(integration => (
-            <Card
-              key={integration.id}
-              className="flex items-start justify-between p-5"
-            >
+            <Card key={integration.id} className="flex items-start justify-between p-5">
               <div className="flex min-w-0 items-start gap-4">
                 <Avatar>
                   <AvatarFallback

@@ -1,4 +1,4 @@
-import { OptionListButton, OptionListItem, OptionsList } from './option-list';
+import { OptionListButton, OptionListItem, OptionsList } from './option-list.tsx';
 
 type Option = {
   id: string;

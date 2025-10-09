@@ -137,11 +137,7 @@ export function Navbar() {
                 className="border-border flex size-8 cursor-pointer items-center justify-center rounded-md border md:hidden"
                 onClick={toggleDrawer}
               >
-                {isDrawerOpen ? (
-                  <X className="size-5" />
-                ) : (
-                  <Menu className="size-5" />
-                )}
+                {isDrawerOpen ? <X className="size-5" /> : <Menu className="size-5" />}
               </button>
             </div>
           </div>
@@ -199,9 +195,7 @@ export function Navbar() {
                           href={item.href}
                           onClick={e => {
                             e.preventDefault();
-                            const element = document.getElementById(
-                              item.href.substring(1)
-                            );
+                            const element = document.getElementById(item.href.substring(1));
                             element?.scrollIntoView({ behavior: 'smooth' });
                             setIsDrawerOpen(false);
                           }}

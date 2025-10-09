@@ -1,18 +1,8 @@
 import type { CustomField } from '@aery/types';
-import { Button } from '@aery/ui/components/button';
-import { Input } from '@aery/ui/components/input';
-import { Select } from '@aery/ui/components/select';
-import {
-  Hash,
-  Mail,
-  MapPin,
-  Phone,
-  Plus,
-  Type,
-  User,
-  UserCheck,
-  X,
-} from 'lucide-react';
+import { Button } from '@aery/ui/components/button.tsx';
+import { Input } from '@aery/ui/components/input.tsx';
+import { Select } from '@aery/ui/components/select.tsx';
+import { Hash, Mail, MapPin, Phone, Plus, Type, User, UserCheck, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import FieldOptionButton from '@/feature/onboarding/components/common/field-option-button';
 import type { LeadFields } from '@/lib/quiz-lead-utils';
@@ -63,9 +53,7 @@ export default function LeadFieldGrid({
 
   const [showCustomFieldForm, setShowCustomFieldForm] = useState(false);
   const [newFieldName, setNewFieldName] = useState('');
-  const [newFieldType, setNewFieldType] = useState<
-    'text' | 'email' | 'tel' | 'number'
-  >('text');
+  const [newFieldType, setNewFieldType] = useState<'text' | 'email' | 'tel' | 'number'>('text');
 
   return (
     <>
@@ -96,7 +84,7 @@ export default function LeadFieldGrid({
               key={cf.id}
               icon={icon}
               label={cf.name}
-              selected
+              selected={true}
               leftBadge={
                 <Button
                   type="button"
@@ -152,11 +140,7 @@ export default function LeadFieldGrid({
                       { value: 'tel', label: 'Phone' },
                       { value: 'number', label: 'Number' },
                     ].map(t => (
-                      <Select.Item
-                        key={t.value}
-                        value={t.value}
-                        className="text-xs"
-                      >
+                      <Select.Item key={t.value} value={t.value} className="text-xs">
                         {t.label}
                       </Select.Item>
                     ))}
@@ -183,11 +167,7 @@ export default function LeadFieldGrid({
             >
               Add
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setShowCustomFieldForm(false)}
-            >
+            <Button size="sm" variant="outline" onClick={() => setShowCustomFieldForm(false)}>
               Cancel
             </Button>
           </div>

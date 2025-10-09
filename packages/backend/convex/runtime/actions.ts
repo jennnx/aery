@@ -21,7 +21,7 @@ export const generateQuizResult = action({
   },
   returns: v.object({ content: v.string() }),
   handler: async (
-    ctx: ActionCtx,
+    _ctx: ActionCtx,
     args: {
       resultsString: string;
       quizTitle: string;
@@ -85,11 +85,7 @@ export const generateQuizResult = action({
 function stringifyAnswer(value: unknown): string {
   try {
     if (value === null || value === undefined) return 'Skipped';
-    if (
-      typeof value === 'string' ||
-      typeof value === 'number' ||
-      typeof value === 'boolean'
-    ) {
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
       return String(value);
     }
     return JSON.stringify(value);

@@ -4,7 +4,7 @@ import { Loader } from '@aery/ui/components/loader';
 import type { InferUITool, UIMessage, UIMessagePart, UITools } from 'ai';
 import type { ReactNode } from 'react';
 import {
-  confirmOnboardingQuizTool,
+  type confirmOnboardingQuizTool,
   isConfirmOnboardingQuizPart,
 } from '../../tools/onboarding/confirm-onboarding-quiz';
 
@@ -42,9 +42,7 @@ export function renderAssistantConfirmOnboardingQuizPart<TOOLS extends UITools>(
   }
 
   if (state === 'input-available') {
-    const data = input as InferUITool<
-      typeof confirmOnboardingQuizTool
-    >['input'];
+    const data = input as InferUITool<typeof confirmOnboardingQuizTool>['input'];
     return (
       <div key={`${message.id}-onboarding-confirm-${index}`}>
         <AssistantMessage
@@ -68,9 +66,7 @@ export function renderAssistantConfirmOnboardingQuizPart<TOOLS extends UITools>(
   }
 
   if (state === 'output-available') {
-    const result = output as InferUITool<
-      typeof confirmOnboardingQuizTool
-    >['output'];
+    const result = output as InferUITool<typeof confirmOnboardingQuizTool>['output'];
     return (
       <AssistantMessage
         key={`${message.id}-onboarding-confirm-output-${index}`}

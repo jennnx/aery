@@ -1,7 +1,5 @@
 import { cn } from '@aery/ui/lib/utils';
-import useEmblaCarousel, {
-  type UseEmblaCarouselType,
-} from 'embla-carousel-react';
+import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react';
 import * as React from 'react';
 
 export type CarouselApi = UseEmblaCarouselType[1];
@@ -29,17 +27,14 @@ export type CarouselProps = React.ComponentPropsWithoutRef<'div'> & {
 };
 
 const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
-  (
-    { className, opts, orientation = 'horizontal', setApi, children, ...props },
-    ref
-  ) => {
+  ({ className, opts, orientation = 'horizontal', setApi, children, ...props }, ref) => {
     const [emblaRef, api] = useEmblaCarousel({
       axis: orientation === 'horizontal' ? 'x' : 'y',
       ...(opts ?? {}),
     });
 
     React.useEffect(() => {
-      if (!api || !setApi) {
+      if (!(api && setApi)) {
         return;
       }
       setApi(api);
@@ -49,12 +44,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       <CarouselContext.Provider value={{ api, orientation }}>
         <div ref={ref} className={cn('relative', className)} {...props}>
           <div ref={emblaRef} className="-m-2 overflow-hidden">
-            <div
-              className={cn(
-                'flex',
-                orientation === 'horizontal' ? '-ml-2' : '-mt-2 flex-col'
-              )}
-            >
+            <div className={cn('flex', orientation === 'horizontal' ? '-ml-2' : '-mt-2 flex-col')}>
               {children}
             </div>
           </div>
@@ -74,11 +64,7 @@ const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentProps>(
     return (
       <div
         ref={ref}
-        className={cn(
-          'flex',
-          orientation === 'horizontal' ? 'w-full' : 'flex-col',
-          className
-        )}
+        className={cn('flex', orientation === 'horizontal' ? 'w-full' : 'flex-col', className)}
         {...props}
       />
     );

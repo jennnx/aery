@@ -15,11 +15,10 @@ export type InputPolicyContext<Message extends UIMessage> = {
   messages: Message[];
 };
 
-export type SubmitPolicyContext<Message extends UIMessage> =
-  InputPolicyContext<Message> & {
-    /** The current text the user is trying to submit */
-    input: string;
-  };
+export type SubmitPolicyContext<Message extends UIMessage> = InputPolicyContext<Message> & {
+  /** The current text the user is trying to submit */
+  input: string;
+};
 
 export type InputPolicyRule<Message extends UIMessage> = (
   ctx: InputPolicyContext<Message>

@@ -33,14 +33,13 @@ export default async function handler(req) {
       cache: 'no-store',
     });
 
-    if (!upstreamResp.ok || !upstreamResp.body) {
+    if (!(upstreamResp.ok && upstreamResp.body)) {
       return new Response('Upstream fetch failed', {
         status: upstreamResp.status || 502,
       });
     }
 
-    const contentType =
-      upstreamResp.headers.get('content-type') ?? 'application/octet-stream';
+    const contentType = upstreamResp.headers.get('content-type') ?? 'application/octet-stream';
     const etag = upstreamResp.headers.get('etag');
 
     const headers = new Headers();
@@ -50,10 +49,7 @@ export default async function handler(req) {
       'Cache-Control',
       `public, max-age=0, s-maxage=${ONE_YEAR}, stale-while-revalidate=${ONE_WEEK}, immutable`
     );
-    headers.set(
-      'Vercel-CDN-Cache-Control',
-      `public, max-age=${ONE_YEAR}, immutable`
-    );
+    headers.set('Vercel-CDN-Cache-Control', `public, max-age=${ONE_YEAR}, immutable`);
     headers.set('CDN-Cache-Control', `public, max-age=${ONE_YEAR}, immutable`);
 
     return new Response(upstreamResp.body, {

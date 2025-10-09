@@ -3,10 +3,7 @@ import { z } from 'zod';
 // Cross-question validations for Release payload
 // - Unique question ids across Q
 // - Unique option ids within each single/multi question
-export function refineQuestions(
-  val: { Q: ReadonlyArray<unknown> },
-  ctx: z.RefinementCtx
-): void {
+export function refineQuestions(val: { Q: ReadonlyArray<unknown> }, ctx: z.RefinementCtx): void {
   if (!Array.isArray(val.Q)) return;
 
   // Unique question ids across Q

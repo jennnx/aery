@@ -1,17 +1,13 @@
 'use client';
 
-import { Badge } from '@aery/ui/components/badge';
+import { Badge } from '@aery/ui/components/badge.tsx';
 import {
   Carousel,
   type CarouselApi,
   CarouselContent,
   CarouselItem,
-} from '@aery/ui/components/carousel';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@aery/ui/components/hover-card';
+} from '@aery/ui/components/carousel.tsx';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@aery/ui/components/hover-card.tsx';
 import { cn } from '@aery/ui/lib/utils';
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
 import {
@@ -26,38 +22,26 @@ import {
 
 const getHostname = (raw?: string) => {
   if (!raw) {
-    return undefined;
+    return;
   }
 
   try {
     return new URL(raw).hostname;
   } catch {
-    return undefined;
+    return;
   }
 };
 
 export type InlineCitationProps = ComponentProps<'span'>;
 
-export const InlineCitation = ({
-  className,
-  ...props
-}: InlineCitationProps) => (
-  <span
-    className={cn('group inline items-center gap-1', className)}
-    {...props}
-  />
+export const InlineCitation = ({ className, ...props }: InlineCitationProps) => (
+  <span className={cn('group inline items-center gap-1', className)} {...props} />
 );
 
 export type InlineCitationTextProps = ComponentProps<'span'>;
 
-export const InlineCitationText = ({
-  className,
-  ...props
-}: InlineCitationTextProps) => (
-  <span
-    className={cn('group-hover:bg-accent transition-colors', className)}
-    {...props}
-  />
+export const InlineCitationText = ({ className, ...props }: InlineCitationTextProps) => (
+  <span className={cn('group-hover:bg-accent transition-colors', className)} {...props} />
 );
 
 export type InlineCitationCardProps = ComponentProps<typeof HoverCard>;
@@ -87,12 +71,8 @@ export const InlineCitationCardTrigger = ({
   }, [sources]);
 
   return (
-    <HoverCardTrigger asChild>
-      <Badge
-        className={cn('ml-1 rounded-full', className)}
-        variant="secondary"
-        {...props}
-      >
+    <HoverCardTrigger asChild={true}>
+      <Badge className={cn('ml-1 rounded-full', className)} variant="secondary" {...props}>
         {label}
       </Badge>
     </HoverCardTrigger>
@@ -101,10 +81,7 @@ export const InlineCitationCardTrigger = ({
 
 export type InlineCitationCardBodyProps = ComponentProps<'div'>;
 
-export const InlineCitationCardBody = ({
-  className,
-  ...props
-}: InlineCitationCardBodyProps) => (
+export const InlineCitationCardBody = ({ className, ...props }: InlineCitationCardBodyProps) => (
   <HoverCardContent className={cn('relative w-80 p-0', className)} {...props} />
 );
 
@@ -135,9 +112,9 @@ export const InlineCitationCarousel = ({
 
 export type InlineCitationCarouselContentProps = ComponentProps<'div'>;
 
-export const InlineCitationCarouselContent = (
-  props: InlineCitationCarouselContentProps
-) => <CarouselContent {...props} />;
+export const InlineCitationCarouselContent = (props: InlineCitationCarouselContentProps) => (
+  <CarouselContent {...props} />
+);
 
 export type InlineCitationCarouselItemProps = ComponentProps<'div'>;
 
@@ -145,10 +122,7 @@ export const InlineCitationCarouselItem = ({
   className,
   ...props
 }: InlineCitationCarouselItemProps) => (
-  <CarouselItem
-    className={cn('w-full space-y-2 p-4 pl-8', className)}
-    {...props}
-  />
+  <CarouselItem className={cn('w-full space-y-2 p-4 pl-8', className)} {...props} />
 );
 
 export type InlineCitationCarouselHeaderProps = ComponentProps<'div'>;
@@ -272,16 +246,10 @@ export const InlineCitationSource = ({
   ...props
 }: InlineCitationSourceProps) => (
   <div className={cn('space-y-1', className)} {...props}>
-    {title && (
-      <h4 className="truncate text-sm leading-tight font-medium">{title}</h4>
-    )}
-    {url && (
-      <p className="text-muted-foreground truncate text-xs break-all">{url}</p>
-    )}
+    {title && <h4 className="truncate text-sm leading-tight font-medium">{title}</h4>}
+    {url && <p className="text-muted-foreground truncate text-xs break-all">{url}</p>}
     {description && (
-      <p className="text-muted-foreground line-clamp-3 text-sm leading-relaxed">
-        {description}
-      </p>
+      <p className="text-muted-foreground line-clamp-3 text-sm leading-relaxed">{description}</p>
     )}
     {children}
   </div>
@@ -295,10 +263,7 @@ export const InlineCitationQuote = ({
   ...props
 }: InlineCitationQuoteProps) => (
   <blockquote
-    className={cn(
-      'border-muted text-muted-foreground border-l-2 pl-3 text-sm italic',
-      className
-    )}
+    className={cn('border-muted text-muted-foreground border-l-2 pl-3 text-sm italic', className)}
     {...props}
   >
     {children}

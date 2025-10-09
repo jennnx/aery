@@ -2,17 +2,11 @@ import { cn } from '@aery/ui/lib/utils';
 import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
 import * as React from 'react';
 
-type HoverCardContentProps = React.ComponentPropsWithoutRef<
-  typeof HoverCardPrimitive.Content
->;
+type HoverCardContentProps = React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Content>;
 
-type HoverCardRootProps = React.ComponentPropsWithoutRef<
-  typeof HoverCardPrimitive.Root
->;
+type HoverCardRootProps = React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Root>;
 
-type HoverCardTriggerProps = React.ComponentPropsWithoutRef<
-  typeof HoverCardPrimitive.Trigger
->;
+type HoverCardTriggerProps = React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Trigger>;
 
 const HoverCard = HoverCardPrimitive.Root;
 const HoverCardTrigger = HoverCardPrimitive.Trigger;

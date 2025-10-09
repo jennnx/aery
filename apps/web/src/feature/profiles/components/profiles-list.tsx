@@ -1,13 +1,9 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Doc, Id } from '@aery/backend/_generated/dataModel';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@aery/ui/components/avatar';
-import { Button } from '@aery/ui/components/button';
-import { Skeleton } from '@aery/ui/components/skeleton';
-import { toast } from '@aery/ui/components/sonner';
+import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar.tsx';
+import { Button } from '@aery/ui/components/button.tsx';
+import { Skeleton } from '@aery/ui/components/skeleton.tsx';
+import { toast } from '@aery/ui/components/sonner.tsx';
 import { useMutation, useQuery } from 'convex/react';
 import { Loader2, Star } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
@@ -18,15 +14,11 @@ import { useAuthState } from '@/hooks/use-auth-state';
 export function ProfilesList() {
   const navigate = useNavigate();
   const { activeBusinessProfileId } = useAuthState();
-  const profiles = useQuery(
-    api.businessProfiles.queries.getBusinessProfiles,
-    {}
-  );
+  const profiles = useQuery(api.businessProfiles.queries.getBusinessProfiles, {});
   const setActiveBusinessProfile = useMutation(
     api.businessProfiles.mutations.setActiveBusinessProfile
   );
-  const [pendingProfileId, setPendingProfileId] =
-    useState<Id<'businessProfiles'> | null>(null);
+  const [pendingProfileId, setPendingProfileId] = useState<Id<'businessProfiles'> | null>(null);
 
   const isLoading = profiles === undefined;
   const visibleProfiles = useMemo(() => {
@@ -52,10 +44,7 @@ export function ProfilesList() {
           description: `${profile.name} is now your working profile.`,
         });
       } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : 'Please try again in a moment.';
+        const message = error instanceof Error ? error.message : 'Please try again in a moment.';
         toast.error('Unable to switch profiles', { description: message });
       } finally {
         setPendingProfileId(null);
@@ -69,10 +58,7 @@ export function ProfilesList() {
       <div className="border-border/60 bg-card/50 overflow-hidden rounded-xl border">
         <div className="divide-y">
           {Array.from({ length: 3 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="flex items-center justify-between gap-4 px-6 py-5"
-            >
+            <div key={idx} className="flex items-center justify-between gap-4 px-6 py-5">
               <div className="flex min-w-0 items-center gap-3">
                 <Skeleton className="h-10 w-10 rounded-full" />
                 <div className="min-w-0 space-y-2">
@@ -94,7 +80,7 @@ export function ProfilesList() {
       <div className="border-border/60 rounded-xl border border-dashed p-12 text-center">
         <p className="text-sm">No profiles yet</p>
         <div>
-          <Button asChild size="sm" className="mt-4">
+          <Button asChild={true} size="sm" className="mt-4">
             <Link to="/profiles/new">Create profile</Link>
           </Button>
         </div>
@@ -117,8 +103,6 @@ export function ProfilesList() {
                 isActive ? 'bg-muted/40' : ''
               }`}
               onClick={() => navigate(`/profiles/${profile._id}`)}
-              role="button"
-              tabIndex={0}
               onKeyDown={e => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
@@ -131,15 +115,11 @@ export function ProfilesList() {
                   {profile.logoUrl ? (
                     <AvatarImage src={profile.logoUrl} alt={profile.name} />
                   ) : (
-                    <AvatarFallback className="text-sm font-semibold">
-                      {initials}
-                    </AvatarFallback>
+                    <AvatarFallback className="text-sm font-semibold">{initials}</AvatarFallback>
                   )}
                 </Avatar>
                 <div className="min-w-0">
-                  <p className="truncate text-base font-medium tracking-tight">
-                    {profile.name}
-                  </p>
+                  <p className="truncate text-base font-medium tracking-tight">{profile.name}</p>
                   {isActive ? (
                     <span className="text-primary/90 inline-flex items-center gap-1 text-xs font-medium">
                       <Star className="mb-1 h-3 w-3" />
@@ -150,7 +130,7 @@ export function ProfilesList() {
               </div>
 
               <div className="flex items-center gap-2">
-                {!isActive ? (
+                {isActive ? null : (
                   <Button
                     variant="ghost"
                     size="sm"
@@ -160,12 +140,10 @@ export function ProfilesList() {
                     }}
                     disabled={isPending}
                   >
-                    {isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : null}
+                    {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                     {isPending ? 'Switching…' : 'Set active'}
                   </Button>
-                ) : null}
+                )}
               </div>
             </li>
           );

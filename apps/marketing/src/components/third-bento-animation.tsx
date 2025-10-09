@@ -171,34 +171,31 @@ export function LineChart({
       />
 
       {/* Multiple pulsing waves */}
-      {showPulse && (
-        <>
-          {[0, 1, 2].map(index => (
-            <motion.circle
-              key={index}
-              cx={middlePoint.x}
-              cy={middlePoint.y}
-              r="10"
-              stroke={color}
-              strokeWidth="2"
-              fill="none"
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{
-                scale: [0.5, 2],
-                opacity: [0.8, 0],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                delay: index * 0.67,
-                ease: 'easeOut',
-                times: [0, 1],
-                repeatDelay: 0,
-              }}
-            />
-          ))}
-        </>
-      )}
+      {showPulse &&
+        [0, 1, 2].map(index => (
+          <motion.circle
+            key={index}
+            cx={middlePoint.x}
+            cy={middlePoint.y}
+            r="10"
+            stroke={color}
+            strokeWidth="2"
+            fill="none"
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{
+              scale: [0.5, 2],
+              opacity: [0.8, 0],
+            }}
+            transition={{
+              duration: 2,
+              repeat: Number.POSITIVE_INFINITY,
+              delay: index * 0.67,
+              ease: 'easeOut',
+              times: [0, 1],
+              repeatDelay: 0,
+            }}
+          />
+        ))}
     </svg>
   );
 }
@@ -315,7 +312,7 @@ export function ThirdBentoAnimation({
           ease: 'easeOut',
         }}
         className="absolute top-[60%] left-1/2 h-32 w-[2px] -translate-x-1/2 bg-gradient-to-b from-[var(--color)] to-[var(--color-transparent)]"
-      ></motion.div>
+      />
       <NumberFlowCounter
         toolTipValues={toolTipValues}
         shouldAnimate={shouldAnimate}

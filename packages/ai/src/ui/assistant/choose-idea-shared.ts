@@ -38,9 +38,8 @@ export const slotButtonBorder: Record<ChooseIdeaItem['ideaSlot'], string> = {
   creative: 'border-purple-300 dark:border-purple-700',
 };
 
-export const slotButtonHoverBorder: Record<ChooseIdeaItem['ideaSlot'], string> =
-  {
-    best: 'hover:border-emerald-400 dark:hover:border-emerald-500',
-    runner_up: 'hover:border-blue-400 dark:hover:border-blue-500',
-    creative: 'hover:border-purple-400 dark:hover:border-purple-500',
-  };
+export const slotButtonHoverBorder: Record<ChooseIdeaItem['ideaSlot'], string> = {
+  best: 'hover:border-emerald-400 dark:hover:border-emerald-500',
+  runner_up: 'hover:border-blue-400 dark:hover:border-blue-500',
+  creative: 'hover:border-purple-400 dark:hover:border-purple-500',
+};

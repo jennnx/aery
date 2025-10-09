@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { headers } from 'next/headers';
 import { ImageResponse } from 'next/og';
 
@@ -43,6 +44,6 @@ export default async function Image() {
     );
   } catch (error) {
     console.error('Error generating OpenGraph image:', error);
-    return new Response(`Failed to generate image`, { status: 500 });
+    return new Response('Failed to generate image', { status: 500 });
   }
 }

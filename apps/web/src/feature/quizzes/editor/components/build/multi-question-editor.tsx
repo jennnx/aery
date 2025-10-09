@@ -5,11 +5,11 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from '@aery/ui/components/field';
-import { Input } from '@aery/ui/components/input';
-import { Switch } from '@aery/ui/components/switch';
+} from '@aery/ui/components/field.tsx';
+import { Input } from '@aery/ui/components/input.tsx';
+import { Switch } from '@aery/ui/components/switch.tsx';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { OptionListEditor } from './option-list-editor';
+import { OptionListEditor } from './option-list-editor.tsx';
 
 export function MultiQuestionEditor({
   question,
@@ -24,40 +24,30 @@ export function MultiQuestionEditor({
   return (
     <FieldGroup>
       <Field orientation="horizontal">
-        <FieldLabel className="text-sm font-medium">
-          Allow multiple selections
-        </FieldLabel>
+        <FieldLabel class="text-sm font-medium">Allow multiple selections</FieldLabel>
         <Switch
           checked={question.type === 'multi'}
-          onCheckedChange={checked =>
-            updateQuestionType(question.id, checked ? 'multi' : 'single')
-          }
+          onCheckedChange={checked => updateQuestionType(question.id, checked ? 'multi' : 'single')}
         />
       </Field>
 
       <Field orientation="horizontal">
         <FieldContent>
-          <FieldLabel className="text-sm font-medium">
-            Allow custom answers
-          </FieldLabel>
+          <FieldLabel class="text-sm font-medium">Allow custom answers</FieldLabel>
           <FieldDescription>Users can type in custom answers</FieldDescription>
         </FieldContent>
         <Switch
           id={`allow-custom-${question.id}`}
           checked={Boolean(question.allowCustomInput)}
-          onCheckedChange={checked =>
-            setAllowCustomInput(question.id, Boolean(checked))
-          }
+          onCheckedChange={checked => setAllowCustomInput(question.id, Boolean(checked))}
         />
       </Field>
 
       <OptionListEditor questionId={question.id} options={question.options} />
 
-      <FieldGroup className="grid grid-cols-2 gap-3">
+      <FieldGroup class="grid grid-cols-2 gap-3">
         <Field>
-          <FieldLabel className="text-sm font-medium">
-            Min selections
-          </FieldLabel>
+          <FieldLabel class="text-sm font-medium">Min selections</FieldLabel>
           <Input
             type="number"
             min={0}
@@ -67,19 +57,14 @@ export function MultiQuestionEditor({
             onChange={e => {
               const n = Number(e.target.value);
               const currentMax = question.validation?.maxSelections ?? 1;
-              const maxAllowed = Math.max(
-                0,
-                Math.min(currentMax, question.options.length)
-              );
+              const maxAllowed = Math.max(0, Math.min(currentMax, question.options.length));
               const min = Number.isFinite(n) && n >= 0 ? n : 0;
               setMinSelections(question.id, Math.min(min, maxAllowed));
             }}
           />
         </Field>
         <Field>
-          <FieldLabel className="text-sm font-medium">
-            Max selections
-          </FieldLabel>
+          <FieldLabel class="text-sm font-medium">Max selections</FieldLabel>
           <Input
             type="number"
             min={question.validation?.minSelections ?? 0}
@@ -88,15 +73,10 @@ export function MultiQuestionEditor({
             value={question.validation?.maxSelections ?? 1}
             onChange={e => {
               const n = Number(e.target.value);
-              const raw = Number.isFinite(n)
-                ? n
-                : (question.validation?.maxSelections ?? 1);
+              const raw = Number.isFinite(n) ? n : (question.validation?.maxSelections ?? 1);
               const min = question.validation?.minSelections ?? 0;
               const upper = question.options.length;
-              setMaxSelections(
-                question.id,
-                Math.min(Math.max(raw, min), upper)
-              );
+              setMaxSelections(question.id, Math.min(Math.max(raw, min), upper));
             }}
           />
         </Field>

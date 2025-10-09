@@ -1,17 +1,12 @@
-import { Separator } from '@aery/ui/components/separator';
-import { SidebarProvider, SidebarTrigger } from '@aery/ui/components/sidebar';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@aery/ui/components/tooltip';
-import * as React from 'react';
+import { Separator } from '@aery/ui/components/separator.tsx';
+import { SidebarProvider, SidebarTrigger } from '@aery/ui/components/sidebar.tsx';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@aery/ui/components/tooltip.tsx';
 import { Outlet } from 'react-router';
 import AppBreadcrumb from '@/components/app-breadcrumb';
 import { AppSidebar } from '@/components/app-sidebar';
 import { getOS } from '@/lib/get-operating-system';
-import { BusinessProfileSelector } from './common/business-profile-selector';
-import { UniversalMainPadding } from './common/universal-main-padding';
+import { BusinessProfileSelector } from './common/business-profile-selector.tsx';
+import { UniversalMainPadding } from './common/universal-main-padding.tsx';
 
 function AppHeader() {
   return (
@@ -20,17 +15,14 @@ function AppHeader() {
         <div className="flex h-full items-center justify-between">
           <div className="flex items-center gap-2">
             <Tooltip>
-              <TooltipTrigger asChild>
+              <TooltipTrigger asChild={true}>
                 <SidebarTrigger className="-ml-1" />
               </TooltipTrigger>
               <TooltipContent>
                 <span>{getOS() === 'macOS' ? '⌘' : 'Ctrl'} + B</span>
               </TooltipContent>
             </Tooltip>
-            <Separator
-              orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
-            />
+            <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
             <AppBreadcrumb />
           </div>
           <BusinessProfileSelector />

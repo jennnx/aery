@@ -1,7 +1,8 @@
 'use client';
 
+import process from 'node:process';
 import posthog from 'posthog-js';
-import { PostHogProvider as PHProvider } from 'posthog-js/react';
+import { PostHogProvider as PhProvider } from 'posthog-js/react';
 import { useEffect } from 'react';
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
@@ -15,5 +16,5 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  return <PHProvider client={posthog}>{children}</PHProvider>;
+  return <PhProvider client={posthog}>{children}</PhProvider>;
 }

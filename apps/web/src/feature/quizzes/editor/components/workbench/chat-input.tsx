@@ -1,12 +1,12 @@
-import { Button } from '@aery/ui/components/button';
-import { Field } from '@aery/ui/components/field';
-import { Textarea } from '@aery/ui/components/textarea';
+import { Button } from '@aery/ui/components/button.tsx';
+import { Field } from '@aery/ui/components/field.tsx';
+import { Textarea } from '@aery/ui/components/textarea.tsx';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip';
+} from '@aery/ui/components/tooltip.tsx';
 import { Wand2 } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { useContextScope } from '../../hooks/use-context-scope';
@@ -59,7 +59,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
       </Field>
       <TooltipProvider>
         <Tooltip>
-          <TooltipTrigger asChild>
+          <TooltipTrigger asChild={true}>
             <Button
               variant="default"
               className="absolute right-2 bottom-2 h-8 rounded-md px-3"

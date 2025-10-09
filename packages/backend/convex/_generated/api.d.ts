@@ -21,7 +21,6 @@ import type * as businessProfiles_mutations from "../businessProfiles/mutations.
 import type * as businessProfiles_prompts from "../businessProfiles/prompts.js";
 import type * as businessProfiles_queries from "../businessProfiles/queries.js";
 import type * as businessProfiles_utils from "../businessProfiles/utils.js";
-import type * as email_index from "../email/index.js";
 import type * as feedback from "../feedback.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
@@ -29,6 +28,7 @@ import type * as images_process from "../images/process.js";
 import type * as leads_index from "../leads/index.js";
 import type * as leads_queries from "../leads/queries.js";
 import type * as lib_ai from "../lib/ai.js";
+import type * as lib_env from "../lib/env.js";
 import type * as lib_ui_context from "../lib/ui_context.js";
 import type * as onboarding_http from "../onboarding/http.js";
 import type * as onboarding_mutations from "../onboarding/mutations.js";
@@ -46,6 +46,7 @@ import type * as quizzes_editor_mutations from "../quizzes/editor/mutations.js";
 import type * as quizzes_editor_prompts from "../quizzes/editor/prompts.js";
 import type * as quizzes_editor_queries from "../quizzes/editor/queries.js";
 import type * as quizzes_editor_types from "../quizzes/editor/types.js";
+import type * as quizzes_editor_validate from "../quizzes/editor/validate.js";
 import type * as quizzes_mutations from "../quizzes/mutations.js";
 import type * as quizzes_prompts from "../quizzes/prompts.js";
 import type * as quizzes_queries from "../quizzes/queries.js";
@@ -98,7 +99,6 @@ declare const fullApi: ApiFromModules<{
   "businessProfiles/prompts": typeof businessProfiles_prompts;
   "businessProfiles/queries": typeof businessProfiles_queries;
   "businessProfiles/utils": typeof businessProfiles_utils;
-  "email/index": typeof email_index;
   feedback: typeof feedback;
   files: typeof files;
   http: typeof http;
@@ -106,6 +106,7 @@ declare const fullApi: ApiFromModules<{
   "leads/index": typeof leads_index;
   "leads/queries": typeof leads_queries;
   "lib/ai": typeof lib_ai;
+  "lib/env": typeof lib_env;
   "lib/ui_context": typeof lib_ui_context;
   "onboarding/http": typeof onboarding_http;
   "onboarding/mutations": typeof onboarding_mutations;
@@ -123,6 +124,7 @@ declare const fullApi: ApiFromModules<{
   "quizzes/editor/prompts": typeof quizzes_editor_prompts;
   "quizzes/editor/queries": typeof quizzes_editor_queries;
   "quizzes/editor/types": typeof quizzes_editor_types;
+  "quizzes/editor/validate": typeof quizzes_editor_validate;
   "quizzes/mutations": typeof quizzes_mutations;
   "quizzes/prompts": typeof quizzes_prompts;
   "quizzes/queries": typeof quizzes_queries;

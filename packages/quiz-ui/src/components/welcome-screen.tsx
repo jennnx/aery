@@ -2,8 +2,8 @@ import type { QuizTheme, WelcomeScreenConfig } from '@aery/types';
 import { Button } from '@aery/ui/components/button';
 import { cn } from '@aery/ui/lib/utils';
 import * as React from 'react';
-import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
-import { QuizThemeProvider } from './quiz-theme-provider';
+import { QuizSurface, type QuizSurfaceProps } from './quiz-surface.tsx';
+import { QuizThemeProvider } from './quiz-theme-provider.tsx';
 
 export interface WelcomeScreenProps {
   config: WelcomeScreenConfig;
@@ -12,10 +12,7 @@ export interface WelcomeScreenProps {
   imageUrl?: string | null;
   onStart?: () => void;
   preview?: boolean;
-  surfaceProps?: Omit<
-    QuizSurfaceProps,
-    'content' | 'children' | 'showAeryWatermark'
-  >;
+  surfaceProps?: Omit<QuizSurfaceProps, 'content' | 'children' | 'showAeryWatermark'>;
   surfaceContentClassName?: string;
   displayAeryLogo?: boolean;
 }
@@ -50,16 +47,9 @@ export function WelcomeScreen({
   );
 
   const renderLogo = () =>
-    logoUrl ? (
-      <img
-        src={logoUrl}
-        alt="Brand logo"
-        className="h-10 w-auto"
-        loading="lazy"
-      />
-    ) : null;
+    logoUrl ? <img src={logoUrl} alt="Brand logo" className="h-10 w-auto" loading="lazy" /> : null;
 
-  const renderCTA = () => (
+  const renderCta = () => (
     <Button
       type="button"
       size="lg"
@@ -75,38 +65,29 @@ export function WelcomeScreen({
     <div className="flex h-full flex-1 flex-col items-center justify-center gap-6 px-6 py-10 text-center">
       {renderLogo()}
       <div className="mx-auto max-w-xl space-y-4">
-        <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">
-          {config.title}
-        </h1>
+        <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">{config.title}</h1>
         {config.subtitle ? (
-          <p className="text-foreground/70 text-base leading-relaxed">
-            {config.subtitle}
-          </p>
+          <p className="text-foreground/70 text-base leading-relaxed">{config.subtitle}</p>
         ) : null}
       </div>
-      {renderCTA()}
+      {renderCta()}
     </div>
   );
 
   const renderSplitLayout = () => {
-    const fitClass =
-      config.image?.objectFit === 'contain' ? 'object-contain' : 'object-cover';
+    const fitClass = config.image?.objectFit === 'contain' ? 'object-contain' : 'object-cover';
     return (
       <div className="flex h-full flex-1 flex-col gap-6 overflow-hidden md:flex-row">
         <div className="order-2 flex flex-1 items-center justify-center px-6 py-10 text-center md:order-1 md:items-start md:text-left">
           <div className="w-full max-w-xl space-y-4">
             <div className="flex flex-col items-center gap-4 md:items-start">
               {renderLogo()}
-              <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">
-                {config.title}
-              </h1>
+              <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">{config.title}</h1>
             </div>
             {config.subtitle ? (
-              <p className="text-foreground/70 text-base leading-relaxed">
-                {config.subtitle}
-              </p>
+              <p className="text-foreground/70 text-base leading-relaxed">{config.subtitle}</p>
             ) : null}
-            <div className="md:justify-start md:text-left">{renderCTA()}</div>
+            <div className="md:justify-start md:text-left">{renderCta()}</div>
           </div>
         </div>
         <div className="bg-muted/60 order-1 flex min-h-[240px] flex-1 items-center justify-center md:order-2">
@@ -127,8 +108,7 @@ export function WelcomeScreen({
     );
   };
 
-  const content =
-    config.layout === 'split' ? renderSplitLayout() : renderFullLayout();
+  const content = config.layout === 'split' ? renderSplitLayout() : renderFullLayout();
 
   return (
     <QuizThemeProvider theme={theme} className="h-full w-full">

@@ -1,29 +1,22 @@
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { Button } from '@aery/ui/components/button';
-import { FieldSet, FieldTitle } from '@aery/ui/components/field';
+import { Button } from '@aery/ui/components/button.tsx';
+import { FieldSet, FieldTitle } from '@aery/ui/components/field.tsx';
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from '@aery/ui/components/input-group';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@aery/ui/components/popover';
-import { toast } from '@aery/ui/components/sonner';
+} from '@aery/ui/components/input-group.tsx';
+import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover.tsx';
+import { toast } from '@aery/ui/components/sonner.tsx';
 import { Plus, Wand2 } from 'lucide-react';
 import * as React from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useAuthState } from '@/hooks/use-auth-state';
-import {
-  type FieldEditTarget,
-  useEditorFieldEdit,
-} from '../../hooks/use-editor-field-edit';
+import { type FieldEditTarget, useEditorFieldEdit } from '../../hooks/use-editor-field-edit';
 import { useQuizDraftStore } from '../../hooks/use-quiz-draft-store';
 import { getInstructionPlaceholderForTarget } from '../../lib/magic-placeholders';
-import { FieldEditPopoverContent } from '../ui/field-edit-popover-content';
+import { FieldEditPopoverContent } from '../ui/field-edit-popover-content.tsx';
 
 type Option = {
   id: string;
@@ -59,9 +52,7 @@ function MagicInputGroup({
   const prevRef = useRef<string | null>(null);
 
   const canSuggest = useMemo(() => !disabled, [disabled]);
-  const [instructionPlaceholder] = useState(() =>
-    getInstructionPlaceholderForTarget(target)
-  );
+  const [instructionPlaceholder] = useState(() => getInstructionPlaceholderForTarget(target));
 
   const handleGenerate = useCallback(async () => {
     if (!canSuggest || loading) return;
@@ -73,9 +64,7 @@ function MagicInputGroup({
         quizId,
         target,
         currentValue: value,
-        instruction:
-          instruction.trim() ||
-          'Improve clarity and punch while staying concise.',
+        instruction: instruction.trim() || 'Improve clarity and punch while staying concise.',
       });
       if (res.ok) {
         setSuggestion(res.value);
@@ -87,16 +76,7 @@ function MagicInputGroup({
     } finally {
       setLoading(false);
     }
-  }, [
-    businessProfileId,
-    quizId,
-    target,
-    value,
-    canSuggest,
-    loading,
-    runFieldEdit,
-    instruction,
-  ]);
+  }, [businessProfileId, quizId, target, value, canSuggest, loading, runFieldEdit, instruction]);
 
   const handleApply = useCallback(() => {
     if (!suggestion) return;
@@ -120,31 +100,31 @@ function MagicInputGroup({
   }, []);
 
   return (
-    <div className="group relative flex-1">
+    <div class="group relative flex-1">
       <InputGroupInput
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`${className ?? ''} placeholder:text-muted-foreground`}
+        class={`${className ?? ''} placeholder:text-muted-foreground`}
         disabled={disabled}
       />
 
       {/* Magic wand button - styled like original MagicInput */}
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <div className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 opacity-0 transition group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
+        <PopoverTrigger asChild={true}>
+          <div class="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 opacity-0 transition group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
             <button
               type="button"
               aria-label="AI edit"
-              className="bg-muted/90 ring-primary/20 hover:ring-primary/40 flex h-6 w-6 items-center justify-center rounded-full text-xs opacity-90 shadow-sm ring-1 transition hover:opacity-100 disabled:opacity-40"
+              class="bg-muted/90 ring-primary/20 hover:ring-primary/40 flex h-6 w-6 items-center justify-center rounded-full text-xs opacity-90 shadow-sm ring-1 transition hover:opacity-100 disabled:opacity-40"
               disabled={!canSuggest}
               onClick={() => setOpen(o => !o)}
             >
-              <Wand2 className="h-3.5 w-3.5" />
+              <Wand2 class="h-3.5 w-3.5" />
             </button>
           </div>
         </PopoverTrigger>
-        <PopoverContent className="w-[28rem] p-4" side="top" align="end">
+        <PopoverContent class="w-[28rem] p-4" side="top" align="end">
           <FieldEditPopoverContent
             canSuggest={canSuggest}
             loading={loading}
@@ -172,9 +152,7 @@ type OptionsListContextValue = {
   addOption: () => void;
 };
 
-const OptionsListContext = React.createContext<OptionsListContextValue | null>(
-  null
-);
+const OptionsListContext = React.createContext<OptionsListContextValue | null>(null);
 
 function useOptionsListContext() {
   const context = React.useContext(OptionsListContext);
@@ -204,8 +182,7 @@ export function OptionsList({
   const contextValue: OptionsListContextValue = {
     questionId,
     options,
-    updateOptionLabel: (index, value) =>
-      updateOptionLabel(questionId, index, value),
+    updateOptionLabel: (index, value) => updateOptionLabel(questionId, index, value),
     removeOption: index => removeOption(questionId, index),
     addOption: () => addOption(questionId),
   };
@@ -214,7 +191,7 @@ export function OptionsList({
     <OptionsListContext.Provider value={contextValue}>
       <FieldSet>
         <FieldTitle>{title}</FieldTitle>
-        <div className="space-y-2">{children}</div>
+        <div class="space-y-2">{children}</div>
       </FieldSet>
     </OptionsListContext.Provider>
   );
@@ -226,8 +203,7 @@ type OptionListItemProps = {
 };
 
 export function OptionListItem({ option, index }: OptionListItemProps) {
-  const { options, updateOptionLabel, removeOption, questionId } =
-    useOptionsListContext();
+  const { options, updateOptionLabel, removeOption, questionId } = useOptionsListContext();
   const { activeBusinessProfileId } = useAuthState();
   const quizId = useQuizDraftStore(s => s.quizId);
 
@@ -266,7 +242,7 @@ export function OptionListItem({ option, index }: OptionListItemProps) {
           onClick={() => removeOption(index)}
         >
           <svg
-            className="h-3 w-3"
+            class="h-3 w-3"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -290,10 +266,7 @@ type OptionListButtonProps = {
   className?: string;
 };
 
-export function OptionListButton({
-  children = 'Add Option',
-  className,
-}: OptionListButtonProps) {
+export function OptionListButton({ children = 'Add Option', className }: OptionListButtonProps) {
   const { addOption } = useOptionsListContext();
 
   return (
@@ -301,10 +274,10 @@ export function OptionListButton({
       type="button"
       variant="outline"
       size="sm"
-      className={`w-full ${className || ''}`}
+      class={`w-full ${className || ''}`}
       onClick={addOption}
     >
-      <Plus className="mr-2 h-4 w-4" />
+      <Plus class="mr-2 h-4 w-4" />
       {children}
     </Button>
   );

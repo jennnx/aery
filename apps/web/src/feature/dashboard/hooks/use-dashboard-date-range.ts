@@ -11,9 +11,7 @@ export function useDashboardDateRange() {
     'this-month'
   );
 
-  const dateRange: DashboardDateRangeValue = isDashboardDateRangeValue(
-    storedRange
-  )
+  const dateRange: DashboardDateRangeValue = isDashboardDateRangeValue(storedRange)
     ? storedRange
     : 'this-month';
 

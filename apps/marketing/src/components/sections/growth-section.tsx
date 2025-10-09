@@ -13,8 +13,8 @@ export function GrowthSection() {
     >
       <div className="relative mx-5 border-x md:mx-10">
         {/* Decorative borders */}
-        <div className="absolute top-0 -left-4 h-full w-4 [background-image:repeating-linear-gradient(315deg,currentColor_0_1px,#0000_0_50%)] bg-[size:10px_10px] text-gray-950/5 md:-left-14 md:w-14"></div>
-        <div className="absolute top-0 -right-4 h-full w-4 [background-image:repeating-linear-gradient(315deg,currentColor_0_1px,#0000_0_50%)] bg-[size:10px_10px] text-gray-950/5 md:-right-14 md:w-14"></div>
+        <div className="absolute top-0 -left-4 h-full w-4 [background-image:repeating-linear-gradient(315deg,currentColor_0_1px,#0000_0_50%)] bg-[size:10px_10px] text-gray-950/5 md:-left-14 md:w-14" />
+        <div className="absolute top-0 -right-4 h-full w-4 [background-image:repeating-linear-gradient(315deg,currentColor_0_1px,#0000_0_50%)] bg-[size:10px_10px] text-gray-950/5 md:-right-14 md:w-14" />
 
         {/* Section Header */}
         <SectionHeader>
@@ -34,9 +34,7 @@ export function GrowthSection() {
               className="flex min-h-[500px] flex-col items-start justify-end gap-2 p-6"
             >
               {item.content}
-              <h3 className="text-lg font-semibold tracking-tighter">
-                {item.title}
-              </h3>
+              <h3 className="text-lg font-semibold tracking-tighter">{item.title}</h3>
               <p className="text-muted-foreground">{item.description}</p>
             </div>
           ))}

@@ -4,13 +4,7 @@ import { ensureBusinessProfileOwnedBy } from '../users/ownership';
 import { requireAuth } from '../users/utils';
 
 type ProfilingStatus = {
-  state:
-    | 'pending'
-    | 'inProgress'
-    | 'success'
-    | 'failed'
-    | 'canceled'
-    | 'unknown';
+  state: 'pending' | 'inProgress' | 'success' | 'failed' | 'canceled' | 'unknown';
   completedAt: number | null;
 };
 
@@ -34,9 +28,7 @@ export const getProfilingJobStatus = query({
 
     const me = await ctx.db
       .query('users')
-      .withIndex('by_workos_user_id', q =>
-        q.eq('workosUserId', user.workosUserId)
-      )
+      .withIndex('by_workos_user_id', q => q.eq('workosUserId', user.workosUserId))
       .first();
 
     const jobIds = me?.profilingJobIds ?? [];

@@ -12,3 +12,42 @@ export type FieldEditQuestionContext = {
   hintText?: string;
   optionLabels?: string[];
 } | null;
+
+// -----------------------
+// Page-wide plan types
+// -----------------------
+
+export type QuestionPlan = {
+  type?: 'single' | 'multi' | 'likert' | 'text' | 'number';
+  prompt?: string;
+  hintText?: string | null;
+  required?: boolean;
+  allowCustomInput?: boolean;
+  options?: Array<
+    | { op: 'set'; index: number; label: string }
+    | { op: 'insert'; index: number; label: string }
+    | { op: 'remove'; index: number }
+  >;
+  multi?: { minSelections?: number; maxSelections?: number };
+  likert?: {
+    min?: number;
+    max?: number;
+    leftLabel?: string;
+    rightLabel?: string;
+  };
+  text?: { minLength?: number; maxLength?: number };
+  number?: { minValue?: number; maxValue?: number; integer?: boolean };
+  images?: { clear?: boolean };
+  rationale?: string;
+};
+
+export type WelcomePlan = {
+  title?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  rationale?: string;
+};
+
+export type PageEditPlan =
+  | { kind: 'question'; questionId: string; changes: QuestionPlan }
+  | { kind: 'welcome'; changes: WelcomePlan };

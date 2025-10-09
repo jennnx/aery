@@ -1,4 +1,4 @@
-import type { Answer, Question, QuizReleasePayload } from '@aery/types';
+import type { Answer, Question, QuizReleasePayload } from '@aery/types/index';
 import { create } from 'zustand';
 
 export type RuntimePhase = 'welcome' | 'inProgress' | 'result';
@@ -23,9 +23,7 @@ type QuizRuntimeActions = {
 
 export type QuizRuntimeStore = QuizRuntimeState & QuizRuntimeActions;
 
-function buildInitialAnswers(
-  payload: QuizReleasePayload
-): Array<Answer | null> {
+function buildInitialAnswers(payload: QuizReleasePayload): Array<Answer | null> {
   return Array.from({ length: payload.Q.length }, () => null);
 }
 
@@ -87,19 +85,17 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
         set({ currentIndex: currentIndex - 1 });
         return;
       }
-      if (payload && payload.C.welcome.enabled) {
+      if (payload?.C.welcome.enabled) {
         set({ phase: 'welcome', startedAt: null });
       }
       return;
     }
-    if (phase === 'result') {
-      if (payload) {
-        set({
-          phase: 'inProgress',
-          currentIndex: payload.Q.length - 1,
-          completedAt: null,
-        });
-      }
+    if (phase === 'result' && payload) {
+      set({
+        phase: 'inProgress',
+        currentIndex: payload.Q.length - 1,
+        completedAt: null,
+      });
     }
   },
 

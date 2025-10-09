@@ -15,21 +15,17 @@ const useMorphingText = (texts: string[]) => {
   const setStyles = useCallback(
     (fraction: number) => {
       const [current1, current2] = [text1Ref.current, text2Ref.current];
-      if (!current1 || !current2) return;
+      if (!(current1 && current2)) return;
 
       current2.style.filter = `blur(${Math.min(8 / fraction - 8, 100)}px)`;
-      current2.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
+      current2.style.opacity = `${fraction ** 0.4 * 100}%`;
 
       const invertedFraction = 1 - fraction;
-      current1.style.filter = `blur(${Math.min(
-        8 / invertedFraction - 8,
-        100
-      )}px)`;
-      current1.style.opacity = `${Math.pow(invertedFraction, 0.4) * 100}%`;
+      current1.style.filter = `blur(${Math.min(8 / invertedFraction - 8, 100)}px)`;
+      current1.style.opacity = `${invertedFraction ** 0.4 * 100}%`;
 
       current1.textContent = texts[textIndexRef.current % texts.length] ?? '';
-      current2.textContent =
-        texts[(textIndexRef.current + 1) % texts.length] ?? '';
+      current2.textContent = texts[(textIndexRef.current + 1) % texts.length] ?? '';
     },
     [texts]
   );
@@ -88,13 +84,7 @@ const useMorphingText = (texts: string[]) => {
   return { text1Ref, text2Ref };
 };
 
-export function MorphingText({
-  texts,
-  className,
-}: {
-  className?: string;
-  texts: string[];
-}) {
+export function MorphingText({ texts, className }: { className?: string; texts: string[] }) {
   const { text1Ref, text2Ref } = useMorphingText(texts);
   return (
     <div
@@ -104,19 +94,9 @@ export function MorphingText({
       }
       style={{ filter: 'url(#threshold) blur(0.6px)' } as React.CSSProperties}
     >
-      <span
-        className="absolute inset-x-0 top-0 m-auto inline-block w-full"
-        ref={text1Ref}
-      />
-      <span
-        className="absolute inset-x-0 top-0 m-auto inline-block w-full"
-        ref={text2Ref}
-      />
-      <svg
-        id="filters"
-        className="fixed h-0 w-0"
-        preserveAspectRatio="xMidYMid slice"
-      >
+      <span className="absolute inset-x-0 top-0 m-auto inline-block w-full" ref={text1Ref} />
+      <span className="absolute inset-x-0 top-0 m-auto inline-block w-full" ref={text2Ref} />
+      <svg id="filters" className="fixed h-0 w-0" preserveAspectRatio="xMidYMid slice">
         <defs>
           <filter id="threshold">
             <feColorMatrix

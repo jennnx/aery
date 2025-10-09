@@ -45,7 +45,7 @@ export function NavMenu() {
 
       // Find the section closest to viewport top
       let closestSection: string = sections[0] ?? '';
-      let minDistance = Infinity;
+      let minDistance = Number.POSITIVE_INFINITY;
 
       for (const section of sections) {
         const element = document.getElementById(section);
@@ -61,9 +61,7 @@ export function NavMenu() {
 
       // Update active section and nav indicator
       setActiveSection(closestSection);
-      const navItem = ref.current?.querySelector(
-        `[href="#${closestSection}"]`
-      )?.parentElement;
+      const navItem = ref.current?.querySelector(`[href="#${closestSection}"]`)?.parentElement;
       if (navItem) {
         const rect = navItem.getBoundingClientRect();
         setLeft(navItem.offsetLeft);
@@ -76,10 +74,7 @@ export function NavMenu() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isManualScroll]);
 
-  const handleClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    item: NavItem
-  ) => {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, item: NavItem) => {
     e.preventDefault();
 
     const targetId = item.href.substring(1);

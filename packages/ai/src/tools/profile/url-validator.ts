@@ -1,10 +1,4 @@
-import {
-  tool,
-  type UIDataTypes,
-  type UIMessage,
-  type UIMessagePart,
-  type UITools,
-} from 'ai';
+import { tool, type UIDataTypes, type UIMessage, type UIMessagePart, type UITools } from 'ai';
 import { z } from 'zod';
 import type { InputPolicyContext, SubmitDecision } from '../../policies/types';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
@@ -33,10 +27,7 @@ export const urlValidatorTool = tool({
 });
 
 export const isUrlValidatorPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
-  isCustomToolPart<'urlValidatorTool', typeof urlValidatorTool>(
-    part,
-    urlValidatorToolName
-  );
+  isCustomToolPart<'urlValidatorTool', typeof urlValidatorTool>(part, urlValidatorToolName);
 
 export const getCurrentUrlValidatorToolPart = <
   Message extends UIMessage<unknown, UIDataTypes, UITools>,
@@ -44,7 +35,7 @@ export const getCurrentUrlValidatorToolPart = <
   messages: Message[]
 ) => {
   const lastAssistant = getLastAssistant(messages);
-  if (!lastAssistant) return undefined;
+  if (!lastAssistant) return;
   return lastAssistant.parts.find(p => isUrlValidatorPart(p));
 };
 
@@ -107,15 +98,9 @@ export function createUrlCheckHandler(deps: {
   onAfter?: () => void;
 }) {
   const { addToolResult, checkUrlExists, onAfter } = deps;
-  return async ({
-    toolCallId,
-    url,
-  }: {
-    toolCallId: string;
-    url: string;
-  }): Promise<boolean> => {
+  return async ({ toolCallId, url }: { toolCallId: string; url: string }): Promise<boolean> => {
     const val = (url ?? '').trim();
-    if (!val || !isValidUrl(val)) {
+    if (!(val && isValidUrl(val))) {
       addToolResult({
         tool: urlValidatorToolName,
         toolCallId,

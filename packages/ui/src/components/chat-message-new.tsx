@@ -1,14 +1,10 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@aery/ui/components/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar.tsx';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip';
+} from '@aery/ui/components/tooltip.tsx';
 import { cn } from '@aery/ui/lib/utils';
 
 export type MessageProps = {
@@ -30,22 +26,12 @@ export type MessageAvatarProps = {
   className?: string;
 };
 
-const MessageAvatar = ({
-  src,
-  alt,
-  fallback,
-  delayMs,
-  className,
-}: MessageAvatarProps) => {
-  return (
-    <Avatar className={cn('h-8 w-8 shrink-0', className)}>
-      <AvatarImage src={src} alt={alt} />
-      {fallback && (
-        <AvatarFallback delayMs={delayMs}>{fallback}</AvatarFallback>
-      )}
-    </Avatar>
-  );
-};
+const MessageAvatar = ({ src, alt, fallback, delayMs, className }: MessageAvatarProps) => (
+  <Avatar className={cn('h-8 w-8 shrink-0', className)}>
+    <AvatarImage src={src} alt={alt} />
+    {fallback && <AvatarFallback delayMs={delayMs}>{fallback}</AvatarFallback>}
+  </Avatar>
+);
 
 export type MessageContentProps = {
   children: React.ReactNode;
@@ -53,11 +39,7 @@ export type MessageContentProps = {
   className?: string;
 } & React.HTMLProps<HTMLDivElement>;
 
-const MessageContent = ({
-  children,
-  className,
-  ...props
-}: MessageContentProps) => {
+const MessageContent = ({ children, className, ...props }: MessageContentProps) => {
   const classNames = cn(
     'rounded-lg px-3 py-2 text-foreground bg-secondary prose break-words whitespace-normal',
     className
@@ -75,15 +57,8 @@ export type MessageActionsProps = {
   className?: string;
 } & React.HTMLProps<HTMLDivElement>;
 
-const MessageActions = ({
-  children,
-  className,
-  ...props
-}: MessageActionsProps) => (
-  <div
-    className={cn('text-muted-foreground flex items-center gap-2', className)}
-    {...props}
-  >
+const MessageActions = ({ children, className, ...props }: MessageActionsProps) => (
+  <div className={cn('text-muted-foreground flex items-center gap-2', className)} {...props}>
     {children}
   </div>
 );
@@ -101,23 +76,15 @@ const MessageAction = ({
   className,
   side = 'top',
   ...props
-}: MessageActionProps) => {
-  return (
-    <TooltipProvider>
-      <Tooltip {...props}>
-        <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent side={side} className={className}>
-          {tooltip}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  );
-};
+}: MessageActionProps) => (
+  <TooltipProvider>
+    <Tooltip {...props}>
+      <TooltipTrigger asChild={true}>{children}</TooltipTrigger>
+      <TooltipContent side={side} className={className}>
+        {tooltip}
+      </TooltipContent>
+    </Tooltip>
+  </TooltipProvider>
+);
 
-export {
-  Message,
-  MessageAvatar,
-  MessageContent,
-  MessageActions,
-  MessageAction,
-};
+export { Message, MessageAvatar, MessageContent, MessageActions, MessageAction };

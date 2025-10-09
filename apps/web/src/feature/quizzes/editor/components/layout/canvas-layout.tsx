@@ -12,12 +12,7 @@ interface CanvasLayoutProps {
  */
 export function CanvasLayout({ children, className }: CanvasLayoutProps) {
   return (
-    <div
-      className={cn(
-        '@container mx-auto h-full w-full max-w-7xl px-8',
-        className
-      )}
-    >
+    <div className={cn('@container mx-auto h-full w-full max-w-7xl px-8', className)}>
       {children}
     </div>
   );

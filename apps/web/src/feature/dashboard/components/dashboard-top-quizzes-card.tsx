@@ -5,7 +5,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card';
+} from '@aery/ui/components/card.tsx';
 import {
   Table,
   TableBody,
@@ -13,7 +13,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@aery/ui/components/table';
+} from '@aery/ui/components/table.tsx';
 import { useQuery } from 'convex/react';
 import { useMemo } from 'react';
 
@@ -24,10 +24,7 @@ type Props = {
 };
 
 export function DashboardTopQuizzesCard({ range }: Props) {
-  const timeZoneOffsetMinutes = useMemo(
-    () => new Date().getTimezoneOffset(),
-    []
-  );
+  const timeZoneOffsetMinutes = useMemo(() => new Date().getTimezoneOffset(), []);
   const topQuizzes = useQuery(api.leads.queries.getTopQuizzes, {
     range,
     timeZoneOffsetMinutes,
@@ -57,10 +54,7 @@ export function DashboardTopQuizzesCard({ range }: Props) {
           <TableBody>
             {isLoading ? (
               Array.from({ length: 4 }).map((_, index) => (
-                <TableRow
-                  key={`top-quizzes-skeleton-${index}`}
-                  className="last:border-0"
-                >
+                <TableRow key={`top-quizzes-skeleton-${index}`} className="last:border-0">
                   <TableCell className="py-4">
                     <div className="bg-muted/40 h-4 w-48 animate-pulse rounded" />
                   </TableCell>
@@ -77,22 +71,15 @@ export function DashboardTopQuizzesCard({ range }: Props) {
               ))
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell
-                  colSpan={4}
-                  className="text-muted-foreground py-10 text-center text-sm"
-                >
+                <TableCell colSpan={4} className="text-muted-foreground py-10 text-center text-sm">
                   No quiz activity in this range yet.
                 </TableCell>
               </TableRow>
             ) : (
               rows.map(row => (
                 <TableRow key={row.quizId} className="last:border-0">
-                  <TableCell className="text-foreground py-4 text-left">
-                    {row.title}
-                  </TableCell>
-                  <TableCell className="py-4 text-left">
-                    {row.leads.toLocaleString()}
-                  </TableCell>
+                  <TableCell className="text-foreground py-4 text-left">{row.title}</TableCell>
+                  <TableCell className="py-4 text-left">{row.leads.toLocaleString()}</TableCell>
                   <TableCell className="text-muted-foreground py-4 text-left">
                     {row.impressions.toLocaleString()}
                   </TableCell>

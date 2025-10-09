@@ -14,11 +14,12 @@ const http = httpRouter();
 http.route({
   path: '/test',
   method: 'GET',
-  handler: httpAction(async () => {
-    return new Response(null, {
-      status: 200,
-    });
-  }),
+  handler: httpAction(
+    async () =>
+      new Response(null, {
+        status: 200,
+      })
+  ),
 });
 
 http.route({
@@ -30,9 +31,7 @@ http.route({
 http.route({
   path: '/ideate/chat',
   method: 'OPTIONS',
-  handler: httpAction(async (_: ActionCtx, request: Request) =>
-    preflightResponse(request)
-  ),
+  handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
 });
 
 http.route({
@@ -44,9 +43,7 @@ http.route({
 http.route({
   path: '/profile/chat',
   method: 'OPTIONS',
-  handler: httpAction(async (_: ActionCtx, request: Request) =>
-    preflightResponse(request)
-  ),
+  handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
 });
 
 http.route({
@@ -58,9 +55,7 @@ http.route({
 http.route({
   path: '/onboarding/chat',
   method: 'OPTIONS',
-  handler: httpAction(async (_: ActionCtx, request: Request) =>
-    preflightResponse(request)
-  ),
+  handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
 });
 
 http.route({
@@ -72,9 +67,7 @@ http.route({
 http.route({
   path: '/editor/chat',
   method: 'OPTIONS',
-  handler: httpAction(async (_: ActionCtx, request: Request) =>
-    preflightResponse(request)
-  ),
+  handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
 });
 
 http.route({

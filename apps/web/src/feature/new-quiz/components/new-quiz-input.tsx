@@ -1,11 +1,11 @@
-import { Button } from '@aery/ui/components/button';
-import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
+import { Button } from '@aery/ui/components/button.tsx';
+import type { PromptInputHandle } from '@aery/ui/components/prompt-input.tsx';
 import {
   PromptInput,
   PromptInputAction,
   PromptInputActions,
   PromptInputTextarea,
-} from '@aery/ui/components/prompt-input';
+} from '@aery/ui/components/prompt-input.tsx';
 import { ArrowUp } from 'lucide-react';
 import type { KeyboardEventHandler, Ref } from 'react';
 
@@ -34,11 +34,7 @@ export function NewQuizInput({
       value={value}
       onValueChange={onValueChange}
     >
-      <PromptInputTextarea
-        disabled={disabled}
-        aria-disabled={disabled}
-        onKeyDown={onKeyDown}
-      />
+      <PromptInputTextarea disabled={disabled} aria-disabled={disabled} onKeyDown={onKeyDown} />
       <PromptInputActions className="justify-end pt-2">
         <PromptInputAction tooltip="Send Message" side="top">
           <Button

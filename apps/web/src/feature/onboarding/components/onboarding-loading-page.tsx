@@ -12,8 +12,7 @@ export default function OnboardingLoadingPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const locationState = location.state as OnboardingLoadingStatePayload | null;
-  const [persistedState, setPersistedState] =
-    useState<OnboardingLoadingStatePayload | null>(null);
+  const [persistedState, setPersistedState] = useState<OnboardingLoadingStatePayload | null>(null);
 
   useEffect(() => {
     if (locationState) {
@@ -45,8 +44,8 @@ export default function OnboardingLoadingPage() {
     activeBusinessProfileId,
   });
 
-  if (!state || !activeBusinessProfileId) {
-    return <Navigate to="/onboarding" replace />;
+  if (!(state && activeBusinessProfileId)) {
+    return <Navigate to="/onboarding" replace={true} />;
   }
 
   const handleSeeQuiz = () => {

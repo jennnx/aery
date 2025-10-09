@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button';
+import { Button } from '@aery/ui/components/button.tsx';
 import Link from 'next/link';
 
 import { siteConfig } from '@/lib/config';
@@ -19,7 +19,7 @@ export function LiveBuildHelperSection() {
           <p className="text-muted-foreground text-sm md:text-base">
             Book a live build and we’ll co-create your first quiz with you.
           </p>
-          <Button variant="outline" size="lg" asChild>
+          <Button variant="outline" size="lg" asChild={true}>
             <Link href={liveBuildCta.href}>{liveBuildCta.text}</Link>
           </Button>
         </div>

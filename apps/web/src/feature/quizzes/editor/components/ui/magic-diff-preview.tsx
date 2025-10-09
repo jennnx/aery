@@ -2,13 +2,7 @@ import { useMemo } from 'react';
 
 // Very lightweight inline diff: show before/after blocks for now (MVP).
 // Can be replaced later with a word-level diff renderer.
-export function MagicDiffPreview({
-  before,
-  after,
-}: {
-  before: string;
-  after: string;
-}) {
+export function MagicDiffPreview({ before, after }: { before: string; after: string }) {
   const trimmedBefore = useMemo(() => before.trim(), [before]);
   const trimmedAfter = useMemo(() => after.trim(), [after]);
 

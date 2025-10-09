@@ -1,11 +1,11 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import type { Question } from '@aery/types';
-import { Button } from '@aery/ui/components/button';
-import { ButtonGroup } from '@aery/ui/components/button-group';
-import { ImageUploader } from '@aery/ui/components/image-uploader';
-import { Label } from '@aery/ui/components/label';
-import { toast } from '@aery/ui/components/sonner';
+import { Button } from '@aery/ui/components/button.tsx';
+import { ButtonGroup } from '@aery/ui/components/button-group.tsx';
+import { ImageUploader } from '@aery/ui/components/image-uploader.tsx';
+import { Label } from '@aery/ui/components/label.tsx';
+import { toast } from '@aery/ui/components/sonner.tsx';
 import { processImageForUpload } from '@aery/ui/lib/image-processing';
 import { useAction, useMutation } from 'convex/react';
 import * as React from 'react';
@@ -13,7 +13,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FileRejection } from 'react-dropzone';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { ImageCropDialog } from '../ui/image-crop-dialog';
+import { ImageCropDialog } from '../ui/image-crop-dialog.tsx';
 
 type Mode = 'none' | 'single' | 'grid';
 
@@ -34,7 +34,7 @@ const deriveMode = (question: Question): Mode => {
 };
 
 function revokeUrl(url: string | null | undefined) {
-  if (url && url.startsWith('blob:')) {
+  if (url?.startsWith('blob:')) {
     URL.revokeObjectURL(url);
   }
 }
@@ -66,12 +66,9 @@ function ImageSlot({
   }, []);
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <Label
-          htmlFor={id}
-          className="text-xs font-medium tracking-wide uppercase"
-        >
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <Label for={id} class="text-xs font-medium tracking-wide uppercase">
           {label}
         </Label>
       </div>
@@ -99,19 +96,13 @@ export function QuestionMediaManager({ question }: { question: Question }) {
   const setQuestionImages = useQuizDraftStore(s => s.setQuestionImages);
   const quizId = useQuizDraftStore(s => s.quizId);
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
-  const clearQuestionImages = useMutation(
-    api.quizzes.mutations.clearQuestionImages
-  );
-  const processImageVariants = useAction(
-    api.images.process.processImageVariants
-  );
+  const clearQuestionImages = useMutation(api.quizzes.mutations.clearQuestionImages);
+  const processImageVariants = useAction(api.images.process.processImageVariants);
 
   // Track user's selected mode - only derive initially, then let user control it
   const [mode, setMode] = useState<Mode>(() => deriveMode(question));
   const [uploadingSlot, setUploadingSlot] = useState<number | null>(null);
-  const [localPreviews, setLocalPreviews] = useState<Record<number, string>>(
-    {}
-  );
+  const [localPreviews, setLocalPreviews] = useState<Record<number, string>>({});
 
   // State for crop dialog
   const [cropDialog, setCropDialog] = useState<{
@@ -130,22 +121,19 @@ export function QuestionMediaManager({ question }: { question: Question }) {
     }
   }, [question]);
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       Object.values(localPreviews).forEach(url => revokeUrl(url));
-    };
-  }, [localPreviews]);
+    },
+    [localPreviews]
+  );
 
   const singleUrl = useStorageUrl(
-    question.images?.length === 1
-      ? (question.images[0]?.storageId ?? null)
-      : null
+    question.images?.length === 1 ? (question.images[0]?.storageId ?? null) : null
   );
   // For grid, find images by their slotIndex
   const findGridImage = (slotIdx: number) =>
-    question.images?.find(
-      img => img.role === 'grid' && img.slotIndex === slotIdx
-    );
+    question.images?.find(img => img.role === 'grid' && img.slotIndex === slotIdx);
 
   const gridUrl0 = useStorageUrl(findGridImage(0)?.storageId ?? null);
   const gridUrl1 = useStorageUrl(findGridImage(1)?.storageId ?? null);
@@ -235,9 +223,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         });
 
         // Update question with complete image data
-        setQuestionImages(question.id, [
-          { storageId, role: 'single' as const, variants },
-        ]);
+        setQuestionImages(question.id, [{ storageId, role: 'single' as const, variants }]);
 
         const objectUrl = URL.createObjectURL(processedFile);
         setLocalPreviews(prev => {
@@ -252,13 +238,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         setUploadingSlot(null);
       }
     },
-    [
-      question.id,
-      setQuestionImages,
-      uploadFileToStorage,
-      processImageVariants,
-      uploadingSlot,
-    ]
+    [question.id, setQuestionImages, uploadFileToStorage, processImageVariants, uploadingSlot]
   );
 
   /**
@@ -293,12 +273,9 @@ export function QuestionMediaManager({ question }: { question: Question }) {
       setUploadingSlot(slotIndex);
       try {
         // Process cropped image (resize and compress to ~1MB)
-        const { file: processedFile } = await processImageForUpload(
-          croppedFile,
-          {
-            preset: 'question-grid',
-          }
-        );
+        const { file: processedFile } = await processImageForUpload(croppedFile, {
+          preset: 'question-grid',
+        });
 
         // Upload processed file
         const storageId = await uploadFileToStorage(processedFile);
@@ -310,13 +287,10 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         });
 
         // Get existing grid images or create new array
-        const currentImages =
-          question.images?.filter(img => img.role === 'grid') ?? [];
+        const currentImages = question.images?.filter(img => img.role === 'grid') ?? [];
 
         // Remove any existing image at this slot and add the new one
-        const filteredImages = currentImages.filter(
-          img => img.slotIndex !== slotIndex
-        );
+        const filteredImages = currentImages.filter(img => img.slotIndex !== slotIndex);
         const newImage = {
           storageId,
           role: 'grid' as const,
@@ -408,7 +382,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
 
   return (
     <>
-      <div className="space-y-4">
+      <div class="space-y-4">
         <ButtonGroup orientation="horizontal">
           <Button
             type="button"
@@ -440,7 +414,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         </ButtonGroup>
 
         {mode === 'single' ? (
-          <div className="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
+          <div class="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
             <ImageSlot
               id={`${question.id}-single`}
               label="Featured image"
@@ -455,8 +429,8 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         ) : null}
 
         {mode === 'grid' ? (
-          <div className="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
-            <div className="grid gap-4 sm:grid-cols-2">
+          <div class="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
+            <div class="grid gap-4 sm:grid-cols-2">
               {[0, 1, 2, 3].map(index => (
                 <ImageSlot
                   key={index}
@@ -466,17 +440,12 @@ export function QuestionMediaManager({ question }: { question: Question }) {
                   localPreview={localPreviews[index] ?? null}
                   onRemove={async () => {
                     // remove only this slot
-                    const existing = (question.images ?? []).filter(
-                      img => img.role === 'grid'
-                    );
+                    const existing = (question.images ?? []).filter(img => img.role === 'grid');
                     const next: Question['images'] = existing
                       .filter(img => img.slotIndex !== index)
                       .sort((a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0));
                     // Send null when array is empty to avoid Zod validation error
-                    setQuestionImages(
-                      question.id,
-                      next.length === 0 ? null : next
-                    );
+                    setQuestionImages(question.id, next.length === 0 ? null : next);
                     setLocalPreviews(prev => {
                       if (prev[index]) revokeUrl(prev[index]);
                       const p = { ...prev };
@@ -487,7 +456,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
                   onUpload={file => handleUploadGrid(file, index)}
                   uploading={uploadingSlot === index}
                   disabled={uploadingSlot !== null && uploadingSlot !== index}
-                  compact
+                  compact={true}
                 />
               ))}
             </div>
@@ -496,7 +465,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="text-slate-600 hover:text-slate-900"
+                class="text-slate-600 hover:text-slate-900"
                 onClick={onClearGrid}
                 disabled={uploadingSlot !== null}
               >

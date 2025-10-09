@@ -5,10 +5,10 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from '@aery/ui/components/field';
-import { Switch } from '@aery/ui/components/switch';
+} from '@aery/ui/components/field.tsx';
+import { Switch } from '@aery/ui/components/switch.tsx';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { OptionListEditor } from './option-list-editor';
+import { OptionListEditor } from './option-list-editor.tsx';
 
 export function SingleQuestionEditor({
   question,
@@ -21,31 +21,23 @@ export function SingleQuestionEditor({
   return (
     <FieldGroup>
       <Field orientation="horizontal">
-        <FieldLabel className="text-sm font-medium">
-          Allow multiple selections
-        </FieldLabel>
+        <FieldLabel class="text-sm font-medium">Allow multiple selections</FieldLabel>
         <Switch
           id={`allow-multi-${question.id}`}
           checked={false}
-          onCheckedChange={checked =>
-            updateQuestionType(question.id, checked ? 'multi' : 'single')
-          }
+          onCheckedChange={checked => updateQuestionType(question.id, checked ? 'multi' : 'single')}
         />
       </Field>
 
       <Field orientation="horizontal">
         <FieldContent>
-          <FieldLabel className="text-sm font-medium">
-            Allow custom answers
-          </FieldLabel>
+          <FieldLabel class="text-sm font-medium">Allow custom answers</FieldLabel>
           <FieldDescription>Users can type in custom answers</FieldDescription>
         </FieldContent>
         <Switch
           id={`allow-custom-${question.id}`}
           checked={Boolean(question.allowCustomInput)}
-          onCheckedChange={checked =>
-            setAllowCustomInput(question.id, Boolean(checked))
-          }
+          onCheckedChange={checked => setAllowCustomInput(question.id, Boolean(checked))}
         />
       </Field>
 

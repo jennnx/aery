@@ -3,15 +3,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Icons } from '@/components/icons';
-import {
-  Reasoning,
-  ReasoningContent,
-  ReasoningResponse,
-} from '@/components/ui/reasoning';
+import { Reasoning, ReasoningContent, ReasoningResponse } from '@/components/ui/reasoning';
 import { AnimatePresence, motion, useInView } from '@/lib/motion';
 
 export function ReasoningBasic() {
-  const reasoningText = `Based on your calendar patterns and preferences, I recommend scheduling the team meeting for Tuesday at 2pm. This time slot has historically had the highest attendance rate, and it avoids conflicts with other recurring meetings.`;
+  const reasoningText =
+    'Based on your calendar patterns and preferences, I recommend scheduling the team meeting for Tuesday at 2pm. This time slot has historically had the highest attendance rate, and it avoids conflicts with other recurring meetings.';
 
   return (
     <Reasoning>
@@ -43,11 +40,8 @@ export function FirstBentoAnimation() {
   }, [isInView]);
 
   return (
-    <div
-      ref={ref}
-      className="flex h-full w-full flex-col items-center justify-center gap-5 p-4"
-    >
-      <div className="from-background pointer-events-none absolute bottom-0 left-0 z-20 h-20 w-full bg-gradient-to-t to-transparent"></div>
+    <div ref={ref} className="flex h-full w-full flex-col items-center justify-center gap-5 p-4">
+      <div className="from-background pointer-events-none absolute bottom-0 left-0 z-20 h-20 w-full bg-gradient-to-t to-transparent" />
       <motion.div
         className="mx-auto flex w-full max-w-md flex-col gap-2"
         animate={{
@@ -70,8 +64,8 @@ export function FirstBentoAnimation() {
             }}
           >
             <p className="text-sm">
-              Hey, I need help scheduling a team meeting that works well for
-              everyone. Any suggestions for finding an optimal time slot?
+              Hey, I need help scheduling a team meeting that works well for everyone. Any
+              suggestions for finding an optimal time slot?
             </p>
           </motion.div>
           <div className="bg-background border-border flex w-fit flex-shrink-0 items-center rounded-full border">
@@ -89,7 +83,25 @@ export function FirstBentoAnimation() {
 
           <div className="relative">
             <AnimatePresence mode="wait">
-              {!shouldAnimate ? (
+              {shouldAnimate ? (
+                <motion.div
+                  key="response"
+                  layout={true}
+                  className="bg-accent border-border absolute top-0 left-0 min-w-[220px] rounded-xl border p-4 shadow-[0_0_10px_rgba(0,0,0,0.05)] md:min-w-[300px]"
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{
+                    opacity: 1,
+                    x: 0,
+                  }}
+                  exit={{ opacity: 0, x: 20 }}
+                  transition={{
+                    duration: 0.3,
+                    ease: 'easeOut',
+                  }}
+                >
+                  <ReasoningBasic />
+                </motion.div>
+              ) : (
                 <motion.div
                   key="dots"
                   className="bg-background border-border absolute top-0 left-0 rounded-2xl border p-4"
@@ -109,31 +121,13 @@ export function FirstBentoAnimation() {
                         animate={{ y: [0, -5, 0] }}
                         transition={{
                           duration: 0.6,
-                          repeat: Infinity,
+                          repeat: Number.POSITIVE_INFINITY,
                           delay: index * 0.2,
                           ease: 'easeInOut',
                         }}
                       />
                     ))}
                   </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="response"
-                  layout
-                  className="bg-accent border-border absolute top-0 left-0 min-w-[220px] rounded-xl border p-4 shadow-[0_0_10px_rgba(0,0,0,0.05)] md:min-w-[300px]"
-                  initial={{ opacity: 0, x: 10 }}
-                  animate={{
-                    opacity: 1,
-                    x: 0,
-                  }}
-                  exit={{ opacity: 0, x: 20 }}
-                  transition={{
-                    duration: 0.3,
-                    ease: 'easeOut',
-                  }}
-                >
-                  <ReasoningBasic />
                 </motion.div>
               )}
             </AnimatePresence>

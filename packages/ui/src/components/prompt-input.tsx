@@ -1,10 +1,10 @@
-import { Textarea } from '@aery/ui/components/textarea';
+import { Textarea } from '@aery/ui/components/textarea.tsx';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip';
+} from '@aery/ui/components/tooltip.tsx';
 import { cn } from '@aery/ui/lib/utils';
 import React, {
   createContext,
@@ -120,8 +120,7 @@ function PromptInputTextarea({
   disableAutosize = false,
   ...props
 }: PromptInputTextareaProps) {
-  const { value, setValue, maxHeight, onSubmit, disabled, textareaRef } =
-    usePromptInput();
+  const { value, setValue, maxHeight, onSubmit, disabled, textareaRef } = usePromptInput();
 
   useEffect(() => {
     if (disableAutosize) return;
@@ -133,7 +132,7 @@ function PromptInputTextarea({
         ? `${Math.min(textareaRef.current.scrollHeight, maxHeight)}px`
         : `min(${textareaRef.current.scrollHeight}px, ${maxHeight})`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, maxHeight, disableAutosize]);
+  }, [maxHeight, disableAutosize, textareaRef.current]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(e);
@@ -166,11 +165,7 @@ function PromptInputTextarea({
 
 type PromptInputActionsProps = React.HTMLAttributes<HTMLDivElement>;
 
-function PromptInputActions({
-  children,
-  className,
-  ...props
-}: PromptInputActionsProps) {
+function PromptInputActions({ children, className, ...props }: PromptInputActionsProps) {
   return (
     <div className={cn('flex items-center gap-2', className)} {...props}>
       {children}
@@ -196,11 +191,7 @@ function PromptInputAction({
 
   return (
     <Tooltip {...props}>
-      <TooltipTrigger
-        asChild
-        disabled={disabled}
-        onClick={event => event.stopPropagation()}
-      >
+      <TooltipTrigger asChild={true} disabled={disabled} onClick={event => event.stopPropagation()}>
         {children}
       </TooltipTrigger>
       <TooltipContent side={side} className={className}>
@@ -210,9 +201,4 @@ function PromptInputAction({
   );
 }
 
-export {
-  PromptInput,
-  PromptInputTextarea,
-  PromptInputActions,
-  PromptInputAction,
-};
+export { PromptInput, PromptInputTextarea, PromptInputActions, PromptInputAction };

@@ -1,9 +1,6 @@
 import { api } from '@aery/backend/_generated/api';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
-import {
-  type QuizChatMessage,
-  QuizRenderer,
-} from '@aery/quiz-ui/components/quiz-renderer';
+import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import type { Answer, MultiAnswer, Question } from '@aery/types';
@@ -13,9 +10,9 @@ import {
   NumberInputSchema,
   validateAnswerForQuestion,
 } from '@aery/types';
-import { Badge } from '@aery/ui/components/badge';
-import { Button } from '@aery/ui/components/button';
-import type { ChatOption } from '@aery/ui/components/chat-options';
+import { Badge } from '@aery/ui/components/badge.tsx';
+import { Button } from '@aery/ui/components/button.tsx';
+import type { ChatOption } from '@aery/ui/components/chat-options.tsx';
 import { useQuery } from 'convex/react';
 import { ArrowLeft, RefreshCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -38,9 +35,7 @@ function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
             {question.prompt}
           </p>
           {question.hintText ? (
-            <p className="text-foreground/70 text-sm leading-relaxed">
-              {question.hintText}
-            </p>
+            <p className="text-foreground/70 text-sm leading-relaxed">{question.hintText}</p>
           ) : null}
         </div>
 
@@ -63,9 +58,7 @@ function formatAnswerForHistory(question: Question, answer: Answer | null) {
     if (Array.isArray(answer)) {
       return (
         <span>
-          {answer
-            .map(entry => ('text' in entry ? entry.text : entry.optionId))
-            .join(', ')}
+          {answer.map(entry => ('text' in entry ? entry.text : entry.optionId)).join(', ')}
         </span>
       );
     }
@@ -81,18 +74,13 @@ function formatAnswerForHistory(question: Question, answer: Answer | null) {
   if (question.type === 'multi') {
     if (!Array.isArray(answer)) return <span>{String(answer ?? '')}</span>;
     if (answer.length === 0)
-      return (
-        <span className="text-foreground/60 italic">Nothing selected</span>
-      );
+      return <span className="text-foreground/60 italic">Nothing selected</span>;
     return (
       <div className="space-y-1">
         {answer.map((entry, idx) => {
           if (entry.source === 'custom') {
             return (
-              <div
-                key={`${question.id}-custom-${idx}`}
-                className="flex items-center gap-2"
-              >
+              <div key={`${question.id}-custom-${idx}`} className="flex items-center gap-2">
                 <span className="bg-foreground/60 h-1.5 w-1.5 rounded-full" />
                 <span>{entry.text}</span>
               </div>
@@ -164,7 +152,7 @@ export default function QuizPreviewPage() {
 
   useEffect(() => {
     resetState();
-  }, [resetState, quizId]);
+  }, [resetState]);
 
   useEffect(() => {
     const hasNoCurrentQuestion = !questions[currentIndex];
@@ -194,12 +182,11 @@ export default function QuizPreviewPage() {
       if (
         typeof existing === 'object' &&
         !Array.isArray(existing) &&
-        'source' in existing
+        'source' in existing &&
+        existing.source === 'custom'
       ) {
-        if (existing.source === 'custom') {
-          setInputValue(existing.text);
-          return;
-        }
+        setInputValue(existing.text);
+        return;
       }
       setInputValue('');
       return;
@@ -220,20 +207,17 @@ export default function QuizPreviewPage() {
     });
   }, [question, answers, currentIndex, allowSkip, phase]);
 
-  const appendHistory = useCallback(
-    (q: Question, nextAnswer: Answer | null) => {
-      setHistory(prev => [
-        ...prev,
-        buildQuestionHistoryEntry(q),
-        {
-          id: `user-${q.id}-${Date.now()}`,
-          role: 'user',
-          content: formatAnswerForHistory(q, nextAnswer),
-        },
-      ]);
-    },
-    []
-  );
+  const appendHistory = useCallback((q: Question, nextAnswer: Answer | null) => {
+    setHistory(prev => [
+      ...prev,
+      buildQuestionHistoryEntry(q),
+      {
+        id: `user-${q.id}-${Date.now()}`,
+        role: 'user',
+        content: formatAnswerForHistory(q, nextAnswer),
+      },
+    ]);
+  }, []);
 
   const advance = useCallback(
     (q: Question, nextAnswer: Answer | null) => {
@@ -376,12 +360,9 @@ export default function QuizPreviewPage() {
         role: 'assistant' as const,
         content: (
           <div className="space-y-2">
-            <p className="text-foreground text-base font-semibold">
-              Results preview coming soon
-            </p>
+            <p className="text-foreground text-base font-semibold">Results preview coming soon</p>
             <p className="text-foreground/70 text-sm">
-              We’ll summarise the experience here once the runtime result
-              surface ships.
+              We’ll summarise the experience here once the runtime result surface ships.
             </p>
           </div>
         ),
@@ -396,10 +377,7 @@ export default function QuizPreviewPage() {
     if (isWelcome) return [];
     if (isComplete) return completeHistory;
     const currentQ = question;
-    return [
-      ...history,
-      ...(currentQ ? [buildQuestionHistoryEntry(currentQ)] : []),
-    ];
+    return [...history, ...(currentQ ? [buildQuestionHistoryEntry(currentQ)] : [])];
   }, [phase, completeHistory, history, question]);
 
   if (!draft) {
@@ -442,9 +420,7 @@ export default function QuizPreviewPage() {
             <p className="text-sm font-semibold text-slate-800">
               {quizMeta?.title ?? 'Untitled Quiz'}
             </p>
-            <p className="text-xs text-slate-500">
-              Editor preview — tweaks here don’t persist.
-            </p>
+            <p className="text-xs text-slate-500">Editor preview — tweaks here don’t persist.</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -484,12 +460,9 @@ export default function QuizPreviewPage() {
           ) : (
             <div className="flex h-full w-full items-center justify-center">
               <div className="max-w-2xl rounded-3xl border border-dashed border-slate-300 bg-white/80 p-12 text-center shadow-inner">
-                <p className="text-lg font-semibold text-slate-800">
-                  Add a question to preview
-                </p>
+                <p className="text-lg font-semibold text-slate-800">Add a question to preview</p>
                 <p className="mt-2 text-sm text-slate-500">
-                  Theme tweaks still render here so you can fine tune the look
-                  and feel.
+                  Theme tweaks still render here so you can fine tune the look and feel.
                 </p>
               </div>
             </div>

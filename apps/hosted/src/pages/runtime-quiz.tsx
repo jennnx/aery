@@ -1,32 +1,21 @@
 import { api } from '@aery/backend/_generated/api';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
-import {
-  type QuizChatMessage,
-  QuizRenderer,
-} from '@aery/quiz-ui/components/quiz-renderer';
+import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
-import type {
-  Answer,
-  MultiAnswer,
-  Question,
-  QuizReleasePayload,
-} from '@aery/types';
+import type { Answer, MultiAnswer, Question, QuizReleasePayload } from '@aery/types/index';
 import {
   isQuestionSkippable,
   NumberInputSchema,
   validateAnswerForQuestion,
-} from '@aery/types';
-import type { ChatOption } from '@aery/ui/components/chat-options';
-import { ChatThinking } from '@aery/ui/components/chat-thinking';
+} from '@aery/types/index';
+import type { ChatOption } from '@aery/ui/components/chat-options.tsx';
+import { ChatThinking } from '@aery/ui/components/chat-thinking.tsx';
 import { rewriteStorageUrlForCdn } from '@aery/ui/lib/image-processing';
 import { useQuery } from 'convex/react';
 import * as React from 'react';
 import { useParams } from 'react-router';
-import {
-  getCurrentQuestion,
-  useQuizRuntimeStore,
-} from '@/state/use-quiz-runtime';
+import { getCurrentQuestion, useQuizRuntimeStore } from '@/state/use-quiz-runtime';
 
 // Helpers
 
@@ -48,9 +37,7 @@ function NotPublishedSurface() {
     <div className="flex min-h-screen items-center justify-center bg-slate-100">
       <div className="space-y-3 rounded-3xl border border-slate-200 bg-white/90 p-8 text-center shadow-lg backdrop-blur">
         <h1 className="text-lg font-semibold text-slate-800">Not published</h1>
-        <p className="text-sm text-slate-500">
-          This quiz is not available right now.
-        </p>
+        <p className="text-sm text-slate-500">This quiz is not available right now.</p>
       </div>
     </div>
   );
@@ -68,9 +55,7 @@ function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
             {question.prompt}
           </p>
           {question.hintText ? (
-            <p className="text-foreground/70 text-sm leading-relaxed">
-              {question.hintText}
-            </p>
+            <p className="text-foreground/70 text-sm leading-relaxed">{question.hintText}</p>
           ) : null}
         </div>
 
@@ -86,11 +71,7 @@ function formatAnswerForHistory(question: Question, answer: Answer | null) {
     return <span className="text-foreground/60 italic">Skipped</span>;
   }
   if (question.type === 'single') {
-    if (
-      typeof answer === 'object' &&
-      !Array.isArray(answer) &&
-      'source' in answer
-    ) {
+    if (typeof answer === 'object' && !Array.isArray(answer) && 'source' in answer) {
       if (answer.source === 'custom') return <span>{answer.text}</span>;
       const option = question.options.find(opt => opt.id === answer.optionId);
       return <span>{option ? option.label : 'Selected option'}</span>;
@@ -100,9 +81,7 @@ function formatAnswerForHistory(question: Question, answer: Answer | null) {
   if (question.type === 'multi') {
     if (!Array.isArray(answer)) return <span>{String(answer)}</span>;
     if (answer.length === 0)
-      return (
-        <span className="text-foreground/60 italic">Nothing selected</span>
-      );
+      return <span className="text-foreground/60 italic">Nothing selected</span>;
     return (
       <div className="space-y-1">
         {answer.map((entry, idx) => {
@@ -160,12 +139,11 @@ function InProgressSurface({
     if (
       q.type === 'single' &&
       typeof existing === 'object' &&
-      !Array.isArray(existing)
+      !Array.isArray(existing) &&
+      existing.source === 'custom'
     ) {
-      if (existing.source === 'custom') {
-        setInputRaw(existing.text);
-        return;
-      }
+      setInputRaw(existing.text);
+      return;
     }
     setInputRaw('');
   }, [q, answers, currentIndex]);
@@ -202,9 +180,10 @@ function InProgressSurface({
     return items;
   }, [answers, currentIndex, payload.Q]);
 
-  const messages = React.useMemo(() => {
-    return [...history, ...(q ? [buildQuestionHistoryEntry(q)] : [])];
-  }, [history, q]);
+  const messages = React.useMemo(
+    () => [...history, ...(q ? [buildQuestionHistoryEntry(q)] : [])],
+    [history, q]
+  );
 
   const onPick = React.useCallback(
     (opt: ChatOption) => {
@@ -219,12 +198,8 @@ function InProgressSurface({
     (opt: ChatOption) => {
       if (!q || q.type !== 'multi') return;
       const current = answers[currentIndex];
-      const selectedArr: MultiAnswer = Array.isArray(current)
-        ? [...current]
-        : [];
-      const exists = selectedArr.some(
-        e => e.source === 'option' && e.optionId === opt.id
-      );
+      const selectedArr: MultiAnswer = Array.isArray(current) ? [...current] : [];
+      const exists = selectedArr.some(e => e.source === 'option' && e.optionId === opt.id);
       const nextArr: MultiAnswer = exists
         ? (selectedArr.filter(
             e => !(e.source === 'option' && e.optionId === opt.id)
@@ -257,7 +232,7 @@ function InProgressSurface({
       const parsed = NumberInputSchema.safeParse(inputRaw);
       if (!parsed.success) return;
       const value = parsed.data;
-      if (!(typeof value === 'number' && isFinite(value))) return;
+      if (!(typeof value === 'number' && Number.isFinite(value))) return;
       const result = validateAnswerForQuestion(q, value);
       if (!result.valid) return;
       setAnswer(currentIndex, result.normalized);
@@ -275,12 +250,12 @@ function InProgressSurface({
   }, [q, inputRaw, allowSkip, next, setAnswer, currentIndex, answers]);
 
   const onSkip = React.useCallback(() => {
-    if (!q || !allowSkip) return;
+    if (!(q && allowSkip)) return;
     setAnswer(currentIndex, null);
     next();
   }, [q, allowSkip, setAnswer, currentIndex, next]);
 
-  if (!q || !model) return null;
+  if (!(q && model)) return null;
 
   return (
     <QuizRenderer
@@ -382,8 +357,8 @@ export default function RuntimeQuiz() {
               Thanks for completing the quiz!
             </p>
             <p className="text-foreground/70 text-sm">
-              Dynamic result rendering is shipping soon. In production we'll
-              synthesise your answers into a tailored outcome here.
+              Dynamic result rendering is shipping soon. In production we'll synthesise your answers
+              into a tailored outcome here.
             </p>
           </div>
         ),

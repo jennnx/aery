@@ -31,7 +31,7 @@ export const MatchItemSchema = z
   .superRefine((val, ctx) => {
     const nameOk = typeof val.name === 'string' && val.name.trim().length >= 2;
     const urlOk = typeof val.url === 'string' && val.url.trim().length >= 2;
-    if (!nameOk && !urlOk) {
+    if (!(nameOk || urlOk)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: 'Each match item must include a name or url',
@@ -64,9 +64,7 @@ export const OnboardingStepDataInProgressSchema = z.object({
   ...OnboardingBase,
 });
 
-export type OnboardingStepDataInProgress = z.infer<
-  typeof OnboardingStepDataInProgressSchema
->;
+export type OnboardingStepDataInProgress = z.infer<typeof OnboardingStepDataInProgressSchema>;
 
 // Server-side schema for backend workflows/actions — strict validation
 function onboardingFinalRefine(val: unknown, ctx: z.RefinementCtx) {
@@ -99,24 +97,23 @@ function onboardingFinalRefine(val: unknown, ctx: z.RefinementCtx) {
       }
     }
   }
-  if (v.primaryGoal === 'determine-eligibility') {
-    if (!v.eligibilityTarget || v.eligibilityTarget.trim().length === 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['eligibilityTarget'],
-        message: 'eligibilityTarget is required for determine-eligibility',
-      });
-    }
+  if (
+    v.primaryGoal === 'determine-eligibility' &&
+    (!v.eligibilityTarget || v.eligibilityTarget.trim().length === 0)
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['eligibilityTarget'],
+      message: 'eligibilityTarget is required for determine-eligibility',
+    });
   }
   // If goal is generate-leads, lead collection must be enabled
-  if (v.primaryGoal === 'generate-leads') {
-    if (!v.leadCollectionEnabled) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['leadCollectionEnabled'],
-        message: 'leadCollection must be enabled for generate-leads goal',
-      });
-    }
+  if (v.primaryGoal === 'generate-leads' && !v.leadCollectionEnabled) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['leadCollectionEnabled'],
+      message: 'leadCollection must be enabled for generate-leads goal',
+    });
   }
   // If lead collection is enabled, require at least one lead field or custom field
   if (v.leadCollectionEnabled) {

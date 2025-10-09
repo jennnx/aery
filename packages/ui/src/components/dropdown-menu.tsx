@@ -29,36 +29,34 @@ Trigger.displayName = 'BaseMenuTrigger';
 
 const Portal = BMenu.Portal;
 
-const Positioner = React.forwardRef<
-  React.ElementRef<typeof BMenu.Positioner>,
-  PositionerProps
->(({ className, children, positionMethod = 'fixed', ...props }, ref) => (
-  <BMenu.Positioner
-    ref={ref}
-    className={cn('outline-none', className)}
-    positionMethod={positionMethod}
-    {...props}
-  >
-    {children}
-  </BMenu.Positioner>
-));
+const Positioner = React.forwardRef<React.ElementRef<typeof BMenu.Positioner>, PositionerProps>(
+  ({ className, children, positionMethod = 'fixed', ...props }, ref) => (
+    <BMenu.Positioner
+      ref={ref}
+      className={cn('outline-none', className)}
+      positionMethod={positionMethod}
+      {...props}
+    >
+      {children}
+    </BMenu.Positioner>
+  )
+);
 Positioner.displayName = 'BaseMenuPositioner';
 
-const Popup = React.forwardRef<
-  React.ElementRef<typeof BMenu.Popup>,
-  PopupProps
->(({ className, children, ...props }, ref) => (
-  <BMenu.Popup
-    ref={ref}
-    className={cn(
-      'z-overlay bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out max-h-[var(--available-height,384px)] min-w-[8rem] overflow-x-hidden overflow-y-auto rounded-md border p-1 shadow-md',
-      className
-    )}
-    {...props}
-  >
-    {children}
-  </BMenu.Popup>
-));
+const Popup = React.forwardRef<React.ElementRef<typeof BMenu.Popup>, PopupProps>(
+  ({ className, children, ...props }, ref) => (
+    <BMenu.Popup
+      ref={ref}
+      className={cn(
+        'z-overlay bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out max-h-[var(--available-height,384px)] min-w-[8rem] overflow-x-hidden overflow-y-auto rounded-md border p-1 shadow-md',
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </BMenu.Popup>
+  )
+);
 Popup.displayName = 'BaseMenuPopup';
 
 const Item = React.forwardRef<
@@ -80,11 +78,7 @@ const Separator = React.forwardRef<
   React.ElementRef<typeof BMenu.Separator>,
   React.ComponentPropsWithoutRef<typeof BMenu.Separator>
 >(({ className, ...props }, ref) => (
-  <BMenu.Separator
-    ref={ref}
-    className={cn('bg-muted -mx-1 my-1 h-px', className)}
-    {...props}
-  />
+  <BMenu.Separator ref={ref} className={cn('bg-muted -mx-1 my-1 h-px', className)} {...props} />
 ));
 Separator.displayName = 'BaseMenuSeparator';
 
@@ -110,10 +104,7 @@ type DropdownMenuContentProps = PopupProps & {
   inset?: boolean;
 };
 
-const Content = React.forwardRef<
-  React.ElementRef<typeof Popup>,
-  DropdownMenuContentProps
->(
+const Content = React.forwardRef<React.ElementRef<typeof Popup>, DropdownMenuContentProps>(
   (
     {
       className,
@@ -144,11 +135,7 @@ const Content = React.forwardRef<
         sticky={sticky}
         positionMethod={positionMethod}
       >
-        <Popup
-          ref={ref}
-          className={cn(inset && 'pl-8', className)}
-          {...popupProps}
-        />
+        <Popup ref={ref} className={cn(inset && 'pl-8', className)} {...popupProps} />
       </Positioner>
     </Portal>
   )
@@ -161,11 +148,7 @@ const Label = React.forwardRef<
 >(({ className, inset, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn(
-      'px-2 py-1.5 text-sm font-semibold',
-      inset && 'pl-8',
-      className
-    )}
+    className={cn('px-2 py-1.5 text-sm font-semibold', inset && 'pl-8', className)}
     {...props}
   />
 ));

@@ -1,6 +1,6 @@
 import { api } from '@aery/backend/_generated/api';
-import { buttonVariants } from '@aery/ui/components/button';
-import Select from '@aery/ui/components/select';
+import { buttonVariants } from '@aery/ui/components/button.tsx';
+import Select from '@aery/ui/components/select.tsx';
 import { cn } from '@aery/ui/lib/utils';
 import { useMutation, useQuery } from 'convex/react';
 import { useAuthState } from '@/hooks/use-auth-state';

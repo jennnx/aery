@@ -3,10 +3,7 @@ import { useId } from 'react';
 export default function GridBackground() {
   const patternId = useId();
   return (
-    <div
-      className="pointer-events-none absolute inset-0 opacity-30"
-      aria-hidden="true"
-    >
+    <div className="pointer-events-none absolute inset-0 opacity-30" aria-hidden="true">
       <svg
         width="100%"
         height="100%"
@@ -15,12 +12,7 @@ export default function GridBackground() {
         focusable="false"
       >
         <defs>
-          <pattern
-            id={patternId}
-            width="20"
-            height="20"
-            patternUnits="userSpaceOnUse"
-          >
+          <pattern id={patternId} width="20" height="20" patternUnits="userSpaceOnUse">
             <circle cx="10" cy="10" r="1" fill="currentColor" />
           </pattern>
         </defs>

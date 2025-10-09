@@ -30,16 +30,7 @@ const AssistantAvatar = () => (
  */
 const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
   (
-    {
-      variant,
-      children,
-      content,
-      imageSrc,
-      imageAlt,
-      className,
-      showAvatar = true,
-      ...props
-    },
+    { variant, children, content, imageSrc, imageAlt, className, showAvatar = true, ...props },
     ref
   ) => {
     const isUser = variant === 'user';
@@ -48,7 +39,7 @@ const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
       <div
         ref={ref}
         data-variant={variant}
-        aria-live={!isUser ? 'polite' : undefined}
+        aria-live={isUser ? undefined : 'polite'}
         className={cn(
           'animate-in fade-in flex items-start duration-300',
           isUser ? 'justify-end' : 'justify-start',

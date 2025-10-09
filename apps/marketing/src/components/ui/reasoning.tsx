@@ -1,16 +1,10 @@
 'use client';
 
 import { ChevronDownIcon } from 'lucide-react';
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import type React from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Markdown } from './markdown';
+import { Markdown } from './markdown.tsx';
 
 type Mode = 'typewriter' | 'fade';
 
@@ -49,9 +43,7 @@ function useTextStream({
 }: UseTextStreamOptions): UseTextStreamResult {
   const [displayedText, setDisplayedText] = useState('');
   const [isComplete, setIsComplete] = useState(false);
-  const [segments, setSegments] = useState<{ text: string; index: number }[]>(
-    []
-  );
+  const [segments, setSegments] = useState<{ text: string; index: number }[]>([]);
 
   const speedRef = useRef(speed);
   const modeRef = useRef(mode);
@@ -86,7 +78,8 @@ function useTextStream({
     if (modeRef.current === 'typewriter') {
       if (normalizedSpeed < 25) return 1;
       return Math.max(1, Math.round((normalizedSpeed - 25) / 10));
-    } else if (modeRef.current === 'fade') {
+    }
+    if (modeRef.current === 'fade') {
       return 1;
     }
 
@@ -103,16 +96,14 @@ function useTextStream({
   }, []);
 
   const getFadeDuration = useCallback(() => {
-    if (typeof fadeDurationRef.current === 'number')
-      return Math.max(10, fadeDurationRef.current);
+    if (typeof fadeDurationRef.current === 'number') return Math.max(10, fadeDurationRef.current);
 
     const normalizedSpeed = Math.min(100, Math.max(1, speedRef.current));
     return Math.round(1000 / Math.sqrt(normalizedSpeed));
   }, []);
 
   const getSegmentDelay = useCallback(() => {
-    if (typeof segmentDelayRef.current === 'number')
-      return Math.max(0, segmentDelayRef.current);
+    if (typeof segmentDelayRef.current === 'number') return Math.max(0, segmentDelayRef.current);
 
     const normalizedSpeed = Math.min(100, Math.max(1, speedRef.current));
     return Math.max(1, Math.round(100 / Math.sqrt(normalizedSpeed)));
@@ -126,12 +117,10 @@ function useTextStream({
             granularity: 'word',
           });
           const segmentIterator = segmenter.segment(text);
-          const newSegments = Array.from(segmentIterator).map(
-            (segment, index) => ({
-              text: segment.segment,
-              index,
-            })
-          );
+          const newSegments = Array.from(segmentIterator).map((segment, index) => ({
+            text: segment.segment,
+            index,
+          }));
           setSegments(newSegments);
         } catch (error) {
           const newSegments = text
@@ -188,10 +177,7 @@ function useTextStream({
         }
 
         const chunkSize = getChunkSize();
-        const endIndex = Math.min(
-          currentIndexRef.current + chunkSize,
-          text.length
-        );
+        const endIndex = Math.min(currentIndexRef.current + chunkSize, text.length);
         const newDisplayedText = text.slice(0, endIndex);
 
         setDisplayedText(newDisplayedText);
@@ -273,7 +259,7 @@ function useTextStream({
         streamRef.current.abort();
       }
     };
-  }, [textStream, startStreaming]);
+  }, [startStreaming]);
 
   return {
     displayedText,
@@ -293,16 +279,12 @@ type ReasoningContextType = {
   onOpenChange: (open: boolean) => void;
 };
 
-const ReasoningContext = createContext<ReasoningContextType | undefined>(
-  undefined
-);
+const ReasoningContext = createContext<ReasoningContextType | undefined>(undefined);
 
 function useReasoningContext() {
   const context = useContext(ReasoningContext);
   if (!context) {
-    throw new Error(
-      'useReasoningContext must be used within a Reasoning provider'
-    );
+    throw new Error('useReasoningContext must be used within a Reasoning provider');
   }
   return context;
 }
@@ -314,12 +296,7 @@ export type ReasoningProps = {
   onOpenChange?: (open: boolean) => void;
 };
 
-function Reasoning({
-  children,
-  className,
-  open,
-  onOpenChange,
-}: ReasoningProps) {
+function Reasoning({ children, className, open, onOpenChange }: ReasoningProps) {
   const [internalOpen, setInternalOpen] = useState(true);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : internalOpen;
@@ -348,11 +325,7 @@ export type ReasoningTriggerProps = {
   className?: string;
 } & React.HTMLAttributes<HTMLButtonElement>;
 
-function ReasoningTrigger({
-  children,
-  className,
-  ...props
-}: ReasoningTriggerProps) {
+function ReasoningTrigger({ children, className, ...props }: ReasoningTriggerProps) {
   const { isOpen, onOpenChange } = useReasoningContext();
 
   return (
@@ -362,12 +335,7 @@ function ReasoningTrigger({
       {...props}
     >
       <span className="text-primary">{children}</span>
-      <div
-        className={cn(
-          'transform transition-transform',
-          isOpen ? 'rotate-180' : ''
-        )}
-      >
+      <div className={cn('transform transition-transform', isOpen ? 'rotate-180' : '')}>
         <ChevronDownIcon className="size-4" />
       </div>
     </button>
@@ -379,17 +347,13 @@ export type ReasoningContentProps = {
   className?: string;
 } & React.HTMLAttributes<HTMLDivElement>;
 
-function ReasoningContent({
-  children,
-  className,
-  ...props
-}: ReasoningContentProps) {
+function ReasoningContent({ children, className, ...props }: ReasoningContentProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const { isOpen } = useReasoningContext();
 
   useEffect(() => {
-    if (!contentRef.current || !innerRef.current) return;
+    if (!(contentRef.current && innerRef.current)) return;
 
     const observer = new ResizeObserver(() => {
       if (contentRef.current && innerRef.current && isOpen) {
@@ -409,10 +373,7 @@ function ReasoningContent({
   return (
     <div
       ref={contentRef}
-      className={cn(
-        'overflow-hidden transition-[max-height] duration-300 ease-out',
-        className
-      )}
+      className={cn('overflow-hidden transition-[max-height] duration-300 ease-out', className)}
       style={{
         maxHeight: isOpen ? contentRef.current?.scrollHeight : '0px',
       }}

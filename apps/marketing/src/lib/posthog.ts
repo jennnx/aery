@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { PostHog } from 'posthog-node';
 
 // NOTE: This is a Node.js client, so you can use it for sending events from the server side to PostHog.

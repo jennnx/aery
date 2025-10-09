@@ -20,20 +20,14 @@ function formatChoice(letter: string, label: string): string {
   return `[${letter}. ${label}]`;
 }
 
-function buildChoicesNote(
-  options: ReadonlyArray<{ label: string; letter: string }>
-): string {
+function buildChoicesNote(options: ReadonlyArray<{ label: string; letter: string }>): string {
   const count = options.length;
-  const formatted = options
-    .map(o => formatChoice(o.letter.trim(), o.label.trim()))
-    .join(', ');
+  const formatted = options.map(o => formatChoice(o.letter.trim(), o.label.trim())).join(', ');
   const plural = count === 1 ? 'option' : 'options';
   return `<SYSTEM_NOTE: On screen, the user was presented ${count} ${plural}: ${formatted}.>`;
 }
 
-export function includeContext(
-  messages: ReadonlyArray<UIMessage>
-): Array<UIMessage> {
+export function includeContext(messages: ReadonlyArray<UIMessage>): Array<UIMessage> {
   return messages.map(message => {
     if (message.role !== 'assistant') return message;
     const parts = Array.isArray(message.parts) ? message.parts : [];

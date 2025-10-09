@@ -10,14 +10,7 @@ type AutosizeTextareaProps = {
 };
 
 export default function AutosizeTextarea(props: AutosizeTextareaProps) {
-  const {
-    value,
-    onChange,
-    onPaste,
-    placeholder,
-    minRows = 3,
-    maxRows = 10,
-  } = props;
+  const { value, onChange, onPaste, placeholder, minRows = 3, maxRows = 10 } = props;
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [rows, setRows] = useState(minRows);
 
@@ -25,11 +18,8 @@ export default function AutosizeTextarea(props: AutosizeTextareaProps) {
     const el = textareaRef.current;
     if (!el) return;
     el.rows = minRows;
-    const lineHeight = parseInt(getComputedStyle(el).lineHeight || '20', 10);
-    const nextRows = Math.min(
-      maxRows,
-      Math.max(minRows, Math.ceil(el.scrollHeight / lineHeight))
-    );
+    const lineHeight = Number.parseInt(getComputedStyle(el).lineHeight || '20', 10);
+    const nextRows = Math.min(maxRows, Math.max(minRows, Math.ceil(el.scrollHeight / lineHeight)));
     setRows(nextRows);
   }, [maxRows, minRows]);
 

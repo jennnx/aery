@@ -5,8 +5,8 @@ import { useAuthState } from '@/hooks/use-auth-state';
 import { useEditorChat } from '../../hooks/use-editor-chat';
 import { useQuizId } from '../../hooks/use-quiz-id';
 import { useWorkbenchStore } from '../../hooks/use-workbench-store';
-import { ChatConversation } from './chat-conversation';
-import { ChatInput } from './chat-input';
+import { ChatConversation } from './chat-conversation.tsx';
+import { ChatInput } from './chat-input.tsx';
 
 export function WorkbenchChat() {
   const quizId = useQuizId();
@@ -27,13 +27,9 @@ export function WorkbenchChat() {
 
   // Only show loading skeleton when we have a currentChatId but storedMessages is undefined
   // This means we're loading messages for an existing chat
-  const initialMessagesLoading = Boolean(
-    currentChatId && storedMessages === undefined
-  );
-  const initialMessages =
-    initialMessagesLoading || !currentChatId ? [] : storedMessages;
-  const chatKey =
-    currentChatId && !initialMessagesLoading ? currentChatId : null;
+  const initialMessagesLoading = Boolean(currentChatId && storedMessages === undefined);
+  const initialMessages = initialMessagesLoading || !currentChatId ? [] : storedMessages;
+  const chatKey = currentChatId && !initialMessagesLoading ? currentChatId : null;
 
   const { messages, sendMessage, status, ready } = useEditorChat({
     id: chatKey,
@@ -42,7 +38,7 @@ export function WorkbenchChat() {
 
   const handleSend = useCallback(
     async (messageText: string) => {
-      if (!quizId || !businessProfileId) return;
+      if (!(quizId && businessProfileId)) return;
 
       // If no active chat, create one first, then send the message
       if (!currentChatId) {
@@ -58,19 +54,9 @@ export function WorkbenchChat() {
       }
 
       // Otherwise, send the message to the existing chat, including chatId
-      await sendMessage(
-        { text: messageText },
-        { body: { chatId: currentChatId } }
-      );
+      await sendMessage({ text: messageText }, { body: { chatId: currentChatId } });
     },
-    [
-      quizId,
-      businessProfileId,
-      currentChatId,
-      createChat,
-      setChatId,
-      sendMessage,
-    ]
+    [quizId, businessProfileId, currentChatId, createChat, setChatId, sendMessage]
   );
 
   const isPending = !ready;

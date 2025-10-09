@@ -18,7 +18,7 @@ const GLOBE_CONFIG: COBEOptions = {
   theta: 0.3,
   dark: 0,
   diffuse: 0.4,
-  mapSamples: 16000,
+  mapSamples: 16_000,
   mapBrightness: 1.2,
   baseColor: [1, 1, 1],
   markerColor: [251 / 255, 100 / 255, 21 / 255],
@@ -124,7 +124,7 @@ export function Globe({
       },
     });
 
-    setTimeout(() => (canvasRef.current!.style.opacity = '1'), 0);
+    setTimeout(() => (canvasRef.current?.style.opacity = '1'), 0);
     return () => {
       globe.destroy();
       window.removeEventListener('resize', onResize);
@@ -132,12 +132,7 @@ export function Globe({
   }, [rs, finalConfig]);
 
   return (
-    <div
-      className={cn(
-        'absolute inset-0 mx-auto aspect-[1/1] w-full max-w-[600px]',
-        className
-      )}
-    >
+    <div className={cn('absolute inset-0 mx-auto aspect-[1/1] w-full max-w-[600px]', className)}>
       <canvas
         className={cn(
           'size-full opacity-0 transition-opacity duration-500 [contain:layout_paint_size]'

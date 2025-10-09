@@ -29,7 +29,7 @@ interface EmbedInstance {
   heightDebounceTimer: number | null;
 }
 
-interface AeryEmbedAPI {
+interface AeryEmbedApi {
   mount: (options: MountOptions) => void;
   setDomainAllowlistChecker: (checker: DomainAllowlistChecker | null) => void;
 }
@@ -87,20 +87,12 @@ function createIframeSrc(slug: string): string {
   return `${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}${encodeURIComponent(slug)}`;
 }
 
-function dispatchCustomEvent(
-  container: HTMLElement,
-  eventName: string,
-  detail: unknown
-): void {
+function dispatchCustomEvent(container: HTMLElement, eventName: string, detail: unknown): void {
   const event = new CustomEvent(eventName, { detail });
   container.dispatchEvent(event);
 }
 
-function callGlobalCallback(
-  container: HTMLElement,
-  attributeName: string,
-  data: unknown
-): void {
+function callGlobalCallback(container: HTMLElement, attributeName: string, data: unknown): void {
   const callbackName = container.getAttribute(attributeName);
   if (!callbackName) return;
 
@@ -113,10 +105,7 @@ function callGlobalCallback(
     try {
       callback(data);
     } catch (error) {
-      console.error(
-        `[AeryEmbed] Error calling callback ${callbackName}:`,
-        error
-      );
+      console.error(`[AeryEmbed] Error calling callback ${callbackName}:`, error);
     }
   }
 }
@@ -127,7 +116,7 @@ function createMessageListener(
   mode: EmbedMode,
   slug: string
 ): (event: MessageEvent) => void {
-  const DEBOUNCE_MS = 150;
+  const DebounceMs = 150;
 
   return (event: MessageEvent) => {
     if (event.origin !== RUNTIME_ORIGIN) {
@@ -167,7 +156,7 @@ function createMessageListener(
         instance.heightDebounceTimer = window.setTimeout(() => {
           iframe.style.height = `${Math.ceil(height)}px`;
           instance.heightDebounceTimer = null;
-        }, DEBOUNCE_MS);
+        }, DebounceMs);
         break;
       }
 
@@ -190,10 +179,7 @@ function createMessageListener(
       }
 
       default:
-        if (
-          typeof console !== 'undefined' &&
-          typeof console.debug === 'function'
-        ) {
+        if (typeof console !== 'undefined' && typeof console.debug === 'function') {
           console.debug('[AeryEmbed] Received message', type, 'for slug', slug);
         }
     }
@@ -202,8 +188,7 @@ function createMessageListener(
 
 function mount(options: MountOptions): void {
   const { el, slug } = options;
-  const rawMode =
-    options.mode ?? toEmbedMode(el.getAttribute('data-aery-mode'));
+  const rawMode = options.mode ?? toEmbedMode(el.getAttribute('data-aery-mode'));
   const mode = rawMode === 'fill' ? 'fill' : 'inline';
 
   if (!slug) {
@@ -287,7 +272,7 @@ if (document.readyState === 'loading') {
 }
 
 const globalWindow = window as typeof window & {
-  AeryEmbed?: Partial<AeryEmbedAPI> & {
+  AeryEmbed?: Partial<AeryEmbedApi> & {
     allowlist?: DomainAllowlistChecker | null;
   };
 };
@@ -296,7 +281,7 @@ if (globalWindow.AeryEmbed?.allowlist) {
   domainAllowlistChecker = globalWindow.AeryEmbed.allowlist ?? null;
 }
 
-const api: AeryEmbedAPI = {
+const api: AeryEmbedApi = {
   mount,
   setDomainAllowlistChecker: checker => {
     domainAllowlistChecker = checker;

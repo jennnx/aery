@@ -8,7 +8,7 @@ import {
   createMultipleChoiceMessageTool,
   createMultipleChoiceMessageToolName,
 } from '@aery/ai';
-import { type InferUITools } from 'ai';
+import type { InferUITools } from 'ai';
 
 export const createQuizIdeasToolSet = {
   // Common tool from ai package

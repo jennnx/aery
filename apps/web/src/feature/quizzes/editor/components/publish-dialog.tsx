@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button';
+import { Button } from '@aery/ui/components/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -6,11 +6,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@aery/ui/components/dialog';
-import { Input } from '@aery/ui/components/input';
-import { Label } from '@aery/ui/components/label';
-import { toast } from '@aery/ui/components/sonner';
-import { Switch } from '@aery/ui/components/switch';
+} from '@aery/ui/components/dialog.tsx';
+import { Input } from '@aery/ui/components/input.tsx';
+import { Label } from '@aery/ui/components/label.tsx';
+import { toast } from '@aery/ui/components/sonner.tsx';
+import { Switch } from '@aery/ui/components/switch.tsx';
 import { Copy } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 
@@ -35,8 +35,7 @@ export default function PublishDialog({
 }: Props) {
   const runtimeUrl = useMemo(() => {
     const base = import.meta.env?.VITE_RUNTIME_URL as string | undefined;
-    const resolvedBase =
-      base && base.length > 0 ? base : 'http://localhost:5174';
+    const resolvedBase = base && base.length > 0 ? base : 'http://localhost:5174';
     const s = slug ?? 'your-quiz-slug';
     return `${resolvedBase.replace(/\/$/, '')}/q/${s}`;
   }, [slug]);
@@ -66,15 +65,13 @@ export default function PublishDialog({
       <DialogContent className="sm:max-w-[525px]">
         <DialogHeader>
           <DialogTitle>{isActive ? 'Published' : 'Publish quiz'}</DialogTitle>
-          <DialogDescription>
-            Share your quiz link or toggle availability.
-          </DialogDescription>
+          <DialogDescription>Share your quiz link or toggle availability.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="quiz-url">Quiz URL</Label>
+            <Label for="quiz-url">Quiz URL</Label>
             <div className="flex items-center gap-2">
-              <Input id="quiz-url" readOnly value={runtimeUrl} />
+              <Input id="quiz-url" readOnly={true} value={runtimeUrl} />
               <Button
                 variant="secondary"
                 onClick={handleCopy}

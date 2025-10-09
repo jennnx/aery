@@ -1,7 +1,6 @@
 'use client';
 
 import { cn } from '@aery/ui/lib/utils';
-import React from 'react';
 
 export interface LoaderProps {
   variant?:
@@ -77,8 +76,7 @@ export function ClassicLoader({
             style={{
               top: '0',
               left: '50%',
-              marginLeft:
-                size === 'sm' ? '-0.75px' : size === 'lg' ? '-1.25px' : '-1px',
+              marginLeft: size === 'sm' ? '-0.75px' : size === 'lg' ? '-1.25px' : '-1px',
               transformOrigin: `${size === 'sm' ? '0.75px' : size === 'lg' ? '1.25px' : '1px'} ${size === 'sm' ? '10px' : size === 'lg' ? '14px' : '12px'}`,
               transform: `rotate(${i * 30}deg)`,
               opacity: 0,
@@ -161,13 +159,7 @@ export function DotsLoader({
   };
 
   return (
-    <div
-      className={cn(
-        'flex items-center space-x-1',
-        containerSizes[size],
-        className
-      )}
-    >
+    <div className={cn('flex items-center space-x-1', containerSizes[size], className)}>
       {[...Array(3)].map((_, i) => (
         <div
           key={i}
@@ -205,20 +197,11 @@ export function TypingLoader({
   };
 
   return (
-    <div
-      className={cn(
-        'flex items-center space-x-1',
-        containerSizes[size],
-        className
-      )}
-    >
+    <div className={cn('flex items-center space-x-1', containerSizes[size], className)}>
       {[...Array(3)].map((_, i) => (
         <div
           key={i}
-          className={cn(
-            'bg-primary animate-[typing_1s_infinite] rounded-full',
-            dotSizes[size]
-          )}
+          className={cn('bg-primary animate-[typing_1s_infinite] rounded-full', dotSizes[size])}
           style={{
             animationDelay: `${i * 250}ms`,
           }}
@@ -255,13 +238,7 @@ export function WaveLoader({
   };
 
   return (
-    <div
-      className={cn(
-        'flex items-center gap-0.5',
-        containerSizes[size],
-        className
-      )}
-    >
+    <div className={cn('flex items-center gap-0.5', containerSizes[size], className)}>
       {[...Array(5)].map((_, i) => (
         <div
           key={i}
@@ -344,22 +321,9 @@ export function TerminalLoader({
   };
 
   return (
-    <div
-      className={cn(
-        'flex items-center space-x-1',
-        containerSizes[size],
-        className
-      )}
-    >
-      <span className={cn('text-primary font-mono', textSizes[size])}>
-        {'>'}
-      </span>
-      <div
-        className={cn(
-          'bg-primary animate-[blink_1s_step-end_infinite]',
-          cursorSizes[size]
-        )}
-      />
+    <div className={cn('flex items-center space-x-1', containerSizes[size], className)}>
+      <span className={cn('text-primary font-mono', textSizes[size])}>{'>'}</span>
+      <div className={cn('bg-primary animate-[blink_1s_step-end_infinite]', cursorSizes[size])} />
       <span className="sr-only">Loading</span>
     </div>
   );
@@ -440,30 +404,17 @@ export function TextDotsLoader({
 
   return (
     <div className={cn('inline-flex items-center', className)}>
-      <span className={cn('text-primary font-medium', textSizes[size])}>
-        {text}
-      </span>
+      <span className={cn('text-primary font-medium', textSizes[size])}>{text}</span>
       <span className="inline-flex">
-        <span className="text-primary animate-[loading-dots_1.4s_infinite_0.2s]">
-          .
-        </span>
-        <span className="text-primary animate-[loading-dots_1.4s_infinite_0.4s]">
-          .
-        </span>
-        <span className="text-primary animate-[loading-dots_1.4s_infinite_0.6s]">
-          .
-        </span>
+        <span className="text-primary animate-[loading-dots_1.4s_infinite_0.2s]">.</span>
+        <span className="text-primary animate-[loading-dots_1.4s_infinite_0.4s]">.</span>
+        <span className="text-primary animate-[loading-dots_1.4s_infinite_0.6s]">.</span>
       </span>
     </div>
   );
 }
 
-function Loader({
-  variant = 'circular',
-  size = 'md',
-  text,
-  className,
-}: LoaderProps) {
+function Loader({ variant = 'circular', size = 'md', text, className }: LoaderProps) {
   switch (variant) {
     case 'circular':
       return <CircularLoader size={size} className={className} />;
@@ -486,9 +437,7 @@ function Loader({
     case 'text-blink':
       return <TextBlinkLoader text={text} size={size} className={className} />;
     case 'text-shimmer':
-      return (
-        <TextShimmerLoader text={text} size={size} className={className} />
-      );
+      return <TextShimmerLoader text={text} size={size} className={className} />;
     case 'loading-dots':
       return <TextDotsLoader text={text} size={size} className={className} />;
     default:

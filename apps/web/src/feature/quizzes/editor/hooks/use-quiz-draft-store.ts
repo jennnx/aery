@@ -15,10 +15,7 @@ import type { QuestionsSliceActions } from '@/feature/quizzes/editor/hooks/quiz-
 import { createQuestionsSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-questions';
 import type { ResultsSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-results';
 import { createResultsSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-results';
-import type {
-  SliceGet,
-  SliceSet,
-} from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import type { SliceGet, SliceSet } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import type { ThemeSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-theme';
 import { createThemeSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-theme';
 import type { WelcomeSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-welcome';
@@ -43,10 +40,7 @@ declare global {
   interface ImportMetaHot {
     // Provide strongly typed hot.data field
     data: {
-      __quizDraftStoreData__?: Pick<
-        DraftStoreState,
-        'quizId' | 'draft' | 'dirty' | 'lastSavedAt'
-      >;
+      __quizDraftStoreData__?: Pick<DraftStoreState, 'quizId' | 'draft' | 'dirty' | 'lastSavedAt'>;
       // Allow other fields set by Vite/plugins
       [key: string]: unknown;
     };
@@ -121,9 +115,7 @@ export function useSelectedQuestion(): {
   const selectedWelcome = useEditorStore(s => s.selectedWelcome);
   return useMemo(() => {
     if (selectedWelcome) return null;
-    const selectedIndex = questions.findIndex(
-      (q: Question) => q.id === selectedId
-    );
+    const selectedIndex = questions.findIndex((q: Question) => q.id === selectedId);
     if (selectedIndex === -1) return null;
     return {
       question: questions[selectedIndex] as Question,

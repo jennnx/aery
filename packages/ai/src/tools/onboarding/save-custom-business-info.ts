@@ -1,15 +1,8 @@
-import {
-  tool,
-  type UIDataTypes,
-  type UIMessage,
-  type UIMessagePart,
-  type UITools,
-} from 'ai';
+import { tool, type UIDataTypes, type UIMessage, type UIMessagePart, type UITools } from 'ai';
 import { z } from 'zod';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
 
-export const saveCustomBusinessInformationToolName =
-  'saveCustomBusinessInformation' as const;
+export const saveCustomBusinessInformationToolName = 'saveCustomBusinessInformation' as const;
 
 export const saveCustomBusinessInformationTool = tool({
   description:
@@ -17,24 +10,14 @@ export const saveCustomBusinessInformationTool = tool({
   inputSchema: z.object({
     messageToUser: z
       .string()
-      .describe(
-        'Short message confirming to the user that their business details are saved.'
-      ),
-    businessName: z
-      .string()
-      .min(1)
-      .describe('The business name inferred from the conversation.'),
-    offering: z
-      .string()
-      .min(1)
-      .describe('What the business sells or provides.'),
+      .describe('Short message confirming to the user that their business details are saved.'),
+    businessName: z.string().min(1).describe('The business name inferred from the conversation.'),
+    offering: z.string().min(1).describe('What the business sells or provides.'),
     idealCustomer: z
       .string()
       .min(1)
       .describe('The ideal customer profile based on the conversation.'),
-    rawNotes: z
-      .string()
-      .describe('Verbatim notes or transcript snippets supplied by the user.'),
+    rawNotes: z.string().describe('Verbatim notes or transcript snippets supplied by the user.'),
   }),
   outputSchema: z.object({
     success: z.boolean(),
@@ -43,9 +26,7 @@ export const saveCustomBusinessInformationTool = tool({
   }),
 });
 
-export const isSaveCustomBusinessInformationPart = (
-  part: UIMessagePart<UIDataTypes, UITools>
-) =>
+export const isSaveCustomBusinessInformationPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
   isCustomToolPart<
     typeof saveCustomBusinessInformationToolName,
     typeof saveCustomBusinessInformationTool
@@ -57,6 +38,6 @@ export const getCurrentSaveCustomBusinessInformationPart = <
   messages: Message[]
 ) => {
   const lastAssistant = getLastAssistant(messages);
-  if (!lastAssistant) return undefined;
+  if (!lastAssistant) return;
   return lastAssistant.parts.find(p => isSaveCustomBusinessInformationPart(p));
 };

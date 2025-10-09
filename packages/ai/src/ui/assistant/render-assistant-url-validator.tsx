@@ -1,12 +1,6 @@
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Button } from '@aery/ui/components/button';
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@aery/ui/components/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@aery/ui/components/card';
 import { Input } from '@aery/ui/components/input';
 import type { UIMessage, UIMessagePart, UITools } from 'ai';
 import { CheckCircle2, XCircle } from 'lucide-react';
@@ -17,10 +11,7 @@ import { isUrlValidatorPart } from '../../tools/profile/url-validator';
 export type AssistantUrlValidatorRenderOptions = {
   assistantLogoSrc?: string;
   messageContentClassName?: string;
-  onUrlCheck?: (args: {
-    toolCallId: string;
-    url: string;
-  }) => Promise<boolean> | boolean;
+  onUrlCheck?: (args: { toolCallId: string; url: string }) => Promise<boolean> | boolean;
   onNoUrl?: (toolCallId: string) => void;
 };
 
@@ -44,9 +35,7 @@ export function renderAssistantUrlValidatorToolPart<TOOLS extends UITools>(
           key={`${message.id}-url-${index}`}
           callId={callId}
           disabled={disabled}
-          onCheck={url =>
-            options?.onUrlCheck?.({ toolCallId: callId, url }) ?? false
-          }
+          onCheck={url => options?.onUrlCheck?.({ toolCallId: callId, url }) ?? false}
           onNoUrl={() => options?.onNoUrl?.(callId)}
           assistantLogoSrc={options?.assistantLogoSrc}
           messageContentClassName={options?.messageContentClassName}
@@ -89,12 +78,7 @@ function UrlValidatorCard(props: {
   // Add onEnterSubmit: submit on Enter key
   const handleInputKeyDown = useCallback(
     (e: KeyboardEvent<HTMLInputElement>) => {
-      if (
-        e.key === 'Enter' &&
-        !props.disabled &&
-        !checking &&
-        value.trim().length > 0
-      ) {
+      if (e.key === 'Enter' && !props.disabled && !checking && value.trim().length > 0) {
         e.preventDefault();
         handleCheck();
       }
@@ -102,8 +86,7 @@ function UrlValidatorCard(props: {
     [props.disabled, checking, value, handleCheck]
   );
 
-  const isSubmitDisabled =
-    props.disabled || checking || value.trim().length === 0;
+  const isSubmitDisabled = props.disabled || checking || value.trim().length === 0;
 
   return (
     <div key={`${props.callId}-url-validator`}>
@@ -128,9 +111,7 @@ function UrlValidatorCard(props: {
                 Validate URL
               </Button>
             )}
-            {result === 'error' ? (
-              <XCircle className="text-red-600" size={20} />
-            ) : null}
+            {result === 'error' ? <XCircle className="text-red-600" size={20} /> : null}
           </div>
         </CardContent>
         <CardFooter>

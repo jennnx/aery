@@ -1,16 +1,11 @@
 import { api } from '@aery/backend/_generated/api';
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@aery/ui/components/card';
-import { Skeleton } from '@aery/ui/components/skeleton';
+import { Card, CardDescription, CardHeader, CardTitle } from '@aery/ui/components/card.tsx';
+import { Skeleton } from '@aery/ui/components/skeleton.tsx';
 import { useQuery } from 'convex/react';
 import { useMemo } from 'react';
 
 import type { DashboardDateRangeValue } from '../lib/dashboard-date-range-options';
-import { type DashboardStatsPayload } from '../lib/types';
+import type { DashboardStatsPayload } from '../lib/types';
 
 const DEFAULT_STATS: DashboardStatsPayload = {
   leads: 0,
@@ -35,10 +30,7 @@ type DashboardStatsProps = {
 };
 
 export function DashboardStats({ range }: DashboardStatsProps) {
-  const timeZoneOffsetMinutes = useMemo(
-    () => new Date().getTimezoneOffset(),
-    []
-  );
+  const timeZoneOffsetMinutes = useMemo(() => new Date().getTimezoneOffset(), []);
   const stats = useQuery(api.leads.queries.getDashboardStats, {
     range,
     timeZoneOffsetMinutes,

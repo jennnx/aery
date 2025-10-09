@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button';
+import { Button } from '@aery/ui/components/button.tsx';
 import {
   Dialog,
   DialogClose,
@@ -6,10 +6,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@aery/ui/components/dialog';
-import { Input } from '@aery/ui/components/input';
-import { Label } from '@aery/ui/components/label';
-import { Textarea } from '@aery/ui/components/textarea';
+} from '@aery/ui/components/dialog.tsx';
+import { Input } from '@aery/ui/components/input.tsx';
+import { Label } from '@aery/ui/components/label.tsx';
+import { Textarea } from '@aery/ui/components/textarea.tsx';
 import { useEffect, useState } from 'react';
 
 export function EditQuizModal({
@@ -50,7 +50,7 @@ export function EditQuizModal({
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-3">
-              <Label htmlFor="name-1">Title</Label>
+              <Label for="name-1">Title</Label>
               <Input
                 id="name-1"
                 name="name"
@@ -59,7 +59,7 @@ export function EditQuizModal({
               />
             </div>
             <div className="grid gap-3">
-              <Label htmlFor="purpose-1">Purpose</Label>
+              <Label for="purpose-1">Purpose</Label>
               <Textarea
                 id="purpose-1"
                 value={inputPurpose}
@@ -68,13 +68,13 @@ export function EditQuizModal({
                 placeholder="Describe what this quiz should accomplish, who it serves, and what outcome it should deliver."
               />
               <p className="text-muted-foreground text-xs">
-                This text will be visible to Aery's AI models to help guide your
-                quiz creation process. It is not visible to your end users.
+                This text will be visible to Aery's AI models to help guide your quiz creation
+                process. It is not visible to your end users.
               </p>
             </div>
           </div>
           <DialogFooter>
-            <DialogClose asChild>
+            <DialogClose asChild={true}>
               <Button variant="outline">Cancel</Button>
             </DialogClose>
             <Button type="submit">Save changes</Button>

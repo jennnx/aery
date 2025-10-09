@@ -1,12 +1,5 @@
-import type {
-  QuizDraftPayload,
-  WelcomeScreenConfig,
-  WelcomeScreenImage,
-} from '@aery/types';
-import type {
-  SliceSet,
-  SliceStoreBase,
-} from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import type { QuizDraftPayload, WelcomeScreenConfig, WelcomeScreenImage } from '@aery/types';
+import type { SliceSet, SliceStoreBase } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
 
@@ -32,11 +25,7 @@ export const createWelcomeSlice = <TState extends SliceStoreBase>(
       const prev = getWelcomeConfig(draft);
       const patch =
         typeof updater === 'function'
-          ? (
-              updater as (
-                p: WelcomeScreenConfig
-              ) => Partial<WelcomeScreenConfig>
-            )(prev)
+          ? (updater as (p: WelcomeScreenConfig) => Partial<WelcomeScreenConfig>)(prev)
           : updater;
       const next: WelcomeScreenConfig = {
         ...prev,

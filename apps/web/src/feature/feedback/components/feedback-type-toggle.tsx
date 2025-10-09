@@ -5,10 +5,7 @@ type FeedbackTypeToggleProps = {
   onChange: (next: FeedbackType) => void;
 };
 
-export default function FeedbackTypeToggle({
-  value,
-  onChange,
-}: FeedbackTypeToggleProps) {
+export default function FeedbackTypeToggle({ value, onChange }: FeedbackTypeToggleProps) {
   const pillClass = (active: boolean) =>
     `inline-flex items-center rounded-full border px-3 py-1 text-sm ${
       active
@@ -18,11 +15,7 @@ export default function FeedbackTypeToggle({
 
   return (
     <div className="flex items-center justify-center gap-2">
-      <button
-        type="button"
-        className={pillClass(value === 'bug')}
-        onClick={() => onChange('bug')}
-      >
+      <button type="button" className={pillClass(value === 'bug')} onClick={() => onChange('bug')}>
         Report a bug
       </button>
       <button

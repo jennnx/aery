@@ -1,5 +1,5 @@
 import { cn } from '@aery/ui/lib/utils';
-import React from 'react';
+import type React from 'react';
 
 interface ShineBorderProps extends React.HTMLAttributes<HTMLDivElement> {
   borderWidth?: number;
@@ -16,9 +16,7 @@ export function ShineBorder({
   ...props
 }: ShineBorderProps) {
   const baseColor = Array.isArray(shineColor) ? shineColor[0] : shineColor;
-  const gradientColors = Array.isArray(shineColor)
-    ? shineColor.join(',')
-    : shineColor;
+  const gradientColors = Array.isArray(shineColor) ? shineColor.join(',') : shineColor;
 
   return (
     <div
@@ -28,8 +26,8 @@ export function ShineBorder({
           '--duration': `${duration}s`,
           backgroundImage: `radial-gradient(${baseColor}, ${gradientColors}, ${baseColor})`,
           backgroundSize: '300% 300%',
-          mask: `linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)`,
-          WebkitMask: `linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)`,
+          mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+          WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
           WebkitMaskComposite: 'xor',
           maskComposite: 'exclude',
           padding: 'var(--border-width)',

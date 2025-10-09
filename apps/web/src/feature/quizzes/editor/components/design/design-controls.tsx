@@ -7,20 +7,20 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from '@aery/ui/components/field';
-import { Slider } from '@aery/ui/components/slider';
-import { Switch } from '@aery/ui/components/switch';
+} from '@aery/ui/components/field.tsx';
+import { Slider } from '@aery/ui/components/slider.tsx';
+import { Switch } from '@aery/ui/components/switch.tsx';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip';
+} from '@aery/ui/components/tooltip.tsx';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { CanvasSection } from '../ui/canvas-section';
-import { ColorPickerField } from '../ui/color-picker-field';
-import { DesignSelect } from '../ui/design-select';
-import { AssistantLogoControls } from './assistant-logo-controls';
+import { CanvasSection } from '../ui/canvas-section.tsx';
+import { ColorPickerField } from '../ui/color-picker-field.tsx';
+import { DesignSelect } from '../ui/design-select.tsx';
+import { AssistantLogoControls } from './assistant-logo-controls.tsx';
 
 const FONT_OPTIONS = SUPPORTED_FONTS.map(f => ({
   key: f.key,
@@ -46,15 +46,12 @@ export default function DesignControls() {
   const setSpaceScale = useQuizDraftStore(s => s.setThemeSpaceScale);
   const setRadius = useQuizDraftStore(s => s.setThemeRadius);
   const setStatePatch = useQuizDraftStore(s => s.setStatePatch);
-  const displayAeryLogo = useQuizDraftStore(
-    s => s.draft?.C?.displayAeryLogo ?? true
-  );
+  const displayAeryLogo = useQuizDraftStore(s => s.draft?.C?.displayAeryLogo ?? true);
 
   if (!theme) return null;
 
   const fontKey = resolveFontKey(theme.fontFamily);
-  const fontLabel =
-    FONT_OPTIONS.find(o => o.key === fontKey)?.label ?? 'Custom font';
+  const fontLabel = FONT_OPTIONS.find(o => o.key === fontKey)?.label ?? 'Custom font';
 
   const textSizeKey: 'sm' | 'md' | 'lg' | 'xl' = (
     typeof theme.fontScale === 'number' ? 'md' : theme.fontScale
@@ -67,9 +64,10 @@ export default function DesignControls() {
   };
   const textSizeLabel = textSizeLabelMap[textSizeKey];
 
-  const radiusKey: 'sm' | 'md' | 'lg' = (
-    typeof theme.radius === 'number' ? 'md' : theme.radius
-  ) as 'sm' | 'md' | 'lg';
+  const radiusKey: 'sm' | 'md' | 'lg' = (typeof theme.radius === 'number' ? 'md' : theme.radius) as
+    | 'sm'
+    | 'md'
+    | 'lg';
   const radiusLabelMap: Record<'sm' | 'md' | 'lg', string> = {
     sm: 'Subtle',
     md: 'Medium',
@@ -86,12 +84,8 @@ export default function DesignControls() {
         <FieldGroup>
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldLabel className="text-sm font-medium">
-                Show progress
-              </FieldLabel>
-              <FieldDescription>
-                Recommended. Helps orient respondents.
-              </FieldDescription>
+              <FieldLabel className="text-sm font-medium">Show progress</FieldLabel>
+              <FieldDescription>Recommended. Helps orient respondents.</FieldDescription>
             </FieldContent>
             <Switch
               checked={showProgress}
@@ -117,12 +111,10 @@ export default function DesignControls() {
           <Field orientation="horizontal">
             <FieldContent>
               <div className="flex items-center gap-2">
-                <FieldLabel className="text-sm font-medium">
-                  Display Aery watermark
-                </FieldLabel>
+                <FieldLabel className="text-sm font-medium">Display Aery watermark</FieldLabel>
                 <TooltipProvider delayDuration={120}>
                   <Tooltip>
-                    <TooltipTrigger asChild>
+                    <TooltipTrigger asChild={true}>
                       <button
                         type="button"
                         className="text-[11px] font-medium text-slate-400 underline decoration-dotted underline-offset-4 transition-colors hover:text-slate-500"
@@ -131,9 +123,8 @@ export default function DesignControls() {
                       </button>
                     </TooltipTrigger>
                     <TooltipContent className="max-w-xs text-left leading-relaxed">
-                      When displaying the Aery logo, the first 100 leads
-                      collected from this quiz do not count to your monthly
-                      limit.
+                      When displaying the Aery logo, the first 100 leads collected from this quiz do
+                      not count to your monthly limit.
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
@@ -208,9 +199,7 @@ export default function DesignControls() {
                 value: opt.key,
                 label: opt.label,
               })),
-              ...(fontKey === 'custom'
-                ? [{ value: 'custom', label: 'Custom font (kept)' }]
-                : []),
+              ...(fontKey === 'custom' ? [{ value: 'custom', label: 'Custom font (kept)' }] : []),
             ]}
             onValueChange={(key: string) => {
               const opt = SUPPORTED_FONTS.find(o => o.key === key);
@@ -227,9 +216,7 @@ export default function DesignControls() {
               { value: 'lg', label: 'Large' },
               { value: 'xl', label: 'Huge' },
             ]}
-            onValueChange={(v: string) =>
-              setFontScale(v as 'sm' | 'md' | 'lg' | 'xl')
-            }
+            onValueChange={(v: string) => setFontScale(v as 'sm' | 'md' | 'lg' | 'xl')}
           />
         </FieldGroup>
       </CanvasSection>

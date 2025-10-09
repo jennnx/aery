@@ -6,7 +6,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card';
+} from '@aery/ui/components/card.tsx';
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@aery/ui/components/table';
+} from '@aery/ui/components/table.tsx';
 import { useQuery } from 'convex/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -28,10 +28,7 @@ type Props = {
 };
 
 export function DashboardRecentLeadsTable({ range }: Props) {
-  const timeZoneOffsetMinutes = useMemo(
-    () => new Date().getTimezoneOffset(),
-    []
-  );
+  const timeZoneOffsetMinutes = useMemo(() => new Date().getTimezoneOffset(), []);
 
   const [cursor, setCursor] = useState<string | null>(null);
   const [cursorHistory, setCursorHistory] = useState<Array<string | null>>([]);
@@ -39,7 +36,7 @@ export function DashboardRecentLeadsTable({ range }: Props) {
   useEffect(() => {
     setCursor(null);
     setCursorHistory([]);
-  }, [range, timeZoneOffsetMinutes]);
+  }, []);
 
   const queryArgs = useMemo(() => {
     const paginationOpts = cursor ? { numItems: 10, cursor } : { numItems: 10 };
@@ -64,20 +61,15 @@ export function DashboardRecentLeadsTable({ range }: Props) {
 
   const isLoading = result === undefined;
   const rows = result?.leads ?? [];
-  const canGoForward =
-    result?.continueCursor !== null && result?.continueCursor !== undefined;
+  const canGoForward = result?.continueCursor !== null && result?.continueCursor !== undefined;
   const canGoBack = cursorHistory.length > 0;
 
   const currentPage = cursorHistory.length + 1;
-  const totalPages =
-    totalCount !== undefined ? Math.ceil(totalCount / 10) : currentPage;
+  const totalPages = totalCount !== undefined ? Math.ceil(totalCount / 10) : currentPage;
 
   const renderLeadName = (row: (typeof rows)[number]) => {
     if (row.fullName && row.fullName.trim().length > 0) return row.fullName;
-    const combined = [row.firstName, row.lastName]
-      .filter(Boolean)
-      .join(' ')
-      .trim();
+    const combined = [row.firstName, row.lastName].filter(Boolean).join(' ').trim();
     if (combined.length > 0) return combined;
     if (row.email && row.email.trim().length > 0) return row.email;
     return 'Unknown lead';
@@ -105,35 +97,24 @@ export function DashboardRecentLeadsTable({ range }: Props) {
           <TableBody>
             {isLoading ? (
               Array.from({ length: 11 }).map((_, index) => (
-                <TableRow
-                  key={`recent-leads-skeleton-${index}`}
-                  className="last:border-0"
-                >
+                <TableRow key={`recent-leads-skeleton-${index}`} className="last:border-0">
                   {[160, 200, 180, 80, 140].map((width, i) => (
                     <TableCell key={i} className="py-4">
-                      <div
-                        className="bg-muted/40 h-4 animate-pulse rounded"
-                        style={{ width }}
-                      />
+                      <div className="bg-muted/40 h-4 animate-pulse rounded" style={{ width }} />
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell
-                  colSpan={5}
-                  className="text-muted-foreground py-10 text-center text-sm"
-                >
+                <TableCell colSpan={5} className="text-muted-foreground py-10 text-center text-sm">
                   No leads captured in this range yet.
                 </TableCell>
               </TableRow>
             ) : (
               rows.map(row => (
                 <TableRow key={row.leadId} className="last:border-0">
-                  <TableCell className="py-4 text-left">
-                    {renderLeadName(row)}
-                  </TableCell>
+                  <TableCell className="py-4 text-left">{renderLeadName(row)}</TableCell>
                   <TableCell className="text-muted-foreground py-4 text-left">
                     {row.email ?? '—'}
                   </TableCell>

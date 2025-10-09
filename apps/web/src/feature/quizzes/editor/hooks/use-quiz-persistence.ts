@@ -16,16 +16,13 @@ export function useQuizPersistence() {
   const quizId = useQuizDraftStore(s => s.quizId);
   const forceSave = useQuizDraftStore(s => s.forceSave);
 
-  const debounced = useDebounce(
-    { draft, dirty, quizId },
-    CLOUD_SAVE_DEBOUNCE_MS
-  );
+  const debounced = useDebounce({ draft, dirty, quizId }, CLOUD_SAVE_DEBOUNCE_MS);
 
   useEffect(() => {
     const { dirty, draft, quizId } = debounced;
-    if (!dirty || !draft || !quizId) return;
+    if (!(dirty && draft && quizId)) return;
     void forceSave();
-  }, [debounced]);
+  }, [debounced, forceSave]);
 
   useEffect(() => {
     const flushIfDirty = () => {

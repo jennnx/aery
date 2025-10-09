@@ -1,10 +1,10 @@
-import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs.tsx';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip';
+} from '@aery/ui/components/tooltip.tsx';
 import { useEffect } from 'react';
 import {
   type ContextScope,
@@ -73,19 +73,16 @@ export function ContextChooser() {
       <div className="w-full px-4 pb-4">
         <div className="mb-2 flex items-center gap-2">
           <Tooltip delayDuration={0.3}>
-            <TooltipTrigger asChild>
-              <span className="text-muted-foreground text-sm font-medium">
-                Context Selection
-              </span>
+            <TooltipTrigger asChild={true}>
+              <span className="text-muted-foreground text-sm font-medium">Context Selection</span>
             </TooltipTrigger>
             <TooltipContent className="bg-popover text-popover-foreground w-80 border p-4 shadow-md">
               <div className="space-y-2">
                 <h4 className="font-medium">Context Selection</h4>
                 <p className="text-muted-foreground text-sm">
-                  Choose how much context to provide to the AI assistant. More
-                  precise context selection gives faster, cheaper, and more
-                  accurate results, while passing in the entire quiz allows for
-                  broader and more flexible edits.
+                  Choose how much context to provide to the AI assistant. More precise context
+                  selection gives faster, cheaper, and more accurate results, while passing in the
+                  entire quiz allows for broader and more flexible edits.
                 </p>
               </div>
             </TooltipContent>

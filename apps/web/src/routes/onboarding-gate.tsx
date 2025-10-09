@@ -14,20 +14,17 @@ export default function OnboardingGate() {
     ) {
       return <Outlet />;
     }
-    return <Navigate to="/pricing" replace />;
+    return <Navigate to="/pricing" replace={true} />;
   }
 
   // If user is not onboarded, redirect to onboarding
   // (unless they're already on an onboarding route)
   if (!isOnboarded) {
     // Prevent redirect loop
-    if (
-      location.pathname === '/onboarding' ||
-      location.pathname === '/onboarding/loading'
-    ) {
+    if (location.pathname === '/onboarding' || location.pathname === '/onboarding/loading') {
       return <Outlet />;
     }
-    return <Navigate to="/onboarding" replace />;
+    return <Navigate to="/onboarding" replace={true} />;
   }
 
   return <Outlet />;

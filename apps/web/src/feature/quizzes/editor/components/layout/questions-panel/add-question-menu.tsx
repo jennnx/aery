@@ -1,4 +1,4 @@
-import Menu from '@aery/ui/components/dropdown-menu';
+import Menu from '@aery/ui/components/dropdown-menu.tsx';
 import { UI_QUESTION_TYPE_OPTIONS } from '@/feature/quizzes/editor/lib/ui-question-type-options';
 
 type AddQuestionMenuProps = {
@@ -42,9 +42,7 @@ export default function AddQuestionMenu({ onAdd }: AddQuestionMenuProps) {
                     })()}
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-sm font-medium text-gray-900">
-                      {opt.label}
-                    </span>
+                    <span className="text-sm font-medium text-gray-900">{opt.label}</span>
                   </div>
                 </div>
               </Menu.Item>

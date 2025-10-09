@@ -5,7 +5,7 @@ import type { InferUITool, UIMessage, UIMessagePart, UITools } from 'ai';
 import type { ReactNode } from 'react';
 import {
   isSaveCustomBusinessInformationPart,
-  saveCustomBusinessInformationTool,
+  type saveCustomBusinessInformationTool,
 } from '../../tools/onboarding/save-custom-business-info';
 
 export type AssistantSaveCustomBusinessInfoRenderOptions = {
@@ -13,9 +13,7 @@ export type AssistantSaveCustomBusinessInfoRenderOptions = {
   messageContentClassName?: string;
 };
 
-export function renderAssistantSaveCustomBusinessInformationPart<
-  TOOLS extends UITools,
->(
+export function renderAssistantSaveCustomBusinessInformationPart<TOOLS extends UITools>(
   message: UIMessage<unknown, never, TOOLS>,
   part: UIMessagePart<never, TOOLS>,
   index: number,
@@ -40,9 +38,7 @@ export function renderAssistantSaveCustomBusinessInformationPart<
   }
 
   if (state === 'input-available') {
-    const data = input as InferUITool<
-      typeof saveCustomBusinessInformationTool
-    >['input'];
+    const data = input as InferUITool<typeof saveCustomBusinessInformationTool>['input'];
 
     return (
       <AssistantMessage
@@ -55,19 +51,15 @@ export function renderAssistantSaveCustomBusinessInformationPart<
   }
 
   if (state === 'output-available') {
-    const result = output as InferUITool<
-      typeof saveCustomBusinessInformationTool
-    >['output'];
+    const result = output as InferUITool<typeof saveCustomBusinessInformationTool>['output'];
 
     return (
       <Tool
         key={`${message.id}-scb-output-${index}`}
         className="ml-11 w-full max-w-md"
         toolPart={{
-          type: result?.success
-            ? 'Business details saved'
-            : 'Unable to save details',
-          state: state,
+          type: result?.success ? 'Business details saved' : 'Unable to save details',
+          state,
           input,
           output,
           toolCallId: part.toolCallId,

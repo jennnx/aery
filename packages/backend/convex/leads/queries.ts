@@ -88,9 +88,7 @@ export const getDashboardStats = query({
     }
 
     const impressions = leadsCount * 7;
-    const averageLeadScore = Number(
-      ((consentedLeadCount / leadsCount) * 100).toFixed(1)
-    );
+    const averageLeadScore = Number(((consentedLeadCount / leadsCount) * 100).toFixed(1));
 
     return {
       leads: leadsCount,
@@ -123,8 +121,11 @@ export const getDashboardDailyLeads = query({
     const offsetMinutes = args.timeZoneOffsetMinutes ?? 0;
     const offsetMs = offsetMinutes * 60 * 1000;
 
-    const { localStart, localEnd, rangeStartUtc, rangeEndUtcExclusive } =
-      computeRangeBounds(args.range as DashboardRange, Date.now(), offsetMs);
+    const { localStart, localEnd, rangeStartUtc, rangeEndUtcExclusive } = computeRangeBounds(
+      args.range as DashboardRange,
+      Date.now(),
+      offsetMs
+    );
 
     const quizzes = await ctx.db
       .query('quizzes')
@@ -207,9 +208,7 @@ export const getTopQuizzes = query({
           .withIndex('by_user_and_profile', q =>
             q.eq('userId', user.workosUserId).eq('businessProfileId', profileId)
           )
-      : ctx.db
-          .query('quizzes')
-          .withIndex('by_user', q => q.eq('userId', user.workosUserId));
+      : ctx.db.query('quizzes').withIndex('by_user', q => q.eq('userId', user.workosUserId));
 
     const quizzes = await quizQuery.collect();
     if (quizzes.length === 0) {
@@ -241,9 +240,7 @@ export const getTopQuizzes = query({
       }
 
       const consentedCount = leads.filter(lead => lead.marketingConsent).length;
-      const averageLeadScore = Number(
-        ((consentedCount / leadCount) * 100).toFixed(1)
-      );
+      const averageLeadScore = Number(((consentedCount / leadCount) * 100).toFixed(1));
 
       rows.push({
         quizId: quiz._id,
@@ -372,9 +369,7 @@ export const getRecentLeads = query({
       const pageResult = await ctx.db
         .query('leads')
         .withIndex('by_created_at', q =>
-          q
-            .gte('createdAt', rangeStartUtc)
-            .lt('createdAt', rangeEndUtcExclusive)
+          q.gte('createdAt', rangeStartUtc).lt('createdAt', rangeEndUtcExclusive)
         )
         .order('desc')
         .paginate({
@@ -450,11 +445,7 @@ export const getRecentLeads = query({
   },
 });
 
-function computeRangeBounds(
-  range: DashboardRange,
-  nowUtc: number,
-  offsetMs: number
-) {
+function computeRangeBounds(range: DashboardRange, nowUtc: number, offsetMs: number) {
   const localNow = nowUtc - offsetMs;
 
   let localStart: number;

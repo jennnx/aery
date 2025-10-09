@@ -19,12 +19,7 @@ export const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 export const hex = (label: string) =>
   z.string().regex(HEX_COLOR_REGEX, `${label} must be a hex color`);
 
-const allowedPromptTokensBase = [
-  'answers',
-  'businessProfile',
-  'goal',
-  'result',
-] as const;
+const allowedPromptTokensBase = ['answers', 'businessProfile', 'goal', 'result'] as const;
 
 const createUserTemplateSchema = (allowed: ReadonlyArray<string>) =>
   z
@@ -35,21 +30,14 @@ const createUserTemplateSchema = (allowed: ReadonlyArray<string>) =>
       return matches.every(m => (allowed as ReadonlyArray<string>).includes(m));
     }, 'Unsupported placeholder detected in userTemplate');
 
-export const UserTemplateSchema = createUserTemplateSchema(
-  allowedPromptTokensBase
-);
+export const UserTemplateSchema = createUserTemplateSchema(allowedPromptTokensBase);
 
 export const RESULT_PROMPT_MAX_LENGTH = 4000;
 
 export const ResultLengthSchema = z.enum(['short', 'medium', 'long']);
 export type ResultLength = z.infer<typeof ResultLengthSchema>;
 
-export const ResultToneSchema = z.enum([
-  'professional',
-  'friendly',
-  'bold',
-  'playful',
-]);
+export const ResultToneSchema = z.enum(['professional', 'friendly', 'bold', 'playful']);
 export type ResultTone = z.infer<typeof ResultToneSchema>;
 
 export const DEFAULT_RESULTS_KNOBS = {
@@ -88,8 +76,7 @@ export const ResultsDraftSchema = z.object({
     .max(RESULT_PROMPT_MAX_LENGTH)
     .optional()
     .refine(value => (value ? /\S/.test(value) : true), {
-      message:
-        'results.prompt must contain at least one non-whitespace character when provided',
+      message: 'results.prompt must contain at least one non-whitespace character when provided',
     }),
   knobs: ResultsKnobsSchema.default({ ...DEFAULT_RESULTS_KNOBS }),
 });
@@ -101,8 +88,7 @@ export const ResultsSchema = z.object({
     .min(1, { message: 'results.prompt is required' })
     .max(RESULT_PROMPT_MAX_LENGTH)
     .refine(value => /\S/.test(value), {
-      message:
-        'results.prompt must contain at least one non-whitespace character',
+      message: 'results.prompt must contain at least one non-whitespace character',
     }),
   knobs: ResultsKnobsSchema,
 });
@@ -127,56 +113,54 @@ const ImageVariantSchema = z.object({
     .optional(), // Optional until server-side processing completes
 });
 
-const QuestionImagesSchema = z
-  .array(ImageVariantSchema)
-  .superRefine((value, ctx) => {
-    if (value.length === 0) {
+const QuestionImagesSchema = z.array(ImageVariantSchema).superRefine((value, ctx) => {
+  if (value.length === 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'images array cannot be empty',
+    });
+    return;
+  }
+
+  const firstRole = value[0]?.role;
+
+  // Cannot mix single and grid images
+  if (value.some(img => img.role !== firstRole)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'cannot mix single and grid images',
+    });
+  }
+
+  // Single images: must have exactly 1 item
+  if (firstRole === 'single' && value.length !== 1) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'single images must have exactly 1 item',
+    });
+  }
+
+  // Grid images: can have 1-4 items, each must have a slotIndex
+  if (firstRole === 'grid') {
+    if (value.length > 4) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'images array cannot be empty',
-      });
-      return;
-    }
-
-    const firstRole = value[0]?.role;
-
-    // Cannot mix single and grid images
-    if (value.some(img => img.role !== firstRole)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'cannot mix single and grid images',
+        message: 'grid images cannot exceed 4 items',
       });
     }
 
-    // Single images: must have exactly 1 item
-    if (firstRole === 'single' && value.length !== 1) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'single images must have exactly 1 item',
-      });
-    }
-
-    // Grid images: can have 1-4 items, each must have a slotIndex
-    if (firstRole === 'grid') {
-      if (value.length > 4) {
+    // All grid images must have a slotIndex
+    value.forEach((img, idx) => {
+      if (img.slotIndex === undefined) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'grid images cannot exceed 4 items',
+          path: [idx, 'slotIndex'],
+          message: 'grid images must have a slotIndex',
         });
       }
-
-      // All grid images must have a slotIndex
-      value.forEach((img, idx) => {
-        if (img.slotIndex === undefined) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: [idx, 'slotIndex'],
-            message: 'grid images must have a slotIndex',
-          });
-        }
-      });
-    }
-  });
+    });
+  }
+});
 
 const QuestionBaseSchema = z.object({
   id: z.string(),
@@ -266,23 +250,19 @@ const LikertQuestionSchema = QuestionBaseSchema.extend({
       max: z.number().int().optional(),
     })
     .superRefine((v, ctx) => {
-      if (v.min !== undefined) {
-        if (!(v.min >= 1)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['min'],
-            message: 'Likert min must be >= 1',
-          });
-        }
+      if (v.min !== undefined && !(v.min >= 1)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['min'],
+          message: 'Likert min must be >= 1',
+        });
       }
-      if (v.max !== undefined) {
-        if (!(v.max >= 1)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['max'],
-            message: 'Likert max must be >= 1',
-          });
-        }
+      if (v.max !== undefined && !(v.max >= 1)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['max'],
+          message: 'Likert max must be >= 1',
+        });
       }
       if (v.min !== undefined && v.max !== undefined && v.max < v.min) {
         ctx.addIssue({
@@ -329,11 +309,7 @@ const TextQuestionSchema = QuestionBaseSchema.extend({
     })
     .default({})
     .superRefine((v, ctx) => {
-      if (
-        v.minLength !== undefined &&
-        v.maxLength !== undefined &&
-        v.maxLength < v.minLength
-      ) {
+      if (v.minLength !== undefined && v.maxLength !== undefined && v.maxLength < v.minLength) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['maxLength'],
@@ -367,11 +343,7 @@ const NumberQuestionSchema = QuestionBaseSchema.extend({
     })
     .default({})
     .superRefine((v, ctx) => {
-      if (
-        v.minValue !== undefined &&
-        v.maxValue !== undefined &&
-        v.maxValue < v.minValue
-      ) {
+      if (v.minValue !== undefined && v.maxValue !== undefined && v.maxValue < v.minValue) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['maxValue'],
@@ -396,21 +368,15 @@ export type ImageVariant = z.infer<typeof ImageVariantSchema>;
 export const LeadSchema = z
   .object({
     // Built-in selectable fields
-    fields: z.array(
-      z.enum(['email', 'firstName', 'lastName', 'fullName', 'phone', 'address'])
-    ),
+    fields: z.array(z.enum(['email', 'firstName', 'lastName', 'fullName', 'phone', 'address'])),
     // Optional custom fields supplied by authors
     customFields: z.array(CustomFieldSchema).optional(),
-    marketingConsent: z
-      .object({ label: z.string(), required: z.boolean() })
-      .optional(),
+    marketingConsent: z.object({ label: z.string(), required: z.boolean() }).optional(),
     privacyLink: z.string().url().optional(),
   })
   .refine(
     (lead: {
-      fields: Array<
-        'email' | 'firstName' | 'lastName' | 'fullName' | 'phone' | 'address'
-      >;
+      fields: Array<'email' | 'firstName' | 'lastName' | 'fullName' | 'phone' | 'address'>;
       customFields?: Array<unknown>;
     }) => lead.fields.length > 0 || (lead.customFields?.length ?? 0) > 0,
     {
@@ -422,18 +388,12 @@ export const LoadingSchema = z.object({ aiCopy: z.string() });
 
 export const LeadScoringSchema = z.object({
   enabled: z.boolean(),
-  scale: z
-    .object({ min: z.number().int(), max: z.number().int() })
-    .refine(v => v.max > v.min, {
-      message: 'leadScoring.scale.max must be greater than scale.min',
-    }),
+  scale: z.object({ min: z.number().int(), max: z.number().int() }).refine(v => v.max > v.min, {
+    message: 'leadScoring.scale.max must be greater than scale.min',
+  }),
   prompt: z.object({
     system: z.string().max(4000),
-    userTemplate: createUserTemplateSchema([
-      ...allowedPromptTokensBase,
-      'min',
-      'max',
-    ]),
+    userTemplate: createUserTemplateSchema([...allowedPromptTokensBase, 'min', 'max']),
   }),
   model: z.string(),
 });
@@ -442,12 +402,7 @@ export const SPACE_MIN = 0.7;
 export const SPACE_MAX = 1.5;
 
 // Assistant logo configuration
-export const AssistantLogoTypeSchema = z.enum([
-  'sparkle',
-  'initials',
-  'image',
-  'none',
-]);
+export const AssistantLogoTypeSchema = z.enum(['sparkle', 'initials', 'image', 'none']);
 export type AssistantLogoType = z.infer<typeof AssistantLogoTypeSchema>;
 
 export const AssistantLogoSchema = z.object({
@@ -468,10 +423,7 @@ export const QuizThemeSchema = z.object({
   textColor: hex('textColor'),
   backgroundColor: hex('backgroundColor'),
   fontFamily: z.string().min(1).max(200),
-  fontScale: z.union([
-    z.enum(['sm', 'md', 'lg', 'xl']),
-    z.number().min(0.8).max(1.3),
-  ]),
+  fontScale: z.union([z.enum(['sm', 'md', 'lg', 'xl']), z.number().min(0.8).max(1.3)]),
   spaceScale: z.array(z.number().min(0.7).max(1.5)).default([0.9]),
   radius: z.union([z.enum(['sm', 'md', 'lg']), z.number().min(0).max(64)]),
 });
@@ -532,8 +484,7 @@ export const createDefaultWelcomeScreen = (): WelcomeScreenConfig => ({
   image: null,
 });
 
-export const DEFAULT_WELCOME_SCREEN: WelcomeScreenConfig =
-  createDefaultWelcomeScreen();
+export const DEFAULT_WELCOME_SCREEN: WelcomeScreenConfig = createDefaultWelcomeScreen();
 
 export const ConfigSchema = z.object({
   brandColor: hex('brandColor').optional(),
@@ -595,22 +546,18 @@ export const SubmissionResultBaseSchema = z.object({
   cacheHit: z.boolean().optional(),
 });
 
-export const GeneratedSubmissionResultSchema =
-  SubmissionResultBaseSchema.extend({
-    genModel: z.string().optional(),
-    genLatencyMs: z.number().optional(),
-    promptHash: z.string().optional(),
-    tokenUsage: z
-      .object({ inputTokens: z.number(), outputTokens: z.number() })
-      .optional(),
-  }).strict();
+export const GeneratedSubmissionResultSchema = SubmissionResultBaseSchema.extend({
+  genModel: z.string().optional(),
+  genLatencyMs: z.number().optional(),
+  promptHash: z.string().optional(),
+  tokenUsage: z.object({ inputTokens: z.number(), outputTokens: z.number() }).optional(),
+}).strict();
 
 export const SubmissionResultSchema = GeneratedSubmissionResultSchema;
 export type SubmissionResult = z.infer<typeof SubmissionResultSchema>;
 
 export * from './onboarding';
 export * from './shared';
-export { formatAnswerForDisplay } from './validators/format-answer';
 export type {
   Answer,
   AnswerValidation,

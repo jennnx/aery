@@ -1,9 +1,6 @@
 import type { QuizDraftPayload, QuizTheme } from '@aery/types';
 import { DEFAULT_QUIZ_THEME } from '@aery/types';
-import type {
-  SliceSet,
-  SliceStoreBase,
-} from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import type { SliceSet, SliceStoreBase } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 
 export type ThemeSliceActions = {

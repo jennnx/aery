@@ -3,14 +3,14 @@ import {
   DEFAULT_RESULTS_PROMPT,
   RESULT_PROMPT_MAX_LENGTH,
 } from '@aery/types';
-import { Button } from '@aery/ui/components/button';
+import { Button } from '@aery/ui/components/button.tsx';
 import { Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { CanvasLayout } from '../layout/canvas-layout';
-import { CanvasSection } from '../ui/canvas-section';
-import { SectionHeader } from '../ui/section-header';
-import ResultsPromptEditor from './results-prompt-editor';
+import { CanvasLayout } from '../layout/canvas-layout.tsx';
+import { CanvasSection } from '../ui/canvas-section.tsx';
+import { SectionHeader } from '../ui/section-header.tsx';
+import ResultsPromptEditor from './results-prompt-editor.tsx';
 
 export default function ResultsCanvas() {
   const results = useQuizDraftStore(s => s.draft?.results);
@@ -65,9 +65,8 @@ export default function ResultsCanvas() {
           />
           <div className="flex items-center justify-between text-xs text-slate-500">
             <p>
-              Keep the XML blocks so the AI can understand each part of your
-              instructions. Feel free to add new blocks if you need extra
-              structure.
+              Keep the XML blocks so the AI can understand each part of your instructions. Feel free
+              to add new blocks if you need extra structure.
             </p>
           </div>
         </CanvasSection>

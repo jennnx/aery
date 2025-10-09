@@ -8,19 +8,19 @@ import {
   type WelcomeScreenImage,
   type WelcomeScreenImageFit,
 } from '@aery/types';
-import { Button } from '@aery/ui/components/button';
+import { Button } from '@aery/ui/components/button.tsx';
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from '@aery/ui/components/field';
-import { ImageUploader } from '@aery/ui/components/image-uploader';
-import { Input } from '@aery/ui/components/input';
-import { Select } from '@aery/ui/components/select';
-import { Switch } from '@aery/ui/components/switch';
-import { Textarea } from '@aery/ui/components/textarea';
+} from '@aery/ui/components/field.tsx';
+import { ImageUploader } from '@aery/ui/components/image-uploader.tsx';
+import { Input } from '@aery/ui/components/input.tsx';
+import { Select } from '@aery/ui/components/select.tsx';
+import { Switch } from '@aery/ui/components/switch.tsx';
+import { Textarea } from '@aery/ui/components/textarea.tsx';
 import { processImageForUpload } from '@aery/ui/lib/image-processing';
 import { useMutation } from 'convex/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -28,11 +28,10 @@ import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft
 import { useAuthState } from '@/hooks/use-auth-state';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
-import { CanvasLayout } from '../layout/canvas-layout';
-import { MagicInput } from '../ui/magic-input';
+import { CanvasLayout } from '../layout/canvas-layout.tsx';
+import { MagicInput } from '../ui/magic-input.tsx';
 
-const isStorageId = (value: unknown): value is Id<'_storage'> =>
-  typeof value === 'string';
+const isStorageId = (value: unknown): value is Id<'_storage'> => typeof value === 'string';
 
 const WELCOME_LAYOUT_LABELS: Record<WelcomeScreenConfig['layout'], string> = {
   full: 'Full page',
@@ -69,7 +68,7 @@ function ImageControls({
     <FieldGroup>
       <Field>
         <FieldContent>
-          <FieldLabel className="text-sm font-medium">Welcome image</FieldLabel>
+          <FieldLabel class="text-sm font-medium">Welcome image</FieldLabel>
           <FieldDescription>JPG, PNG, SVG or WebP under 2MB</FieldDescription>
         </FieldContent>
       </Field>
@@ -94,18 +93,15 @@ function ImageControls({
       />
       {displayUrl ? (
         <Field orientation="horizontal">
-          <FieldLabel className="text-sm font-medium">Fit</FieldLabel>
+          <FieldLabel class="text-sm font-medium">Fit</FieldLabel>
           <Select.Root
             value={objectFit}
             onValueChange={value => onFitChange(value as WelcomeScreenImageFit)}
           >
-            <Select.Trigger className="w-32 justify-between text-sm">
+            <Select.Trigger class="w-32 justify-between text-sm">
               <Select.Value>
                 {value =>
-                  value
-                    ? (IMAGE_FIT_LABELS[value as WelcomeScreenImageFit] ??
-                      String(value))
-                    : ''
+                  value ? (IMAGE_FIT_LABELS[value as WelcomeScreenImageFit] ?? String(value)) : ''
                 }
               </Select.Value>
               <Select.Icon />
@@ -129,9 +125,7 @@ export function WelcomeCanvas() {
   const draft = useQuizDraftStore(s => s.draft);
   const quizId = useQuizDraftStore(s => s.quizId);
   const theme = useQuizDraftStore(s => s.draft?.C.theme ?? DEFAULT_QUIZ_THEME);
-  const displayAeryLogo = useQuizDraftStore(
-    s => s.draft?.C.displayAeryLogo ?? true
-  );
+  const displayAeryLogo = useQuizDraftStore(s => s.draft?.C.displayAeryLogo ?? true);
   const setEnabled = useQuizDraftStore(s => s.setWelcomeEnabled);
   const setLayout = useQuizDraftStore(s => s.setWelcomeLayout);
   const setTitle = useQuizDraftStore(s => s.setWelcomeTitle);
@@ -155,13 +149,14 @@ export function WelcomeCanvas() {
     }
   }, [welcome.image, localPreview]);
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       if (localPreview) {
         URL.revokeObjectURL(localPreview);
       }
-    };
-  }, [localPreview]);
+    },
+    [localPreview]
+  );
 
   const handleUpload = useCallback(
     async (file: File) => {
@@ -225,24 +220,21 @@ export function WelcomeCanvas() {
 
   return (
     <CanvasLayout>
-      <div className="flex h-full w-full gap-8">
-        <div className="mx-auto h-full w-full max-w-2xl flex-1">
-          <section className="space-y-4 @xl:space-y-6 @3xl:space-y-8">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <h2 className="text-lg font-semibold">Welcome screen</h2>
-                <p className="text-sm text-gray-500">
-                  Greet respondents before Question 1 and set the tone for the
-                  experience.
+      <div class="flex h-full w-full gap-8">
+        <div class="mx-auto h-full w-full max-w-2xl flex-1">
+          <section class="space-y-4 @xl:space-y-6 @3xl:space-y-8">
+            <div class="flex items-start justify-between gap-4">
+              <div class="space-y-1">
+                <h2 class="text-lg font-semibold">Welcome screen</h2>
+                <p class="text-sm text-gray-500">
+                  Greet respondents before Question 1 and set the tone for the experience.
                 </p>
               </div>
             </div>
             <Field orientation="horizontal">
               <FieldContent>
-                <FieldLabel className="text-sm font-medium">Enabled</FieldLabel>
-                <FieldDescription>
-                  Show welcome screen before quiz starts
-                </FieldDescription>
+                <FieldLabel class="text-sm font-medium">Enabled</FieldLabel>
+                <FieldDescription>Show welcome screen before quiz starts</FieldDescription>
               </FieldContent>
               <Switch
                 id="welcome-enabled"
@@ -250,23 +242,11 @@ export function WelcomeCanvas() {
                 onCheckedChange={checked => setEnabled(Boolean(checked))}
               />
             </Field>
-            {!welcome.enabled ? (
-              <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/70 p-6 text-center">
-                <p className="text-sm text-gray-600">
-                  The welcome screen is currently disabled. Respondents will
-                  jump straight to the first question.
-                </p>
-                <Button className="mt-4" onClick={() => setEnabled(true)}>
-                  Enable welcome screen
-                </Button>
-              </div>
-            ) : (
+            {welcome.enabled ? (
               <FieldGroup>
                 <Field orientation="horizontal">
                   <FieldContent>
-                    <FieldLabel className="text-sm font-medium">
-                      Layout
-                    </FieldLabel>
+                    <FieldLabel class="text-sm font-medium">Layout</FieldLabel>
                     <FieldDescription>
                       {welcome.layout === 'full'
                         ? 'Full page layout centers your message and hides the image panel.'
@@ -275,17 +255,14 @@ export function WelcomeCanvas() {
                   </FieldContent>
                   <Select.Root
                     value={welcome.layout}
-                    onValueChange={value =>
-                      setLayout(value as (typeof welcome)['layout'])
-                    }
+                    onValueChange={value => setLayout(value as (typeof welcome)['layout'])}
                   >
-                    <Select.Trigger className="w-48 justify-between text-sm">
+                    <Select.Trigger class="w-48 justify-between text-sm">
                       <Select.Value>
                         {value =>
                           value
-                            ? (WELCOME_LAYOUT_LABELS[
-                                value as WelcomeScreenConfig['layout']
-                              ] ?? String(value))
+                            ? (WELCOME_LAYOUT_LABELS[value as WelcomeScreenConfig['layout']] ??
+                              String(value))
                             : ''
                         }
                       </Select.Value>
@@ -302,10 +279,7 @@ export function WelcomeCanvas() {
                   </Select.Root>
                 </Field>
                 <Field>
-                  <FieldLabel
-                    htmlFor="welcome-title"
-                    className="text-sm font-medium"
-                  >
+                  <FieldLabel for="welcome-title" class="text-sm font-medium">
                     Title
                   </FieldLabel>
                   {activeBusinessProfileId && draft && quizId ? (
@@ -328,10 +302,7 @@ export function WelcomeCanvas() {
                   )}
                 </Field>
                 <Field>
-                  <FieldLabel
-                    htmlFor="welcome-subtitle"
-                    className="text-sm font-medium"
-                  >
+                  <FieldLabel for="welcome-subtitle" class="text-sm font-medium">
                     Subtitle
                   </FieldLabel>
                   {activeBusinessProfileId && draft && quizId ? (
@@ -355,10 +326,7 @@ export function WelcomeCanvas() {
                   )}
                 </Field>
                 <Field>
-                  <FieldLabel
-                    htmlFor="welcome-cta"
-                    className="text-sm font-medium"
-                  >
+                  <FieldLabel for="welcome-cta" class="text-sm font-medium">
                     CTA label
                   </FieldLabel>
                   {activeBusinessProfileId && draft && quizId ? (
@@ -388,18 +356,26 @@ export function WelcomeCanvas() {
                     localPreview={localPreview}
                     onUpload={handleUpload}
                     onRemove={handleRemove}
-                    objectFit={
-                      welcome.image?.objectFit ?? DEFAULT_WELCOME_IMAGE_FIT
-                    }
+                    objectFit={welcome.image?.objectFit ?? DEFAULT_WELCOME_IMAGE_FIT}
                     onFitChange={setImageFit}
                   />
                 ) : null}
               </FieldGroup>
+            ) : (
+              <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50/70 p-6 text-center">
+                <p class="text-sm text-gray-600">
+                  The welcome screen is currently disabled. Respondents will jump straight to the
+                  first question.
+                </p>
+                <Button class="mt-4" onClick={() => setEnabled(true)}>
+                  Enable welcome screen
+                </Button>
+              </div>
             )}
           </section>
         </div>
         {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}
-        <div className="sticky top-12 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start">
+        <div class="sticky top-12 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start">
           {welcome.enabled ? (
             <WelcomeScreen
               config={welcome}
@@ -407,10 +383,10 @@ export function WelcomeCanvas() {
               imageUrl={effectiveImageUrl ?? undefined}
               displayAeryLogo={displayAeryLogo}
               surfaceProps={{ className: 'h-full w-full' }}
-              preview
+              preview={true}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50/80 px-6 text-center text-sm text-gray-500">
+            <div class="flex h-full w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50/80 px-6 text-center text-sm text-gray-500">
               Welcome screen disabled. Turn it on to preview the experience.
             </div>
           )}

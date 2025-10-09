@@ -9,8 +9,8 @@ export default function AboutPage() {
             About Aery
           </h1>
           <p className="text-muted-foreground text-lg">
-            We help teams launch AI-personalized quizzes that convert more and
-            qualify better—without weeks of copy or design.
+            We help teams launch AI-personalized quizzes that convert more and qualify
+            better—without weeks of copy or design.
           </p>
         </div>
       </section>
@@ -18,10 +18,9 @@ export default function AboutPage() {
         <div className="prose prose-neutral dark:prose-invert mx-auto max-w-4xl px-6">
           <h2>Our mission</h2>
           <p>
-            Aery exists to make modern lead generation faster and higher signal.
-            Buyers expect relevance and interactivity. Marketers need speed and
-            data quality. We bridge both with an AI-assisted assessment that
-            captures intent and context.
+            Aery exists to make modern lead generation faster and higher signal. Buyers expect
+            relevance and interactivity. Marketers need speed and data quality. We bridge both with
+            an AI-assisted assessment that captures intent and context.
           </p>
           <h2>What we believe</h2>
           <ul>
@@ -31,8 +30,7 @@ export default function AboutPage() {
           </ul>
           <h2>Get in touch</h2>
           <p>
-            We love feedback and partnerships. Email{' '}
-            <strong>hello@tryaery.com</strong>.
+            We love feedback and partnerships. Email <strong>hello@tryaery.com</strong>.
           </p>
         </div>
       </section>

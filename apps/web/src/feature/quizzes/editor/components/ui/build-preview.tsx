@@ -1,8 +1,5 @@
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
-import {
-  type QuizChatMessage,
-  QuizRenderer,
-} from '@aery/quiz-ui/components/quiz-renderer';
+import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import type { Question } from '@aery/types';
 import { DEFAULT_QUIZ_THEME, isQuestionSkippable } from '@aery/types';
@@ -19,13 +16,9 @@ type BuildPreviewProps = {
 export function BuildPreview({ question, index, total }: BuildPreviewProps) {
   const theme = useQuizDraftStore(s => s.draft?.C.theme ?? DEFAULT_QUIZ_THEME);
   const assistantLogo = useQuizDraftStore(s => s.draft?.C.assistantLogo);
-  const assistantLogoStorageId = useQuizDraftStore(
-    s => s.draft?.C.assistantLogo?.imageStorageId
-  );
+  const assistantLogoStorageId = useQuizDraftStore(s => s.draft?.C.assistantLogo?.imageStorageId);
   const showProgress = useQuizDraftStore(s => s.draft?.C.showProgress ?? true);
-  const displayAeryLogo = useQuizDraftStore(
-    s => s.draft?.C.displayAeryLogo ?? true
-  );
+  const displayAeryLogo = useQuizDraftStore(s => s.draft?.C.displayAeryLogo ?? true);
   const totalQuestions = useQuizDraftStore(s => s.draft?.Q.length ?? 1);
   // Only get image URL when type is 'image' to prevent interference with other types
   const assistantLogoImageUrl = useStorageUrl(
@@ -57,9 +50,7 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
                 {question.prompt}
               </p>
               {question.hintText ? (
-                <p className="text-foreground/70 text-sm leading-relaxed">
-                  {question.hintText}
-                </p>
+                <p className="text-foreground/70 text-sm leading-relaxed">{question.hintText}</p>
               ) : null}
             </div>
 

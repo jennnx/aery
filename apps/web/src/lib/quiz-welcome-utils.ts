@@ -14,26 +14,21 @@ const isLayout = (value: unknown): value is WelcomeScreenLayout =>
 const isImageFit = (value: unknown): value is WelcomeScreenImageFit =>
   value === 'cover' || value === 'contain';
 
-const isStorageId = (value: unknown): value is Id<'_storage'> =>
-  typeof value === 'string';
+const isStorageId = (value: unknown): value is Id<'_storage'> => typeof value === 'string';
 
 function sanitizeImage(image: unknown): WelcomeScreenImage | null {
   if (!image || typeof image !== 'object') return null;
   const maybe = image as Partial<WelcomeScreenImage> & { storageId?: unknown };
   const storageId = maybe.storageId;
   if (!isStorageId(storageId)) return null;
-  const objectFit = isImageFit(maybe.objectFit)
-    ? maybe.objectFit
-    : DEFAULT_WELCOME_IMAGE_FIT;
+  const objectFit = isImageFit(maybe.objectFit) ? maybe.objectFit : DEFAULT_WELCOME_IMAGE_FIT;
   return {
     storageId,
     objectFit,
   } satisfies WelcomeScreenImage;
 }
 
-export function getWelcomeConfig(
-  draft: QuizDraftPayload | null
-): WelcomeScreenConfig {
+export function getWelcomeConfig(draft: QuizDraftPayload | null): WelcomeScreenConfig {
   const raw = draft?.C?.welcome;
   if (!raw) {
     return {
@@ -42,24 +37,16 @@ export function getWelcomeConfig(
     } satisfies WelcomeScreenConfig;
   }
 
-  const layout = isLayout(raw.layout)
-    ? raw.layout
-    : DEFAULT_WELCOME_SCREEN.layout;
+  const layout = isLayout(raw.layout) ? raw.layout : DEFAULT_WELCOME_SCREEN.layout;
   const subtitle =
-    typeof raw.subtitle === 'string'
-      ? raw.subtitle
-      : (DEFAULT_WELCOME_SCREEN.subtitle ?? '');
+    typeof raw.subtitle === 'string' ? raw.subtitle : (DEFAULT_WELCOME_SCREEN.subtitle ?? '');
 
   const config: WelcomeScreenConfig = {
     enabled: Boolean(raw.enabled),
     layout,
-    title:
-      typeof raw.title === 'string' ? raw.title : DEFAULT_WELCOME_SCREEN.title,
+    title: typeof raw.title === 'string' ? raw.title : DEFAULT_WELCOME_SCREEN.title,
     subtitle,
-    ctaLabel:
-      typeof raw.ctaLabel === 'string'
-        ? raw.ctaLabel
-        : DEFAULT_WELCOME_SCREEN.ctaLabel,
+    ctaLabel: typeof raw.ctaLabel === 'string' ? raw.ctaLabel : DEFAULT_WELCOME_SCREEN.ctaLabel,
     image: layout === 'split' ? sanitizeImage(raw.image) : null,
   };
 

@@ -1,6 +1,6 @@
 import { ArrowRight, Send } from 'lucide-react';
 import * as React from 'react';
-import { Button, type ButtonProps } from './button';
+import { Button, type ButtonProps } from './button.tsx';
 
 export interface ChatSendButtonProps extends ButtonProps {
   submitting?: boolean;
@@ -41,9 +41,7 @@ const ChatSendButton = React.forwardRef<HTMLButtonElement, ChatSendButtonProps>(
         aria-label={label ?? 'Next'}
         {...props}
       >
-        {icon !== 'none' ? (
-          <Icon aria-hidden="true" className={label ? '' : 'h-4 w-4'} />
-        ) : null}
+        {icon !== 'none' ? <Icon aria-hidden="true" className={label ? '' : 'h-4 w-4'} /> : null}
         {label ? <span>{label}</span> : null}
       </Button>
     );

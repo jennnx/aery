@@ -1,8 +1,8 @@
 import '@radix-ui/themes/styles.css';
 import '@workos-inc/widgets/styles.css';
 import './index.css';
-import { Toaster } from '@aery/ui/components/sonner';
-import { TooltipProvider } from '@aery/ui/components/tooltip';
+import { Toaster } from '@aery/ui/components/sonner.tsx';
+import { TooltipProvider } from '@aery/ui/components/tooltip.tsx';
 import { useAuth } from '@workos-inc/authkit-react';
 import { useEffect } from 'react';
 import { Outlet } from 'react-router';
@@ -10,8 +10,8 @@ import {
   parsePlanSelectionFromSearch,
   storePendingPlanSelection,
 } from '@/lib/onboarding-plan-selection';
-import { useAuthState } from './hooks/use-auth-state';
-import Spinner from './pages/spinner';
+import { useAuthState } from './hooks/use-auth-state.tsx';
+import Spinner from './pages/spinner.tsx';
 
 function App() {
   const { isLoading, isAuthenticated } = useAuthState();
@@ -28,11 +28,7 @@ function App() {
       const url = new URL(window.location.href);
       url.searchParams.delete('plan');
       url.searchParams.delete('interval');
-      window.history.replaceState(
-        {},
-        document.title,
-        `${url.pathname}${url.search}${url.hash}`
-      );
+      window.history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`);
 
       signIn({
         state: {
@@ -54,7 +50,7 @@ function App() {
   // Authenticated routes
   return (
     <TooltipProvider>
-      <Toaster richColors position="top-center" />
+      <Toaster richColors={true} position="top-center" />
       <Outlet />
     </TooltipProvider>
   );

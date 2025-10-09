@@ -1,13 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  motion,
-  useInView,
-  useMotionValue,
-  useSpring,
-} from '@/lib/motion';
+import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from '@/lib/motion';
 
 interface BoxConfig {
   title: string;
@@ -25,8 +19,7 @@ const boxConfigs: BoxConfig[] = [
   },
   {
     title: 'Add Task',
-    className:
-      'bg-secondary/20 border border-secondary border-dashed text-secondary',
+    className: 'bg-secondary/20 border border-secondary border-dashed text-secondary',
   },
 ];
 
@@ -74,8 +67,7 @@ export function FourthBentoAnimation({
   useEffect(() => {
     const updateWidth = () => {
       if (containerRef.current) {
-        const containerWidth =
-          containerRef.current.getBoundingClientRect().width;
+        const containerWidth = containerRef.current.getBoundingClientRect().width;
         const itemWidth = 250;
         const numberOfItems = 3;
         const totalItemsWidth = itemWidth * numberOfItems;
@@ -84,9 +76,7 @@ export function FourthBentoAnimation({
 
         const newTranslateXValues = Array.from(
           { length: numberOfItems },
-          (_, index) => {
-            return ((itemWidth + gap) * index) / 2;
-          }
+          (_, index) => ((itemWidth + gap) * index) / 2
         );
         setTranslateXValues(newTranslateXValues);
       }
@@ -111,66 +101,42 @@ export function FourthBentoAnimation({
       <div className="absolute inset-0 -z-10 flex [mask:linear-gradient(180deg,transparent,black_40%,black_40%,transparent)]">
         <div className="flex h-full w-1/2 items-start justify-between">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-primary h-5 w-px first:bg-transparent"
-            ></div>
+            <div key={index} className="bg-primary h-5 w-px first:bg-transparent" />
           ))}
         </div>
         <div className="border-border/70 flex h-full w-1/2 items-start justify-between border-x border-dashed">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-primary h-5 w-px first:bg-transparent"
-            ></div>
+            <div key={index} className="bg-primary h-5 w-px first:bg-transparent" />
           ))}
         </div>
         <div className="flex h-full w-1/2 items-start justify-between">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-primary h-5 w-px first:bg-transparent"
-            ></div>
+            <div key={index} className="bg-primary h-5 w-px first:bg-transparent" />
           ))}
         </div>
         <div className="border-border/70 flex h-full w-1/2 items-start justify-between border-x border-dashed">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-primary h-5 w-px first:bg-transparent"
-            ></div>
+            <div key={index} className="bg-primary h-5 w-px first:bg-transparent" />
           ))}
         </div>
         <div className="flex h-full w-1/2 items-start justify-between">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-primary h-5 w-px first:bg-transparent"
-            ></div>
+            <div key={index} className="bg-primary h-5 w-px first:bg-transparent" />
           ))}
         </div>
         <div className="border-border/70 flex h-full w-1/2 items-start justify-between border-x border-dashed">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-primary h-5 w-px first:bg-transparent"
-            ></div>
+            <div key={index} className="bg-primary h-5 w-px first:bg-transparent" />
           ))}
         </div>
         <div className="flex h-full w-1/2 items-start justify-between">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-primary h-5 w-px first:bg-transparent"
-            ></div>
+            <div key={index} className="bg-primary h-5 w-px first:bg-transparent" />
           ))}
         </div>
         <div className="border-border/70 flex h-full w-1/2 items-start justify-between border-x border-dashed">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-primary h-5 w-px first:bg-transparent"
-            ></div>
+            <div key={index} className="bg-primary h-5 w-px first:bg-transparent" />
           ))}
         </div>
       </div>
@@ -227,10 +193,7 @@ export function FourthBentoAnimation({
               key={index}
               initial={{
                 opacity: 0,
-                x:
-                  index % 2 === 0
-                    ? -50
-                    : containerRef.current?.getBoundingClientRect().width || 0,
+                x: index % 2 === 0 ? -50 : containerRef.current?.getBoundingClientRect().width || 0,
               }}
               animate={
                 isInView
@@ -243,8 +206,7 @@ export function FourthBentoAnimation({
                       x:
                         index % 2 === 0
                           ? -50
-                          : containerRef.current?.getBoundingClientRect()
-                              .width || 0,
+                          : containerRef.current?.getBoundingClientRect().width || 0,
                     }
               }
               exit={{ opacity: 0, x: index % 2 === 0 ? 50 : -50 }}
@@ -257,9 +219,7 @@ export function FourthBentoAnimation({
               }}
               className={`flex h-8 w-[250px] items-center justify-center gap-2 rounded-lg p-2 shadow-[0px_9px_5px_0px_#00000005,0px_4px_4px_0px_#00000009,0px_1px_2px_0px_#00000010] ${boxConfigs[index]?.className ?? ''}`}
             >
-              <p className="text-sm font-medium">
-                {boxConfigs[index]?.title ?? ''}
-              </p>
+              <p className="text-sm font-medium">{boxConfigs[index]?.title ?? ''}</p>
             </motion.div>
           ))}
         </AnimatePresence>

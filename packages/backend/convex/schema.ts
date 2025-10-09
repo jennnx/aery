@@ -12,9 +12,7 @@ export default defineSchema({
     quizCreationJobIds: v.optional(v.array(v.id('_scheduled_functions'))),
     stripeCustomerId: v.optional(v.string()),
     stripeSubscriptionId: v.optional(v.string()),
-    planTier: v.optional(
-      v.union(v.literal('launch'), v.literal('pro'), v.literal('scale'))
-    ),
+    planTier: v.optional(v.union(v.literal('launch'), v.literal('pro'), v.literal('scale'))),
     subscriptionStatus: v.optional(
       v.union(
         v.literal('incomplete'),
@@ -140,9 +138,7 @@ export default defineSchema({
         genModel: v.optional(v.string()),
         genLatencyMs: v.optional(v.number()),
         promptHash: v.optional(v.string()),
-        tokenUsage: v.optional(
-          v.object({ inputTokens: v.number(), outputTokens: v.number() })
-        ),
+        tokenUsage: v.optional(v.object({ inputTokens: v.number(), outputTokens: v.number() })),
       })
     ),
     metrics: v.object({
@@ -221,11 +217,7 @@ export default defineSchema({
     screenshotStorageId: v.union(v.id('_storage'), v.null()),
     // Optional flag to indicate the user attempted an upload but it failed client-side
     screenshotUploadFailed: v.optional(v.boolean()),
-    status: v.union(
-      v.literal('new'),
-      v.literal('triaged'),
-      v.literal('closed')
-    ),
+    status: v.union(v.literal('new'), v.literal('triaged'), v.literal('closed')),
     createdAt: v.number(),
   })
     .index('by_created_at', ['createdAt'])
@@ -246,11 +238,7 @@ export default defineSchema({
   // Individual messages within AI editing conversations
   messages: defineTable({
     chatId: v.id('quizEditChats'),
-    role: v.union(
-      v.literal('system'),
-      v.literal('user'),
-      v.literal('assistant')
-    ),
+    role: v.union(v.literal('system'), v.literal('user'), v.literal('assistant')),
     createdAt: v.number(),
     updatedAt: v.number(),
     toolCallId: v.optional(v.string()),

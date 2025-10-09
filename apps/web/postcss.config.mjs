@@ -1,1 +1,1 @@
-export { default } from '@aery/ui/postcss.config';
+export { default } from '@aery/ui/postcss.config.mjs';

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 
 import { cn } from '../lib/utils';
 
@@ -42,10 +43,7 @@ export function InteractiveGridPattern({
     <svg
       width={width * horizontal}
       height={height * vertical}
-      className={cn(
-        'absolute inset-0 h-full w-full border border-gray-400/30',
-        className
-      )}
+      className={cn('absolute inset-0 h-full w-full border border-gray-400/30', className)}
       {...props}
     >
       {Array.from({ length: horizontal * vertical }).map((_, index) => {

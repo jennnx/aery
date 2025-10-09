@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import type { Components } from 'react-markdown';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -11,22 +11,13 @@ type Props = {
 export default function Markdown({ content, className }: Props) {
   const components: Components = {
     h1: (props: React.ComponentPropsWithoutRef<'h1'>) => (
-      <h1
-        className="mt-4 mb-2 text-xl font-semibold text-gray-900"
-        {...props}
-      />
+      <h1 className="mt-4 mb-2 text-xl font-semibold text-gray-900" {...props} />
     ),
     h2: (props: React.ComponentPropsWithoutRef<'h2'>) => (
-      <h2
-        className="mt-4 mb-2 text-lg font-semibold text-gray-900"
-        {...props}
-      />
+      <h2 className="mt-4 mb-2 text-lg font-semibold text-gray-900" {...props} />
     ),
     h3: (props: React.ComponentPropsWithoutRef<'h3'>) => (
-      <h3
-        className="mt-3 mb-2 text-base font-semibold text-gray-900"
-        {...props}
-      />
+      <h3 className="mt-3 mb-2 text-base font-semibold text-gray-900" {...props} />
     ),
     p: (props: React.ComponentPropsWithoutRef<'p'>) => (
       <p className="my-2 text-left leading-relaxed text-gray-700" {...props} />
@@ -45,9 +36,7 @@ export default function Markdown({ content, className }: Props) {
     ol: (props: React.ComponentPropsWithoutRef<'ol'>) => (
       <ol className="my-2 list-decimal pl-5 text-left" {...props} />
     ),
-    li: (props: React.ComponentPropsWithoutRef<'li'>) => (
-      <li className="my-1" {...props} />
-    ),
+    li: (props: React.ComponentPropsWithoutRef<'li'>) => <li className="my-1" {...props} />,
     code: (
       props: {
         inline?: boolean;
@@ -89,10 +78,7 @@ export default function Markdown({ content, className }: Props) {
       </div>
     ),
     th: (props: React.ComponentPropsWithoutRef<'th'>) => (
-      <th
-        className="border-b border-gray-200 px-2 py-1 font-medium"
-        {...props}
-      />
+      <th className="border-b border-gray-200 px-2 py-1 font-medium" {...props} />
     ),
     td: (props: React.ComponentPropsWithoutRef<'td'>) => (
       <td className="border-b border-gray-100 px-2 py-1" {...props} />

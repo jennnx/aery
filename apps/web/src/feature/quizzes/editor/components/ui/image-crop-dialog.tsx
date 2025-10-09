@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button';
+import { Button } from '@aery/ui/components/button.tsx';
 import {
   Dialog,
   DialogContent,
@@ -6,9 +6,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@aery/ui/components/dialog';
-import { Label } from '@aery/ui/components/label';
-import { Slider } from '@aery/ui/components/slider';
+} from '@aery/ui/components/dialog.tsx';
+import { Label } from '@aery/ui/components/label.tsx';
+import { Slider } from '@aery/ui/components/slider.tsx';
 import { useCallback, useState } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
 
@@ -44,23 +44,16 @@ export function ImageCropDialog({
     setZoom(newZoom);
   }, []);
 
-  const onCropAreaChange = useCallback(
-    (_croppedArea: Area, croppedAreaPixels: Area) => {
-      setCroppedAreaPixels(croppedAreaPixels);
-    },
-    []
-  );
+  const onCropAreaChange = useCallback((_croppedArea: Area, croppedAreaPixels: Area) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  }, []);
 
   const handleConfirm = useCallback(async () => {
     if (!croppedAreaPixels) return;
 
     setIsProcessing(true);
     try {
-      const croppedFile = await getCroppedImg(
-        imageSrc,
-        croppedAreaPixels,
-        originalFileName
-      );
+      const croppedFile = await getCroppedImg(imageSrc, croppedAreaPixels, originalFileName);
       onCropComplete(croppedFile);
       onOpenChange(false);
     } catch (error) {
@@ -68,13 +61,7 @@ export function ImageCropDialog({
     } finally {
       setIsProcessing(false);
     }
-  }, [
-    croppedAreaPixels,
-    imageSrc,
-    onCropComplete,
-    onOpenChange,
-    originalFileName,
-  ]);
+  }, [croppedAreaPixels, imageSrc, onCropComplete, onOpenChange, originalFileName]);
 
   const handleCancel = useCallback(() => {
     onOpenChange(false);
@@ -86,8 +73,8 @@ export function ImageCropDialog({
         <DialogHeader>
           <DialogTitle>Crop to Square</DialogTitle>
           <DialogDescription>
-            Adjust the crop area to select the part of the image you want to
-            use. The image will be cropped to a square.
+            Adjust the crop area to select the part of the image you want to use. The image will be
+            cropped to a square.
           </DialogDescription>
         </DialogHeader>
 
@@ -112,7 +99,7 @@ export function ImageCropDialog({
 
           {/* Zoom control */}
           <div className="space-y-2">
-            <Label htmlFor="zoom-slider" className="text-sm font-medium">
+            <Label for="zoom-slider" className="text-sm font-medium">
               Zoom
             </Label>
             <Slider
@@ -128,12 +115,7 @@ export function ImageCropDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleCancel}
-            disabled={isProcessing}
-          >
+          <Button type="button" variant="outline" onClick={handleCancel} disabled={isProcessing}>
             Cancel
           </Button>
           <Button
@@ -152,11 +134,7 @@ export function ImageCropDialog({
 /**
  * Creates a cropped image from the original image and crop area
  */
-async function getCroppedImg(
-  imageSrc: string,
-  pixelCrop: Area,
-  fileName: string
-): Promise<File> {
+async function getCroppedImg(imageSrc: string, pixelCrop: Area, fileName: string): Promise<File> {
   const image = await createImage(imageSrc);
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');

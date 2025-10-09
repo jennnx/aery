@@ -1,4 +1,4 @@
-import type { Answer, QuizReleasePayload } from '@aery/types';
+import type { Answer, QuizReleasePayload } from '@aery/types/index';
 import * as React from 'react';
 import Markdown from '@/components/markdown';
 
@@ -40,8 +40,7 @@ export default function ResultStage({ payload, answers, onBack }: Props) {
         <div className="animate-bounce text-6xl">✨</div>
         <h1 className="mt-4 text-2xl font-bold">Cooking up your result…</h1>
         <p className="mt-2 text-gray-700">
-          Our tiny quiz gremlins are crunching numbers and sprinkling a little
-          magic.
+          Our tiny quiz gremlins are crunching numbers and sprinkling a little magic.
         </p>
         <div className="mt-6 h-2 w-full overflow-hidden rounded bg-gray-100">
           <div
@@ -49,7 +48,11 @@ export default function ResultStage({ payload, answers, onBack }: Props) {
             style={{ width: '40%' }}
           />
         </div>
-        <style>{`@keyframes progress {0%{transform: translateX(-100%)}50%{transform: translateX(0%)}100%{transform: translateX(100%)}}`}</style>
+        <style>
+          {
+            '@keyframes progress {0%{transform: translateX(-100%)}50%{transform: translateX(0%)}100%{transform: translateX(100%)}}'
+          }
+        </style>
         {onBack ? (
           <button
             className="mt-6 inline-flex items-center rounded bg-gray-100 px-4 py-2 text-gray-900 hover:bg-gray-200"

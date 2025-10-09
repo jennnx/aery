@@ -10,12 +10,7 @@ export const billingState = query({
   returns: v.union(
     v.null(),
     v.object({
-      planTier: v.union(
-        v.literal('launch'),
-        v.literal('pro'),
-        v.literal('scale'),
-        v.null()
-      ),
+      planTier: v.union(v.literal('launch'), v.literal('pro'), v.literal('scale'), v.null()),
       subscriptionStatus: v.union(
         v.literal('incomplete'),
         v.literal('incomplete_expired'),
@@ -45,8 +40,7 @@ export const billingState = query({
           | 'canceled'
           | 'unpaid'
           | null) ?? null,
-      billingInterval:
-        (userDoc.billingInterval as 'month' | 'year' | null) ?? null,
+      billingInterval: (userDoc.billingInterval as 'month' | 'year' | null) ?? null,
     };
   },
 });
@@ -55,11 +49,7 @@ export const planUsage = query({
   args: {},
   handler: async ctx => {
     const user = await requireAuth(ctx);
-    const usage = await getPlanUsageForUser(
-      ctx,
-      user.convexUserId,
-      user.activeBusinessProfileId
-    );
+    const usage = await getPlanUsageForUser(ctx, user.convexUserId, user.activeBusinessProfileId);
 
     return usage;
   },
@@ -97,9 +87,7 @@ export const findUserByStripeCustomerId = query({
   handler: async (ctx: QueryCtx, args: { stripeCustomerId: string }) => {
     const u = await ctx.db
       .query('users')
-      .withIndex('by_stripe_customer_id', q =>
-        q.eq('stripeCustomerId', args.stripeCustomerId)
-      )
+      .withIndex('by_stripe_customer_id', q => q.eq('stripeCustomerId', args.stripeCustomerId))
       .first();
     if (!u) return null;
     return { _id: u._id, stripeCustomerId: u.stripeCustomerId };

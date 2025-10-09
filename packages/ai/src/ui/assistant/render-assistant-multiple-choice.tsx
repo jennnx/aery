@@ -1,7 +1,4 @@
-import {
-  AssistantMessage,
-  UserMessage,
-} from '@aery/quiz-ui/components/message';
+import { AssistantMessage, UserMessage } from '@aery/quiz-ui/components/message';
 import { MultipleChoiceOptions } from '@aery/quiz-ui/components/multiple-choice-options';
 import { Loader } from '@aery/ui/components/loader';
 import type { UIMessage, UIMessagePart, UITools } from 'ai';
@@ -12,29 +9,26 @@ export type AssistantMultipleChoiceRenderOptions = {
   assistantLogoSrc?: string;
   messageContentClassName?: string;
   disabled?: boolean;
-  onMultipleChoiceSelect?: (args: {
-    toolCallId: string;
-    optionLabel: string;
-  }) => void;
+  onMultipleChoiceSelect?: (args: { toolCallId: string; optionLabel: string }) => void;
 };
 
-type MCOption = { label: string; letter: string };
-type MCInputShape = {
+type McOption = { label: string; letter: string };
+type McInputShape = {
   message?: string;
-  options?: Array<MCOption>;
+  options?: Array<McOption>;
   allowCustomInput?: boolean;
 };
-type MCOutputShape = {
+type McOutputShape = {
   chosenOption: string | null;
   customInput: string | null;
 };
 
-function isMCInputShape(x: unknown): x is MCInputShape {
+function isMcInputShape(x: unknown): x is McInputShape {
   if (x == null || typeof x !== 'object') return false;
   return true;
 }
 
-function toOptions(input: MCInputShape | undefined): Array<MCOption> {
+function toOptions(input: McInputShape | undefined): Array<McOption> {
   const arr = input?.options ?? [];
   return Array.isArray(arr)
     ? arr
@@ -43,7 +37,7 @@ function toOptions(input: MCInputShape | undefined): Array<MCOption> {
             ? { label: o.label, letter: o.letter }
             : null
         )
-        .filter((x): x is MCOption => x !== null)
+        .filter((x): x is McOption => x !== null)
     : [];
 }
 
@@ -71,8 +65,8 @@ export function renderAssistantMultipleChoiceToolPart<TOOLS extends UITools>(
       );
     }
     case 'input-available': {
-      const input = isMCInputShape((part as { input?: unknown }).input)
-        ? ((part as { input?: unknown }).input as MCInputShape)
+      const input = isMcInputShape((part as { input?: unknown }).input)
+        ? ((part as { input?: unknown }).input as McInputShape)
         : undefined;
       const opts = toOptions(input).map(opt => ({
         id: opt.label,
@@ -104,10 +98,10 @@ export function renderAssistantMultipleChoiceToolPart<TOOLS extends UITools>(
       );
     }
     case 'output-available': {
-      const input = isMCInputShape((part as { input?: unknown }).input)
-        ? ((part as { input?: unknown }).input as MCInputShape)
+      const input = isMcInputShape((part as { input?: unknown }).input)
+        ? ((part as { input?: unknown }).input as McInputShape)
         : undefined;
-      const output = (part as { output?: MCOutputShape }).output;
+      const output = (part as { output?: McOutputShape }).output;
       const opts = toOptions(input).map(opt => ({
         id: opt.label,
         label: opt.label,

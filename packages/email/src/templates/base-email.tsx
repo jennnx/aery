@@ -146,9 +146,7 @@ const createContentKey = (prefix: string, value: string, index: number) => {
   return `${prefix}-${normalized}-${index}`;
 };
 
-type CalloutTone = NonNullable<
-  Extract<BaseEmailSection, { type: 'callout' }>['tone']
->;
+type CalloutTone = NonNullable<Extract<BaseEmailSection, { type: 'callout' }>['tone']>;
 
 const toneStyles: Record<CalloutTone, { container: string; label: string }> = {
   neutral: {
@@ -223,19 +221,13 @@ const renderSection = (section: BaseEmailSection, index: number) => {
 
       return (
         <Section className="mt-8" key={`section-callout-${index}`}>
-          <Section
-            className={`rounded-xl border px-6 py-5 ${styles.container}`}
-          >
+          <Section className={`rounded-xl border px-6 py-5 ${styles.container}`}>
             {section.title ? (
-              <Text
-                className={`text-sm font-semibold uppercase ${styles.label}`}
-              >
+              <Text className={`text-sm font-semibold uppercase ${styles.label}`}>
                 {section.title}
               </Text>
             ) : null}
-            <Text className="mt-2 text-base leading-relaxed">
-              {section.body}
-            </Text>
+            <Text className="mt-2 text-base leading-relaxed">{section.body}</Text>
           </Section>
         </Section>
       );
@@ -262,9 +254,7 @@ const renderSection = (section: BaseEmailSection, index: number) => {
                   <Text className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
                     {item.label}
                   </Text>
-                  <Text className="mt-1 text-2xl font-semibold text-slate-900">
-                    {item.value}
-                  </Text>
+                  <Text className="mt-1 text-2xl font-semibold text-slate-900">{item.value}</Text>
                 </Column>
               ))}
             </Row>
@@ -292,12 +282,7 @@ const renderSection = (section: BaseEmailSection, index: number) => {
       );
     }
     case 'divider': {
-      return (
-        <Hr
-          className="my-8 border-slate-200"
-          key={`section-divider-${index}`}
-        />
-      );
+      return <Hr className="my-8 border-slate-200" key={`section-divider-${index}`} />;
     }
     default:
       return null;
@@ -319,8 +304,7 @@ export const BaseEmail: React.FC<BaseEmailProps> = ({
   footerLinks,
   unsubscribeLink,
 }) => {
-  const computedPreview =
-    previewText ?? lead ?? introLines?.[0] ?? `An update from ${brand.name}`;
+  const computedPreview = previewText ?? lead ?? introLines?.[0] ?? `An update from ${brand.name}`;
 
   return (
     <Html>
@@ -332,10 +316,7 @@ export const BaseEmail: React.FC<BaseEmailProps> = ({
             <Container className="mx-auto max-w-[600px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <Section className="border-b border-slate-200 bg-slate-900 px-10 py-8 text-white">
                 {brand.logoUrl ? (
-                  <Link
-                    href={brand.homepageUrl ?? '#'}
-                    className="inline-block no-underline"
-                  >
+                  <Link href={brand.homepageUrl ?? '#'} className="inline-block no-underline">
                     <Img
                       src={brand.logoUrl}
                       alt={brand.logoAlt ?? brand.name}
@@ -356,9 +337,7 @@ export const BaseEmail: React.FC<BaseEmailProps> = ({
                   {headline}
                 </Heading>
                 {lead ? (
-                  <Text className="mt-4 text-base leading-relaxed text-slate-200">
-                    {lead}
-                  </Text>
+                  <Text className="mt-4 text-base leading-relaxed text-slate-200">{lead}</Text>
                 ) : null}
                 {(primaryAction || secondaryAction) && (
                   <Section className="mt-6">
@@ -400,11 +379,7 @@ export const BaseEmail: React.FC<BaseEmailProps> = ({
                     <Row>
                       {stats.map((stat, index) => (
                         <Column
-                          key={createContentKey(
-                            'hero-stat',
-                            `${stat.label}-${stat.value}`,
-                            index
-                          )}
+                          key={createContentKey('hero-stat', `${stat.label}-${stat.value}`, index)}
                           className="w-full px-2 text-center"
                         >
                           <Text className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -418,23 +393,16 @@ export const BaseEmail: React.FC<BaseEmailProps> = ({
                     </Row>
                   </Section>
                 ) : null}
-                {sections?.map((section, index) =>
-                  renderSection(section, index)
-                )}
+                {sections?.map((section, index) => renderSection(section, index))}
                 {supportText ? (
-                  <Text className="mt-8 text-sm leading-relaxed text-slate-500">
-                    {supportText}
-                  </Text>
+                  <Text className="mt-8 text-sm leading-relaxed text-slate-500">{supportText}</Text>
                 ) : null}
               </Section>
               <Section className="bg-slate-50 px-10 py-6 text-sm text-slate-500">
                 {brand.supportEmail ? (
                   <Text className="m-0">
                     Need help?{' '}
-                    <Link
-                      href={`mailto:${brand.supportEmail}`}
-                      className="text-brand underline"
-                    >
+                    <Link href={`mailto:${brand.supportEmail}`} className="text-brand underline">
                       {brand.supportEmail}
                     </Link>
                   </Text>
@@ -452,17 +420,14 @@ export const BaseEmail: React.FC<BaseEmailProps> = ({
                   </Text>
                 ) : null}
                 {brand.address ? (
-                  <Text className="mt-3 text-xs text-slate-400">
-                    {brand.address}
-                  </Text>
+                  <Text className="mt-3 text-xs text-slate-400">{brand.address}</Text>
                 ) : null}
               </Section>
             </Container>
           </Section>
           <Section className="px-4 pb-12 text-center text-xs text-slate-400">
             <Text className="m-0">
-              You're receiving this email because you have an account with{' '}
-              {brand.name}.
+              You're receiving this email because you have an account with {brand.name}.
             </Text>
             {unsubscribeLink ? (
               <Text className="mt-2">

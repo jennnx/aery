@@ -1,5 +1,5 @@
-import { Conversation } from '@aery/ui/components/ai-elements/conversation';
-import { Skeleton } from '@aery/ui/components/skeleton';
+import { Conversation } from '@aery/ui/components/ai-elements/conversation.tsx';
+import { Skeleton } from '@aery/ui/components/skeleton.tsx';
 
 export function ChatLoadingSkeleton() {
   return (

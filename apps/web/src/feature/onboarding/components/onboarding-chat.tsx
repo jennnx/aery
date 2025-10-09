@@ -1,4 +1,4 @@
-import { confirmOnboardingQuizTool } from '@aery/ai';
+import type { confirmOnboardingQuizTool } from '@aery/ai';
 import { renderMessage } from '@aery/ai/ui';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
@@ -6,17 +6,17 @@ import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
-} from '@aery/ui/components/ai-elements/conversation';
-import { Button } from '@aery/ui/components/button';
-import { LightRays } from '@aery/ui/components/light-rays';
-import { Loader } from '@aery/ui/components/loader';
+} from '@aery/ui/components/ai-elements/conversation.tsx';
+import { Button } from '@aery/ui/components/button.tsx';
+import { LightRays } from '@aery/ui/components/light-rays.tsx';
+import { Loader } from '@aery/ui/components/loader.tsx';
 import {
   PromptInput,
   PromptInputAction,
   PromptInputActions,
   type PromptInputHandle,
   PromptInputTextarea,
-} from '@aery/ui/components/prompt-input';
+} from '@aery/ui/components/prompt-input.tsx';
 import type { InferUITool } from 'ai';
 import { ArrowUp } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -38,16 +38,10 @@ export function OnboardingChat() {
 
   const { activeBusinessProfileId } = useAuthState();
 
-  const {
-    messages,
-    sendMessage,
-    ready,
-    status,
-    businessProfilingJobId,
-    specialRequests,
-  } = useOnboardingChat({
-    activeBusinessProfileId,
-  });
+  const { messages, sendMessage, ready, status, businessProfilingJobId, specialRequests } =
+    useOnboardingChat({
+      activeBusinessProfileId,
+    });
 
   const [confirming, setConfirming] = useState(false);
 
@@ -59,7 +53,7 @@ export function OnboardingChat() {
 
   const handleSubmit = useCallback(async () => {
     const msg = inputValue.trim();
-    if (!msg || !ready || confirming) return;
+    if (!(msg && ready) || confirming) return;
     setInputValue('');
     await sendMessage({ text: msg });
     promptInputRef.current?.focus();
@@ -77,10 +71,7 @@ export function OnboardingChat() {
       };
 
       try {
-        sessionStorage.setItem(
-          ONBOARDING_LOADING_STATE_KEY,
-          JSON.stringify(payload)
-        );
+        sessionStorage.setItem(ONBOARDING_LOADING_STATE_KEY, JSON.stringify(payload));
       } catch {
         // best-effort persistence
       }

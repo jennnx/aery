@@ -1,4 +1,4 @@
-import Pica from 'pica';
+import type Pica from 'pica';
 import { describe, expect, it, vi } from 'vitest';
 import {
   calculateTargetDimensions,
@@ -75,12 +75,8 @@ describe('image-processing', () => {
           resize,
           toBlob,
         } as unknown as ReturnType<typeof Pica>,
-        loadImage: vi
-          .fn()
-          .mockResolvedValue({ width: 3000, height: 2000 } as HTMLImageElement),
-        createCanvas: vi.fn(
-          () => new FakeCanvas() as unknown as HTMLCanvasElement
-        ),
+        loadImage: vi.fn().mockResolvedValue({ width: 3000, height: 2000 } as HTMLImageElement),
+        createCanvas: vi.fn(() => new FakeCanvas() as unknown as HTMLCanvasElement),
       }
     );
 

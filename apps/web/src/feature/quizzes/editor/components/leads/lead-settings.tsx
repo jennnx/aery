@@ -1,12 +1,12 @@
 import type { CustomField } from '@aery/types';
-import { Input } from '@aery/ui/components/input';
-import { Label } from '@aery/ui/components/label';
+import { Input } from '@aery/ui/components/input.tsx';
+import { Label } from '@aery/ui/components/label.tsx';
 import { useCallback, useMemo } from 'react';
 import { shallow } from 'zustand/shallow';
 import SettingsSwitch from '@/components/common/settings-switch';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import type { LeadFields } from '@/lib/quiz-lead-utils';
-import LeadFieldGrid from './lead-field-grid';
+import LeadFieldGrid from './lead-field-grid.tsx';
 
 export function LeadSettings() {
   const {
@@ -40,10 +40,7 @@ export function LeadSettings() {
     [lead?.fields, setFields]
   );
 
-  const selected = useMemo(
-    () => (lead?.fields ?? []) as LeadFields,
-    [lead?.fields]
-  );
+  const selected = useMemo(() => (lead?.fields ?? []) as LeadFields, [lead?.fields]);
   const custom = useMemo(
     () => (lead?.customFields ?? []) as Array<CustomField>,
     [lead?.customFields]
@@ -52,9 +49,7 @@ export function LeadSettings() {
   return (
     <div className="space-y-4">
       <div>
-        <div className="mb-1 text-xs font-semibold text-gray-500">
-          Lead Collection
-        </div>
+        <div className="mb-1 text-xs font-semibold text-gray-500">Lead Collection</div>
       </div>
 
       <div>
@@ -76,9 +71,7 @@ export function LeadSettings() {
           onCheckedChange={v => setConsentRequired(Boolean(v))}
         />
         <div>
-          <Label className="mb-1 block text-sm font-medium">
-            Consent label
-          </Label>
+          <Label className="mb-1 block text-sm font-medium">Consent label</Label>
           <Input
             value={lead?.marketingConsent?.label ?? ''}
             onChange={e => setConsentLabel(e.target.value)}

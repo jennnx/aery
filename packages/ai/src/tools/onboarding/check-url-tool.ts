@@ -1,10 +1,4 @@
-import {
-  tool,
-  type UIDataTypes,
-  type UIMessage,
-  type UIMessagePart,
-  type UITools,
-} from 'ai';
+import { tool, type UIDataTypes, type UIMessage, type UIMessagePart, type UITools } from 'ai';
 import { z } from 'zod';
 import { createExaClient } from '../../providers/exa';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
@@ -47,14 +41,10 @@ export function createCheckUrlTool(exaApiKey: string) {
       url: z.string().describe('The raw website URL provided by the user.'),
     }),
     outputSchema: z.object({
-      normalizedUrl: z
-        .string()
-        .describe('Canonicalized URL beginning with https://'),
+      normalizedUrl: z.string().describe('Canonicalized URL beginning with https://'),
       exists: z.boolean().describe('Whether the URL appears reachable.'),
       status: z.number().describe('HTTP status from the reachability check.'),
-      finalUrl: z
-        .string()
-        .describe('The final URL after redirects observed during the check.'),
+      finalUrl: z.string().describe('The final URL after redirects observed during the check.'),
       summary: z
         .string()
         .nullable()
@@ -100,10 +90,7 @@ export function createCheckUrlTool(exaApiKey: string) {
 }
 
 export const isCheckUrlToolPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
-  isCustomToolPart<'checkUrlTool', ReturnType<typeof createCheckUrlTool>>(
-    part,
-    checkUrlToolName
-  );
+  isCustomToolPart<'checkUrlTool', ReturnType<typeof createCheckUrlTool>>(part, checkUrlToolName);
 
 export const getCurrentCheckUrlToolPart = <
   Message extends UIMessage<unknown, UIDataTypes, UITools>,
@@ -111,6 +98,6 @@ export const getCurrentCheckUrlToolPart = <
   messages: Message[]
 ) => {
   const lastAssistant = getLastAssistant(messages);
-  if (!lastAssistant) return undefined;
+  if (!lastAssistant) return;
   return lastAssistant.parts.find(p => isCheckUrlToolPart(p));
 };

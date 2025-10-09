@@ -12,18 +12,19 @@ This v1 focuses on two AI edit entry points and a simple chat workbench:
 
 **1. Field Chip**
 
-- [ ] 1.1 Chip appears on hover/focus for target inputs and special choice rows.
-- [ ] 1.2 Inset placement (right, 8px); inputs have 36–40px right padding; 28–32px hit target.
-- [ ] 1.3 Popover opens with title `Editing {field}`; contains single prompt input + **`0 [wand]`** button.
-- [ ] 1.4 Generate → Review mode with field highlight; **Apply** updates, **Reject** discards; Undo toast on Apply.
-- [ ] 1.5 Animations and shortcuts: open (140–180ms), close (100–120ms), **⌘J**, **Esc**, Enter.
-- [ ] 1.6 A11y labels present; outside click and × close.
+- [x] 1.1 Chip appears on hover/focus for target inputs and special choice rows.
+- [x] 1.2 Inset placement (right, 8px); inputs have 36–40px right padding; 28–32px hit target.
+- [x] 1.3 Popover opens with title `Editing {field}`; contains single prompt input + **`0 [wand]`** button.
+- [x] 1.4 Generate → Review mode with field highlight; **Apply** updates, **Reject** discards; Undo toast on Apply.
+- [x] 1.5 Animations and shortcuts: open (140–180ms), close (100–120ms), **⌘J**, **Esc**, Enter.
+- [x] 1.6 A11y labels present; outside click and × close.
 
 **2. Question-Header Chip**
 
-- [ ] 2.1 Chip in question header, right-aligned with controls.
-- [ ] 2.2 Popover mirrors Field Chip but token shows **`1 [wand]`**; applies to entire question.
-- [ ] 2.3 Same transitions/shortcuts.
+- [x] 2.1 Chip in question header, right-aligned with controls.
+  -> This lives in the <SectionHeader> component.
+- [x] 2.2 Popover mirrors Field Chip but token shows **`1 [wand]`**; applies to entire question.
+- [x] 2.3 Same transitions
 
 **3. Workbench Panel**
 

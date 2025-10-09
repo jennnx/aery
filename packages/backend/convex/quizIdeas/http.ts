@@ -1,4 +1,4 @@
-import { type OpenRouterProviderOptions } from '@aery/ai';
+import type { OpenRouterProviderOptions } from '@aery/ai';
 import type { UIMessage } from 'ai';
 import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
 import { api } from '../_generated/api';
@@ -46,9 +46,8 @@ function determineRoute(
     return 'needsRouting';
   }
 
-  const userAnswer = message.parts?.find(
-    p => p.type === `tool-createMultipleChoiceMessageTool`
-  )?.output?.chosenOption;
+  const userAnswer = message.parts?.find(p => p.type === 'tool-createMultipleChoiceMessageTool')
+    ?.output?.chosenOption;
 
   if (!userAnswer) {
     return 'needsRouting';
@@ -132,9 +131,7 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
     return new Response('Unauthorized', { status: 401 });
   }
   const userId = user.workosUserId;
-  const result = await ctx.runQuery(
-    api.businessProfiles.queries.getActiveBusinessProfileSummary
-  );
+  const result = await ctx.runQuery(api.businessProfiles.queries.getActiveBusinessProfileSummary);
 
   if (result == null) {
     return new Response('No active business profile', { status: 400 });
@@ -144,8 +141,7 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
 
   const {
     messages: incomingMessages,
-  }: { messages: UIMessage<unknown, never, QuizIdeasToolSet>[] } =
-    await request.json();
+  }: { messages: UIMessage<unknown, never, QuizIdeasToolSet>[] } = await request.json();
 
   const route = determineRoute(incomingMessages);
 
@@ -156,7 +152,8 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
       result.name,
       result.summary ?? 'No summary available'
     );
-  } else if (route === 'noIdea') {
+  }
+  if (route === 'noIdea') {
     return streamNoIdeaAgent(
       incomingMessages,
       typeof userId === 'string' ? userId : 'UNKNOWN',

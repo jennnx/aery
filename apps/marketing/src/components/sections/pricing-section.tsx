@@ -27,12 +27,9 @@ function PricingTabs({ activeTab, setActiveTab, className }: TabsProps) {
         <button
           key={tab}
           onClick={() => setActiveTab(tab as 'yearly' | 'monthly')}
-          className={cn(
-            'relative z-[1] flex h-8 cursor-pointer items-center justify-center px-2',
-            {
-              'z-0': activeTab === tab,
-            }
-          )}
+          className={cn('relative z-[1] flex h-8 cursor-pointer items-center justify-center px-2', {
+            'z-0': activeTab === tab,
+          })}
         >
           {activeTab === tab && (
             <motion.div
@@ -67,22 +64,16 @@ function PricingTabs({ activeTab, setActiveTab, className }: TabsProps) {
 }
 
 export function PricingSection() {
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>(
-    'monthly'
-  );
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
 
   // Update price animation
-  const PriceDisplay = ({
-    tier,
-  }: {
-    tier: (typeof siteConfig.pricing.pricingItems)[0];
-  }) => {
+  const PriceDisplay = ({ tier }: { tier: (typeof siteConfig.pricing.pricingItems)[0] }) => {
     const getDisplayPrice = () => {
       if (billingCycle === 'monthly') {
         return tier.price;
       }
       // Calculate monthly equivalent from yearly price
-      const yearlyAmount = parseFloat(tier.yearlyPrice.replace(/[$,]/g, ''));
+      const yearlyAmount = Number.parseFloat(tier.yearlyPrice.replace(/[$,]/g, ''));
       const monthlyEquivalent = Math.round(yearlyAmount / 12);
       return `$${monthlyEquivalent}`;
     };
@@ -191,8 +182,7 @@ export function PricingSection() {
                         <div
                           className={cn(
                             'border-primary/20 flex size-5 items-center justify-center rounded-full border',
-                            tier.isPopular &&
-                              'bg-muted-foreground/40 border-border'
+                            tier.isPopular && 'bg-muted-foreground/40 border-border'
                           )}
                         >
                           <div className="flex size-3 items-center justify-center">

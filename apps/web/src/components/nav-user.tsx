@@ -1,26 +1,15 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@aery/ui/components/avatar';
-import {
-  SidebarMenu,
-  SidebarMenuItem,
-  useSidebar,
-} from '@aery/ui/components/sidebar';
+import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar.tsx';
+import { SidebarMenu, SidebarMenuItem, useSidebar } from '@aery/ui/components/sidebar.tsx';
 import { useAuth } from '@workos-inc/authkit-react';
-import { useAuthState } from '../hooks/use-auth-state';
-import { UserMenu } from './user-menu';
+import { useAuthState } from '../hooks/use-auth-state.tsx';
+import { UserMenu } from './user-menu.tsx';
 
 export function NavUser() {
   useSidebar();
   const { user } = useAuth();
   const { planTier } = useAuthState();
 
-  const name =
-    [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
-    user?.email ||
-    'User';
+  const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'User';
   const avatar = user?.profilePictureUrl ?? '';
   const initials = (user?.firstName?.[0] ?? '') + (user?.lastName?.[0] ?? '');
 
@@ -37,15 +26,11 @@ export function NavUser() {
             <>
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarImage src={avatar} alt={name} />
-                <AvatarFallback className="rounded-lg">
-                  {initials || 'U'}
-                </AvatarFallback>
+                <AvatarFallback className="rounded-lg">{initials || 'U'}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{name}</span>
-                <span className="text-muted-foreground truncate text-xs">
-                  {planDisplay}
-                </span>
+                <span className="text-muted-foreground truncate text-xs">{planDisplay}</span>
               </div>
             </>
           }

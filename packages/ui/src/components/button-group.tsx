@@ -1,4 +1,4 @@
-import { Separator } from '@aery/ui/components/separator';
+import { Separator } from '@aery/ui/components/separator.tsx';
 import { cn } from '@aery/ui/lib/utils';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -20,14 +20,9 @@ const buttonGroupVariants = cva(
   }
 );
 
-type ButtonGroupProps = React.ComponentProps<'div'> &
-  VariantProps<typeof buttonGroupVariants>;
+type ButtonGroupProps = React.ComponentProps<'div'> & VariantProps<typeof buttonGroupVariants>;
 
-export function ButtonGroup({
-  className,
-  orientation,
-  ...props
-}: ButtonGroupProps) {
+export function ButtonGroup({ className, orientation, ...props }: ButtonGroupProps) {
   return (
     <div
       role="group"
@@ -41,11 +36,7 @@ export function ButtonGroup({
 
 type ButtonGroupTextProps = React.ComponentProps<'div'> & { asChild?: boolean };
 
-export function ButtonGroupText({
-  className,
-  asChild = false,
-  ...props
-}: ButtonGroupTextProps) {
+export function ButtonGroupText({ className, asChild = false, ...props }: ButtonGroupTextProps) {
   const Comp = asChild ? Slot : 'div';
 
   return (

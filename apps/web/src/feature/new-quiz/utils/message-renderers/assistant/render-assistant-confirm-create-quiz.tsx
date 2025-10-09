@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import ConfirmCreateQuizCard from '../../../components/confirm-create-quiz-card';
+import ConfirmCreateQuizCard from '../../../components/confirm-create-quiz-card.tsx';
 import type { NewQuizIdeaMessage } from '../../../hooks/use-create-new-quiz-idea-chat';
 
 export type AssistantConfirmCreateQuizRenderOptions = {
@@ -28,7 +28,7 @@ export function renderAssistantConfirmCreateQuizPart(
   if (message.role !== 'assistant') return null;
   if (part.type !== 'tool-confirmCreateQuiz') return null;
 
-  const renderConfirmationUI = (args: {
+  const renderConfirmationUi = (args: {
     callId: string;
     title: string;
     shortMessage: string;
@@ -63,10 +63,7 @@ export function renderAssistantConfirmCreateQuizPart(
   switch (part.state) {
     case 'input-streaming': {
       return (
-        <div
-          key={`${callId}-loading`}
-          className="text-muted-foreground ml-11 text-sm"
-        >
+        <div key={`${callId}-loading`} className="text-muted-foreground ml-11 text-sm">
           Loading confirmation request...
         </div>
       );
@@ -78,14 +75,12 @@ export function renderAssistantConfirmCreateQuizPart(
         summary?: string;
         fullDetails?: string;
       };
-      return renderConfirmationUI({
+      return renderConfirmationUi({
         callId,
         title: typeof input?.title === 'string' ? input.title : '',
-        shortMessage:
-          typeof input?.shortMessage === 'string' ? input.shortMessage : '',
+        shortMessage: typeof input?.shortMessage === 'string' ? input.shortMessage : '',
         summary: typeof input?.summary === 'string' ? input.summary : '',
-        fullDetails:
-          typeof input?.fullDetails === 'string' ? input.fullDetails : '',
+        fullDetails: typeof input?.fullDetails === 'string' ? input.fullDetails : '',
         disabled: false,
       });
     }
@@ -97,27 +92,20 @@ export function renderAssistantConfirmCreateQuizPart(
         fullDetails?: string;
       };
       const output = part.output as unknown;
-      let selected: 'confirm' | 'edit' | undefined = undefined;
+      let selected: 'confirm' | 'edit' | undefined;
       if (typeof output === 'string') {
-        selected =
-          output === 'confirmed'
-            ? 'confirm'
-            : output === 'edit'
-              ? 'edit'
-              : undefined;
+        selected = output === 'confirmed' ? 'confirm' : output === 'edit' ? 'edit' : undefined;
       } else if (output && typeof output === 'object') {
         const status = (output as { status?: string }).status;
         if (status === 'confirmed') selected = 'confirm';
         else if (status === 'edit') selected = 'edit';
       }
-      return renderConfirmationUI({
+      return renderConfirmationUi({
         callId,
         title: typeof input?.title === 'string' ? input.title : '',
-        shortMessage:
-          typeof input?.shortMessage === 'string' ? input.shortMessage : '',
+        shortMessage: typeof input?.shortMessage === 'string' ? input.shortMessage : '',
         summary: typeof input?.summary === 'string' ? input.summary : '',
-        fullDetails:
-          typeof input?.fullDetails === 'string' ? input.fullDetails : '',
+        fullDetails: typeof input?.fullDetails === 'string' ? input.fullDetails : '',
         disabled: true,
         selected,
       });
@@ -133,6 +121,4 @@ export function renderAssistantConfirmCreateQuizPart(
   return null;
 }
 
-export type {
-  AssistantConfirmCreateQuizRenderOptions as ConfirmCreateQuizRenderOptions,
-};
+export type { AssistantConfirmCreateQuizRenderOptions as ConfirmCreateQuizRenderOptions };

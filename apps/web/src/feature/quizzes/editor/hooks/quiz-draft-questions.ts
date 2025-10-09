@@ -5,10 +5,7 @@ import type {
   SliceStoreBase,
 } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
-import type {
-  NumberValidation,
-  TextValidation,
-} from '@/lib/quiz-question-utils';
+import type { NumberValidation, TextValidation } from '@/lib/quiz-question-utils';
 import {
   createDefaultQuestion,
   generateQuestionId,
@@ -47,18 +44,13 @@ function normalizeMultiValidation(
  * Public actions for the Questions slice. Keep names stable; UI relies on them.
  */
 export type QuestionsSliceActions = {
-  addQuestion: (
-    kind: 'single' | 'multi' | 'likert' | 'text' | 'number'
-  ) => string | null;
+  addQuestion: (kind: 'single' | 'multi' | 'likert' | 'text' | 'number') => string | null;
   removeQuestion: (questionId: string) => string | null;
   updatePrompt: (questionId: string, prompt: string) => void;
   setOptional: (questionId: string, optional: boolean) => void;
   setAllowCustomInput: (questionId: string, allow: boolean) => void;
   setHintText: (questionId: string, hintText: string | null) => void;
-  setQuestionImages: (
-    questionId: string,
-    images: Array<ImageVariant> | null
-  ) => void;
+  setQuestionImages: (questionId: string, images: Array<ImageVariant> | null) => void;
   updateQuestionType: (
     questionId: string,
     target: 'single' | 'multi' | 'likert' | 'text' | 'number',
@@ -94,11 +86,8 @@ export const createQuestionsSlice = <
   get: SliceGet<TState>
 ): QuestionsSliceActions => {
   // Local helper to mutate a specific question using the slice's set/get
-  const withQuestion = (
-    questionId: string,
-    fn: (q: Question) => void
-  ): void => {
-    mutateDraft(set, (state, draft) => {
+  const withQuestion = (questionId: string, fn: (q: Question) => void): void => {
+    mutateDraft(set, (_state, draft) => {
       const q = (draft.Q ?? []).find((x: Question) => x.id === questionId);
       if (!q) return;
       fn(q);
@@ -111,17 +100,15 @@ export const createQuestionsSlice = <
   ): void => {
     const d = get().draft;
     const q = (d?.Q ?? []).find((x: Question) => x.id === questionId);
-    if (!q || !(isSingle(q) || isMulti(q))) return;
-    withQuestion(questionId, q2 =>
-      fn(q2 as Extract<Question, { type: 'single' | 'multi' }>)
-    );
+    if (!(q && (isSingle(q) || isMulti(q)))) return;
+    withQuestion(questionId, q2 => fn(q2 as Extract<Question, { type: 'single' | 'multi' }>));
   };
 
   return {
     addQuestion: kind => {
       if (!get().draft) return null;
       const id = generateQuestionId();
-      mutateDraft(set, (state, draft) => {
+      mutateDraft(set, (_state, draft) => {
         draft.Q = [...(draft.Q ?? []), createDefaultQuestion(kind, id)];
       });
       return id;
@@ -129,7 +116,7 @@ export const createQuestionsSlice = <
 
     removeQuestion: questionId => {
       let removedId: string | null = null;
-      mutateDraft(set, (state, draft) => {
+      mutateDraft(set, (_state, draft) => {
         const list = draft.Q ?? [];
         const questionExists = list.some(q => q.id === questionId);
         if (questionExists) {
@@ -199,7 +186,7 @@ export const createQuestionsSlice = <
     },
 
     updateQuestionType: (questionId, target, opts) => {
-      mutateDraft(set, (state, draft) => {
+      mutateDraft(set, (_state, draft) => {
         const idx = (draft.Q ?? []).findIndex(q => q.id === questionId);
         if (idx < 0) return;
         const q = (draft.Q ?? [])[idx]!;
@@ -291,9 +278,7 @@ export const createQuestionsSlice = <
 
     updateOptionLabel: (questionId, index, label) => {
       withSingleOrMulti(questionId, q => {
-        q.options = q.options.map((o, i) =>
-          i === index ? { ...o, label } : o
-        );
+        q.options = q.options.map((o, i) => (i === index ? { ...o, label } : o));
       });
     },
 
@@ -324,10 +309,7 @@ export const createQuestionsSlice = <
       withQuestion(questionId, q => {
         if (!isLikert(q)) return;
         const max = Math.max(1, Math.floor(value));
-        const min = Math.max(
-          1,
-          Math.min(Math.floor(q.validation?.min ?? 1), max)
-        );
+        const min = Math.max(1, Math.min(Math.floor(q.validation?.min ?? 1), max));
         q.validation = { ...q.validation, min, max };
       });
     },
@@ -351,10 +333,7 @@ export const createQuestionsSlice = <
         if (!isText(q)) return;
         const min = Math.max(0, Math.floor(value));
         const prev = q.validation ?? {};
-        const max = Math.max(
-          min,
-          Math.floor((prev.maxLength as number | undefined) ?? 280)
-        );
+        const max = Math.max(min, Math.floor((prev.maxLength as number | undefined) ?? 280));
         const nextValidation: TextValidation = {
           minLength: min,
           maxLength: max,
@@ -386,14 +365,8 @@ export const createQuestionsSlice = <
       withQuestion(questionId, q => {
         if (!isText(q)) return;
         const current = q.validation ?? {};
-        const min =
-          typeof current.minLength === 'number'
-            ? (current.minLength as number)
-            : 0;
-        const max =
-          typeof current.maxLength === 'number'
-            ? (current.maxLength as number)
-            : 280;
+        const min = typeof current.minLength === 'number' ? (current.minLength as number) : 0;
+        const max = typeof current.maxLength === 'number' ? (current.maxLength as number) : 280;
         const nextValidation: TextValidation = {
           minLength: min,
           maxLength: max,
@@ -407,10 +380,7 @@ export const createQuestionsSlice = <
       withQuestion(questionId, q => {
         if (!isNumber(q)) return;
         const currentMax = q.validation?.maxValue;
-        const min =
-          typeof value === 'number' && Number.isFinite(value)
-            ? value
-            : undefined;
+        const min = typeof value === 'number' && Number.isFinite(value) ? value : undefined;
         const max =
           typeof currentMax === 'number' &&
           Number.isFinite(currentMax) &&
@@ -431,10 +401,7 @@ export const createQuestionsSlice = <
       withQuestion(questionId, q => {
         if (!isNumber(q)) return;
         const currentMin = q.validation?.minValue;
-        const max =
-          typeof value === 'number' && Number.isFinite(value)
-            ? value
-            : undefined;
+        const max = typeof value === 'number' && Number.isFinite(value) ? value : undefined;
         const min =
           typeof currentMin === 'number' &&
           Number.isFinite(currentMin) &&

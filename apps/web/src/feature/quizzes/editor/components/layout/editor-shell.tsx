@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
-import GridBackground from '../ui/grid-background';
-import { WorkbenchPanel } from '../workbench';
-import Canvas from './canvas';
-import QuestionsPanel from './questions-panel/questions-panel';
-import TopFloatingBar from './top-floating-bar';
+import GridBackground from '../ui/grid-background.tsx';
+import { WorkbenchPanel } from '../workbench/index';
+import Canvas from './canvas.tsx';
+import QuestionsPanel from './questions-panel/questions-panel.tsx';
+import TopFloatingBar from './top-floating-bar.tsx';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;
@@ -12,11 +12,7 @@ type Props = {
   isPublished?: boolean;
 };
 
-export default function EditorShell({
-  onPublishClick,
-  publishDisabled,
-  isPublished,
-}: Props) {
+export default function EditorShell({ onPublishClick, publishDisabled, isPublished }: Props) {
   const activeTab = useEditorStore(s => s.activeTab);
 
   useEffect(() => {

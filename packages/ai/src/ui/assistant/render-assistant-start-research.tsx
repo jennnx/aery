@@ -3,10 +3,7 @@ import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
 import type { InferUITool, UIMessage, UIMessagePart, UITools } from 'ai';
 import { type ReactNode, useEffect, useState } from 'react';
-import {
-  isStartResearchPart,
-  startResearchTool,
-} from '../../tools/profile/start-research';
+import { isStartResearchPart, type startResearchTool } from '../../tools/profile/start-research';
 
 type JobId = string;
 
@@ -76,9 +73,7 @@ function ResearchStartedLoading({ businessName }: ResearchStartedLoadingProps) {
         <div className="flex items-start gap-3">
           <Loader size="sm" variant="wave" />
           <div className="space-y-1">
-            <p className="text-sm font-medium">
-              Researching information on {businessName}...
-            </p>
+            <p className="text-sm font-medium">Researching information on {businessName}...</p>
           </div>
         </div>
       </div>
@@ -110,7 +105,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
 
   // When job completes, call addToolResult
   useEffect(() => {
-    if (!jobId || !jobStatus) return;
+    if (!(jobId && jobStatus)) return;
 
     if (jobStatus === 'success') {
       options?.addToolResult?.({
@@ -118,7 +113,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
         toolCallId: part.toolCallId,
         output: {
           success: true,
-          jobId: jobId,
+          jobId,
         },
       });
     } else if (jobStatus === 'failed' || jobStatus === 'canceled') {
@@ -127,11 +122,8 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
         toolCallId: part.toolCallId,
         output: {
           success: false,
-          jobId: jobId,
-          error:
-            jobStatus === 'failed'
-              ? 'Research job failed'
-              : 'Research job was canceled',
+          jobId,
+          error: jobStatus === 'failed' ? 'Research job failed' : 'Research job was canceled',
         },
       });
     }
@@ -178,10 +170,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
             assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
           />
           <div className="mt-2 ml-11">
-            <Button
-              variant="default"
-              onClick={() => options?.onGoToNewProfile?.()}
-            >
+            <Button variant="default" onClick={() => options?.onGoToNewProfile?.()}>
               Go to new profile
             </Button>
           </div>

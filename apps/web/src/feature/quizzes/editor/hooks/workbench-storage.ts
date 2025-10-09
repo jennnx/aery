@@ -2,10 +2,7 @@ const WORKBENCH_KEY = 'aery:workbench:open';
 
 export function readWorkbenchOpen(): boolean {
   try {
-    const raw =
-      typeof window !== 'undefined'
-        ? window.localStorage.getItem(WORKBENCH_KEY)
-        : null;
+    const raw = typeof window !== 'undefined' ? window.localStorage.getItem(WORKBENCH_KEY) : null;
     if (raw === null) return false;
     return raw === 'true';
   } catch {

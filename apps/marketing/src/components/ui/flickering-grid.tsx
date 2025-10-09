@@ -1,12 +1,7 @@
 'use client';
 
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import type React from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cn, colorWithOpacity, getRGBA } from '@/lib/utils';
 
 interface FlickeringGridProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -44,9 +39,7 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
 
   // Convert any CSS color to rgba for optimal canvas performance
-  const memoizedColor = useMemo(() => {
-    return getRGBA(color);
-  }, [color]);
+  const memoizedColor = useMemo(() => getRGBA(color), [color]);
 
   const drawGrid = useCallback(
     (
@@ -87,20 +80,11 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
           const squareWidth = squareSize * dpr;
           const squareHeight = squareSize * dpr;
 
-          const maskData = maskCtx.getImageData(
-            x,
-            y,
-            squareWidth,
-            squareHeight
-          ).data;
-          const hasText = maskData.some(
-            (value, index) => index % 4 === 0 && value > 0
-          );
+          const maskData = maskCtx.getImageData(x, y, squareWidth, squareHeight).data;
+          const hasText = maskData.some((value, index) => index % 4 === 0 && value > 0);
 
           const opacity = squares[i * rows + j] ?? 0;
-          const finalOpacity = hasText
-            ? Math.min(1, opacity * 3 + 0.4)
-            : opacity;
+          const finalOpacity = hasText ? Math.min(1, opacity * 3 + 0.4) : opacity;
 
           ctx.fillStyle = colorWithOpacity(memoizedColor, finalOpacity);
           ctx.fillRect(x, y, squareWidth, squareHeight);
@@ -144,7 +128,7 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
-    if (!canvas || !container) return;
+    if (!(canvas && container)) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -211,11 +195,7 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
   }, [setupCanvas, updateSquares, drawGrid, width, height, isInView]);
 
   return (
-    <div
-      ref={containerRef}
-      className={cn(`h-full w-full ${className}`)}
-      {...props}
-    >
+    <div ref={containerRef} className={cn(`h-full w-full ${className}`)} {...props}>
       <canvas
         ref={canvasRef}
         className="pointer-events-none"

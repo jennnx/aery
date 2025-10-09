@@ -3,7 +3,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@aery/ui/components/accordion';
+} from '@aery/ui/components/accordion.tsx';
 import { SectionHeader } from '@/components/section-header';
 import { Markdown } from '@/components/ui/markdown';
 import { siteConfig } from '@/lib/config';
@@ -26,17 +26,9 @@ export function FAQSection() {
       </SectionHeader>
 
       <div className="mx-auto w-full max-w-3xl px-6 md:px-10">
-        <Accordion
-          type="single"
-          collapsible
-          className="grid w-full gap-3 border-b-0"
-        >
+        <Accordion type="single" collapsible={true} className="grid w-full gap-3 border-b-0">
           {faqSection.faQitems.map((faq, index) => (
-            <AccordionItem
-              key={index}
-              value={index.toString()}
-              className="grid gap-2 border-0"
-            >
+            <AccordionItem key={index} value={index.toString()} className="grid gap-2 border-0">
               <AccordionTrigger className="bg-accent/70 border-border data-[state=open]:ring-primary/20 group cursor-pointer rounded-lg border px-4 py-3.5 text-left no-underline backdrop-blur hover:no-underline data-[state=open]:ring">
                 {faq.question}
               </AccordionTrigger>

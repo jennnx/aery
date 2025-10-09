@@ -1,6 +1,6 @@
+import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
 import { defineConfig, type PluginOption } from 'vite';
 
 // https://vite.dev/config/
@@ -32,7 +32,7 @@ const devImageProxy = (): PluginOption => ({
 
         const hostOk = upstream.hostname.endsWith('.convex.cloud');
         const pathOk = upstream.pathname.startsWith('/api/storage/');
-        if (!hostOk || !pathOk) {
+        if (!(hostOk && pathOk)) {
           res.statusCode = 400;
           res.end('Upstream not allowed');
           return;
@@ -44,15 +44,13 @@ const devImageProxy = (): PluginOption => ({
           cache: 'no-store',
         });
 
-        if (!upstreamResp.ok || !upstreamResp.body) {
+        if (!(upstreamResp.ok && upstreamResp.body)) {
           res.statusCode = upstreamResp.status || 502;
           res.end('Upstream fetch failed');
           return;
         }
 
-        const contentType =
-          upstreamResp.headers.get('content-type') ??
-          'application/octet-stream';
+        const contentType = upstreamResp.headers.get('content-type') ?? 'application/octet-stream';
         const etag = upstreamResp.headers.get('etag');
         res.statusCode = 200;
         res.setHeader('Content-Type', contentType);

@@ -3,9 +3,7 @@ import { Select as BSelect } from '@base-ui-components/react/select';
 import { ChevronDown } from 'lucide-react';
 import * as React from 'react';
 
-type PositionerProps = React.ComponentPropsWithoutRef<
-  typeof BSelect.Positioner
->;
+type PositionerProps = React.ComponentPropsWithoutRef<typeof BSelect.Positioner>;
 type PopupProps = React.ComponentPropsWithoutRef<typeof BSelect.Popup>;
 type PortalProps = React.ComponentPropsWithoutRef<typeof BSelect.Portal>;
 
@@ -15,19 +13,8 @@ const Group = BSelect.Group;
 const GroupLabel = BSelect.GroupLabel;
 const Value = BSelect.Value;
 const Portal = BSelect.Portal;
-const Positioner = React.forwardRef<
-  React.ElementRef<typeof BSelect.Positioner>,
-  PositionerProps
->(
-  (
-    {
-      className,
-      positionMethod = 'fixed',
-      alignItemWithTrigger = false,
-      ...props
-    },
-    ref
-  ) => (
+const Positioner = React.forwardRef<React.ElementRef<typeof BSelect.Positioner>, PositionerProps>(
+  ({ className, positionMethod = 'fixed', alignItemWithTrigger = false, ...props }, ref) => (
     <BSelect.Positioner
       ref={ref}
       className={cn('outline-none select-none', className)}
@@ -73,31 +60,26 @@ const Icon = React.forwardRef<
   React.ElementRef<typeof BSelect.Icon>,
   React.ComponentPropsWithoutRef<typeof BSelect.Icon>
 >(({ className, children, ...props }, ref) => (
-  <BSelect.Icon
-    ref={ref}
-    className={cn('ml-2 inline-flex', className)}
-    {...props}
-  >
+  <BSelect.Icon ref={ref} className={cn('ml-2 inline-flex', className)} {...props}>
     {children ?? <ChevronDown className="h-4 w-4 opacity-50" />}
   </BSelect.Icon>
 ));
 Icon.displayName = 'BaseSelectIcon';
 
-const Popup = React.forwardRef<
-  React.ElementRef<typeof BSelect.Popup>,
-  PopupProps
->(({ className, children, ...popupProps }, ref) => (
-  <BSelect.Popup
-    ref={ref}
-    className={cn(
-      'bg-popover text-popover-foreground animate-in fade-in-80 relative z-50 w-[var(--anchor-width)] min-w-[8rem] overflow-hidden rounded-md border shadow-md',
-      className
-    )}
-    {...popupProps}
-  >
-    {children}
-  </BSelect.Popup>
-));
+const Popup = React.forwardRef<React.ElementRef<typeof BSelect.Popup>, PopupProps>(
+  ({ className, children, ...popupProps }, ref) => (
+    <BSelect.Popup
+      ref={ref}
+      className={cn(
+        'bg-popover text-popover-foreground animate-in fade-in-80 relative z-50 w-[var(--anchor-width)] min-w-[8rem] overflow-hidden rounded-md border shadow-md',
+        className
+      )}
+      {...popupProps}
+    >
+      {children}
+    </BSelect.Popup>
+  )
+);
 Popup.displayName = 'BaseSelectPopup';
 
 const Label = React.forwardRef<
@@ -137,11 +119,7 @@ const Separator = React.forwardRef<
   React.ElementRef<typeof BSelect.Separator>,
   React.ComponentPropsWithoutRef<typeof BSelect.Separator>
 >(({ className, ...props }, ref) => (
-  <BSelect.Separator
-    ref={ref}
-    className={cn('bg-muted -mx-1 my-1 h-px', className)}
-    {...props}
-  />
+  <BSelect.Separator ref={ref} className={cn('bg-muted -mx-1 my-1 h-px', className)} {...props} />
 ));
 Separator.displayName = 'BaseSelectSeparator';
 
@@ -158,10 +136,7 @@ type SelectContentProps = PopupProps & {
   positionerClassName?: string;
 };
 
-const Content = React.forwardRef<
-  React.ElementRef<typeof Popup>,
-  SelectContentProps
->(
+const Content = React.forwardRef<React.ElementRef<typeof Popup>, SelectContentProps>(
   (
     {
       className,

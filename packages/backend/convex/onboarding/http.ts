@@ -12,12 +12,13 @@ import type { InferUITools, UIMessage } from 'ai';
 import { Experimental_Agent as Agent, convertToModelMessages } from 'ai';
 import { httpAction } from '../_generated/server';
 import { ai } from '../lib/ai';
+import { env } from '../lib/env';
 import { getHttpUserOrNull } from '../users/permissions';
 import { cors } from '../utils/cors';
 import { onboardingPrompt } from './prompts';
 
 const onboardingTools = {
-  [checkUrlToolName]: createCheckUrlTool(process.env.EXA_API_KEY!),
+  [checkUrlToolName]: createCheckUrlTool(env.EXA_API_KEY),
   [startResearchSilentlyToolName]: startResearchSilentlyTool,
   [saveCustomBusinessInformationToolName]: saveCustomBusinessInformationTool,
   [confirmOnboardingQuizToolName]: confirmOnboardingQuizTool,
@@ -36,9 +37,7 @@ export const streamOnboardingChat = httpAction(async (ctx, request) => {
   if (!user) {
     return new Response('Unauthorized', { status: 401 });
   }
-  const {
-    messages,
-  }: { messages: UIMessage<unknown, never, OnboardingToolSet>[] } =
+  const { messages }: { messages: UIMessage<unknown, never, OnboardingToolSet>[] } =
     await request.json();
   const responseStream = onboardingAgent
     .stream({

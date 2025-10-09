@@ -10,8 +10,7 @@ export type QuizThemeProviderProps = {
 };
 
 function computeRadiusPx(radius: QuizTheme['radius']): string {
-  if (typeof radius === 'number')
-    return `${Math.max(0, Math.min(64, radius))}px`;
+  if (typeof radius === 'number') return `${Math.max(0, Math.min(64, radius))}px`;
   switch (radius) {
     case 'sm':
       return '3px';
@@ -32,15 +31,11 @@ function computeFontScale(scale: QuizTheme['fontScale']): number {
   return 1;
 }
 
-export function QuizThemeProvider({
-  theme,
-  className,
-  children,
-}: QuizThemeProviderProps) {
+export function QuizThemeProvider({ theme, className, children }: QuizThemeProviderProps) {
   // Best-effort runtime font loader for supported Google Fonts
   React.useEffect(() => {
     const font = findFontByStack(theme.fontFamily);
-    if (!font || !font.googleHref) return;
+    if (!font?.googleHref) return;
     const id = `aery-font-${font.key}`;
     if (document.getElementById(id)) return;
     const link = document.createElement('link');
@@ -71,8 +66,7 @@ export function QuizThemeProvider({
     ['--muted-foreground' as never]: `color-mix(in oklab, ${theme.textColor} 70%, ${theme.backgroundColor} 30%)`,
     ['--muted' as never]: mutedBackground,
     ['--primary' as never]: theme.primaryColor,
-    ['--primary-foreground' as never]:
-      theme.primaryForegroundColor ?? '#ffffff',
+    ['--primary-foreground' as never]: theme.primaryForegroundColor ?? '#ffffff',
     ['--secondary' as never]: mutedBackground,
     ['--secondary-foreground' as never]: theme.textColor,
     ['--card' as never]: 'color-mix(in oklab, var(--background), black 2%)',
@@ -102,10 +96,9 @@ export function QuizThemeProvider({
     ['--quiz-space-10' as never]: createSpacing(40),
     // Chat-specific subtle tokens (neutrals-forward)
     ['--chat-accent' as never]: theme.primaryColor,
-    ['--chat-accent-foreground' as never]:
-      theme.primaryForegroundColor ?? '#ffffff',
-    ['--chat-surface' as never]: `color-mix(in oklab, var(--background), black 4%)`,
-    ['--chat-surface-strong' as never]: `color-mix(in oklab, var(--background), black 6%)`,
+    ['--chat-accent-foreground' as never]: theme.primaryForegroundColor ?? '#ffffff',
+    ['--chat-surface' as never]: 'color-mix(in oklab, var(--background), black 4%)',
+    ['--chat-surface-strong' as never]: 'color-mix(in oklab, var(--background), black 6%)',
     ['--chat-ring' as never]: borderColor,
     ['--chat-timestamp' as never]: `color-mix(in oklab, ${theme.textColor} 50%, ${theme.backgroundColor} 50%)`,
     ['--chat-radius' as never]: radius,
@@ -120,9 +113,7 @@ export function QuizThemeProvider({
     ['--space-6' as never]: '24px',
   } as React.CSSProperties;
 
-  const wrapperClassName = className
-    ? `aery-quiz-theme ${className}`
-    : 'aery-quiz-theme';
+  const wrapperClassName = className ? `aery-quiz-theme ${className}` : 'aery-quiz-theme';
 
   return (
     <div className={wrapperClassName} style={style}>

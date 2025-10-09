@@ -5,7 +5,5 @@ export const getResearchPackById = internalQuery({
   args: {
     id: v.id('researchPacks'),
   },
-  handler: async (ctx, args) => {
-    return await ctx.db.get(args.id);
-  },
+  handler: async (ctx, args) => await ctx.db.get(args.id),
 });

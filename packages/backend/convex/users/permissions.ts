@@ -1,12 +1,8 @@
-import type { DataModel, Id } from '../_generated/dataModel';
-
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Node types available at runtime; build provides @types/node in repo
-declare const process: { env: Record<string, string | undefined> };
-
 import type { GenericActionCtx } from 'convex/server';
 import { api } from '../_generated/api';
+import type { DataModel, Id } from '../_generated/dataModel';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
+import { env } from '../lib/env';
 import {
   ensureBusinessProfileOwnedBy,
   ensureQuizEditChatOwnedBy,
@@ -17,9 +13,7 @@ import { requireAuth, type User } from './utils';
 type DbCtx = QueryCtx | MutationCtx;
 
 export function isAdmin(user: User): boolean {
-  const env = process.env.ADMIN_EMAILS ?? '';
-  const allowed = env
-    .split(',')
+  const allowed = env.ADMIN_EMAILS.split(',')
     .map((value: string) => value.trim().toLowerCase())
     .filter((value: string) => Boolean(value));
   return allowed.includes(user.email.toLowerCase());
@@ -33,10 +27,7 @@ export async function requireAdmin(ctx: QueryCtx): Promise<User> {
   return user;
 }
 
-export async function requireOwnerOrAdminForQuiz(
-  ctx: DbCtx,
-  quizId: Id<'quizzes'>
-) {
+export async function requireOwnerOrAdminForQuiz(ctx: DbCtx, quizId: Id<'quizzes'>) {
   const user = await requireAuth(ctx as QueryCtx);
   if (isAdmin(user)) {
     const quiz = await ctx.db.get(quizId);
@@ -56,17 +47,10 @@ export async function requireOwnerOrAdminForBusinessProfile(
     if (!profile) throw new Error('Business profile not found');
     return profile;
   }
-  return ensureBusinessProfileOwnedBy(
-    ctx,
-    businessProfileId,
-    user.workosUserId
-  );
+  return ensureBusinessProfileOwnedBy(ctx, businessProfileId, user.workosUserId);
 }
 
-export async function requireOwnerOrAdminForQuizEditChat(
-  ctx: DbCtx,
-  chatId: Id<'quizEditChats'>
-) {
+export async function requireOwnerOrAdminForQuizEditChat(ctx: DbCtx, chatId: Id<'quizEditChats'>) {
   const user = await requireAuth(ctx as QueryCtx);
   if (isAdmin(user)) {
     const chat = await ctx.db.get(chatId);
@@ -76,15 +60,10 @@ export async function requireOwnerOrAdminForQuizEditChat(
   return ensureQuizEditChatOwnedBy(ctx, chatId, user.workosUserId);
 }
 
-export async function getHttpUserOrNull(
-  ctx: GenericActionCtx<DataModel>
-): Promise<User | null> {
+export async function getHttpUserOrNull(ctx: GenericActionCtx<DataModel>): Promise<User | null> {
   try {
     // `me` throws if unauthenticated; catch and return null
-    const user = (await ctx.runQuery(
-      api.users.queries.me,
-      {}
-    )) as unknown as User;
+    const user = (await ctx.runQuery(api.users.queries.me, {})) as unknown as User;
     return user ?? null;
   } catch {
     return null;

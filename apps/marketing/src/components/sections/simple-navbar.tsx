@@ -12,10 +12,7 @@ export function SimpleNavbar() {
           <span className="text-primary text-sm font-semibold">Aery</span>
         </Link>
         <div className="flex items-center gap-3">
-          <Link
-            href="/"
-            className="text-muted-foreground hover:text-primary text-sm"
-          >
+          <Link href="/" className="text-muted-foreground hover:text-primary text-sm">
             Home
           </Link>
           <ThemeToggle />

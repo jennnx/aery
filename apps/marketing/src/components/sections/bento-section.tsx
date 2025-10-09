@@ -12,8 +12,8 @@ export function BentoSection() {
       className="relative flex w-full flex-col items-center justify-center px-5 md:px-10"
     >
       <div className="relative mx-5 border-x md:mx-10">
-        <div className="text-primary/5 absolute top-0 -left-4 h-full w-4 [background-image:repeating-linear-gradient(315deg,currentColor_0_1px,#0000_0_50%)] bg-[size:10px_10px] md:-left-14 md:w-14"></div>
-        <div className="text-primary/5 absolute top-0 -right-4 h-full w-4 [background-image:repeating-linear-gradient(315deg,currentColor_0_1px,#0000_0_50%)] bg-[size:10px_10px] md:-right-14 md:w-14"></div>
+        <div className="text-primary/5 absolute top-0 -left-4 h-full w-4 [background-image:repeating-linear-gradient(315deg,currentColor_0_1px,#0000_0_50%)] bg-[size:10px_10px] md:-left-14 md:w-14" />
+        <div className="text-primary/5 absolute top-0 -right-4 h-full w-4 [background-image:repeating-linear-gradient(315deg,currentColor_0_1px,#0000_0_50%)] bg-[size:10px_10px] md:-right-14 md:w-14" />
 
         <SectionHeader>
           <h2 className="pb-1 text-center text-3xl font-medium tracking-tighter text-balance md:text-4xl">
@@ -34,9 +34,7 @@ export function BentoSection() {
                 {item.content}
               </div>
               <div className="flex-1 flex-col gap-2 p-6">
-                <h3 className="text-lg font-semibold tracking-tighter">
-                  {item.title}
-                </h3>
+                <h3 className="text-lg font-semibold tracking-tighter">{item.title}</h3>
                 <p className="text-muted-foreground">{item.description}</p>
               </div>
             </div>

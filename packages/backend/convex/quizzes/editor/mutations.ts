@@ -33,20 +33,16 @@ export const createChat = mutation({
 
     await ctx.db.insert('messages', {
       ...createSystemMessage(systemPrompt),
-      chatId: chatId,
+      chatId,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
 
-    await ctx.scheduler.runAfter(
-      0,
-      internal.quizzes.editor.actions._internalGenerateChatSummary,
-      {
-        chatId: chatId,
-        prompt: args.prompt,
-        userId: user.workosUserId,
-      }
-    );
+    await ctx.scheduler.runAfter(0, internal.quizzes.editor.actions._internalGenerateChatSummary, {
+      chatId,
+      prompt: args.prompt,
+      userId: user.workosUserId,
+    });
 
     return { chatId };
   },
@@ -68,11 +64,7 @@ export const insertMessage = internalMutation({
   args: {
     chatId: v.id('quizEditChats'),
     message: v.object({
-      role: v.union(
-        v.literal('system'),
-        v.literal('user'),
-        v.literal('assistant')
-      ),
+      role: v.union(v.literal('system'), v.literal('user'), v.literal('assistant')),
       parts: v.array(v.any()),
     }),
   },

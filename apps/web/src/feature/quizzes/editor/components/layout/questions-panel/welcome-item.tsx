@@ -1,4 +1,4 @@
-import { Badge } from '@aery/ui/components/badge';
+import { Badge } from '@aery/ui/components/badge.tsx';
 import { motion } from '@aery/ui/lib/motion';
 import { Sparkles } from 'lucide-react';
 
@@ -31,32 +31,30 @@ export default function WelcomeItem({
     return (
       <motion.div
         className={`group relative mb-2 flex h-8 w-8 items-center justify-center rounded-md border ${
-          selected
-            ? 'border-blue-200 bg-blue-50'
-            : 'border-gray-200 bg-white hover:bg-gray-50'
+          selected ? 'border-blue-200 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50'
         } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
         role="button"
         tabIndex={0}
         aria-current={selected ? 'true' : undefined}
         title={welcomeConfig.enabled ? 'Welcome' : 'Welcome (disabled)'}
         onClick={() => {
-          if (!isBuild) {
-            onJumpToWelcome();
-          } else {
+          if (isBuild) {
             onSelectWelcome();
+          } else {
+            onJumpToWelcome();
           }
         }}
         onKeyDown={e => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            if (!isBuild) {
-              onJumpToWelcome();
-            } else {
+            if (isBuild) {
               onSelectWelcome();
+            } else {
+              onJumpToWelcome();
             }
           }
         }}
-        layout
+        layout={true}
         initial={{ opacity: 0, y: 8, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -76,23 +74,23 @@ export default function WelcomeItem({
       tabIndex={0}
       aria-current={selected ? 'true' : undefined}
       onClick={() => {
-        if (!isBuild) {
-          onJumpToWelcome();
-        } else {
+        if (isBuild) {
           onSelectWelcome();
+        } else {
+          onJumpToWelcome();
         }
       }}
       onKeyDown={e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          if (!isBuild) {
-            onJumpToWelcome();
-          } else {
+          if (isBuild) {
             onSelectWelcome();
+          } else {
+            onJumpToWelcome();
           }
         }
       }}
-      layout
+      layout={true}
       initial={{ opacity: 0, y: 8, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -102,9 +100,7 @@ export default function WelcomeItem({
         <motion.div
           layoutId="question-selected-highlight"
           className={`pointer-events-none absolute inset-0 z-0 rounded-lg border ${
-            welcomeConfig.enabled
-              ? 'border-blue-200 bg-blue-50'
-              : 'border-gray-200 bg-gray-50/80'
+            welcomeConfig.enabled ? 'border-blue-200 bg-blue-50' : 'border-gray-200 bg-gray-50/80'
           }`}
           transition={{
             type: 'spring',
@@ -121,11 +117,11 @@ export default function WelcomeItem({
           <Badge variant="outline" className="text-xs">
             {welcomeConfig.layout === 'split' ? 'Half page' : 'Full page'}
           </Badge>
-          {!welcomeConfig.enabled ? (
+          {welcomeConfig.enabled ? null : (
             <Badge variant="secondary" className="text-xs">
               Disabled
             </Badge>
-          ) : null}
+          )}
         </div>
         <p className={`truncate text-sm ${textMuted}`}>
           {welcomeConfig.enabled

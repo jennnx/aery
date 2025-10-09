@@ -1,10 +1,5 @@
 import { getClaims, useAuth } from '@workos-inc/authkit-react';
-import {
-  UserProfile,
-  UserSecurity,
-  UserSessions,
-  WorkOsWidgets,
-} from '@workos-inc/widgets';
+import { UserProfile, UserSecurity, UserSessions, WorkOsWidgets } from '@workos-inc/widgets';
 import { useEffect, useMemo, useState } from 'react';
 import SettingsSection from '@/feature/settings/components/settings-section';
 
@@ -55,11 +50,7 @@ export default function SettingsProfilePage() {
   }
 
   if (!sessionId) {
-    return (
-      <div className="text-destructive text-sm">
-        Unable to determine current session id.
-      </div>
-    );
+    return <div className="text-destructive text-sm">Unable to determine current session id.</div>;
   }
 
   return (
@@ -72,10 +63,7 @@ export default function SettingsProfilePage() {
           <UserProfile authToken={token} />
         </SettingsSection>
 
-        <SettingsSection
-          title="Security"
-          description="Change your password and manage MFA."
-        >
+        <SettingsSection title="Security" description="Change your password and manage MFA.">
           <UserSecurity authToken={token} />
         </SettingsSection>
 

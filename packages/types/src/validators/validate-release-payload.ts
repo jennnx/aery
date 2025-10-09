@@ -1,9 +1,7 @@
 import { QuizReleasePayloadSchema } from '../index';
 import { formatJsonPath } from './format-json-path';
 
-export type ReleaseValidationResult =
-  | { ok: true }
-  | { ok: false; errors: Array<string> };
+export type ReleaseValidationResult = { ok: true } | { ok: false; errors: Array<string> };
 
 /**
  * Publish-time Release validator
@@ -61,9 +59,7 @@ export type ReleaseValidationResult =
  * - packages/backend/convex/quizzes/validate.ts — backend-local wrapper
  * - validateSubmissionResult — submission result validator
  */
-export function validateReleasePayload(
-  payload: unknown
-): ReleaseValidationResult {
+export function validateReleasePayload(payload: unknown): ReleaseValidationResult {
   // First run structural validation
   const struct = QuizReleasePayloadSchema.safeParse(payload);
   if (!struct.success) {

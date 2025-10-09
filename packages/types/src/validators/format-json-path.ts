@@ -1,6 +1,4 @@
-export function formatJsonPath(
-  segments: ReadonlyArray<string | number>
-): string {
+export function formatJsonPath(segments: ReadonlyArray<string | number>): string {
   if (segments.length === 0) return '$';
   let path = '$';
   for (const segment of segments) {

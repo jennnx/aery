@@ -16,11 +16,7 @@ export const setActiveBusinessProfile = mutation({
 
     const user = await requireAuth(ctx);
 
-    await ensureBusinessProfileOwnedBy(
-      ctx,
-      businessProfileId,
-      user.workosUserId
-    );
+    await ensureBusinessProfileOwnedBy(ctx, businessProfileId, user.workosUserId);
 
     await ctx.db.patch(user.convexUserId, {
       activeBusinessProfileId: businessProfileId,
@@ -59,11 +55,7 @@ export const setBusinessProfileLogoURL = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    await ensureBusinessProfileOwnedBy(
-      ctx,
-      args.businessProfileId,
-      user.workosUserId
-    );
+    await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
 
     const { logoUrl } = args;
     try {
@@ -90,11 +82,7 @@ export const setBusinessProfileLogoId = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    await ensureBusinessProfileOwnedBy(
-      ctx,
-      args.businessProfileId,
-      user.workosUserId
-    );
+    await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
 
     await deleteCurrentProfileLogos(ctx, args.businessProfileId);
 
@@ -112,11 +100,7 @@ export const updateBusinessResearch = mutation({
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
 
-    await ensureBusinessProfileOwnedBy(
-      ctx,
-      args.businessProfileId,
-      user.workosUserId
-    );
+    await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
 
     await ctx.db.patch(args.businessProfileId, {
       research: args.research,
@@ -134,12 +118,7 @@ export const createBusinessProfile = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    const id = await _createBusinessProfile(
-      ctx,
-      user,
-      args.name,
-      args.websiteUrl
-    );
+    const id = await _createBusinessProfile(ctx, user, args.name, args.websiteUrl);
     return id;
   },
 });
@@ -262,24 +241,15 @@ export const startBusinessProfiling = mutation({
     if (!_allowed) throw new Error('Account limit exceeded');
 
     // If a job is already running for this user, no-op
-    const runningId = await ctx.runQuery(
-      api.businessProfiles.queries.getRunningProfilingJobId,
-      {}
-    );
+    const runningId = await ctx.runQuery(api.businessProfiles.queries.getRunningProfilingJobId, {});
     if (runningId) return null;
 
     if (args.businessProfileId) {
-      await ensureBusinessProfileOwnedBy(
-        ctx,
-        args.businessProfileId,
-        user.workosUserId
-      );
+      await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
     }
 
     if (args.overwriteExisting && !args.businessProfileId) {
-      throw new Error(
-        'businessProfileId is required when overwriteExisting is true'
-      );
+      throw new Error('businessProfileId is required when overwriteExisting is true');
     }
 
     const scheduledId = await ctx.scheduler.runAfter(
@@ -298,9 +268,7 @@ export const startBusinessProfiling = mutation({
     // Store scheduled id on user for fast lookup
     const me = await ctx.db
       .query('users')
-      .withIndex('by_workos_user_id', q =>
-        q.eq('workosUserId', user.workosUserId)
-      )
+      .withIndex('by_workos_user_id', q => q.eq('workosUserId', user.workosUserId))
       .first();
     if (me) {
       const arr = me.profilingJobIds ?? [];

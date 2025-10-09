@@ -1,5 +1,5 @@
 import type { UIMessage } from 'ai';
-import { type InputPolicyContext, type InputPolicyRule } from './types';
+import type { InputPolicyContext, InputPolicyRule } from './types';
 
 /**
  * A general-purpose input policy engine that runs a set of rules

@@ -1,10 +1,6 @@
 import { createAuthedChatTransport } from '@aery/ai';
 import type { EditorUIMessage } from '@aery/backend/types';
-import {
-  type UseChatHelpers,
-  type UseChatOptions,
-  useChat,
-} from '@ai-sdk/react';
+import { type UseChatHelpers, type UseChatOptions, useChat } from '@ai-sdk/react';
 import { useAuth } from '@workos-inc/authkit-react';
 import { useMemo } from 'react';
 
@@ -32,7 +28,7 @@ export function useEditorChat({
         path: '/editor/chat',
         getAccessToken,
       }),
-    [base, getAccessToken]
+    [getAccessToken]
   );
 
   const chat = useChat<EditorUIMessage>({

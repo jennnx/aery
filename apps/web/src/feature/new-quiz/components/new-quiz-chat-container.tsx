@@ -13,10 +13,10 @@ import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
-} from '@aery/ui/components/ai-elements/conversation';
-import { Loader } from '@aery/ui/components/loader';
-import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
-import { toast } from '@aery/ui/components/sonner';
+} from '@aery/ui/components/ai-elements/conversation.tsx';
+import { Loader } from '@aery/ui/components/loader.tsx';
+import type { PromptInputHandle } from '@aery/ui/components/prompt-input.tsx';
+import { toast } from '@aery/ui/components/sonner.tsx';
 import { useAction, useMutation } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -24,8 +24,8 @@ import { useAuthState } from '@/hooks/use-auth-state';
 import type { NewQuizIdeaMessage } from '../hooks/use-create-new-quiz-idea-chat';
 import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
 import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
-import { renderNewQuizMessage as renderNewQuizMessageUtil } from '../utils/render-new-quiz-message';
-import { NewQuizInput } from './new-quiz-input';
+import { renderNewQuizMessage as renderNewQuizMessageUtil } from '../utils/render-new-quiz-message.tsx';
+import { NewQuizInput } from './new-quiz-input.tsx';
 
 export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
@@ -42,10 +42,9 @@ export function NewQuizChatContainer() {
 
   const ideateQuizAction = useAction(api.quizIdeas.actions.ideateQuiz);
 
-  const { messages, sendMessage, addToolResult, status, ready } =
-    useNewQuizIdeaChat({
-      initialMessages: createNewQuizInitialMessages(),
-    });
+  const { messages, sendMessage, addToolResult, status, ready } = useNewQuizIdeaChat({
+    initialMessages: createNewQuizInitialMessages(),
+  });
 
   const resetInput = useCallback(() => setInputValue(''), []);
   useEffect(() => {
@@ -58,9 +57,10 @@ export function NewQuizChatContainer() {
     };
   }, []);
 
-  const currentMultipleChoiceTool = useMemo(() => {
-    return getCurrentMultipleChoiceTool(messages);
-  }, [messages]);
+  const currentMultipleChoiceTool = useMemo(
+    () => getCurrentMultipleChoiceTool(messages),
+    [messages]
+  );
 
   const startQuizCreation = useCallback(
     async (input: BeginCreationInput) => {
@@ -103,14 +103,7 @@ export function NewQuizChatContainer() {
 
     await sendMessage({ text: inputValue });
     resetInput();
-  }, [
-    messages,
-    inputValue,
-    sendMessage,
-    addToolResult,
-    resetInput,
-    currentMultipleChoiceTool,
-  ]);
+  }, [messages, inputValue, sendMessage, addToolResult, resetInput, currentMultipleChoiceTool]);
 
   /** Disable input via shared policies */
   const inputDisabled = useMemo(
@@ -121,10 +114,7 @@ export function NewQuizChatContainer() {
         {
           messages,
         },
-        [
-          ruleBlockInputWhenMultiChoiceDisallowsCustomInput,
-          ruleBlockInputWhenConfirmCreateVisible,
-        ]
+        [ruleBlockInputWhenMultiChoiceDisallowsCustomInput, ruleBlockInputWhenConfirmCreateVisible]
       ),
     [messages, ready, ideating]
   );
@@ -136,13 +126,7 @@ export function NewQuizChatContainer() {
   }, [inputDisabled]);
 
   const onChoiceSelect = useCallback(
-    ({
-      toolCallId,
-      optionLabel,
-    }: {
-      toolCallId: string;
-      optionLabel: string;
-    }) => {
+    ({ toolCallId, optionLabel }: { toolCallId: string; optionLabel: string }) => {
       addToolResult({
         tool: 'createMultipleChoiceMessageTool',
         toolCallId,
@@ -179,12 +163,8 @@ export function NewQuizChatContainer() {
 
   const onStartIdeation = useCallback(
     async (
-      toolCall: Parameters<
-        NonNullable<AssistantStartIdeationRenderOptions['onStartIdeation']>
-      >[0],
-      toolCallId: Parameters<
-        NonNullable<AssistantStartIdeationRenderOptions['onStartIdeation']>
-      >[1]
+      toolCall: Parameters<NonNullable<AssistantStartIdeationRenderOptions['onStartIdeation']>>[0],
+      toolCallId: Parameters<NonNullable<AssistantStartIdeationRenderOptions['onStartIdeation']>>[1]
     ) => {
       setIdeating(true);
       if (!activeBusinessProfileId) {
@@ -257,19 +237,15 @@ export function NewQuizChatContainer() {
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
         <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-16 sm:px-6 lg:px-8">
-          <>
-            {loadingDelayDone &&
-              messages.map(message => (
-                <div key={message.id}>{renderNewQuizMessage(message)}</div>
-              ))}
-            {(!loadingDelayDone || status === 'submitted') && (
-              <AssistantMessage
-                messageContentClassName="mt-1"
-                message={<Loader variant="loading-dots" text="Thinking" />}
-                assistantLogoSrc="/aery_logo.webp"
-              />
-            )}
-          </>
+          {loadingDelayDone &&
+            messages.map(message => <div key={message.id}>{renderNewQuizMessage(message)}</div>)}
+          {(!loadingDelayDone || status === 'submitted') && (
+            <AssistantMessage
+              messageContentClassName="mt-1"
+              message={<Loader variant="loading-dots" text="Thinking" />}
+              assistantLogoSrc="/aery_logo.webp"
+            />
+          )}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>

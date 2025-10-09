@@ -8,12 +8,24 @@ import { internalAction } from '../../_generated/server';
 import { ai } from '../../lib/ai';
 import { zAction } from '../../utils/zod';
 import {
+  buildQuestionPageContextFromDraft,
+  buildWelcomePageContextFromDraft,
+  composePageEditPrompt,
+  loadBusinessSummary,
+  loadQuizSummaryLite,
+  selectPageEditSystem,
+  selectPageEditUIBlock,
+} from './lib';
+import {
   buildFieldEditOverviewBlock,
   buildFieldEditTargetBlock,
+  buildQuizOutlineBlock,
   chatSummarySystemPrompt,
   fieldEditSystemPrompt,
 } from './prompts';
-import type { FieldEditQuestionContext } from './types';
+import { zPageEditPlanSchema } from './schema';
+import type { FieldEditQuestionContext, PageEditPlan } from './types';
+import { simulatePageEditPlan } from './validate';
 
 /**
  * Ensure user owns the chat before calling this action
@@ -53,6 +65,40 @@ export const _internalGenerateChatSummary = internalAction({
 // Field Chip (one-shot) suggestion action (non-streaming)
 // -------------------------------------------------------------
 
+function buildFieldEditBlocks(params: {
+  summary: {
+    title: string;
+    purpose: string;
+    questions: Array<{ index: number; prompt: string }>;
+  };
+  profileSummary?: string | null;
+  targetBlock: string;
+  instruction: string;
+}): { system: string; prompt: string } {
+  const system = fieldEditSystemPrompt();
+  const overviewBlock: string = buildFieldEditOverviewBlock({
+    title: params.summary.title,
+    purpose: params.summary.purpose,
+    questions: params.summary.questions.map(q => ({
+      index: q.index,
+      prompt: q.prompt,
+    })),
+  });
+  const businessBlock: string = params.profileSummary
+    ? `\n<business_summary>\n${params.profileSummary}\n</business_summary>`
+    : '';
+  const prompt: string = `
+${overviewBlock}
+${businessBlock}
+
+${params.targetBlock}
+
+<instruction>
+${params.instruction}
+</instruction>`;
+  return { system, prompt };
+}
+
 export const generateFieldEditSuggestion = zAction({
   args: z.object({
     businessProfileId: zid('businessProfiles'),
@@ -88,21 +134,8 @@ export const generateFieldEditSuggestion = zAction({
   handler: async (ctx, args) => {
     // Explicit auth read (in addition to guarded queries below)
     const me = await ctx.runQuery(api.users.queries.me, {});
-    // Load quiz overview (title, purpose, list of question prompts)
-    const summary: {
-      title: string;
-      purpose: string;
-      numQuestions: number;
-      questions: Array<{ index: number; prompt: string }>;
-    } = await ctx.runQuery(api.quizzes.queries.getQuizSummary, {
-      quizId: args.quizId,
-    });
-
-    // Business profile summary (optional)
-    const profile: { summary?: string } | null = await ctx.runQuery(
-      api.businessProfiles.queries.getBusinessProfileById,
-      { businessProfileId: args.businessProfileId }
-    );
+    const summary = await loadQuizSummaryLite(ctx as any, args.quizId);
+    const profileSummary = await loadBusinessSummary(ctx as any, args.businessProfileId);
 
     // Optionally load draft when question/option context is needed
     let questionContext: FieldEditQuestionContext = null;
@@ -137,21 +170,6 @@ export const generateFieldEditSuggestion = zAction({
       }
     }
 
-    const system = fieldEditSystemPrompt();
-
-    const overviewBlock: string = buildFieldEditOverviewBlock({
-      title: summary.title,
-      purpose: summary.purpose,
-      questions: summary.questions.map(q => ({
-        index: q.index,
-        prompt: q.prompt,
-      })),
-    });
-
-    const businessBlock: string = profile
-      ? `\n<business_summary>\n${profile.summary ?? ''}\n</business_summary>`
-      : '';
-
     const targetBlock: string = buildFieldEditTargetBlock({
       target:
         args.target.kind === 'welcome'
@@ -171,16 +189,12 @@ export const generateFieldEditSuggestion = zAction({
       currentValue: args.currentValue,
       questionContext,
     });
-
-    const prompt: string = `
-${overviewBlock}
-${businessBlock}
-
-${targetBlock}
-
-<instruction>
-${args.instruction}
-</instruction>`;
+    const { system, prompt } = buildFieldEditBlocks({
+      summary,
+      profileSummary,
+      targetBlock,
+      instruction: args.instruction,
+    });
 
     const valueSchema = z.object({ value: z.string().min(1) });
     const result = await generateObject({
@@ -198,9 +212,7 @@ ${args.instruction}
         } as OpenRouterProviderOptions,
       },
     });
-    const out: z.infer<typeof valueSchema> = result.object as z.infer<
-      typeof valueSchema
-    >;
+    const out: z.infer<typeof valueSchema> = result.object as z.infer<typeof valueSchema>;
     const value: string = (out.value ?? '').trim();
     const prev = (args.currentValue ?? '').trim();
     if (value.length === 0) {
@@ -221,3 +233,94 @@ ${args.instruction}
     return { ok: true as const, value };
   },
 });
+
+// -------------------------------------------------------------
+// Page-wide plan (one-shot) for question/welcome
+// -------------------------------------------------------------
+
+const generatePageEditPlan_ = zAction({
+  args: z.object({
+    businessProfileId: zid('businessProfiles'),
+    quizId: zid('quizzes'),
+    target: z.union([
+      z.object({ kind: z.literal('welcome') }),
+      z.object({ kind: z.literal('question'), questionId: z.string() }),
+    ]),
+    instruction: z.string(),
+  }),
+  returns: z.union([
+    z.object({ ok: z.literal(true), plan: z.custom<PageEditPlan>() }),
+    z.object({
+      ok: z.literal(false),
+      code: z.string(),
+      message: z.string().optional(),
+    }),
+  ]),
+  handler: async (ctx, args) => {
+    const me = await ctx.runQuery(api.users.queries.me, {});
+
+    const summary = await loadQuizSummaryLite(ctx as any, args.quizId);
+    const businessSummary = await loadBusinessSummary(ctx as any, args.businessProfileId);
+
+    const outlineBlock = buildQuizOutlineBlock({
+      questions: summary.questions,
+    });
+    const uiBlock = selectPageEditUIBlock(args.target.kind);
+
+    const pageContextBlock =
+      args.target.kind === 'question'
+        ? await buildQuestionPageContextFromDraft(
+            ctx as any,
+            args.quizId,
+            (args.target as { kind: 'question'; questionId: string }).questionId
+          )
+        : await buildWelcomePageContextFromDraft(ctx as any, args.quizId);
+
+    const system = selectPageEditSystem(args.target.kind);
+    const overviewBlock: string = buildFieldEditOverviewBlock({
+      title: summary.title,
+      purpose: summary.purpose,
+      questions: summary.questions.map(q => ({
+        index: q.index,
+        prompt: q.prompt,
+      })),
+    });
+    const businessBlock: string = businessSummary
+      ? `\n<business_summary>\n${businessSummary}\n</business_summary>`
+      : '';
+
+    const prompt: string = composePageEditPrompt({
+      overviewBlock,
+      outlineBlock,
+      uiBlock,
+      businessBlock,
+      pageContextBlock,
+      instruction: args.instruction,
+    });
+
+    // Tight schema for plan (imported)
+    const planSchema = zPageEditPlanSchema;
+    const result: { object: unknown } = await generateObject({
+      model: ai.defaultModel(),
+      system,
+      prompt,
+      schema: planSchema,
+      providerOptions: {
+        openrouter: {
+          user: me.workosUserId,
+          reasoning: { enabled: false, max_tokens: 0 },
+        } as OpenRouterProviderOptions,
+      },
+    });
+
+    const plan = result.object as PageEditPlan;
+    if (!plan || (typeof plan === 'object' && Object.keys(plan).length === 0)) {
+      return { ok: false as const, code: 'EMPTY', message: 'No plan returned' };
+    }
+    const sim = await simulatePageEditPlan(ctx as any, args.quizId, plan);
+    if (!sim.ok) return sim;
+    return { ok: true as const, plan: sim.normalizedPlan };
+  },
+});
+
+export const generatePageEditPlan = generatePageEditPlan_;

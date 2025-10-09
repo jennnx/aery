@@ -13,8 +13,7 @@ export const SUPPORTED_FONTS: Array<SupportedFont> = [
     label: 'Inter',
     cssStack:
       'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"',
-    googleHref:
-      'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+    googleHref: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
   },
   {
     key: 'source-sans-3',
@@ -37,22 +36,18 @@ export const SUPPORTED_FONTS: Array<SupportedFont> = [
     label: 'Nunito',
     cssStack:
       'Nunito, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"',
-    googleHref:
-      'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap',
+    googleHref: 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap',
   },
   {
     key: 'lora',
     label: 'Lora',
-    cssStack:
-      'Lora, ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
-    googleHref:
-      'https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap',
+    cssStack: 'Lora, ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+    googleHref: 'https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap',
   },
   {
     key: 'playfair-display',
     label: 'Playfair Display',
-    cssStack:
-      '"Playfair Display", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+    cssStack: '"Playfair Display", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
     googleHref:
       'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap',
   },
@@ -70,6 +65,6 @@ export function findFontByKey(key: string): SupportedFont | undefined {
 }
 
 export function findFontByStack(stack?: string): SupportedFont | undefined {
-  if (!stack) return undefined;
+  if (!stack) return;
   return SUPPORTED_FONTS.find(f => f.cssStack === stack);
 }

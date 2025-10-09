@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button';
+import { Button } from '@aery/ui/components/button.tsx';
 import { cn } from '@aery/ui/lib/utils';
 import { $createCodeNode, $isCodeNode, CodeNode } from '@lexical/code';
 import { LinkNode } from '@lexical/link';
@@ -32,14 +32,7 @@ import {
   SELECTION_CHANGE_COMMAND,
 } from 'lexical';
 import { Bold, Code, Code2, Italic, Underline } from 'lucide-react';
-import {
-  type ComponentType,
-  type ReactNode,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { type ComponentType, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 type ToolbarButtonProps = {
   onClick: () => void;
@@ -85,12 +78,7 @@ const THEME = {
   code: 'block rounded bg-slate-900 p-3 font-mono text-sm text-slate-100 overflow-x-auto',
 };
 
-function ToolbarButton({
-  onClick,
-  icon: Icon,
-  label,
-  active,
-}: ToolbarButtonProps) {
+function ToolbarButton({ onClick, icon: Icon, label, active }: ToolbarButtonProps) {
   return (
     <Button
       type="button"
@@ -117,28 +105,26 @@ function FormatToolbar() {
   const [isCodeBlock, setIsCodeBlock] = useState(false);
 
   useEffect(() => {
-    const unregisterUpdate = editor.registerUpdateListener(
-      ({ editorState }) => {
-        editorState.read(() => {
-          const selection = $getSelection();
-          if ($isRangeSelection(selection)) {
-            setIsBold(selection.hasFormat('bold'));
-            setIsItalic(selection.hasFormat('italic'));
-            setIsUnderline(selection.hasFormat('underline'));
-            setIsCodeInline(selection.hasFormat('code'));
+    const unregisterUpdate = editor.registerUpdateListener(({ editorState }) => {
+      editorState.read(() => {
+        const selection = $getSelection();
+        if ($isRangeSelection(selection)) {
+          setIsBold(selection.hasFormat('bold'));
+          setIsItalic(selection.hasFormat('italic'));
+          setIsUnderline(selection.hasFormat('underline'));
+          setIsCodeInline(selection.hasFormat('code'));
 
-            const top = selection.anchor.getNode().getTopLevelElementOrThrow();
-            setIsCodeBlock($isCodeNode(top));
-          } else {
-            setIsBold(false);
-            setIsItalic(false);
-            setIsUnderline(false);
-            setIsCodeInline(false);
-            setIsCodeBlock(false);
-          }
-        });
-      }
-    );
+          const top = selection.anchor.getNode().getTopLevelElementOrThrow();
+          setIsCodeBlock($isCodeNode(top));
+        } else {
+          setIsBold(false);
+          setIsItalic(false);
+          setIsUnderline(false);
+          setIsCodeInline(false);
+          setIsCodeBlock(false);
+        }
+      });
+    });
 
     const unregisterSelection = editor.registerCommand(
       SELECTION_CHANGE_COMMAND,
@@ -186,7 +172,7 @@ function FormatToolbar() {
         label="Underline (_)"
         active={isUnderline}
       />
-      <div className="mx-1 h-5 w-px bg-slate-200" aria-hidden />
+      <div className="mx-1 h-5 w-px bg-slate-200" aria-hidden={true} />
       <ToolbarButton
         onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'code')}
         icon={Code}
@@ -210,30 +196,24 @@ function FormatToolbar() {
   );
 }
 
-function CharacterLimitPlugin({
-  maxLength = Infinity,
-}: CharacterLimitPluginProps) {
+function CharacterLimitPlugin({ maxLength = Number.POSITIVE_INFINITY }: CharacterLimitPluginProps) {
   const [editor] = useLexicalComposerContext();
   const currentLengthRef = useRef(0);
 
   useEffect(() => {
-    const unregisterUpdate = editor.registerUpdateListener(
-      ({ editorState }) => {
-        editorState.read(() => {
-          const markdown = $convertToMarkdownString(TRANSFORMERS);
-          currentLengthRef.current = markdown.length;
-        });
-      }
-    );
+    const unregisterUpdate = editor.registerUpdateListener(({ editorState }) => {
+      editorState.read(() => {
+        const markdown = $convertToMarkdownString(TRANSFORMERS);
+        currentLengthRef.current = markdown.length;
+      });
+    });
 
-    const exceedsLimit = (incoming: number) =>
-      currentLengthRef.current + incoming > maxLength;
+    const exceedsLimit = (incoming: number) => currentLengthRef.current + incoming > maxLength;
 
     const unregisterTyping = editor.registerCommand(
       CONTROLLED_TEXT_INSERTION_COMMAND,
       (payload: string | InputEvent) => {
-        const text =
-          typeof payload === 'string' ? payload : (payload.data ?? '');
+        const text = typeof payload === 'string' ? payload : (payload.data ?? '');
         return exceedsLimit(text.length);
       },
       COMMAND_PRIORITY_HIGH
@@ -312,9 +292,7 @@ function OutboundMarkdownOnChange({
   return (
     <OnChangePlugin
       onChange={(editorState: EditorState) => {
-        const next = editorState.read(() =>
-          $convertToMarkdownString(TRANSFORMERS)
-        );
+        const next = editorState.read(() => $convertToMarkdownString(TRANSFORMERS));
         if (next !== latest.current) {
           latest.current = next;
           onChange(next);
@@ -341,31 +319,16 @@ export function MarkdownEditor({
       onError(error: Error) {
         throw error;
       },
-      nodes: [
-        HeadingNode,
-        QuoteNode,
-        ListNode,
-        ListItemNode,
-        CodeNode,
-        LinkNode,
-      ],
+      nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, CodeNode, LinkNode],
     }),
     [namespace]
   );
-  const placeholderElement =
-    placeholder === null || placeholder === undefined ? null : (
-      <>{placeholder}</>
-    );
+  const placeholderElement = placeholder === null || placeholder === undefined ? null : placeholder;
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
       <FormatToolbar />
-      <div
-        className={cn(
-          'rounded-lg border border-slate-200 bg-white shadow-sm',
-          className
-        )}
-      >
+      <div className={cn('rounded-lg border border-slate-200 bg-white shadow-sm', className)}>
         <RichTextPlugin
           contentEditable={
             <ContentEditable
@@ -374,7 +337,7 @@ export function MarkdownEditor({
                 contentClassName
               )}
               aria-label={ariaLabel}
-              spellCheck
+              spellCheck={true}
             />
           }
           placeholder={placeholderElement}
@@ -382,9 +345,7 @@ export function MarkdownEditor({
         />
         <HistoryPlugin />
         <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
-        {typeof maxLength === 'number' ? (
-          <CharacterLimitPlugin maxLength={maxLength} />
-        ) : null}
+        {typeof maxLength === 'number' ? <CharacterLimitPlugin maxLength={maxLength} /> : null}
         <OutboundMarkdownOnChange value={value} onChange={onChange} />
         <InboundMarkdownSync markdown={value} />
       </div>

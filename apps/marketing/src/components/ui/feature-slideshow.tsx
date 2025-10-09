@@ -1,8 +1,9 @@
 'use client';
 
 import * as Accordion from '@radix-ui/react-accordion';
+import type React from 'react';
 import type { ReactNode } from 'react';
-import React, { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import { motion, useInView } from '@/lib/motion';
 
 import { cn } from '@/lib/utils';
@@ -15,10 +16,7 @@ type AccordionItemProps = {
 const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
   ({ children, className, ...props }, forwardedRef) => (
     <Accordion.Item
-      className={cn(
-        'mt-px overflow-hidden focus-within:relative focus-within:z-10',
-        className
-      )}
+      className={cn('mt-px overflow-hidden focus-within:relative focus-within:z-10', className)}
       {...props}
       ref={forwardedRef}
     >
@@ -124,9 +122,7 @@ export const Feature = ({
         const cardRect = card.getBoundingClientRect();
         const carouselRect = carouselRef.current.getBoundingClientRect();
         const offset =
-          cardRect.left -
-          carouselRect.left -
-          (carouselRect.width - cardRect.width) / 2;
+          cardRect.left - carouselRect.left - (carouselRect.width - cardRect.width) / 2;
 
         carouselRef.current.scrollTo({
           left: carouselRef.current.scrollLeft + offset,
@@ -145,20 +141,18 @@ export const Feature = ({
     }, collapseDelay);
 
     return () => clearInterval(timer);
-  }, [collapseDelay, currentIndex, featureItems.length]);
+  }, [collapseDelay, featureItems.length]);
 
   useEffect(() => {
     const handleAutoScroll = () => {
-      const nextIndex =
-        (currentIndex !== undefined ? currentIndex + 1 : 0) %
-        featureItems.length;
+      const nextIndex = (currentIndex !== undefined ? currentIndex + 1 : 0) % featureItems.length;
       scrollToIndex(nextIndex);
     };
 
     const autoScrollTimer = setInterval(handleAutoScroll, collapseDelay);
 
     return () => clearInterval(autoScrollTimer);
-  }, [collapseDelay, currentIndex, featureItems.length]);
+  }, [collapseDelay, currentIndex, featureItems.length, scrollToIndex]);
 
   useEffect(() => {
     const carousel = carouselRef.current;
@@ -166,10 +160,7 @@ export const Feature = ({
       const handleScroll = () => {
         const scrollLeft = carousel.scrollLeft;
         const cardWidth = carousel.querySelector('.card')?.clientWidth || 0;
-        const newIndex = Math.min(
-          Math.floor(scrollLeft / cardWidth),
-          featureItems.length - 1
-        );
+        const newIndex = Math.min(Math.floor(scrollLeft / cardWidth), featureItems.length - 1);
         setCurrentIndex(newIndex);
       };
 
@@ -244,10 +235,10 @@ export const Feature = ({
           preload="auto"
           src={currentItem.video}
           className="aspect-auto h-full w-full rounded-lg object-cover"
-          autoPlay
-          loop
-          muted
-          playsInline // Better mobile support
+          autoPlay={true}
+          loop={true}
+          muted={true}
+          playsInline={true} // Better mobile support
         />
       );
     }
@@ -271,9 +262,7 @@ export const Feature = ({
               type="single"
               defaultValue={`item-${currentIndex}`}
               value={`item-${currentIndex}`}
-              onValueChange={value =>
-                setCurrentIndex(Number(value.split('-')[1]))
-              }
+              onValueChange={value => setCurrentIndex(Number(value.split('-')[1]))}
             >
               {featureItems.map((item, index) => (
                 <AccordionItem
@@ -291,14 +280,10 @@ export const Feature = ({
                       'data-[state=closed]:opacity-0 data-[state=open]:opacity-100',
                       'bg-neutral-300/50 dark:bg-neutral-300/30',
                       {
-                        'top-0 bottom-0 left-0 h-full w-0.5':
-                          linePosition === 'left',
-                        'top-0 right-0 bottom-0 h-full w-0.5':
-                          linePosition === 'right',
-                        'top-0 right-0 left-0 h-0.5 w-full':
-                          linePosition === 'top',
-                        'right-0 bottom-0 left-0 h-0.5 w-full':
-                          linePosition === 'bottom',
+                        'top-0 bottom-0 left-0 h-full w-0.5': linePosition === 'left',
+                        'top-0 right-0 bottom-0 h-full w-0.5': linePosition === 'right',
+                        'top-0 right-0 left-0 h-0.5 w-full': linePosition === 'top',
+                        'right-0 bottom-0 left-0 h-0.5 w-full': linePosition === 'bottom',
                       }
                     )}
                     data-state={currentIndex === index ? 'open' : 'closed'}
@@ -308,12 +293,8 @@ export const Feature = ({
                         'absolute transition-all ease-linear',
                         lineColor,
                         {
-                          'top-0 left-0 w-full': ['left', 'right'].includes(
-                            linePosition
-                          ),
-                          'top-0 left-0 h-full': ['top', 'bottom'].includes(
-                            linePosition
-                          ),
+                          'top-0 left-0 w-full': ['left', 'right'].includes(linePosition),
+                          'top-0 left-0 h-full': ['top', 'bottom'].includes(linePosition),
                         },
                         currentIndex === index
                           ? ['left', 'right'].includes(linePosition)
@@ -324,8 +305,7 @@ export const Feature = ({
                             : 'w-0'
                       )}
                       style={{
-                        transitionDuration:
-                          currentIndex === index ? `${collapseDelay}ms` : '0s',
+                        transitionDuration: currentIndex === index ? `${collapseDelay}ms` : '0s',
                       }}
                     />
                   </div>
@@ -340,9 +320,7 @@ export const Feature = ({
             </Accordion.Root>
           </div>
           <div
-            className={`col-span-5 h-[350px] min-h-[200px] w-auto lg:col-span-3 ${
-              ltr && 'md:order-1'
-            }`}
+            className={`col-span-5 h-[350px] min-h-[200px] w-auto lg:col-span-3 ${ltr && 'md:order-1'}`}
           >
             {renderMedia()}
           </div>
@@ -369,14 +347,10 @@ export const Feature = ({
                     'data-[state=closed]:opacity-0 data-[state=open]:opacity-100',
                     'bg-neutral-300/50 dark:bg-neutral-300/30',
                     {
-                      'top-0 bottom-0 left-0 h-full w-0.5':
-                        linePosition === 'left',
-                      'top-0 right-0 bottom-0 h-full w-0.5':
-                        linePosition === 'right',
-                      'top-0 right-0 left-0 h-0.5 w-full':
-                        linePosition === 'top',
-                      'right-0 bottom-0 left-0 h-0.5 w-full':
-                        linePosition === 'bottom',
+                      'top-0 bottom-0 left-0 h-full w-0.5': linePosition === 'left',
+                      'top-0 right-0 bottom-0 h-full w-0.5': linePosition === 'right',
+                      'top-0 right-0 left-0 h-0.5 w-full': linePosition === 'top',
+                      'right-0 bottom-0 left-0 h-0.5 w-full': linePosition === 'bottom',
                     }
                   )}
                   data-state={currentIndex === index ? 'open' : 'closed'}
@@ -386,12 +360,8 @@ export const Feature = ({
                       'absolute transition-all ease-linear',
                       lineColor,
                       {
-                        'top-0 left-0 w-full': ['left', 'right'].includes(
-                          linePosition
-                        ),
-                        'top-0 left-0 h-full': ['top', 'bottom'].includes(
-                          linePosition
-                        ),
+                        'top-0 left-0 w-full': ['left', 'right'].includes(linePosition),
+                        'top-0 left-0 h-full': ['top', 'bottom'].includes(linePosition),
                       },
                       currentIndex === index
                         ? ['left', 'right'].includes(linePosition)
@@ -402,8 +372,7 @@ export const Feature = ({
                           : 'w-0'
                     )}
                     style={{
-                      transitionDuration:
-                        currentIndex === index ? `${collapseDelay}ms` : '0s',
+                      transitionDuration: currentIndex === index ? `${collapseDelay}ms` : '0s',
                     }}
                   />
                 </div>

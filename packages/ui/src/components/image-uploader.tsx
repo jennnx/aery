@@ -12,9 +12,7 @@ import { cn } from '../lib/utils';
 type ErrorFormatter = (rejections: FileRejection[]) => string | null;
 
 export interface ImageUploaderRenderProps {
-  getRootProps: <T extends Record<string, unknown>>(
-    props?: T
-  ) => T & DropzoneRootProps;
+  getRootProps: <T extends Record<string, unknown>>(props?: T) => T & DropzoneRootProps;
   getInputProps: (props?: DropzoneInputProps) => DropzoneInputProps;
   isDragActive: boolean;
   openFileDialog: () => void;
@@ -142,8 +140,7 @@ export function ImageUploader({
 
   const displayUrl = previewUrl ?? remoteUrl ?? null;
   const showRemove = Boolean(onRemove) && Boolean(displayUrl);
-  const showBottomRemove =
-    showRemove && removeLabel !== null && removeLabel !== false;
+  const showBottomRemove = showRemove && removeLabel !== null && removeLabel !== false;
 
   const renderProps: ImageUploaderRenderProps = React.useMemo(
     () => ({
@@ -202,9 +199,7 @@ export function ImageUploader({
         {displayUrl ? (
           <img src={displayUrl} alt="" className="h-full w-full object-cover" />
         ) : dropLabel ? (
-          <div className="flex flex-col items-center gap-1 text-center">
-            {dropLabel}
-          </div>
+          <div className="flex flex-col items-center gap-1 text-center">{dropLabel}</div>
         ) : (
           placeholder
         )}
@@ -219,9 +214,7 @@ export function ImageUploader({
               'absolute top-2 right-2 hidden rounded-full bg-black/30 p-1 text-white shadow-sm transition group-hover:flex',
               'cursor-pointer hover:bg-black/70'
             )}
-            aria-label={
-              typeof removeLabel === 'string' ? removeLabel : 'Remove image'
-            }
+            aria-label={typeof removeLabel === 'string' ? removeLabel : 'Remove image'}
           >
             <X className="h-4 w-4" />
           </button>

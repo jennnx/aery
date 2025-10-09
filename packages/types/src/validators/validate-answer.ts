@@ -11,12 +11,7 @@ export type MultiAnswer = Array<
 export type LikertAnswer = number;
 export type TextAnswer = string;
 export type NumberAnswer = number;
-export type Answer =
-  | SingleAnswer
-  | MultiAnswer
-  | LikertAnswer
-  | TextAnswer
-  | NumberAnswer;
+export type Answer = SingleAnswer | MultiAnswer | LikertAnswer | TextAnswer | NumberAnswer;
 
 export type AnswerValidation = {
   valid: boolean;
@@ -78,10 +73,7 @@ export function isQuestionSkippable(q: Question): boolean {
   return false;
 }
 
-export function validateAnswerForQuestion(
-  q: Question,
-  answer: Answer | null
-): AnswerValidation {
+export function validateAnswerForQuestion(q: Question, answer: Answer | null): AnswerValidation {
   // Handle skip/null first
   if (answer === null) {
     if (isQuestionSkippable(q)) return { valid: true, normalized: null };
@@ -156,8 +148,7 @@ export function validateAnswerForQuestion(
       };
     }
     const normalizedValues: Array<
-      | { source: 'option'; optionId: string }
-      | { source: 'custom'; text: string }
+      { source: 'option'; optionId: string } | { source: 'custom'; text: string }
     > = [];
     for (const raw of parsedArray.data) {
       if (raw.source === 'option') {
@@ -218,8 +209,7 @@ export function validateAnswerForQuestion(
   }
 
   if (q.type === 'text') {
-    if (typeof answer !== 'string')
-      return { valid: false, normalized: null, error: 'Enter text' };
+    if (typeof answer !== 'string') return { valid: false, normalized: null, error: 'Enter text' };
     // Normalize empty (or whitespace-only) to null for optional questions
     const s = answer.trim();
     if (s.length === 0) {
@@ -262,8 +252,7 @@ export function validateAnswerForQuestion(
     if (maxValue !== undefined) NumberZ = NumberZ.max(maxValue);
     if (integer) NumberZ = NumberZ.int();
     const parsed = NumberZ.safeParse(answer);
-    if (!parsed.success)
-      return { valid: false, normalized: null, error: 'Enter a number' };
+    if (!parsed.success) return { valid: false, normalized: null, error: 'Enter a number' };
     return { valid: true, normalized: parsed.data };
   }
 

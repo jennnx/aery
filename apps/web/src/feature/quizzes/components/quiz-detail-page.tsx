@@ -10,18 +10,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@aery/ui/components/alert-dialog';
-import { Badge } from '@aery/ui/components/badge';
-import { Button } from '@aery/ui/components/button';
+} from '@aery/ui/components/alert-dialog.tsx';
+import { Badge } from '@aery/ui/components/badge.tsx';
+import { Button } from '@aery/ui/components/button.tsx';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card';
-import { Skeleton } from '@aery/ui/components/skeleton';
-import { toast } from '@aery/ui/components/sonner';
+} from '@aery/ui/components/card.tsx';
+import { Skeleton } from '@aery/ui/components/skeleton.tsx';
+import { toast } from '@aery/ui/components/sonner.tsx';
 import {
   Table,
   TableBody,
@@ -29,7 +29,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@aery/ui/components/table';
+} from '@aery/ui/components/table.tsx';
 import { cn } from '@aery/ui/lib/utils';
 import { useQuery } from 'convex/react';
 import {
@@ -85,10 +85,7 @@ export default function QuizDetailPage() {
   const rawQuizId = params.quizId;
   const quizId = rawQuizId as Id<'quizzes'> | undefined;
 
-  const quizMeta = useQuery(
-    api.quizzes.queries.getQuizMeta,
-    quizId ? { quizId } : 'skip'
-  );
+  const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, quizId ? { quizId } : 'skip');
 
   const isLoading = quizId ? quizMeta === undefined : false;
 
@@ -100,18 +97,9 @@ export default function QuizDetailPage() {
     const random = createSeededRandom(seed);
 
     const impressions = 1200 + Math.round(random() * 4800);
-    const starts = Math.max(
-      Math.round(impressions * (0.42 + random() * 0.18)),
-      1
-    );
-    const completions = Math.max(
-      Math.round(starts * (0.6 + random() * 0.25)),
-      1
-    );
-    const qualifiedLeads = Math.max(
-      Math.round(completions * (0.68 + random() * 0.18)),
-      1
-    );
+    const starts = Math.max(Math.round(impressions * (0.42 + random() * 0.18)), 1);
+    const completions = Math.max(Math.round(starts * (0.6 + random() * 0.25)), 1);
+    const qualifiedLeads = Math.max(Math.round(completions * (0.68 + random() * 0.18)), 1);
     const avgDurationSeconds = Math.round(180 + random() * 150);
 
     const stats: DerivedQuizInsights['stats'] = [
@@ -161,9 +149,7 @@ export default function QuizDetailPage() {
       trend,
       leads,
       status: quizMeta.activeReleaseId ? 'active' : 'draft',
-      previewUrl: quizMeta.slug
-        ? `https://quiz.tryaery.com/${quizMeta.slug}`
-        : null,
+      previewUrl: quizMeta.slug ? `https://quiz.tryaery.com/${quizMeta.slug}` : null,
     };
   }, [quizId, quizMeta]);
 
@@ -175,7 +161,7 @@ export default function QuizDetailPage() {
   }, []);
 
   if (!quizId) {
-    return <Navigate to="/quizzes" replace />;
+    return <Navigate to="/quizzes" replace={true} />;
   }
 
   if (isLoading) {
@@ -191,10 +177,7 @@ export default function QuizDetailPage() {
           </Card>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: 4 }).map((_, idx) => (
-              <Card
-                key={idx}
-                className="bg-background/60 border-border/60 border shadow-sm"
-              >
+              <Card key={idx} className="bg-background/60 border-border/60 border shadow-sm">
                 <CardContent className="space-y-3 pt-6">
                   <Skeleton className="h-4 w-24" />
                   <Skeleton className="h-8 w-20" />
@@ -226,18 +209,17 @@ export default function QuizDetailPage() {
     );
   }
 
-  if (!quizMeta || !derived) {
+  if (!(quizMeta && derived)) {
     return (
       <UniversalMainPadding className="py-8 pb-16">
         <Card className="bg-background/60 border-border/60 border p-10 text-center shadow-sm">
           <div className="space-y-4">
             <p className="text-lg font-semibold">Quiz not found</p>
             <p className="text-muted-foreground text-sm">
-              The quiz you’re looking for may have been removed or you no longer
-              have access.
+              The quiz you’re looking for may have been removed or you no longer have access.
             </p>
             <div>
-              <Button asChild>
+              <Button asChild={true}>
                 <Link to="/quizzes">Back to quizzes</Link>
               </Button>
             </div>
@@ -256,9 +238,7 @@ export default function QuizDetailPage() {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge
-                    variant={
-                      derived.status === 'active' ? 'secondary' : 'outline'
-                    }
+                    variant={derived.status === 'active' ? 'secondary' : 'outline'}
                     className={cn(
                       'flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium',
                       derived.status === 'active'
@@ -290,14 +270,14 @@ export default function QuizDetailPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
-                <Button variant="outline" size="sm" asChild>
+                <Button variant="outline" size="sm" asChild={true}>
                   <Link to={`/quiz/${quizId}/preview`}>Preview</Link>
                 </Button>
-                <Button size="sm" asChild>
+                <Button size="sm" asChild={true}>
                   <Link to={`/quiz/${quizId}/edit`}>Edit quiz</Link>
                 </Button>
                 <AlertDialog>
-                  <AlertDialogTrigger asChild>
+                  <AlertDialogTrigger asChild={true}>
                     <Button variant="destructive" size="sm">
                       Delete
                     </Button>
@@ -306,8 +286,8 @@ export default function QuizDetailPage() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete this quiz?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Removing a quiz will also disconnect any embeds and
-                        archive associated analytics.
+                        Removing a quiz will also disconnect any embeds and archive associated
+                        analytics.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -328,9 +308,7 @@ export default function QuizDetailPage() {
                 <CalendarDays className="size-4" />
                 <span>
                   Published slug:{' '}
-                  <span className="text-foreground font-medium">
-                    {quizMeta.slug}
-                  </span>
+                  <span className="text-foreground font-medium">{quizMeta.slug}</span>
                 </span>
               </div>
               <div className="inline-flex items-center gap-2">
@@ -338,9 +316,7 @@ export default function QuizDetailPage() {
                 <span>
                   Active release:{' '}
                   <span className="text-foreground font-medium">
-                    {quizMeta.activeReleaseId
-                      ? 'Live to capture leads'
-                      : 'Awaiting first publish'}
+                    {quizMeta.activeReleaseId ? 'Live to capture leads' : 'Awaiting first publish'}
                   </span>
                 </span>
               </div>
@@ -352,18 +328,13 @@ export default function QuizDetailPage() {
           {derived.stats.map(stat => {
             const isPositive = stat.change >= 0;
             return (
-              <Card
-                key={stat.label}
-                className="bg-background/60 border-border/60 border shadow-sm"
-              >
+              <Card key={stat.label} className="bg-background/60 border-border/60 border shadow-sm">
                 <CardContent className="space-y-4 pt-6">
                   <div className="text-muted-foreground flex items-center justify-between text-sm">
                     <span>{stat.label}</span>
                     <stat.icon className="text-foreground/70 size-4" />
                   </div>
-                  <div className="text-3xl font-semibold tracking-tight">
-                    {stat.value}
-                  </div>
+                  <div className="text-3xl font-semibold tracking-tight">{stat.value}</div>
                   <div className="flex items-center gap-2 text-xs">
                     <span
                       className={cn(
@@ -376,9 +347,7 @@ export default function QuizDetailPage() {
                       {isPositive ? '+' : ''}
                       {Math.abs(stat.change).toFixed(1)}%
                     </span>
-                    <span className="text-muted-foreground">
-                      vs previous period
-                    </span>
+                    <span className="text-muted-foreground">vs previous period</span>
                   </div>
                   <p className="text-muted-foreground text-xs">{stat.helper}</p>
                 </CardContent>
@@ -391,37 +360,18 @@ export default function QuizDetailPage() {
           <Card className="bg-background/60 border-border/60 border shadow-sm lg:col-span-3">
             <CardHeader className="pb-2">
               <CardTitle>Performance trend</CardTitle>
-              <CardDescription>
-                Completions over the last eight weeks
-              </CardDescription>
+              <CardDescription>Completions over the last eight weeks</CardDescription>
             </CardHeader>
             <CardContent className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={derived.trend}>
                   <defs>
-                    <linearGradient
-                      id="quiz-detail-gradient"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop
-                        offset="5%"
-                        stopColor="var(--color-chart-1)"
-                        stopOpacity={0.25}
-                      />
-                      <stop
-                        offset="95%"
-                        stopColor="var(--color-chart-1)"
-                        stopOpacity={0}
-                      />
+                    <linearGradient id="quiz-detail-gradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--color-chart-1)" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="var(--color-chart-1)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid
-                    stroke="var(--color-border)"
-                    strokeDasharray="4 4"
-                  />
+                  <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" />
                   <XAxis
                     dataKey="label"
                     tickLine={false}
@@ -446,7 +396,7 @@ export default function QuizDetailPage() {
                     }}
                     contentStyle={{
                       background: 'var(--color-card)',
-                      border: `1px solid var(--color-border)`,
+                      border: '1px solid var(--color-border)',
                       borderRadius: '0.75rem',
                       boxShadow: 'var(--shadow-md)',
                       color: 'var(--color-foreground)',
@@ -467,9 +417,7 @@ export default function QuizDetailPage() {
           <Card className="bg-background/60 border-border/60 border shadow-sm lg:col-span-2">
             <CardHeader className="pb-2">
               <CardTitle>Optimization insights</CardTitle>
-              <CardDescription>
-                Where your quiz is performing best
-              </CardDescription>
+              <CardDescription>Where your quiz is performing best</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5 pt-4">
               <InsightRow
@@ -494,9 +442,7 @@ export default function QuizDetailPage() {
         <Card className="bg-background/60 border-border/60 border shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle>Recent leads</CardTitle>
-            <CardDescription>
-              Latest submissions captured from this quiz
-            </CardDescription>
+            <CardDescription>Latest submissions captured from this quiz</CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
             <div className="overflow-x-auto">
@@ -519,15 +465,11 @@ export default function QuizDetailPage() {
                           <p className="text-foreground text-sm leading-tight font-medium">
                             {lead.name}
                           </p>
-                          <p className="text-muted-foreground text-xs">
-                            {lead.email}
-                          </p>
+                          <p className="text-muted-foreground text-xs">{lead.email}</p>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <span className="text-foreground/80 text-sm">
-                          {lead.company}
-                        </span>
+                        <span className="text-foreground/80 text-sm">{lead.company}</span>
                       </TableCell>
                       <TableCell>
                         <span className="bg-primary/10 text-primary rounded-full px-2 py-1 text-xs font-semibold">
@@ -535,9 +477,7 @@ export default function QuizDetailPage() {
                         </span>
                       </TableCell>
                       <TableCell>
-                        <span className="text-muted-foreground text-xs">
-                          {lead.source}
-                        </span>
+                        <span className="text-muted-foreground text-xs">{lead.source}</span>
                       </TableCell>
                       <TableCell>
                         <span className="text-muted-foreground text-xs">
@@ -568,15 +508,7 @@ export default function QuizDetailPage() {
   );
 }
 
-function InsightRow({
-  label,
-  value,
-  helper,
-}: {
-  label: string;
-  value: string;
-  helper: string;
-}) {
+function InsightRow({ label, value, helper }: { label: string; value: string; helper: string }) {
   return (
     <div className="space-y-1.5">
       <p className="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
@@ -640,8 +572,7 @@ function generateLeads(random: () => number, baseline: number): LeadRow[] {
     const company = pickRandom(companies, random) as string;
     const score = 65 + Math.round(random() * 35);
     const source = pickRandom(sources, random) as string;
-    const createdAt =
-      now - index * 1000 * 60 * (45 + Math.round(random() * 720));
+    const createdAt = now - index * 1000 * 60 * (45 + Math.round(random() * 720));
     const marketingConsent = random() > 0.22;
     const [companyRoot = company] = company.split(' ');
     const emailDomain = companyRoot.replace(/[^a-zA-Z]/g, '').toLowerCase();
@@ -660,10 +591,7 @@ function generateLeads(random: () => number, baseline: number): LeadRow[] {
 }
 
 function pickRandom<T>(items: readonly [T, ...T[]], random: () => number): T {
-  const index = Math.min(
-    items.length - 1,
-    Math.max(0, Math.floor(random() * items.length))
-  );
+  const index = Math.min(items.length - 1, Math.max(0, Math.floor(random() * items.length)));
   return items[index]!;
 }
 
@@ -679,10 +607,10 @@ function hashString(value: string) {
 function createSeededRandom(seed: number) {
   let state = seed || 1;
   return () => {
-    state = (state + 0x6d2b79f5) | 0;
+    state = (state + 0x6d_2b_79_f5) | 0;
     let t = Math.imul(state ^ (state >>> 15), 1 | state);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
   };
 }
 

@@ -1,10 +1,4 @@
-import {
-  tool,
-  type UIDataTypes,
-  type UIMessage,
-  type UIMessagePart,
-  type UITools,
-} from 'ai';
+import { tool, type UIDataTypes, type UIMessage, type UIMessagePart, type UITools } from 'ai';
 import type { ContentsOptions } from 'exa-js';
 import z from 'zod';
 import { createExaClient } from '../providers/exa';
@@ -19,7 +13,8 @@ export function createFetchTool(exaApiKey: string) {
   };
 
   return tool({
-    description: `Given a specific URL, fetch the contents of the page with high-precision. Can also return contents of subpages or linked pages if requested.`,
+    description:
+      'Given a specific URL, fetch the contents of the page with high-precision. Can also return contents of subpages or linked pages if requested.',
     inputSchema: z.object({
       url: z.string().describe('The URL to fetch the contents of.'),
       subpages: z
@@ -44,17 +39,12 @@ export function createFetchTool(exaApiKey: string) {
 }
 
 export const isFetchToolPart = (part: UIMessagePart<UIDataTypes, UITools>) =>
-  isCustomToolPart<'fetchTool', ReturnType<typeof createFetchTool>>(
-    part,
-    fetchToolName
-  );
+  isCustomToolPart<'fetchTool', ReturnType<typeof createFetchTool>>(part, fetchToolName);
 
-export const getCurrentFetchToolPart = <
-  Message extends UIMessage<unknown, UIDataTypes, UITools>,
->(
+export const getCurrentFetchToolPart = <Message extends UIMessage<unknown, UIDataTypes, UITools>>(
   messages: Message[]
 ) => {
   const lastAssistant = getLastAssistant(messages);
-  if (!lastAssistant) return undefined;
+  if (!lastAssistant) return;
   return lastAssistant.parts.find(isFetchToolPart);
 };

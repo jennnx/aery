@@ -35,9 +35,7 @@ export function FooterSection() {
           <div className="flex flex-col items-start justify-start gap-y-5 md:flex-row md:items-center md:justify-between lg:pl-10">
             {siteConfig.footerLinks.map((column, columnIndex) => (
               <ul key={columnIndex} className="flex flex-col gap-y-2">
-                <li className="text-primary mb-2 text-sm font-semibold">
-                  {column.title}
-                </li>
+                <li className="text-primary mb-2 text-sm font-semibold">{column.title}</li>
                 {column.links.map(link => (
                   <li
                     key={link.id}

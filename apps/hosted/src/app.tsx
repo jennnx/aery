@@ -4,9 +4,9 @@ import RuntimeQuiz from '@/pages/runtime-quiz';
 function App() {
   return (
     <Routes>
-      <Route index element={<Navigate to="/q/example" replace />} />
+      <Route index={true} element={<Navigate to="/q/example" replace={true} />} />
       <Route path="q/:slug" element={<RuntimeQuiz />} />
-      <Route path="*" element={<Navigate to="/q/example" replace />} />
+      <Route path="*" element={<Navigate to="/q/example" replace={true} />} />
     </Routes>
   );
 }

@@ -15,7 +15,6 @@
     "VITE_CONVEX_URL",
     "OPENAI_API_KEY",
     "STRIPE_SECRET_KEY",
-    "STRIPE_API_VERSION",
     "STRIPE_WEBHOOK_SECRET",
     "STRIPE_PRICE_LAUNCH_MONTH",
     "STRIPE_PRICE_LAUNCH_YEAR",
@@ -32,9 +31,6 @@
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**"]
-    },
-    "lint": {
-      "dependsOn": ["^lint"]
     },
     "check-types": {
       "dependsOn": ["^check-types"]

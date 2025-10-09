@@ -1,10 +1,7 @@
 import { v } from 'convex/values';
 import { internalQuery, query } from '../_generated/server';
 import { makeWorkOSUserId } from '../users/ids';
-import {
-  ensureBusinessProfileOwnedBy,
-  getOwnedBusinessProfileOrNull,
-} from '../users/ownership';
+import { ensureBusinessProfileOwnedBy, getOwnedBusinessProfileOrNull } from '../users/ownership';
 import { requireAuth } from '../users/utils';
 
 export const getBusinessProfiles = query({
@@ -48,9 +45,7 @@ export const getRunningProfilingJobId = query({
     const me = await requireAuth(ctx);
     const user = await ctx.db
       .query('users')
-      .withIndex('by_workos_user_id', q =>
-        q.eq('workosUserId', me.workosUserId)
-      )
+      .withIndex('by_workos_user_id', q => q.eq('workosUserId', me.workosUserId))
       .first();
     if (!user) return null;
 
@@ -74,11 +69,7 @@ export const getBusinessProfile = internalQuery({
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
 
-    return ensureBusinessProfileOwnedBy(
-      ctx,
-      args.businessProfileId,
-      user.workosUserId
-    );
+    return ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
   },
 });
 
@@ -90,11 +81,7 @@ export const _getBusinessProfileForUser = internalQuery({
     workosUserId: v.string(),
   },
   handler: async (ctx, args) =>
-    ensureBusinessProfileOwnedBy(
-      ctx,
-      args.businessProfileId,
-      makeWorkOSUserId(args.workosUserId)
-    ),
+    ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, makeWorkOSUserId(args.workosUserId)),
 });
 
 export const getActiveBusinessProfileSummary = query({

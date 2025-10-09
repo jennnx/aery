@@ -12,9 +12,7 @@ export type SliceStoreBase = {
   error?: string;
 };
 
-export type SliceSet<TState extends SliceStoreBase> = (
-  fn: (state: TState) => void
-) => void;
+export type SliceSet<TState extends SliceStoreBase> = (fn: (state: TState) => void) => void;
 
 export type SliceGet<TState extends SliceStoreBase> = () => TState;
 

@@ -16,15 +16,12 @@ const getAssistantTextPart = (part: UIMessagePart<never, UITools>) => {
 
 const hasFirstMetadata = (
   message: UIMessage<unknown, never, UITools>
-): message is UIMessage<{ first: boolean }, never, UITools> => {
-  return (
-    typeof message.metadata === 'object' &&
-    message.metadata !== null &&
-    'first' in message.metadata &&
-    typeof message.metadata.first === 'boolean' &&
-    message.metadata.first === true
-  );
-};
+): message is UIMessage<{ first: boolean }, never, UITools> =>
+  typeof message.metadata === 'object' &&
+  message.metadata !== null &&
+  'first' in message.metadata &&
+  typeof message.metadata.first === 'boolean' &&
+  message.metadata.first === true;
 
 export function renderAssistantTextPart<TOOLS extends UITools>(
   message: UIMessage<unknown, never, TOOLS>,

@@ -5,8 +5,8 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from '@aery/ui/components/breadcrumb';
-import { Button } from '@aery/ui/components/button';
+} from '@aery/ui/components/breadcrumb.tsx';
+import { Button } from '@aery/ui/components/button.tsx';
 import * as React from 'react';
 import { Link, type UIMatch, useMatches } from 'react-router';
 import { type BreadcrumbHandle, extractCrumbs } from '@/lib/breadcrumbs';
@@ -19,8 +19,8 @@ export default function AppBreadcrumb() {
 
   const renderLink = React.useCallback(
     (to: string, node: React.ReactNode) => (
-      <BreadcrumbLink asChild>
-        <Button variant="ghost" asChild>
+      <BreadcrumbLink asChild={true}>
+        <Button variant="ghost" asChild={true}>
           <Link to={to}>{node}</Link>
         </Button>
       </BreadcrumbLink>
@@ -48,11 +48,7 @@ export default function AppBreadcrumb() {
     return (
       <React.Fragment key={crumb.key}>
         <BreadcrumbItem className={className}>{content}</BreadcrumbItem>
-        {!isLast && (
-          <BreadcrumbSeparator
-            className={isFirst ? 'hidden md:block' : undefined}
-          />
-        )}
+        {!isLast && <BreadcrumbSeparator className={isFirst ? 'hidden md:block' : undefined} />}
       </React.Fragment>
     );
   }

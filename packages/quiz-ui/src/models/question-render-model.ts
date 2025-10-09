@@ -1,11 +1,6 @@
 import type { Question } from '@aery/types';
 
-export type QuestionRenderKind =
-  | 'single'
-  | 'multi'
-  | 'likert'
-  | 'text'
-  | 'number';
+export type QuestionRenderKind = 'single' | 'multi' | 'likert' | 'text' | 'number';
 
 export type QuestionRenderModel = {
   kind: QuestionRenderKind;
@@ -43,11 +38,7 @@ function buildSingle(
   const optionIds = new Set((question.options ?? []).map(o => o.id));
   let valueStr = '';
   let selectedOptionId: string | null = null;
-  if (
-    answer &&
-    typeof answer === 'object' &&
-    'source' in (answer as Record<string, unknown>)
-  ) {
+  if (answer && typeof answer === 'object' && 'source' in (answer as Record<string, unknown>)) {
     const a = answer as {
       source: 'option' | 'custom';
       optionId?: string;
@@ -94,11 +85,7 @@ function buildMulti(
   let hasCustom = false;
   if (Array.isArray(answer)) {
     for (const v of answer as Array<unknown>) {
-      if (
-        v &&
-        typeof v === 'object' &&
-        'source' in (v as Record<string, unknown>)
-      ) {
+      if (v && typeof v === 'object' && 'source' in (v as Record<string, unknown>)) {
         const entry = v as {
           source: 'option' | 'custom';
           optionId?: string;
@@ -108,10 +95,10 @@ function buildMulti(
           selected.add(entry.optionId);
         } else if (
           entry.source === 'custom' &&
-          typeof entry.text === 'string'
-        ) {
-          if (entry.text.trim().length > 0) hasCustom = true;
-        }
+          typeof entry.text === 'string' &&
+          entry.text.trim().length > 0
+        )
+          hasCustom = true;
       }
     }
   }
@@ -121,8 +108,7 @@ function buildMulti(
     selected: selected.has(o.id),
   }));
   const allowCustomInput = Boolean(question.allowCustomInput);
-  const canSubmit =
-    selected.size > 0 || (allowCustomInput && hasCustom) || allowSkip;
+  const canSubmit = selected.size > 0 || (allowCustomInput && hasCustom) || allowSkip;
   const input = {
     placeholder: allowCustomInput
       ? 'Or enter your own answer'
@@ -150,15 +136,10 @@ function buildLikert(
 ): QuestionRenderModel {
   const min = question.validation?.min ?? 1;
   const max = question.validation?.max ?? 5;
-  const valueStr =
-    typeof answer === 'number' || typeof answer === 'string'
-      ? String(answer)
-      : '';
+  const valueStr = typeof answer === 'number' || typeof answer === 'string' ? String(answer) : '';
   const trimmed = valueStr.trim();
   const n = Number(trimmed);
-  const canSubmit =
-    allowSkip ||
-    (trimmed.length > 0 && Number.isFinite(n) && n >= min && n <= max);
+  const canSubmit = allowSkip || (trimmed.length > 0 && Number.isFinite(n) && n >= min && n <= max);
   return {
     kind: 'likert',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
@@ -215,10 +196,7 @@ function buildNumber(
   disabled: boolean | undefined,
   preview: boolean | undefined
 ): QuestionRenderModel {
-  const value =
-    typeof answer === 'number' || typeof answer === 'string'
-      ? String(answer)
-      : '';
+  const value = typeof answer === 'number' || typeof answer === 'string' ? String(answer) : '';
   return {
     kind: 'number',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
@@ -247,12 +225,10 @@ export function buildQuestionRenderModel(args: {
   const { question, answer, allowSkip, disabled, preview } = args;
   if (question.type === 'single')
     return buildSingle(question, answer, allowSkip, disabled, preview);
-  if (question.type === 'multi')
-    return buildMulti(question, answer, allowSkip, disabled, preview);
+  if (question.type === 'multi') return buildMulti(question, answer, allowSkip, disabled, preview);
   if (question.type === 'likert')
     return buildLikert(question, answer, allowSkip, disabled, preview);
-  if (question.type === 'text')
-    return buildText(question, answer, allowSkip, disabled, preview);
+  if (question.type === 'text') return buildText(question, answer, allowSkip, disabled, preview);
   if (question.type === 'number')
     return buildNumber(question, answer, allowSkip, disabled, preview);
   return buildText(

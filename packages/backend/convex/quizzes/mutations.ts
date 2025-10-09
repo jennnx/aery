@@ -33,9 +33,7 @@ export const upsertDraft = zMutation({
       code: z.string(),
       message: z.string().optional(),
       errors: z.array(z.string()).optional(),
-      issues: z
-        .array(z.object({ path: z.string(), message: z.string() }))
-        .optional(),
+      issues: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
     }),
   ]),
   handler: async (ctx, args) => {
@@ -45,9 +43,7 @@ export const upsertDraft = zMutation({
     }
     const parsed = QuizDraftPayloadSchema.safeParse(args.payload);
     if (!parsed.success) {
-      const errors = parsed.error.issues.map(
-        i => `${i.path.join('.')}: ${i.message}`
-      );
+      const errors = parsed.error.issues.map(i => `${i.path.join('.')}: ${i.message}`);
       const issues = parsed.error.issues.map(i => ({
         path: i.path.join('.'),
         message: i.message,
@@ -144,7 +140,7 @@ export const createMinimalQuiz = zMutation({
     // Validate the draft shape with the shared schema
     const parsed = QuizDraftPayloadSchema.parse(minimalDraft);
     await ctx.db.insert('quizDrafts', {
-      quizId: quizId,
+      quizId,
       updatedAt: Date.now(),
       updatedBy: user.workosUserId,
       payload: parsed,
@@ -174,11 +170,7 @@ export const beginQuizCreation = mutation({
             text: v.string(),
             source: v.string(),
           }),
-          ideaSlot: v.union(
-            v.literal('best'),
-            v.literal('runner_up'),
-            v.literal('creative')
-          ),
+          ideaSlot: v.union(v.literal('best'), v.literal('runner_up'), v.literal('creative')),
           userRequests: v.optional(v.string()),
         }),
       }),
@@ -241,14 +233,11 @@ export const beginQuizCreation = mutation({
       });
     }
 
-    const quizId: Id<'quizzes'> = await ctx.runMutation(
-      api.quizzes.mutations.createMinimalQuiz,
-      {
-        businessProfileId,
-        title,
-        purpose,
-      }
-    );
+    const quizId: Id<'quizzes'> = await ctx.runMutation(api.quizzes.mutations.createMinimalQuiz, {
+      businessProfileId,
+      title,
+      purpose,
+    });
 
     // Schedule dummy generator with the unified prompt
     const scheduledId = (await ctx.scheduler.runAfter(
@@ -388,9 +377,7 @@ export const publishDraft = zMutation({
       code: z.string(),
       message: z.string().optional(),
       errors: z.array(z.string()).optional(),
-      issues: z
-        .array(z.object({ path: z.string(), message: z.string() }))
-        .optional(),
+      issues: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
     }),
   ]),
   handler: async (ctx, args) => {
@@ -418,15 +405,11 @@ export const publishDraft = zMutation({
      * *   2. They get the draft's `updatedAt` timestamp
      * *   3. They pass this timestamp to `publishDraft`
      */
-    if (
-      args.expectedUpdatedAt !== undefined &&
-      draft.updatedAt !== args.expectedUpdatedAt
-    ) {
+    if (args.expectedUpdatedAt !== undefined && draft.updatedAt !== args.expectedUpdatedAt) {
       return {
         ok: false as const,
         code: 'STALE_DRAFT',
-        message:
-          'Draft timestamp mismatch; please save/reload before publishing',
+        message: 'Draft timestamp mismatch; please save/reload before publishing',
       };
     }
     const payloadToPublish = draft.payload;

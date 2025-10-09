@@ -1,6 +1,6 @@
 import type { Question } from '@aery/types';
-import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field';
-import { Input } from '@aery/ui/components/input';
+import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field.tsx';
+import { Input } from '@aery/ui/components/input.tsx';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 
 export function TextQuestionEditor({
@@ -12,12 +12,9 @@ export function TextQuestionEditor({
   const setTextMaxLength = useQuizDraftStore(s => s.setTextMaxLength);
 
   return (
-    <FieldGroup className="grid grid-cols-2 gap-3">
+    <FieldGroup class="grid grid-cols-2 gap-3">
       <Field>
-        <FieldLabel
-          htmlFor={`text-min-${question.id}`}
-          className="text-sm font-medium"
-        >
+        <FieldLabel for={`text-min-${question.id}`} class="text-sm font-medium">
           Min length
         </FieldLabel>
         <Input
@@ -36,10 +33,7 @@ export function TextQuestionEditor({
         />
       </Field>
       <Field>
-        <FieldLabel
-          htmlFor={`text-max-${question.id}`}
-          className="text-sm font-medium"
-        >
+        <FieldLabel for={`text-max-${question.id}`} class="text-sm font-medium">
           Max length
         </FieldLabel>
         <Input

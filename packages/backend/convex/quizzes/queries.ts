@@ -243,9 +243,7 @@ export const getRunningQuizCreationJobId = query({
     const ids = (
       await ctx.db
         .query('users')
-        .withIndex('by_workos_user_id', q =>
-          q.eq('workosUserId', user.workosUserId)
-        )
+        .withIndex('by_workos_user_id', q => q.eq('workosUserId', user.workosUserId))
         .first()
     )?.quizCreationJobIds;
     const jobIds = ids ?? [];

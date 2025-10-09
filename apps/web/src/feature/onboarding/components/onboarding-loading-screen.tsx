@@ -1,12 +1,12 @@
-import { Button } from '@aery/ui/components/button';
-import { Card } from '@aery/ui/components/card';
+import { Button } from '@aery/ui/components/button.tsx';
+import { Card } from '@aery/ui/components/card.tsx';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@aery/ui/components/dialog';
+} from '@aery/ui/components/dialog.tsx';
 import { cn } from '@aery/ui/lib/utils';
 import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 import { MorphingText } from '@/components/splash/morphing-text';
@@ -51,10 +51,7 @@ export function OnboardingLoadingScreen({
         <SparklesText className="text-4xl font-semibold md:text-6xl">
           Creating something awesome…
         </SparklesText>
-        <MorphingText
-          className="text-muted-foreground text-lg"
-          texts={morphingTexts}
-        />
+        <MorphingText className="text-muted-foreground text-lg" texts={morphingTexts} />
 
         <div className="w-full max-w-xl space-y-4">
           <StatusCard
@@ -77,8 +74,8 @@ export function OnboardingLoadingScreen({
           <Card className="border-destructive/40 bg-destructive/10 text-destructive px-6 py-5 text-left shadow-sm">
             <p className="font-medium">We hit a snag.</p>
             <p className="mt-2 text-sm">
-              Something went wrong while preparing your onboarding quiz. Please
-              head back to the chat and try again.
+              Something went wrong while preparing your onboarding quiz. Please head back to the
+              chat and try again.
             </p>
             <div className="mt-4 flex justify-center">
               <Button variant="outline" onClick={onReturnToChat}>
@@ -94,20 +91,14 @@ export function OnboardingLoadingScreen({
           <DialogHeader>
             <DialogTitle>All set!</DialogTitle>
             <DialogDescription>
-              Your quiz is ready. Go try out your quiz or edit it to your
-              liking.
+              Your quiz is ready. Go try out your quiz or edit it to your liking.
             </DialogDescription>
           </DialogHeader>
           <div className="mt-6 flex flex-col gap-3">
             <Button size="lg" onClick={onSeeQuiz} disabled={!quizReady}>
               See my quiz
             </Button>
-            <Button
-              size="lg"
-              variant="secondary"
-              onClick={onEditQuiz}
-              disabled={!quizReady}
-            >
+            <Button size="lg" variant="secondary" onClick={onEditQuiz} disabled={!quizReady}>
               Edit my quiz
             </Button>
           </div>
@@ -125,13 +116,7 @@ type StatusCardProps = {
   idleCopy?: string;
 };
 
-function StatusCard({
-  label,
-  state,
-  completeCopy,
-  workingCopy,
-  idleCopy,
-}: StatusCardProps) {
+function StatusCard({ label, state, completeCopy, workingCopy, idleCopy }: StatusCardProps) {
   const icon =
     state === 'complete' ? (
       <CheckCircle2 className="h-5 w-5 text-emerald-500" />

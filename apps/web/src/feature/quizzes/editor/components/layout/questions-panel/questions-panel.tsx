@@ -1,11 +1,11 @@
 import type { Question } from '@aery/types';
-import { Card } from '@aery/ui/components/card';
+import { Card } from '@aery/ui/components/card.tsx';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip';
+} from '@aery/ui/components/tooltip.tsx';
 import { AnimatePresence } from '@aery/ui/lib/motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -59,10 +59,7 @@ export default function QuestionsPanel() {
   const questions: Array<Question> = useMemo(() => draft?.Q ?? [], [draft]);
   const welcomeConfig = useMemo(() => getWelcomeConfig(draft), [draft]);
 
-  type Item =
-    | { kind: 'welcome' }
-    | { kind: 'question'; question: Question }
-    | { kind: 'results' };
+  type Item = { kind: 'welcome' } | { kind: 'question'; question: Question } | { kind: 'results' };
   const items: Array<Item> = useMemo(() => {
     const arr: Array<Item> = [{ kind: 'welcome' }];
     const questionItems: Array<Item> = questions.map(question => ({
@@ -75,9 +72,7 @@ export default function QuestionsPanel() {
     return arr;
   }, [questions]);
 
-  const handleAdd = (
-    type: 'single' | 'multi' | 'likert' | 'text' | 'number'
-  ) => {
+  const handleAdd = (type: 'single' | 'multi' | 'likert' | 'text' | 'number') => {
     const id = addQuestion(type);
     if (id) selectQuestion(id);
   };
@@ -109,16 +104,13 @@ export default function QuestionsPanel() {
                     key="results"
                     isCollapsed={isCollapsed}
                     isResults={activeTab === 'results'}
-                    onSelectResults={() =>
-                      useEditorStore.getState().setActiveTab('results')
-                    }
+                    onSelectResults={() => useEditorStore.getState().setActiveTab('results')}
                   />
                 );
               }
               const question = item.question;
               const questionNumber =
-                items.slice(0, idx).filter(it => it.kind === 'question')
-                  .length + 1;
+                items.slice(0, idx).filter(it => it.kind === 'question').length + 1;
               return (
                 <QuestionItem
                   key={question.id}
@@ -137,21 +129,15 @@ export default function QuestionsPanel() {
         <div className="relative border-t border-gray-100 p-2">
           <div className="flex gap-1">
             <Tooltip delayDuration={300}>
-              <TooltipTrigger asChild>
+              <TooltipTrigger asChild={true}>
                 <button
                   type="button"
-                  aria-label={
-                    isCollapsed
-                      ? 'Expand questions panel'
-                      : 'Collapse questions panel'
-                  }
+                  aria-label={isCollapsed ? 'Expand questions panel' : 'Collapse questions panel'}
                   aria-pressed={isCollapsed}
                   onClick={handleToggle}
                   disabled={isWorkbenchOpen}
                   className={`border-input mx-auto rounded-md border px-1.5 ${
-                    isWorkbenchOpen
-                      ? 'cursor-not-allowed opacity-50'
-                      : 'hover:bg-accent'
+                    isWorkbenchOpen ? 'cursor-not-allowed opacity-50' : 'hover:bg-accent'
                   }`}
                 >
                   {isCollapsed ? (
@@ -161,18 +147,14 @@ export default function QuestionsPanel() {
                   )}
                 </button>
               </TooltipTrigger>
-              <TooltipContent
-                side="right"
-                className="border-border bg-muted border"
-              >
+              <TooltipContent side="right" className="border-border bg-muted border">
                 <div className="flex flex-col gap-1">
                   <kbd className="text-primary bg-transparent px-1.5 py-0.5 font-mono text-xs">
                     {getOS() === 'macOS' ? '⌘' : 'Ctrl'} + B
                   </kbd>
                   {isWorkbenchOpen && (
                     <p className="text-muted-foreground text-xs">
-                      The question list is minimized when the AI workbench is
-                      open
+                      The question list is minimized when the AI workbench is open
                     </p>
                   )}
                 </div>

@@ -5,11 +5,7 @@ import { CheckCircle, Loader2, Settings, XCircle } from 'lucide-react';
 
 export type ToolPart = {
   type: string;
-  state:
-    | 'input-streaming'
-    | 'input-available'
-    | 'output-available'
-    | 'output-error';
+  state: 'input-streaming' | 'input-available' | 'output-available' | 'output-error';
   input?: Record<string, unknown>;
   output?: Record<string, unknown>;
   toolCallId?: string;
@@ -22,12 +18,7 @@ export type ToolProps = {
 };
 
 const Tool = ({ toolPart, className }: ToolProps) => {
-  const {
-    state,
-    input: _input,
-    output: _output,
-    toolCallId: _toolCallId,
-  } = toolPart;
+  const { state, input: _input, output: _output, toolCallId: _toolCallId } = toolPart;
 
   const getStateIcon = () => {
     switch (state) {
@@ -117,17 +108,10 @@ const Tool = ({ toolPart, className }: ToolProps) => {
   };
 
   return (
-    <div
-      className={cn(
-        'border-muted-foreground/10 overflow-hidden rounded-lg border',
-        className
-      )}
-    >
+    <div className={cn('border-muted-foreground/10 overflow-hidden rounded-lg border', className)}>
       <div className="bg-background flex h-auto w-full items-center gap-2 px-4 py-2 font-normal">
         {getStateIcon()}
-        <span className="text-muted-foreground text-sm font-medium">
-          {toolPart.type}
-        </span>
+        <span className="text-muted-foreground text-sm font-medium">{toolPart.type}</span>
         {getStateBadge()}
       </div>
     </div>

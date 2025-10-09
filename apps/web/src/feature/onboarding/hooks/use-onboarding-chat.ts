@@ -1,8 +1,8 @@
 import {
-  confirmOnboardingQuizTool,
+  type confirmOnboardingQuizTool,
   createAuthedChatTransport,
-  saveCustomBusinessInformationTool,
-  startResearchSilentlyTool,
+  type saveCustomBusinessInformationTool,
+  type startResearchSilentlyTool,
   startResearchSilentlyToolName,
 } from '@aery/ai';
 import { api } from '@aery/backend/_generated/api';
@@ -10,11 +10,7 @@ import type { Id } from '@aery/backend/_generated/dataModel';
 import type { OnboardingToolSet } from '@aery/backend/types';
 import { useChat } from '@ai-sdk/react';
 import { useAuth } from '@workos-inc/authkit-react';
-import {
-  type InferUITool,
-  lastAssistantMessageIsCompleteWithToolCalls,
-  type UIMessage,
-} from 'ai';
+import { type InferUITool, lastAssistantMessageIsCompleteWithToolCalls, type UIMessage } from 'ai';
 import { useMutation } from 'convex/react';
 import { useMemo, useRef, useState } from 'react';
 
@@ -23,11 +19,7 @@ export type OnboardingChatMetadata = {
   hidden?: boolean;
 };
 
-export type OnboardingChatMessage = UIMessage<
-  OnboardingChatMetadata,
-  never,
-  OnboardingToolSet
->;
+export type OnboardingChatMessage = UIMessage<OnboardingChatMetadata, never, OnboardingToolSet>;
 
 const INITIAL_MESSAGES: OnboardingChatMessage[] = [
   {
@@ -52,20 +44,14 @@ type ConfirmPayload = {
   input: InferUITool<typeof confirmOnboardingQuizTool>['input'];
 };
 
-export function useOnboardingChat({
-  activeBusinessProfileId,
-}: UseOnboardingChatOptions) {
+export function useOnboardingChat({ activeBusinessProfileId }: UseOnboardingChatOptions) {
   const { getAccessToken, isLoading: authLoading } = useAuth();
 
   const base = import.meta.env?.VITE_CONVEX_REQUEST_URL as string | undefined;
   if (!base) throw new Error('VITE_CONVEX_REQUEST_URL is missing. Set it.');
 
-  const startBusinessProfiling = useMutation(
-    api.businessProfiles.mutations.startBusinessProfiling
-  );
-  const saveManualBusinessDetails = useMutation(
-    api.onboarding.mutations.saveManualBusinessDetails
-  );
+  const startBusinessProfiling = useMutation(api.businessProfiles.mutations.startBusinessProfiling);
+  const saveManualBusinessDetails = useMutation(api.onboarding.mutations.saveManualBusinessDetails);
 
   const [businessProfilingJobId, setBusinessProfilingJobId] =
     useState<Id<'_scheduled_functions'> | null>(null);
@@ -81,7 +67,7 @@ export function useOnboardingChat({
         path: '/onboarding/chat',
         getAccessToken,
       }),
-    [base, getAccessToken]
+    [getAccessToken]
   );
 
   const chat = useChat<OnboardingChatMessage>({
@@ -100,17 +86,15 @@ export function useOnboardingChat({
             output: {
               success: false,
               jobId: null,
-              error:
-                'Error starting research: No active business profile is available.',
+              error: 'Error starting research: No active business profile is available.',
             },
           });
           return;
         }
 
-        const { businessName, normalizedUrl, category, summary } =
-          toolCall.input as InferUITool<
-            typeof startResearchSilentlyTool
-          >['input'];
+        const { businessName, normalizedUrl, category, summary } = toolCall.input as InferUITool<
+          typeof startResearchSilentlyTool
+        >['input'];
 
         try {
           const scheduledId = await startBusinessProfiling({
@@ -132,9 +116,7 @@ export function useOnboardingChat({
             output: {
               success: Boolean(scheduledId),
               jobId: scheduledId ?? null,
-              error: scheduledId
-                ? null
-                : 'Business research is already running.',
+              error: scheduledId ? null : 'Business research is already running.',
             },
           });
         } catch (error) {
@@ -144,10 +126,7 @@ export function useOnboardingChat({
             output: {
               success: false,
               jobId: null,
-              error:
-                error instanceof Error
-                  ? error.message
-                  : 'Failed to start research',
+              error: error instanceof Error ? error.message : 'Failed to start research',
             },
           });
         }
@@ -168,15 +147,8 @@ export function useOnboardingChat({
           return;
         }
 
-        const {
-          businessName,
-          offering,
-          idealCustomer,
-          rawNotes,
-          messageToUser,
-        } = toolCall.input as InferUITool<
-          typeof saveCustomBusinessInformationTool
-        >['input'];
+        const { businessName, offering, idealCustomer, rawNotes, messageToUser } =
+          toolCall.input as InferUITool<typeof saveCustomBusinessInformationTool>['input'];
 
         try {
           const result = await saveManualBusinessDetails({
@@ -205,10 +177,7 @@ export function useOnboardingChat({
             output: {
               success: false,
               summary: null,
-              error:
-                error instanceof Error
-                  ? error.message
-                  : 'Failed to save business details',
+              error: error instanceof Error ? error.message : 'Failed to save business details',
             },
           });
         }
@@ -216,9 +185,7 @@ export function useOnboardingChat({
       }
 
       if (toolCall.toolName === 'confirmOnboardingQuiz') {
-        const input = toolCall.input as InferUITool<
-          typeof confirmOnboardingQuizTool
-        >['input'];
+        const input = toolCall.input as InferUITool<typeof confirmOnboardingQuizTool>['input'];
         confirmPayloadRef.current = {
           toolCallId: toolCall.toolCallId,
           input,

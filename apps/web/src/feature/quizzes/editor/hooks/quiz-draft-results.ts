@@ -5,19 +5,13 @@ import {
   DEFAULT_RESULTS_PROMPT,
   RESULT_PROMPT_MAX_LENGTH,
 } from '@aery/types';
-import type {
-  SliceSet,
-  SliceStoreBase,
-} from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import type { SliceSet, SliceStoreBase } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 
 export type ResultsSliceActions = {
   setResultsPrompt: (prompt: string) => void;
   resetResultsPrompt: () => void;
-  setResultsKnob: <K extends keyof ResultsKnobs>(
-    key: K,
-    value: ResultsKnobs[K]
-  ) => void;
+  setResultsKnob: <K extends keyof ResultsKnobs>(key: K, value: ResultsKnobs[K]) => void;
 };
 
 const normalizePrompt = (value: string): string => {

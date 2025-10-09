@@ -1,5 +1,5 @@
 import { api } from '@aery/backend/_generated/api';
-import { toast } from '@aery/ui/components/sonner';
+import { toast } from '@aery/ui/components/sonner.tsx';
 import { useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CreationSplash from '@/feature/quizzes/components/creation-splash';
@@ -9,8 +9,8 @@ import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
 import { useQuizPersistence } from '@/feature/quizzes/editor/hooks/use-quiz-persistence';
 import { useRegisterSaver } from '@/feature/quizzes/editor/hooks/use-register-saver';
-import EditorShell from './layout/editor-shell';
-import PublishDialog from './publish-dialog';
+import EditorShell from './layout/editor-shell.tsx';
+import PublishDialog from './publish-dialog.tsx';
 
 export default function QuizEditorPage() {
   const quizId = useQuizId();
@@ -18,8 +18,7 @@ export default function QuizEditorPage() {
     quizId,
   });
   const showSplash = Boolean(
-    creation &&
-      (creation.state === 'pending' || creation.state === 'inProgress')
+    creation && (creation.state === 'pending' || creation.state === 'inProgress')
   );
   const failed = Boolean(
     creation && (creation.state === 'failed' || creation.state === 'canceled')
@@ -57,15 +56,12 @@ export default function QuizEditorPage() {
 
   // Splash/Error UI gates
   const gate = useMemo(() => {
-    if (showSplash)
-      return <CreationSplash state={creation?.state ?? 'pending'} />;
+    if (showSplash) return <CreationSplash state={creation?.state ?? 'pending'} />;
     if (failed)
       return (
         <div className="flex min-h-screen items-center justify-center">
           <div className="text-center">
-            <div className="text-xl font-semibold">
-              We hit a snag preparing your quiz
-            </div>
+            <div className="text-xl font-semibold">We hit a snag preparing your quiz</div>
             <div className="text-muted-foreground mt-2 text-sm">
               Please try again from the new quiz flow.
             </div>
@@ -152,8 +148,8 @@ export default function QuizEditorPage() {
     const first = questions[0];
     const firstId = first ? first.id : null;
     if (!selectedId && firstId) selectQuestion(firstId);
-    else if (selectedId && !questions.some(q => q.id === selectedId))
-      if (firstId) selectQuestion(firstId);
+    else if (selectedId && !questions.some(q => q.id === selectedId) && firstId)
+      selectQuestion(firstId);
   }, [questions, selectedId, selectQuestion, selectedWelcome]);
 
   if (gate) return gate;
@@ -163,7 +159,7 @@ export default function QuizEditorPage() {
       <EditorShell
         onPublishClick={() => setPublishOpen(true)}
         publishDisabled={submitting || status === 'saving'}
-        isPublished={Boolean(quizMeta && quizMeta.activeReleaseId)}
+        isPublished={Boolean(quizMeta?.activeReleaseId)}
       />
       <PublishDialog
         open={publishOpen}

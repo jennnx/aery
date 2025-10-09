@@ -6,8 +6,6 @@ export type { QuizIdeasToolSet } from './quizIdeas/tools';
 import type { Doc } from './_generated/dataModel';
 
 export type PlanTier = NonNullable<Doc<'users'>['planTier']>;
-export type SubscriptionStatus = NonNullable<
-  Doc<'users'>['subscriptionStatus']
->;
+export type SubscriptionStatus = NonNullable<Doc<'users'>['subscriptionStatus']>;
 
 export type { EditorUIMessage } from './quizzes/editor/types';
