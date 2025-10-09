@@ -2,6 +2,14 @@ import type { UIMessage } from 'ai';
 
 export type EditorUIMessage = UIMessage<never, never, never>;
 
+// Context metadata sent with each message to scope the assistant's awareness
+export type EditorContextPayload = {
+  scope: 'current' | 'entire';
+  tab: 'build' | 'design' | 'results' | 'leads';
+  questionId?: string; // present when scope='current' and tab='build'|'design'
+  welcome?: boolean; // true when scope='current' and viewing welcome screen
+};
+
 export type FieldEditTarget =
   | { kind: 'welcome'; field: 'title' | 'subtitle' | 'ctaLabel' }
   | { kind: 'question'; questionId: string; field: 'prompt' | 'hintText' }

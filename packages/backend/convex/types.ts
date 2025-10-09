@@ -8,4 +8,8 @@ import type { Doc } from './_generated/dataModel';
 export type PlanTier = NonNullable<Doc<'users'>['planTier']>;
 export type SubscriptionStatus = NonNullable<Doc<'users'>['subscriptionStatus']>;
 
-export type { EditorUIMessage, PageEditPlan } from './quizzes/editor/types';
+export type {
+  EditorContextPayload,
+  EditorUIMessage,
+  PageEditPlan,
+} from './quizzes/editor/types';
