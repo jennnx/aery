@@ -563,15 +563,15 @@ For deterministic, pure functions, we use **Red-Green-Refactor**:
 
 ## Definition of Done
 
-- [ ] 1. Define `EditorContextPayload` type in backend and export to frontend
+- [x] 1. Define `EditorContextPayload` type in backend and export to frontend
   - [x] 1.1 Create discriminated union in `types.ts`
   - [x] 1.2 Export in `convex/types.ts`
 - [x] 2. Create `buildContext()` utility in frontend (DONE - needs tests)
-  - [ ] 2.1 Write failing tests for all scope combinations (RED)
-  - [ ] 2.2 Verify implementation passes tests (GREEN)
-  - [ ] 2.3 Refactor if needed while keeping tests green
-- [ ] 3. Add hash tracking fields to `quizEditChats` schema
-- [ ] 4. Update `workbench-chat.tsx` to pass context in message body
+  - [x] 2.1 Write failing tests for all scope combinations (RED)
+  - [x] 2.2 Verify implementation passes tests (GREEN)
+  - [x] 2.3 Refactor if needed while keeping tests green
+- [x] 3. Add hash tracking fields to `quizEditChats` schema
+- [x] 4. Update `workbench-chat.tsx` to pass context in message body
 - [ ] 5. Implement `handleContextInvalidation()` to detect and inject context updates (TDD)
   - [ ] 5.1 Write failing tests for hash comparison logic (RED)
   - [ ] 5.2 Implement hash comparison and diff detection (GREEN)

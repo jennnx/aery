@@ -3,12 +3,13 @@ import type { UIMessage } from 'ai';
 export type EditorUIMessage = UIMessage<never, never, never>;
 
 // Context metadata sent with each message to scope the assistant's awareness
-export type EditorContextPayload = {
-  scope: 'current' | 'entire';
-  tab: 'build' | 'design' | 'results' | 'leads';
-  questionId?: string; // present when scope='current' and tab='build'|'design'
-  welcome?: boolean; // true when scope='current' and viewing welcome screen
-};
+// Using discriminated union for type safety - impossible to pass invalid combinations
+export type EditorContextPayload =
+  | { scope: 'all' }
+  | { scope: 'question'; questionId: string }
+  | { scope: 'welcome' }
+  | { scope: 'results' }
+  | { scope: 'leads' };
 
 export type FieldEditTarget =
   | { kind: 'welcome'; field: 'title' | 'subtitle' | 'ctaLabel' }

@@ -6,7 +6,7 @@ import { httpAction } from '../../_generated/server';
 import { ai } from '../../lib/ai';
 import { getHttpUserOrNull } from '../../users/permissions';
 import { cors } from '../../utils/cors';
-import type { EditorUIMessage } from './types';
+import type { EditorContextPayload, EditorUIMessage } from './types';
 
 export const streamQuizEditorChat = httpAction(async (ctx, request) => {
   const user = await getHttpUserOrNull(ctx);
@@ -17,8 +17,13 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
   const body = (await request.json()) as {
     messages: EditorUIMessage[];
     chatId: Id<'quizEditChats'>;
+    context: EditorContextPayload;
   };
-  const { messages, chatId } = body;
+  const { messages, chatId, context } = body;
+
+  // TODO: Task #5 - Check for universal context changes and inject context updates
+  // await handleContextInvalidation(ctx, chatId, context);
+  void context; // Used in Task #5
 
   // save user message first
   const userMessage = messages.at(-1);

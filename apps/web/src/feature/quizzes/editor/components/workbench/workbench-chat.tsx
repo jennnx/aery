@@ -5,6 +5,7 @@ import { useAuthState } from '@/hooks/use-auth-state';
 import { useEditorChat } from '../../hooks/use-editor-chat';
 import { useQuizId } from '../../hooks/use-quiz-id';
 import { useWorkbenchStore } from '../../hooks/use-workbench-store';
+import { buildContext } from '../../lib/build-context';
 import { ChatConversation } from './chat-conversation';
 import { ChatInput } from './chat-input';
 
@@ -40,6 +41,9 @@ export function WorkbenchChat() {
     async (messageText: string) => {
       if (!(quizId && businessProfileId)) return;
 
+      // Build context payload to tell backend what scope/selection state we're in
+      const context = buildContext();
+
       // If no active chat, create one first, then send the message
       if (!currentChatId) {
         const { chatId } = await createChat({
@@ -48,13 +52,13 @@ export function WorkbenchChat() {
           businessProfileId,
         });
         setChatId(chatId);
-        // Immediately send the first message with the new chatId
-        await sendMessage({ text: messageText }, { body: { chatId } });
+        // Immediately send the first message with the new chatId and context
+        await sendMessage({ text: messageText }, { body: { chatId, context } });
         return;
       }
 
-      // Otherwise, send the message to the existing chat, including chatId
-      await sendMessage({ text: messageText }, { body: { chatId: currentChatId } });
+      // Otherwise, send the message to the existing chat, including chatId and context
+      await sendMessage({ text: messageText }, { body: { chatId: currentChatId, context } });
     },
     [quizId, businessProfileId, currentChatId, createChat, setChatId, sendMessage]
   );

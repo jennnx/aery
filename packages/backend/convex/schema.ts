@@ -231,6 +231,10 @@ export default defineSchema({
     totalTokenCount: v.number(),
     createdAt: v.number(),
     updatedAt: v.number(),
+    // Context tracking hashes for granular invalidation
+    lastBusinessSummaryHash: v.union(v.string(), v.null()),
+    lastQuizPurposeHash: v.union(v.string(), v.null()),
+    lastQuestionsOutlineHash: v.union(v.string(), v.null()),
   })
     .index('by_quiz', ['quizId'])
     .index('by_quiz_and_updated_at', ['quizId', 'updatedAt']),
