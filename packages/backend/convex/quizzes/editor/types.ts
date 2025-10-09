@@ -23,6 +23,7 @@ export type QuestionPlan = {
   hintText?: string | null;
   required?: boolean;
   allowCustomInput?: boolean;
+  optionsReplace?: string[];
   options?: Array<
     | { op: 'set'; index: number; label: string }
     | { op: 'insert'; index: number; label: string }

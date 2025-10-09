@@ -88,7 +88,7 @@ export const useQuizDraftStore = create<DraftStore>()(
 );
 
 // Dev-only: HMR persistence of store DATA to avoid state loss on save.
-if (import.meta.hot) {
+if (process.env.NODE_ENV !== 'production' && import.meta.hot?.data) {
   const saved = import.meta.hot.data.__quizDraftStoreData__;
   if (saved) {
     // Merge persisted data into fresh store while preserving latest actions.

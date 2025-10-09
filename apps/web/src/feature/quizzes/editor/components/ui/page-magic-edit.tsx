@@ -14,6 +14,7 @@ import { Wand2 } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useQuizDraftStore } from '../../hooks/use-quiz-draft-store';
+import { applyPageEditPlan } from '../../lib/apply-page-edit-plan';
 import { FieldEditPopoverContent } from './field-edit-popover-content';
 import { PagePlanPreview } from './page-plan-preview';
 
@@ -128,67 +129,8 @@ export function PageMagicEditButton({
     if (!plan) return;
     prevRef.current = currentValue;
 
-    // Apply question changes
-    if (plan.kind === 'question') {
-      const qid = plan.questionId as string;
-      const actions = useQuizDraftStore.getState();
-      const ch = plan.changes ?? {};
-      if (ch.type) actions.updateQuestionType(qid, ch.type);
-      if (typeof ch.prompt === 'string') actions.updatePrompt(qid, ch.prompt);
-      if (ch.hintText !== undefined) actions.setHintText(qid, ch.hintText ?? null);
-      if (Array.isArray(ch.options)) {
-        // Apply inserts/removes first to keep indices stable, then sets
-        ch.options
-          .filter((op: { op: string }) => op.op === 'insert')
-          .sort((a: { index: number }, b: { index: number }) => a.index - b.index)
-          .forEach((op: { op: string; label?: string; index: number }) => {
-            // For MVP insert by appending when index >= current length, otherwise
-            // append then swap labels into place via subsequent set operations.
-            actions.addOption(qid, op.label);
-          });
-        ch.options
-          .filter((op: { op: string }) => op.op === 'remove')
-          .sort((a: { index: number }, b: { index: number }) => b.index - a.index)
-          .forEach((op: { op: string; index: number }) => {
-            actions.removeOption(qid, op.index);
-          });
-        ch.options
-          .filter((op: { op: string }) => op.op === 'set')
-          .forEach((op: { op: string; index: number; label?: string }) => {
-            actions.updateOptionLabel(qid, op.index, op.label ?? '');
-          });
-      }
-      if (ch.multi) {
-        if (typeof ch.multi.minSelections === 'number')
-          actions.setMinSelections(qid, ch.multi.minSelections);
-        if (typeof ch.multi.maxSelections === 'number')
-          actions.setMaxSelections(qid, ch.multi.maxSelections);
-      }
-      if (ch.likert) {
-        if (typeof ch.likert.min === 'number') actions.setLikertMin(qid, ch.likert.min);
-        if (typeof ch.likert.max === 'number') actions.setLikertMax(qid, ch.likert.max);
-        if (typeof ch.likert.leftLabel === 'string')
-          actions.setLikertLeftLabel(qid, ch.likert.leftLabel);
-        if (typeof ch.likert.rightLabel === 'string')
-          actions.setLikertRightLabel(qid, ch.likert.rightLabel);
-      }
-      if (ch.text) {
-        if (typeof ch.text.minLength === 'number') actions.setTextMinLength(qid, ch.text.minLength);
-        if (typeof ch.text.maxLength === 'number') actions.setTextMaxLength(qid, ch.text.maxLength);
-      }
-      if (ch.number) {
-        if (typeof ch.number.minValue === 'number')
-          actions.setNumberMinValue(qid, ch.number.minValue);
-        if (typeof ch.number.maxValue === 'number')
-          actions.setNumberMaxValue(qid, ch.number.maxValue);
-        if (typeof ch.number.integer === 'boolean')
-          actions.setNumberInteger(qid, ch.number.integer);
-      }
-    }
-
-    if (plan.kind === 'welcome') {
-      // TODO: implement when welcome editor wiring is present in the UI
-    }
+    // Apply the plan using our utility function
+    applyPageEditPlan(plan);
 
     setSuggestion(null);
     setPlan(null);

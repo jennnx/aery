@@ -314,6 +314,7 @@ const generatePageEditPlan_ = zAction({
     });
 
     const plan = result.object as PageEditPlan;
+
     if (!plan || (typeof plan === 'object' && Object.keys(plan).length === 0)) {
       return { ok: false as const, code: 'EMPTY', message: 'No plan returned' };
     }

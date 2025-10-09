@@ -526,6 +526,18 @@ export const QuizDraftPayloadSchema = z.object({
 
 export type QuizDraftPayload = z.infer<typeof QuizDraftPayloadSchema>;
 
+/**
+ * Create a minimal QuizDraftPayload with default values.
+ * Useful for tests and initialization of new quizzes.
+ */
+export const createDefaultQuizDraft = (): QuizDraftPayload => ({
+  Q: [],
+  C: {
+    theme: DEFAULT_QUIZ_THEME,
+  },
+  results: createDefaultResultsDraft(),
+});
+
 export const QuizReleasePayloadSchema = z
   .object({
     // Q — ordered questions; must be non-empty for a Release

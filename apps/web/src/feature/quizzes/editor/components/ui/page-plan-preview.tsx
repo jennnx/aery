@@ -54,7 +54,51 @@ export function PagePlanPreview({
         </section>
       );
     }
-    if (Array.isArray(ch.options) && ch.options.length > 0) {
+    // Handle optionsReplace (full replacement of all options)
+    if (Array.isArray(ch.optionsReplace) && ch.optionsReplace.length > 0) {
+      const currentOptions = c.options ?? [];
+      list.push(
+        <section key="options-replace" className="rounded-md border p-2">
+          <div className="text-xs font-medium text-muted-foreground mb-2">Replace All Options</div>
+          <div className="grid gap-2">
+            {/* Current options */}
+            <div className="bg-muted/30 rounded-md border p-2 text-sm">
+              <div className="text-muted-foreground mb-1 text-[11px]">Current</div>
+              <div className="space-y-1">
+                {currentOptions.length > 0 ? (
+                  currentOptions.map(opt => (
+                    <div
+                      key={`current-${opt.index}`}
+                      className="rounded bg-red-50 px-2 py-1 text-xs"
+                    >
+                      {opt.index + 1}. {opt.label}
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-xs text-muted-foreground italic">—</div>
+                )}
+              </div>
+            </div>
+            {/* Suggested options */}
+            <div className="bg-background rounded-md border p-2 text-sm">
+              <div className="text-muted-foreground mb-1 text-[11px]">Suggestion</div>
+              <div className="space-y-1">
+                {ch.optionsReplace.map((label: string, idx: number) => (
+                  <div
+                    key={`suggestion-${label}`}
+                    className="rounded bg-green-50 px-2 py-1 text-xs"
+                  >
+                    {idx + 1}. {label}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+    // Handle granular options operations (set/insert/remove)
+    else if (Array.isArray(ch.options) && ch.options.length > 0) {
       const rows: Array<React.ReactElement> = [];
       ch.options.forEach((op: { op: string; index: number; label?: string }) => {
         if (op.op === 'set') {

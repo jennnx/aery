@@ -1,6 +1,5 @@
 import {
-  createDefaultResultsDraft,
-  DEFAULT_QUIZ_THEME,
+  createDefaultQuizDraft,
   QuizDraftPayloadSchema,
   validateReleasePayload,
 } from '@aery/types';
@@ -129,16 +128,8 @@ export const createMinimalQuiz = zMutation({
       creationJobId: null,
     });
 
-    const minimalDraft = {
-      Q: [],
-      C: {
-        theme: DEFAULT_QUIZ_THEME,
-      },
-      results: createDefaultResultsDraft(),
-    } as const;
-
     // Validate the draft shape with the shared schema
-    const parsed = QuizDraftPayloadSchema.parse(minimalDraft);
+    const parsed = QuizDraftPayloadSchema.parse(createDefaultQuizDraft());
     await ctx.db.insert('quizDrafts', {
       quizId,
       updatedAt: Date.now(),
@@ -278,11 +269,7 @@ export const finalizeQuizGeneration = internalMutation({
       .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
       .unique();
 
-    const basePayload = draft?.payload ?? {
-      Q: [],
-      C: { theme: DEFAULT_QUIZ_THEME },
-      results: createDefaultResultsDraft(),
-    };
+    const basePayload = draft?.payload ?? createDefaultQuizDraft();
 
     const inputQuestions = Array.isArray(args.questions) ? args.questions : [];
     const nextPayload = { ...basePayload, Q: inputQuestions };
