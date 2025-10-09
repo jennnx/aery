@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import type { JSX } from 'react';
 
 type FieldOptionButtonProps = {

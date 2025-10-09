@@ -1,20 +1,21 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { Button } from '@aery/ui/components/button.tsx';
-import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover.tsx';
+import type { PageEditPlan } from '@aery/backend/types';
+import { Button } from '@aery/ui/components/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip.tsx';
+} from '@aery/ui/components/tooltip';
 import { useAction } from 'convex/react';
 import { Wand2 } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useQuizDraftStore } from '../../hooks/use-quiz-draft-store';
-import { FieldEditPopoverContent } from './field-edit-popover-content.tsx';
-import { PagePlanPreview } from './page-plan-preview.tsx';
+import { FieldEditPopoverContent } from './field-edit-popover-content';
+import { PagePlanPreview } from './page-plan-preview';
 
 interface PageMagicEditButtonProps {
   label: string;
@@ -35,7 +36,7 @@ export function PageMagicEditButton({
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [suggestion, setSuggestion] = useState<string | null>(null);
-  const [plan, setPlan] = useState<any | null>(null);
+  const [plan, setPlan] = useState<PageEditPlan | null>(null);
   const [instruction, setInstruction] = useState('');
   const prevRef = useRef<string | null>(null);
 
@@ -46,17 +47,16 @@ export function PageMagicEditButton({
   // Build current context for preview from store
   const draft = useQuizDraftStore(s => s.draft);
   const currentForPreview = useMemo(() => {
-    const q = Array.isArray(draft?.Q)
-      ? (draft?.Q as Array<any>).find(x => x?.id === questionId)
-      : undefined;
+    const q = Array.isArray(draft?.Q) ? draft.Q.find(x => x?.id === questionId) : undefined;
     if (!q) return {};
-    const options = Array.isArray(q.options)
-      ? q.options.map((o: { label?: string }, i: number) => ({
-        index: i,
-        label: o?.label ?? '',
-      }))
-      : undefined;
-    const base: any = {
+    const options =
+      (q.type === 'single' || q.type === 'multi') && Array.isArray(q.options)
+        ? q.options.map((o: { label: string }, i: number) => ({
+            index: i,
+            label: o?.label ?? '',
+          }))
+        : undefined;
+    const base: Record<string, unknown> = {
       type: q.type,
       prompt: q.prompt ?? undefined,
       hintText: q.hintText ?? undefined,
@@ -136,31 +136,27 @@ export function PageMagicEditButton({
       if (ch.type) actions.updateQuestionType(qid, ch.type);
       if (typeof ch.prompt === 'string') actions.updatePrompt(qid, ch.prompt);
       if (ch.hintText !== undefined) actions.setHintText(qid, ch.hintText ?? null);
-      if (Array.isArray(ch.optionsReplace) && ch.optionsReplace.length > 0) {
-        // Replace the entire options list: remove all then add in order
-        const actions = useQuizDraftStore.getState();
-        const existing = Array.isArray(draft?.Q)
-          ? ((draft?.Q as Array<any>).find(x => x?.id === qid)?.options ?? [])
-          : [];
-        for (let i = existing.length - 1; i >= 0; i--) actions.removeOption(qid, i);
-        (ch.optionsReplace as string[]).forEach((label: string) => actions.addOption(qid, label));
-      } else if (Array.isArray(ch.options)) {
+      if (Array.isArray(ch.options)) {
         // Apply inserts/removes first to keep indices stable, then sets
         ch.options
-          .filter((op: any) => op.op === 'insert')
-          .sort((a: any, b: any) => a.index - b.index)
-          .forEach((op: any) => {
+          .filter((op: { op: string }) => op.op === 'insert')
+          .sort((a: { index: number }, b: { index: number }) => a.index - b.index)
+          .forEach((op: { op: string; label?: string; index: number }) => {
             // For MVP insert by appending when index >= current length, otherwise
             // append then swap labels into place via subsequent set operations.
             actions.addOption(qid, op.label);
           });
         ch.options
-          .filter((op: any) => op.op === 'remove')
-          .sort((a: any, b: any) => b.index - a.index)
-          .forEach((op: any) => actions.removeOption(qid, op.index));
+          .filter((op: { op: string }) => op.op === 'remove')
+          .sort((a: { index: number }, b: { index: number }) => b.index - a.index)
+          .forEach((op: { op: string; index: number }) => {
+            actions.removeOption(qid, op.index);
+          });
         ch.options
-          .filter((op: any) => op.op === 'set')
-          .forEach((op: any) => actions.updateOptionLabel(qid, op.index, op.label));
+          .filter((op: { op: string }) => op.op === 'set')
+          .forEach((op: { op: string; index: number; label?: string }) => {
+            actions.updateOptionLabel(qid, op.index, op.label ?? '');
+          });
       }
       if (ch.multi) {
         if (typeof ch.multi.minSelections === 'number')
@@ -198,7 +194,7 @@ export function PageMagicEditButton({
     setPlan(null);
     setOpen(false);
     toast.success('Applied');
-  }, [plan, currentValue, draft?.Q]);
+  }, [plan, currentValue]);
 
   const handleReject = useCallback(() => {
     setSuggestion(null);

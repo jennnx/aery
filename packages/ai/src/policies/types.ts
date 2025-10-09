@@ -1,10 +1,8 @@
-// Intentionally allow any types for ui message generic, to match the AI SDK types
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import type { UIMessage } from 'ai';
+import type { UIDataTypes, UIMessage } from 'ai';
 
 export type ExtractTools<Message extends UIMessage> = Message extends UIMessage<
-  any,
-  any,
+  unknown,
+  UIDataTypes,
   infer TOOLS
 >
   ? TOOLS

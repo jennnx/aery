@@ -1,5 +1,5 @@
-import { Button } from '@aery/ui/components/button.tsx';
-import { ImageUploader } from '@aery/ui/components/image-uploader.tsx';
+import { Button } from '@aery/ui/components/button';
+import { ImageUploader } from '@aery/ui/components/image-uploader';
 import { useCallback } from 'react';
 
 type ScreenshotUploaderProps = {

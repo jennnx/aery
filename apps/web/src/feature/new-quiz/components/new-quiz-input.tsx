@@ -1,11 +1,11 @@
-import { Button } from '@aery/ui/components/button.tsx';
-import type { PromptInputHandle } from '@aery/ui/components/prompt-input.tsx';
+import { Button } from '@aery/ui/components/button';
+import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import {
   PromptInput,
   PromptInputAction,
   PromptInputActions,
   PromptInputTextarea,
-} from '@aery/ui/components/prompt-input.tsx';
+} from '@aery/ui/components/prompt-input';
 import { ArrowUp } from 'lucide-react';
 import type { KeyboardEventHandler, Ref } from 'react';
 

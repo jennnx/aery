@@ -1,5 +1,5 @@
 import type { Question } from '@aery/types';
-import { Select } from '@aery/ui/components/select.tsx';
+import { Select } from '@aery/ui/components/select';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import {
   coerceToUIValue,
@@ -14,7 +14,7 @@ export function QuestionTypeSelector({ question }: { question: Question }) {
   const current = getUIOptionByValue(uiValue);
 
   return (
-    <div class="flex flex-col justify-between">
+    <div className="flex flex-col justify-between">
       <Select.Root
         value={uiValue}
         onValueChange={(v: UIQuestionType) => {
@@ -22,11 +22,11 @@ export function QuestionTypeSelector({ question }: { question: Question }) {
           updateQuestionType(question.id, val);
         }}
       >
-        <Select.Trigger class="hover:bg-muted w-56 cursor-pointer rounded text-xs">
-          <div class="flex items-center gap-2">
+        <Select.Trigger className="hover:bg-muted w-56 cursor-pointer rounded text-xs">
+          <div className="flex items-center gap-2">
             {(() => {
               const Icon = current.icon;
-              return <Icon class="h-3.5 w-3.5 text-gray-900" aria-hidden={true} />;
+              return <Icon className="h-3.5 w-3.5 text-gray-900" aria-hidden={true} />;
             })()}
             <span>{current.label}</span>
           </div>
@@ -35,11 +35,11 @@ export function QuestionTypeSelector({ question }: { question: Question }) {
           <Select.Positioner>
             <Select.Popup>
               {UI_QUESTION_TYPE_OPTIONS.map(opt => (
-                <Select.Item key={opt.value} value={opt.value} class="text-xs">
-                  <div class="flex items-center gap-2">
+                <Select.Item key={opt.value} value={opt.value} className="text-xs">
+                  <div className="flex items-center gap-2">
                     {(() => {
                       const Icon = opt.icon;
-                      return <Icon class="h-3.5 w-3.5 text-gray-700" aria-hidden={true} />;
+                      return <Icon className="h-3.5 w-3.5 text-gray-700" aria-hidden={true} />;
                     })()}
                     <span>{opt.label}</span>
                   </div>

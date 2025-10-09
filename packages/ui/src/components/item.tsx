@@ -1,15 +1,14 @@
-import { Separator } from '@aery/ui/components/separator.tsx';
+import { Separator } from '@aery/ui/components/separator';
 import { cn } from '@aery/ui/lib/utils';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type * as React from 'react';
 
-function ItemGroup({ className, ...props }: React.ComponentProps<'div'>) {
+function ItemGroup({ className, ...props }: React.ComponentProps<'ul'>) {
   return (
-    <div
-      role="list"
+    <ul
       data-slot="item-group"
-      className={cn('group/item-group flex flex-col', className)}
+      className={cn('group/item-group flex flex-col list-none', className)}
       {...props}
     />
   );

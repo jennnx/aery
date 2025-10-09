@@ -1,13 +1,13 @@
 'use client';
 
-import { Badge } from '@aery/ui/components/badge.tsx';
+import { Badge } from '@aery/ui/components/badge';
 import {
   Carousel,
   type CarouselApi,
   CarouselContent,
   CarouselItem,
-} from '@aery/ui/components/carousel.tsx';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@aery/ui/components/hover-card.tsx';
+} from '@aery/ui/components/carousel';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@aery/ui/components/hover-card';
 import { cn } from '@aery/ui/lib/utils';
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
 import {

@@ -1,12 +1,12 @@
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 import { useDashboardDateRange } from '../hooks/use-dashboard-date-range';
 
-import { DashboardDateRangeSelect } from './dashboard-date-range-select.tsx';
-import { DashboardLeadsChart } from './dashboard-leads-chart.tsx';
-import { DashboardRecentLeadsTable } from './dashboard-recent-leads-table.tsx';
-import { DashboardStats } from './dashboard-stats.tsx';
-import { DashboardTopQuizzesCard } from './dashboard-top-quizzes-card.tsx';
-import { DashboardUsageCard } from './dashboard-usage-card.tsx';
+import { DashboardDateRangeSelect } from './dashboard-date-range-select';
+import { DashboardLeadsChart } from './dashboard-leads-chart';
+import { DashboardRecentLeadsTable } from './dashboard-recent-leads-table';
+import { DashboardStats } from './dashboard-stats';
+import { DashboardTopQuizzesCard } from './dashboard-top-quizzes-card';
+import { DashboardUsageCard } from './dashboard-usage-card';
 
 export default function Dashboard() {
   const { dateRange, handleRangeChange } = useDashboardDateRange();

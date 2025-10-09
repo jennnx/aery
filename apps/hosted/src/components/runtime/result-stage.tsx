@@ -1,4 +1,4 @@
-import type { Answer, QuizReleasePayload } from '@aery/types/index';
+import type { Answer, QuizReleasePayload } from '@aery/types';
 import * as React from 'react';
 import Markdown from '@/components/markdown';
 

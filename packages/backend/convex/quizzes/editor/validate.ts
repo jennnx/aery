@@ -1,5 +1,5 @@
 import type { Id } from '../../_generated/dataModel';
-import type { MutationCtx } from '../../_generated/server';
+import type { ActionCtx, MutationCtx } from '../../_generated/server';
 import { getQuestionById, loadDraftForContext } from './lib';
 import type { PageEditPlan, QuestionPlan, WelcomePlan } from './types';
 
@@ -8,7 +8,7 @@ type SimErr = { ok: false; code: string; message?: string };
 export type SimResult = SimOk | SimErr;
 
 export async function simulatePageEditPlan(
-  ctx: MutationCtx,
+  ctx: MutationCtx | ActionCtx,
   quizId: Id<'quizzes'>,
   plan: PageEditPlan
 ): Promise<SimResult> {
@@ -18,7 +18,8 @@ export async function simulatePageEditPlan(
   }
   const q = getQuestionById(draft, plan.questionId);
   if (!q) return { ok: false, code: 'NOT_FOUND', message: 'Question not found' };
-  return simulateQuestionPlan(plan, q.options ?? []);
+  const options = q.type === 'single' || q.type === 'multi' ? (q.options ?? []) : [];
+  return simulateQuestionPlan(plan, options);
 }
 
 function simulateWelcomePlan(plan: { kind: 'welcome'; changes: WelcomePlan }): SimResult {

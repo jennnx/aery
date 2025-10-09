@@ -139,9 +139,10 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
 
   // TODO: Record rate-limiting
 
-  const {
-    messages: incomingMessages,
-  }: { messages: UIMessage<unknown, never, QuizIdeasToolSet>[] } = await request.json();
+  const body = (await request.json()) as {
+    messages: UIMessage<unknown, never, QuizIdeasToolSet>[];
+  };
+  const { messages: incomingMessages } = body;
 
   const route = determineRoute(incomingMessages);
 

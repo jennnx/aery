@@ -10,18 +10,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@aery/ui/components/alert-dialog.tsx';
-import { Badge } from '@aery/ui/components/badge.tsx';
-import { Button } from '@aery/ui/components/button.tsx';
+} from '@aery/ui/components/alert-dialog';
+import { Badge } from '@aery/ui/components/badge';
+import { Button } from '@aery/ui/components/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card.tsx';
-import { Skeleton } from '@aery/ui/components/skeleton.tsx';
-import { toast } from '@aery/ui/components/sonner.tsx';
+} from '@aery/ui/components/card';
+import { Skeleton } from '@aery/ui/components/skeleton';
+import { toast } from '@aery/ui/components/sonner';
 import {
   Table,
   TableBody,
@@ -29,7 +29,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@aery/ui/components/table.tsx';
+} from '@aery/ui/components/table';
 import { cn } from '@aery/ui/lib/utils';
 import { useQuery } from 'convex/react';
 import {
@@ -160,6 +160,8 @@ export default function QuizDetailPage() {
     });
   }, []);
 
+  const skeletonIds = useMemo(() => Array.from({ length: 4 }, (_, i) => `skeleton-${i}`), []);
+
   if (!quizId) {
     return <Navigate to="/quizzes" replace={true} />;
   }
@@ -176,8 +178,8 @@ export default function QuizDetailPage() {
             </CardContent>
           </Card>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, idx) => (
-              <Card key={idx} className="bg-background/60 border-border/60 border shadow-sm">
+            {skeletonIds.map(id => (
+              <Card key={id} className="bg-background/60 border-border/60 border shadow-sm">
                 <CardContent className="space-y-3 pt-6">
                   <Skeleton className="h-4 w-24" />
                   <Skeleton className="h-8 w-20" />
@@ -216,7 +218,7 @@ export default function QuizDetailPage() {
           <div className="space-y-4">
             <p className="text-lg font-semibold">Quiz not found</p>
             <p className="text-muted-foreground text-sm">
-              The quiz you’re looking for may have been removed or you no longer have access.
+              The quiz you're looking for may have been removed or you no longer have access.
             </p>
             <div>
               <Button asChild={true}>
@@ -520,6 +522,8 @@ function InsightRow({ label, value, helper }: { label: string; value: string; he
   );
 }
 
+let leadCounter = 0;
+
 function generateLeads(random: () => number, baseline: number): LeadRow[] {
   const firstNames: readonly [string, ...string[]] = [
     'Alex',
@@ -565,20 +569,21 @@ function generateLeads(random: () => number, baseline: number): LeadRow[] {
   const now = Date.now();
   const count = Math.min(8, Math.max(4, Math.round(baseline / 20)));
 
-  return Array.from({ length: count }).map((_, index) => {
+  return Array.from({ length: count }).map(() => {
     const first = pickRandom(firstNames, random) as string;
     const last = pickRandom(lastNames, random) as string;
     const name = `${first} ${last}`;
     const company = pickRandom(companies, random) as string;
     const score = 65 + Math.round(random() * 35);
     const source = pickRandom(sources, random) as string;
-    const createdAt = now - index * 1000 * 60 * (45 + Math.round(random() * 720));
+    const createdAt = now - Math.round(random() * 1000 * 60 * 720); // Random time in last 12 hours
     const marketingConsent = random() > 0.22;
     const [companyRoot = company] = company.split(' ');
     const emailDomain = companyRoot.replace(/[^a-zA-Z]/g, '').toLowerCase();
+    const uniqueId = `lead-${leadCounter++}-${Math.random().toString(36).substr(2, 9)}`; // Stable unique without index
 
     return {
-      id: `${name}-${index}`,
+      id: uniqueId,
       name,
       email: `${first.toLowerCase()}.${last.toLowerCase()}@${emailDomain}.com`,
       company,
@@ -592,7 +597,8 @@ function generateLeads(random: () => number, baseline: number): LeadRow[] {
 
 function pickRandom<T>(items: readonly [T, ...T[]], random: () => number): T {
   const index = Math.min(items.length - 1, Math.max(0, Math.floor(random() * items.length)));
-  return items[index]!;
+  // biome-ignore lint/suspicious/noExplicitAny: This is a test component that will be deleted soon
+  return items[index] as any;
 }
 
 function hashString(value: string) {

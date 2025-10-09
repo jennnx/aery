@@ -1,6 +1,6 @@
 'use client';
 
-import { buttonVariants } from '@aery/ui/components/button.tsx';
+import { buttonVariants } from '@aery/ui/components/button';
 import { cn } from '@aery/ui/lib/utils';
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 import type * as React from 'react';

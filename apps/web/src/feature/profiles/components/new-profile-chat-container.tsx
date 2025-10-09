@@ -15,9 +15,9 @@ import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
-} from '@aery/ui/components/ai-elements/conversation.tsx';
-import { Loader } from '@aery/ui/components/loader.tsx';
-import type { PromptInputHandle } from '@aery/ui/components/prompt-input.tsx';
+} from '@aery/ui/components/ai-elements/conversation';
+import { Loader } from '@aery/ui/components/loader';
+import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import type { InferUITool } from 'ai';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

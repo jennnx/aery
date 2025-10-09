@@ -13,7 +13,7 @@ import {
 } from 'react-hook-form';
 
 import { cn } from '../lib/utils';
-import { Label } from './label.tsx';
+import { Label } from './label';
 
 const Form = FormProvider;
 
@@ -90,7 +90,7 @@ const FormLabel = React.forwardRef<
     <Label
       ref={ref}
       className={cn(error && 'text-destructive', className)}
-      for={formItemId}
+      htmlFor={formItemId}
       {...props}
     />
   );

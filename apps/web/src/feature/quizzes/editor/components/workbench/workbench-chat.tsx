@@ -5,8 +5,8 @@ import { useAuthState } from '@/hooks/use-auth-state';
 import { useEditorChat } from '../../hooks/use-editor-chat';
 import { useQuizId } from '../../hooks/use-quiz-id';
 import { useWorkbenchStore } from '../../hooks/use-workbench-store';
-import { ChatConversation } from './chat-conversation.tsx';
-import { ChatInput } from './chat-input.tsx';
+import { ChatConversation } from './chat-conversation';
+import { ChatInput } from './chat-input';
 
 export function WorkbenchChat() {
   const quizId = useQuizId();

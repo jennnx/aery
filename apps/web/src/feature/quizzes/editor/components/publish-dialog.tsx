@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -6,11 +6,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@aery/ui/components/dialog.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
-import { Label } from '@aery/ui/components/label.tsx';
-import { toast } from '@aery/ui/components/sonner.tsx';
-import { Switch } from '@aery/ui/components/switch.tsx';
+} from '@aery/ui/components/dialog';
+import { Input } from '@aery/ui/components/input';
+import { Label } from '@aery/ui/components/label';
+import { toast } from '@aery/ui/components/sonner';
+import { Switch } from '@aery/ui/components/switch';
 import { Copy } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 
@@ -69,7 +69,7 @@ export default function PublishDialog({
         </DialogHeader>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label for="quiz-url">Quiz URL</Label>
+            <Label htmlFor="quiz-url">Quiz URL</Label>
             <div className="flex items-center gap-2">
               <Input id="quiz-url" readOnly={true} value={runtimeUrl} />
               <Button

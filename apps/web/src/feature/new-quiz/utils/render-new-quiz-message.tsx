@@ -2,7 +2,7 @@ import type { ChooseIdeaItem } from '@aery/ai';
 import type { AssistantStartIdeationRenderOptions } from '@aery/ai/ui';
 import { renderMessage } from '@aery/ai/ui';
 import type { NewQuizIdeaMessage } from '../hooks/use-create-new-quiz-idea-chat';
-import { renderAssistantConfirmCreateQuizPart } from './message-renderers/assistant/render-assistant-confirm-create-quiz.tsx';
+import { renderAssistantConfirmCreateQuizPart } from './message-renderers/assistant/render-assistant-confirm-create-quiz';
 
 export type NewQuizRenderOptions = Pick<AssistantStartIdeationRenderOptions, 'onStartIdeation'> & {
   assistantLogoSrc?: string;

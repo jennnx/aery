@@ -1,12 +1,12 @@
-import { Separator } from '@aery/ui/components/separator.tsx';
-import { SidebarProvider, SidebarTrigger } from '@aery/ui/components/sidebar.tsx';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@aery/ui/components/tooltip.tsx';
+import { Separator } from '@aery/ui/components/separator';
+import { SidebarProvider, SidebarTrigger } from '@aery/ui/components/sidebar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@aery/ui/components/tooltip';
 import { Outlet } from 'react-router';
 import AppBreadcrumb from '@/components/app-breadcrumb';
 import { AppSidebar } from '@/components/app-sidebar';
 import { getOS } from '@/lib/get-operating-system';
-import { BusinessProfileSelector } from './common/business-profile-selector.tsx';
-import { UniversalMainPadding } from './common/universal-main-padding.tsx';
+import { BusinessProfileSelector } from './common/business-profile-selector';
+import { UniversalMainPadding } from './common/universal-main-padding';
 
 function AppHeader() {
   return (

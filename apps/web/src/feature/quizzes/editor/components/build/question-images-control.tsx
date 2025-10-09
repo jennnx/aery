@@ -1,11 +1,11 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import type { Question } from '@aery/types';
-import { Button } from '@aery/ui/components/button.tsx';
-import { ButtonGroup } from '@aery/ui/components/button-group.tsx';
-import { ImageUploader } from '@aery/ui/components/image-uploader.tsx';
-import { Label } from '@aery/ui/components/label.tsx';
-import { toast } from '@aery/ui/components/sonner.tsx';
+import { Button } from '@aery/ui/components/button';
+import { ButtonGroup } from '@aery/ui/components/button-group';
+import { ImageUploader } from '@aery/ui/components/image-uploader';
+import { Label } from '@aery/ui/components/label';
+import { toast } from '@aery/ui/components/sonner';
 import { processImageForUpload } from '@aery/ui/lib/image-processing';
 import { useAction, useMutation } from 'convex/react';
 import * as React from 'react';
@@ -13,7 +13,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FileRejection } from 'react-dropzone';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { ImageCropDialog } from '../ui/image-crop-dialog.tsx';
+import { ImageCropDialog } from '../ui/image-crop-dialog';
 
 type Mode = 'none' | 'single' | 'grid';
 
@@ -66,9 +66,9 @@ function ImageSlot({
   }, []);
 
   return (
-    <div class="space-y-2">
-      <div class="flex items-center justify-between">
-        <Label for={id} class="text-xs font-medium tracking-wide uppercase">
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <Label htmlFor={id} className="text-xs font-medium tracking-wide uppercase">
           {label}
         </Label>
       </div>
@@ -123,7 +123,9 @@ export function QuestionMediaManager({ question }: { question: Question }) {
 
   useEffect(
     () => () => {
-      Object.values(localPreviews).forEach(url => revokeUrl(url));
+      Object.values(localPreviews).forEach(url => {
+        revokeUrl(url);
+      });
     },
     [localPreviews]
   );
@@ -151,7 +153,9 @@ export function QuestionMediaManager({ question }: { question: Question }) {
       if (next === 'none') {
         setQuestionImages(question.id, null);
         setLocalPreviews(prev => {
-          Object.values(prev).forEach(url => revokeUrl(url));
+          Object.values(prev).forEach(url => {
+            revokeUrl(url);
+          });
           return {};
         });
         return;
@@ -161,7 +165,9 @@ export function QuestionMediaManager({ question }: { question: Question }) {
       if (next === 'single' && currentRole === 'grid') {
         setQuestionImages(question.id, null);
         setLocalPreviews(prev => {
-          Object.values(prev).forEach(url => revokeUrl(url));
+          Object.values(prev).forEach(url => {
+            revokeUrl(url);
+          });
           return {};
         });
         return;
@@ -170,7 +176,9 @@ export function QuestionMediaManager({ question }: { question: Question }) {
       if (next === 'grid' && currentRole === 'single') {
         setQuestionImages(question.id, null);
         setLocalPreviews(prev => {
-          Object.values(prev).forEach(url => revokeUrl(url));
+          Object.values(prev).forEach(url => {
+            revokeUrl(url);
+          });
           return {};
         });
         return;
@@ -361,7 +369,9 @@ export function QuestionMediaManager({ question }: { question: Question }) {
     // Optimistically clear from UI
     setQuestionImages(question.id, null);
     setLocalPreviews(prev => {
-      Object.values(prev).forEach(url => revokeUrl(url));
+      Object.values(prev).forEach(url => {
+        revokeUrl(url);
+      });
       return {};
     });
 
@@ -382,7 +392,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
 
   return (
     <>
-      <div class="space-y-4">
+      <div className="space-y-4">
         <ButtonGroup orientation="horizontal">
           <Button
             type="button"
@@ -414,7 +424,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         </ButtonGroup>
 
         {mode === 'single' ? (
-          <div class="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
+          <div className="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
             <ImageSlot
               id={`${question.id}-single`}
               label="Featured image"
@@ -429,8 +439,8 @@ export function QuestionMediaManager({ question }: { question: Question }) {
         ) : null}
 
         {mode === 'grid' ? (
-          <div class="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
-            <div class="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm">
+            <div className="grid gap-4 sm:grid-cols-2">
               {[0, 1, 2, 3].map(index => (
                 <ImageSlot
                   key={index}
@@ -465,7 +475,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
                 type="button"
                 variant="ghost"
                 size="sm"
-                class="text-slate-600 hover:text-slate-900"
+                className="text-slate-600 hover:text-slate-900"
                 onClick={onClearGrid}
                 disabled={uploadingSlot !== null}
               >

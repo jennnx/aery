@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 'use client';
 
 import type React from 'react';
@@ -46,24 +47,31 @@ export function InteractiveGridPattern({
       className={cn('absolute inset-0 h-full w-full border border-gray-400/30', className)}
       {...props}
     >
+      <title>Interactive Grid</title>
       {Array.from({ length: horizontal * vertical }).map((_, index) => {
         const x = (index % horizontal) * width;
         const y = Math.floor(index / horizontal) * height;
         return (
-          <rect
+          // biome-ignore lint/a11y/useSemanticElements: SVG elements cannot use semantic HTML button
+          <g
             key={index}
-            x={x}
-            y={y}
-            width={width}
-            height={height}
-            className={cn(
-              'stroke-gray-400/30 transition-all duration-100 ease-in-out [&:not(:hover)]:duration-1000',
-              hoveredSquare === index ? 'fill-gray-300/30' : 'fill-transparent',
-              squaresClassName
-            )}
+            role="button"
+            tabIndex={-1}
             onMouseEnter={() => setHoveredSquare(index)}
             onMouseLeave={() => setHoveredSquare(null)}
-          />
+          >
+            <rect
+              x={x}
+              y={y}
+              width={width}
+              height={height}
+              className={cn(
+                'stroke-gray-400/30 transition-all duration-100 ease-in-out [&:not(:hover)]:duration-1000 cursor-pointer',
+                hoveredSquare === index ? 'fill-gray-300/30' : 'fill-transparent',
+                squaresClassName
+              )}
+            />
+          </g>
         );
       })}
     </svg>

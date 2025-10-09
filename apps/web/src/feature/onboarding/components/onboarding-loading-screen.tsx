@@ -1,12 +1,12 @@
-import { Button } from '@aery/ui/components/button.tsx';
-import { Card } from '@aery/ui/components/card.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Card } from '@aery/ui/components/card';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@aery/ui/components/dialog.tsx';
+} from '@aery/ui/components/dialog';
 import { cn } from '@aery/ui/lib/utils';
 import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 import { MorphingText } from '@/components/splash/morphing-text';

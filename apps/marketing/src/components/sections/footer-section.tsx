@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 'use client';
 
 import { ChevronRightIcon } from '@radix-ui/react-icons';

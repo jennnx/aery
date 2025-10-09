@@ -1,6 +1,6 @@
 import { QuizDraftPayloadSchema } from '@aery/types';
 import { v } from 'convex/values';
-import { zid, zodToConvex } from 'convex-helpers/server/zod';
+import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { query } from '../_generated/server';
 import { ensureQuizOwnedBy, getOwnedQuizOrNull } from '../users/ownership';
@@ -11,14 +11,6 @@ import { zQuery } from '../utils/zod';
 // Shape: { draftId, payload, updatedAt } | null
 export const getDraft = query({
   args: { quizId: v.id('quizzes') },
-  returns: v.union(
-    v.object({
-      draftId: v.id('quizDrafts'),
-      payload: zodToConvex(QuizDraftPayloadSchema),
-      updatedAt: v.number(),
-    }),
-    v.null()
-  ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);

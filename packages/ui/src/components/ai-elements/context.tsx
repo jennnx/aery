@@ -1,8 +1,8 @@
 'use client';
 
-import { Button } from '@aery/ui/components/button.tsx';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@aery/ui/components/hover-card.tsx';
-import { Progress } from '@aery/ui/components/progress.tsx';
+import { Button } from '@aery/ui/components/button';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@aery/ui/components/hover-card';
+import { Progress } from '@aery/ui/components/progress';
 import { cn } from '@aery/ui/lib/utils';
 import type { LanguageModelUsage } from 'ai';
 import { type ComponentProps, createContext, useContext } from 'react';

@@ -5,7 +5,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card.tsx';
+} from '@aery/ui/components/card';
 import {
   Table,
   TableBody,
@@ -13,7 +13,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@aery/ui/components/table.tsx';
+} from '@aery/ui/components/table';
 import { useQuery } from 'convex/react';
 import { useMemo } from 'react';
 
@@ -32,6 +32,8 @@ export function DashboardTopQuizzesCard({ range }: Props) {
 
   const isLoading = topQuizzes === undefined;
   const rows = topQuizzes ?? [];
+
+  const skeletonIds = useMemo(() => Array.from({ length: 4 }, (_, i) => `skeleton-${i}`), []);
 
   return (
     <Card className="border-border/50 bg-card/80 ring-border/40 flex h-full flex-col rounded-3xl border shadow-sm ring-1">
@@ -53,8 +55,8 @@ export function DashboardTopQuizzesCard({ range }: Props) {
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              Array.from({ length: 4 }).map((_, index) => (
-                <TableRow key={`top-quizzes-skeleton-${index}`} className="last:border-0">
+              skeletonIds.map(id => (
+                <TableRow key={id} className="last:border-0">
                   <TableCell className="py-4">
                     <div className="bg-muted/40 h-4 w-48 animate-pulse rounded" />
                   </TableCell>

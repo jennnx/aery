@@ -8,7 +8,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@aery/ui/components/sidebar.tsx';
+} from '@aery/ui/components/sidebar';
 import type * as React from 'react';
 import { Link } from 'react-router';
 import { NavBottom } from '@/components/nav-bottom';

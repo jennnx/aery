@@ -1,9 +1,10 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@aery/ui/components/accordion.tsx';
+} from '@aery/ui/components/accordion';
 import { SectionHeader } from '@/components/section-header';
 import { Markdown } from '@/components/ui/markdown';
 import { siteConfig } from '@/lib/config';

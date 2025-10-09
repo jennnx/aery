@@ -1,9 +1,9 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Doc, Id } from '@aery/backend/_generated/dataModel';
-import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar.tsx';
-import { Button } from '@aery/ui/components/button.tsx';
-import { Skeleton } from '@aery/ui/components/skeleton.tsx';
-import { toast } from '@aery/ui/components/sonner.tsx';
+import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar';
+import { Button } from '@aery/ui/components/button';
+import { Skeleton } from '@aery/ui/components/skeleton';
+import { toast } from '@aery/ui/components/sonner';
 import { useMutation, useQuery } from 'convex/react';
 import { Loader2, Star } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
@@ -53,12 +53,14 @@ export function ProfilesList() {
     [activeBusinessProfileId, setActiveBusinessProfile]
   );
 
+  const skeletonIds = useMemo(() => Array.from({ length: 3 }, (_, i) => `skeleton-${i}`), []);
+
   if (isLoading) {
     return (
       <div className="border-border/60 bg-card/50 overflow-hidden rounded-xl border">
         <div className="divide-y">
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <div key={idx} className="flex items-center justify-between gap-4 px-6 py-5">
+          {skeletonIds.map(id => (
+            <div key={id} className="flex items-center justify-between gap-4 px-6 py-5">
               <div className="flex min-w-0 items-center gap-3">
                 <Skeleton className="h-10 w-10 rounded-full" />
                 <div className="min-w-0 space-y-2">

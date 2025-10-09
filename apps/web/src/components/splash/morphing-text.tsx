@@ -97,6 +97,7 @@ export function MorphingText({ texts, className }: { className?: string; texts: 
       <span className="absolute inset-x-0 top-0 m-auto inline-block w-full" ref={text1Ref} />
       <span className="absolute inset-x-0 top-0 m-auto inline-block w-full" ref={text2Ref} />
       <svg id="filters" className="fixed h-0 w-0" preserveAspectRatio="xMidYMid slice">
+        <title>Morphing Text Filters</title>
         <defs>
           <filter id="threshold">
             <feColorMatrix

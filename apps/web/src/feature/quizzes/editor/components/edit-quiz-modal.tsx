@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import {
   Dialog,
   DialogClose,
@@ -6,10 +6,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@aery/ui/components/dialog.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
-import { Label } from '@aery/ui/components/label.tsx';
-import { Textarea } from '@aery/ui/components/textarea.tsx';
+} from '@aery/ui/components/dialog';
+import { Input } from '@aery/ui/components/input';
+import { Label } from '@aery/ui/components/label';
+import { Textarea } from '@aery/ui/components/textarea';
 import { useEffect, useState } from 'react';
 
 export function EditQuizModal({
@@ -50,7 +50,7 @@ export function EditQuizModal({
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-3">
-              <Label for="name-1">Title</Label>
+              <Label htmlFor="name-1">Title</Label>
               <Input
                 id="name-1"
                 name="name"
@@ -59,7 +59,7 @@ export function EditQuizModal({
               />
             </div>
             <div className="grid gap-3">
-              <Label for="purpose-1">Purpose</Label>
+              <Label htmlFor="purpose-1">Purpose</Label>
               <Textarea
                 id="purpose-1"
                 value={inputPurpose}

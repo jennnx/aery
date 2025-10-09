@@ -1,12 +1,12 @@
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { Input } from '@aery/ui/components/input.tsx';
-import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover.tsx';
-import { toast } from '@aery/ui/components/sonner.tsx';
+import { Input } from '@aery/ui/components/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover';
+import { toast } from '@aery/ui/components/sonner';
 import { Wand2 } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { type FieldEditTarget, useEditorFieldEdit } from '../../hooks/use-editor-field-edit';
 import { getInstructionPlaceholderForTarget } from '../../lib/magic-placeholders';
-import { FieldEditPopoverContent } from './field-edit-popover-content.tsx';
+import { FieldEditPopoverContent } from './field-edit-popover-content';
 
 export type MagicInputProps = {
   value: string;

@@ -14,8 +14,11 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const { messages, chatId }: { messages: EditorUIMessage[]; chatId: Id<'quizEditChats'> } =
-    await request.json();
+  const body = (await request.json()) as {
+    messages: EditorUIMessage[];
+    chatId: Id<'quizEditChats'>;
+  };
+  const { messages, chatId } = body;
 
   // save user message first
   const userMessage = messages.at(-1);

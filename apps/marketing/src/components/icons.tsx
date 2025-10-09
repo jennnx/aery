@@ -10,6 +10,7 @@ export const Icons = {
       xmlns="http://www.w3.org/2000/svg"
       className={cn('size-4 fill-[var(--secondary)]', className)}
     >
+      <title>Aery Logo</title>
       <g clipPath="url(#clip0_322_9172)">
         <path
           d="M22.3546 0.96832C22.9097 0.390834 23.6636 0.0664062 24.4487 0.0664062C27.9806 0.0664062 31.3091 0.066408 34.587 0.0664146C41.1797 0.0664284 44.481 8.35854 39.8193 13.2082L29.6649 23.7718C29.1987 24.2568 28.4016 23.9133 28.4016 23.2274V13.9234L29.5751 12.7025C30.5075 11.7326 29.8472 10.0742 28.5286 10.0742H13.6016L22.3546 0.96832Z"
@@ -36,6 +37,7 @@ export const Icons = {
       xmlns="http://www.w3.org/2000/svg"
       className={cn('size-4', className)}
     >
+      <title>SOC2 Compliance</title>
       <g>
         <rect x="3" y="0.863281" width="40" height="40" rx="20" fill="url(#paint0_linear_1_4900)" />
         <g>
@@ -100,6 +102,7 @@ export const Icons = {
       xmlns="http://www.w3.org/2000/svg"
       className={cn('size-4', className)}
     >
+      <title>SOC2 Compliance Dark</title>
       <g>
         <rect x="3" y="0.863281" width="40" height="40" rx="20" fill="url(#paint0_linear_1_2018)" />
         <g>
@@ -164,6 +167,7 @@ export const Icons = {
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
+      <title>HIPAA Compliance</title>
       <g>
         <rect x="3" y="0.863281" width="40" height="40" rx="20" fill="url(#paint0_linear_1_4905)" />
         <path
@@ -212,6 +216,7 @@ export const Icons = {
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
+      <title>HIPAA Compliance Dark</title>
       <g>
         <rect x="3" y="0.863281" width="40" height="40" rx="20" fill="url(#paint0_linear_1_2028)" />
         <path
@@ -260,6 +265,7 @@ export const Icons = {
       xmlns="http://www.w3.org/2000/svg"
       className={cn('size-4', className)}
     >
+      <title>GDPR Compliance</title>
       <g>
         <rect x="3" y="0.863281" width="40" height="40" rx="20" fill="url(#paint0_linear_1_4914)" />
         <path
@@ -473,6 +479,7 @@ export const Icons = {
       xmlns="http://www.w3.org/2000/svg"
       className={cn('size-4', className)}
     >
+      <title>GDPR Compliance Dark</title>
       <g>
         <rect x="3" y="0.863281" width="40" height="40" rx="20" fill="url(#paint0_linear_1_2046)" />
         <path
@@ -677,6 +684,7 @@ export const Icons = {
   ),
   vercel: () => (
     <svg width="52" height="60" viewBox="0 0 52 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <title>Vercel</title>
       <g>
         <path
           d="M5 22C5 10.402 14.402 1 26 1C37.598 1 47 10.402 47 22C47 33.598 37.598 43 26 43C14.402 43 5 33.598 5 22Z"
@@ -695,6 +703,7 @@ export const Icons = {
   ),
   replit: () => (
     <svg width="52" height="60" viewBox="0 0 52 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <title>Replit</title>
       <g>
         <path
           d="M5 22C5 10.402 14.402 1 26 1C37.598 1 47 10.402 47 22C47 33.598 37.598 43 26 43C14.402 43 5 33.598 5 22Z"
@@ -724,6 +733,7 @@ export const Icons = {
   ),
   posthog: () => (
     <svg width="52" height="60" viewBox="0 0 52 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <title>PostHog</title>
       <g>
         <path
           d="M5 22C5 10.402 14.402 1 26 1C37.598 1 47 10.402 47 22C47 33.598 37.598 43 26 43C14.402 43 5 33.598 5 22Z"
@@ -755,6 +765,7 @@ export const Icons = {
   ),
   googleDrive: () => (
     <svg width="100" height="100" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg">
+      <title>Google Drive</title>
       <path
         d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z"
         fill="#0066da"
@@ -783,6 +794,7 @@ export const Icons = {
   ),
   workos: () => (
     <svg width="52" height="60" viewBox="0 0 52 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <title>WorkOS</title>
       <g>
         <path
           d="M5 22C5 10.402 14.402 1 26 1C37.598 1 47 10.402 47 22C47 33.598 37.598 43 26 43C14.402 43 5 33.598 5 22Z"
@@ -808,6 +820,7 @@ export const Icons = {
   ),
   runwayml: () => (
     <svg width="52" height="60" viewBox="0 0 52 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <title>RunwayML</title>
       <g>
         <path
           d="M5 22C5 10.402 14.402 1 26 1C37.598 1 47 10.402 47 22C47 33.598 37.598 43 26 43C14.402 43 5 33.598 5 22Z"
@@ -893,6 +906,7 @@ export const Icons = {
   ),
   gemini: () => (
     <svg width="52" height="60" viewBox="0 0 52 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <title>Gemini</title>
       <g>
         <path
           d="M5 22C5 10.402 14.402 1 26 1C37.598 1 47 10.402 47 22C47 33.598 37.598 43 26 43C14.402 43 5 33.598 5 22Z"
@@ -995,6 +1009,7 @@ export const Icons = {
   ),
   boat: () => (
     <svg width="52" height="60" viewBox="0 0 52 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <title>Boat</title>
       <g>
         <path
           d="M5 22C5 10.402 14.402 1 26 1C37.598 1 47 10.402 47 22C47 33.598 37.598 43 26 43C14.402 43 5 33.598 5 22Z"
@@ -1013,6 +1028,7 @@ export const Icons = {
   ),
   supabase: () => (
     <svg width="52" height="60" viewBox="0 0 52 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <title>Supabase</title>
       <g>
         <path
           d="M5 22C5 10.402 14.402 1 26 1C37.598 1 47 10.402 47 22C47 33.598 37.598 43 26 43C14.402 43 5 33.598 5 22Z"
@@ -1134,6 +1150,7 @@ export const Icons = {
   ),
   figma: () => (
     <svg width="52" height="60" viewBox="0 0 52 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <title>Figma</title>
       <g>
         <path
           d="M5 22C5 10.402 14.402 1 26 1C37.598 1 47 10.402 47 22C47 33.598 37.598 43 26 43C14.402 43 5 33.598 5 22Z"

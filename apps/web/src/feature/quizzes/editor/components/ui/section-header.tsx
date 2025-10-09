@@ -5,10 +5,10 @@ import {
   ItemContent,
   ItemDescription,
   ItemTitle,
-} from '@aery/ui/components/item.tsx';
+} from '@aery/ui/components/item';
 import { cn } from '@aery/ui/lib/utils';
 import type { ComponentType, ReactNode } from 'react';
-import { PageMagicEditButton } from './page-magic-edit.tsx';
+import { PageMagicEditButton } from './page-magic-edit';
 
 type IconComponent = ComponentType<{ className?: string }>;
 

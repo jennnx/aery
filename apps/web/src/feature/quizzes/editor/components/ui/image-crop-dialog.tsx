@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -6,9 +6,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@aery/ui/components/dialog.tsx';
-import { Label } from '@aery/ui/components/label.tsx';
-import { Slider } from '@aery/ui/components/slider.tsx';
+} from '@aery/ui/components/dialog';
+import { Label } from '@aery/ui/components/label';
+import { Slider } from '@aery/ui/components/slider';
 import { useCallback, useState } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
 
@@ -99,7 +99,7 @@ export function ImageCropDialog({
 
           {/* Zoom control */}
           <div className="space-y-2">
-            <Label for="zoom-slider" className="text-sm font-medium">
+            <Label htmlFor="zoom-slider" className="text-sm font-medium">
               Zoom
             </Label>
             <Slider

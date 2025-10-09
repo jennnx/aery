@@ -6,17 +6,17 @@ import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
-} from '@aery/ui/components/ai-elements/conversation.tsx';
-import { Button } from '@aery/ui/components/button.tsx';
-import { LightRays } from '@aery/ui/components/light-rays.tsx';
-import { Loader } from '@aery/ui/components/loader.tsx';
+} from '@aery/ui/components/ai-elements/conversation';
+import { Button } from '@aery/ui/components/button';
+import { LightRays } from '@aery/ui/components/light-rays';
+import { Loader } from '@aery/ui/components/loader';
 import {
   PromptInput,
   PromptInputAction,
   PromptInputActions,
   type PromptInputHandle,
   PromptInputTextarea,
-} from '@aery/ui/components/prompt-input.tsx';
+} from '@aery/ui/components/prompt-input';
 import type { InferUITool } from 'ai';
 import { ArrowUp } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';

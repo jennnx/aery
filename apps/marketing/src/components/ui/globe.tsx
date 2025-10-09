@@ -112,7 +112,8 @@ export function Globe({
     window.addEventListener('resize', onResize);
     onResize();
 
-    const globe = createGlobe(canvasRef.current!, {
+    if (!canvasRef.current) return;
+    const globe = createGlobe(canvasRef.current, {
       ...finalConfig,
       width: widthRef.current * 2,
       height: widthRef.current * 2,
@@ -123,8 +124,11 @@ export function Globe({
         state.height = widthRef.current * 2;
       },
     });
+    setTimeout(() => {
+      const el = canvasRef.current;
+      if (el) el.style.opacity = '1';
+    }, 0);
 
-    setTimeout(() => (canvasRef.current?.style.opacity = '1'), 0);
     return () => {
       globe.destroy();
       window.removeEventListener('resize', onResize);

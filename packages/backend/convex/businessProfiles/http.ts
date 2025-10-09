@@ -21,7 +21,7 @@ import { profileFlowPrompt } from './prompts';
 
 export const profileFlowToolSet = {
   // Shared fetch tool bound with EXA key via backend lib/ai
-  [fetchToolName]: globalTools.fetch!,
+  [fetchToolName]: globalTools.fetch,
   // Flow-specific terminal tool
   [urlValidatorToolName]: urlValidatorTool,
   startResearchTool,
@@ -43,8 +43,10 @@ export const streamProfileChat = httpAction(async (ctx, request) => {
   }
   const userId = user.workosUserId;
 
-  const { messages }: { messages: UIMessage<unknown, never, ProfileFlowToolSet>[] } =
-    await request.json();
+  const body = (await request.json()) as {
+    messages: UIMessage<unknown, never, ProfileFlowToolSet>[];
+  };
+  const { messages } = body;
 
   const responseStream = profileAgent
     .stream({

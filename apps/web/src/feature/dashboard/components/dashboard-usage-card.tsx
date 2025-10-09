@@ -6,8 +6,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card.tsx';
-import { Progress } from '@aery/ui/components/progress.tsx';
+} from '@aery/ui/components/card';
+import { Progress } from '@aery/ui/components/progress';
 import { useAction, useQuery } from 'convex/react';
 import { Gift } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
@@ -41,8 +41,8 @@ export function DashboardUsageCard() {
     if (!(promotionalPricing?.currentPlanTier && promotionalPricing.billingInterval)) return null;
     return getPromotionalCopy({
       ...promotionalPricing,
-      currentPlanTier: promotionalPricing.currentPlanTier!,
-      billingInterval: promotionalPricing.billingInterval!,
+      currentPlanTier: promotionalPricing.currentPlanTier,
+      billingInterval: promotionalPricing.billingInterval,
     });
   }, [promotionalPricing]);
 
@@ -147,6 +147,7 @@ export function DashboardUsageCard() {
       {promotionalCopy && (
         <CardFooter>
           <button
+            type="button"
             className="bg-primary/10 text-primary group flex w-full cursor-pointer items-center justify-start gap-3 rounded-2xl px-5 py-4 text-sm font-medium"
             onClick={() => handleUpgrade()}
           >

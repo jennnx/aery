@@ -1,7 +1,7 @@
-import { Avatar, AvatarFallback } from '@aery/ui/components/avatar.tsx';
-import { Badge } from '@aery/ui/components/badge.tsx';
-import { Button } from '@aery/ui/components/button.tsx';
-import { Card } from '@aery/ui/components/card.tsx';
+import { Avatar, AvatarFallback } from '@aery/ui/components/avatar';
+import { Badge } from '@aery/ui/components/badge';
+import { Button } from '@aery/ui/components/button';
+import { Card } from '@aery/ui/components/card';
 import { CheckCircle2, ExternalLink } from 'lucide-react';
 import SettingsSection from '@/feature/settings/components/settings-section';
 

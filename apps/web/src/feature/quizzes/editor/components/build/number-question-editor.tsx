@@ -1,6 +1,6 @@
 import type { Question } from '@aery/types';
-import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
+import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field';
+import { Input } from '@aery/ui/components/input';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 
 export function NumberQuestionEditor({
@@ -12,9 +12,9 @@ export function NumberQuestionEditor({
   const setNumberMaxValue = useQuizDraftStore(s => s.setNumberMaxValue);
 
   return (
-    <FieldGroup class="grid grid-cols-2 gap-3">
+    <FieldGroup className="grid grid-cols-2 gap-3">
       <Field>
-        <FieldLabel for={`number-min-${question.id}`} class="text-sm font-medium">
+        <FieldLabel htmlFor={`number-min-${question.id}`} className="text-sm font-medium">
           Min value
         </FieldLabel>
         <Input
@@ -33,7 +33,7 @@ export function NumberQuestionEditor({
         />
       </Field>
       <Field>
-        <FieldLabel for={`number-max-${question.id}`} class="text-sm font-medium">
+        <FieldLabel htmlFor={`number-max-${question.id}`} className="text-sm font-medium">
           Max value
         </FieldLabel>
         <Input

@@ -26,6 +26,7 @@ function PricingTabs({ activeTab, setActiveTab, className }: TabsProps) {
       {['monthly', 'yearly'].map(tab => (
         <button
           key={tab}
+          type="button"
           onClick={() => setActiveTab(tab as 'yearly' | 'monthly')}
           className={cn('relative z-[1] flex h-8 cursor-pointer items-center justify-center px-2', {
             'z-0': activeTab === tab,
@@ -63,39 +64,43 @@ function PricingTabs({ activeTab, setActiveTab, className }: TabsProps) {
   );
 }
 
+interface PriceDisplayProps {
+  tier: (typeof siteConfig.pricing.pricingItems)[0];
+  billingCycle: 'monthly' | 'yearly';
+}
+
+function PriceDisplay({ tier, billingCycle }: PriceDisplayProps) {
+  const getDisplayPrice = () => {
+    if (billingCycle === 'monthly') {
+      return tier.price;
+    }
+    // Calculate monthly equivalent from yearly price
+    const yearlyAmount = Number.parseFloat(tier.yearlyPrice.replace(/[$,]/g, ''));
+    const monthlyEquivalent = Math.round(yearlyAmount / 12);
+    return `$${monthlyEquivalent}`;
+  };
+
+  const price = getDisplayPrice();
+
+  return (
+    <motion.span
+      key={price}
+      className="text-4xl font-semibold"
+      initial={{
+        opacity: 0,
+        x: billingCycle === 'yearly' ? -10 : 10,
+        filter: 'blur(5px)',
+      }}
+      animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+      transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+    >
+      {price}
+    </motion.span>
+  );
+}
+
 export function PricingSection() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
-
-  // Update price animation
-  const PriceDisplay = ({ tier }: { tier: (typeof siteConfig.pricing.pricingItems)[0] }) => {
-    const getDisplayPrice = () => {
-      if (billingCycle === 'monthly') {
-        return tier.price;
-      }
-      // Calculate monthly equivalent from yearly price
-      const yearlyAmount = Number.parseFloat(tier.yearlyPrice.replace(/[$,]/g, ''));
-      const monthlyEquivalent = Math.round(yearlyAmount / 12);
-      return `$${monthlyEquivalent}`;
-    };
-
-    const price = getDisplayPrice();
-
-    return (
-      <motion.span
-        key={price}
-        className="text-4xl font-semibold"
-        initial={{
-          opacity: 0,
-          x: billingCycle === 'yearly' ? -10 : 10,
-          filter: 'blur(5px)',
-        }}
-        animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-        transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-      >
-        {price}
-      </motion.span>
-    );
-  };
 
   return (
     <section
@@ -154,7 +159,7 @@ export function PricingSection() {
                     )}
                   </p>
                   <div className="mt-2 flex items-baseline">
-                    <PriceDisplay tier={tier} />
+                    <PriceDisplay tier={tier} billingCycle={billingCycle} />
                     <span className="ml-2">/month</span>
                   </div>
                   <p className="mt-4 text-sm">{tier.description}</p>
@@ -194,6 +199,7 @@ export function PricingSection() {
                               xmlns="http://www.w3.org/2000/svg"
                               className="block dark:hidden"
                             >
+                              <title>Checkmark</title>
                               <path
                                 d="M1.5 3.48828L3.375 5.36328L6.5 0.988281"
                                 stroke="#101828"
@@ -211,6 +217,7 @@ export function PricingSection() {
                               xmlns="http://www.w3.org/2000/svg"
                               className="hidden dark:block"
                             >
+                              <title>Checkmark</title>
                               <path
                                 d="M1.5 3.48828L3.375 5.36328L6.5 0.988281"
                                 stroke="#FAFAFA"

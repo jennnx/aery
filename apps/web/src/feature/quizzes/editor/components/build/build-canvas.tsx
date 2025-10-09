@@ -1,21 +1,21 @@
 import type { Question } from '@aery/types';
-import { Field } from '@aery/ui/components/field.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
+import { Field } from '@aery/ui/components/field';
+import { Input } from '@aery/ui/components/input';
 import { Wrench } from 'lucide-react';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { useQuizDraftStore } from '../../hooks/use-quiz-draft-store';
-import { CanvasLayout } from '../layout/canvas-layout.tsx';
-import { BuildPreview } from '../ui/build-preview.tsx';
-import { CanvasSection } from '../ui/canvas-section.tsx';
-import { MagicInput } from '../ui/magic-input.tsx';
-import { SectionHeader } from '../ui/section-header.tsx';
-import { CommonSettingsEditor } from './common-settings-editor.tsx';
-import { LikertQuestionEditor } from './likert-question-editor.tsx';
-import { MultiQuestionEditor } from './multi-question-editor.tsx';
-import { NumberQuestionEditor } from './number-question-editor.tsx';
-import { QuestionMediaManager } from './question-images-control.tsx';
-import { SingleQuestionEditor } from './single-question-editor.tsx';
-import { TextQuestionEditor } from './text-question-editor.tsx';
+import { CanvasLayout } from '../layout/canvas-layout';
+import { BuildPreview } from '../ui/build-preview';
+import { CanvasSection } from '../ui/canvas-section';
+import { MagicInput } from '../ui/magic-input';
+import { SectionHeader } from '../ui/section-header';
+import { CommonSettingsEditor } from './common-settings-editor';
+import { LikertQuestionEditor } from './likert-question-editor';
+import { MultiQuestionEditor } from './multi-question-editor';
+import { NumberQuestionEditor } from './number-question-editor';
+import { QuestionMediaManager } from './question-images-control';
+import { SingleQuestionEditor } from './single-question-editor';
+import { TextQuestionEditor } from './text-question-editor';
 
 function CommonHeader({ question, index }: { question: Question; index: number }) {
   const { activeBusinessProfileId } = useAuthState();
@@ -23,7 +23,7 @@ function CommonHeader({ question, index }: { question: Question; index: number }
 
   if (!(activeBusinessProfileId && quizId)) {
     return (
-      <div class="space-y-4">
+      <div className="space-y-4">
         <SectionHeader
           icon={Wrench}
           pillLabel="Build"
@@ -35,7 +35,7 @@ function CommonHeader({ question, index }: { question: Question; index: number }
   }
 
   return (
-    <div class="space-y-4">
+    <div className="space-y-4">
       <SectionHeader
         icon={Wrench}
         pillLabel="Build"
@@ -113,11 +113,11 @@ export function BuildCanvas({ question, index }: { question: Question; index: nu
 
   return (
     <CanvasLayout>
-      <div class="flex h-full w-full gap-8">
+      <div className="flex h-full w-full gap-8">
         {/* Main Editor (Left) */}
-        <div class="mx-auto h-full max-w-sm flex-1 md:max-w-2xl">
+        <div className="mx-auto h-full max-w-sm flex-1 md:max-w-2xl">
           {/* Common header now inside left editor */}
-          <div class="space-y-4 pb-4 @xl:space-y-6 @3xl:space-y-8">
+          <div className="space-y-4 pb-4 @xl:space-y-6 @3xl:space-y-8">
             <CommonHeader question={q} index={index} />
             <QuestionSection q={q} index={index} />
             <CommonSettingsEditor q={q} />
@@ -131,7 +131,7 @@ export function BuildCanvas({ question, index }: { question: Question; index: nu
           </div>
         </div>
         {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}
-        <div class="sticky top-12 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start border border-slate-200 bg-white shadow-sm lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
+        <div className="sticky top-12 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start border border-slate-200 bg-white shadow-sm lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
           <BuildPreview question={q} index={index} />
         </div>
       </div>

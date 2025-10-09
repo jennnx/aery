@@ -37,8 +37,10 @@ export const streamOnboardingChat = httpAction(async (ctx, request) => {
   if (!user) {
     return new Response('Unauthorized', { status: 401 });
   }
-  const { messages }: { messages: UIMessage<unknown, never, OnboardingToolSet>[] } =
-    await request.json();
+  const body = (await request.json()) as {
+    messages: UIMessage<unknown, never, OnboardingToolSet>[];
+  };
+  const { messages } = body;
   const responseStream = onboardingAgent
     .stream({
       messages: convertToModelMessages(messages),

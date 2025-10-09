@@ -141,7 +141,9 @@ export const seedMockData = internalMutation({
       for (let i = 0; i < leadsInBatch; i++) {
         // Pick a random quiz/release
         const quizIdx = faker.number.int({ min: 0, max: quizIds.length - 1 });
+        // biome-ignore lint/style/noNonNullAssertion: test seed file
         const quizId = quizIds[quizIdx]!;
+        // biome-ignore lint/style/noNonNullAssertion: test seed file
         const releaseId = releaseIds[quizIdx]!;
 
         // Generate a timestamp within the past 30 days

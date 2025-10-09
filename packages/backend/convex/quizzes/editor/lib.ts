@@ -1,6 +1,7 @@
+import type { QuizDraftPayload } from '@aery/types';
 import { api } from '../../_generated/api';
 import type { Id } from '../../_generated/dataModel';
-import type { MutationCtx } from '../../_generated/server';
+import type { ActionCtx, MutationCtx } from '../../_generated/server';
 import {
   buildQuestionPageContextBlock,
   buildQuestionUIOverviewBlock,
@@ -70,7 +71,7 @@ export type QuizSummaryLite = {
 };
 
 export async function loadQuizSummaryLite(
-  ctx: MutationCtx,
+  ctx: MutationCtx | ActionCtx,
   quizId: Id<'quizzes'>
 ): Promise<QuizSummaryLite> {
   const summary = await ctx.runQuery(api.quizzes.queries.getQuizSummary, {
@@ -80,7 +81,7 @@ export async function loadQuizSummaryLite(
 }
 
 export async function loadBusinessSummary(
-  ctx: MutationCtx,
+  ctx: MutationCtx | ActionCtx,
   businessProfileId: Id<'businessProfiles'>
 ): Promise<string> {
   const profile: { summary?: string } | null = await ctx.runQuery(
@@ -91,23 +92,33 @@ export async function loadBusinessSummary(
 }
 
 export async function loadDraftForContext(
-  ctx: MutationCtx,
+  ctx: MutationCtx | ActionCtx,
   quizId: Id<'quizzes'>
-): Promise<any | null> {
+): Promise<{
+  draftId: Id<'quizDrafts'>;
+  payload: QuizDraftPayload;
+  updatedAt: number;
+} | null> {
   return await ctx.runQuery(api.quizzes.queries.getDraft, { quizId });
 }
 
-export function getQuestionById(draft: any, questionId: string): any | null {
-  const list: Array<any> = Array.isArray(draft?.payload?.Q) ? (draft.payload.Q as Array<any>) : [];
+export function getQuestionById(
+  draft: Awaited<ReturnType<typeof loadDraftForContext>>,
+  questionId: string
+) {
+  const list = Array.isArray(draft?.payload?.Q) ? draft.payload.Q : [];
   return list.find(q => q?.id === questionId) ?? null;
 }
 
-export function getWelcomeConfigFromDraft(draft: any): {
+export function getWelcomeConfigFromDraft(draft: Awaited<ReturnType<typeof loadDraftForContext>>): {
   title?: string;
   subtitle?: string;
   ctaLabel?: string;
 } {
-  const welcome = (draft?.payload as any)?.C?.welcome ?? {};
+  const welcome = draft?.payload?.C?.welcome;
+  if (!welcome) {
+    return {};
+  }
   return {
     title: typeof welcome.title === 'string' ? welcome.title : undefined,
     subtitle: typeof welcome.subtitle === 'string' ? welcome.subtitle : undefined,
@@ -129,9 +140,10 @@ export async function maybeLoadFieldEditQuestionContext(
   const draft = await loadDraftForContext(ctx, quizId);
   const q = getQuestionById(draft, target.questionId);
   if (!q) return null;
-  const optionLabels: string[] | undefined = Array.isArray(q.options)
-    ? q.options.map((o: { label?: string }) => o?.label ?? '').filter(Boolean)
-    : undefined;
+  const optionLabels: string[] | undefined =
+    (q.type === 'single' || q.type === 'multi') && Array.isArray(q.options)
+      ? q.options.map((o: { label: string }) => o?.label ?? '').filter(Boolean)
+      : undefined;
   return {
     prompt: q.prompt ?? undefined,
     hintText: q.hintText ?? undefined,
@@ -144,19 +156,20 @@ export async function maybeLoadFieldEditQuestionContext(
 // -------------------
 
 export async function buildQuestionPageContextFromDraft(
-  ctx: MutationCtx,
+  ctx: MutationCtx | ActionCtx,
   quizId: Id<'quizzes'>,
   questionId: string
 ): Promise<string> {
   const draft = await loadDraftForContext(ctx, quizId);
   const q = getQuestionById(draft, questionId);
   if (!q) return '';
-  const options = Array.isArray(q.options)
-    ? q.options.map((o: { label?: string }, i: number) => ({
-        index: i,
-        label: o?.label ?? '',
-      }))
-    : [];
+  const options =
+    (q.type === 'single' || q.type === 'multi') && Array.isArray(q.options)
+      ? q.options.map((o: { label: string }, i: number) => ({
+          index: i,
+          label: o?.label ?? '',
+        }))
+      : [];
   return buildQuestionPageContextBlock({
     questionId,
     type: q.type,
@@ -200,7 +213,7 @@ export async function buildQuestionPageContextFromDraft(
 }
 
 export async function buildWelcomePageContextFromDraft(
-  ctx: MutationCtx,
+  ctx: MutationCtx | ActionCtx,
   quizId: Id<'quizzes'>
 ): Promise<string> {
   const draft = await loadDraftForContext(ctx, quizId);

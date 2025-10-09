@@ -189,7 +189,9 @@ export const createQuestionsSlice = <
       mutateDraft(set, (_state, draft) => {
         const idx = (draft.Q ?? []).findIndex(q => q.id === questionId);
         if (idx < 0) return;
-        const q = (draft.Q ?? [])[idx]!;
+        const q = (draft.Q ?? [])[idx];
+
+        if (!q) return;
 
         const carry = {
           id: q.id,

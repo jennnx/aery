@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar.tsx';
+import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar';
 import { cn } from '@aery/ui/lib/utils';
 import type { UIMessage } from 'ai';
 import { cva, type VariantProps } from 'class-variance-authority';

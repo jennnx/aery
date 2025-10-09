@@ -3,7 +3,7 @@ import { Loader } from '@aery/ui/components/loader';
 import type { UIMessage, UIMessagePart, UITools } from 'ai';
 import type { ReactNode } from 'react';
 import { type ChooseIdeaItem, isChooseIdeaToolPart } from '../../tools/new-quiz/choose-idea';
-import { ChooseIdeaCarousel } from './choose-idea-carousel.tsx';
+import { ChooseIdeaCarousel } from './choose-idea-carousel';
 
 export type AssistantChooseIdeaRenderOptions = {
   assistantLogoSrc?: string;

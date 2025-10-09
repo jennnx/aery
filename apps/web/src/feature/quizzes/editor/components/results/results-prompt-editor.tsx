@@ -1,4 +1,4 @@
-import { MarkdownEditor } from '../ui/markdown-editor.tsx';
+import { MarkdownEditor } from '../ui/markdown-editor';
 
 type Props = {
   /** Markdown string (what you store/send to the AI) */

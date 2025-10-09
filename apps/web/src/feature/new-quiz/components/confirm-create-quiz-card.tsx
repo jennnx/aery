@@ -1,5 +1,5 @@
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import {
   Card,
   CardContent,
@@ -7,14 +7,14 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card.tsx';
+} from '@aery/ui/components/card';
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from '@aery/ui/components/collapsible.tsx';
-import { Label } from '@aery/ui/components/label.tsx';
-import { Textarea } from '@aery/ui/components/textarea.tsx';
+} from '@aery/ui/components/collapsible';
+import { Label } from '@aery/ui/components/label';
+import { Textarea } from '@aery/ui/components/textarea';
 import { type FC, useEffect, useState } from 'react';
 
 export type ConfirmCreateQuizCardProps = {
@@ -89,7 +89,7 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
           <div className="mt-4 space-y-2">
             <div className="flex items-center justify-between">
               <Label
-                for={`${callId}-purpose`}
+                htmlFor={`${callId}-purpose`}
                 className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
               >
                 Purpose

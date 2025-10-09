@@ -1,4 +1,4 @@
-import { Badge } from '@aery/ui/components/badge.tsx';
+import { Badge } from '@aery/ui/components/badge';
 import { motion } from '@aery/ui/lib/motion';
 import { Sparkles } from 'lucide-react';
 

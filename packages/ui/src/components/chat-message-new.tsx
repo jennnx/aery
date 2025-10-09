@@ -1,10 +1,10 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar.tsx';
+import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip.tsx';
+} from '@aery/ui/components/tooltip';
 import { cn } from '@aery/ui/lib/utils';
 
 export type MessageProps = {

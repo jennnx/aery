@@ -1,5 +1,6 @@
+import type { PageEditPlan } from '@aery/backend/types';
 import type * as React from 'react';
-import { MagicDiffPreview } from './magic-diff-preview.tsx';
+import { MagicDiffPreview } from './magic-diff-preview';
 
 export function PagePlanPreview({
   current,
@@ -20,7 +21,7 @@ export function PagePlanPreview({
     text?: { minLength?: number; maxLength?: number };
     number?: { minValue?: number; maxValue?: number; integer?: boolean };
   };
-  plan: any;
+  plan: PageEditPlan;
 }) {
   const list: Array<React.ReactElement> = [];
 
@@ -53,41 +54,30 @@ export function PagePlanPreview({
         </section>
       );
     }
-    if (Array.isArray(ch.optionsReplace) && ch.optionsReplace.length > 0) {
-      const before = (c.options ?? []).map(o => o.label).join(' | ');
-      const after = (ch.optionsReplace as string[]).join(' | ');
-      if (!sameText(before, after)) {
-        list.push(
-          <section key="optionsReplace" className="rounded-md border p-2">
-            <div className="text-xs font-medium text-muted-foreground">Options</div>
-            <MagicDiffPreview before={before} after={after} />
-          </section>
-        );
-      }
-    } else if (Array.isArray(ch.options) && ch.options.length > 0) {
+    if (Array.isArray(ch.options) && ch.options.length > 0) {
       const rows: Array<React.ReactElement> = [];
-      ch.options.forEach((op: any, idx: number) => {
+      ch.options.forEach((op: { op: string; index: number; label?: string }) => {
         if (op.op === 'set') {
           const prev = c.options?.find(o => o.index === op.index)?.label ?? '';
           if (sameText(prev, op.label)) return;
           rows.push(
-            <div key={`opt-${idx}`} className="text-xs">
+            <div key={`opt-${op.index}`} className="text-xs">
               <div className="text-muted-foreground">Option {op.index + 1}</div>
-              <MagicDiffPreview before={prev} after={op.label} />
+              <MagicDiffPreview before={prev} after={op.label ?? ''} />
             </div>
           );
           return;
         }
         if (op.op === 'insert') {
           rows.push(
-            <div key={`opt-${idx}`} className="text-xs">
+            <div key={`opt-insert-${op.index}`} className="text-xs">
               Insert Option {op.index + 1}: "{op.label}"
             </div>
           );
           return;
         }
         rows.push(
-          <div key={`opt-${idx}`} className="text-xs">
+          <div key={`opt-remove-${op.index}`} className="text-xs">
             Remove Option {op.index + 1}
           </div>
         );

@@ -1,14 +1,14 @@
-import { Button } from '@aery/ui/components/button.tsx';
-import { Label } from '@aery/ui/components/label.tsx';
-import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs.tsx';
-import { Textarea } from '@aery/ui/components/textarea.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Label } from '@aery/ui/components/label';
+import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
+import { Textarea } from '@aery/ui/components/textarea';
 import { Link2, Settings2, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { CanvasLayout } from '../layout/canvas-layout.tsx';
-import { CanvasSection, CanvasSwitch } from '../ui/canvas-section.tsx';
-import { SectionHeader } from '../ui/section-header.tsx';
-import { LeadSettings } from './lead-settings.tsx';
+import { CanvasLayout } from '../layout/canvas-layout';
+import { CanvasSection, CanvasSwitch } from '../ui/canvas-section';
+import { SectionHeader } from '../ui/section-header';
+import { LeadSettings } from './lead-settings';
 
 export default function LeadsCanvas() {
   const [mode, setMode] = useState<'smart' | 'custom'>('smart');

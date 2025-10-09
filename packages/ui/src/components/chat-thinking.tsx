@@ -2,14 +2,13 @@ import { Sparkles } from 'lucide-react';
 import * as React from 'react';
 import { cn } from '../lib/utils';
 
-export type ChatThinkingProps = React.HTMLAttributes<HTMLDivElement>;
+export type ChatThinkingProps = React.HTMLAttributes<HTMLOutputElement>;
 
-const ChatThinking = React.forwardRef<HTMLDivElement, ChatThinkingProps>(
+const ChatThinking = React.forwardRef<HTMLOutputElement, ChatThinkingProps>(
   ({ className, ...rest }, ref) => (
-    <div
+    <output
       ref={ref}
       className={cn('animate-in fade-in flex items-start justify-start duration-300', className)}
-      role="status"
       aria-live="polite"
       aria-label="Thinking"
       {...rest}
@@ -22,7 +21,7 @@ const ChatThinking = React.forwardRef<HTMLDivElement, ChatThinkingProps>(
         <span className="bg-secondary-foreground/70 h-2 w-2 animate-bounce rounded-full [animation-delay:120ms]" />
         <span className="bg-secondary-foreground/70 h-2 w-2 animate-bounce rounded-full [animation-delay:240ms]" />
       </div>
-    </div>
+    </output>
   )
 );
 

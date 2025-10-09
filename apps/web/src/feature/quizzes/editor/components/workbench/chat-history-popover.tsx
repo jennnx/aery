@@ -1,7 +1,7 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { Button } from '@aery/ui/components/button.tsx';
-import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover';
 import { cn } from '@aery/ui/lib/utils';
 import { useQuery } from 'convex/react';
 import { History, Plus } from 'lucide-react';
@@ -41,7 +41,13 @@ export function ChatHistoryPopover() {
         <div className="space-y-1">
           <div className="flex items-center justify-between px-2 py-1.5">
             <h4 className="text-sm font-medium">Chat History</h4>
-            <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={handleNewChat}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 p-0"
+              onClick={handleNewChat}
+            >
               <Plus className="h-3.5 w-3.5" />
             </Button>
           </div>
@@ -54,6 +60,7 @@ export function ChatHistoryPopover() {
             {chats?.map(chat => (
               <button
                 key={chat._id}
+                type="button"
                 onClick={() => handleSelectThread(chat._id)}
                 className={cn(
                   'hover:bg-accent w-full rounded-sm px-2 py-1.5 text-left text-xs transition-colors',

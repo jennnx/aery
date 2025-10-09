@@ -1,4 +1,4 @@
-import { Separator } from '@aery/ui/components/separator.tsx';
+import { Separator } from '@aery/ui/components/separator';
 import { cn } from '@aery/ui/lib/utils';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -24,6 +24,7 @@ type ButtonGroupProps = React.ComponentProps<'div'> & VariantProps<typeof button
 
 export function ButtonGroup({ className, orientation, ...props }: ButtonGroupProps) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: role="group" is semantically appropriate for button groups
     <div
       role="group"
       data-slot="button-group"

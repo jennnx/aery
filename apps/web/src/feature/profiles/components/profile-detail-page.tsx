@@ -1,23 +1,23 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { Response } from '@aery/ui/components/ai-elements/response.tsx';
-import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar.tsx';
-import { Badge } from '@aery/ui/components/badge.tsx';
-import { Button } from '@aery/ui/components/button.tsx';
+import { Response } from '@aery/ui/components/ai-elements/response';
+import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar';
+import { Badge } from '@aery/ui/components/badge';
+import { Button } from '@aery/ui/components/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card.tsx';
+} from '@aery/ui/components/card';
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from '@aery/ui/components/collapsible.tsx';
-import { Skeleton } from '@aery/ui/components/skeleton.tsx';
-import { toast } from '@aery/ui/components/sonner.tsx';
+} from '@aery/ui/components/collapsible';
+import { Skeleton } from '@aery/ui/components/skeleton';
+import { toast } from '@aery/ui/components/sonner';
 import { cn } from '@aery/ui/lib/utils';
 import { useMutation, useQuery } from 'convex/react';
 import { ArrowUpRight, ChevronDown, Globe, Loader2, Pencil, Star } from 'lucide-react';
@@ -27,6 +27,7 @@ import { UniversalMainPadding } from '@/components/common/universal-main-padding
 import { formatWebsite } from '@/feature/profiles/utils/format-website';
 import { MarkdownEditor } from '@/feature/quizzes/editor/components/ui/markdown-editor';
 import { useAuthState } from '@/hooks/use-auth-state';
+import { getInitials } from '../utils/get-initials';
 
 export default function ProfileDetailPage() {
   const params = useParams<{ profileId: string }>();
@@ -363,11 +364,4 @@ export default function ProfileDetailPage() {
       </div>
     </UniversalMainPadding>
   );
-}
-
-function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  if (words.length === 0) return '?';
-  if (words.length === 1) return words[0]?.slice(0, 2).toUpperCase();
-  return (words[0]?.[0]! + words[1]?.[0]!).toUpperCase();
 }

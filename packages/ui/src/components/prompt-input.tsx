@@ -1,10 +1,10 @@
-import { Textarea } from '@aery/ui/components/textarea.tsx';
+import { Textarea } from '@aery/ui/components/textarea';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip.tsx';
+} from '@aery/ui/components/tooltip';
 import { cn } from '@aery/ui/lib/utils';
 import React, {
   createContext,
@@ -71,6 +71,7 @@ function PromptInput({
 }: PromptInputProps) {
   const [internalValue, setInternalValue] = useState(value || '');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const id = React.useId();
 
   useImperativeHandle(ref, () => ({
     focus: () => textareaRef.current?.focus(),
@@ -94,11 +95,10 @@ function PromptInput({
           textareaRef,
         }}
       >
-        <div
-          role="button"
-          tabIndex={0}
+        <label
+          htmlFor={id}
           className={cn(
-            'border-input bg-background cursor-text rounded-3xl border p-2 shadow-xs',
+            'border-input bg-background block cursor-text rounded-3xl border p-2 shadow-xs',
             className
           )}
           onClick={() => textareaRef.current?.focus()}
@@ -110,7 +110,7 @@ function PromptInput({
           }}
         >
           {children}
-        </div>
+        </label>
       </PromptInputContext.Provider>
     </TooltipProvider>
   );

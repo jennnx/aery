@@ -4,7 +4,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from '@aery/ui/components/collapsible.tsx';
+} from '@aery/ui/components/collapsible';
 import { cn } from '@aery/ui/lib/utils';
 import { ChevronDownIcon, SearchIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';

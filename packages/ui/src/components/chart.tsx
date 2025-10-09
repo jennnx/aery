@@ -108,6 +108,7 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
 
   return (
     <style
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: Dynamically generated CSS theme variables are safe
       dangerouslySetInnerHTML={{
         __html: Object.entries(THEMES)
           .map(

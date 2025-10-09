@@ -1,8 +1,8 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { Button } from '@aery/ui/components/button.tsx';
-import { Card, CardContent } from '@aery/ui/components/card.tsx';
-import { toast } from '@aery/ui/components/sonner.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Card, CardContent } from '@aery/ui/components/card';
+import { toast } from '@aery/ui/components/sonner';
 import { processImageForUpload } from '@aery/ui/lib/image-processing';
 import { useMutation } from 'convex/react';
 import { useCallback, useState } from 'react';
@@ -114,6 +114,7 @@ export default function FeedbackPage() {
               <div className="text-lg font-medium">
                 Thanks — we read every comment within 24 hours.
               </div>
+              {/* biome-ignore lint/suspicious/noAssignInExpressions: Intentional page redirect */}
               <Button onClick={() => (window.location.href = '/')} className="w-full">
                 Done
               </Button>

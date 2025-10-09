@@ -4,7 +4,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@aery/ui/components/sidebar.tsx';
+} from '@aery/ui/components/sidebar';
 import type { LucideIcon } from 'lucide-react';
 import { Briefcase, Home, ListChecks, Plus, Users } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';

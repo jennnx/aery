@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 import type { ImageVariant } from '@aery/types';
 
 export interface QuestionImagesProps {

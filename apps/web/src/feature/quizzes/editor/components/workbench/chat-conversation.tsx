@@ -1,11 +1,8 @@
 import { renderMessage } from '@aery/ai/ui';
 import type { EditorUIMessage } from '@aery/backend/types';
-import {
-  Conversation,
-  ConversationEmptyState,
-} from '@aery/ui/components/ai-elements/conversation.tsx';
-import { Message } from '@aery/ui/components/ai-elements/message.tsx';
-import { ChatLoadingSkeleton } from './chat-loading-skeleton.tsx';
+import { Conversation, ConversationEmptyState } from '@aery/ui/components/ai-elements/conversation';
+import { Message } from '@aery/ui/components/ai-elements/message';
+import { ChatLoadingSkeleton } from './chat-loading-skeleton';
 
 type ChatConversationProps = {
   messages: EditorUIMessage[];

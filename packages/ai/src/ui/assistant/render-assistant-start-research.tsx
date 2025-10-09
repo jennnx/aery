@@ -94,23 +94,23 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
   index,
   options,
 }: AssistantStartResearchToolPartProps<TOOLS>) {
-  const sr = isStartResearchPart(part);
-  if (!sr) return null;
-  const { state, input } = part;
-
+  // All hooks must be called before any early returns
   const [jobId, setJobId] = useState<JobId | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const jobStatus = jobId ? options?.getJobStatus?.(jobId) : undefined;
+  const sr = isStartResearchPart(part);
+  const jobStatus = jobId && sr ? options?.getJobStatus?.(jobId) : undefined;
+  const toolCallId = sr ? part.toolCallId : null;
 
   // When job completes, call addToolResult
   useEffect(() => {
+    if (!sr || !toolCallId) return;
     if (!(jobId && jobStatus)) return;
 
     if (jobStatus === 'success') {
       options?.addToolResult?.({
         tool: 'startResearchTool',
-        toolCallId: part.toolCallId,
+        toolCallId,
         output: {
           success: true,
           jobId,
@@ -119,7 +119,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
     } else if (jobStatus === 'failed' || jobStatus === 'canceled') {
       options?.addToolResult?.({
         tool: 'startResearchTool',
-        toolCallId: part.toolCallId,
+        toolCallId,
         output: {
           success: false,
           jobId,
@@ -127,7 +127,11 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
         },
       });
     }
-  }, [jobId, jobStatus, options, part.toolCallId]);
+  }, [sr, jobId, jobStatus, options, toolCallId]);
+
+  // Early return check after all hooks have been called
+  if (!sr) return null;
+  const { state, input } = part;
 
   if (state === 'input-streaming') {
     return (

@@ -1,5 +1,5 @@
 import { api } from '@aery/backend/_generated/api';
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import { useAction, useQuery } from 'convex/react';
 import { Check, CreditCard } from 'lucide-react';
 import { useState } from 'react';
@@ -163,9 +163,9 @@ export default function SettingsBillingPage() {
               <div className="mt-6 space-y-3 border-t border-slate-200 pt-6">
                 <p className="text-sm font-medium text-slate-900">What's included:</p>
                 <ul className="space-y-2">
-                  {currentPlan.features.map((feature, index) => (
+                  {currentPlan.features.map(feature => (
                     <li
-                      key={index}
+                      key={feature}
                       className="flex items-start gap-3 text-[15px] leading-6 text-slate-700"
                     >
                       <Check className="mt-0.5 size-5 shrink-0 text-slate-400" />

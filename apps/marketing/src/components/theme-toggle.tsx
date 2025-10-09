@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 

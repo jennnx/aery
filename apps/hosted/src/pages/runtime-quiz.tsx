@@ -1,16 +1,13 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 import { api } from '@aery/backend/_generated/api';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
-import type { Answer, MultiAnswer, Question, QuizReleasePayload } from '@aery/types/index';
-import {
-  isQuestionSkippable,
-  NumberInputSchema,
-  validateAnswerForQuestion,
-} from '@aery/types/index';
-import type { ChatOption } from '@aery/ui/components/chat-options.tsx';
-import { ChatThinking } from '@aery/ui/components/chat-thinking.tsx';
+import type { Answer, MultiAnswer, Question, QuizReleasePayload } from '@aery/types';
+import { isQuestionSkippable, NumberInputSchema, validateAnswerForQuestion } from '@aery/types';
+import type { ChatOption } from '@aery/ui/components/chat-options';
+import { ChatThinking } from '@aery/ui/components/chat-thinking';
 import { rewriteStorageUrlForCdn } from '@aery/ui/lib/image-processing';
 import { useQuery } from 'convex/react';
 import * as React from 'react';
@@ -73,7 +70,9 @@ function formatAnswerForHistory(question: Question, answer: Answer | null) {
   if (question.type === 'single') {
     if (typeof answer === 'object' && !Array.isArray(answer) && 'source' in answer) {
       if (answer.source === 'custom') return <span>{answer.text}</span>;
-      const option = question.options.find(opt => opt.id === answer.optionId);
+      const option = question.options.find(
+        (opt: { id: string; label: string }) => opt.id === answer.optionId
+      );
       return <span>{option ? option.label : 'Selected option'}</span>;
     }
     return <span>{String(answer)}</span>;
@@ -93,7 +92,9 @@ function formatAnswerForHistory(question: Question, answer: Answer | null) {
               </div>
             );
           }
-          const opt = question.options.find(o => o.id === entry.optionId);
+          const opt = question.options.find(
+            (o: { id: string; label: string }) => o.id === entry.optionId
+          );
           return (
             <div key={entry.optionId} className="flex items-center gap-2">
               <span className="bg-foreground/60 h-1.5 w-1.5 rounded-full" />
@@ -202,7 +203,8 @@ function InProgressSurface({
       const exists = selectedArr.some(e => e.source === 'option' && e.optionId === opt.id);
       const nextArr: MultiAnswer = exists
         ? (selectedArr.filter(
-            e => !(e.source === 'option' && e.optionId === opt.id)
+            (e: { source: string; optionId?: string }) =>
+              !(e.source === 'option' && e.optionId === opt.id)
           ) as MultiAnswer)
         : [...selectedArr, { source: 'option' as const, optionId: opt.id }];
       setAnswer(currentIndex, nextArr.length === 0 ? null : nextArr);

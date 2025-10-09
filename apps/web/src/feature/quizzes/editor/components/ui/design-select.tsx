@@ -1,5 +1,5 @@
-import { Field, FieldLabel } from '@aery/ui/components/field.tsx';
-import { Select } from '@aery/ui/components/select.tsx';
+import { Field, FieldLabel } from '@aery/ui/components/field';
+import { Select } from '@aery/ui/components/select';
 
 type DesignSelectOption = {
   value: string;

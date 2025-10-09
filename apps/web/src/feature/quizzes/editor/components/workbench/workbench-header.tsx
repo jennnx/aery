@@ -1,13 +1,13 @@
 import { api } from '@aery/backend/_generated/api';
-import { Button } from '@aery/ui/components/button.tsx';
-import { CardTitle } from '@aery/ui/components/card.tsx';
-import { Item, ItemActions, ItemHeader } from '@aery/ui/components/item.tsx';
-import { Skeleton } from '@aery/ui/components/skeleton.tsx';
+import { Button } from '@aery/ui/components/button';
+import { CardTitle } from '@aery/ui/components/card';
+import { Item, ItemActions, ItemHeader } from '@aery/ui/components/item';
+import { Skeleton } from '@aery/ui/components/skeleton';
 import { useQuery } from 'convex/react';
 import { Plus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useWorkbenchStore } from '../../hooks/use-workbench-store';
-import { ChatHistoryPopover } from './chat-history-popover.tsx';
+import { ChatHistoryPopover } from './chat-history-popover';
 
 export function WorkbenchHeader() {
   const { currentChatId, setChatId } = useWorkbenchStore();

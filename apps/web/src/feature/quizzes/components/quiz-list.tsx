@@ -1,6 +1,6 @@
 import { api } from '@aery/backend/_generated/api';
-import { Button } from '@aery/ui/components/button.tsx';
-import { Card } from '@aery/ui/components/card.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Card } from '@aery/ui/components/card';
 import { useQuery } from 'convex/react';
 import { Link } from 'react-router';
 

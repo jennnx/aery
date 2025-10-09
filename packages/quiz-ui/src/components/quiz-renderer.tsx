@@ -1,10 +1,10 @@
 import type { AssistantLogo, QuizTheme } from '@aery/types';
 import { cn } from '@aery/ui/lib/utils';
 import * as React from 'react';
-import { AssistantMessage, UserMessage } from './message.tsx';
-import { QuestionComposer, type QuestionComposerProps } from './question-composer.tsx';
-import { QuizSurface, type QuizSurfaceProps } from './quiz-surface.tsx';
-import { QuizThemeProvider } from './quiz-theme-provider.tsx';
+import { AssistantMessage, UserMessage } from './message';
+import { QuestionComposer, type QuestionComposerProps } from './question-composer';
+import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
+import { QuizThemeProvider } from './quiz-theme-provider';
 
 export type QuizChatMessage = {
   id: string;

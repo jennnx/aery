@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import ConfirmCreateQuizCard from '../../../components/confirm-create-quiz-card.tsx';
+import ConfirmCreateQuizCard from '../../../components/confirm-create-quiz-card';
 import type { NewQuizIdeaMessage } from '../../../hooks/use-create-new-quiz-idea-chat';
 
 export type AssistantConfirmCreateQuizRenderOptions = {

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 import type { ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/utils';
 

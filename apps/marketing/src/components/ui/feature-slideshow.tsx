@@ -3,7 +3,7 @@
 import * as Accordion from '@radix-ui/react-accordion';
 import type React from 'react';
 import type { ReactNode } from 'react';
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useInView } from '@/lib/motion';
 
 import { cn } from '@/lib/utils';
@@ -115,7 +115,7 @@ export const Feature = ({
     return () => clearTimeout(timer);
   }, [isInView]);
 
-  const scrollToIndex = (index: number) => {
+  const scrollToIndex = useCallback((index: number) => {
     if (carouselRef.current) {
       const card = carouselRef.current.querySelectorAll('.card')[index];
       if (card) {
@@ -130,7 +130,7 @@ export const Feature = ({
         });
       }
     }
-  };
+  }, []);
 
   // interval for changing images
   useEffect(() => {

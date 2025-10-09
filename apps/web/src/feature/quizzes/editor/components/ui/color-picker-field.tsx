@@ -1,6 +1,6 @@
-import { Input } from '@aery/ui/components/input.tsx';
-import { Label } from '@aery/ui/components/label.tsx';
-import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover.tsx';
+import { Input } from '@aery/ui/components/input';
+import { Label } from '@aery/ui/components/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 
@@ -30,7 +30,7 @@ export function ColorPickerField({ label, value, onChange, placeholder }: ColorP
 
   return (
     <div>
-      <Label for={id} className="mb-1 block text-[12px]">
+      <Label htmlFor={id} className="mb-1 block text-[12px]">
         {label}
       </Label>
       <div className="flex items-center gap-2">

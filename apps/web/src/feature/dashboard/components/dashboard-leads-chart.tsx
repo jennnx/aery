@@ -1,12 +1,12 @@
 import { api } from '@aery/backend/_generated/api';
-import { Card, CardContent, CardHeader, CardTitle } from '@aery/ui/components/card.tsx';
+import { Card, CardContent, CardHeader, CardTitle } from '@aery/ui/components/card';
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from '@aery/ui/components/chart.tsx';
-import { Skeleton } from '@aery/ui/components/skeleton.tsx';
+} from '@aery/ui/components/chart';
+import { Skeleton } from '@aery/ui/components/skeleton';
 import { useQuery } from 'convex/react';
 import { useMemo } from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';

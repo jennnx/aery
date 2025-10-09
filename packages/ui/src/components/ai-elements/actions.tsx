@@ -1,12 +1,12 @@
 'use client';
 
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip.tsx';
+} from '@aery/ui/components/tooltip';
 import { cn } from '@aery/ui/lib/utils';
 import type { ComponentProps } from 'react';
 

@@ -18,7 +18,7 @@ const RUNTIME_PATH_PREFIX = '/q/';
 const originalLocation = window.location;
 
 async function loadEmbedModule() {
-  await import('../src/index.ts');
+  await import('../src/index');
 }
 
 function setLocation(url: string): void {
@@ -242,7 +242,9 @@ describe('Aery Embed Loader', () => {
       const iframe = container.querySelector('iframe');
       expect(iframe).not.toBeNull();
 
-      iframe?.style.height = '600px';
+      if (iframe) {
+        iframe.style.height = '600px';
+      }
 
       simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 800 });
 
@@ -265,7 +267,9 @@ describe('Aery Embed Loader', () => {
       const iframe = container.querySelector('iframe');
       expect(iframe).not.toBeNull();
 
-      iframe?.style.height = '600px';
+      if (iframe) {
+        iframe.style.height = '600px';
+      }
 
       simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 700 });
       simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 800 });
@@ -310,7 +314,9 @@ describe('Aery Embed Loader', () => {
       const iframe = container.querySelector('iframe');
       expect(iframe).not.toBeNull();
 
-      iframe?.style.height = '600px';
+      if (iframe) {
+        iframe.style.height = '600px';
+      }
 
       simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: -100 });
       simulateIframeMessage(iframe as HTMLIFrameElement, {

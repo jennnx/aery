@@ -1,4 +1,4 @@
-import type { Answer, Question, QuizReleasePayload } from '@aery/types/index';
+import type { Answer, Question, QuizReleasePayload } from '@aery/types';
 import { create } from 'zustand';
 
 export type RuntimePhase = 'welcome' | 'inProgress' | 'result';

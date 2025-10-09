@@ -1,4 +1,4 @@
-import Menu from '@aery/ui/components/dropdown-menu.tsx';
+import Menu from '@aery/ui/components/dropdown-menu';
 import { UI_QUESTION_TYPE_OPTIONS } from '@/feature/quizzes/editor/lib/ui-question-type-options';
 
 type AddQuestionMenuProps = {

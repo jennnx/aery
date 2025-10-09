@@ -337,9 +337,11 @@ export const clearQuestionImages = mutation({
 
     // Clear images from question
     const nextQ = [...payload.Q];
-    const nextQuestion = { ...nextQ[questionIndex]! };
-    delete nextQuestion.images;
-    nextQ[questionIndex] = nextQuestion;
+    const originalQuestion = nextQ[questionIndex];
+    if (!originalQuestion) return null;
+
+    const { images: _removedImages, ...questionWithoutImages } = originalQuestion;
+    nextQ[questionIndex] = questionWithoutImages as typeof originalQuestion;
 
     await ctx.db.patch(draft._id, {
       payload: { ...payload, Q: nextQ },

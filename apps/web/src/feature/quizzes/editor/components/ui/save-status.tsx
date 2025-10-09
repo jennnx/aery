@@ -21,38 +21,38 @@ export default function SaveStatus() {
 
   if (status === 'saving') {
     return (
-      <div className="flex items-center gap-1" role="status" aria-live="polite">
+      <output className="flex items-center gap-1" aria-live="polite">
         <div className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
         <span className="text-xs text-amber-600">Saving...</span>
-      </div>
+      </output>
     );
   }
 
   if (status === 'error') {
     return (
-      <div className="flex items-center gap-1" role="status" aria-live="assertive">
+      <output className="flex items-center gap-1" aria-live="assertive">
         <AlertTriangle className="h-3 w-3 text-red-500" />
         <span className="text-xs text-red-600">Save failed</span>
-      </div>
+      </output>
     );
   }
 
   if (dirty) {
     return (
-      <div className="flex items-center gap-1" role="status" aria-live="polite">
+      <output className="flex items-center gap-1" aria-live="polite">
         <div className="h-2 w-2 rounded-full bg-amber-500" />
         <span className="text-xs text-amber-600">Unsaved changes</span>
-      </div>
+      </output>
     );
   }
 
   return (
-    <div className="flex items-center gap-1" role="status" aria-live="polite">
+    <output className="flex items-center gap-1" aria-live="polite">
       <CheckCircle className="h-3 w-3 text-green-500" />
       <span className="text-xs text-green-600">
         Saved
         {lastSavedAt ? ` • ${new Date(lastSavedAt).toLocaleTimeString()}` : ''}
       </span>
-    </div>
+    </output>
   );
 }

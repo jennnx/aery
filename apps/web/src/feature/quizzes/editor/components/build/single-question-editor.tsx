@@ -5,10 +5,10 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from '@aery/ui/components/field.tsx';
-import { Switch } from '@aery/ui/components/switch.tsx';
+} from '@aery/ui/components/field';
+import { Switch } from '@aery/ui/components/switch';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { OptionListEditor } from './option-list-editor.tsx';
+import { OptionListEditor } from './option-list-editor';
 
 export function SingleQuestionEditor({
   question,
@@ -21,7 +21,7 @@ export function SingleQuestionEditor({
   return (
     <FieldGroup>
       <Field orientation="horizontal">
-        <FieldLabel class="text-sm font-medium">Allow multiple selections</FieldLabel>
+        <FieldLabel className="text-sm font-medium">Allow multiple selections</FieldLabel>
         <Switch
           id={`allow-multi-${question.id}`}
           checked={false}
@@ -31,7 +31,7 @@ export function SingleQuestionEditor({
 
       <Field orientation="horizontal">
         <FieldContent>
-          <FieldLabel class="text-sm font-medium">Allow custom answers</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Allow custom answers</FieldLabel>
           <FieldDescription>Users can type in custom answers</FieldDescription>
         </FieldContent>
         <Switch

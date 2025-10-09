@@ -134,8 +134,8 @@ export const generateFieldEditSuggestion = zAction({
   handler: async (ctx, args) => {
     // Explicit auth read (in addition to guarded queries below)
     const me = await ctx.runQuery(api.users.queries.me, {});
-    const summary = await loadQuizSummaryLite(ctx as any, args.quizId);
-    const profileSummary = await loadBusinessSummary(ctx as any, args.businessProfileId);
+    const summary = await loadQuizSummaryLite(ctx, args.quizId);
+    const profileSummary = await loadBusinessSummary(ctx, args.businessProfileId);
 
     // Optionally load draft when question/option context is needed
     let questionContext: FieldEditQuestionContext = null;
@@ -259,8 +259,8 @@ const generatePageEditPlan_ = zAction({
   handler: async (ctx, args) => {
     const me = await ctx.runQuery(api.users.queries.me, {});
 
-    const summary = await loadQuizSummaryLite(ctx as any, args.quizId);
-    const businessSummary = await loadBusinessSummary(ctx as any, args.businessProfileId);
+    const summary = await loadQuizSummaryLite(ctx, args.quizId);
+    const businessSummary = await loadBusinessSummary(ctx, args.businessProfileId);
 
     const outlineBlock = buildQuizOutlineBlock({
       questions: summary.questions,
@@ -270,11 +270,11 @@ const generatePageEditPlan_ = zAction({
     const pageContextBlock =
       args.target.kind === 'question'
         ? await buildQuestionPageContextFromDraft(
-            ctx as any,
+            ctx,
             args.quizId,
             (args.target as { kind: 'question'; questionId: string }).questionId
           )
-        : await buildWelcomePageContextFromDraft(ctx as any, args.quizId);
+        : await buildWelcomePageContextFromDraft(ctx, args.quizId);
 
     const system = selectPageEditSystem(args.target.kind);
     const overviewBlock: string = buildFieldEditOverviewBlock({
@@ -317,7 +317,7 @@ const generatePageEditPlan_ = zAction({
     if (!plan || (typeof plan === 'object' && Object.keys(plan).length === 0)) {
       return { ok: false as const, code: 'EMPTY', message: 'No plan returned' };
     }
-    const sim = await simulatePageEditPlan(ctx as any, args.quizId, plan);
+    const sim = await simulatePageEditPlan(ctx, args.quizId, plan);
     if (!sim.ok) return sim;
     return { ok: true as const, plan: sim.normalizedPlan };
   },

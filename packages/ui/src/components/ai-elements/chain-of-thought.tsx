@@ -1,11 +1,11 @@
 'use client';
 
-import { Badge } from '@aery/ui/components/badge.tsx';
+import { Badge } from '@aery/ui/components/badge';
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from '@aery/ui/components/collapsible.tsx';
+} from '@aery/ui/components/collapsible';
 import { cn } from '@aery/ui/lib/utils';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { BrainIcon, ChevronDownIcon, DotIcon, type LucideIcon } from 'lucide-react';

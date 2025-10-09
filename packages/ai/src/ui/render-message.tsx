@@ -1,17 +1,17 @@
 import type { UIDataTypes, UIMessage, UITools } from 'ai';
 import type { ReactNode } from 'react';
-import type { AssistantChooseIdeaRenderOptions } from './assistant/render-assistant-choose-idea.tsx';
-import type { AssistantConfirmOnboardingQuizRenderOptions } from './assistant/render-assistant-confirm-onboarding-quiz.tsx';
-import type { AssistantMultipleChoiceRenderOptions } from './assistant/render-assistant-multiple-choice.tsx';
-import type { AssistantSaveCustomBusinessInfoRenderOptions } from './assistant/render-assistant-save-custom-business-info.tsx';
-import type { AssistantStartIdeationRenderOptions } from './assistant/render-assistant-start-ideation.tsx';
-import type { AssistantStartResearchRenderOptions } from './assistant/render-assistant-start-research.tsx';
-import type { AssistantUrlValidatorRenderOptions } from './assistant/render-assistant-url-validator.tsx';
+import type { AssistantChooseIdeaRenderOptions } from './assistant/render-assistant-choose-idea';
+import type { AssistantConfirmOnboardingQuizRenderOptions } from './assistant/render-assistant-confirm-onboarding-quiz';
+import type { AssistantMultipleChoiceRenderOptions } from './assistant/render-assistant-multiple-choice';
+import type { AssistantSaveCustomBusinessInfoRenderOptions } from './assistant/render-assistant-save-custom-business-info';
+import type { AssistantStartIdeationRenderOptions } from './assistant/render-assistant-start-ideation';
+import type { AssistantStartResearchRenderOptions } from './assistant/render-assistant-start-research';
+import type { AssistantUrlValidatorRenderOptions } from './assistant/render-assistant-url-validator';
 import {
   type AssistantTextRenderOptions,
   renderAssistantMessage,
-} from './render-assistant-message.tsx';
-import { renderUserMessage, type UserMessageRenderOptions } from './render-user-message.tsx';
+} from './render-assistant-message';
+import { renderUserMessage, type UserMessageRenderOptions } from './render-user-message';
 
 const isHidden = (message: UIMessage<unknown, UIDataTypes, UITools>): boolean => {
   if (!message?.metadata) return false;

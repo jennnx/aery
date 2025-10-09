@@ -1,5 +1,5 @@
 import { api } from '@aery/backend/_generated/api';
-import { InteractiveGridPattern } from '@aery/ui/components/interactive-grid.tsx';
+import { InteractiveGridPattern } from '@aery/ui/components/interactive-grid';
 import { motion } from '@aery/ui/lib/motion';
 import { cn } from '@aery/ui/lib/utils';
 import { useAction } from 'convex/react';
@@ -26,6 +26,7 @@ function PricingTabs({ activeTab, setActiveTab, className }: PricingTabsProps) {
       {['monthly', 'yearly'].map(tab => (
         <button
           key={tab}
+          type="button"
           onClick={() => setActiveTab(tab as Interval)}
           className={cn('relative z-[1] flex h-8 cursor-pointer items-center justify-center px-2', {
             'z-0': activeTab === tab,
@@ -120,6 +121,40 @@ const pricingTiers = [
   },
 ];
 
+interface PriceDisplayProps {
+  tier: (typeof pricingTiers)[0];
+  billingCycle: Interval;
+}
+
+function PriceDisplay({ tier, billingCycle }: PriceDisplayProps) {
+  const getDisplayPrice = () => {
+    if (billingCycle === 'monthly') {
+      return tier.price;
+    }
+    const yearlyAmount = Number.parseFloat(tier.yearlyPrice.replace(/[$,]/g, ''));
+    const monthlyEquivalent = Math.round(yearlyAmount / 12);
+    return `$${monthlyEquivalent}`;
+  };
+
+  const price = getDisplayPrice();
+
+  return (
+    <motion.span
+      key={price}
+      className="text-4xl font-semibold"
+      initial={{
+        opacity: 0,
+        x: billingCycle === 'yearly' ? -10 : 10,
+        filter: 'blur(5px)',
+      }}
+      animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+      transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+    >
+      {price}
+    </motion.span>
+  );
+}
+
 export default function PricingPage() {
   const [billingCycle, setBillingCycle] = useState<Interval>('monthly');
   const [isLoading, setIsLoading] = useState(false);
@@ -139,35 +174,6 @@ export default function PricingPage() {
       setIsLoading(false);
       setLoadingPlanId(null);
     }
-  };
-
-  const PriceDisplay = ({ tier }: { tier: (typeof pricingTiers)[0] }) => {
-    const getDisplayPrice = () => {
-      if (billingCycle === 'monthly') {
-        return tier.price;
-      }
-      const yearlyAmount = Number.parseFloat(tier.yearlyPrice.replace(/[$,]/g, ''));
-      const monthlyEquivalent = Math.round(yearlyAmount / 12);
-      return `$${monthlyEquivalent}`;
-    };
-
-    const price = getDisplayPrice();
-
-    return (
-      <motion.span
-        key={price}
-        className="text-4xl font-semibold"
-        initial={{
-          opacity: 0,
-          x: billingCycle === 'yearly' ? -10 : 10,
-          filter: 'blur(5px)',
-        }}
-        animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-        transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-      >
-        {price}
-      </motion.span>
-    );
   };
 
   return (
@@ -234,7 +240,7 @@ export default function PricingPage() {
                   )}
                 </p>
                 <div className="mt-2 flex items-baseline">
-                  <PriceDisplay tier={tier} />
+                  <PriceDisplay tier={tier} billingCycle={billingCycle} />
                   <span className="ml-2">/month</span>
                 </div>
                 <p className="mt-4 text-sm">{tier.description}</p>
@@ -242,6 +248,7 @@ export default function PricingPage() {
 
               <div className="flex flex-col gap-2 p-4 pt-0">
                 <button
+                  type="button"
                   disabled={isLoading && loadingPlanId === tier.id}
                   onClick={() => void onSubscribeClick(tier.id)}
                   className="bg-primary flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-normal tracking-wide text-white shadow-[inset_0_1px_2px_rgba(255,255,255,0.25),0_3px_3px_-1.5px_rgba(16,24,40,0.06),0_1px_1px_rgba(16,24,40,0.08)] transition-all ease-out active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
@@ -281,6 +288,7 @@ export default function PricingPage() {
                             xmlns="http://www.w3.org/2000/svg"
                             className="block dark:hidden"
                           >
+                            <title>Checkmark</title>
                             <path
                               d="M1.5 3.48828L3.375 5.36328L6.5 0.988281"
                               stroke="#101828"
@@ -298,6 +306,7 @@ export default function PricingPage() {
                             xmlns="http://www.w3.org/2000/svg"
                             className="hidden dark:block"
                           >
+                            <title>Checkmark</title>
                             <path
                               d="M1.5 3.48828L3.375 5.36328L6.5 0.988281"
                               stroke="#FAFAFA"

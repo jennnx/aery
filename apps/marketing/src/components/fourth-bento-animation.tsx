@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -93,7 +94,8 @@ export function FourthBentoAnimation({
   }, []);
 
   return (
-    <div
+    <section
+      aria-label="Interactive calendar animation"
       className="relative flex h-full w-full flex-col"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -224,6 +226,6 @@ export function FourthBentoAnimation({
           ))}
         </AnimatePresence>
       </div>
-    </div>
+    </section>
   );
 }

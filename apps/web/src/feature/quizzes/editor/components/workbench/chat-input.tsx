@@ -1,12 +1,12 @@
-import { Button } from '@aery/ui/components/button.tsx';
-import { Field } from '@aery/ui/components/field.tsx';
-import { Textarea } from '@aery/ui/components/textarea.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Field } from '@aery/ui/components/field';
+import { Textarea } from '@aery/ui/components/textarea';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip.tsx';
+} from '@aery/ui/components/tooltip';
 import { Wand2 } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { useContextScope } from '../../hooks/use-context-scope';

@@ -3,14 +3,14 @@ import {
   DEFAULT_RESULTS_PROMPT,
   RESULT_PROMPT_MAX_LENGTH,
 } from '@aery/types';
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import { Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { CanvasLayout } from '../layout/canvas-layout.tsx';
-import { CanvasSection } from '../ui/canvas-section.tsx';
-import { SectionHeader } from '../ui/section-header.tsx';
-import ResultsPromptEditor from './results-prompt-editor.tsx';
+import { CanvasLayout } from '../layout/canvas-layout';
+import { CanvasSection } from '../ui/canvas-section';
+import { SectionHeader } from '../ui/section-header';
+import ResultsPromptEditor from './results-prompt-editor';
 
 export default function ResultsCanvas() {
   const results = useQuizDraftStore(s => s.draft?.results);

@@ -1,6 +1,6 @@
 import { api } from '@aery/backend/_generated/api';
-import { Card, CardDescription, CardHeader, CardTitle } from '@aery/ui/components/card.tsx';
-import { Skeleton } from '@aery/ui/components/skeleton.tsx';
+import { Card, CardDescription, CardHeader, CardTitle } from '@aery/ui/components/card';
+import { Skeleton } from '@aery/ui/components/skeleton';
 import { useQuery } from 'convex/react';
 import { useMemo } from 'react';
 
@@ -60,12 +60,14 @@ export function DashboardStats({ range }: DashboardStatsProps) {
     ];
   }, [stats]);
 
+  const skeletonIds = useMemo(() => Array.from({ length: 4 }, (_, i) => `skeleton-${i}`), []);
+
   return (
     <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 xl:grid-cols-4">
       {isLoading
-        ? Array.from({ length: 4 }).map((_, index) => (
+        ? skeletonIds.map(id => (
             <Card
-              key={`dashboard-stat-skeleton-${index}`}
+              key={id}
               className="border-border/50 ring-border/40 @container/card flex h-full flex-col border shadow-sm ring-1"
             >
               <CardHeader className="gap-4 p-8">

@@ -5,8 +5,8 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from '@aery/ui/components/breadcrumb.tsx';
-import { Button } from '@aery/ui/components/button.tsx';
+} from '@aery/ui/components/breadcrumb';
+import { Button } from '@aery/ui/components/button';
 import * as React from 'react';
 import { Link, type UIMatch, useMatches } from 'react-router';
 import { type BreadcrumbHandle, extractCrumbs } from '@/lib/breadcrumbs';

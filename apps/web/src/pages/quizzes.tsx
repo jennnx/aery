@@ -1,1 +1,1 @@
-export { default } from '../feature/quizzes/components/quizzes-page.tsx';
+export { default } from '../feature/quizzes/components/quizzes-page';

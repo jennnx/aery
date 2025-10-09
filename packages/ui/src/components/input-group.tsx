@@ -1,8 +1,8 @@
 'use client';
 
-import { Button } from '@aery/ui/components/button.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
-import { Textarea } from '@aery/ui/components/textarea.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Input } from '@aery/ui/components/input';
+import { Textarea } from '@aery/ui/components/textarea';
 import { cn } from '@aery/ui/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type * as React from 'react';
@@ -11,7 +11,6 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="input-group"
-      role="group"
       className={cn(
         'group/input-group border-input dark:bg-input/30 relative flex w-full items-center rounded-md border shadow-xs transition-[color,box-shadow] outline-none',
         'h-9 min-w-0 has-[>textarea]:h-auto',
@@ -60,8 +59,10 @@ function InputGroupAddon({
   ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: role="group" is semantically appropriate for input group addons
     <div
       role="group"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: tabIndex needed for keyboard navigation to input field
       tabIndex={0}
       data-slot="input-group-addon"
       data-align={align}

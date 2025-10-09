@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import Link from 'next/link';
 
 import { siteConfig } from '@/lib/config';

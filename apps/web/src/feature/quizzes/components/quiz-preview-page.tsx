@@ -10,9 +10,9 @@ import {
   NumberInputSchema,
   validateAnswerForQuestion,
 } from '@aery/types';
-import { Badge } from '@aery/ui/components/badge.tsx';
-import { Button } from '@aery/ui/components/button.tsx';
-import type { ChatOption } from '@aery/ui/components/chat-options.tsx';
+import { Badge } from '@aery/ui/components/badge';
+import { Button } from '@aery/ui/components/button';
+import type { ChatOption } from '@aery/ui/components/chat-options';
 import { useQuery } from 'convex/react';
 import { ArrowLeft, RefreshCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';

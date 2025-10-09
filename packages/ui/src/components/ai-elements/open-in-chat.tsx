@@ -1,6 +1,6 @@
 'use client';
 
-import { buttonVariants } from '@aery/ui/components/button.tsx';
+import { buttonVariants } from '@aery/ui/components/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +8,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@aery/ui/components/dropdown-menu.tsx';
+} from '@aery/ui/components/dropdown-menu';
 import { cn } from '@aery/ui/lib/utils';
 import { ChevronDownIcon, ExternalLinkIcon, MessageCircleIcon } from 'lucide-react';
 import { type ComponentProps, createContext, useContext } from 'react';

@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs.tsx';
+import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 

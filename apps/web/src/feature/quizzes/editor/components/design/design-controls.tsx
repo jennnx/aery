@@ -7,20 +7,20 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from '@aery/ui/components/field.tsx';
-import { Slider } from '@aery/ui/components/slider.tsx';
-import { Switch } from '@aery/ui/components/switch.tsx';
+} from '@aery/ui/components/field';
+import { Slider } from '@aery/ui/components/slider';
+import { Switch } from '@aery/ui/components/switch';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip.tsx';
+} from '@aery/ui/components/tooltip';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { CanvasSection } from '../ui/canvas-section.tsx';
-import { ColorPickerField } from '../ui/color-picker-field.tsx';
-import { DesignSelect } from '../ui/design-select.tsx';
-import { AssistantLogoControls } from './assistant-logo-controls.tsx';
+import { CanvasSection } from '../ui/canvas-section';
+import { ColorPickerField } from '../ui/color-picker-field';
+import { DesignSelect } from '../ui/design-select';
+import { AssistantLogoControls } from './assistant-logo-controls';
 
 const FONT_OPTIONS = SUPPORTED_FONTS.map(f => ({
   key: f.key,

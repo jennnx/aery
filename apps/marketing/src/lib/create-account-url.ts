@@ -1,20 +1,19 @@
-import process from 'node:process';
+import { env } from './env';
 
-const DEFAULT_APP_URL = 'http://localhost:3000';
 const FALLBACK_SIGNUP_PATH = '/signup';
 
 function resolveFallbackSignupUrl(): string {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const appUrl = env.NEXT_PUBLIC_APP_URL;
 
   if (appUrl && isValidUrl(appUrl)) {
     return new URL(FALLBACK_SIGNUP_PATH, appUrl).toString();
   }
 
-  return new URL(FALLBACK_SIGNUP_PATH, DEFAULT_APP_URL).toString();
+  return new URL(FALLBACK_SIGNUP_PATH, appUrl).toString();
 }
 
 function getBaseCreateAccountUrl(): string {
-  const envUrl = process.env.VITE_AERYS_CREATE_ACCOUNT_URL;
+  const envUrl = env.VITE_AERYS_CREATE_ACCOUNT_URL;
   if (envUrl && isValidUrl(envUrl)) {
     return envUrl;
   }

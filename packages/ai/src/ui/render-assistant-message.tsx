@@ -4,43 +4,43 @@ import { isStartResearchSilentlyPart } from '../tools/profile/start-research-sil
 import {
   type AssistantCheckUrlRenderOptions,
   renderAssistantCheckUrlToolPart,
-} from './assistant/render-assistant-check-url.tsx';
+} from './assistant/render-assistant-check-url';
 import {
   type AssistantChooseIdeaRenderOptions,
   renderAssistantChooseIdeaToolPart,
-} from './assistant/render-assistant-choose-idea.tsx';
+} from './assistant/render-assistant-choose-idea';
 import {
   type AssistantConfirmOnboardingQuizRenderOptions,
   renderAssistantConfirmOnboardingQuizPart,
-} from './assistant/render-assistant-confirm-onboarding-quiz.tsx';
+} from './assistant/render-assistant-confirm-onboarding-quiz';
 import {
   type AssistantFetchRenderOptions,
   renderAssistantFetchToolPart,
-} from './assistant/render-assistant-fetch.tsx';
+} from './assistant/render-assistant-fetch';
 import {
   type AssistantMultipleChoiceRenderOptions,
   renderAssistantMultipleChoiceToolPart,
-} from './assistant/render-assistant-multiple-choice.tsx';
+} from './assistant/render-assistant-multiple-choice';
 import {
   type AssistantSaveCustomBusinessInfoRenderOptions,
   renderAssistantSaveCustomBusinessInformationPart,
-} from './assistant/render-assistant-save-custom-business-info.tsx';
+} from './assistant/render-assistant-save-custom-business-info';
 import {
   type AssistantStartIdeationRenderOptions,
   renderAssistantStartIdeationToolPart,
-} from './assistant/render-assistant-start-ideation.tsx';
+} from './assistant/render-assistant-start-ideation';
 import {
   type AssistantStartResearchRenderOptions,
   renderAssistantStartResearchToolPart,
-} from './assistant/render-assistant-start-research.tsx';
+} from './assistant/render-assistant-start-research';
 import {
   type AssistantTextRenderOptions,
   renderAssistantTextPart,
-} from './assistant/render-assistant-text.tsx';
+} from './assistant/render-assistant-text';
 import {
   type AssistantUrlValidatorRenderOptions,
   renderAssistantUrlValidatorToolPart,
-} from './assistant/render-assistant-url-validator.tsx';
+} from './assistant/render-assistant-url-validator';
 
 export type AssistantRenderOptions =
   | AssistantTextRenderOptions
@@ -55,7 +55,7 @@ export type AssistantRenderOptions =
   | AssistantConfirmOnboardingQuizRenderOptions
   | undefined;
 
-export type { AssistantTextRenderOptions } from './assistant/render-assistant-text.tsx';
+export type { AssistantTextRenderOptions } from './assistant/render-assistant-text';
 
 export function renderAssistantMessage<TOOLS extends UITools>(
   message: UIMessage<unknown, never, TOOLS>,
@@ -113,7 +113,7 @@ export function renderAssistantMessage<TOOLS extends UITools>(
         if (isStartResearchSilentlyPart(part)) {
           return null;
         }
-        break;
+        return null;
       }
       case 'tool-confirmIdeateQuizFlow': {
         return renderAssistantStartIdeationToolPart(

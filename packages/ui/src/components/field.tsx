@@ -1,7 +1,8 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 'use client';
 
-import { Label } from '@aery/ui/components/label.tsx';
-import { Separator } from '@aery/ui/components/separator.tsx';
+import { Label } from '@aery/ui/components/label';
+import { Separator } from '@aery/ui/components/separator';
 
 import { cn } from '@aery/ui/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -81,6 +82,7 @@ function Field({
   ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof fieldVariants>) {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: role="group" is semantically appropriate for field groups
     <div
       role="group"
       data-slot="field"

@@ -1,10 +1,10 @@
-import { Button } from '@aery/ui/components/button.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Input } from '@aery/ui/components/input';
 import { Wand2 } from 'lucide-react';
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { useOperatingSystem } from '../../../../../hooks/use-operating-system';
 import { useMagicShortcuts } from '../../hooks/use-magic-shortcuts';
-import { MagicDiffPreview } from './magic-diff-preview.tsx';
+import { MagicDiffPreview } from './magic-diff-preview';
 
 export type FieldEditPopoverContentProps = {
   canSuggest: boolean;
@@ -77,10 +77,10 @@ export function FieldEditPopoverContent({
         </div>
       </div>
 
-      {hasSuggestion ? (
+      {hasSuggestion && suggestion ? (
         <div className="space-y-2">
           <div className="text-muted-foreground text-xs">Preview</div>
-          <MagicDiffPreview before={currentValue} after={suggestion!} />
+          <MagicDiffPreview before={currentValue} after={suggestion} />
           <div className="flex justify-end gap-2 py-3">
             <Button variant="outline" size="sm" onClick={onReject}>
               <span className="inline-flex items-center gap-2">

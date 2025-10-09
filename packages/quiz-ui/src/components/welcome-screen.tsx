@@ -2,8 +2,8 @@ import type { QuizTheme, WelcomeScreenConfig } from '@aery/types';
 import { Button } from '@aery/ui/components/button';
 import { cn } from '@aery/ui/lib/utils';
 import * as React from 'react';
-import { QuizSurface, type QuizSurfaceProps } from './quiz-surface.tsx';
-import { QuizThemeProvider } from './quiz-theme-provider.tsx';
+import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
+import { QuizThemeProvider } from './quiz-theme-provider';
 
 export interface WelcomeScreenProps {
   config: WelcomeScreenConfig;

@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 /* eslint-disable @next/next/no-img-element */
 import { Marquee } from '@/components/ui/marquee';
 import { cn } from '@/lib/utils';

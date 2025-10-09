@@ -1,5 +1,5 @@
 import { Container } from '@/components/common/container';
-import { NewQuizChatContainer } from './new-quiz-chat-container.tsx';
+import { NewQuizChatContainer } from './new-quiz-chat-container';
 
 export default function NewQuizPage() {
   return (

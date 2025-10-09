@@ -1,5 +1,5 @@
-import { Label } from '@aery/ui/components/label.tsx';
-import { Switch } from '@aery/ui/components/switch.tsx';
+import { Label } from '@aery/ui/components/label';
+import { Switch } from '@aery/ui/components/switch';
 
 type SettingsSwitchProps = {
   id?: string;
@@ -31,7 +31,7 @@ export default function SettingsSwitch({
 
   return (
     <div className="flex items-center justify-between gap-3">
-      <Label for={id} title={title} className={labelClassName ?? 'text-sm font-medium'}>
+      <Label htmlFor={id} title={title} className={labelClassName ?? 'text-sm font-medium'}>
         {label}
       </Label>
       <Switch

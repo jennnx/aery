@@ -1,7 +1,7 @@
 'use client';
 
-import { Button } from '@aery/ui/components/button.tsx';
-import { ScrollArea, ScrollBar } from '@aery/ui/components/scroll-area.tsx';
+import { Button } from '@aery/ui/components/button';
+import { ScrollArea, ScrollBar } from '@aery/ui/components/scroll-area';
 import { cn } from '@aery/ui/lib/utils';
 import type { ComponentProps } from 'react';
 

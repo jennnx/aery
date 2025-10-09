@@ -1,7 +1,7 @@
 import { api } from '@aery/backend/_generated/api';
-import { Button } from '@aery/ui/components/button.tsx';
-import { Card } from '@aery/ui/components/card.tsx';
-import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Card } from '@aery/ui/components/card';
+import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
 import { useMutation, useQuery } from 'convex/react';
 import { ArrowLeft, Check, ChevronRight, Eye, Upload, Wand2 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -11,15 +11,15 @@ import { UserMenu } from '@/components/user-menu';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
 import { useAuthState } from '@/hooks/use-auth-state';
-import { EditQuizModal } from '../edit-quiz-modal.tsx';
-import SaveStatus from '../ui/save-status.tsx';
+import { EditQuizModal } from '../edit-quiz-modal';
+import SaveStatus from '../ui/save-status';
 import './top-floating-bar.css';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip.tsx';
+} from '@aery/ui/components/tooltip';
 import { getOS } from '@/lib/get-operating-system';
 
 type Props = {
@@ -69,20 +69,13 @@ export default function TopFloatingBar({ onPublishClick, publishDisabled, isPubl
                 {activeBusinessProfile?.name ?? 'Your Business'}
               </Button>
               <ChevronRight className="h-3 w-3 text-gray-400" />
-              <span
-                role="button"
-                tabIndex={0}
+              <button
+                type="button"
                 className="cursor-pointer text-[12px] no-underline"
                 onClick={() => setEditQuizModalOpen(true)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setEditQuizModalOpen(true);
-                  }
-                }}
               >
                 {quizMeta?.title ?? 'Untitled Quiz'}
-              </span>
+              </button>
             </div>
             <div className="ml-2 flex items-center gap-2">
               <SaveStatus />

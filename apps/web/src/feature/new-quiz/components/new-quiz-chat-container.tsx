@@ -13,10 +13,10 @@ import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
-} from '@aery/ui/components/ai-elements/conversation.tsx';
-import { Loader } from '@aery/ui/components/loader.tsx';
-import type { PromptInputHandle } from '@aery/ui/components/prompt-input.tsx';
-import { toast } from '@aery/ui/components/sonner.tsx';
+} from '@aery/ui/components/ai-elements/conversation';
+import { Loader } from '@aery/ui/components/loader';
+import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
+import { toast } from '@aery/ui/components/sonner';
 import { useAction, useMutation } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -24,8 +24,8 @@ import { useAuthState } from '@/hooks/use-auth-state';
 import type { NewQuizIdeaMessage } from '../hooks/use-create-new-quiz-idea-chat';
 import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
 import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
-import { renderNewQuizMessage as renderNewQuizMessageUtil } from '../utils/render-new-quiz-message.tsx';
-import { NewQuizInput } from './new-quiz-input.tsx';
+import { renderNewQuizMessage as renderNewQuizMessageUtil } from '../utils/render-new-quiz-message';
+import { NewQuizInput } from './new-quiz-input';
 
 export function NewQuizChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);

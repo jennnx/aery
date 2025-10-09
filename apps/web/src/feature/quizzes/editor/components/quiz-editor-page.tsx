@@ -1,5 +1,5 @@
 import { api } from '@aery/backend/_generated/api';
-import { toast } from '@aery/ui/components/sonner.tsx';
+import { toast } from '@aery/ui/components/sonner';
 import { useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CreationSplash from '@/feature/quizzes/components/creation-splash';
@@ -9,8 +9,8 @@ import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
 import { useQuizPersistence } from '@/feature/quizzes/editor/hooks/use-quiz-persistence';
 import { useRegisterSaver } from '@/feature/quizzes/editor/hooks/use-register-saver';
-import EditorShell from './layout/editor-shell.tsx';
-import PublishDialog from './publish-dialog.tsx';
+import EditorShell from './layout/editor-shell';
+import PublishDialog from './publish-dialog';
 
 export default function QuizEditorPage() {
   const quizId = useQuizId();

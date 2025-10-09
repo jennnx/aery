@@ -9,13 +9,13 @@ const INTRO_MESSAGES = [
   'Hey! Time to create your new quiz. First up — do you already have a defined quiz concept ready to work with?',
   "Hi! Let's start your quiz creation process. To start — have you already got a specific quiz idea in mind?",
   'Hello there! Ready to build your quiz? First question — is there a particular quiz concept you already have figured out?',
-];
+] as const;
 
 const YES_IDEA_MESSAGE = 'Yes, I have a specific quiz idea in mind.';
 const NO_IDEA_MESSAGE = 'No, help me brainstorm.';
 
 const getRandomIntroMessage = (): string =>
-  INTRO_MESSAGES[Math.floor(Math.random() * INTRO_MESSAGES.length)]!;
+  INTRO_MESSAGES[Math.floor(Math.random() * INTRO_MESSAGES.length)] ?? INTRO_MESSAGES[0];
 
 export function createNewQuizInitialMessages() {
   return [

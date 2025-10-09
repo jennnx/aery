@@ -4,7 +4,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@aery/ui/components/sidebar.tsx';
+} from '@aery/ui/components/sidebar';
 import { MessageSquare, Settings } from 'lucide-react';
 import { NavLink } from 'react-router';
 

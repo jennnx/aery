@@ -5,11 +5,11 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from '@aery/ui/components/field.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
-import { Switch } from '@aery/ui/components/switch.tsx';
+} from '@aery/ui/components/field';
+import { Input } from '@aery/ui/components/input';
+import { Switch } from '@aery/ui/components/switch';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { OptionListEditor } from './option-list-editor.tsx';
+import { OptionListEditor } from './option-list-editor';
 
 export function MultiQuestionEditor({
   question,
@@ -24,7 +24,7 @@ export function MultiQuestionEditor({
   return (
     <FieldGroup>
       <Field orientation="horizontal">
-        <FieldLabel class="text-sm font-medium">Allow multiple selections</FieldLabel>
+        <FieldLabel className="text-sm font-medium">Allow multiple selections</FieldLabel>
         <Switch
           checked={question.type === 'multi'}
           onCheckedChange={checked => updateQuestionType(question.id, checked ? 'multi' : 'single')}
@@ -33,7 +33,7 @@ export function MultiQuestionEditor({
 
       <Field orientation="horizontal">
         <FieldContent>
-          <FieldLabel class="text-sm font-medium">Allow custom answers</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Allow custom answers</FieldLabel>
           <FieldDescription>Users can type in custom answers</FieldDescription>
         </FieldContent>
         <Switch
@@ -45,9 +45,9 @@ export function MultiQuestionEditor({
 
       <OptionListEditor questionId={question.id} options={question.options} />
 
-      <FieldGroup class="grid grid-cols-2 gap-3">
+      <FieldGroup className="grid grid-cols-2 gap-3">
         <Field>
-          <FieldLabel class="text-sm font-medium">Min selections</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Min selections</FieldLabel>
           <Input
             type="number"
             min={0}
@@ -64,7 +64,7 @@ export function MultiQuestionEditor({
           />
         </Field>
         <Field>
-          <FieldLabel class="text-sm font-medium">Max selections</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Max selections</FieldLabel>
           <Input
             type="number"
             min={question.validation?.minSelections ?? 0}

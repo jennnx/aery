@@ -1,7 +1,7 @@
 import type { CustomField } from '@aery/types';
-import { Button } from '@aery/ui/components/button.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
-import { Select } from '@aery/ui/components/select.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Input } from '@aery/ui/components/input';
+import { Select } from '@aery/ui/components/select';
 import { Hash, Mail, MapPin, Phone, Plus, Type, User, UserCheck, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import FieldOptionButton from '@/feature/onboarding/components/common/field-option-button';

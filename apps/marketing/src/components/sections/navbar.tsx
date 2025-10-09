@@ -134,6 +134,7 @@ export function Navbar() {
               </div>
               <ThemeToggle />
               <button
+                type="button"
                 className="border-border flex size-8 cursor-pointer items-center justify-center rounded-md border md:hidden"
                 onClick={toggleDrawer}
               >
@@ -173,6 +174,7 @@ export function Navbar() {
                     <p className="text-primary text-lg font-semibold">Aery</p>
                   </Link>
                   <button
+                    type="button"
                     onClick={toggleDrawer}
                     className="border-border cursor-pointer rounded-md border p-1"
                   >

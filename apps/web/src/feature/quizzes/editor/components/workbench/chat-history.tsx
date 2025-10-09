@@ -1,5 +1,5 @@
-import { Button } from '@aery/ui/components/button.tsx';
-import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@aery/ui/components/popover';
 import { History } from 'lucide-react';
 
 export function ChatHistory() {

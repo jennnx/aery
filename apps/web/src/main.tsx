@@ -12,6 +12,7 @@ import router from '@/routes/router';
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL);
 
+// biome-ignore lint/style/noNonNullAssertion: React app launch
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthKitProvider

@@ -8,19 +8,19 @@ import {
   type WelcomeScreenImage,
   type WelcomeScreenImageFit,
 } from '@aery/types';
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from '@aery/ui/components/field.tsx';
-import { ImageUploader } from '@aery/ui/components/image-uploader.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
-import { Select } from '@aery/ui/components/select.tsx';
-import { Switch } from '@aery/ui/components/switch.tsx';
-import { Textarea } from '@aery/ui/components/textarea.tsx';
+} from '@aery/ui/components/field';
+import { ImageUploader } from '@aery/ui/components/image-uploader';
+import { Input } from '@aery/ui/components/input';
+import { Select } from '@aery/ui/components/select';
+import { Switch } from '@aery/ui/components/switch';
+import { Textarea } from '@aery/ui/components/textarea';
 import { processImageForUpload } from '@aery/ui/lib/image-processing';
 import { useMutation } from 'convex/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -28,8 +28,8 @@ import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft
 import { useAuthState } from '@/hooks/use-auth-state';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
-import { CanvasLayout } from '../layout/canvas-layout.tsx';
-import { MagicInput } from '../ui/magic-input.tsx';
+import { CanvasLayout } from '../layout/canvas-layout';
+import { MagicInput } from '../ui/magic-input';
 
 const isStorageId = (value: unknown): value is Id<'_storage'> => typeof value === 'string';
 
@@ -68,7 +68,7 @@ function ImageControls({
     <FieldGroup>
       <Field>
         <FieldContent>
-          <FieldLabel class="text-sm font-medium">Welcome image</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Welcome image</FieldLabel>
           <FieldDescription>JPG, PNG, SVG or WebP under 2MB</FieldDescription>
         </FieldContent>
       </Field>
@@ -93,12 +93,12 @@ function ImageControls({
       />
       {displayUrl ? (
         <Field orientation="horizontal">
-          <FieldLabel class="text-sm font-medium">Fit</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Fit</FieldLabel>
           <Select.Root
             value={objectFit}
             onValueChange={value => onFitChange(value as WelcomeScreenImageFit)}
           >
-            <Select.Trigger class="w-32 justify-between text-sm">
+            <Select.Trigger className="w-32 justify-between text-sm">
               <Select.Value>
                 {value =>
                   value ? (IMAGE_FIT_LABELS[value as WelcomeScreenImageFit] ?? String(value)) : ''
@@ -220,20 +220,20 @@ export function WelcomeCanvas() {
 
   return (
     <CanvasLayout>
-      <div class="flex h-full w-full gap-8">
-        <div class="mx-auto h-full w-full max-w-2xl flex-1">
-          <section class="space-y-4 @xl:space-y-6 @3xl:space-y-8">
-            <div class="flex items-start justify-between gap-4">
-              <div class="space-y-1">
-                <h2 class="text-lg font-semibold">Welcome screen</h2>
-                <p class="text-sm text-gray-500">
+      <div className="flex h-full w-full gap-8">
+        <div className="mx-auto h-full w-full max-w-2xl flex-1">
+          <section className="space-y-4 @xl:space-y-6 @3xl:space-y-8">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="text-lg font-semibold">Welcome screen</h2>
+                <p className="text-sm text-gray-500">
                   Greet respondents before Question 1 and set the tone for the experience.
                 </p>
               </div>
             </div>
             <Field orientation="horizontal">
               <FieldContent>
-                <FieldLabel class="text-sm font-medium">Enabled</FieldLabel>
+                <FieldLabel className="text-sm font-medium">Enabled</FieldLabel>
                 <FieldDescription>Show welcome screen before quiz starts</FieldDescription>
               </FieldContent>
               <Switch
@@ -246,7 +246,7 @@ export function WelcomeCanvas() {
               <FieldGroup>
                 <Field orientation="horizontal">
                   <FieldContent>
-                    <FieldLabel class="text-sm font-medium">Layout</FieldLabel>
+                    <FieldLabel className="text-sm font-medium">Layout</FieldLabel>
                     <FieldDescription>
                       {welcome.layout === 'full'
                         ? 'Full page layout centers your message and hides the image panel.'
@@ -257,7 +257,7 @@ export function WelcomeCanvas() {
                     value={welcome.layout}
                     onValueChange={value => setLayout(value as (typeof welcome)['layout'])}
                   >
-                    <Select.Trigger class="w-48 justify-between text-sm">
+                    <Select.Trigger className="w-48 justify-between text-sm">
                       <Select.Value>
                         {value =>
                           value
@@ -279,7 +279,7 @@ export function WelcomeCanvas() {
                   </Select.Root>
                 </Field>
                 <Field>
-                  <FieldLabel for="welcome-title" class="text-sm font-medium">
+                  <FieldLabel htmlFor="welcome-title" className="text-sm font-medium">
                     Title
                   </FieldLabel>
                   {activeBusinessProfileId && draft && quizId ? (
@@ -302,7 +302,7 @@ export function WelcomeCanvas() {
                   )}
                 </Field>
                 <Field>
-                  <FieldLabel for="welcome-subtitle" class="text-sm font-medium">
+                  <FieldLabel htmlFor="welcome-subtitle" className="text-sm font-medium">
                     Subtitle
                   </FieldLabel>
                   {activeBusinessProfileId && draft && quizId ? (
@@ -326,7 +326,7 @@ export function WelcomeCanvas() {
                   )}
                 </Field>
                 <Field>
-                  <FieldLabel for="welcome-cta" class="text-sm font-medium">
+                  <FieldLabel htmlFor="welcome-cta" className="text-sm font-medium">
                     CTA label
                   </FieldLabel>
                   {activeBusinessProfileId && draft && quizId ? (
@@ -362,12 +362,12 @@ export function WelcomeCanvas() {
                 ) : null}
               </FieldGroup>
             ) : (
-              <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50/70 p-6 text-center">
-                <p class="text-sm text-gray-600">
+              <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/70 p-6 text-center">
+                <p className="text-sm text-gray-600">
                   The welcome screen is currently disabled. Respondents will jump straight to the
                   first question.
                 </p>
-                <Button class="mt-4" onClick={() => setEnabled(true)}>
+                <Button className="mt-4" onClick={() => setEnabled(true)}>
                   Enable welcome screen
                 </Button>
               </div>
@@ -375,7 +375,7 @@ export function WelcomeCanvas() {
           </section>
         </div>
         {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}
-        <div class="sticky top-12 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start">
+        <div className="sticky top-12 h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start">
           {welcome.enabled ? (
             <WelcomeScreen
               config={welcome}
@@ -386,7 +386,7 @@ export function WelcomeCanvas() {
               preview={true}
             />
           ) : (
-            <div class="flex h-full w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50/80 px-6 text-center text-sm text-gray-500">
+            <div className="flex h-full w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50/80 px-6 text-center text-sm text-gray-500">
               Welcome screen disabled. Turn it on to preview the experience.
             </div>
           )}

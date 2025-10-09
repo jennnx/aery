@@ -13,7 +13,7 @@ interface CanvasSectionProps {
   variant?: CanvasSectionVariant;
 }
 
-export { CanvasSwitch } from './canvas-switch.tsx';
+export { CanvasSwitch } from './canvas-switch';
 
 export function CanvasSection({
   title,

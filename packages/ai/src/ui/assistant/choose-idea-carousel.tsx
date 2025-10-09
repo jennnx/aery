@@ -7,7 +7,7 @@ import { ChevronRight, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 import { slotAccentText, slotHoverBorder, slotIcons, slotLabels } from './choose-idea-shared';
-import { IdeaDetailDialog } from './idea-detail-dialog.tsx';
+import { IdeaDetailDialog } from './idea-detail-dialog';
 
 type ChooseIdeaCarouselProps = {
   callId: string;
@@ -318,9 +318,10 @@ export function ChooseIdeaCarousel({ callId, ideas, disabled, onCreate }: Choose
 
       {/* Pagination dots: Progress indicator above the carousel */}
       <div className="absolute -top-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5">
-        {ideas.map((_, i) => (
+        {ideas.map((idea, i) => (
           <button
-            key={i}
+            key={idea.ideaName}
+            type="button"
             onClick={() => {
               setDirection(i > index ? 1 : -1);
               setPage(p => p + 1);

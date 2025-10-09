@@ -1,20 +1,20 @@
 'use client';
 
-import { Button, buttonVariants } from '@aery/ui/components/button.tsx';
+import { Button, buttonVariants } from '@aery/ui/components/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@aery/ui/components/dropdown-menu.tsx';
+} from '@aery/ui/components/dropdown-menu';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@aery/ui/components/select.tsx';
-import { Textarea } from '@aery/ui/components/textarea.tsx';
+} from '@aery/ui/components/select';
+import { Textarea } from '@aery/ui/components/textarea';
 import { cn } from '@aery/ui/lib/utils';
 import type { ChatStatus, FileUIPart } from 'ai';
 import {

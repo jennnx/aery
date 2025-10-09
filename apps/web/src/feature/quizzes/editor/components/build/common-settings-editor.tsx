@@ -5,10 +5,10 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from '@aery/ui/components/field.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
-import Select from '@aery/ui/components/select.tsx';
-import { Switch } from '@aery/ui/components/switch.tsx';
+} from '@aery/ui/components/field';
+import { Input } from '@aery/ui/components/input';
+import Select from '@aery/ui/components/select';
+import { Switch } from '@aery/ui/components/switch';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useAuthState } from '@/hooks/use-auth-state';
 import {
@@ -17,8 +17,8 @@ import {
   UI_QUESTION_TYPE_OPTIONS,
   type UIQuestionType,
 } from '../../lib/ui-question-type-options';
-import { CanvasSection } from '../ui/canvas-section.tsx';
-import { MagicInput } from '../ui/magic-input.tsx';
+import { CanvasSection } from '../ui/canvas-section';
+import { MagicInput } from '../ui/magic-input';
 
 export function CommonSettingsEditor({ q }: { q: Question }) {
   const setOptional = useQuizDraftStore(s => s.setOptional);
@@ -31,12 +31,12 @@ export function CommonSettingsEditor({ q }: { q: Question }) {
     <CanvasSection title="Question settings" subtitle="Choose the answer type and basic behaviors.">
       <FieldGroup>
         <Field orientation="horizontal">
-          <FieldLabel class="text-sm font-medium">Type</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Type</FieldLabel>
           <QuesitonTypeSelect question={q} />
         </Field>
         <Field orientation="horizontal">
           <FieldContent>
-            <FieldLabel class="text-sm font-medium">Optional</FieldLabel>
+            <FieldLabel className="text-sm font-medium">Optional</FieldLabel>
             <FieldDescription>Users can skip this question</FieldDescription>
           </FieldContent>
           <Switch
@@ -46,7 +46,7 @@ export function CommonSettingsEditor({ q }: { q: Question }) {
           />
         </Field>
         <Field orientation="horizontal">
-          <FieldLabel class="text-sm font-medium">Include hint text</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Include hint text</FieldLabel>
           <Switch
             id={`hint-${q.id}`}
             checked={hintEnabled}
@@ -74,7 +74,7 @@ export function CommonSettingsEditor({ q }: { q: Question }) {
                 value={q.hintText ?? ''}
                 onChange={e => setHintText(q.id, e.target.value)}
                 placeholder="Provide a short hint for this question"
-                class="placeholder:text-muted-foreground/80"
+                className="placeholder:text-muted-foreground/80"
               />
             )}
           </Field>
@@ -96,7 +96,7 @@ function QuesitonTypeSelect({ question }: { question: Question }) {
         updateQuestionType(question.id, val);
       }}
     >
-      <Select.Trigger class="max-w-48 cursor-pointer">
+      <Select.Trigger className="max-w-48 cursor-pointer">
         <Select.Value>
           {(value: UIQuestionType) => {
             const opt = getUIOptionByValue(value);
@@ -110,11 +110,11 @@ function QuesitonTypeSelect({ question }: { question: Question }) {
           <Select.Popup>
             {UI_QUESTION_TYPE_OPTIONS.map(opt => (
               <Select.Item
-                class="flex w-full cursor-pointer items-center gap-2"
+                className="flex w-full cursor-pointer items-center gap-2"
                 key={opt.value}
                 value={opt.value}
               >
-                <opt.icon class={'stroke-foreground h-3.5 w-3.5'} />
+                <opt.icon className={'stroke-foreground h-3.5 w-3.5'} />
                 <Select.ItemText>{opt.label}</Select.ItemText>
               </Select.Item>
             ))}

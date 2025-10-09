@@ -7,7 +7,7 @@ import { Response } from '@aery/ui/components/ai-elements/response';
 import { cn } from '@aery/ui/lib/utils';
 import { motion } from 'motion/react';
 import { isValidElement, type ReactNode } from 'react';
-import { AssistantAvatar } from '../lib/assistant-logo.tsx';
+import { AssistantAvatar } from '../lib/assistant-logo';
 
 interface CommonMessageProps {
   message: ReactNode;

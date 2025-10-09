@@ -6,7 +6,7 @@ import { cn } from '@aery/ui/lib/utils';
 import { AnimatePresence, motion } from 'motion/react';
 import * as React from 'react';
 import type { QuestionRenderModel } from '../models/question-render-model';
-import { MultipleChoiceOptions } from './multiple-choice-options.tsx';
+import { MultipleChoiceOptions } from './multiple-choice-options';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 

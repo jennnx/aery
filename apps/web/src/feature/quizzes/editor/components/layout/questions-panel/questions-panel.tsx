@@ -1,11 +1,11 @@
 import type { Question } from '@aery/types';
-import { Card } from '@aery/ui/components/card.tsx';
+import { Card } from '@aery/ui/components/card';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip.tsx';
+} from '@aery/ui/components/tooltip';
 import { AnimatePresence } from '@aery/ui/lib/motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -14,10 +14,10 @@ import { useLocalQuestionsCollapsed } from '@/feature/quizzes/editor/hooks/use-l
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { getOS } from '@/lib/get-operating-system';
 import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
-import AddQuestionMenu from './add-question-menu.tsx';
-import QuestionItem from './question-item.tsx';
-import ResultsItem from './results-item.tsx';
-import WelcomeItem from './welcome-item.tsx';
+import AddQuestionMenu from './add-question-menu';
+import QuestionItem from './question-item';
+import ResultsItem from './results-item';
+import WelcomeItem from './welcome-item';
 
 export default function QuestionsPanel() {
   const [isCollapsed, setIsCollapsed] = useLocalQuestionsCollapsed();

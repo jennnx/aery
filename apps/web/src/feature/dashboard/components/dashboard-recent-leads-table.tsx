@@ -6,7 +6,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@aery/ui/components/card.tsx';
+} from '@aery/ui/components/card';
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@aery/ui/components/table.tsx';
+} from '@aery/ui/components/table';
 import { useQuery } from 'convex/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -75,6 +75,10 @@ export function DashboardRecentLeadsTable({ range }: Props) {
     return 'Unknown lead';
   };
 
+  const skeletonKeys = useMemo(() => Array.from({ length: 11 }, (_, i) => `skeleton-${i}`), []);
+  const cellWidths = [160, 200, 180, 80, 140];
+  const cellKeys = ['name', 'email', 'quiz', 'score', 'submitted'];
+
   return (
     <Card className="border-border/50 bg-card/80 ring-border/40 flex h-full flex-col border shadow-sm ring-1">
       <CardHeader className="gap-2 px-8 pt-10 pb-4">
@@ -96,10 +100,10 @@ export function DashboardRecentLeadsTable({ range }: Props) {
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              Array.from({ length: 11 }).map((_, index) => (
-                <TableRow key={`recent-leads-skeleton-${index}`} className="last:border-0">
-                  {[160, 200, 180, 80, 140].map((width, i) => (
-                    <TableCell key={i} className="py-4">
+              skeletonKeys.map(key => (
+                <TableRow key={key} className="last:border-0">
+                  {cellWidths.map((width, cellIndex) => (
+                    <TableCell key={cellKeys[cellIndex]} className="py-4">
                       <div className="bg-muted/40 h-4 animate-pulse rounded" style={{ width }} />
                     </TableCell>
                   ))}

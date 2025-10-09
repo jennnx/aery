@@ -17,7 +17,7 @@ export function CompanyShowcase() {
             className="group before:bg-border after:bg-border relative flex h-28 w-full items-center justify-center p-4 before:absolute before:top-0 before:-left-1 before:z-10 before:h-screen before:w-px before:content-[''] after:absolute after:-top-1 after:left-0 after:z-10 after:h-px after:w-screen after:content-['']"
             key={logo.id}
           >
-            <div className="[cubic-bezier(0.165, 0.84, 0.44, 1)] flex h-full w-full translate-y-0 items-center justify-center transition-all duration-200 duration-300 group-hover:-translate-y-4">
+            <div className="[cubic-bezier(0.165, 0.84, 0.44, 1)] flex h-full w-full translate-y-0 items-center justify-center transition-all  duration-300 group-hover:-translate-y-4">
               {logo.logo}
             </div>
             <div className="ease-[cubic-bezier(0.165, 0.84, 0.44, 1)] absolute inset-0 flex translate-y-8 items-center justify-center opacity-0 transition-all duration-300 group-hover:translate-y-4 group-hover:opacity-100">

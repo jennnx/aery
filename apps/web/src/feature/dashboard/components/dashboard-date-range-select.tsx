@@ -1,5 +1,5 @@
-import { Button } from '@aery/ui/components/button.tsx';
-import { ButtonGroup } from '@aery/ui/components/button-group.tsx';
+import { Button } from '@aery/ui/components/button';
+import { ButtonGroup } from '@aery/ui/components/button-group';
 
 import {
   DASHBOARD_DATE_RANGE_OPTIONS,

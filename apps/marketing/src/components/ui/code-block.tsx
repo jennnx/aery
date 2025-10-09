@@ -53,6 +53,7 @@ function CodeBlockCode({
 
   // SSR fallback: render plain code if not hydrated yet
   return highlightedHtml ? (
+    // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML comes from trusted Shiki syntax highlighter
     <div className={classNames} dangerouslySetInnerHTML={{ __html: highlightedHtml }} {...props} />
   ) : (
     <div className={classNames} {...props}>

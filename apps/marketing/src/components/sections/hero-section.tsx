@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import Link from 'next/link';
 import { HeroVideoSection } from '@/components/sections/hero-video-section';
 import { siteConfig } from '@/lib/config';

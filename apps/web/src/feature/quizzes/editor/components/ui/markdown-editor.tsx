@@ -1,4 +1,4 @@
-import { Button } from '@aery/ui/components/button.tsx';
+import { Button } from '@aery/ui/components/button';
 import { cn } from '@aery/ui/lib/utils';
 import { $createCodeNode, $isCodeNode, CodeNode } from '@lexical/code';
 import { LinkNode } from '@lexical/link';
@@ -323,7 +323,8 @@ export function MarkdownEditor({
     }),
     [namespace]
   );
-  const placeholderElement = placeholder === null || placeholder === undefined ? null : placeholder;
+  const placeholderElement =
+    placeholder === null || placeholder === undefined ? null : <div>{placeholder}</div>;
 
   return (
     <LexicalComposer initialConfig={initialConfig}>

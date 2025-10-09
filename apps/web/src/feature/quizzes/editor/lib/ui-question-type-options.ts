@@ -13,7 +13,7 @@ export type UIQuestionTypeOption = {
   iconClass: string;
 };
 
-export const UI_QUESTION_TYPE_OPTIONS: Array<UIQuestionTypeOption> = [
+export const UI_QUESTION_TYPE_OPTIONS = [
   {
     value: 'choice',
     label: 'Multiple Choice',
@@ -38,15 +38,15 @@ export const UI_QUESTION_TYPE_OPTIONS: Array<UIQuestionTypeOption> = [
     icon: Hash,
     iconClass: 'text-emerald-500',
   },
-];
+] as const;
 
 export function getUIOptionByValue(value: UIQuestionType): UIQuestionTypeOption {
   const found = UI_QUESTION_TYPE_OPTIONS.find(o => o.value === value);
   if (!UI_QUESTION_TYPE_OPTIONS.length) {
     throw new Error('UI_QUESTION_TYPE_OPTIONS array cannot be empty');
   }
-  const [first] = UI_QUESTION_TYPE_OPTIONS;
-  return found ?? first!;
+  const first = UI_QUESTION_TYPE_OPTIONS[0];
+  return found ?? first;
 }
 
 export function coerceToUIValue(value: BackendQuestionType): UIQuestionType {

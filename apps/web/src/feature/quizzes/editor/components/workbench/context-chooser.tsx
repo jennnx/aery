@@ -1,10 +1,10 @@
-import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs.tsx';
+import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip.tsx';
+} from '@aery/ui/components/tooltip';
 import { useEffect } from 'react';
 import {
   type ContextScope,

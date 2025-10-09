@@ -80,17 +80,10 @@ export function HeroVideoDialog({
 
   return (
     <div className={cn('relative', className)}>
-      <div
-        role="button"
-        tabIndex={0}
+      <button
+        type="button"
         className="group relative cursor-pointer"
         onClick={() => setIsVideoOpen(true)}
-        onKeyDown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setIsVideoOpen(true);
-          }
-        }}
       >
         {thumbnailSrc ? (
           <img
@@ -120,21 +113,14 @@ export function HeroVideoDialog({
             </div>
           </div>
         </div>
-      </div>
+      </button>
       <AnimatePresence>
         {isVideoOpen && (
-          <motion.div
-            role="button"
-            tabIndex={0}
+          <motion.button
+            type="button"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             onClick={() => setIsVideoOpen(false)}
-            onKeyDown={e => {
-              if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setIsVideoOpen(false);
-              }
-            }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-md"
           >
@@ -152,13 +138,14 @@ export function HeroVideoDialog({
               <div className="relative isolate z-[1] size-full overflow-hidden rounded-2xl border-2 border-white">
                 <iframe
                   src={videoSrc}
+                  title="Video player"
                   className="size-full"
                   allowFullScreen={true}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 />
               </div>
             </motion.div>
-          </motion.div>
+          </motion.button>
         )}
       </AnimatePresence>
     </div>

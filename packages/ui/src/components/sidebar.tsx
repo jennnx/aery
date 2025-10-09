@@ -1,21 +1,21 @@
-import { Button } from '@aery/ui/components/button.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
-import { Separator } from '@aery/ui/components/separator.tsx';
+import { Button } from '@aery/ui/components/button';
+import { Input } from '@aery/ui/components/input';
+import { Separator } from '@aery/ui/components/separator';
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from '@aery/ui/components/sheet.tsx';
-import { Skeleton } from '@aery/ui/components/skeleton.tsx';
+} from '@aery/ui/components/sheet';
+import { Skeleton } from '@aery/ui/components/skeleton';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@aery/ui/components/tooltip.tsx';
-import { useIsMobile } from '@aery/ui/hooks/use-mobile.tsx';
+} from '@aery/ui/components/tooltip';
+import { useIsMobile } from '@aery/ui/hooks/use-mobile';
 import { cn } from '@aery/ui/lib/utils';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -80,6 +80,7 @@ function SidebarProvider({
       }
 
       // This sets the cookie to keep the sidebar state.
+      // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API not widely supported, simple sidebar state is safe
       document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
     },
     [setOpenProp, open]

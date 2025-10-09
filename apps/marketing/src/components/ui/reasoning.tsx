@@ -4,7 +4,7 @@ import { ChevronDownIcon } from 'lucide-react';
 import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Markdown } from './markdown.tsx';
+import { Markdown } from './markdown';
 
 type Mode = 'typewriter' | 'fade';
 

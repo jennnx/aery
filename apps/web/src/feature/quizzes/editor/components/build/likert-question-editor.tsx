@@ -1,6 +1,6 @@
 import type { Question } from '@aery/types';
-import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field.tsx';
-import { Input } from '@aery/ui/components/input.tsx';
+import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field';
+import { Input } from '@aery/ui/components/input';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 
 export function LikertQuestionEditor({
@@ -22,9 +22,9 @@ export function LikertQuestionEditor({
 
   return (
     <FieldGroup>
-      <FieldGroup class="grid grid-cols-2 gap-3">
+      <FieldGroup className="grid grid-cols-2 gap-3">
         <Field>
-          <FieldLabel class="text-sm font-medium">Min</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Min</FieldLabel>
           <Input
             type="number"
             value={question.validation?.min ?? 1}
@@ -40,7 +40,7 @@ export function LikertQuestionEditor({
           />
         </Field>
         <Field>
-          <FieldLabel class="text-sm font-medium">Max</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Max</FieldLabel>
           <Input
             type="number"
             value={question.validation?.max ?? 5}
@@ -58,19 +58,19 @@ export function LikertQuestionEditor({
         </Field>
       </FieldGroup>
 
-      <div class="flex items-center justify-between">
+      <div className="flex items-center justify-between">
         {values.map(value => (
-          <div key={value} class="flex flex-col items-center gap-2">
-            <div class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-gray-300">
-              <span class="text-sm">{value}</span>
+          <div key={value} className="flex flex-col items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-gray-300">
+              <span className="text-sm">{value}</span>
             </div>
           </div>
         ))}
       </div>
 
-      <FieldGroup class="grid grid-cols-2 gap-3">
+      <FieldGroup className="grid grid-cols-2 gap-3">
         <Field>
-          <FieldLabel class="text-sm font-medium">Left Label</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Left Label</FieldLabel>
           <Input
             type="text"
             value={question.leftLabel ?? ''}
@@ -80,7 +80,7 @@ export function LikertQuestionEditor({
           />
         </Field>
         <Field>
-          <FieldLabel class="text-sm font-medium">Right Label</FieldLabel>
+          <FieldLabel className="text-sm font-medium">Right Label</FieldLabel>
           <Input
             type="text"
             value={question.rightLabel ?? ''}
