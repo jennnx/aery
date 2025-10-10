@@ -446,49 +446,49 @@ export const proposeEditField = tool({
 - [x] 3.1 Implement `computeHash(content: string): Promise<string>` using SHA-256
   - [x] 3.1a Write failing tests for deterministic hashing (RED)
   - [x] 3.1b Implement hash function (GREEN)
-- [ ] 3.2 Implement `buildUniversalPieces(ctx, quiz)` helper
-  - [ ] 3.2a **RED**: Write failing tests in `packages/backend/convex/quizzes/editor/context-helpers.test.ts`
-    - [ ] Test 1: Returns array with 3 pieces (business summary, quiz purpose, questions outline)
-    - [ ] Test 2: Each piece has `label` and `content` properties
-    - [ ] Test 3: Questions outline includes all question IDs and titles
-    - [ ] Test 4: Output is deterministic (same input → same output)
-    - [ ] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
-    - [ ] **VERIFY**: Count failing tests (expect 4 failures). Do not proceed until you see them fail.
-  - [ ] 3.2b **GREEN**: Implement `buildUniversalPieces()` in `packages/backend/convex/quizzes/editor/context-helpers.ts`
-    - [ ] Returns array of `{ label: string, content: string }` objects
-    - [ ] Include: business summary, quiz purpose, questions outline
-    - [ ] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
-    - [ ] **VERIFY**: All 4 tests now pass. If any fail, fix implementation before proceeding.
-- [ ] 3.3 Implement `buildScopedContextPiece(ctx, quiz, context: EditorContextPayload)` helper
-  - [ ] 3.3a **RED**: Write failing tests in `packages/backend/convex/quizzes/editor/context-helpers.test.ts`
-    - [ ] Test 1: Returns single object with `label` and `content`
-    - [ ] Test 2: For scope='question', includes full question details (prompt, type, options, validation)
-    - [ ] Test 3: For scope='welcome', includes welcome config (title, subtitle, ctaLabel)
-    - [ ] Test 4: For scope='results', includes results config (stub for now)
-    - [ ] Test 5: For scope='leads', includes leads config (stub for now)
-    - [ ] Test 6: Content is deterministic for same input
-    - [ ] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
-    - [ ] **VERIFY**: Count failing tests (expect 6 new failures, 4 passing from 3.2). Do not proceed until verified.
-  - [ ] 3.3b **GREEN**: Implement `buildScopedContextPiece()` in `packages/backend/convex/quizzes/editor/context-helpers.ts`
-    - [ ] Switch on `context.scope` to build appropriate context
-    - [ ] For 'question': full question details
-    - [ ] For 'welcome': welcome screen config
-    - [ ] For 'results': results config (stub for now)
-    - [ ] For 'leads': leads config (stub for now)
-    - [ ] Returns single `{ label: string, content: string }` object
-    - [ ] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
-    - [ ] **VERIFY**: All 10 tests now pass (4 from 3.2 + 6 from 3.3). If any fail, fix before proceeding.
-- [ ] 3.4 Implement `packageSystemPrompt(injectedContext: string): string`
-  - [ ] 3.4a **RED**: Write failing tests in `packages/backend/convex/quizzes/editor/context-helpers.test.ts`
-    - [ ] Test 1: Wraps context in XML tags
-    - [ ] Test 2: Returns correctly formatted system message
-    - [ ] Test 3: Handles empty string input
-    - [ ] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
-    - [ ] **VERIFY**: Count failing tests (expect 3 new failures, 10 passing from previous). Do not proceed until verified.
-  - [ ] 3.4b **GREEN**: Implement `packageSystemPrompt()` in `packages/backend/convex/quizzes/editor/context-helpers.ts`
-    - [ ] Wraps context in appropriate XML tags or format
-    - [ ] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
-    - [ ] **VERIFY**: All 13 tests pass (10 previous + 3 new). If any fail, fix before proceeding.
+- [x] 3.2 Implement `buildUniversalPieces(ctx, quiz)` helper
+  - [x] 3.2a **RED**: Write failing tests in `packages/backend/convex/quizzes/editor/context-helpers.test.ts`
+    - [x] Test 1: Returns array with 3 pieces (business summary, quiz purpose, questions outline)
+    - [x] Test 2: Each piece has `label` and `content` properties
+    - [x] Test 3: Questions outline includes all question IDs and titles
+    - [x] Test 4: Output is deterministic (same input → same output)
+    - [x] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
+    - [x] **VERIFY**: Count failing tests (expect 4 failures). Do not proceed until you see them fail.
+  - [x] 3.2b **GREEN**: Implement `buildUniversalPieces()` in `packages/backend/convex/quizzes/editor/context-helpers.ts`
+    - [x] Returns array of `{ label: string, content: string }` objects
+    - [x] Include: business summary, quiz purpose, questions outline
+    - [x] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
+    - [x] **VERIFY**: All 4 tests now pass. If any fail, fix implementation before proceeding.
+- [x] 3.3 Implement `buildScopedContextPiece(ctx, quiz, context: EditorContextPayload)` helper
+  - [x] 3.3a **RED**: Write failing tests in `packages/backend/convex/quizzes/editor/context-helpers.test.ts`
+    - [x] Test 1: Returns single object with `label` and `content`
+    - [x] Test 2: For scope='question', includes full question details (prompt, type, options, validation)
+    - [x] Test 3: For scope='welcome', includes welcome config (title, subtitle, ctaLabel)
+    - [x] Test 4: For scope='results', includes results config (stub for now)
+    - [x] Test 5: For scope='leads', includes leads config (stub for now)
+    - [x] Test 6: Content is deterministic for same input
+    - [x] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
+    - [x] **VERIFY**: Count failing tests (expect 6 new failures, 4 passing from 3.2). Do not proceed until verified.
+  - [x] 3.3b **GREEN**: Implement `buildScopedContextPiece()` in `packages/backend/convex/quizzes/editor/context-helpers.ts`
+    - [x] Switch on `context.scope` to build appropriate context
+    - [x] For 'question': full question details
+    - [x] For 'welcome': welcome screen config
+    - [x] For 'results': results config (stub for now)
+    - [x] For 'leads': leads config (stub for now)
+    - [x] Returns single `{ label: string, content: string }` object
+    - [x] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
+    - [x] **VERIFY**: All 10 tests now pass (4 from 3.2 + 6 from 3.3). If any fail, fix before proceeding.
+- [x] 3.4 Implement `packageSystemPrompt(injectedContext: string): string`
+  - [x] 3.4a **RED**: Write failing tests in `packages/backend/convex/quizzes/editor/context-helpers.test.ts`
+    - [x] Test 1: Wraps context in XML tags
+    - [x] Test 2: Returns correctly formatted system message
+    - [x] Test 3: Handles empty string input
+    - [x] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
+    - [x] **VERIFY**: Count failing tests (expect 3 new failures, 10 passing from previous). Do not proceed until verified.
+  - [x] 3.4b **GREEN**: Implement `packageSystemPrompt()` in `packages/backend/convex/quizzes/editor/context-helpers.ts`
+    - [x] Wraps context in appropriate XML tags or format
+    - [x] **VERIFY**: Run `pnpm --filter @repo/backend test context-helpers.test.ts`
+    - [x] **VERIFY**: All 13 tests pass (10 previous + 3 new). If any fail, fix before proceeding.
 
 **4. Context Injection Query:**
 - [ ] 4.1 **RED**: Write failing tests for `injectContextIfNeeded` in `packages/backend/convex/quizzes/editor/queries.test.ts`
