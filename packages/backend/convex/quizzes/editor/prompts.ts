@@ -1,5 +1,35 @@
 import { aeryPrompt, toolCallGuidance } from '../../utils/aeryprompt';
 
+/**
+ * Shared quiz terminology context block (~150 tokens)
+ * Explains Aery-specific quiz types and configuration semantics
+ *
+ * Use this in any prompt where the AI needs to understand quiz structure
+ */
+export function quizTerminologyContext(): string {
+  return `
+<quiz_terminology>
+Question Types:
+- single: Multiple choice, exactly one option selected (radio buttons). Not "single-line text."
+- multi: Multiple choice, one or more options selected (checkboxes). minSelections/maxSelections control range.
+- likert: Horizontal numeric scale (e.g., 1-5). One value selected. NOT a multi-point checkbox.
+- text: Free-form text input (short or long). NOT multiple choice.
+- number: Numeric input only. Optional min/max/integer constraints.
+
+Key Fields:
+- allowCustomInput: For single/multi only. Adds "Other (please specify)" free-text option. NOT the same as text type.
+- hintText: Optional help text shown below the question prompt. Set to null to remove.
+- required: Whether question must be answered. true by default.
+- options: Array of choice labels for single/multi types only. Not present for text/number/likert.
+
+Common Patterns:
+- "Yes/No question" → single type with 2 options
+- "Select all that apply" → multi type, no maxSelections
+- "Rate 1-5" → likert type with min=1, max=5
+- "Tell us more" → text type with reasonable maxLength
+</quiz_terminology>`;
+}
+
 export const chatSummarySystemPrompt = () => `
 You are a title generator for our chat app.
 Using the user's first message, generate a 2-8 word title for the chat.
@@ -21,6 +51,8 @@ For this specific conversation, keep the tone particularly concise.
 
 ${toolCallGuidance}
 
+${quizTerminologyContext()}
+
 <business_summary>
 Here is a summary about the user's business:
 ${businessSummary}
@@ -36,6 +68,8 @@ ${quizSummary}
 export const fieldEditSystemPrompt = () => `${aeryPrompt(false)}
 
 <role>You are a precise copy editor for quiz UI text. Improve clarity and tone while preserving meaning. Keep it concise, unbiased, and user-centric. Output plain text only.</role>
+
+${quizTerminologyContext()}
 
 <rules>
 - Do not invent new questions or options
@@ -137,6 +171,8 @@ export const pageEditSystemPrompt = (args: {
 }) => `${aeryPrompt(false)}
 
 <role>You are Aery's Quiz Page Editor for the ${args.scope} page. Output only the JSON plan matching the schema; include only fields you intend to change.</role>
+
+${quizTerminologyContext()}
 
 ${
   args.scope === 'question'

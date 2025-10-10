@@ -178,7 +178,9 @@ export const getQuestion = query({
     if (question.images) {
       lines.push('');
       lines.push('--- Images ---');
-      lines.push(`  (${question.images.length} image(s) attached - not yet editable by AI)`);
+      lines.push(
+        `  (${question.images.length} image(s) attached - not yet editable by AI, for reference only)`
+      );
     }
 
     return lines.join('\n');
