@@ -557,7 +557,7 @@ For deterministic, pure functions, we use **Red-Green-Refactor**:
 - `apps/web/src/feature/quizzes/editor/lib/build-context.test.ts`
 - `packages/backend/convex/quizzes/editor/lib.test.ts` (for hash/staleness helpers)
 
-**DoD for Red Phase**: Run `pnpm test` and see failing test output.
+**Note: Critical Importance in TDD**: Run `pnpm test` and see failing test output. You MUST run the `pnpm test` in the terminal and output your number of failing tests, and count them manually. Failure to do so will count as the task being incomplete, requiring a reattempt.
 
 ---
 
@@ -568,12 +568,14 @@ For deterministic, pure functions, we use **Red-Green-Refactor**:
   - [x] 1.2 Export in `convex/types.ts`
 - [x] 2. Create `buildContext()` utility in frontend (DONE - needs tests)
   - [x] 2.1 Write failing tests for all scope combinations (RED)
+    - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
   - [x] 2.2 Verify implementation passes tests (GREEN)
   - [x] 2.3 Refactor if needed while keeping tests green
 - [x] 3. Add hash tracking fields to `quizEditChats` schema
 - [x] 4. Update `workbench-chat.tsx` to pass context in message body
 - [ ] 5. Implement `handleContextInvalidation()` to detect and inject context updates (TDD)
   - [ ] 5.1 Write failing tests for hash comparison logic (RED)
+    - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
   - [ ] 5.2 Implement hash comparison and diff detection (GREEN)
   - [ ] 5.3 Test context message injection
 - [ ] 6. Create read tools:
@@ -589,6 +591,7 @@ For deterministic, pure functions, we use **Red-Green-Refactor**:
   - [ ] 7.4 `prepareBulkEdit({ purpose?, title?, questions?, welcome? })` (bulk, scope='all' only)
     - [ ] 7.4.1 Implement diffing logic (TDD)
       - [ ] 7.4.1a Write failing tests for diffing (RED): create, update, delete, reorder cases
+        - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
       - [ ] 7.4.1b Implement diffing logic (GREEN)
     - [ ] 7.4.2 Generate preview object
     - [ ] 7.4.3 Store transaction state with transactionId
@@ -596,14 +599,18 @@ For deterministic, pure functions, we use **Red-Green-Refactor**:
     - [ ] 7.5.1 Verify transaction exists and is valid
     - [ ] 7.5.2 Check draft hasn't changed since prepare (staleness, TDD)
       - [ ] 7.5.2a Write failing tests for staleness detection (RED)
+        - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
       - [ ] 7.5.2b Implement draft hash comparison (GREEN)
     - [ ] 7.5.3 Apply all changes atomically via store actions
 - [ ] 8. Implement hash and staleness helpers (TDD)
   - [ ] 8.1 Write failing tests for `computeHash()` (RED)
+    - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
   - [ ] 8.2 Implement `computeHash()` (GREEN)
   - [ ] 8.3 Write failing tests for `getQuestionHash()` (RED)
+    - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
   - [ ] 8.4 Implement `getQuestionHash()` (GREEN)
   - [ ] 8.5 Write failing tests for `findLastToolCallForTarget()` (RED)
+    - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
   - [ ] 8.6 Implement `findLastToolCallForTarget()` (GREEN)
 - [ ] 9. Create `selectToolsForScope()` helper
   - [ ] 9.1 Map each scope to its tool set (scope='all' includes all tools)
