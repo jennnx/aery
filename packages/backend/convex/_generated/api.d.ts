@@ -45,6 +45,7 @@ import type * as quizzes_editor_lib from "../quizzes/editor/lib.js";
 import type * as quizzes_editor_mutations from "../quizzes/editor/mutations.js";
 import type * as quizzes_editor_prompts from "../quizzes/editor/prompts.js";
 import type * as quizzes_editor_queries from "../quizzes/editor/queries.js";
+import type * as quizzes_editor_tools from "../quizzes/editor/tools.js";
 import type * as quizzes_editor_types from "../quizzes/editor/types.js";
 import type * as quizzes_editor_validate from "../quizzes/editor/validate.js";
 import type * as quizzes_mutations from "../quizzes/mutations.js";
@@ -123,6 +124,7 @@ declare const fullApi: ApiFromModules<{
   "quizzes/editor/mutations": typeof quizzes_editor_mutations;
   "quizzes/editor/prompts": typeof quizzes_editor_prompts;
   "quizzes/editor/queries": typeof quizzes_editor_queries;
+  "quizzes/editor/tools": typeof quizzes_editor_tools;
   "quizzes/editor/types": typeof quizzes_editor_types;
   "quizzes/editor/validate": typeof quizzes_editor_validate;
   "quizzes/mutations": typeof quizzes_mutations;
