@@ -1,3 +1,7 @@
+// This file REQUIRES Node.js runtime ("use node") because:
+// - Sharp library uses native C++ bindings for image processing
+// - Buffer is needed for binary data manipulation
+// This file must only be imported by other action files with "use node"
 'use node';
 
 import { v } from 'convex/values';

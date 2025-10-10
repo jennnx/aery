@@ -1,4 +1,3 @@
-'use node';
 import { generateText } from 'ai';
 import { v } from 'convex/values';
 import type { ActionCtx } from '../_generated/server';

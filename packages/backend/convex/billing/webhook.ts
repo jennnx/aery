@@ -1,3 +1,7 @@
+// This file REQUIRES Node.js runtime ("use node") because:
+// - Stripe webhook signature verification requires Node.js Buffer
+// - stripe.webhooks.constructEvent() expects Node.js Buffer type
+// This file must only be imported by other action files with "use node"
 'use node';
 
 import { v } from 'convex/values';

@@ -14,6 +14,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Target:** SMB and mid-market marketing teams in SaaS companies. MVP launching September 30, 2025.
 
+## 🚨 CRITICAL: Task Completion Requirements
+
+**Every task MUST end with running `pnpm -w check-fix`.**
+
+A task is considered **FAILED** if either:
+
+A) The `pnpm -w check-fix` command exits with a non-zero exit code
+B) You did not run the command at all
+
+**Exception:** If you are working on a TDD "Red Phase" task where tests are expected to fail, that is acceptable — but you MUST still run `pnpm -w check-fix` to verify linting, formatting, and type checking pass.
+
+This command runs:
+1. Biome linter with auto-fix
+2. Biome formatter
+3. TypeScript type checking across all packages
+
+**Never skip this step. No exceptions (except the TDD red phase noted above).**
+
 ## Common Commands
 
 All commands should be run from the repository root:
@@ -87,6 +105,91 @@ packages/
 Both are Vercel-deployed React apps that read from immutable `quizReleases` table.
 
 ## Convex Backend Guidelines
+
+### Convex Runtime vs Node.js
+
+Convex functions run in one of two runtimes:
+
+1. **Default Convex Runtime** (preferred) - Custom JavaScript runtime similar to Cloudflare Workers
+2. **Node.js Runtime** (opt-in only when needed) - Via `"use node"` directive
+
+**Default Runtime Benefits:**
+- ✅ No cold starts (always ready)
+- ✅ Latest web JavaScript standards (V8-based, like Chrome)
+- ✅ Low overhead database access
+- ✅ Supports most npm libraries designed for browsers/Deno/Cloudflare Workers
+
+**Available Web APIs in Default Runtime:**
+```typescript
+// ✅ Crypto (Web Crypto API)
+crypto.randomUUID()
+crypto.subtle.digest()
+
+// ✅ Encoding
+TextEncoder, TextDecoder, atob, btoa
+
+// ✅ Streams
+ReadableStream, WritableStream, TransformStream
+
+// ✅ Network (in actions only)
+fetch(), Request, Response, Headers
+
+// ✅ Environment
+process.env  // Available as web standard global
+
+// ✅ Data structures
+Blob, File, FormData
+
+// ✅ Time and randomness (deterministic in queries/mutations)
+Date.now(), Math.random()
+```
+
+**Common Libraries That Work Without Node.js:**
+- ✅ Vercel AI SDK (`ai` package)
+- ✅ Stripe SDK (`stripe` package)
+- ✅ Zod validation (`zod` package)
+- ✅ Most browser-compatible npm packages
+
+**When You MUST Use Node.js (`"use node"`):**
+- ❌ Native bindings (e.g., `sharp` for image processing)
+- ❌ Node.js-specific Buffer operations (e.g., Stripe webhook signature verification)
+- ❌ Filesystem access (`fs` module)
+- ❌ Node.js-only APIs not available in web standards
+
+**Critical Rules:**
+1. **ONLY action files** (files containing `action` or `internalAction`) should have `"use node"`
+2. **Utility files** (like `lib/env.ts`, `lib/ai.ts`) should NOT have `"use node"` — they're bundled based on what imports them
+3. **Files with `"use node"`** should ONLY contain actions (not queries or mutations)
+4. **Files without `"use node"`** should not import files with `"use node"`
+5. **Document why** — add a comment explaining why Node.js is required
+
+**Example: Legitimate Node.js usage**
+```typescript
+// This file REQUIRES Node.js runtime ("use node") because:
+// - Sharp library uses native C++ bindings for image processing
+// - Buffer is needed for binary data manipulation
+// This file must only be imported by other action files with "use node"
+'use node';
+
+import sharp from 'sharp';
+import { action } from './_generated/server';
+
+export const processImage = action({
+  // ... implementation
+});
+```
+
+**Example: Unnecessary Node.js usage (DON'T DO THIS)**
+```typescript
+// ❌ BAD - Don't use "use node" here
+'use node';
+
+import { AIClient } from '@aery/ai';
+import { env } from './env';
+
+// This doesn't need Node.js - AI SDK works in default runtime
+export const ai = new AIClient({ apiKey: env.OPENROUTER_API_KEY });
+```
 
 ### Critical Patterns
 
