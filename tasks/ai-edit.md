@@ -382,20 +382,45 @@ const body = await request.json() as {
   context: EditorContextPayload; // NEW
 };
 
-// Check for universal context changes
-await handleContextInvalidation(ctx, body.chatId, body.context);
+// Get the latest user message
+const lastUserMessage = body.messages[body.messages.length - 1];
+if (!lastUserMessage || lastUserMessage.role !== 'user') {
+  throw new Error('Last message must be from user');
+}
 
-// Inject context-aware system prompt or tools based on scope
-const tools = body.context.scope === 'current'
-  ? currentScopeTools
-  : entireQuizTools;
+// Check for universal context changes and prepend system message if needed
+const { combinedMessage, newHashes } = await ctx.runMutation(
+  internal.quizzes.editor.mutations.prependSystemMessageToUserMessage,
+  {
+    chatId: body.chatId,
+    userContent: lastUserMessage.parts[0].text, // Assuming single text part
+    context: body.context,
+  }
+);
+
+// Replace last user message with combined message
+const messagesWithContext = [
+  ...body.messages.slice(0, -1),
+  {
+    ...lastUserMessage,
+    parts: [{ type: 'text', text: combinedMessage }],
+  },
+];
+
+// If context changed, commit the new hashes to the chat record
+if (newHashes) {
+  await ctx.runMutation(internal.quizzes.editor.mutations.updateChatHashes, {
+    chatId: body.chatId,
+    hashes: newHashes,
+  });
+}
 
 // Select tools based on scope
 const tools = selectToolsForScope(body.context.scope);
 
 const responseStream = streamText({
   model: ai.defaultModel(),
-  messages: convertToModelMessages(messages),
+  messages: convertToModelMessages(messagesWithContext),
   tools,
   // ...
 });
@@ -568,16 +593,16 @@ For deterministic, pure functions, we use **Red-Green-Refactor**:
   - [x] 1.2 Export in `convex/types.ts`
 - [x] 2. Create `buildContext()` utility in frontend (DONE - needs tests)
   - [x] 2.1 Write failing tests for all scope combinations (RED)
-    - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
+    - [x] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
   - [x] 2.2 Verify implementation passes tests (GREEN)
   - [x] 2.3 Refactor if needed while keeping tests green
 - [x] 3. Add hash tracking fields to `quizEditChats` schema
 - [x] 4. Update `workbench-chat.tsx` to pass context in message body
-- [ ] 5. Implement `handleContextInvalidation()` to detect and inject context updates (TDD)
-  - [ ] 5.1 Write failing tests for hash comparison logic (RED)
-    - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
-  - [ ] 5.2 Implement hash comparison and diff detection (GREEN)
-  - [ ] 5.3 Test context message injection
+- [x] 5. Implement `prependSystemMessageToUserMessage()` to detect and embed context updates (TDD)
+  - [x] 5.1 Write failing tests for hash comparison logic (RED)
+    - [x] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
+  - [x] 5.2 Implement hash comparison and diff detection (GREEN)
+  - [x] 5.3 Test context message embedding (returns `{ combinedMessage, newHashes? }`)
 - [ ] 6. Create read tools:
   - [ ] 6.1 `readQuizOutline()`
   - [ ] 6.2 `readQuestion({ questionId })`
@@ -603,9 +628,9 @@ For deterministic, pure functions, we use **Red-Green-Refactor**:
       - [ ] 7.5.2b Implement draft hash comparison (GREEN)
     - [ ] 7.5.3 Apply all changes atomically via store actions
 - [ ] 8. Implement hash and staleness helpers (TDD)
-  - [ ] 8.1 Write failing tests for `computeHash()` (RED)
-    - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
-  - [ ] 8.2 Implement `computeHash()` (GREEN)
+  - [x] 8.1 Write failing tests for `computeHash()` (RED)
+    - [x] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
+  - [x] 8.2 Implement `computeHash()` (GREEN)
   - [ ] 8.3 Write failing tests for `getQuestionHash()` (RED)
     - [ ] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
   - [ ] 8.4 Implement `getQuestionHash()` (GREEN)
@@ -617,9 +642,14 @@ For deterministic, pure functions, we use **Red-Green-Refactor**:
   - [ ] 9.2 Write tests for tool selection logic
 - [ ] 10. Update HTTP endpoint to:
   - [ ] 10.1 Accept `context` in request body
-  - [ ] 10.2 Call `handleContextInvalidation()`
-  - [ ] 10.3 Select appropriate tools via `selectToolsForScope(context.scope)`
-  - [ ] 10.4 Pass tools to `streamText()`
+  - [ ] 10.2 Call `prependSystemMessageToUserMessage()` and get `{ combinedMessage, newHashes? }`
+  - [ ] 10.3 Replace last user message with `combinedMessage`
+  - [ ] 10.4 If `newHashes` present, commit them via `updateChatHashes()` mutation (new helper to create)
+    - Create an internal mutation that accepts a chat ID and hash object (businessSummary, quizPurpose, questionsOutline)
+    - Patches the chat record to update lastBusinessSummaryHash, lastQuizPurposeHash, and lastQuestionsOutlineHash fields
+    - This separates the read-only context checking from the database write operation
+  - [ ] 10.5 Select appropriate tools via `selectToolsForScope(context.scope)`
+  - [ ] 10.6 Pass tools and updated messages to `streamText()`
 - [ ] 11. Create system prompts for scope-based editing
   - [ ] 11.1 Base system prompt (universal context, tool usage guidance)
   - [ ] 11.2 Scope-specific instructions (when to use granular vs bulk)
@@ -655,10 +685,12 @@ For deterministic, pure functions, we use **Red-Green-Refactor**:
 1. **User sends message** in workbench
 2. **Frontend calls `buildContext()`** → produces `EditorContextPayload`
 3. **Frontend sends** `{ messages, chatId, context }` to HTTP endpoint
-4. **Backend checks universal context hashes**:
-   - Compute current hashes for business summary, purpose, questions outline
-   - Compare to chat's last-seen hashes
-   - If changed, inject context update message before user message
+4. **Backend checks universal context and prepends if needed**:
+   - Call `prependSystemMessageToUserMessage(ctx, chatId, userContent, context)`
+   - Returns `{ combinedMessage, newHashes? }`
+   - If context changed, `combinedMessage` contains user message with embedded system update
+   - If no changes, `combinedMessage` is the original user message unchanged
+   - `newHashes` present only when changes detected (used for subsequent commits)
 5. **Backend selects tools** via `selectToolsForScope(context.scope)`
 6. **Backend streams response** with tools enabled
 7. **If LLM calls tool**:
