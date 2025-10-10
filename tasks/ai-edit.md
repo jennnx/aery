@@ -603,12 +603,19 @@ For deterministic, pure functions, we use **Red-Green-Refactor**:
     - [x] Run `pnpm test [filename]` and visually confirm that the red tests are failing. Count the number of failing and passing tests and verbally confirm in the chat this is what you expected to see, or not.
   - [x] 5.2 Implement hash comparison and diff detection (GREEN)
   - [x] 5.3 Test context message embedding (returns `{ combinedMessage, newHashes? }`)
-- [ ] 6. Create read tools:
-  - [ ] 6.1 `readQuizOutline()`
-  - [ ] 6.2 `readQuestion({ questionId })`
-  - [ ] 6.3 `readWelcomeScreen()`
-  - [ ] 6.4 `readResultsConfig()` (stub for future)
-  - [ ] 6.5 `readLeadsConfig()` (stub for future)
+  - [ ] 6. Create quiz queries and read tools:
+    - [ ] 6.1 create getQuizOutline() convex query
+    - [ ] 6.2 create getQuestion({ questionId }) convex query
+    - [ ] 6.3 create getWelcomeScreen() convex query
+    - [ ] 6.4 create getResultsConfig() convex query
+    - [ ] 6.5 create getLeadsConfig() convex query
+    - [ ] 6.6 create getDesignConfig() convex query
+    - [ ] 6.7 `readQuizOutline()`
+    - [ ] 6.8 `readQuestion({ questionId })`
+    - [ ] 6.9 `readWelcomeScreen()`
+    - [ ] 6.10 `readResultsConfig()` (stub for future)
+    - [ ] 6.11 `readLeadsConfig()` (stub for future)
+    - [ ] 6.12 `readDesignConfig()` (stub for future)
 - [ ] 7. Create edit tools with staleness detection:
   - [ ] 7.1 `editField({ target, newValue })` (granular)
   - [ ] 7.2 `applyPagePlan({ questionId, changes })` (granular)
