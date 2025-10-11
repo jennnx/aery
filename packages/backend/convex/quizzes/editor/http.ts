@@ -6,7 +6,7 @@ import { httpAction } from '../../_generated/server';
 import { ai } from '../../lib/ai';
 import { getHttpUserOrNull } from '../../users/permissions';
 import { cors } from '../../utils/cors';
-import type { EditorContextPayload, EditorUIMessage } from './types';
+import type { EditorUIMessage } from './types';
 
 export const streamQuizEditorChat = httpAction(async (ctx, request) => {
   const user = await getHttpUserOrNull(ctx);
@@ -17,23 +17,17 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
   const body = (await request.json()) as {
     messages: EditorUIMessage[];
     chatId: Id<'quizEditChats'>;
-    context: EditorContextPayload;
   };
-  const { messages, chatId, context } = body;
+  const { messages, chatId } = body;
 
-  // TODO: Task #5 - Check for universal context changes and inject context updates
-  // await handleContextInvalidation(ctx, chatId, context);
-  void context; // Used in Task #5
-
-  // save user message first
+  // Validate we have a user message
   const userMessage = messages.at(-1);
-
   if (!userMessage) {
     return new Response('No user message', { status: 400 });
   }
 
+  // Save the user message
   const { id: _unused_id_1, ...messageWithoutId } = userMessage;
-
   await ctx.runMutation(internal.quizzes.editor.mutations.insertMessage, {
     chatId,
     message: messageWithoutId,
@@ -51,6 +45,7 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
       } satisfies OpenRouterProviderOptions,
     },
     onFinish: async output => {
+      // Update total token count
       await ctx.runMutation(internal.quizzes.editor.mutations.updateChatTotalTokenCount, {
         chatId,
         totalTokenCount: output.totalUsage.totalTokens ?? 0,
@@ -59,7 +54,6 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
   }).toUIMessageStreamResponse<EditorUIMessage>({
     onFinish: async output => {
       const latestMessage = output.messages?.at(-1);
-
       if (!latestMessage) {
         return;
       }

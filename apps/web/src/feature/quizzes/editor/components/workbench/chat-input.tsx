@@ -9,7 +9,6 @@ import {
 } from '@aery/ui/components/tooltip';
 import { Wand2 } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { useContextScope } from '../../hooks/use-context-scope';
 
 type ChatInputProps = {
   onSend: (message: string) => void;
@@ -19,7 +18,6 @@ type ChatInputProps = {
 export function ChatInput({ onSend, disabled }: ChatInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState('');
-  const contextScope = useContextScope(s => s.contextScope);
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -41,8 +39,8 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
     }
   };
 
-  // Determine token cost based on context scope
-  const tokenCost = contextScope === 'current' ? 1 : 3;
+  // Fixed token cost for tool-based context fetching
+  const tokenCost = 3;
 
   return (
     <div className="relative">
@@ -72,9 +70,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <p>
-              Consumes {tokenCost} credit{tokenCost !== 1 ? 's' : ''}
-            </p>
+            <p>Consumes {tokenCost} credits</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>

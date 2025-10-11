@@ -395,6 +395,14 @@ gt submit                       # Update PR
 4. **Keep it DRY** - Extract repeated code/types to shared files
 5. **Prefer kebab-case** for all `.ts` and `.tsx` filenames
 6. **Remove stranded comments** - No "moved to another file" comments
+7. **SINGLE SOURCE OF TRUTH FOR TYPES** - This is critical and non-negotiable:
+   - NEVER duplicate type definitions across files
+   - NEVER manually rewrite types in schemas - use `z.infer<>` or derive from the canonical type
+   - If a TypeScript type exists, schemas should be derived from it OR the type should be `z.infer<>` from the schema
+   - Example BAD: Defining `FieldEditTarget` as a TS type in `types.ts` AND manually rewriting it as a Zod schema in `tools.ts`
+   - Example GOOD: Define the Zod schema once, export it, use `z.infer<typeof schema>` for the type, OR define the TS type and create a matching validator
+   - For Convex validators: Use the same principle - don't duplicate structure across `v.object()` validators and TS types
+   - When in doubt: Pick ONE canonical definition (schema OR type) and derive everything else from it
 
 ### Development Philosophy
 

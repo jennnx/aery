@@ -1,20 +1,48 @@
 import type { UIMessage } from 'ai';
+import { v } from 'convex/values';
+import z from 'zod';
+import type { zPageEditPlanSchema, zQuestionPlanSchema, zWelcomePlanSchema } from './schema';
 
 export type EditorUIMessage = UIMessage<never, never, never>;
 
-// Context metadata sent with each message to scope the assistant's awareness
-// Using discriminated union for type safety - impossible to pass invalid combinations
-export type EditorContextPayload =
-  | { scope: 'all' }
-  | { scope: 'question'; questionId: string }
-  | { scope: 'welcome' }
-  | { scope: 'results' }
-  | { scope: 'leads' };
+// Define Zod schema first, then derive TypeScript type from it
+export const FieldEditTargetSchema = z.union([
+  z.object({
+    kind: z.literal('welcome'),
+    field: z.string(),
+  }),
+  z.object({
+    kind: z.literal('question'),
+    questionId: z.string(),
+    field: z.string(),
+    optionId: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal('option'),
+    questionId: z.string(),
+    optionIndex: z.number(),
+    field: z.string(),
+  }),
+]);
 
-export type FieldEditTarget =
-  | { kind: 'welcome'; field: 'title' | 'subtitle' | 'ctaLabel' }
-  | { kind: 'question'; questionId: string; field: 'prompt' | 'hintText' }
-  | { kind: 'option'; questionId: string; optionIndex: number; field: 'label' };
+export type FieldEditTarget = z.infer<typeof FieldEditTargetSchema>;
+
+// Convex validator for FieldEditTarget (for use in Convex functions)
+export const FieldEditTargetValidator = v.union(
+  v.object({ kind: v.literal('welcome'), field: v.string() }),
+  v.object({
+    kind: v.literal('question'),
+    questionId: v.string(),
+    field: v.string(),
+    optionId: v.optional(v.string()),
+  }),
+  v.object({
+    kind: v.literal('option'),
+    questionId: v.string(),
+    optionIndex: v.number(),
+    field: v.string(),
+  })
+);
 
 export type FieldEditQuestionContext = {
   prompt?: string;
@@ -24,40 +52,9 @@ export type FieldEditQuestionContext = {
 
 // -----------------------
 // Page-wide plan types
+// Single source of truth: Zod schemas defined in schema.ts, types derived here
 // -----------------------
 
-export type QuestionPlan = {
-  type?: 'single' | 'multi' | 'likert' | 'text' | 'number';
-  prompt?: string;
-  hintText?: string | null;
-  required?: boolean;
-  allowCustomInput?: boolean;
-  optionsReplace?: string[];
-  options?: Array<
-    | { op: 'set'; index: number; label: string }
-    | { op: 'insert'; index: number; label: string }
-    | { op: 'remove'; index: number }
-  >;
-  multi?: { minSelections?: number; maxSelections?: number };
-  likert?: {
-    min?: number;
-    max?: number;
-    leftLabel?: string;
-    rightLabel?: string;
-  };
-  text?: { minLength?: number; maxLength?: number };
-  number?: { minValue?: number; maxValue?: number; integer?: boolean };
-  images?: { clear?: boolean };
-  rationale?: string;
-};
-
-export type WelcomePlan = {
-  title?: string;
-  subtitle?: string;
-  ctaLabel?: string;
-  rationale?: string;
-};
-
-export type PageEditPlan =
-  | { kind: 'question'; questionId: string; changes: QuestionPlan }
-  | { kind: 'welcome'; changes: WelcomePlan };
+export type QuestionPlan = z.infer<typeof zQuestionPlanSchema>;
+export type WelcomePlan = z.infer<typeof zWelcomePlanSchema>;
+export type PageEditPlan = z.infer<typeof zPageEditPlanSchema>;

@@ -67,12 +67,12 @@ export function QuizList() {
 
                 <div className="flex flex-wrap items-center gap-4 text-sm">
                   <div className="space-y-1">
-                    <p className="text-muted-foreground text-xs tracking-wide uppercase">Leads</p>
+                    <p className="text-muted-foreground text-xs tracking-wide ">Leads</p>
                     <p className="font-medium">{leads.toLocaleString()}</p>
                   </div>
                   <div className="bg-border/60 hidden h-10 w-px sm:block" />
                   <div className="space-y-1">
-                    <p className="text-muted-foreground text-xs tracking-wide uppercase">Created</p>
+                    <p className="text-muted-foreground text-xs tracking-wide ">Created</p>
                     <p className="font-medium">
                       {new Date(q._creationTime).toLocaleDateString(undefined, {
                         month: 'short',
@@ -87,10 +87,10 @@ export function QuizList() {
 
             <div className="border-border/60 bg-muted/40 flex items-center justify-end gap-2 border-t px-6 py-4">
               <Button variant="ghost" size="sm" asChild={true}>
-                <Link to={`/quiz/${q._id}/edit`}>Edit</Link>
-              </Button>
-              <Button variant="secondary" size="sm" asChild={true}>
                 <Link to={`/quizzes/${q._id}`}>Details</Link>
+              </Button>
+              <Button variant="default" size="default" asChild={true}>
+                <Link to={`/quiz/${q._id}/edit`}>Edit</Link>
               </Button>
             </div>
           </Card>

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect } from 'react';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useLocalWorkbenchOpen } from '@/feature/quizzes/editor/hooks/use-local-workbench-open';
-import { ContextChooser } from './context-chooser';
+// Note: Context chooser removed - using tool-based context fetching
 import { WorkbenchChat } from './workbench-chat';
 import { WorkbenchHeader } from './workbench-header';
 
@@ -39,7 +39,6 @@ export function WorkbenchPanel() {
         >
           <div className="flex flex-1 flex-col">
             <WorkbenchHeader />
-            <ContextChooser />
             <WorkbenchChat />
           </div>
         </motion.div>

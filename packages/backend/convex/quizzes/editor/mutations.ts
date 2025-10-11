@@ -23,9 +23,6 @@ export const createChat = mutation({
       createdAt: Date.now(),
       updatedAt: Date.now(),
       totalTokenCount: 0,
-      lastBusinessSummaryHash: null,
-      lastQuizPurposeHash: null,
-      lastQuestionsOutlineHash: null,
     });
 
     const systemPromptArgs = await buildQuizEditorContext(ctx, args);

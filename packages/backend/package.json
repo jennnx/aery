@@ -19,6 +19,7 @@
     "@aery/typescript-config": "workspace:*",
     "@faker-js/faker": "^9.3.0",
     "typescript": "5.7.3",
+    "vite": "^7.0.4",
     "vitest": "^2.1.9"
   },
   "dependencies": {
@@ -27,9 +28,11 @@
     "@aery/types": "workspace:*",
     "@convex-dev/agent": "^0.2.10",
     "@convex-dev/workflow": "^0.2.5",
+    "@edge-runtime/vm": "^5.0.0",
     "ai": "^5.0.51",
     "convex": "^1.26.2",
     "convex-helpers": "^0.1.103",
+    "convex-test": "^0.0.38",
     "fast-json-stable-stringify": "^2.1.0",
     "resend": "^4",
     "sharp": "^0.34.4",

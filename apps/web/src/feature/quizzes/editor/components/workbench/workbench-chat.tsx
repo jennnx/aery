@@ -1,11 +1,11 @@
 import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
 import { useMutation, useQuery } from 'convex/react';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { useEditorChat } from '../../hooks/use-editor-chat';
 import { useQuizId } from '../../hooks/use-quiz-id';
 import { useWorkbenchStore } from '../../hooks/use-workbench-store';
-import { buildContext } from '../../lib/build-context';
 import { ChatConversation } from './chat-conversation';
 import { ChatInput } from './chat-input';
 
@@ -15,6 +15,7 @@ export function WorkbenchChat() {
   const businessProfileId = authState?.activeBusinessProfileId;
   const { currentChatId, setChatId } = useWorkbenchStore();
   const createChat = useMutation(api.quizzes.editor.mutations.createChat);
+  const pendingInitialMessageRef = useRef<string | null>(null);
 
   // Note: Only hydrate initialMessages on first load
   const storedMessages = useQuery(
@@ -30,6 +31,7 @@ export function WorkbenchChat() {
   // This means we're loading messages for an existing chat
   const initialMessagesLoading = Boolean(currentChatId && storedMessages === undefined);
   const initialMessages = initialMessagesLoading || !currentChatId ? [] : storedMessages;
+  // Only issue a stable chat key when the initial convex query returns with fresh messages
   const chatKey = currentChatId && !initialMessagesLoading ? currentChatId : null;
 
   const { messages, sendMessage, status, ready } = useEditorChat({
@@ -37,30 +39,54 @@ export function WorkbenchChat() {
     initialMessages: initialMessages ?? [],
   });
 
+  // In order to get a streaming response: We create a new chat, kick off a summary, navigate to the new chat on the client, then send the message immediately. Wait for server to populate the initial system message.
+  useEffect(() => {
+    console.log(chatKey, pendingInitialMessageRef.current, initialMessages);
+    if (
+      chatKey != null &&
+      pendingInitialMessageRef.current &&
+      storedMessages?.length &&
+      storedMessages.length > 0
+    ) {
+      console.log('sending');
+      sendMessage(
+        { text: pendingInitialMessageRef.current },
+        {
+          body: { chatId: currentChatId },
+        }
+      );
+      pendingInitialMessageRef.current = '';
+    }
+  }, [chatKey, sendMessage, initialMessages, currentChatId, storedMessages?.length]);
+
+  const handleCreateNewChat = useCallback(
+    async (messageText: string, businessProfileId: Id<'businessProfiles'>) => {
+      const { chatId } = await createChat({
+        prompt: messageText,
+        quizId,
+        businessProfileId,
+      });
+      pendingInitialMessageRef.current = messageText;
+      setChatId(chatId);
+    },
+    [createChat, quizId, setChatId]
+  );
+
   const handleSend = useCallback(
     async (messageText: string) => {
+      // Null check
       if (!(quizId && businessProfileId)) return;
-
-      // Build context payload to tell backend what scope/selection state we're in
-      const context = buildContext();
 
       // If no active chat, create one first, then send the message
       if (!currentChatId) {
-        const { chatId } = await createChat({
-          prompt: messageText,
-          quizId,
-          businessProfileId,
-        });
-        setChatId(chatId);
-        // Immediately send the first message with the new chatId and context
-        await sendMessage({ text: messageText }, { body: { chatId, context } });
+        await handleCreateNewChat(messageText, businessProfileId);
         return;
       }
 
-      // Otherwise, send the message to the existing chat, including chatId and context
-      await sendMessage({ text: messageText }, { body: { chatId: currentChatId, context } });
+      // Otherwise, send the message to the existing chat, including chatId
+      await sendMessage({ text: messageText }, { body: { chatId: currentChatId } });
     },
-    [quizId, businessProfileId, currentChatId, createChat, setChatId, sendMessage]
+    [quizId, businessProfileId, currentChatId, sendMessage, handleCreateNewChat]
   );
 
   const isPending = !ready;
