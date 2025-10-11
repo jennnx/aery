@@ -87,3 +87,107 @@ export const updateChatTotalTokenCount = internalMutation({
     await ctx.db.patch(args.chatId, { totalTokenCount: args.totalTokenCount });
   },
 });
+
+// Hash registry mutations for context tracking
+
+/**
+ * Update a single context hash in the registry.
+ * Creates the contextHashes object if it doesn't exist.
+ */
+export const updateContextHash = internalMutation({
+  args: {
+    chatId: v.id('quizEditChats'),
+    key: v.union(
+      v.literal('businessSummary'),
+      v.literal('quizSummary'),
+      v.literal('entireQuiz'),
+      v.literal('questions'),
+      v.literal('welcomeScreen'),
+      v.literal('results'),
+      v.literal('theme'),
+      v.literal('leadConfig')
+    ),
+    hash: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const chat = await ctx.db.get(args.chatId);
+    if (!chat) {
+      throw new Error('Chat not found');
+    }
+
+    const contextHashes = chat.contextHashes ?? {};
+    contextHashes[args.key] = args.hash;
+
+    await ctx.db.patch(args.chatId, { contextHashes });
+  },
+});
+
+/**
+ * Update a per-question hash in the questionById record.
+ * Creates the contextHashes and questionById objects if they don't exist.
+ */
+export const updateQuestionHash = internalMutation({
+  args: {
+    chatId: v.id('quizEditChats'),
+    questionId: v.string(),
+    hash: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const chat = await ctx.db.get(args.chatId);
+    if (!chat) {
+      throw new Error('Chat not found');
+    }
+
+    const contextHashes = chat.contextHashes ?? {};
+    const questionById = contextHashes.questionById ?? {};
+    questionById[args.questionId] = args.hash;
+    contextHashes.questionById = questionById;
+
+    await ctx.db.patch(args.chatId, { contextHashes });
+  },
+});
+
+/**
+ * Clear context hashes from the registry.
+ * If keys is provided, only clears specified keys.
+ * If keys is omitted, clears entire contextHashes object.
+ */
+export const clearContextHashes = internalMutation({
+  args: {
+    chatId: v.id('quizEditChats'),
+    keys: v.optional(
+      v.array(
+        v.union(
+          v.literal('businessSummary'),
+          v.literal('quizSummary'),
+          v.literal('entireQuiz'),
+          v.literal('questions'),
+          v.literal('welcomeScreen'),
+          v.literal('results'),
+          v.literal('theme'),
+          v.literal('leadConfig')
+        )
+      )
+    ),
+  },
+  handler: async (ctx, args) => {
+    const chat = await ctx.db.get(args.chatId);
+    if (!chat) {
+      throw new Error('Chat not found');
+    }
+
+    // If no keys specified, clear entire contextHashes
+    if (!args.keys) {
+      await ctx.db.patch(args.chatId, { contextHashes: undefined });
+      return;
+    }
+
+    // Otherwise, clear specific keys
+    const contextHashes = chat.contextHashes ?? {};
+    for (const key of args.keys) {
+      delete contextHashes[key];
+    }
+
+    await ctx.db.patch(args.chatId, { contextHashes });
+  },
+});

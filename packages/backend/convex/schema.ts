@@ -229,6 +229,20 @@ export default defineSchema({
     quizId: v.id('quizzes'),
     title: v.string(),
     totalTokenCount: v.number(),
+    // Hash registry for tracking what context the LLM has seen
+    contextHashes: v.optional(
+      v.object({
+        businessSummary: v.optional(v.string()),
+        quizSummary: v.optional(v.string()),
+        entireQuiz: v.optional(v.string()),
+        questions: v.optional(v.string()),
+        questionById: v.optional(v.record(v.string(), v.string())),
+        welcomeScreen: v.optional(v.string()),
+        results: v.optional(v.string()),
+        theme: v.optional(v.string()),
+        leadConfig: v.optional(v.string()),
+      })
+    ),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

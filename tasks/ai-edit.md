@@ -134,120 +134,137 @@ This v1 focuses on two AI edit entry points and a simple chat workbench:
 
 # V2 — Workbench AI Agent with Tools
 
-## Context & Problem Statement
+## Architecture: Single Declarative Write Tool
 
-The workbench UI is fully implemented with chat interface and streaming responses. However, the assistant currently has **no tools** to actually edit the quiz—it can only chat.
+### Core Philosophy
 
-### What's Missing
+The LLM editing system uses **one write tool with no scope parameter**. The tool accepts a declarative description of the desired final state. Only changed sections need to be specified—everything else is implicitly preserved.
 
-1. **No tools for the assistant**: The LLM can stream responses but cannot read quiz state or make edits
-2. **Context management problem**: We need fresh context without bloating every message with thousands of tokens
+**Key Principles:**
+- **Minimize LLM decision surface**: One tool, one pattern, no ambiguity
+- **Declarative over imperative**: Describe desired end state, not operations
+- **Implicit preservation**: Unchanged data is automatically kept
+- **Token efficiency**: Only send what changes
 
-### Architecture Decision: Tool-Based On-Demand Context
+### The Single Write Tool: `proposeQuizEdit`
 
-We're implementing a **tool-based approach** where the LLM fetches context on-demand:
+The LLM provides a partial quiz structure containing only the changes it wants to make. The tool accepts three optional top-level keys that mirror the quiz draft structure:
 
-- **No context injection**: Context is too large (>2000 tokens for 10 questions) to inject eagerly
-- **Read tools for fetching context**: LLM calls tools to get specific quiz details as needed
-- **Edit tools + bulk edit tools**: For both small changes and large-scale restructuring
-- **No hash tracking**: Tools always fetch fresh data from database
+- **Q**: Question array changes (updates, deletes, inserts, reorders)
+- **C**: Config changes (welcome screen, theme, lead collection, etc.)
+- **results**: Results configuration changes
+
+All three are optional. At least one must be provided.
+
+### How Changes Work
+
+**For Questions (Q array):**
+- Questions are identified by their `id` field
+- LLM includes only questions that need changes
+- Four types of changes are expressed through special markers:
+  1. **Delete**: Include question ID + `_delete: true` marker
+  2. **Update**: Include question ID + fields to change (all other fields preserved)
+  3. **Reorder**: Include question ID + `_newIndex` marker (can combine with field updates)
+  4. **Insert**: Include new question with placeholder ID + `_insertAfter` marker (values: existing question ID, placeholder ID from earlier in array, `"start"`, or `"end"`)
+
+**Processing Order (DURI):**
+Operations are always processed in this specific order, regardless of their position in the array:
+1. **Delete** - Remove questions first (prevents invalid references)
+2. **Update** - Apply field changes to existing questions (doesn't affect positioning)
+3. **Reorder** - Rearrange remaining questions (establishes final ordering)
+4. **Insert** - Add new questions at specified positions (after final ordering is clear)
+
+This order ensures `_insertAfter` references work on the reordered state, and prevents operations like "insert after deleted question."
+
+**For Config (C) and Results:**
+- Deep merge behavior: only changed fields need to be specified
+- Nested objects are merged, not replaced
+- Example: Changing just welcome title doesn't require sending entire welcome config
+
+### Placeholder IDs and Server-Side Generation
+
+The LLM uses human-readable placeholder IDs (like `"q_new_budget"` or `"opt_1"`) for new questions and options. The server:
+1. Generates cryptographically secure IDs for all placeholders
+2. Builds a mapping of placeholder → real ID
+3. Replaces all references throughout the proposal (including `_insertAfter` chains)
+
+This applies to:
+- New questions
+- New options in new questions
+- New options in existing questions (when options array is modified)
+
+### Multiple Insertions Pattern
+
+When adding multiple questions, LLM chains them using `_insertAfter`:
+- First question: `_insertAfter: "end"` (or existing question ID)
+- Second question: `_insertAfter: "q_new_first"` (references placeholder from earlier in array)
+- Third question: `_insertAfter: "q_new_second"` (continues chain)
+
+Sequential processing ensures later questions can reference earlier placeholders.
+
+### Hash-Based Freshness Tracking
+
+Each chat maintains a context hash registry tracking what the LLM has read. Before accepting a write, the system validates:
+- If editing questions → requires valid hash from `readQuestions()` or `readQuestion()`
+- If editing welcome screen → requires valid hash from `readWelcomeScreen()`
+- If editing results → requires valid hash from `readResults()`
+- Hash mismatches reject the edit with instructions to re-read
+
+Hashes are computed and stored when read tools execute. They automatically invalidate when the underlying data changes.
+
+### Read Tools (On-Demand Context Fetching)
+
+The LLM fetches context only when needed using these tools:
+- `readQuestions()` - Most common, returns all questions
+- `readQuestion(id)` - Single question (more efficient for targeted edits)
+- `readWelcomeScreen()` - Welcome configuration
+- `readResults()` - Results configuration
+- `readTheme()` - Theme configuration
+- `readLeadConfig()` - Lead collection configuration
+- `readEntireQuiz()` - Full payload (use sparingly, high token cost)
+
+Each tool updates the hash registry upon execution.
+
+### Eager System Prompt Updates
+
+Certain high-level context (business summary, quiz title/purpose, question count) is **eagerly injected** into user messages when changes are detected. This happens automatically between LLM responses—no read tool call needed.
+
+### Validation and Error Handling
+
+The system validates:
+- **Freshness**: Hash matches current state
+- **No conflicting operations**: Can't delete and update same question
+- **No invalid references**: Can't insert after deleted questions
+- **No forward references**: Placeholder IDs in `_insertAfter` must appear earlier in array
+- **Schema compliance**: Final structure must satisfy quiz draft schema
+- **Option ID handling**: Server regenerates IDs for new options in both new and existing questions
+
+Errors guide the LLM to fix issues (e.g., "Stale data, call readQuestions() first").
 
 ---
 
-# Entire Quiz System (Tool-Based Context)
+## Definition of Done
 
-## Overview
+High-level implementation checklist:
 
-Context is too large (>2000 tokens for 10 questions) to inject eagerly. Instead, we provide read tools for the LLM to fetch context on-demand.
-
-### Key Features
-
-- **No context injection**: No question/welcome details injected into prompts
-- **Read tools available**: LLM calls tools to fetch specific context
-- **Bulk edit tools**: Two-phase commit pattern for large-scale changes
-- **No hash tracking**: Tools always fetch fresh data from database
+1. [ ] **Hash tracking infrastructure**: Add hash registry to chat schema, implement hash computation and storage
+2. [ ] **Read tools implementation**: Create all read tools with hash storage
+3. [ ] **Write tool schema and validation**: Define tool schema, implement freshness validation and conflict detection
+4. [ ] **Proposal processing logic**: Build edit application engine (merge, delete, insert, reorder)
+5. [ ] **Server-side ID generation**: Implement placeholder detection and secure ID replacement for questions and options
+6. [ ] **Eager context injection**: Build system to detect and inject high-level context changes between messages
+7. [ ] **Frontend proposal UI**: Create diff preview and apply/reject interface
+8. [ ] **LLM system prompt**: Write comprehensive tool usage instructions for the assistant
 
 ---
 
-## Implementation (Entire Quiz)
+### DoD #1: Hash Tracking Infrastructure
 
-### 1. Read Tools
+Subtasks for implementing hash tracking system:
 
-**File**: `packages/backend/convex/quizzes/editor/tools.ts`
-
-```typescript
-export const readQuizOutline = tool({
-  description: "Get a high-level overview of all questions (titles and types only).",
-  parameters: z.object({}),
-  execute: async (params, ctx) => {
-    const outline = await ctx.runQuery(api.quizzes.queries.getQuizOutline, {
-      quizId: ctx.quizId,
-    });
-    return {
-      title: outline.title,
-      purpose: outline.purpose,
-      questions: outline.questions.map(q => ({
-        id: q.id,
-        index: q.index,
-        prompt: q.prompt,
-        type: q.type,
-      })),
-    };
-  },
-});
-
-export const readQuestion = tool({
-  description: "Get full details for a specific question by ID.",
-  parameters: z.object({
-    questionId: z.string(),
-  }),
-  execute: async ({ questionId }, ctx) => {
-    const question = await ctx.runQuery(api.quizzes.queries.getQuestion, {
-      quizId: ctx.quizId,
-      questionId,
-    });
-    return question; // Full question details (editable fields only)
-  },
-});
-
-export const readWelcomeScreen = tool({
-  description: "Get welcome screen configuration.",
-  parameters: z.object({}),
-  execute: async (params, ctx) => {
-    const welcome = await ctx.runQuery(api.quizzes.queries.getWelcomeScreen, {
-      quizId: ctx.quizId,
-    });
-    return welcome;
-  },
-});
-```
-
-**All read tools for scope='all':**
-- `readQuizOutline()` - Question titles/types only
-- `readQuestion({ questionId })` - Full question details
-- `readWelcomeScreen()` - Welcome config
-- `readResultsConfig()` - Results config (future)
-- `readLeadsConfig()` - Leads config (future)
-
-### 2. Granular Edit Tools
-
-Edit tools that work with fresh data from the database (no caching).
-
-```typescript
-export const proposeEditField = tool({
-  description: "Propose an edit for a single field in the quiz.",
-  parameters: z.object({
-    target: fieldEditTargetSchema,
-    newValue: z.string()
-  }),
-  execute: async ({ target, newValue }, ctx) => {
-    await applyFieldEdit(ctx, target, newValue);
-    return { status: 'success' };
-  }
-});
-```
-
-**Available granular edit tools:**
-- `proposeEditField({ target, newValue })`
-- `proposeEditPage({ questionId, changes })`
-- `proposeEditWelcomePage({ changes })`
+- [ ] Add `contextHashes` field to `quizEditChats` table schema with all required hash keys
+- [ ] Create hash computation utility function (uses existing `computeHash` from lib.ts)
+- [ ] Create mutation to update individual hash entries in the registry
+- [ ] Create mutation to clear/invalidate specific hashes when quiz data changes
+- [ ] Create query to retrieve hash registry for a given chat
+- [ ] Add hash storage logic to existing system prompt injection flow

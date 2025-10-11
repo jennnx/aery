@@ -40,6 +40,8 @@ import type * as quizIdeas_prompts from "../quizIdeas/prompts.js";
 import type * as quizIdeas_tools from "../quizIdeas/tools.js";
 import type * as quizzes_actions from "../quizzes/actions.js";
 import type * as quizzes_editor_actions from "../quizzes/editor/actions.js";
+import type * as quizzes_editor_context_injection from "../quizzes/editor/context_injection.js";
+import type * as quizzes_editor_hash_types from "../quizzes/editor/hash_types.js";
 import type * as quizzes_editor_http from "../quizzes/editor/http.js";
 import type * as quizzes_editor_lib from "../quizzes/editor/lib.js";
 import type * as quizzes_editor_mutations from "../quizzes/editor/mutations.js";
@@ -119,6 +121,8 @@ declare const fullApi: ApiFromModules<{
   "quizIdeas/tools": typeof quizIdeas_tools;
   "quizzes/actions": typeof quizzes_actions;
   "quizzes/editor/actions": typeof quizzes_editor_actions;
+  "quizzes/editor/context_injection": typeof quizzes_editor_context_injection;
+  "quizzes/editor/hash_types": typeof quizzes_editor_hash_types;
   "quizzes/editor/http": typeof quizzes_editor_http;
   "quizzes/editor/lib": typeof quizzes_editor_lib;
   "quizzes/editor/mutations": typeof quizzes_editor_mutations;
