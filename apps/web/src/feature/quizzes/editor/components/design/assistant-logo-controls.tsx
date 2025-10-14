@@ -1,7 +1,7 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import type { AssistantLogo, AssistantLogoType, QuizDraftPayload, QuizTheme } from '@aery/types';
-import { DEFAULT_QUIZ_THEME } from '@aery/types';
+import { AssistantLogoDraftSchema, DEFAULT_QUIZ_THEME } from '@aery/types';
 import { Field, FieldDescription, FieldLabel } from '@aery/ui/components/field';
 import { ImageUploader } from '@aery/ui/components/image-uploader';
 import { Input } from '@aery/ui/components/input';
@@ -41,23 +41,28 @@ export function AssistantLogoControls() {
     activeBusinessProfileId ? { businessProfileId: activeBusinessProfileId } : 'skip'
   );
 
-  const currentStorageId = currentConfig?.imageStorageId;
+  const currentStorageId = currentConfig?.type === 'image' ? currentConfig.imageStorageId : null;
   const currentLogoUrl = useStorageUrl(currentStorageId);
 
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [initialsValue, setInitialsValue] = useState<string>(currentConfig?.initials ?? '');
+  const [initialsValue, setInitialsValue] = useState<string>(
+    currentConfig?.type === 'initials' ? (currentConfig.initials ?? '') : ''
+  );
 
   const updateAssistantLogo = useCallback(
     (updates: Partial<AssistantLogo>) => {
       const theme: QuizTheme = draft?.C?.theme ?? DEFAULT_QUIZ_THEME;
-      const current = draft?.C?.assistantLogo ?? { type: 'sparkle' };
-      const nextAssistantLogo: AssistantLogo = { ...current, ...updates };
+      const current = draft?.C?.assistantLogo;
+      const nextAssistantLogo = { ...current, ...updates };
+
+      const parsed = AssistantLogoDraftSchema.parse(nextAssistantLogo);
+
       const nextC: QuizDraftPayload['C'] = {
         ...(draft?.C ?? { theme }),
         theme,
-        assistantLogo: nextAssistantLogo,
+        assistantLogo: parsed,
       };
       setStatePatch({ C: nextC });
     },
@@ -66,7 +71,8 @@ export function AssistantLogoControls() {
 
   // Sync initials with business profile name when switching to initials mode
   useEffect(() => {
-    if (logoType === 'initials' && !currentConfig?.initials && businessProfile?.name) {
+    const currentInitials = currentConfig?.type === 'initials' ? currentConfig.initials : undefined;
+    if (logoType === 'initials' && !currentInitials && businessProfile?.name) {
       const defaultInitials = businessProfile.name
         .split(' ')
         .map(word => word[0])
@@ -76,7 +82,7 @@ export function AssistantLogoControls() {
       setInitialsValue(defaultInitials);
       updateAssistantLogo({ initials: defaultInitials });
     }
-  }, [logoType, businessProfile?.name, currentConfig?.initials, updateAssistantLogo]);
+  }, [logoType, businessProfile?.name, currentConfig, updateAssistantLogo]);
 
   useEffect(
     () => () => {
@@ -170,7 +176,7 @@ export function AssistantLogoControls() {
         URL.revokeObjectURL(previewUrl);
       }
       setPreviewUrl(null);
-      updateAssistantLogo({ type: 'sparkle', imageStorageId: undefined });
+      updateAssistantLogo({ type: 'sparkle' });
       toast.success('Assistant logo removed.');
     } catch {
       toast.error('Failed to remove assistant logo.');

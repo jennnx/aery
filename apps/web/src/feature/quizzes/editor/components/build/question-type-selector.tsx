@@ -1,4 +1,4 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import { Select } from '@aery/ui/components/select';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import {
@@ -8,7 +8,7 @@ import {
   type UIQuestionType,
 } from '@/feature/quizzes/editor/lib/ui-question-type-options';
 
-export function QuestionTypeSelector({ question }: { question: Question }) {
+export function QuestionTypeSelector({ question }: { question: QuestionDraft }) {
   const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
   const uiValue: UIQuestionType = coerceToUIValue(question.type);
   const current = getUIOptionByValue(uiValue);

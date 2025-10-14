@@ -1,4 +1,4 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft, QuestionRelease } from '@aery/types';
 
 export type QuestionRenderKind = 'single' | 'multi' | 'likert' | 'text' | 'number';
 
@@ -29,7 +29,7 @@ function buildBase(prompt: string, hint: string | undefined) {
 }
 
 function buildSingle(
-  question: Extract<Question, { type: 'single' }>,
+  question: Extract<QuestionRelease | QuestionDraft, { type: 'single' }>,
   answer: unknown,
   allowSkip: boolean,
   disabled: boolean | undefined,
@@ -75,7 +75,7 @@ function buildSingle(
 }
 
 function buildMulti(
-  question: Extract<Question, { type: 'multi' }>,
+  question: Extract<QuestionRelease | QuestionDraft, { type: 'multi' }>,
   answer: unknown,
   allowSkip: boolean,
   disabled: boolean | undefined,
@@ -128,7 +128,7 @@ function buildMulti(
 }
 
 function buildLikert(
-  question: Extract<Question, { type: 'likert' }>,
+  question: Extract<QuestionRelease | QuestionDraft, { type: 'likert' }>,
   answer: unknown,
   allowSkip: boolean,
   disabled: boolean | undefined,
@@ -167,7 +167,7 @@ function buildLikert(
 }
 
 function buildText(
-  question: Extract<Question, { type: 'text' }>,
+  question: Extract<QuestionRelease | QuestionDraft, { type: 'text' }>,
   answer: unknown,
   allowSkip: boolean,
   disabled: boolean | undefined,
@@ -190,7 +190,7 @@ function buildText(
 }
 
 function buildNumber(
-  question: Extract<Question, { type: 'number' }>,
+  question: Extract<QuestionRelease | QuestionDraft, { type: 'number' }>,
   answer: unknown,
   allowSkip: boolean,
   disabled: boolean | undefined,
@@ -216,7 +216,7 @@ function buildNumber(
 }
 
 export function buildQuestionRenderModel(args: {
-  question: Question;
+  question: QuestionRelease | QuestionDraft;
   answer: unknown;
   allowSkip: boolean;
   disabled?: boolean;
@@ -233,7 +233,7 @@ export function buildQuestionRenderModel(args: {
     return buildNumber(question, answer, allowSkip, disabled, preview);
   return buildText(
     {
-      ...(question as Extract<Question, { type: 'text' }>),
+      ...(question as Extract<QuestionRelease, { type: 'text' }>),
       type: 'text',
     },
     '',

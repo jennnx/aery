@@ -1,4 +1,4 @@
-import type { AssistantLogo, QuizTheme } from '@aery/types';
+import type { AssistantLogo, AssistantLogoDraft, QuizTheme } from '@aery/types';
 import { cn } from '@aery/ui/lib/utils';
 import * as React from 'react';
 import { AssistantMessage, UserMessage } from './message';
@@ -18,7 +18,7 @@ export type QuizChatMessage = {
 export interface QuizRendererProps {
   theme: QuizTheme;
   logoUrl?: string;
-  assistantLogo?: AssistantLogo;
+  assistantLogo?: AssistantLogo | AssistantLogoDraft;
   messages?: ReadonlyArray<QuizChatMessage>;
   composer?: Omit<QuestionComposerProps, 'logoUrl'>;
   footerSlot?: React.ReactNode;

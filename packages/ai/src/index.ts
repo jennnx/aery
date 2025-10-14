@@ -33,7 +33,6 @@ export {
   confirmIdeateQuizFlowName,
   confirmIdeateQuizTool,
   ideationOutputSchema,
-  ideationOutputSchemaV3,
 } from './tools/new-quiz/start-ideation';
 export {
   checkUrlToolName,

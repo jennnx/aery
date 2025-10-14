@@ -6,7 +6,7 @@ import {
   type UIMessagePart,
   type UITools,
 } from 'ai';
-import z from 'zod/v4';
+import z from 'zod';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
 import { ideationOutputSchema } from './start-ideation';
 

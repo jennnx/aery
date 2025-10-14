@@ -1,24 +1,24 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 
-export type SingleQ = Extract<Question, { type: 'single' }>;
-export type MultiQ = Extract<Question, { type: 'multi' }>;
-export type LikertQ = Extract<Question, { type: 'likert' }>;
-export type TextQ = Extract<Question, { type: 'text' }>;
-export type NumberQ = Extract<Question, { type: 'number' }>;
+export type SingleQ = Extract<QuestionDraft, { type: 'single' }>;
+export type MultiQ = Extract<QuestionDraft, { type: 'multi' }>;
+export type LikertQ = Extract<QuestionDraft, { type: 'likert' }>;
+export type TextQ = Extract<QuestionDraft, { type: 'text' }>;
+export type NumberQ = Extract<QuestionDraft, { type: 'number' }>;
 
-export function isSingle(q: Question): q is SingleQ {
+export function isSingle(q: QuestionDraft): q is SingleQ {
   return q.type === 'single';
 }
-export function isMulti(q: Question): q is MultiQ {
+export function isMulti(q: QuestionDraft): q is MultiQ {
   return q.type === 'multi';
 }
-export function isLikert(q: Question): q is LikertQ {
+export function isLikert(q: QuestionDraft): q is LikertQ {
   return q.type === 'likert';
 }
-export function isText(q: Question): q is TextQ {
+export function isText(q: QuestionDraft): q is TextQ {
   return q.type === 'text';
 }
-export function isNumber(q: Question): q is NumberQ {
+export function isNumber(q: QuestionDraft): q is NumberQ {
   return q.type === 'number';
 }
 
@@ -31,7 +31,7 @@ export function generateQuestionId(): string {
 export function createDefaultQuestion(
   kind: 'single' | 'multi' | 'likert' | 'text' | 'number',
   id: string
-): Question {
+): QuestionDraft {
   const base = {
     id,
     prompt: 'New question',
@@ -48,7 +48,7 @@ export function createDefaultQuestion(
           { id: `${id}-a`, label: 'Option A' },
           { id: `${id}-b`, label: 'Option B' },
         ],
-      } satisfies Question;
+      } satisfies QuestionDraft;
       return q;
     }
     case 'multi': {
@@ -61,7 +61,7 @@ export function createDefaultQuestion(
           { id: `${id}-1`, label: 'Option 1' },
           { id: `${id}-2`, label: 'Option 2' },
         ],
-      } satisfies Question;
+      } satisfies QuestionDraft;
       return q;
     }
     case 'likert': {
@@ -72,7 +72,7 @@ export function createDefaultQuestion(
         allowCustomInput: false,
         leftLabel: 'Strongly Disagree',
         rightLabel: 'Strongly Agree',
-      } satisfies Question;
+      } satisfies QuestionDraft;
       return q;
     }
     case 'text': {
@@ -81,7 +81,7 @@ export function createDefaultQuestion(
         type: 'text',
         validation: { minLength: 0, maxLength: 280 },
         allowCustomInput: true,
-      } satisfies Question;
+      } satisfies QuestionDraft;
       return q;
     }
     case 'number': {
@@ -90,7 +90,7 @@ export function createDefaultQuestion(
         type: 'number',
         validation: { minValue: 0, maxValue: 100, integer: false },
         allowCustomInput: true,
-      } satisfies Question;
+      } satisfies QuestionDraft;
       return q;
     }
     default: {

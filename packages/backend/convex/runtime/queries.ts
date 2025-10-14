@@ -44,8 +44,11 @@ export const getRuntimeReleaseBySlug = zQuery({
     let welcomeImageUrl: string | undefined;
     try {
       // Get assistant logo if type is 'image'
-      const assistantLogoStorageId = payload.C?.assistantLogo?.imageStorageId;
-      if (assistantLogoStorageId && payload.C?.assistantLogo?.type === 'image') {
+      const assistantLogoStorageId =
+        payload.C?.assistantLogo?.type === 'image'
+          ? payload.C?.assistantLogo?.imageStorageId
+          : undefined;
+      if (assistantLogoStorageId) {
         const url = await ctx.storage.getUrl(assistantLogoStorageId);
         if (url) {
           assistantLogoUrl = url;

@@ -5,6 +5,7 @@ import {
   createDefaultQuizDraft,
   createDefaultWelcomeScreen,
   QuizDraftPayloadSchema,
+  QuizReleasePayloadSchema,
 } from '@aery/types';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { generateQuestionId } from '@/lib/quiz-question-utils';
@@ -779,7 +780,7 @@ describe('Page Edit Plan - TODO Matrix', () => {
 
     const draft = useQuizDraftStore.getState().draft;
     // This should fail Zod validation since single/multi need at least 1 option
-    const parseResult = QuizDraftPayloadSchema.safeParse(draft);
+    const parseResult = QuizReleasePayloadSchema.safeParse(draft);
     expect(parseResult.success).toBe(false);
   });
 
@@ -1074,9 +1075,13 @@ describe('Page Edit Plan - TODO Matrix', () => {
     applyPageEditPlan(plan);
 
     const draft = useQuizDraftStore.getState().draft;
-    // This should fail Zod validation due to range constraint
+    // Draft parse should succeed, since it does not refine
     const parseResult = QuizDraftPayloadSchema.safeParse(draft);
-    expect(parseResult.success).toBe(false);
+    expect(parseResult.success).toBe(true);
+
+    // However, release parse should fail from invalid value
+    const parseResult2 = QuizReleasePayloadSchema.safeParse(draft);
+    expect(parseResult2.success).toBe(false);
   });
 
   // Text validations

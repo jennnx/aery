@@ -4,6 +4,7 @@
  * Simple factory functions with sensible defaults and override support.
  */
 
+import { createDefaultQuizDraft } from '@aery/types';
 import { faker } from '@faker-js/faker';
 import type { Id, TableNames } from './_generated/dataModel';
 import type { getConvexTest } from './test.setup';
@@ -147,6 +148,7 @@ export async function createDraft(
       updatedAt: Date.now(),
       updatedBy: overrides?.updatedBy ?? 'test-user',
       payload: overrides?.payload ?? {
+        ...createDefaultQuizDraft(),
         Q: [{ id: 'q1', type: 'single', prompt: 'Default question' }],
       },
     });
@@ -254,6 +256,7 @@ export async function createFullQuizSetup(
       updatedAt: Date.now(),
       updatedBy: options?.draft?.updatedBy ?? userId,
       payload: options?.draft?.payload ?? {
+        ...createDefaultQuizDraft(),
         Q: [{ id: 'q1', type: 'single', prompt: 'Default question' }],
       },
     });

@@ -93,7 +93,7 @@ export default function DesignControls() {
                 const currentDraft = useQuizDraftStore.getState().draft;
                 const draftTheme = currentDraft?.C?.theme ?? theme;
                 const nextC: QuizDraftPayload['C'] = {
-                  ...(currentDraft?.C ?? { theme: draftTheme }),
+                  ...(currentDraft?.C ?? { theme: draftTheme, assistantLogo: { type: 'sparkle' } }),
                   theme: draftTheme,
                   showProgress: checked,
                 };
@@ -137,7 +137,7 @@ export default function DesignControls() {
                 const currentDraft = useQuizDraftStore.getState().draft;
                 const draftTheme = currentDraft?.C?.theme ?? theme;
                 const nextC: QuizDraftPayload['C'] = {
-                  ...(currentDraft?.C ?? { theme: draftTheme }),
+                  ...(currentDraft?.C ?? { theme: draftTheme, assistantLogo: { type: 'sparkle' } }),
                   theme: draftTheme,
                   displayAeryLogo: checked,
                 };

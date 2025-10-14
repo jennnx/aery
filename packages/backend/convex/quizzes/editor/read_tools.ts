@@ -198,30 +198,6 @@ export const readTheme = internalMutation({
 });
 
 /**
- * Read lead collection configuration from the quiz draft.
- * Returns lead config and stores hash.
- */
-export const readLeadConfig = internalMutation({
-  args: {
-    chatId: v.id('quizEditChats'),
-    quizId: v.id('quizzes'),
-  },
-  returns: v.object({
-    leadConfig: v.any(),
-    hash: v.string(),
-  }),
-  handler: async (ctx, args) => {
-    const { data, hash } = await createReadToolHandler(
-      ctx,
-      args,
-      payload => payload.C?.lead || null,
-      'leadConfig'
-    );
-    return { leadConfig: data, hash };
-  },
-});
-
-/**
  * Read the entire quiz draft payload.
  * Returns complete payload and stores hash.
  * This is token-expensive and should be used sparingly.

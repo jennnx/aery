@@ -1,14 +1,14 @@
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import { DEFAULT_QUIZ_THEME, isQuestionSkippable } from '@aery/types';
 import * as React from 'react';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 
 type BuildPreviewProps = {
-  question: Question;
+  question: QuestionDraft;
   index?: number;
   total?: number;
 };
@@ -16,7 +16,9 @@ type BuildPreviewProps = {
 export function BuildPreview({ question, index, total }: BuildPreviewProps) {
   const theme = useQuizDraftStore(s => s.draft?.C.theme ?? DEFAULT_QUIZ_THEME);
   const assistantLogo = useQuizDraftStore(s => s.draft?.C.assistantLogo);
-  const assistantLogoStorageId = useQuizDraftStore(s => s.draft?.C.assistantLogo?.imageStorageId);
+  const assistantLogoStorageId = useQuizDraftStore(s =>
+    s.draft?.C.assistantLogo?.type === 'image' ? s.draft?.C.assistantLogo.imageStorageId : undefined
+  );
   const showProgress = useQuizDraftStore(s => s.draft?.C.showProgress ?? true);
   const displayAeryLogo = useQuizDraftStore(s => s.draft?.C.displayAeryLogo ?? true);
   const totalQuestions = useQuizDraftStore(s => s.draft?.Q.length ?? 1);
@@ -44,7 +46,7 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
         role: 'assistant',
         content: (
           <div className="space-y-4">
-            {/* Question text */}
+            {/* QuestionRelease text */}
             <div className="space-y-1">
               <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
                 {question.prompt}
@@ -54,7 +56,7 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
               ) : null}
             </div>
 
-            {/* Question images */}
+            {/* QuestionRelease images */}
             <QuestionImages images={question.images} />
           </div>
         ),

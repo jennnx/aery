@@ -1,4 +1,4 @@
-import { ideationOutputSchemaV3 } from '@aery/ai';
+import { ideationOutputSchema } from '@aery/ai';
 import { generateObject } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
@@ -18,8 +18,7 @@ export const ideateQuiz = zAction({
   },
   returns: z.union([
     z.object({
-      // V3 needed to satisfy convex
-      object: z.array(ideationOutputSchemaV3),
+      object: z.array(ideationOutputSchema),
       error: z.null(),
     }),
     z.object({
@@ -62,7 +61,7 @@ export const ideateQuiz = zAction({
     const { object } = await generateObject({
       model: ai.defaultModel(),
       prompt,
-      schema: z.array(ideationOutputSchemaV3),
+      schema: z.array(ideationOutputSchema),
     });
 
     return {

@@ -1,26 +1,29 @@
 import { api } from '@aery/backend/_generated/api';
+import { validateDraftAsRelease } from '@aery/types';
 import { Button } from '@aery/ui/components/button';
 import { Card } from '@aery/ui/components/card';
 import { Tabs, TabsList, TabsTrigger } from '@aery/ui/components/tabs';
-import { useMutation, useQuery } from 'convex/react';
-import { ArrowLeft, Check, ChevronRight, Eye, Upload, Wand2 } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useState } from 'react';
-import { Link } from 'react-router';
-import { UserMenu } from '@/components/user-menu';
-import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
-import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
-import { useAuthState } from '@/hooks/use-auth-state';
-import { EditQuizModal } from '../edit-quiz-modal';
-import SaveStatus from '../ui/save-status';
-import './top-floating-bar.css';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
+import { useMutation, useQuery } from 'convex/react';
+import { ArrowLeft, Check, ChevronRight, Eye, Upload, Wand2 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { useCallback, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { UserMenu } from '@/components/user-menu';
+import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
+import { useAuthState } from '@/hooks/use-auth-state';
 import { getOS } from '@/lib/get-operating-system';
+import { EditQuizModal } from '../edit-quiz-modal';
+import { PreviewValidationDialog } from '../preview-validation-dialog';
+import SaveStatus from '../ui/save-status';
+import './top-floating-bar.css';
 
 type Props = {
   onPublishClick?: () => void | Promise<void>;
@@ -36,6 +39,23 @@ export default function TopFloatingBar({ onPublishClick, publishDisabled, isPubl
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
   const updateQuizTitleMutation = useMutation(api.quizzes.mutations.updateQuizTitle);
   const [editQuizModalOpen, setEditQuizModalOpen] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<Array<string>>([]);
+  const [validationDialogOpen, setValidationDialogOpen] = useState(false);
+  const draft = useQuizDraftStore(s => s.draft);
+  const navigate = useNavigate();
+
+  const handlePreviewClick = useCallback(() => {
+    if (!draft) return;
+
+    const validation = validateDraftAsRelease(draft);
+    if (!validation.ok) {
+      setValidationErrors(validation.errors);
+      setValidationDialogOpen(true);
+      return;
+    }
+
+    navigate(`/quiz/${quizId}/preview`);
+  }, [draft, navigate, quizId]);
 
   return (
     <>
@@ -170,12 +190,16 @@ export default function TopFloatingBar({ onPublishClick, publishDisabled, isPubl
 
         <Card className="border-0 bg-white/95 px-4 py-2 shadow-lg backdrop-blur">
           <div className="flex items-center gap-2">
-            <Link to={`/quiz/${quizId}/preview`} aria-label="Open preview">
-              <Button variant="outline" size="sm" className="gap-2">
-                <Eye className="h-4 w-4" />
-                Preview
-              </Button>
-            </Link>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2"
+              onClick={handlePreviewClick}
+              aria-label="Open preview"
+            >
+              <Eye className="h-4 w-4" />
+              Preview
+            </Button>
             <Button
               size="sm"
               onClick={onPublishClick}
@@ -223,6 +247,11 @@ export default function TopFloatingBar({ onPublishClick, publishDisabled, isPubl
           });
           setEditQuizModalOpen(false);
         }}
+      />
+      <PreviewValidationDialog
+        open={validationDialogOpen}
+        onOpenChange={setValidationDialogOpen}
+        errors={validationErrors}
       />
     </>
   );

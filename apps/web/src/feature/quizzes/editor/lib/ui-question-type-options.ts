@@ -1,9 +1,9 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import { BarChart3, CheckSquare, Hash, Type as TypeIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 
-// Derive UI-facing type from source-of-truth Question type
-type BackendQuestionType = Question['type'];
+// Derive UI-facing type from source-of-truth QuestionDraft type
+type BackendQuestionType = QuestionDraft['type'];
 export type UIQuestionType = Exclude<BackendQuestionType, 'single' | 'multi'> | 'choice';
 
 export type UIQuestionTypeOption = {

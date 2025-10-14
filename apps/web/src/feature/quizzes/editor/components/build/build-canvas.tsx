@@ -1,4 +1,4 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import { Field } from '@aery/ui/components/field';
 import { Input } from '@aery/ui/components/input';
 import { Wrench } from 'lucide-react';
@@ -17,7 +17,7 @@ import { QuestionMediaManager } from './question-images-control';
 import { SingleQuestionEditor } from './single-question-editor';
 import { TextQuestionEditor } from './text-question-editor';
 
-function CommonHeader({ question, index }: { question: Question; index: number }) {
+function CommonHeader({ question, index }: { question: QuestionDraft; index: number }) {
   const { activeBusinessProfileId } = useAuthState();
   const quizId = useQuizDraftStore(s => s.quizId);
 
@@ -47,24 +47,24 @@ function CommonHeader({ question, index }: { question: Question; index: number }
           businessProfileId: activeBusinessProfileId,
           quizId,
           questionId: question.id,
-          questionTitle: `Question ${index + 1}`,
+          questionTitle: `QuestionDraft ${index + 1}`,
         }}
       />
     </div>
   );
 }
 
-function QuestionSection({ q, index }: { q: Question; index: number }) {
+function QuestionSection({ q, index }: { q: QuestionDraft; index: number }) {
   const setPrompt = useQuizDraftStore(s => s.updatePrompt);
   const { activeBusinessProfileId } = useAuthState();
   const quizId = useQuizDraftStore(s => s.quizId);
 
   return (
-    <CanvasSection title={`Question ${index + 1}`}>
+    <CanvasSection title={`QuestionDraft ${index + 1}`}>
       <Field>
         {activeBusinessProfileId && quizId ? (
           <MagicInput
-            value={q.prompt}
+            value={q.prompt ?? ''}
             onChange={v => setPrompt(q.id, v)}
             placeholder="Enter your question..."
             businessProfileId={activeBusinessProfileId}
@@ -87,7 +87,7 @@ function QuestionSection({ q, index }: { q: Question; index: number }) {
   );
 }
 
-export function AnswerSection({ q }: { q: Question }) {
+export function AnswerSection({ q }: { q: QuestionDraft }) {
   return (
     <CanvasSection title="Configure answer">
       {(() => {
@@ -108,7 +108,7 @@ export function AnswerSection({ q }: { q: Question }) {
   );
 }
 
-export function BuildCanvas({ question, index }: { question: Question; index: number }) {
+export function BuildCanvas({ question, index }: { question: QuestionDraft; index: number }) {
   const q = question;
 
   return (

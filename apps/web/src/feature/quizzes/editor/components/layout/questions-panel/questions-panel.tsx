@@ -1,4 +1,4 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import { Card } from '@aery/ui/components/card';
 import {
   Tooltip,
@@ -56,10 +56,13 @@ export default function QuestionsPanel() {
   const selectedWelcome = useEditorStore(s => s.selectedWelcome);
   const activeTab = useEditorStore(s => s.activeTab);
   const isBuild = activeTab === 'build';
-  const questions: Array<Question> = useMemo(() => draft?.Q ?? [], [draft]);
+  const questions: Array<QuestionDraft> = useMemo(() => draft?.Q ?? [], [draft]);
   const welcomeConfig = useMemo(() => getWelcomeConfig(draft), [draft]);
 
-  type Item = { kind: 'welcome' } | { kind: 'question'; question: Question } | { kind: 'results' };
+  type Item =
+    | { kind: 'welcome' }
+    | { kind: 'question'; question: QuestionDraft }
+    | { kind: 'results' };
   const items: Array<Item> = useMemo(() => {
     const arr: Array<Item> = [{ kind: 'welcome' }];
     const questionItems: Array<Item> = questions.map(question => ({

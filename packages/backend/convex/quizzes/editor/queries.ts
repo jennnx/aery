@@ -274,10 +274,6 @@ export const getResultsConfig = query({
       '=== RESULTS CONFIGURATION ===',
       'Prompt:',
       results.prompt || '(not set)',
-      '',
-      '--- Knobs ---',
-      `  Length: ${results.knobs?.length || 'medium'}`,
-      `  Tone: ${results.knobs?.tone || 'professional'}`,
     ];
 
     return lines.join('\n');

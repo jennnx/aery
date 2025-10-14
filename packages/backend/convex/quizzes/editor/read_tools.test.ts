@@ -169,34 +169,6 @@ describe('Read Tools', () => {
     });
   });
 
-  describe('readLeadConfig', () => {
-    it('should return lead collection config and store hash', async () => {
-      const t = getConvexTest();
-      const asUser = t.withIdentity({ subject: 'user123' });
-
-      await createUser(asUser, { workosUserId: 'user123' });
-      const { chat, quiz } = await createFullQuizSetup(asUser, {
-        userId: 'user123',
-        quiz: { title: 'Test Quiz', purpose: 'Test purpose' },
-      });
-      if (!chat || !quiz) throw new Error('Setup failed');
-
-      const result = await asUser.run(ctx =>
-        ctx.runMutation(internal.quizzes.editor.read_tools.readLeadConfig, {
-          chatId: chat._id,
-          quizId: quiz._id,
-        })
-      );
-
-      // Should return lead config
-      expect(result.leadConfig).toBeDefined();
-
-      // Verify hash was stored
-      const updatedChat = await asUser.run(ctx => ctx.db.get(chat._id));
-      expect(updatedChat?.contextHashes?.leadConfig).toBe(result.hash);
-    });
-  });
-
   describe('readEntireQuiz', () => {
     it('should return entire quiz payload and store hash', async () => {
       const t = getConvexTest();

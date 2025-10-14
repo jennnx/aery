@@ -1,4 +1,4 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import {
   Field,
   FieldContent,
@@ -14,7 +14,7 @@ import { OptionListEditor } from './option-list-editor';
 export function MultiQuestionEditor({
   question,
 }: {
-  question: Extract<Question, { type: 'multi' }>;
+  question: Extract<QuestionDraft, { type: 'multi' }>;
 }) {
   const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
   const setMinSelections = useQuizDraftStore(s => s.setMinSelections);

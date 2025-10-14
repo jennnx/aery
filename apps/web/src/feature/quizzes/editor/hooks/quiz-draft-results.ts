@@ -1,7 +1,5 @@
-import type { ResultsKnobs } from '@aery/types';
 import {
   createDefaultResultsDraft,
-  DEFAULT_RESULTS_KNOBS,
   DEFAULT_RESULTS_PROMPT,
   RESULT_PROMPT_MAX_LENGTH,
 } from '@aery/types';
@@ -11,7 +9,6 @@ import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 export type ResultsSliceActions = {
   setResultsPrompt: (prompt: string) => void;
   resetResultsPrompt: () => void;
-  setResultsKnob: <K extends keyof ResultsKnobs>(key: K, value: ResultsKnobs[K]) => void;
 };
 
 const normalizePrompt = (value: string): string => {
@@ -37,19 +34,6 @@ export const createResultsSlice = <TState extends SliceStoreBase>(
   resetResultsPrompt: () => {
     mutateDraft(set, (_state, draft) => {
       draft.results = createDefaultResultsDraft();
-    });
-  },
-  setResultsKnob: (key, value) => {
-    mutateDraft(set, (_state, draft) => {
-      const base = draft.results ?? createDefaultResultsDraft();
-      const knobs = {
-        ...(base.knobs ?? DEFAULT_RESULTS_KNOBS),
-        [key]: value,
-      } as ResultsKnobs;
-      draft.results = {
-        ...base,
-        knobs,
-      };
     });
   },
 });

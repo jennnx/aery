@@ -119,24 +119,16 @@ const { text } = await generateText({
 
 We use **Zod** for runtime validation and type inference.
 
-### Multi-Version Schema Support (Critical Pattern)
+### Schema Definition Pattern
 
-When integrating Convex (Zod v3) with AI SDK (Zod v4+):
+Use Zod v3 for all schema definitions (defaults to v3):
 
 ```typescript
-import z from 'zod/v4';
-import * as z3 from 'zod/v3';
+import z from 'zod';
 
-// V4 for AI SDK
 export const ideationOutputSchema = z.object({
   ideaName: z.string(),
   ideaOneLiner: z.string(),
-});
-
-// V3 for Convex compatibility
-export const ideationOutputSchemaV3 = z3.object({
-  ideaName: z3.string(),
-  ideaOneLiner: z3.string(),
 });
 ```
 

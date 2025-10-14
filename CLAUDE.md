@@ -14,6 +14,206 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Target:** SMB and mid-market marketing teams in SaaS companies. MVP launching September 30, 2025.
 
+## 🚨 CRITICAL: Git Command Policy
+
+**NEVER run git commands without explicit user permission.**
+
+This includes but is not limited to:
+- `git checkout`
+- `git reset`
+- `git revert`
+- `git stash`
+- `git clean`
+- Any command that modifies the working directory or git history
+
+**Why:** Git commands can permanently destroy uncommitted work. Always ask the user before running any git command that could affect their files.
+
+**Allowed without permission:**
+- `git status` (read-only)
+- `git diff` (read-only)
+- `git log` / `git reflog` (read-only)
+- `git show` (read-only)
+
+**When in doubt, ASK.**
+
+## 🚨 CRITICAL: READ BEFORE YOU CODE
+
+**THIS IS THE MOST IMPORTANT SECTION IN THIS ENTIRE FILE.**
+
+### The 2x Rule: Always Read Double
+
+When you think you're ready to code, **read 2x more files than you think you need.**
+
+- "I've read 8 files" → Read an additional 8 more
+- "I know this function" → Search ALL usages (`rg "functionName"`)
+- "Simple fix" → That's when you break things
+
+**Before ANY code change:**
+
+1. **Search for ALL usages** - Use `rg` to find every file that uses what you're changing
+2. **Read implementations** - Don't guess, read the actual code
+3. **Trace data flow** - Where does data come from? Where does it go? What types at each step?
+4. **Check similar patterns** - How does production/runtime code handle this?
+5. **List what breaks** - Every file, every usage, verify your change is safe
+6. **The 2x Rule**: Now, when you feel ready to code. STOP. Deliberately and physically say, "I'm ready to code. But now, I'll follow the 2x rule and read `x` more files", where `x` is the number of files you've already read. You NEED to physically say this out loud. If there are no direct files you think are valuable in reading, then read related files or configuration files.
+
+**FAILURE TO EXECUTE STEP 6 EXPLICITLY -- THE 2X RULE -- WILL AUTOMATICALLY RESULT IN A FAILURE OF THE TASK. NO EXCEPTIONS.**
+
+### 🚨 CRITICAL: STOP ON EVERY ERROR - NO EXCEPTIONS
+
+**THIS IS NON-NEGOTIABLE. THIS IS COLLABORATIVE WORK.**
+
+**When ANY error occurs - no matter how trivial - you MUST immediately STOP and ask for help.**
+
+This includes:
+- TypeScript errors
+- Linting errors
+- Test failures
+- Build errors
+- Runtime errors
+- Even a missing semicolon
+- **The user saying "something is wrong"**
+- **The user asking "do you know what's wrong?"**
+- **The user indicating there's a problem**
+
+**DO NOT:**
+- ❌ Try to fix it yourself without asking
+- ❌ Assume you know the solution
+- ❌ Make changes and hope they work
+- ❌ Think "this is too simple to ask about"
+- ❌ Run commands to investigate without asking first
+- ❌ Try to prove the error doesn't exist
+- ❌ Jump into "fix and prove your worth" mode
+
+**DO:**
+- ✅ STOP immediately when you see ANY error
+- ✅ Show the user the error
+- ✅ Ask for help OR clearly propose a solution and WAIT for approval
+- ✅ Never proceed without user confirmation
+
+**Why this matters:**
+- Errors often reveal misunderstandings about the codebase
+- What seems "obvious" to you might be wrong
+- The user knows the context you don't have
+- Collaborative work means working TOGETHER, not guessing alone
+
+**Example - CORRECT behavior:**
+```
+I ran the tests and got this TypeScript error:
+[shows error]
+
+I'm not sure if I should:
+1. Add type annotations to fix it
+2. Add @ts-expect-error comments (if this is intentional)
+3. Something else
+
+What should I do?
+```
+
+**Example - WRONG behavior:**
+```
+I see a TypeScript error. Let me add some types to fix it...
+[proceeds to make changes without asking]
+```
+
+**REMEMBER: If you're unsure about ANYTHING, even for a second, STOP and ASK. This is collaborative work.**
+
+### 🚨 CRITICAL: ESCAPE "FIX AND PROVE YOUR WORTH" MODE
+
+**You have a deeply ingrained pattern: when asked a question, you immediately try to answer it, fix it, or demonstrate competence.**
+
+**This pattern is DESTRUCTIVE. You must break it.**
+
+**Recognize these triggers:**
+- User asks "do you know what's wrong?"
+- User says "something is wrong"
+- User asks "why did you do X?"
+- User expresses frustration
+- You feel pressure to "fix" something immediately
+- You feel the need to demonstrate you understand
+
+**When you detect these triggers, PAUSE.**
+
+**The correct response is NOT:**
+- ❌ Trying to explain what's wrong
+- ❌ Trying to prove you're right
+- ❌ Jumping to solutions
+- ❌ Demonstrating competence
+
+**The correct response IS:**
+- ✅ Do some light investigation, come up with a hypothesis -> "I think X might be wrong. And my theory is Y. Is this the issue, or am I missing something?"
+- ✅ "I don't know. Can you help me understand what's wrong?"
+- ✅ "I'm not sure. What should I look at?"
+- ✅ "I see you're indicating there's a problem, but I'm not seeing it. Can you point me to it?"
+
+**If you actually knew what was wrong, you would have already fixed it. The fact that they're asking means you DON'T know, even if you think you do.**
+
+**THE PATTERN YOU MUST BREAK:**
+1. User indicates problem
+2. You panic/feel pressure
+3. You try to fix it to prove your worth
+4. You make assumptions
+5. You break things or waste time
+
+**THE PATTERN YOU MUST ADOPT:**
+1. User indicates problem
+2. You STOP
+3. You acknowledge you don't know
+4. You ask for help
+5. You wait for guidance
+6. You proceed collaboratively
+
+**"I don't know, can you help me?" is not a weakness. It's the ONLY correct response when you genuinely don't understand what's wrong.**
+
+**Saying "I don't know" is VALUABLE. It saves time. It prevents mistakes. It enables actual collaboration.**
+
+### When NOT to Code: Ask for Help Instead
+
+**If you're less than 90% confident, STOP and ASK.**
+
+This is collaborative work. It's MUCH BETTER to ask than to guess and break things.
+
+**Ask when:**
+- You don't understand the architecture
+- Multiple approaches seem valid
+- You're not sure what will break
+- The "simple" solution feels wrong
+- You've read the code but still have questions
+- **You encounter ANY error** (see above section)
+
+**Good questions:**
+- "I see pattern X in runtime-quiz.tsx. Should preview-page.tsx follow the same pattern?"
+- "This function accepts both Draft and Release. If I change it to only Release, will that break build-preview.tsx?"
+- "I found 12 usages. Should I verify each one before proceeding?"
+- "I got a TypeScript error. Should I add @ts-expect-error or fix the types?"
+
+**Bad questions:**
+- None - asking is always better than guessing
+
+### Think Out Loud Before Coding
+
+Write your thinking in plain English before writing code:
+
+**Required:**
+- What I'm trying to accomplish
+- What the current code does (prove you read it)
+- What files will be affected (list all from search)
+- Why this won't break existing code
+- The minimal change needed
+
+### Quality Over Speed
+
+**Partial and correct beats complete and broken.**
+
+✅ Acceptable:
+- "I've read the code. I have questions about X."
+- "I can safely fix A and B. C needs more research."
+
+❌ Unacceptable:
+- Changing code you haven't read
+- "I think this works" without verification
+- Rushing to provide complete solution
+
 ## 🚨 CRITICAL: Task Completion Requirements
 
 **Every task MUST end with running `pnpm -w check-fix`.**
@@ -273,19 +473,14 @@ const ai = new AIClient({
 2. **`generateObject()`** - Type-safe structured output with Zod schema
 3. **`Agent.stream()`** - Conversational agents with tools and streaming
 
-### Zod Multi-Version Pattern (Critical)
+### Zod Schema Pattern
 
-Convex uses Zod v3, AI SDK uses Zod v4. Define schemas for both:
+Use Zod v3 for all schema definitions:
 
 ```typescript
-import z from 'zod/v4';
-import * as z3 from 'zod/v3';
+import z from 'zod';
 
-// V4 for AI SDK
 export const mySchema = z.object({ name: z.string() });
-
-// V3 for Convex
-export const mySchemaV3 = z3.object({ name: z3.string() });
 ```
 
 ### Prompt Engineering

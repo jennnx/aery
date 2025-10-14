@@ -1,4 +1,4 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import { Field, FieldGroup, FieldLabel } from '@aery/ui/components/field';
 import { Input } from '@aery/ui/components/input';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
@@ -6,7 +6,7 @@ import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft
 export function LikertQuestionEditor({
   question,
 }: {
-  question: Extract<Question, { type: 'likert' }>;
+  question: Extract<QuestionDraft, { type: 'likert' }>;
 }) {
   const setLikertMin = useQuizDraftStore(s => s.setLikertMin);
   const setLikertMax = useQuizDraftStore(s => s.setLikertMax);

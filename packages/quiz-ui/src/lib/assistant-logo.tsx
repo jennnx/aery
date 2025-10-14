@@ -1,18 +1,15 @@
-import type { AssistantLogo } from '@aery/types';
+import type { AssistantLogo, AssistantLogoDraft } from '@aery/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar';
 import { cn } from '@aery/ui/lib/utils';
 import { Sparkles } from 'lucide-react';
 
 interface AssistantAvatarProps {
-  config: AssistantLogo | undefined;
+  config: AssistantLogo | AssistantLogoDraft | undefined;
   imageUrl: string | undefined;
   className?: string;
 }
-
 export function AssistantAvatar({ config, imageUrl, className }: AssistantAvatarProps) {
-  const type = config?.type ?? 'sparkle';
-
-  if (type === 'none') {
+  if (config?.type === 'none') {
     return null;
   }
 
@@ -28,17 +25,7 @@ export function AssistantAvatar({ config, imageUrl, className }: AssistantAvatar
     );
   }
 
-  if (type === 'sparkle') {
-    return (
-      <Avatar className={cn('ring-border size-9 ring-1', className)}>
-        <AvatarImage alt="" className="mt-0 mb-0" src={undefined} />
-        <AvatarFallback className="bg-[var(--primary)] text-[var(--primary-foreground)]">
-          <Sparkles className="h-5 w-5" strokeWidth={2} />
-        </AvatarFallback>
-      </Avatar>
-    );
-  }
-  if (type === 'initials' && config?.initials) {
+  if (config?.type === 'initials' && config?.initials) {
     return (
       <Avatar className={cn('ring-border size-9 ring-1', className)}>
         <AvatarImage alt="" className="mt-0 mb-0" src={undefined} />
@@ -49,7 +36,7 @@ export function AssistantAvatar({ config, imageUrl, className }: AssistantAvatar
     );
   }
 
-  if (type === 'image' && imageUrl) {
+  if (config?.type === 'image' && imageUrl) {
     return (
       <Avatar className={cn('rounded-none', className)}>
         <AvatarImage alt="" className="mt-0 mb-0" src={imageUrl} />
@@ -63,6 +50,7 @@ export function AssistantAvatar({ config, imageUrl, className }: AssistantAvatar
   // Fallback to sparkles
   return (
     <Avatar className={cn('ring-border size-9 ring-1', className)}>
+      <AvatarImage alt="" className="mt-0 mb-0" src={undefined} />
       <AvatarFallback className="bg-[var(--primary)] text-[var(--primary-foreground)]">
         <Sparkles className="h-5 w-5" strokeWidth={2} />
       </AvatarFallback>

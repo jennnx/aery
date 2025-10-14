@@ -1,6 +1,6 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import { Button } from '@aery/ui/components/button';
 import { ButtonGroup } from '@aery/ui/components/button-group';
 import { ImageUploader } from '@aery/ui/components/image-uploader';
@@ -25,7 +25,7 @@ const ACCEPTED_IMAGE_TYPES = {
 
 const MAX_SIZE_BYTES = 10 * 1024 * 1024;
 
-const deriveMode = (question: Question): Mode => {
+const deriveMode = (question: QuestionDraft): Mode => {
   if (!question.images || question.images.length === 0) return 'none';
   const firstImage = question.images[0];
   if (firstImage?.role === 'single') return 'single';
@@ -92,7 +92,7 @@ function ImageSlot({
   );
 }
 
-export function QuestionMediaManager({ question }: { question: Question }) {
+export function QuestionMediaManager({ question }: { question: QuestionDraft }) {
   const setQuestionImages = useQuizDraftStore(s => s.setQuestionImages);
   const quizId = useQuizDraftStore(s => s.quizId);
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
@@ -451,7 +451,7 @@ export function QuestionMediaManager({ question }: { question: Question }) {
                   onRemove={async () => {
                     // remove only this slot
                     const existing = (question.images ?? []).filter(img => img.role === 'grid');
-                    const next: Question['images'] = existing
+                    const next: QuestionDraft['images'] = existing
                       .filter(img => img.slotIndex !== index)
                       .sort((a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0));
                     // Send null when array is empty to avoid Zod validation error

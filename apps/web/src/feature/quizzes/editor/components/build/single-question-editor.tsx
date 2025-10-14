@@ -1,4 +1,4 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import {
   Field,
   FieldContent,
@@ -13,7 +13,7 @@ import { OptionListEditor } from './option-list-editor';
 export function SingleQuestionEditor({
   question,
 }: {
-  question: Extract<Question, { type: 'single' }>;
+  question: Extract<QuestionDraft, { type: 'single' }>;
 }) {
   const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
   const setAllowCustomInput = useQuizDraftStore(s => s.setAllowCustomInput);

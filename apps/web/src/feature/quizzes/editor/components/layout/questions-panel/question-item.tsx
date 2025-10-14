@@ -1,4 +1,4 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import { Badge } from '@aery/ui/components/badge';
 import { motion } from '@aery/ui/lib/motion';
 import { GripVertical } from 'lucide-react';
@@ -11,7 +11,7 @@ type QuestionItemProps = {
   isCollapsed: boolean;
   isBuild: boolean;
   selected: boolean;
-  question: Question;
+  question: QuestionDraft;
   questionNumber: number;
   onSelectQuestion: () => void;
   onJumpToBuildQuestion: () => void;

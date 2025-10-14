@@ -1,19 +1,8 @@
 import { z } from 'zod';
-import type { Question } from '../index';
+import type { Answer, QuestionDraft, QuestionRelease } from '../questions';
+import { MultiAnswerSchema, SingleAnswerSchema } from '../questions';
 
-// Runtime answer types, exported via index.ts
-export type SingleAnswer =
-  | { source: 'option'; optionId: string }
-  | { source: 'custom'; text: string };
-export type MultiAnswer = Array<
-  { source: 'option'; optionId: string } | { source: 'custom'; text: string }
->;
-export type LikertAnswer = number;
-export type TextAnswer = string;
-export type NumberAnswer = number;
-export type Answer = SingleAnswer | MultiAnswer | LikertAnswer | TextAnswer | NumberAnswer;
-
-export type AnswerValidation = {
+type AnswerValidation = {
   valid: boolean;
   normalized: Answer | null;
   error?: string;
@@ -25,12 +14,6 @@ type SingleSourceParsed =
   | { kind: 'option'; value: string }
   | { kind: 'custom'; value: string };
 
-// Zod schemas for answer shapes to replace manual shape checks
-export const SingleAnswerSchema = z.discriminatedUnion('source', [
-  z.object({ source: z.literal('option'), optionId: z.string() }),
-  z.object({ source: z.literal('custom'), text: z.string() }),
-]);
-
 function coerceSingleSource(value: unknown): SingleSourceParsed {
   const parsed = SingleAnswerSchema.safeParse(value);
   if (!parsed.success) return { kind: 'invalid' };
@@ -39,9 +22,6 @@ function coerceSingleSource(value: unknown): SingleSourceParsed {
     ? { kind: 'option', value: a.optionId }
     : { kind: 'custom', value: a.text };
 }
-
-const MultiAnswerEntryZ = SingleAnswerSchema;
-export const MultiAnswerSchema = z.array(MultiAnswerEntryZ);
 
 function ensureOption(optionIds: Set<string>, optionId: string): string | null {
   return optionIds.has(optionId) ? optionId : null;
@@ -54,13 +34,13 @@ function normalizeCustomText(text: unknown): string | null {
 }
 
 /**
- * Whether a question can be skipped (recorded as null) according to spec.
+ * Whether a QuestionRelease can be skipped (recorded as null) according to spec.
  * Notes per type:
  * - single: optional when required === false
  * - multi: optional when required === false and minSelections === 0
  * - likert, text, number: optional when required === false
  */
-export function isQuestionSkippable(q: Question): boolean {
+export function isQuestionSkippable(q: QuestionRelease | QuestionDraft): boolean {
   if (q.type === 'single') {
     return !q.required;
   }
@@ -73,14 +53,17 @@ export function isQuestionSkippable(q: Question): boolean {
   return false;
 }
 
-export function validateAnswerForQuestion(q: Question, answer: Answer | null): AnswerValidation {
+export function validateAnswerForQuestionRelease(
+  q: QuestionRelease,
+  answer: Answer | null
+): AnswerValidation {
   // Handle skip/null first
   if (answer === null) {
     if (isQuestionSkippable(q)) return { valid: true, normalized: null };
     return {
       valid: false,
       normalized: null,
-      error: 'This question is required',
+      error: 'This QuestionRelease is required',
     };
   }
 
@@ -112,7 +95,7 @@ export function validateAnswerForQuestion(q: Question, answer: Answer | null): A
       return {
         valid: false,
         normalized: null,
-        error: 'This question is required',
+        error: 'This QuestionRelease is required',
       };
     }
     return { valid: true, normalized: { source: 'custom', text: s } };
@@ -138,7 +121,7 @@ export function validateAnswerForQuestion(q: Question, answer: Answer | null): A
         return {
           valid: false,
           normalized: null,
-          error: 'This question is required',
+          error: 'This QuestionRelease is required',
         };
       if (isQuestionSkippable(q)) return { valid: true, normalized: null };
       return {
@@ -210,14 +193,14 @@ export function validateAnswerForQuestion(q: Question, answer: Answer | null): A
 
   if (q.type === 'text') {
     if (typeof answer !== 'string') return { valid: false, normalized: null, error: 'Enter text' };
-    // Normalize empty (or whitespace-only) to null for optional questions
+    // Normalize empty (or whitespace-only) to null for optional QuestionReleases
     const s = answer.trim();
     if (s.length === 0) {
       if (isQuestionSkippable(q)) return { valid: true, normalized: null };
       return {
         valid: false,
         normalized: null,
-        error: 'This question is required',
+        error: 'This QuestionRelease is required',
       };
     }
     let TextZ = z.string();
@@ -257,8 +240,11 @@ export function validateAnswerForQuestion(q: Question, answer: Answer | null): A
   }
 
   // Fallback (should never hit with current union)
-  return { valid: false, normalized: null, error: 'Unsupported question type' };
+  return { valid: false, normalized: null, error: 'Unsupported QuestionRelease type' };
 }
 
-// Simple Zod schema for coercing a number from string input in UI components
-export const NumberInputSchema = z.coerce.number();
+// ----------------------------------------------------------------------------
+// Public API with cleaner names
+// ----------------------------------------------------------------------------
+
+export const validateAnswerForQuestion = validateAnswerForQuestionRelease;

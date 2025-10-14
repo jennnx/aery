@@ -1,6 +1,5 @@
 import { tool, type UIDataTypes, type UIMessage, type UIMessagePart, type UITools } from 'ai';
-import * as z3 from 'zod/v3';
-import z from 'zod/v4';
+import z from 'zod';
 import { getLastAssistant, isCustomToolPart } from '../../utils';
 
 export const confirmIdeateQuizFlowName = 'confirmIdeateQuizFlow' as const;
@@ -14,18 +13,6 @@ export const ideationOutputSchema = z.object({
     source: z.string(),
   }),
   ideaSlot: z.enum(['best', 'runner_up', 'creative']),
-});
-
-// V3 needed to satisfy convex
-export const ideationOutputSchemaV3 = z3.object({
-  ideaName: z3.string(),
-  ideaOneLiner: z3.string(),
-  ideaFullDescription: z3.string(),
-  ideaSupportingStat: z3.object({
-    text: z3.string(),
-    source: z3.string(),
-  }),
-  ideaSlot: z3.enum(['best', 'runner_up', 'creative']),
 });
 
 export const confirmIdeateQuizTool = tool({

@@ -1,4 +1,4 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import {
   Field,
   FieldContent,
@@ -20,7 +20,7 @@ import {
 import { CanvasSection } from '../ui/canvas-section';
 import { MagicInput } from '../ui/magic-input';
 
-export function CommonSettingsEditor({ q }: { q: Question }) {
+export function CommonSettingsEditor({ q }: { q: QuestionDraft }) {
   const setOptional = useQuizDraftStore(s => s.setOptional);
   const setHintText = useQuizDraftStore(s => s.setHintText);
   const quizId = useQuizDraftStore(s => s.quizId);
@@ -28,7 +28,10 @@ export function CommonSettingsEditor({ q }: { q: Question }) {
   const hintEnabled = typeof q.hintText !== 'undefined';
 
   return (
-    <CanvasSection title="Question settings" subtitle="Choose the answer type and basic behaviors.">
+    <CanvasSection
+      title="QuestionDraft settings"
+      subtitle="Choose the answer type and basic behaviors."
+    >
       <FieldGroup>
         <Field orientation="horizontal">
           <FieldLabel className="text-sm font-medium">Type</FieldLabel>
@@ -84,7 +87,7 @@ export function CommonSettingsEditor({ q }: { q: Question }) {
   );
 }
 
-function QuesitonTypeSelect({ question }: { question: Question }) {
+function QuesitonTypeSelect({ question }: { question: QuestionDraft }) {
   const updateQuestionType = useQuizDraftStore(s => s.updateQuestionType);
   const uiValue: UIQuestionType = coerceToUIValue(question.type);
 

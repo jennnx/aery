@@ -4,7 +4,7 @@ import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
-import type { Answer, MultiAnswer, Question, QuizReleasePayload } from '@aery/types';
+import type { Answer, MultiAnswer, QuestionRelease, QuizReleasePayload } from '@aery/types';
 import { isQuestionSkippable, NumberInputSchema, validateAnswerForQuestion } from '@aery/types';
 import type { ChatOption } from '@aery/ui/components/chat-options';
 import { ChatThinking } from '@aery/ui/components/chat-thinking';
@@ -40,13 +40,13 @@ function NotPublishedSurface() {
   );
 }
 
-function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
+function buildQuestionHistoryEntry(question: QuestionRelease): QuizChatMessage {
   return {
     id: `assistant-${question.id}`,
     role: 'assistant',
     content: (
       <div className="space-y-4">
-        {/* Question text */}
+        {/* QuestionRelease text */}
         <div className="space-y-1">
           <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
             {question.prompt}
@@ -56,14 +56,14 @@ function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
           ) : null}
         </div>
 
-        {/* Question images */}
+        {/* QuestionRelease images */}
         <QuestionImages images={question.images} />
       </div>
     ),
   };
 }
 
-function formatAnswerForHistory(question: Question, answer: Answer | null) {
+function formatAnswerForHistory(question: QuestionRelease, answer: Answer | null) {
   if (answer === null) {
     return <span className="text-foreground/60 italic">Skipped</span>;
   }
@@ -334,7 +334,7 @@ export default function RuntimeQuiz() {
 
   if (phase === 'result' && payload) {
     const transcript: Array<QuizChatMessage> = [];
-    payload.Q.forEach((question: Question, index: number) => {
+    payload.Q.forEach((question: QuestionRelease, index: number) => {
       transcript.push(buildQuestionHistoryEntry(question));
       const answerValue = answers[index];
       let recordedAnswer: Answer | null = null;

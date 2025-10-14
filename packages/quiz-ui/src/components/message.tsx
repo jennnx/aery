@@ -1,4 +1,4 @@
-import type { AssistantLogo } from '@aery/types';
+import type { AssistantLogo, AssistantLogoDraft } from '@aery/types';
 import {
   Message as MessageComponent,
   MessageContent,
@@ -14,7 +14,7 @@ interface CommonMessageProps {
   messageClassName?: string;
   messageContentClassName?: string;
   assistantLogoSrc?: string;
-  assistantLogoConfig?: AssistantLogo;
+  assistantLogoConfig?: AssistantLogo | AssistantLogoDraft;
 }
 
 type UserMessageProps = CommonMessageProps;

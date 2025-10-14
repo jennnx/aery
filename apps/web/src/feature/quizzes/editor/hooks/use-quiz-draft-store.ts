@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
@@ -9,8 +9,6 @@ import type {
   CoreSliceState,
 } from '@/feature/quizzes/editor/hooks/quiz-draft-core';
 import { createCoreSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-core';
-import type { LeadSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-lead';
-import { createLeadSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-lead';
 import type { QuestionsSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-questions';
 import { createQuestionsSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-questions';
 import type { ResultsSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-results';
@@ -25,7 +23,6 @@ import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store'
 export type DraftStoreState = CoreSliceState;
 export type DraftStoreActions = CoreSliceActions &
   QuestionsSliceActions &
-  LeadSliceActions &
   ResultsSliceActions &
   ThemeSliceActions &
   WelcomeSliceActions & {
@@ -66,7 +63,6 @@ export const useQuizDraftStore = create<DraftStore>()(
       const slices = {
         ...createCoreSlice(S, G),
         ...createQuestionsSlice<DraftStore>(S, G),
-        ...createLeadSlice(S),
         ...createResultsSlice(S),
         ...createThemeSlice(S),
         ...createWelcomeSlice(S),
@@ -107,7 +103,7 @@ if (process.env.NODE_ENV !== 'production' && import.meta.hot?.data) {
 
 // Derived selector: memoized selected question combining editor + draft stores
 export function useSelectedQuestion(): {
-  question: Question;
+  question: QuestionDraft;
   index: number;
 } | null {
   const questions = useQuizDraftStore(s => s.draft?.Q ?? []);
@@ -115,10 +111,10 @@ export function useSelectedQuestion(): {
   const selectedWelcome = useEditorStore(s => s.selectedWelcome);
   return useMemo(() => {
     if (selectedWelcome) return null;
-    const selectedIndex = questions.findIndex((q: Question) => q.id === selectedId);
+    const selectedIndex = questions.findIndex((q: QuestionDraft) => q.id === selectedId);
     if (selectedIndex === -1) return null;
     return {
-      question: questions[selectedIndex] as Question,
+      question: questions[selectedIndex] as QuestionDraft,
       index: selectedIndex,
     };
   }, [questions, selectedId, selectedWelcome]);

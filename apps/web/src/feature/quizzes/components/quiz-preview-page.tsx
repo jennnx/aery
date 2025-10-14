@@ -3,27 +3,28 @@ import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
-import type { Answer, MultiAnswer, Question } from '@aery/types';
+import type { Answer, MultiAnswer, QuestionDraft, QuestionRelease } from '@aery/types';
 import {
   DEFAULT_QUIZ_THEME,
   isQuestionSkippable,
   NumberInputSchema,
   validateAnswerForQuestion,
+  validateDraftAsRelease,
 } from '@aery/types';
 import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import type { ChatOption } from '@aery/ui/components/chat-options';
 import { useQuery } from 'convex/react';
-import { ArrowLeft, RefreshCcw } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, RefreshCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useHydrateDraft } from '@/feature/quizzes/editor/hooks/use-hydrate-draft';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
+import { formatValidationError } from '@/lib/format-validation-error';
 
-function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
+function buildQuestionHistoryEntry(question: QuestionDraft): QuizChatMessage {
   return {
     id: `assistant-${question.id}`,
     role: 'assistant',
@@ -46,7 +47,7 @@ function buildQuestionHistoryEntry(question: Question): QuizChatMessage {
   };
 }
 
-function formatAnswerForHistory(question: Question, answer: Answer | null) {
+function formatAnswerForHistory(question: QuestionDraft, answer: Answer | null) {
   if (answer === null) {
     return <span className="text-foreground/60 italic">Skipped</span>;
   }
@@ -114,15 +115,40 @@ export default function QuizPreviewPage() {
   useHydrateDraft(quizId);
 
   const draft = useQuizDraftStore(s => s.draft);
-  const welcome = useMemo(() => getWelcomeConfig(draft), [draft]);
-  const theme = draft?.C.theme ?? DEFAULT_QUIZ_THEME;
-  const assistantLogoStorageId = draft?.C.assistantLogo?.imageStorageId ?? null;
-  const assistantLogo = draft?.C.assistantLogo;
-  const showProgress = draft?.C.showProgress ?? true;
-  const displayAeryLogo = draft?.C.displayAeryLogo ?? true;
+
+  // Validate draft as release - re-runs when draft changes
+  const validation = useMemo(() => {
+    if (!draft) return null;
+    return validateDraftAsRelease(draft);
+  }, [draft]);
+
+  // Extract validated payload or errors
+  const payload = validation?.ok ? validation.payload : null;
+  const validationErrors = validation?.ok === false ? validation.errors : null;
+
+  // Work with validated payload only (not draft)
+  const welcome = useMemo(() => {
+    if (!payload)
+      return {
+        enabled: false,
+        title: '',
+        subtitle: '',
+        ctaLabel: '',
+        layout: 'full' as const,
+        image: null,
+      };
+    return payload.C.welcome;
+  }, [payload]);
+
+  const theme = payload?.C.theme ?? DEFAULT_QUIZ_THEME;
+  const assistantLogo = payload?.C.assistantLogo;
+  const assistantLogoStorageId =
+    assistantLogo?.type === 'image' ? (assistantLogo.imageStorageId ?? null) : null;
+  const showProgress = payload?.C.showProgress ?? true;
+  const displayAeryLogo = payload?.C.displayAeryLogo ?? true;
   const assistantLogoImageUrl = useStorageUrl(assistantLogoStorageId);
   const welcomeImageUrl = useStorageUrl(welcome.image?.storageId ?? null);
-  const questions = useMemo(() => (draft?.Q ? [...draft.Q] : []), [draft?.Q]);
+  const questions = useMemo(() => payload?.Q ?? [], [payload]);
 
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
 
@@ -207,7 +233,7 @@ export default function QuizPreviewPage() {
     });
   }, [question, answers, currentIndex, allowSkip, phase]);
 
-  const appendHistory = useCallback((q: Question, nextAnswer: Answer | null) => {
+  const appendHistory = useCallback((q: QuestionRelease, nextAnswer: Answer | null) => {
     setHistory(prev => [
       ...prev,
       buildQuestionHistoryEntry(q),
@@ -220,7 +246,7 @@ export default function QuizPreviewPage() {
   }, []);
 
   const advance = useCallback(
-    (q: Question, nextAnswer: Answer | null) => {
+    (q: QuestionRelease, nextAnswer: Answer | null) => {
       appendHistory(q, nextAnswer);
       setAnswers(prev => {
         const copy = prev.slice();
@@ -380,10 +406,73 @@ export default function QuizPreviewPage() {
     return [...history, ...(currentQ ? [buildQuestionHistoryEntry(currentQ)] : [])];
   }, [phase, completeHistory, history, question]);
 
-  if (!draft) {
+  if (!payload) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100">
         <span className="text-sm text-slate-500">Loading preview…</span>
+      </div>
+    );
+  }
+
+  // Show validation errors if draft is invalid
+  if (validationErrors && validationErrors.length > 0) {
+    return (
+      <div className="flex h-screen min-h-screen flex-col bg-slate-100/80">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-6 py-4 shadow-sm backdrop-blur">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to={`/quiz/${quizId}/edit`} aria-label="Back to editor">
+              <Button variant="ghost" size="sm">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to editor
+              </Button>
+            </Link>
+            <div className="hidden h-4 w-px bg-slate-200 sm:block" />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-slate-800">
+                {quizMeta?.title ?? 'Untitled Quiz'}
+              </p>
+              <p className="text-xs text-slate-500">Can't preview yet</p>
+            </div>
+          </div>
+          <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-700">
+            <AlertTriangle className="mr-1 h-3 w-3" />
+            Invalid
+          </Badge>
+        </header>
+        <main className="flex h-full min-h-0 flex-1 items-center justify-center p-6">
+          <div className="w-full max-w-2xl space-y-6 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+            <div className="space-y-2 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
+                <AlertTriangle className="h-6 w-6 text-amber-600" />
+              </div>
+              <h1 className="text-xl font-semibold text-slate-900">
+                This quiz can't be previewed yet
+              </h1>
+              <p className="text-sm text-slate-600">
+                Fix these issues in the editor to see a preview of your quiz:
+              </p>
+            </div>
+            <div className="max-h-[400px] space-y-2 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50 p-4">
+              {validationErrors.map(error => (
+                <div
+                  key={error}
+                  className="flex items-start gap-2 rounded-md bg-white p-3 text-sm shadow-sm"
+                >
+                  <span className="text-destructive mt-0.5">•</span>
+                  <span className="flex-1 text-slate-700">{formatValidationError(error)}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-center">
+              <Link to={`/quiz/${quizId}/edit`}>
+                <Button>
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Editor
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }

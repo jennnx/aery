@@ -1,4 +1,4 @@
-import { QuestionSchema } from '@aery/types';
+import { QuestionDraftSchema } from '@aery/types';
 import { generateObject } from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
@@ -24,7 +24,7 @@ export const generateQuizFromPrompt = internalAction({
         .describe(
           'A 2-3 sentence description of what the quiz does, what it aims to achieve, and what kind of outcomes the end user can expect.'
         ),
-      questions: z.array(QuestionSchema),
+      questions: z.array(QuestionDraftSchema),
     });
 
     const system = quizGenerationSystemPrompt;

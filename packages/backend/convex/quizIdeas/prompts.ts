@@ -1,5 +1,3 @@
-import { ideationOutputSchema } from '@aery/ai';
-import z from 'zod/v4';
 import { aeryPrompt } from '../utils/aeryprompt';
 
 export const yesIdeaPrompt = ({
@@ -142,10 +140,12 @@ Process Checklist:
 3. Once you have the ideas, and are confident in your choices, return the ideas in the schema provided below.
 
 Output Format:
-- Return an array of three ideas in the schema provided below.
-<schema>
-${JSON.stringify(z.toJSONSchema(ideationOutputSchema), null, 2)}
-</schema>
+- Return an array of three ideas, each with the following fields:
+  - ideaName: A concise name for the quiz idea
+  - ideaOneLiner: A one-sentence description of the quiz
+  - ideaFullDescription: A detailed explanation of how the quiz works and why it's effective
+  - ideaSupportingStat: An object with 'text' (a relevant statistic) and 'source' (where it came from)
+  - ideaSlot: Either 'best' (top choice), 'runner_up', or 'creative' (out-of-the-box idea)
 
 Restrictions:
 - Do not make up facts; use search tools as needed to gather information.

@@ -1,4 +1,4 @@
-import type { Answer, Question, QuizReleasePayload } from '@aery/types';
+import type { Answer, QuestionRelease, QuizReleasePayload } from '@aery/types';
 import { create } from 'zustand';
 
 export type RuntimePhase = 'welcome' | 'inProgress' | 'result';
@@ -114,7 +114,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
 export function getCurrentQuestion(
   payload: QuizReleasePayload | null,
   index: number
-): Question | null {
+): QuestionRelease | null {
   if (!payload) return null;
   const q = payload.Q[index];
   return q ?? null;

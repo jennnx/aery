@@ -1,4 +1,4 @@
-import type { ImageVariant, Question } from '@aery/types';
+import type { ImageVariant, QuestionDraft } from '@aery/types';
 import type {
   SliceGet,
   SliceSet,
@@ -27,7 +27,7 @@ import {
  * clamping (used when the user edits one of the fields directly).
  */
 function normalizeMultiValidation(
-  q: Extract<Question, { type: 'multi' }>,
+  q: Extract<QuestionDraft, { type: 'multi' }>,
   overrides: { min?: number; max?: number } = {}
 ): void {
   const cap = q.options.length;
@@ -79,16 +79,16 @@ export type QuestionsSliceActions = {
  */
 export const createQuestionsSlice = <
   TState extends SliceStoreBase & {
-    draft: (SliceStoreBase['draft'] & { Q?: Array<Question> }) | null;
+    draft: (SliceStoreBase['draft'] & { Q?: Array<QuestionDraft> }) | null;
   },
 >(
   set: SliceSet<TState>,
   get: SliceGet<TState>
 ): QuestionsSliceActions => {
   // Local helper to mutate a specific question using the slice's set/get
-  const withQuestion = (questionId: string, fn: (q: Question) => void): void => {
+  const withQuestion = (questionId: string, fn: (q: QuestionDraft) => void): void => {
     mutateDraft(set, (_state, draft) => {
-      const q = (draft.Q ?? []).find((x: Question) => x.id === questionId);
+      const q = (draft.Q ?? []).find((x: QuestionDraft) => x.id === questionId);
       if (!q) return;
       fn(q);
     });
@@ -96,12 +96,12 @@ export const createQuestionsSlice = <
 
   const withSingleOrMulti = (
     questionId: string,
-    fn: (q: Extract<Question, { type: 'single' | 'multi' }>) => void
+    fn: (q: Extract<QuestionDraft, { type: 'single' | 'multi' }>) => void
   ): void => {
     const d = get().draft;
-    const q = (d?.Q ?? []).find((x: Question) => x.id === questionId);
+    const q = (d?.Q ?? []).find((x: QuestionDraft) => x.id === questionId);
     if (!(q && (isSingle(q) || isMulti(q)))) return;
-    withQuestion(questionId, q2 => fn(q2 as Extract<Question, { type: 'single' | 'multi' }>));
+    withQuestion(questionId, q2 => fn(q2 as Extract<QuestionDraft, { type: 'single' | 'multi' }>));
   };
 
   return {

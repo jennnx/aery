@@ -1,4 +1,4 @@
-import type { Question } from '@aery/types';
+import type { QuestionDraft } from '@aery/types';
 import { Palette } from 'lucide-react';
 import { useMemo } from 'react';
 import { CanvasLayout } from '../layout/canvas-layout';
@@ -7,7 +7,7 @@ import { SectionHeader } from '../ui/section-header';
 import DesignControls from './design-controls';
 
 export default function DesignCanvas() {
-  const sampleQuestion: Question = {
+  const sampleQuestion: QuestionDraft = {
     id: 'design-sample-q',
     type: 'single',
     prompt:
