@@ -171,49 +171,117 @@ const QuestionBaseSchema = z.object({
   images: QuestionImagesSchema.optional(),
 });
 
+// Extracted for reuse in operation schemas
+const QuestionOptionSchema = z.object({
+  id: z.string(),
+  label: z
+    .string()
+    .min(1)
+    .refine(s => /\S/.test(s), {
+      message: 'label must contain at least one non-whitespace character',
+    }),
+});
+
+const SingleQuestionValidationSchema = z.object({}).optional();
+
+const MultiQuestionValidationSchema = z.object({
+  minSelections: z.number().min(0).optional(),
+  maxSelections: z.number().min(0).optional(),
+});
+
+const LikertQuestionValidationSchema = z
+  .object({
+    min: z.number().int().optional(),
+    max: z.number().int().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.min !== undefined && !(v.min >= 1)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['min'],
+        message: 'Likert min must be >= 1',
+      });
+    }
+    if (v.max !== undefined && !(v.max >= 1)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['max'],
+        message: 'Likert max must be >= 1',
+      });
+    }
+    if (v.min !== undefined && v.max !== undefined && v.max < v.min) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['max'],
+        message: 'Likert max must be >= min',
+      });
+    }
+    if (v.min !== undefined && v.max !== undefined && v.max - v.min > 10) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['max'],
+        message: 'Likert range must be ≤ 11 points',
+      });
+    }
+  });
+
+const TextQuestionValidationSchema = z
+  .object({
+    minLength: z.number().int().min(0).optional(),
+    maxLength: z.number().int().min(0).optional(),
+    pattern: z.string().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.minLength !== undefined && v.maxLength !== undefined && v.maxLength < v.minLength) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['maxLength'],
+        message: 'validation.maxLength must be >= validation.minLength',
+      });
+    }
+    if (v.pattern !== undefined) {
+      try {
+        void new RegExp(v.pattern);
+      } catch {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['pattern'],
+          message: 'validation.pattern must be a valid regular expression',
+        });
+      }
+    }
+  });
+
+const NumberQuestionValidationSchema = z
+  .object({
+    minValue: z.number().optional(),
+    maxValue: z.number().optional(),
+    integer: z.boolean().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.minValue !== undefined && v.maxValue !== undefined && v.maxValue < v.minValue) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['maxValue'],
+        message: 'validation.maxValue must be >= validation.minValue',
+      });
+    }
+  });
+
 const SingleQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal('single'),
   // Accept an empty validation object for drafts
-  validation: z.object({}).optional(),
+  validation: SingleQuestionValidationSchema,
   allowCustomInput: z.boolean().default(false),
-  options: z
-    .array(
-      z.object({
-        id: z.string(),
-        label: z
-          .string()
-          .min(1)
-          .refine(s => /\S/.test(s), {
-            message: 'label must contain at least one non-whitespace character',
-          }),
-      })
-    )
-    .min(1),
+  options: z.array(QuestionOptionSchema).min(1),
 });
 
 const MultiQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal('multi'),
   // Allow empty or partial validation; defaults applied at runtime
-  validation: z
-    .object({
-      minSelections: z.number().min(0).optional(),
-      maxSelections: z.number().min(0).optional(),
-    })
-    .default({}),
+  validation: MultiQuestionValidationSchema.default({}),
   allowCustomInput: z.boolean().default(false),
-  options: z
-    .array(
-      z.object({
-        id: z.string(),
-        label: z
-          .string()
-          .min(1)
-          .refine(s => /\S/.test(s), {
-            message: 'label must contain at least one non-whitespace character',
-          }),
-      })
-    )
-    .min(1),
+  options: z.array(QuestionOptionSchema).min(1),
 }).superRefine((q, ctx) => {
   const optsLen = Array.isArray(q.options) ? q.options.length : 0;
   const min = q.validation?.minSelections;
@@ -244,42 +312,7 @@ const MultiQuestionSchema = QuestionBaseSchema.extend({
 const LikertQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal('likert'),
   // Allow empty/partial; defaults applied at runtime (min=1, max=5)
-  validation: z
-    .object({
-      min: z.number().int().optional(),
-      max: z.number().int().optional(),
-    })
-    .superRefine((v, ctx) => {
-      if (v.min !== undefined && !(v.min >= 1)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['min'],
-          message: 'Likert min must be >= 1',
-        });
-      }
-      if (v.max !== undefined && !(v.max >= 1)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['max'],
-          message: 'Likert max must be >= 1',
-        });
-      }
-      if (v.min !== undefined && v.max !== undefined && v.max < v.min) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['max'],
-          message: 'Likert max must be >= min',
-        });
-      }
-      if (v.min !== undefined && v.max !== undefined && v.max - v.min > 10) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['max'],
-          message: 'Likert range must be ≤ 11 points',
-        });
-      }
-    })
-    .default({}),
+  validation: LikertQuestionValidationSchema.default({}),
   allowCustomInput: z.boolean().default(false),
   leftLabel: z
     .string()
@@ -301,33 +334,7 @@ const LikertQuestionSchema = QuestionBaseSchema.extend({
 const TextQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal('text'),
   allowCustomInput: z.literal(true).default(true),
-  validation: z
-    .object({
-      minLength: z.number().int().min(0).optional(),
-      maxLength: z.number().int().min(0).optional(),
-      pattern: z.string().optional(),
-    })
-    .default({})
-    .superRefine((v, ctx) => {
-      if (v.minLength !== undefined && v.maxLength !== undefined && v.maxLength < v.minLength) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['maxLength'],
-          message: 'validation.maxLength must be >= validation.minLength',
-        });
-      }
-      if (v.pattern !== undefined) {
-        try {
-          void new RegExp(v.pattern);
-        } catch {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['pattern'],
-            message: 'validation.pattern must be a valid regular expression',
-          });
-        }
-      }
-    }),
+  validation: TextQuestionValidationSchema.default({}),
   placeholder: z.string().optional(),
 });
 
@@ -335,22 +342,7 @@ const TextQuestionSchema = QuestionBaseSchema.extend({
 const NumberQuestionSchema = QuestionBaseSchema.extend({
   type: z.literal('number'),
   allowCustomInput: z.literal(true).default(true),
-  validation: z
-    .object({
-      minValue: z.number().optional(),
-      maxValue: z.number().optional(),
-      integer: z.boolean().optional(),
-    })
-    .default({})
-    .superRefine((v, ctx) => {
-      if (v.minValue !== undefined && v.maxValue !== undefined && v.maxValue < v.minValue) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['maxValue'],
-          message: 'validation.maxValue must be >= validation.minValue',
-        });
-      }
-    }),
+  validation: NumberQuestionValidationSchema.default({}),
   placeholder: z.string().optional(),
 });
 
@@ -567,6 +559,230 @@ export const GeneratedSubmissionResultSchema = SubmissionResultBaseSchema.extend
 
 export const SubmissionResultSchema = GeneratedSubmissionResultSchema;
 export type SubmissionResult = z.infer<typeof SubmissionResultSchema>;
+
+// Quiz Editor Write Tool Schemas
+// These schemas define the structure for AI-driven quiz editing operations
+
+/**
+ * Partial question schemas for updates
+ * These are used for discriminated validation based on existing or new question type
+ */
+export const SingleQuestionPartialSchema = z.object({
+  type: z.literal('single').optional(),
+  prompt: z.string().optional(),
+  hintText: z.string().optional(),
+  required: z.boolean().optional(),
+  images: QuestionImagesSchema.optional(),
+  validation: SingleQuestionValidationSchema.optional(),
+  allowCustomInput: z.boolean().optional(),
+  options: z.array(QuestionOptionSchema).optional(),
+});
+
+export const MultiQuestionPartialSchema = z.object({
+  type: z.literal('multi').optional(),
+  prompt: z.string().optional(),
+  hintText: z.string().optional(),
+  required: z.boolean().optional(),
+  images: QuestionImagesSchema.optional(),
+  validation: MultiQuestionValidationSchema.optional(),
+  allowCustomInput: z.boolean().optional(),
+  options: z.array(QuestionOptionSchema).optional(),
+});
+
+export const LikertQuestionPartialSchema = z.object({
+  type: z.literal('likert').optional(),
+  prompt: z.string().optional(),
+  hintText: z.string().optional(),
+  required: z.boolean().optional(),
+  images: QuestionImagesSchema.optional(),
+  validation: LikertQuestionValidationSchema.optional(),
+  allowCustomInput: z.boolean().optional(),
+  leftLabel: z.string().optional(),
+  rightLabel: z.string().optional(),
+});
+
+export const TextQuestionPartialSchema = z.object({
+  type: z.literal('text').optional(),
+  prompt: z.string().optional(),
+  hintText: z.string().optional(),
+  required: z.boolean().optional(),
+  images: QuestionImagesSchema.optional(),
+  validation: TextQuestionValidationSchema.optional(),
+  allowCustomInput: z.literal(true).optional(),
+  placeholder: z.string().optional(),
+});
+
+export const NumberQuestionPartialSchema = z.object({
+  type: z.literal('number').optional(),
+  prompt: z.string().optional(),
+  hintText: z.string().optional(),
+  required: z.boolean().optional(),
+  images: QuestionImagesSchema.optional(),
+  validation: NumberQuestionValidationSchema.optional(),
+  allowCustomInput: z.literal(true).optional(),
+  placeholder: z.string().optional(),
+});
+
+/**
+ * Question update operation: Basic structure validation
+ * Discriminated validation happens at runtime based on existing/new question type
+ */
+export const QuestionUpdateOperationSchema = z.object({
+  id: z.string(),
+  // Allow any fields for initial validation, discriminated validation happens in handler
+  type: z.enum(['single', 'multi', 'likert', 'text', 'number']).optional(),
+  prompt: z.string().optional(),
+  hintText: z.string().optional(),
+  required: z.boolean().optional(),
+  images: QuestionImagesSchema.optional(),
+  validation: z
+    .union([
+      SingleQuestionValidationSchema,
+      MultiQuestionValidationSchema,
+      LikertQuestionValidationSchema,
+      TextQuestionValidationSchema,
+      NumberQuestionValidationSchema,
+    ])
+    .optional(),
+  options: z.array(QuestionOptionSchema).optional(),
+  placeholder: z.string().optional(),
+  leftLabel: z.string().optional(),
+  rightLabel: z.string().optional(),
+  allowCustomInput: z.boolean().optional(),
+});
+
+/**
+ * Question delete operation: Include question ID + _delete marker
+ */
+export const QuestionDeleteOperationSchema = z.object({
+  id: z.string(),
+  _delete: z.literal(true),
+});
+
+/**
+ * Question reorder operation: Include question ID + _newIndex marker
+ * Can be combined with field updates
+ */
+export const QuestionReorderOperationSchema = QuestionUpdateOperationSchema.extend({
+  _newIndex: z.number(),
+});
+
+/**
+ * Question insert operation: Full question data required
+ * Rebuilt from QuestionBaseSchema to avoid ZodEffects .omit() issues
+ */
+const QuestionInsertBaseSchema = z.object({
+  id: z.string(), // Placeholder ID
+  _insertAfter: z.union([z.string(), z.literal('start'), z.literal('end')]),
+  prompt: z.string(),
+  hintText: z.string().optional(),
+  required: z.boolean(),
+  images: QuestionImagesSchema.optional(),
+});
+
+export const QuestionInsertOperationSchema = z.union([
+  // Single question insert
+  QuestionInsertBaseSchema.extend({
+    type: z.literal('single'),
+    validation: SingleQuestionValidationSchema,
+    allowCustomInput: z.boolean().default(false),
+    options: z.array(QuestionOptionSchema).min(1),
+  }),
+  // Multi question insert
+  QuestionInsertBaseSchema.extend({
+    type: z.literal('multi'),
+    validation: MultiQuestionValidationSchema.default({}),
+    allowCustomInput: z.boolean().default(false),
+    options: z.array(QuestionOptionSchema).min(1),
+  }),
+  // Likert question insert
+  QuestionInsertBaseSchema.extend({
+    type: z.literal('likert'),
+    validation: LikertQuestionValidationSchema.default({}),
+    allowCustomInput: z.boolean().default(false),
+    leftLabel: z
+      .string()
+      .max(64)
+      .refine(s => /\S/.test(s), {
+        message: 'leftLabel must contain at least one non-whitespace character',
+      })
+      .optional(),
+    rightLabel: z
+      .string()
+      .max(64)
+      .refine(s => /\S/.test(s), {
+        message: 'rightLabel must contain at least one non-whitespace character',
+      })
+      .optional(),
+  }),
+  // Text question insert
+  QuestionInsertBaseSchema.extend({
+    type: z.literal('text'),
+    allowCustomInput: z.literal(true).default(true),
+    validation: TextQuestionValidationSchema.default({}),
+    placeholder: z.string().optional(),
+  }),
+  // Number question insert
+  QuestionInsertBaseSchema.extend({
+    type: z.literal('number'),
+    allowCustomInput: z.literal(true).default(true),
+    validation: NumberQuestionValidationSchema.default({}),
+    placeholder: z.string().optional(),
+  }),
+]);
+
+/**
+ * Union of all question operation types
+ * The system determines the operation type by checking for markers
+ */
+export const QuestionOperationSchema = z.union([
+  QuestionDeleteOperationSchema,
+  QuestionReorderOperationSchema,
+  QuestionInsertOperationSchema,
+  QuestionUpdateOperationSchema,
+]);
+
+/**
+ * Full proposal schema for proposeQuizEdit write tool
+ * At least one of Q, C, or results must be provided
+ */
+export const QuizEditProposalSchema = z.object({
+  Q: z.array(QuestionOperationSchema).optional(),
+  C: ConfigSchema.deepPartial().optional(),
+  results: ResultsDraftSchema.deepPartial().optional(),
+});
+
+/**
+ * Arguments for proposeQuizEdit including freshness hashes
+ */
+export const ProposeQuizEditArgsSchema = z.object({
+  chatId: zid('quizEditChats'),
+  quizId: zid('quizzes'),
+  proposal: QuizEditProposalSchema,
+  freshnessHashes: z.object({
+    questions: z.string().optional(),
+    questionById: z.record(z.string(), z.string()).optional(),
+    welcomeScreen: z.string().optional(),
+    results: z.string().optional(),
+    theme: z.string().optional(),
+    leadConfig: z.string().optional(),
+    entireQuiz: z.string().optional(),
+  }),
+});
+
+/**
+ * Type for parsed question operations after classification
+ */
+export type ParsedQuestionOperations = {
+  deletes: Array<{ id: string }>;
+  updates: Array<{ id: string; fields: Record<string, unknown> }>;
+  reorders: Array<{ id: string; newIndex: number; fields?: Record<string, unknown> }>;
+  inserts: Array<{
+    id: string;
+    insertAfter: string | 'start' | 'end';
+    question: Record<string, unknown>;
+  }>;
+};
 
 export * from './onboarding';
 export * from './shared';

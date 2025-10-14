@@ -163,6 +163,7 @@ export async function createChat(
     quizId?: Id<'quizzes'>;
     title?: string;
     totalTokenCount?: number;
+    withMessages?: number;
   }
 ) {
   return await t.run(async ctx => {
@@ -186,14 +187,28 @@ export async function createChat(
       });
     }
 
-    const id = await ctx.db.insert('quizEditChats', {
+    const chatId = await ctx.db.insert('quizEditChats', {
       quizId,
       title: overrides?.title ?? 'Test Chat',
       totalTokenCount: overrides?.totalTokenCount ?? 0,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
-    return ctx.db.get(id);
+
+    // Optionally create messages
+    if (overrides?.withMessages) {
+      for (let i = 0; i < overrides.withMessages; i++) {
+        await ctx.db.insert('messages', {
+          chatId,
+          role: i % 2 === 0 ? 'user' : 'assistant',
+          parts: [{ type: 'text', text: faker.lorem.sentence() }],
+          createdAt: Date.now() + i,
+          updatedAt: Date.now() + i,
+        });
+      }
+    }
+
+    return ctx.db.get(chatId);
   });
 }
 
@@ -251,6 +266,19 @@ export async function createFullQuizSetup(
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
+
+    // Optionally create messages
+    if (options?.chat?.withMessages) {
+      for (let i = 0; i < options.chat.withMessages; i++) {
+        await ctx.db.insert('messages', {
+          chatId,
+          role: i % 2 === 0 ? 'user' : 'assistant',
+          parts: [{ type: 'text', text: faker.lorem.sentence() }],
+          createdAt: Date.now() + i,
+          updatedAt: Date.now() + i,
+        });
+      }
+    }
 
     return {
       businessProfile: await ctx.db.get(businessProfileId),

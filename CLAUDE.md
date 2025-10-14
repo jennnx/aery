@@ -48,6 +48,15 @@ pnpm -w test             # Run all tests
 
 **Critical:** Always run `pnpm -w check-fix` before committing to ensure linters and formatters pass.
 
+### Tool Choice
+
+Prefer modern command-line tools for better usability and reduced error-proneness:
+- Use `rg` (ripgrep) instead of `grep`
+- Use `sd` instead of `sed`
+- Use `fd` instead of `find`
+
+If unfamiliar or need a refresh, simply run `tldr <command>` in the terminal for a quick guide (e.g. `tldr sd`).
+
 ### Running Single Tests
 
 ```bash

@@ -26,7 +26,50 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
     return new Response('No user message', { status: 400 });
   }
 
-  // Save the user message
+  // Get chat to find quiz and business profile
+  const chat = await ctx.runQuery(internal.quizzes.editor.queries.getChat, {
+    chatId,
+  });
+
+  if (!chat) {
+    return new Response('Chat not found', { status: 404 });
+  }
+
+  // Get quiz to find business profile (direct db access in http action)
+  const quiz = await ctx.runQuery(internal.quizzes.editor.queries.getQuizForContext, {
+    quizId: chat.quizId,
+  });
+
+  if (!quiz) {
+    return new Response('Quiz not found', { status: 404 });
+  }
+
+  // Prepare user message with universal context injection
+  const userContent =
+    userMessage.role === 'user' && userMessage.parts?.[0]?.type === 'text'
+      ? userMessage.parts[0].text
+      : '';
+
+  const preparedMessage = await ctx.runQuery(
+    internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext,
+    {
+      chatId,
+      quizId: chat.quizId,
+      businessProfileId: quiz.businessProfileId,
+      userMessage: userContent,
+    }
+  );
+
+  // Update the user message with injected context if any
+  const finalUserMessage = {
+    ...userMessage,
+    parts: [{ type: 'text' as const, text: preparedMessage.message }],
+  };
+
+  // Update messages array with the modified user message
+  const messagesWithInjection = [...messages.slice(0, -1), finalUserMessage];
+
+  // Save the original user message (not the injected version)
   const { id: _unused_id_1, ...messageWithoutId } = userMessage;
   await ctx.runMutation(internal.quizzes.editor.mutations.insertMessage, {
     chatId,
@@ -35,7 +78,7 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
 
   const responseStream = streamText({
     model: ai.defaultModel(),
-    messages: convertToModelMessages(messages),
+    messages: convertToModelMessages(messagesWithInjection),
     providerOptions: {
       openrouter: {
         user: user.workosUserId,

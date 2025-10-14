@@ -17,8 +17,11 @@ describe('quiz editor queries', () => {
       // Create user in DB (required for auth)
       await createUser(asUser, { workosUserId: 'user123' });
 
-      // Create full quiz setup
-      const { chat } = await createFullQuizSetup(asUser, { userId: 'user123' });
+      // Create full quiz setup with messages
+      const { chat } = await createFullQuizSetup(asUser, {
+        userId: 'user123',
+        chat: { withMessages: 3 },
+      });
       if (!chat) throw new Error('Failed to create chat');
 
       // Act: Get messages for the chat
@@ -26,8 +29,9 @@ describe('quiz editor queries', () => {
         chatId: chat._id,
       });
 
-      // Assert: Should return messages array (may be empty initially)
+      // Assert: Should return messages array with expected count
       expect(Array.isArray(messages)).toBe(true);
+      expect(messages.length).toBe(3);
     });
 
     it('returns empty array when chat does not exist', async () => {
@@ -45,14 +49,11 @@ describe('quiz editor queries', () => {
         await ctx.db.delete(chatId);
       });
 
-      // Act: Try to call with deleted (non-existent) chat
-      const messages = await asUser.query(api.quizzes.editor.queries.getMessagesForChat, {
-        chatId,
-      });
-
-      // Assert: Should return empty array instead of throwing
-      expect(Array.isArray(messages)).toBe(true);
-      expect(messages.length).toBe(0);
+      await expect(() =>
+        asUser.query(api.quizzes.editor.queries.getMessagesForChat, {
+          chatId,
+        })
+      ).rejects.toThrowError('Quiz edit chat not found');
     });
   });
 });

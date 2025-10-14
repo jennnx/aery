@@ -507,6 +507,59 @@ export const getChat = internalQuery({
 });
 
 /**
+ * Get quiz draft payload
+ * Used internally for read tools (no auth - caller must validate)
+ */
+export const getDraft = internalQuery({
+  args: { quizId: v.id('quizzes') },
+  returns: v.object({
+    _id: v.id('quizDrafts'),
+    quizId: v.id('quizzes'),
+    payload: v.any(),
+    updatedAt: v.number(),
+    updatedBy: v.string(),
+  }),
+  handler: async (ctx, args) => {
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    if (!draft) {
+      throw new Error(`No draft found for quiz ${args.quizId}`);
+    }
+
+    return draft;
+  },
+});
+
+/**
+ * Get quiz with businessProfileId for context injection
+ * Used internally (no auth - caller must validate)
+ */
+export const getQuizForContext = internalQuery({
+  args: { quizId: v.id('quizzes') },
+  returns: v.object({
+    _id: v.id('quizzes'),
+    businessProfileId: v.id('businessProfiles'),
+    title: v.string(),
+    purpose: v.string(),
+  }),
+  handler: async (ctx, args) => {
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz) {
+      throw new Error(`Quiz ${args.quizId} not found`);
+    }
+    return {
+      _id: quiz._id,
+      businessProfileId: quiz.businessProfileId,
+      title: quiz.title,
+      purpose: quiz.purpose,
+    };
+  },
+});
+
+/**
  * Get all messages for a chat (chronological order)
  * Used by workbench chat component
  *
@@ -527,7 +580,7 @@ export const getMessagesForChat = query({
     const chat = await ctx.db.get(args.chatId);
 
     if (!chat) {
-      return [];
+      throw new Error('Quiz edit chat not found');
     }
 
     // Verify ownership via quiz
