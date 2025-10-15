@@ -18,15 +18,9 @@ export const generateQuizFromPrompt = internalAction({
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    // Schema for the complete quiz generation output
+    // Schema for question generation only
     // Uses simplified LLMQuestionSchema for better LLM accuracy
     const QuizGenerationSchema = z.object({
-      title: z.string().describe('A compelling, concise quiz title (max 10 words)'),
-      purpose: z
-        .string()
-        .describe(
-          'A 2-3 sentence description of what the quiz does, what it aims to achieve, and what kind of outcomes the end user can expect.'
-        ),
       questions: z.array(LLMQuestionSchema),
     });
 
@@ -54,14 +48,6 @@ export const generateQuizFromPrompt = internalAction({
     // Assign cryptographically secure IDs to all questions and options
     const questionsWithIds = assignQuestionAndOptionIds(conversionResult.questions);
 
-    // Update quiz metadata (title & purpose)
-    await ctx.runMutation(internal.quizzes.mutations.internalUpdateQuizTitle, {
-      userId: args.userId,
-      quizId: args.quizId,
-      title: quizContent.title,
-      purpose: quizContent.purpose,
-    });
-
     // Update quiz questions
     await ctx.runMutation(internal.quizzes.mutations.finalizeQuizGeneration, {
       userId: args.userId,
@@ -71,7 +57,7 @@ export const generateQuizFromPrompt = internalAction({
 
     console.log('[generateQuizFromPrompt] done', {
       quizId: args.quizId,
-      title: quizContent.title,
+      questionCount: questionsWithIds.length,
     });
     return null;
   },

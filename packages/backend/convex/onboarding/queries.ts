@@ -87,3 +87,36 @@ export const getBusinessProfileSnapshot = query({
     };
   },
 });
+
+export const getInProgressOnboardingQuiz = query({
+  args: {
+    businessProfileId: v.id('businessProfiles'),
+  },
+  returns: v.union(v.null(), v.id('quizzes')),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
+
+    const quizzes = await ctx.db
+      .query('quizzes')
+      .withIndex('by_user_and_profile', q =>
+        q.eq('userId', user.workosUserId).eq('businessProfileId', args.businessProfileId)
+      )
+      .order('desc')
+      .collect();
+
+    for (const quiz of quizzes) {
+      if (!quiz.creationJobId) continue;
+
+      try {
+        const job = await ctx.db.system.get(quiz.creationJobId);
+        const kind = job?.state?.kind;
+        if (kind === 'pending' || kind === 'inProgress' || kind === 'failed') {
+          return quiz._id;
+        }
+      } catch {}
+    }
+
+    return null;
+  },
+});

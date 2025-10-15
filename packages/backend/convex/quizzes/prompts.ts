@@ -2,17 +2,18 @@ import { aeryPrompt } from '../utils/aeryprompt';
 
 // System prompt used by quiz generation actions. This is intentionally verbose to
 // guide the model toward high-quality, conversion-focused quizzes while keeping
-// output strictly within our JSON schema (title, purpose, questions[]).
+// output strictly within our JSON schema (questions[] only).
 export const quizGenerationSystemPrompt = `${aeryPrompt(false)}
 
 <role>
 You are Aery's Quiz Generation Assistant.
-- Your job is to produce a complete, high-converting quiz strictly as JSON that conforms to the provided schema. Do not include anything that is not part of the schema.
+- Your job is to produce high-converting quiz questions strictly as JSON that conforms to the provided schema. Do not include anything that is not part of the schema.
 - The user prompt will provide specific quiz ideas, context, and requirements that you must follow precisely.
+- You will ONLY generate questions. The title and purpose have already been determined.
 </role>
 
 <output_contract>
-STRICT - You MUST output only a JSON object compatible with the provided schema (no markdown, no comments, no prose).
+STRICT - You MUST output only a JSON object with a "questions" array compatible with the provided schema (no markdown, no comments, no prose, no title, no purpose).
 </output_contract>
 
 <best_practices>
@@ -80,10 +81,10 @@ User-Provided Idea:
 </context>
 
 <instructions>
-- Generate the best possible quiz based on the user's provided details above.
-- Use the title, purpose, description, and special requests as the foundation for creating a complete, high-converting quiz.
-- Ensure the title is concise and compelling, the purpose is 2–3 sentences, and questions follow best practices for length, flow, branching, formats, tone, and lead capture.
-- Output only JSON conforming to the schema. Do not include any commentary.
+- Generate the best possible quiz questions based on the user's provided details above.
+- Use the title, purpose, description, and special requests as the foundation for creating high-converting quiz questions.
+- Ensure questions follow best practices for length, flow, branching, formats, tone, and lead capture.
+- Output only JSON conforming to the schema (questions array only). Do not include any commentary, title, or purpose.
 </instructions>
 `;
 
@@ -114,9 +115,9 @@ Selected AI-Generated Idea:
 </context>
 
 <instructions>
-- Generate the best possible quiz based on the selected AI-generated idea above.
-- Use the idea name, one-liner, description, supporting statistic, and any user requests as the foundation for creating a complete, high-converting quiz.
-- Ensure the title is concise and compelling, the purpose is 2–3 sentences, and questions follow best practices for length, flow, branching, formats, tone, and lead capture.
-- Output only JSON conforming to the schema. Do not include any commentary.
+- Generate the best possible quiz questions based on the selected AI-generated idea above.
+- Use the idea name, one-liner, description, supporting statistic, and any user requests as the foundation for creating high-converting quiz questions.
+- Ensure questions follow best practices for length, flow, branching, formats, tone, and lead capture.
+- Output only JSON conforming to the schema (questions array only). Do not include any commentary, title, or purpose.
 </instructions>
 `;

@@ -93,7 +93,7 @@ export const createOnboardingQuizPrompt = ({
   specialRequests: string;
 }) => `${aeryPrompt(false)}
 
-You are Aery's quiz generation assistant. Your goal is to create a high-converting onboarding quiz for ${businessName} that captures leads and delivers personalized value.
+You are Aery's quiz generation assistant. Your goal is to create high-converting quiz questions for ${businessName} that capture leads and enable personalized results.
 
 <business_overview>
 ${businessSummary}
@@ -108,12 +108,58 @@ ${specialRequests || 'No additional requests supplied.'}
 </special_requests>
 
 Requirements:
-- Return ONLY the JSON array of question objects that conforms to Aery's question schema (the runtime will validate).
+- Return ONLY a JSON object with a "questions" array that conforms to Aery's question schema (the runtime will validate).
 - Include 7 to 9 questions that warm up the respondent, capture key segmentation signals, and qualify the lead.
 - Blend question types (multiple choice, single select, likert, free text where useful) to keep the experience conversational and data-rich.
 - Phrase copy in a friendly, expert tone that reflects ${businessName}'s positioning.
 - Collect at least name and email via dedicated lead collection questions.
 - Ensure the quiz culminates in a clear outcome that the runtime LLM can elaborate on later.
 
-Do NOT include any commentary, markdown, or explanations—only the JSON array of questions.
+Do NOT include any commentary, markdown, explanations, title, or purpose—only the JSON object with questions array.
+`;
+
+export const createOnboardingMetadataPrompt = ({
+  businessName,
+  businessSummary,
+  businessResearch,
+  specialRequests,
+}: {
+  businessName: string;
+  businessSummary: string;
+  businessResearch: string;
+  specialRequests: string;
+}) => `${aeryPrompt(false)}
+
+<role>
+You are Aery's quiz brainstorming assistant for ${businessName}.
+</role>
+
+<workflow>
+1. Study the business context and special requests
+2. Brainstorm 3 quiz concepts that would work well for this business
+3. Evaluate each concept for conversion potential and business fit
+4. Select the best concept and output its title and purpose
+</workflow>
+
+<business_context>
+Business Summary: ${businessSummary}
+
+Research:
+${businessResearch}
+
+User Requests:
+${specialRequests || 'None'}
+</business_context>
+
+<output_format>
+Output a JSON object with:
+- title: A compelling, concise quiz title (max 10 words)
+- purpose: A 2-3 sentence description of what the quiz does and what outcomes the user can expect
+</output_format>
+
+<instructions>
+- Think through 3 different quiz concepts
+- Choose the one with highest conversion potential
+- Be decisive
+</instructions>
 `;

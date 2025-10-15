@@ -23,6 +23,7 @@ type TaskDisplayState = 'idle' | 'working' | 'complete' | 'error';
 
 type OnboardingLoadingScreenProps = {
   researchDisplayState: TaskDisplayState;
+  metadataDisplayState: TaskDisplayState;
   quizDisplayState: TaskDisplayState;
   hasError: boolean;
   completionVisible: boolean;
@@ -35,6 +36,7 @@ type OnboardingLoadingScreenProps = {
 
 export function OnboardingLoadingScreen({
   researchDisplayState,
+  metadataDisplayState,
   quizDisplayState,
   hasError,
   completionVisible,
@@ -62,11 +64,18 @@ export function OnboardingLoadingScreen({
             idleCopy="Waiting for approval"
           />
           <StatusCard
+            label="Brainstorming quiz concepts"
+            state={metadataDisplayState}
+            completeCopy="Quiz concept ready"
+            workingCopy="Cooking up some ideas"
+            idleCopy="Waiting for research to complete"
+          />
+          <StatusCard
             label="Generating your quiz"
             state={quizDisplayState}
             completeCopy="Quiz ready"
             workingCopy="Drafting quiz flow"
-            idleCopy="Standing by until research wraps"
+            idleCopy="Standing by until concepts are ready"
           />
         </div>
 

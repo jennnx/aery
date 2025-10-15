@@ -34,6 +34,7 @@ export default function OnboardingLoadingPage() {
 
   const {
     researchDisplayState,
+    metadataDisplayState,
     quizDisplayState,
     quizId,
     completionVisible,
@@ -61,6 +62,7 @@ export default function OnboardingLoadingPage() {
   return (
     <OnboardingLoadingScreen
       researchDisplayState={researchDisplayState}
+      metadataDisplayState={metadataDisplayState}
       quizDisplayState={quizDisplayState}
       hasError={hasError}
       completionVisible={completionVisible}

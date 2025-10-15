@@ -1,17 +1,17 @@
 /**
  * Orchestrates the onboarding loading flow as a state machine:
  *
- * idle → researching → launching-quiz → generating-quiz → marking-complete → complete
+ * idle → researching → ideating-quiz → generating-quiz → marking-complete → complete
  *                                                                          ↓
  *                                                                        error
  *
- * The flow is sequential: research must complete before quiz creation starts.
+ * The flow is sequential: research must complete before ideation, ideation before quiz generation.
  * All polling logic is delegated to separate hooks in use-job-status.ts
  */
 
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { useMutation } from 'convex/react';
+import { useAction, useMutation, useQuery } from 'convex/react';
 import { useEffect, useReducer, useRef } from 'react';
 import {
   ONBOARDING_LOADING_STATE_KEY,
@@ -33,9 +33,10 @@ type UseOnboardingLoadingOptions = {
 // ============================================================================
 
 type OnboardingState =
+  | { phase: 'loading' }
   | { phase: 'idle' }
   | { phase: 'researching' }
-  | { phase: 'launching-quiz' }
+  | { phase: 'ideating-quiz' }
   | { phase: 'generating-quiz'; quizId: Id<'quizzes'> }
   | { phase: 'marking-complete'; quizId: Id<'quizzes'> }
   | { phase: 'complete'; quizId: Id<'quizzes'>; dialogVisible: boolean }
@@ -43,9 +44,11 @@ type OnboardingState =
 
 type OnboardingAction =
   | { type: 'RESET' }
+  | { type: 'RESUME_QUIZ'; quizId: Id<'quizzes'> }
+  | { type: 'INIT_FRESH'; researchJobId: Id<'_scheduled_functions'> | null }
   | { type: 'RESEARCH_COMPLETE' }
-  | { type: 'QUIZ_LAUNCHED'; quizId: Id<'quizzes'> }
-  | { type: 'QUIZ_LAUNCH_FAILED'; error: string }
+  | { type: 'METADATA_COMPLETE'; quizId: Id<'quizzes'> }
+  | { type: 'METADATA_FAILED'; error: string }
   | { type: 'QUIZ_COMPLETE' }
   | { type: 'COMPLETION_MARKED' }
   | { type: 'COMPLETION_FAILED'; error: string }
@@ -57,19 +60,34 @@ function onboardingReducer(state: OnboardingState, action: OnboardingAction): On
     case 'RESET':
       return { phase: 'idle' };
 
-    case 'RESEARCH_COMPLETE':
-      if (state.phase === 'researching' || state.phase === 'idle') {
-        return { phase: 'launching-quiz' };
-      }
-      return state;
-
-    case 'QUIZ_LAUNCHED':
-      if (state.phase === 'launching-quiz') {
+    case 'RESUME_QUIZ':
+      if (state.phase === 'loading') {
         return { phase: 'generating-quiz', quizId: action.quizId };
       }
       return state;
 
-    case 'QUIZ_LAUNCH_FAILED':
+    case 'INIT_FRESH':
+      if (state.phase === 'loading') {
+        if (action.researchJobId) {
+          return { phase: 'researching' };
+        }
+        return { phase: 'ideating-quiz' };
+      }
+      return state;
+
+    case 'RESEARCH_COMPLETE':
+      if (state.phase === 'researching' || state.phase === 'idle') {
+        return { phase: 'ideating-quiz' };
+      }
+      return state;
+
+    case 'METADATA_COMPLETE':
+      if (state.phase === 'ideating-quiz') {
+        return { phase: 'generating-quiz', quizId: action.quizId };
+      }
+      return state;
+
+    case 'METADATA_FAILED':
       return { phase: 'error', error: action.error, quizId: null };
 
     case 'QUIZ_COMPLETE':
@@ -117,17 +135,23 @@ export function useOnboardingLoading({
   activeBusinessProfileId,
 }: UseOnboardingLoadingOptions) {
   // ============================================================================
+  // CHECK FOR IN-PROGRESS QUIZ (EDGE CASE RECOVERY)
+  // ============================================================================
+  const inProgressQuizId = useQuery(
+    api.onboarding.queries.getInProgressOnboardingQuiz,
+    activeBusinessProfileId ? { businessProfileId: activeBusinessProfileId } : 'skip'
+  );
+
+  // ============================================================================
   // STATE MACHINE REDUCER
   // ============================================================================
   const researchJobId = payload?.researchJobId ?? null;
-  const initialPhase = researchJobId ? 'researching' : 'launching-quiz';
-  const [state, dispatch] = useReducer(onboardingReducer, {
-    phase: initialPhase,
-  });
+
+  const [state, dispatch] = useReducer(onboardingReducer, { phase: 'loading' });
 
   const isMountedRef = useRef(true);
 
-  const startOnboardingQuiz = useMutation(api.onboarding.mutations.startOnboardingQuiz);
+  const createOnboardingQuiz = useAction(api.onboarding.actions.createOnboardingQuiz);
   const markOnboardingComplete = useMutation(api.users.mutations.completeOnboarding);
 
   // ============================================================================
@@ -139,6 +163,22 @@ export function useOnboardingLoading({
     },
     []
   );
+
+  // ============================================================================
+  // STEP 0: Initialize state machine when query resolves
+  // ============================================================================
+  useEffect(() => {
+    if (state.phase !== 'loading') return;
+    if (inProgressQuizId === undefined) return; // Query still loading
+
+    if (inProgressQuizId) {
+      // Found an in-progress quiz, resume it
+      dispatch({ type: 'RESUME_QUIZ', quizId: inProgressQuizId });
+    } else {
+      // No in-progress quiz, start fresh
+      dispatch({ type: 'INIT_FRESH', researchJobId });
+    }
+  }, [state.phase, inProgressQuizId, researchJobId]);
 
   // ============================================================================
   // STEP 1: Poll research job status and transition when complete
@@ -156,28 +196,28 @@ export function useOnboardingLoading({
   }, [payload, state.phase, researchJobDisplayState]);
 
   // ============================================================================
-  // STEP 2: Launch quiz creation mutation when in launching-quiz phase
+  // STEP 2: Launch quiz creation action when in ideating-quiz phase
   // ============================================================================
   useEffect(() => {
-    if (state.phase !== 'launching-quiz') return;
+    if (state.phase !== 'ideating-quiz') return;
     if (!(payload && activeBusinessProfileId)) return;
 
     let cancelled = false;
 
     const launch = async () => {
       try {
-        const result = await startOnboardingQuiz({
+        const result = await createOnboardingQuiz({
           businessProfileId: activeBusinessProfileId,
           specialRequests: payload.specialRequests,
         });
         if (cancelled) return;
         const { quizId } = result;
-        dispatch({ type: 'QUIZ_LAUNCHED', quizId });
+        dispatch({ type: 'METADATA_COMPLETE', quizId });
       } catch (error) {
-        console.error('startOnboardingQuiz failed', error);
+        console.error('createOnboardingQuiz failed', error);
         if (cancelled) return;
         const message = error instanceof Error ? error.message : String(error ?? 'Unknown error');
-        dispatch({ type: 'QUIZ_LAUNCH_FAILED', error: message });
+        dispatch({ type: 'METADATA_FAILED', error: message });
       }
     };
 
@@ -186,7 +226,7 @@ export function useOnboardingLoading({
     return () => {
       cancelled = true;
     };
-  }, [state.phase, payload, activeBusinessProfileId, startOnboardingQuiz]);
+  }, [state.phase, payload, activeBusinessProfileId, createOnboardingQuiz]);
 
   // ============================================================================
   // STEP 3: Poll quiz creation status and transition when complete
@@ -246,14 +286,25 @@ export function useOnboardingLoading({
 
   // Compute research display state
   const researchDisplayState: TaskDisplayState = payload
-    ? state.phase === 'idle' || state.phase === 'researching'
+    ? state.phase === 'loading' || state.phase === 'idle' || state.phase === 'researching'
       ? researchJobDisplayState
       : 'complete'
     : 'idle';
 
+  // Compute metadata display state
+  const metadataDisplayState: TaskDisplayState =
+    state.phase === 'loading' || state.phase === 'idle' || state.phase === 'researching'
+      ? 'idle'
+      : state.phase === 'ideating-quiz'
+        ? 'working'
+        : 'complete';
+
   // Compute quiz display state
   const computedQuizDisplayState: TaskDisplayState =
-    state.phase === 'idle' || state.phase === 'researching' || state.phase === 'launching-quiz'
+    state.phase === 'loading' ||
+    state.phase === 'idle' ||
+    state.phase === 'researching' ||
+    state.phase === 'ideating-quiz'
       ? 'idle'
       : state.phase === 'generating-quiz'
         ? quizDisplayState
@@ -277,6 +328,7 @@ export function useOnboardingLoading({
 
   return {
     researchDisplayState,
+    metadataDisplayState,
     quizDisplayState: computedQuizDisplayState,
     quizId: returnQuizId,
     completionVisible,
