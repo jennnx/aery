@@ -83,3 +83,127 @@ test("functions", async () => {
   const response = await t.fetch("/some/path", { method: "POST" });
 });
 ```
+
+## Convex Backend Guidelines
+
+### Convex Runtime vs Node.js
+
+Convex functions run in one of two runtimes:
+
+1. **Default Convex Runtime** (preferred) - Custom JavaScript runtime similar to Cloudflare Workers
+2. **Node.js Runtime** (opt-in only when needed) - Via `"use node"` directive
+
+**Default Runtime Benefits:**
+- ✅ No cold starts (always ready)
+- ✅ Latest web JavaScript standards (V8-based, like Chrome)
+- ✅ Low overhead database access
+- ✅ Supports most npm libraries designed for browsers/Deno/Cloudflare Workers
+
+**Available Web APIs in Default Runtime:**
+```typescript
+// ✅ Crypto (Web Crypto API)
+crypto.randomUUID()
+crypto.subtle.digest()
+
+// ✅ Encoding
+TextEncoder, TextDecoder, atob, btoa
+
+// ✅ Streams
+ReadableStream, WritableStream, TransformStream
+
+// ✅ Network (in actions only)
+fetch(), Request, Response, Headers
+
+// ✅ Environment
+process.env  // Available as web standard global
+
+// ✅ Data structures
+Blob, File, FormData
+
+// ✅ Time and randomness (deterministic in queries/mutations)
+Date.now(), Math.random()
+```
+
+**Common Libraries That Work Without Node.js:**
+- ✅ Vercel AI SDK (`ai` package)
+- ✅ Stripe SDK (`stripe` package)
+- ✅ Zod validation (`zod` package)
+- ✅ Most browser-compatible npm packages
+
+**When You MUST Use Node.js (`"use node"`):**
+- ❌ Native bindings (e.g., `sharp` for image processing)
+- ❌ Node.js-specific Buffer operations (e.g., Stripe webhook signature verification)
+- ❌ Filesystem access (`fs` module)
+- ❌ Node.js-only APIs not available in web standards
+
+**Critical Rules:**
+1. **ONLY action files** (files containing `action` or `internalAction`) should have `"use node"`
+2. **Utility files** (like `lib/env.ts`, `lib/ai.ts`) should NOT have `"use node"` — they're bundled based on what imports them
+
+**Example: Legitimate Node.js usage**
+```typescript
+// This file REQUIRES Node.js runtime ("use node") because:
+// - Sharp library uses native C++ bindings for image processing
+// - Buffer is needed for binary data manipulation
+// This file must only be imported by other action files with "use node"
+'use node';
+
+import sharp from 'sharp';
+import { action } from './_generated/server';
+
+export const processImage = action({
+  // ... implementation
+});
+```
+
+**Example: Unnecessary Node.js usage (DON'T DO THIS)**
+```typescript
+// ❌ BAD - Don't use "use node" here
+'use node';
+
+import { AIClient } from '@aery/ai';
+import { env } from './env';
+
+// This doesn't need Node.js - AI SDK works in default runtime
+export const ai = new AIClient({ apiKey: env.OPENROUTER_API_KEY });
+```
+
+### Critical Patterns
+
+**Function Syntax:** ALWAYS use new Convex function syntax with validators:
+
+```typescript
+export const myQuery = zQuery({
+  args: { userId: v.string() },
+  handler: async (ctx, args) => {
+    // Implementation
+  },
+});
+```
+
+**Function Types:**
+- Public API: `zQuery`, `zMutation`, `zAction`
+- Internal/private: `zInternalQuery`, `zInternalMutation`, `zInternalAction`
+
+As much as possible, do not use convex's `query` and functions. Use the zod-compatible `z-functions` and provide zod objects and primitives as args.
+
+**Validators:** Always include `args`. Never include `returns`.
+
+**Calling Functions:**
+- Use function references from `api` (public) or `internal` (private) objects
+- Example: `await ctx.runQuery(api.quizzes.get, { id })`
+- When calling within same file, add type annotation: `const result: string = await ctx.runQuery(...)`
+
+**Queries:**
+- Do NOT use `.filter()` — define indexes and use `.withIndex()` instead
+- Use `.unique()` for single document (throws if multiple)
+- Do NOT use `.delete()` on queries — use `.collect()` then iterate
+
+**Schema:**
+- Define in `convex/schema.ts`
+- System fields `_id` and `_creationTime` are auto-added
+- Name indexes descriptively: `by_field1_and_field2` for `['field1', 'field2']`
+
+**HTTP Endpoints:**
+- Defined in `convex/http.ts` with `httpRouter()` and `httpAction()`
+- Paths are exact as specified (e.g., `/api/someRoute`)
