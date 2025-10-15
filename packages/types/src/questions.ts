@@ -126,7 +126,7 @@ const QuestionCommonBaseSchema = z.object({
   type: z.enum(['single', 'multi', 'likert', 'text', 'number']),
   prompt: z.string(),
   hintText: z.string().optional(),
-  required: z.boolean().default(true),
+  required: z.boolean(),
   images: QuestionImagesSchema.optional(),
 });
 
@@ -135,6 +135,7 @@ const QuestionCommonDraftSchema = QuestionCommonBaseSchema.omit({ type: true })
   .extend({
     id: z.string(), // Must stay required (structural)
     type: z.enum(['single', 'multi', 'likert', 'text', 'number']), // Must stay required (discriminator)
+    required: z.boolean().optional().default(true),
   });
 
 const QuestionCommonReleaseSchema = QuestionCommonBaseSchema;

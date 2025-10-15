@@ -21,6 +21,7 @@ describe('backend/convex/quizzes/validate', () => {
         allowCustomInput: true,
         validation: {},
         prompt: 'foo',
+        required: true,
       },
     ];
 

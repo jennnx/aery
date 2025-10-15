@@ -103,6 +103,9 @@ function PromptInput({
           )}
           onClick={() => textareaRef.current?.focus()}
           onKeyDown={e => {
+            // Only handle keyboard events that originate from the label itself, not from children
+            if (e.target !== e.currentTarget) return;
+
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               textareaRef.current?.focus();

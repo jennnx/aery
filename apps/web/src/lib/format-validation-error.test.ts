@@ -275,6 +275,7 @@ describe('formatValidationError', () => {
           prompt: 'Test question',
           allowCustomInput: true,
           validation: {},
+          required: true,
         },
       ];
 
@@ -304,6 +305,7 @@ describe('formatValidationError', () => {
           prompt: 'Test question',
           allowCustomInput: true,
           validation: {},
+          required: true,
         },
       ];
 
