@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { internal } from '../_generated/api';
 import { internalAction } from '../_generated/server';
 import { ai } from '../lib/ai';
+import { assignQuestionAndOptionIds } from './assign_ids';
 import { quizGenerationSystemPrompt } from './prompts';
 
 export const generateQuizFromPrompt = internalAction({
@@ -36,6 +37,9 @@ export const generateQuizFromPrompt = internalAction({
       schema: QuizGenerationSchema,
     });
 
+    // Assign cryptographically secure IDs to all questions and options
+    const questionsWithIds = assignQuestionAndOptionIds(quizContent.questions);
+
     // Update quiz metadata (title & purpose)
     await ctx.runMutation(internal.quizzes.mutations.internalUpdateQuizTitle, {
       userId: args.userId,
@@ -48,7 +52,7 @@ export const generateQuizFromPrompt = internalAction({
     await ctx.runMutation(internal.quizzes.mutations.finalizeQuizGeneration, {
       userId: args.userId,
       quizId: args.quizId,
-      questions: quizContent.questions,
+      questions: questionsWithIds,
     });
 
     console.log('[generateQuizFromPrompt] done', {

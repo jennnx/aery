@@ -8,7 +8,6 @@ import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import type { NumberValidation, TextValidation } from '@/lib/quiz-question-utils';
 import {
   createDefaultQuestion,
-  generateQuestionId,
   isLikert,
   isMulti,
   isNumber,
@@ -107,7 +106,7 @@ export const createQuestionsSlice = <
   return {
     addQuestion: kind => {
       if (!get().draft) return null;
-      const id = generateQuestionId();
+      const id = crypto.randomUUID();
       mutateDraft(set, (_state, draft) => {
         draft.Q = [...(draft.Q ?? []), createDefaultQuestion(kind, id)];
       });
@@ -211,8 +210,8 @@ export const createQuestionsSlice = <
                   label: o.label,
                 }))
               : [
-                  { id: generateQuestionId(), label: 'Option 1' },
-                  { id: generateQuestionId(), label: 'Option 2' },
+                  { id: crypto.randomUUID(), label: 'Option 1' },
+                  { id: crypto.randomUUID(), label: 'Option 2' },
                 ];
           if (target === 'multi' || opts?.multiple) {
             const cap = existingOptions.length;
@@ -261,7 +260,7 @@ export const createQuestionsSlice = <
 
     addOption: (questionId, label = 'Option') => {
       withSingleOrMulti(questionId, q => {
-        const optId = generateQuestionId();
+        const optId = crypto.randomUUID();
         q.options = [...q.options, { id: optId, label }];
         if (isMulti(q)) {
           normalizeMultiValidation(q);

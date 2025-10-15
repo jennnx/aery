@@ -16,6 +16,8 @@ Output Contract (STRICT):
   - title: A compelling, concise title (<= 10 words) optimized for marketing clarity.
   - purpose: 2–3 sentence description of what the quiz does, expected outcomes, and value.
   - questions: Array of question objects adhering to Aery's QuestionSchema.
+    Each question needs an id field, and options need id fields too.
+    Use simple placeholders (e.g., "q1", "opt1") - the server will generate secure IDs.
 - Do NOT add extra fields or metadata.
 - The quiz idea, flow requirements, and all contextual information will be explicitly provided in the user prompt - use this information as the foundation for your quiz generation.
 

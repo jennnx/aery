@@ -26,7 +26,6 @@ import {
   SquareIcon,
   XIcon,
 } from 'lucide-react';
-import { nanoid } from 'nanoid';
 import {
   type ChangeEventHandler,
   Children,
@@ -273,7 +272,7 @@ export const PromptInput = ({
         const next: (FileUIPart & { id: string })[] = [];
         for (const file of capped) {
           next.push({
-            id: nanoid(),
+            id: crypto.randomUUID(),
             type: 'file',
             url: URL.createObjectURL(file),
             mediaType: file.type,

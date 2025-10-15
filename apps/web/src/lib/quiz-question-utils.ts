@@ -22,12 +22,6 @@ export function isNumber(q: QuestionDraft): q is NumberQ {
   return q.type === 'number';
 }
 
-export function generateQuestionId(): string {
-  return (
-    globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-  );
-}
-
 export function createDefaultQuestion(
   kind: 'single' | 'multi' | 'likert' | 'text' | 'number',
   id: string

@@ -8,7 +8,6 @@ import {
   QuizReleasePayloadSchema,
 } from '@aery/types';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { generateQuestionId } from '@/lib/quiz-question-utils';
 import { useQuizDraftStore } from '../hooks/use-quiz-draft-store';
 import { applyPageEditPlan } from '../lib/apply-page-edit-plan';
 
@@ -28,7 +27,7 @@ describe('Page Edit Plan - Question', () => {
     });
 
     // Create initial draft with a single question
-    questionId = generateQuestionId();
+    questionId = crypto.randomUUID();
     initialDraft = {
       ...createDefaultQuizDraft(),
       Q: [
@@ -40,8 +39,8 @@ describe('Page Edit Plan - Question', () => {
           required: true,
           allowCustomInput: false,
           options: [
-            { id: generateQuestionId(), label: 'Red' },
-            { id: generateQuestionId(), label: 'Blue' },
+            { id: crypto.randomUUID(), label: 'Red' },
+            { id: crypto.randomUUID(), label: 'Blue' },
           ],
         },
       ],
@@ -326,12 +325,12 @@ describe('Page Edit Plan - Welcome', () => {
       ...createDefaultQuizDraft(),
       Q: [
         {
-          id: generateQuestionId(),
+          id: crypto.randomUUID(),
           type: 'single',
           prompt: 'Sample question',
           required: true,
           allowCustomInput: false,
-          options: [{ id: generateQuestionId(), label: 'Option 1' }],
+          options: [{ id: crypto.randomUUID(), label: 'Option 1' }],
         },
       ],
       C: {
@@ -453,7 +452,7 @@ describe('Page Edit Plan - TODO Matrix', () => {
       lastSavedAt: undefined,
     });
 
-    questionId = generateQuestionId();
+    questionId = crypto.randomUUID();
     initialDraft = {
       ...createDefaultQuizDraft(),
       Q: [
@@ -464,9 +463,9 @@ describe('Page Edit Plan - TODO Matrix', () => {
           required: true,
           allowCustomInput: false,
           options: [
-            { id: generateQuestionId(), label: 'Option 1' },
-            { id: generateQuestionId(), label: 'Option 2' },
-            { id: generateQuestionId(), label: 'Option 3' },
+            { id: crypto.randomUUID(), label: 'Option 1' },
+            { id: crypto.randomUUID(), label: 'Option 2' },
+            { id: crypto.randomUUID(), label: 'Option 3' },
           ],
         },
       ],

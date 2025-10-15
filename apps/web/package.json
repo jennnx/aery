@@ -43,7 +43,6 @@
     "lexical": "^0.36.2",
     "lucide-react": "^0.475.0",
     "motion": "^12.23.22",
-    "nanoid": "^5.1.5",
     "pica": "^9.0.1",
     "react": "^19.1.0",
     "react-colorful": "^5.6.1",
