@@ -29,7 +29,7 @@ export function CommonSettingsEditor({ q }: { q: QuestionDraft }) {
 
   return (
     <CanvasSection
-      title="QuestionDraft settings"
+      title="Question settings"
       subtitle="Choose the answer type and basic behaviors."
     >
       <FieldGroup>

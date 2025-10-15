@@ -60,7 +60,7 @@ function QuestionSection({ q, index }: { q: QuestionDraft; index: number }) {
   const quizId = useQuizDraftStore(s => s.quizId);
 
   return (
-    <CanvasSection title={`QuestionDraft ${index + 1}`}>
+    <CanvasSection title={`Question ${index + 1}`}>
       <Field>
         {activeBusinessProfileId && quizId ? (
           <MagicInput

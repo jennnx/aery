@@ -249,6 +249,69 @@ export const beginQuizCreation = mutation({
   },
 });
 
+// Retry quiz generation using existing title and purpose
+export const retryQuizGeneration = mutation({
+  args: {
+    quizId: v.id('quizzes'),
+  },
+  returns: v.object({ ok: v.boolean() }),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
+    if (!quiz) {
+      throw new Error('Quiz not found or unauthorized');
+    }
+
+    // Validate that title and purpose exist and meet minimum requirements
+    if (!quiz.title || quiz.title.trim() === '') {
+      throw new Error('Quiz title is required to retry generation');
+    }
+    if (!quiz.purpose || quiz.purpose.trim() === '' || quiz.purpose.length < 30) {
+      throw new Error('Quiz purpose must be at least 30 characters to retry generation');
+    }
+
+    // Get the business profile to access the business name
+    const businessProfile = await ctx.runQuery(
+      api.businessProfiles.queries.getBusinessProfileById,
+      {
+        businessProfileId: quiz.businessProfileId,
+      }
+    );
+
+    if (!businessProfile) {
+      throw new Error('Business profile not found');
+    }
+
+    const businessName = businessProfile.name;
+
+    // Build prompt using the existing title and purpose
+    const prompt = buildYesIdeaPrompt({
+      businessName,
+      title: quiz.title,
+      purpose: quiz.purpose,
+      fullDescription: quiz.purpose,
+      userRequests: quiz.purpose,
+    });
+
+    // Schedule the generation action
+    const scheduledId = (await ctx.scheduler.runAfter(
+      0,
+      internal.quizzes.actions.generateQuizFromPrompt,
+      {
+        userId: user.workosUserId,
+        businessProfileId: quiz.businessProfileId,
+        quizId: args.quizId,
+        prompt,
+      }
+    )) as Id<'_scheduled_functions'>;
+
+    // Update quiz with new creation job id
+    await ctx.db.patch(args.quizId, { creationJobId: scheduledId });
+
+    return { ok: true };
+  },
+});
+
 // Internal mutation: finalize generation by writing Questions into the existing minimal draft
 export const finalizeQuizGeneration = internalMutation({
   args: {

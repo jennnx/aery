@@ -47,7 +47,7 @@ export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
           message={input.shortMessage}
           assistantLogoSrc={'/aery_logo.webp'}
         />
-        <div className="mt-2 ml-11 flex items-center gap-3">
+        <div className="mt-2 ml-16 flex items-center gap-3">
           <Button
             onClick={() => {
               if (!researchStarted) options?.onStartIdeation?.(input, part.toolCallId);

@@ -1,7 +1,9 @@
 import { api } from '@aery/backend/_generated/api';
+import { Button } from '@aery/ui/components/button';
 import { toast } from '@aery/ui/components/sonner';
 import { useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import CreationSplash from '@/feature/quizzes/components/creation-splash';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useHydrateDraft } from '@/feature/quizzes/editor/hooks/use-hydrate-draft';
@@ -45,31 +47,60 @@ export default function QuizEditorPage() {
 
   const publishDraftMutation = useMutation(api.quizzes.mutations.publishDraft);
   const deactivateMutation = useMutation(api.quizzes.mutations.deactivateQuiz);
+  const retryQuizGenerationMutation = useMutation(api.quizzes.mutations.retryQuizGeneration);
 
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
 
   const [submitting, setSubmitting] = useState(false);
+  const [retrying, setRetrying] = useState(false);
 
   // Removed success modal state; toast + PublishDialog suffice
 
   const [publishOpen, setPublishOpen] = useState(false);
 
+  const onRetry = useCallback(async () => {
+    setRetrying(true);
+    try {
+      await retryQuizGenerationMutation({ quizId });
+      toast.info('Retrying quiz generation...');
+    } catch {
+      toast.error('Failed to retry generation');
+    } finally {
+      setRetrying(false);
+    }
+  }, [retryQuizGenerationMutation, quizId]);
+
   // Splash/Error UI gates
   const gate = useMemo(() => {
     if (showSplash) return <CreationSplash state={creation?.state ?? 'pending'} />;
-    if (failed)
+    if (failed) {
+      const canRetry =
+        quizMeta?.title &&
+        quizMeta.title.trim() !== '' &&
+        quizMeta?.purpose &&
+        quizMeta.purpose.trim() !== '' &&
+        quizMeta.purpose.length >= 30;
+
       return (
         <div className="flex min-h-screen items-center justify-center">
-          <div className="text-center">
+          <div className="text-center space-y-8">
             <div className="text-xl font-semibold">We hit a snag preparing your quiz</div>
-            <div className="text-muted-foreground mt-2 text-sm">
-              Please try again from the new quiz flow.
+            <div className="flex flex-col gap-2 items-center">
+              {canRetry && (
+                <Button onClick={onRetry} disabled={retrying}>
+                  {retrying ? 'Retrying...' : 'Retry'}
+                </Button>
+              )}
+              <Link to="/quizzes/new" className="text-sm text-muted-foreground hover:underline pt-4">
+                Or try again from the new quiz flow
+              </Link>
             </div>
           </div>
         </div>
       );
+    }
     return null;
-  }, [showSplash, failed, creation?.state]);
+  }, [showSplash, failed, creation?.state, quizMeta, onRetry, retrying]);
 
   // Toast when generation completes
   const lastState = useRef<string | null>(null);

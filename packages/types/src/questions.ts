@@ -135,7 +135,7 @@ const QuestionCommonDraftSchema = QuestionCommonBaseSchema.omit({ type: true })
   .extend({
     id: z.string(), // Must stay required (structural)
     type: z.enum(['single', 'multi', 'likert', 'text', 'number']), // Must stay required (discriminator)
-    required: z.boolean().optional().default(true),
+    required: z.boolean().default(true),
   });
 
 const QuestionCommonReleaseSchema = QuestionCommonBaseSchema;
