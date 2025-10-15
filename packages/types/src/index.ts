@@ -212,6 +212,179 @@ export const QuizReleasePayloadSchema = z
 export type QuizReleasePayload = z.infer<typeof QuizReleasePayloadSchema>;
 
 // ============================================================================
+// LLM GENERATION - Simplified schemas for LLM quiz generation
+// ============================================================================
+// These schemas are intentionally simpler than DraftSchemas to improve LLM accuracy.
+// They intentionally break our codebase's rule of keeping things DRY, to improve inference.
+// Key differences:
+// - No `id` fields (IDs are assigned post-generation)
+// - No refinements or complex validators
+// - Simpler validation objects (just the data, no constraints)
+// - All required fields are explicit and straightforward
+//
+// After generation, use the conversion utility in backend/convex/quizzes/llm-to-draft.ts
+// to transform these into proper QuestionDraft objects.
+
+// ----------------------------------------------------------------------------
+// LLM Question option (no IDs)
+// ----------------------------------------------------------------------------
+
+const LLMQuestionOptionSchema = z.object({
+  label: z.string().describe('The text label for this option'),
+});
+
+// ----------------------------------------------------------------------------
+// LLM validation schemas (simple objects, no refinements)
+// ----------------------------------------------------------------------------
+
+const LLMMultiValidationSchema = z
+  .object({
+    minSelections: z.number().int().min(0).optional().describe('Minimum number of selections'),
+    maxSelections: z.number().int().min(0).optional().describe('Maximum number of selections'),
+  })
+  .optional()
+  .describe('Validation rules for multi-select questions');
+
+const LLMLikertValidationSchema = z
+  .object({
+    min: z.number().int().optional().describe('Minimum value on the scale'),
+    max: z.number().int().optional().describe('Maximum value on the scale'),
+  })
+  .optional()
+  .describe('Number scale configuration (e.g., 1-5, 1-10)');
+
+const LLMTextValidationSchema = z
+  .object({
+    minLength: z.number().int().min(0).optional().describe('Minimum text length'),
+    maxLength: z.number().int().min(0).optional().describe('Maximum text length'),
+    pattern: z.string().optional().describe('Regex pattern for validation'),
+  })
+  .optional()
+  .describe('Validation rules for text input');
+
+const LLMNumberValidationSchema = z
+  .object({
+    minValue: z.number().optional().describe('Minimum allowed value'),
+    maxValue: z.number().optional().describe('Maximum allowed value'),
+    integer: z.boolean().optional().describe('Whether only integers are allowed'),
+  })
+  .optional()
+  .describe('Validation rules for number input');
+
+// ----------------------------------------------------------------------------
+// LLM question schemas (one for each type)
+// ----------------------------------------------------------------------------
+const LLMSingleQuestionSchema = z.object({
+  type: z.literal('single').describe('Multiple-choice question (select one option)'),
+  prompt: z.string().min(1).describe('The actual question text shown to the user. Required.'),
+  hintText: z
+    .string()
+    .optional()
+    .describe('Optional helper text shown below the question in small text'),
+  required: z
+    .boolean()
+    .describe(
+      'Whether the user must answer this question. Default to true. Only make optional when you have a good reason.'
+    ),
+  options: z.array(LLMQuestionOptionSchema).describe('Array of answer choices (2-5 recommended)'),
+  allowCustomInput: z
+    .boolean()
+    .optional()
+    .describe(
+      'Whether to allow a user to type in their own answer instead of choosing one of the provided options. Defaults to false.'
+    ),
+});
+
+const LLMMultiQuestionSchema = z.object({
+  type: z.literal('multi').describe('Multi-choice question (select multiple options)'),
+  prompt: z.string().min(1).describe('The actual question text shown to the user. Required.'),
+  hintText: z
+    .string()
+    .optional()
+    .describe('Optional helper text shown below the question in small text'),
+  required: z
+    .boolean()
+    .describe(
+      'Whether the user must answer this question. Default to true. Only make optional when you have a good reason.'
+    ),
+  options: z.array(LLMQuestionOptionSchema).describe('Array of answer choices (2-8 recommended)'),
+  allowCustomInput: z
+    .boolean()
+    .optional()
+    .describe('Whether to allow a custom "Other" text input option'),
+  validation: LLMMultiValidationSchema,
+});
+
+const LLMLikertQuestionSchema = z.object({
+  type: z.literal('likert').describe('Number scale question (e.g., 1-5, 1-10)'),
+  prompt: z.string().min(1).describe('The actual question text shown to the user. Required.'),
+  hintText: z
+    .string()
+    .optional()
+    .describe('Optional helper text shown below the question in small text'),
+  required: z
+    .boolean()
+    .describe(
+      'Whether the user must answer this question. Default to true. Only make optional when you have a good reason.'
+    ),
+  leftLabel: z
+    .string()
+    .optional()
+    .describe('Label for the left end of the scale (e.g., "Strongly Disagree")'),
+  rightLabel: z
+    .string()
+    .optional()
+    .describe('Label for the right end of the scale (e.g., "Strongly Agree")'),
+  validation: LLMLikertValidationSchema,
+});
+
+const LLMTextQuestionSchema = z.object({
+  type: z.literal('text').describe('Free-form text input question'),
+  prompt: z.string().min(1).describe('The actual question text shown to the user. Required.'),
+  hintText: z
+    .string()
+    .optional()
+    .describe('Optional helper text shown below the question in small text'),
+  required: z
+    .boolean()
+    .describe(
+      'Whether the user must answer this question. Default to true. Only make optional when you have a good reason.'
+    ),
+  placeholder: z.string().optional().describe('Placeholder text shown in the input field'),
+  validation: LLMTextValidationSchema,
+});
+
+const LLMNumberQuestionSchema = z.object({
+  type: z.literal('number').describe('Numeric input question'),
+  prompt: z.string().min(1).describe('The actual question text shown to the user. Required.'),
+  hintText: z
+    .string()
+    .optional()
+    .describe('Optional helper text shown below the question in small text'),
+  required: z
+    .boolean()
+    .describe(
+      'Whether the user must answer this question. Default to true. Only make optional when you have a good reason.'
+    ),
+  placeholder: z.string().optional().describe('Placeholder text shown in the input field'),
+  validation: LLMNumberValidationSchema,
+});
+
+// ----------------------------------------------------------------------------
+// Unified LLM question schema
+// ----------------------------------------------------------------------------
+
+export const LLMQuestionSchema = z.union([
+  LLMSingleQuestionSchema,
+  LLMMultiQuestionSchema,
+  LLMLikertQuestionSchema,
+  LLMTextQuestionSchema,
+  LLMNumberQuestionSchema,
+]);
+
+export type LLMQuestion = z.infer<typeof LLMQuestionSchema>;
+
+// ============================================================================
 // SUBMISSIONS & RESULTS - Runtime data
 // ============================================================================
 

@@ -289,8 +289,8 @@ export const retryQuizGeneration = mutation({
       businessName,
       title: quiz.title,
       purpose: quiz.purpose,
-      fullDescription: quiz.purpose,
-      userRequests: quiz.purpose,
+      fullDescription: undefined,
+      userRequests: undefined,
     });
 
     // Schedule the generation action

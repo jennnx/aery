@@ -28,10 +28,7 @@ export function CommonSettingsEditor({ q }: { q: QuestionDraft }) {
   const hintEnabled = typeof q.hintText !== 'undefined';
 
   return (
-    <CanvasSection
-      title="Question settings"
-      subtitle="Choose the answer type and basic behaviors."
-    >
+    <CanvasSection title="Question settings" subtitle="Choose the answer type and basic behaviors.">
       <FieldGroup>
         <Field orientation="horizontal">
           <FieldLabel className="text-sm font-medium">Type</FieldLabel>

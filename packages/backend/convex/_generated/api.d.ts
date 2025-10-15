@@ -51,6 +51,7 @@ import type * as quizzes_editor_queries from "../quizzes/editor/queries.js";
 import type * as quizzes_editor_read_tools from "../quizzes/editor/read_tools.js";
 import type * as quizzes_editor_types from "../quizzes/editor/types.js";
 import type * as quizzes_editor_validate from "../quizzes/editor/validate.js";
+import type * as quizzes_llm_to_draft from "../quizzes/llm_to_draft.js";
 import type * as quizzes_mutations from "../quizzes/mutations.js";
 import type * as quizzes_prompts from "../quizzes/prompts.js";
 import type * as quizzes_queries from "../quizzes/queries.js";
@@ -133,6 +134,7 @@ declare const fullApi: ApiFromModules<{
   "quizzes/editor/read_tools": typeof quizzes_editor_read_tools;
   "quizzes/editor/types": typeof quizzes_editor_types;
   "quizzes/editor/validate": typeof quizzes_editor_validate;
+  "quizzes/llm_to_draft": typeof quizzes_llm_to_draft;
   "quizzes/mutations": typeof quizzes_mutations;
   "quizzes/prompts": typeof quizzes_prompts;
   "quizzes/queries": typeof quizzes_queries;

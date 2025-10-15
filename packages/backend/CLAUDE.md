@@ -207,3 +207,8 @@ As much as possible, do not use convex's `query` and functions. Use the zod-comp
 **HTTP Endpoints:**
 - Defined in `convex/http.ts` with `httpRouter()` and `httpAction()`
 - Paths are exact as specified (e.g., `/api/someRoute`)
+
+**Filenames**
+
+Convex files **cannot** have hyphens or special characters in their names.
+Only underscores and alphabet is allowed.

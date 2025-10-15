@@ -91,7 +91,10 @@ export default function QuizEditorPage() {
                   {retrying ? 'Retrying...' : 'Retry'}
                 </Button>
               )}
-              <Link to="/quizzes/new" className="text-sm text-muted-foreground hover:underline pt-4">
+              <Link
+                to="/quizzes/new"
+                className="text-sm text-muted-foreground hover:underline pt-4"
+              >
                 Or try again from the new quiz flow
               </Link>
             </div>

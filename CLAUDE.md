@@ -155,7 +155,7 @@ I see a TypeScript error. Let me add some types to fix it...
 
 **"I don't know, can you help me?" is not a weakness. It's the ONLY correct response when you genuinely don't understand what's wrong.**
 
-**Saying "I don't know" is VALUABLE. It saves time. It prevents mistakes. It enables actual collaboration.**
+**Saying "I don't know" is VALUABLE. It saves time. It prevents mistakes. It enables actual collaboration. IF THE USER SAYS 'DO YOU KNOW WHAT YOU DID WRONG', PLEASE STOP. SHORT-CIRCUIT. EJECT. STOP AND ASK.**
 
 ### When NOT to Code: Ask for Help Instead
 
