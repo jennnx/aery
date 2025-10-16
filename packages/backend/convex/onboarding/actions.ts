@@ -144,17 +144,15 @@ export const createOnboardingQuiz = action({
       specialRequests: args.specialRequests,
     });
 
-    // Step 5: Schedule question generation
-    const jobId = (await ctx.scheduler.runAfter(
-      0,
-      internal.quizzes.actions.generateQuizFromPrompt,
-      {
-        userId,
-        businessProfileId: args.businessProfileId,
-        quizId,
-        prompt,
-      }
-    )) as Id<'_scheduled_functions'>;
+    // Step 5: Schedule parallel generation (questions + welcome + results)
+    const jobId = (await ctx.scheduler.runAfter(0, api.quizzes.actions.generateQuiz, {
+      userId,
+      businessProfileId: args.businessProfileId,
+      quizId,
+      prompt,
+      title: metadata.title,
+      purpose: metadata.purpose,
+    })) as Id<'_scheduled_functions'>;
 
     // Step 6: Store the creation job ID on the quiz and track on user
     await ctx.runMutation(internal.onboarding.actions.updateQuizCreationJobId, {

@@ -413,11 +413,11 @@ gt submit                       # Update PR
 ### Critical Rules
 
 1. **Never use `any` type** - If unsure, ask or try different approach
-2. **Never cast to `unknown` unless you are explicitly type-narrowing** - Indicates a type system workaround
+2. **Avoid TypeScript `as` assertions** (including `as unknown as Foo`). Prefer schema validation (e.g., `zod.parse`), inference, or precise typing. If a cast seems necessary, stop and ask.
 3. **Refactor aggressively** - Files shouldn't exceed 500 lines without good reason
 4. **Keep it DRY** - Extract repeated code/types to shared files
 5. **Prefer kebab-case** for all `.ts` and `.tsx` filenames
-6. **Remove stranded comments** - No "moved to another file" comments
+6. **No stranded/debt comments** - Do not leave comments like "removed X" or process notes. Comments must aid future readers (non-obvious rationale, invariants, edge cases) and be project-relevant.
 7. **SINGLE SOURCE OF TRUTH FOR TYPES** - This is critical and non-negotiable:
    - NEVER duplicate type definitions across files
    - NEVER manually rewrite types in schemas - use `z.infer<>` or derive from the canonical type

@@ -57,7 +57,7 @@ Follow these quiz design best practices exactly:
 </restrictions>
 `;
 
-// Helper function for building user prompts when user provides their own quiz idea (yesIdeaFlow)
+// Prompt builder when the user provides their own quiz idea (yesIdeaFlow)
 export const buildYesIdeaPrompt = ({
   businessName,
   title,
@@ -87,6 +87,73 @@ User-Provided Idea:
 - Output only JSON conforming to the schema (questions array only). Do not include any commentary, title, or purpose.
 </instructions>
 `;
+
+// Prompt builders for parallel generation
+
+export function buildWelcomeScreenPrompt(params: {
+  title: string;
+  purpose: string;
+  businessSummary: string;
+}): string {
+  return `${aeryPrompt(false)}
+
+<role>
+You are an experienced conversion-oriented marketer. You will propose a concise welcome screen for a lead-gen quiz.
+- Do NOT reference or include any images.
+- Keep copy crisp, human, and on-brand per the business summary.
+</role>
+
+<context>
+Business Summary (author-provided):
+${params.businessSummary}
+
+Quiz:
+- Title: ${params.title}
+- Purpose: ${params.purpose}
+</context>
+
+<output_contract>
+Return ONLY a JSON object that conforms to the WelcomeScreen schema fields (no markdown, no comments):
+{ "enabled": boolean, "layout": "full" | "split", "title": string, "subtitle"?: string, "ctaLabel": string }
+Do NOT include any image-related keys.
+</output_contract>`;
+}
+
+export function buildResultsAuthorPrompt(params: {
+  title: string;
+  purpose: string;
+  businessSummary: string;
+}): string {
+  return `${aeryPrompt(false)}
+
+<role>
+You are defining the single author prompt string that Aery will pass to a runtime LLM to generate personalized quiz results for each respondent.
+- This author prompt should encode goals, tone, and structure expectations.
+- It should NOT contain respondent-specific data; runtime will supply answers.
+- The runtime LLM will output Markdown directly shown to the user.
+</role>
+
+<context>
+Business Summary (author-provided):
+${params.businessSummary}
+
+Quiz:
+- Title: ${params.title}
+- Purpose: ${params.purpose}
+</context>
+
+<guidelines>
+- Prioritize clarity, value, and actionable insights.
+- Encourage a warm, expert, non-salesy tone.
+- Suggest a structure (short summary, key insights bullets, concrete next steps).
+- Keep instructions general so they work regardless of the final question set.
+</guidelines>
+
+<output_contract>
+Return ONLY a JSON object with: { "prompt": string }
+The string will be stored as the author-defined result prompt.
+</output_contract>`;
+}
 
 // Helper function for building user prompts when user selects from AI-generated ideas (noIdeaFlow)
 export const buildNoIdeaPrompt = ({

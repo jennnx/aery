@@ -1,64 +1,102 @@
-import { LLMQuestionSchema } from '@aery/types';
+import { LLMQuestionSchema, ResultsReleaseSchema, WelcomeScreenReleaseSchema } from '@aery/types';
 import { generateObject } from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
 import { internal } from '../_generated/api';
-import { internalAction } from '../_generated/server';
+import { action } from '../_generated/server';
 import { ai } from '../lib/ai';
 import { assignQuestionAndOptionIds } from './assign_ids';
 import { convertLLMQuestionsToDraft } from './llm_to_draft';
-import { quizGenerationSystemPrompt } from './prompts';
+import {
+  buildResultsAuthorPrompt,
+  buildWelcomeScreenPrompt,
+  quizGenerationSystemPrompt,
+} from './prompts';
 
-export const generateQuizFromPrompt = internalAction({
+export const generateQuiz = action({
   args: {
     userId: v.string(),
     businessProfileId: v.id('businessProfiles'),
     quizId: v.id('quizzes'),
     prompt: v.string(),
+    title: v.string(),
+    purpose: v.string(),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    // Schema for question generation only
-    // Uses simplified LLMQuestionSchema for better LLM accuracy
-    const QuizGenerationSchema = z.object({
-      questions: z.array(LLMQuestionSchema),
-    });
-
-    const system = quizGenerationSystemPrompt;
-
-    const { object: quizContent } = await generateObject({
-      model: ai.defaultModel(),
-      system,
-      prompt: args.prompt,
-      schema: QuizGenerationSchema,
-    });
-
-    // Convert LLM questions to Draft format
-    const conversionResult = convertLLMQuestionsToDraft(quizContent.questions);
-    if (!conversionResult.ok) {
-      console.error('[generateQuizFromPrompt] LLM question conversion failed', {
-        quizId: args.quizId,
-        errors: conversionResult.errors,
-      });
-      throw new Error(
-        `Failed to convert LLM questions to draft format: ${conversionResult.errors.join(', ')}`
-      );
+    const profile = await ctx.runQuery(
+      internal.businessProfiles.queries._getBusinessProfileForUser,
+      {
+        businessProfileId: args.businessProfileId,
+        workosUserId: args.userId,
+      }
+    );
+    const businessSummary: string | undefined = profile?.summary ?? undefined;
+    if (!businessSummary || businessSummary.trim().length === 0) {
+      throw new Error('Business summary unavailable. Complete profiling first.');
     }
 
-    // Assign cryptographically secure IDs to all questions and options
-    const questionsWithIds = assignQuestionAndOptionIds(conversionResult.questions);
+    const generateQuestionsFromPrompt = async (rawPrompt: string) => {
+      const QuizGenerationSchema = z.object({
+        questions: z.array(LLMQuestionSchema),
+      });
+      const { object } = await generateObject({
+        model: ai.defaultModel(),
+        system: quizGenerationSystemPrompt,
+        prompt: rawPrompt,
+        schema: QuizGenerationSchema,
+      });
+      const conversion = convertLLMQuestionsToDraft((object as { questions: unknown }).questions);
+      if (!conversion.ok) {
+        throw new Error(`Failed to convert LLM questions: ${conversion.errors.join(', ')}`);
+      }
+      return assignQuestionAndOptionIds(conversion.questions);
+    };
 
-    // Update quiz questions
+    const generateWelcomeScreen = async (params: {
+      title: string;
+      purpose: string;
+      businessSummary: string;
+    }) => {
+      const prompt = buildWelcomeScreenPrompt(params);
+      const { object } = await generateObject({
+        model: ai.defaultModel(),
+        prompt,
+        schema: WelcomeScreenReleaseSchema,
+      });
+      return WelcomeScreenReleaseSchema.parse(object);
+    };
+
+    const generateResultsPrompt = async (params: {
+      title: string;
+      purpose: string;
+      businessSummary: string;
+    }) => {
+      const prompt = buildResultsAuthorPrompt(params);
+      const WrappedSchema = z.object({ prompt: ResultsReleaseSchema.shape.prompt });
+      const { object } = await generateObject({
+        model: ai.defaultModel(),
+        prompt,
+        schema: WrappedSchema,
+      });
+      const out = WrappedSchema.parse(object);
+      return out.prompt;
+    };
+
+    const [questions, welcome, resultsPrompt] = await Promise.all([
+      generateQuestionsFromPrompt(args.prompt),
+      generateWelcomeScreen({ title: args.title, purpose: args.purpose, businessSummary }),
+      generateResultsPrompt({ title: args.title, purpose: args.purpose, businessSummary }),
+    ]);
+
     await ctx.runMutation(internal.quizzes.mutations.finalizeQuizGeneration, {
       userId: args.userId,
       quizId: args.quizId,
-      questions: questionsWithIds,
+      questions,
+      welcome,
+      resultsPrompt,
     });
 
-    console.log('[generateQuizFromPrompt] done', {
-      quizId: args.quizId,
-      questionCount: questionsWithIds.length,
-    });
     return null;
   },
 });

@@ -7,7 +7,7 @@ import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
 import stringify from 'fast-json-stable-stringify';
 import { z } from 'zod';
-import { api, internal } from '../_generated/api';
+import { api } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
 import { internalMutation, mutation } from '../_generated/server';
 import { ensureQuizOwnedBy, getOwnedQuizOrNull } from '../users/ownership';
@@ -230,17 +230,15 @@ export const beginQuizCreation = mutation({
       purpose,
     });
 
-    // Schedule dummy generator with the unified prompt
-    const scheduledId = (await ctx.scheduler.runAfter(
-      0,
-      internal.quizzes.actions.generateQuizFromPrompt,
-      {
-        userId: user.workosUserId,
-        businessProfileId,
-        quizId,
-        prompt,
-      }
-    )) as Id<'_scheduled_functions'>;
+    // Schedule parallel generator with the unified prompt
+    const scheduledId = (await ctx.scheduler.runAfter(0, api.quizzes.actions.generateQuiz, {
+      userId: user.workosUserId,
+      businessProfileId,
+      quizId,
+      prompt,
+      title,
+      purpose,
+    })) as Id<'_scheduled_functions'>;
 
     // Store creation job id on the quiz for status checks
     await ctx.db.patch(quizId, { creationJobId: scheduledId });
@@ -294,16 +292,14 @@ export const retryQuizGeneration = mutation({
     });
 
     // Schedule the generation action
-    const scheduledId = (await ctx.scheduler.runAfter(
-      0,
-      internal.quizzes.actions.generateQuizFromPrompt,
-      {
-        userId: user.workosUserId,
-        businessProfileId: quiz.businessProfileId,
-        quizId: args.quizId,
-        prompt,
-      }
-    )) as Id<'_scheduled_functions'>;
+    const scheduledId = (await ctx.scheduler.runAfter(0, api.quizzes.actions.generateQuiz, {
+      userId: user.workosUserId,
+      businessProfileId: quiz.businessProfileId,
+      quizId: args.quizId,
+      prompt,
+      title: quiz.title,
+      purpose: quiz.purpose,
+    })) as Id<'_scheduled_functions'>;
 
     // Update quiz with new creation job id
     await ctx.db.patch(args.quizId, { creationJobId: scheduledId });
@@ -317,8 +313,9 @@ export const finalizeQuizGeneration = internalMutation({
   args: {
     userId: v.string(),
     quizId: v.id('quizzes'),
-    // Accept a broad payload; we'll validate strictly when assembling the draft
     questions: v.any(),
+    welcome: v.any(),
+    resultsPrompt: v.string(),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -334,8 +331,27 @@ export const finalizeQuizGeneration = internalMutation({
 
     const basePayload = draft?.payload ?? createDefaultQuizDraft();
 
+    // Require all three pieces
     const inputQuestions = Array.isArray(args.questions) ? args.questions : [];
-    const nextPayload = { ...basePayload, Q: inputQuestions };
+    if (inputQuestions.length === 0) throw new Error('No questions generated');
+    if (!args.welcome) throw new Error('No welcome screen generated');
+    if (!args.resultsPrompt || args.resultsPrompt.trim() === '')
+      throw new Error('No results prompt generated');
+
+    const base = basePayload as Record<string, unknown>;
+    const nextPayload = {
+      ...base,
+      Q: inputQuestions,
+      C: {
+        ...(typeof base.C === 'object' && base.C !== null
+          ? (base.C as Record<string, unknown>)
+          : {}),
+        welcome: args.welcome,
+      },
+      results: {
+        prompt: args.resultsPrompt,
+      },
+    } as Record<string, unknown>;
     const parsed = QuizDraftPayloadSchema.parse(nextPayload);
 
     if (draft) {

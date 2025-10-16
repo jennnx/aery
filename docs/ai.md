@@ -506,6 +506,14 @@ try {
 }
 ```
 
+## Quiz Creation Flow
+
+Quiz creation starts in the new-quiz chat UI, where `NewQuizChatContainer` wires the ideation conversation to our Convex agent endpoint and issues the follow-up mutations once the user (or assistant) confirms a plan. The hook `useNewQuizIdeaChat` authenticates against `/ideate/chat`, so every turn is streamed through `streamIdeationChat`, which selects either the “has idea” or “no idea” agent and equips it with our tool set. The agent can trigger `ideateQuiz` mid-chat to fetch research-backed ideas, and the resulting tool outputs drive the confirmation card that eventually calls `beginQuizCreation`.
+
+`beginQuizCreation` normalizes that confirmation across both flows: it checks ownership, fetches the business profile, and builds either `buildYesIdeaPrompt` or `buildNoIdeaPrompt` so the action receives one consistent prompt string. It immediately calls `createMinimalQuiz` to reserve a quiz record, seed a default draft, and ensure the user is marked onboarded when appropriate, then enqueues `api.quizzes.actions.generateQuiz` while storing the resulting `creationJobId`. Onboarding reuses the same pipeline—`createOnboardingQuiz` first produces a title and purpose via `generateOnboardingMetadata`, then schedules the identical public action so newcomers land in the editor while the job completes.
+
+`api.quizzes.actions.generateQuiz` runs out of band on the scheduler and performs three generations in parallel with plain TypeScript helpers: Questions (via `quizGenerationSystemPrompt` → `LLMQuestionSchema` → `convertLLMQuestionsToDraft` → `assignQuestionAndOptionIds`), Welcome Screen (using `WelcomeScreenReleaseSchema`, no images), and Results Author Prompt (using `ResultsReleaseSchema.prompt`). If any subtask fails, the action throws and nothing is written. On success, the action calls `internal.quizzes.mutations.finalizeQuizGeneration`, which now requires and persists `Q`, `C.welcome`, and `results.prompt` into the single editor draft.
+
 ---
 
 **Key Resources:**
