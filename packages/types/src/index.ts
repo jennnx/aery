@@ -126,9 +126,13 @@ const WelcomeScreenImageBaseSchema = z.object({
   objectFit: z.enum(['cover', 'contain']),
 });
 
-const WelcomeScreenBaseSchema = z.object({
+export const WelcomeScreenBaseSchema = z.object({
   enabled: z.boolean(),
-  layout: z.enum(['full', 'split']),
+  layout: z
+    .enum(['full', 'split'])
+    .describe(
+      'Layout of the welcome screen. Prefer `full` by default, and use `split` in order to embed an image.'
+    ),
   title: z.string().max(160),
   subtitle: z.string().max(400).optional(),
   ctaLabel: z.string().max(80),

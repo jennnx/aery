@@ -22,7 +22,7 @@ function OptionsBlock(props: {
   options: ReadonlyArray<{ id: string; label: string; letter?: string }>;
   onSelect: (opt: ChatOption) => void;
   disabled: boolean;
-  orientation?: 'grid' | 'vertical';
+  isSingleSelect: boolean;
   selectedIds?: ReadonlyArray<string>;
   messageId: string;
 }) {
@@ -41,8 +41,8 @@ function OptionsBlock(props: {
       options={enriched}
       onOptionClick={opt => props.onSelect(opt)}
       disabled={props.disabled}
-      selectedOptionId={props.orientation === 'grid' ? undefined : props.selectedIds?.[0]}
-      selectedOptionIds={props.orientation === 'grid' ? props.selectedIds : undefined}
+      selectedOptionId={props.isSingleSelect ? props.selectedIds?.[0] : undefined}
+      selectedOptionIds={props.isSingleSelect ? undefined : props.selectedIds}
     />
   );
 }
@@ -203,6 +203,45 @@ export function QuestionComposer(props: QuestionComposerProps) {
     onSubmit,
   ]);
 
+  // Keyboard shortcuts for Likert: press 1-9 to select that value
+  // Only enabled if all values in the scale are integers 1-9
+  React.useEffect(() => {
+    if (disabled || model.preview || model.kind !== 'likert') return;
+    const min = model.scale?.min ?? 1;
+    const max = model.scale?.max ?? 5;
+    const range = max - min + 1;
+
+    // Only enable keyboard shortcuts if the range is 1-9
+    if (range < 1 || range > 9 || min < 1 || max > 9) return;
+
+    // Check that all values in the scale are integers
+    const allIntegers = Number.isInteger(min) && Number.isInteger(max);
+    if (!allIntegers) return;
+
+    const handler = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName.toLowerCase();
+        const typing = tag === 'input' || tag === 'textarea' || target.isContentEditable;
+        if (typing) return;
+      }
+
+      // Check if pressed key is a digit 1-9
+      const digit = Number.parseInt(e.key, 10);
+      if (Number.isNaN(digit) || digit < 1 || digit > 9) return;
+
+      // Check if digit is within the scale range
+      if (digit < min || digit > max) return;
+
+      e.preventDefault();
+      onInputChange?.(String(digit));
+      onSubmit?.();
+    };
+
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [disabled, model.preview, model.kind, model.scale, onInputChange, onSubmit]);
+
   const createEnterSubmitKeyDown =
     (isDisabled: boolean, submit?: () => void) => (e: React.KeyboardEvent<HTMLInputElement>) => {
       const ne = e.nativeEvent as KeyboardEvent;
@@ -235,6 +274,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           options={model.options ?? []}
           onSelect={handlePick}
           disabled={disabled}
+          isSingleSelect={true}
           selectedIds={selectedIds}
           messageId={messageId}
         />
@@ -286,6 +326,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           options={model.options ?? []}
           onSelect={handleToggle}
           disabled={disabled}
+          isSingleSelect={false}
           selectedIds={selectedIds}
           messageId={messageId}
         />

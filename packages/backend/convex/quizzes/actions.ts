@@ -1,4 +1,10 @@
-import { LLMQuestionSchema, ResultsReleaseSchema, WelcomeScreenReleaseSchema } from '@aery/types';
+import {
+  LLMQuestionSchema,
+  RESULT_PROMPT_MAX_LENGTH,
+  ResultsReleaseSchema,
+  WelcomeScreenBaseSchema,
+  WelcomeScreenReleaseSchema,
+} from '@aery/types';
 import { generateObject } from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
@@ -57,6 +63,12 @@ export const generateQuiz = action({
       return assignQuestionAndOptionIds(conversion.questions);
     };
 
+    const llmWelcomeSchema = WelcomeScreenBaseSchema.pick({
+      ctaLabel: true,
+      title: true,
+      subtitle: true,
+    });
+
     const generateWelcomeScreen = async (params: {
       title: string;
       purpose: string;
@@ -66,9 +78,13 @@ export const generateQuiz = action({
       const { object } = await generateObject({
         model: ai.defaultModel(),
         prompt,
-        schema: WelcomeScreenReleaseSchema,
+        schema: llmWelcomeSchema,
       });
-      return WelcomeScreenReleaseSchema.parse(object);
+      return WelcomeScreenReleaseSchema.parse({
+        ...object,
+        enabled: true,
+        layout: 'full',
+      } satisfies z.infer<typeof WelcomeScreenReleaseSchema>);
     };
 
     const generateResultsPrompt = async (params: {
@@ -77,14 +93,14 @@ export const generateQuiz = action({
       businessResearch: string;
     }) => {
       const prompt = buildResultsAuthorPrompt(params);
-      const WrappedSchema = z.object({ prompt: ResultsReleaseSchema.shape.prompt });
       const { object } = await generateObject({
         model: ai.defaultModel(),
         prompt,
-        schema: WrappedSchema,
+        schema: z.object({
+          prompt: z.string().max(RESULT_PROMPT_MAX_LENGTH),
+        }),
       });
-      const out = WrappedSchema.parse(object);
-      return out.prompt;
+      return object.prompt;
     };
 
     const [questions, welcome, resultsPrompt] = await Promise.all([
