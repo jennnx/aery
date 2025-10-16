@@ -89,7 +89,9 @@ function SkipAndSendRow(props: {
   onSubmit?: () => void;
   align?: 'between' | 'end';
   centerText?: string;
+  showSendButton?: boolean;
 }) {
+  const shouldShowSendButton = props.showSendButton !== false;
   return (
     <div
       className={cn(
@@ -106,7 +108,7 @@ function SkipAndSendRow(props: {
         >
           Skip
         </Button>
-      ) : props.align === 'between' && !props.centerText ? (
+      ) : props.align === 'between' && !props.centerText && shouldShowSendButton ? (
         <div />
       ) : null}
       {props.centerText && (
@@ -114,13 +116,15 @@ function SkipAndSendRow(props: {
           {props.centerText}
         </span>
       )}
-      <ChatSendButton
-        onClick={props.preview ? undefined : props.onSubmit}
-        disabled={props.preview ? false : props.disabled || !props.canSubmit}
-        label={props.align === 'end' ? 'Next' : 'Send'}
-        icon="send"
-        className="rounded-[var(--chat-radius-message)] border-0 bg-[var(--primary)] font-semibold text-[var(--primary-foreground)] hover:bg-[color-mix(in_oklab,var(--primary)_92%,black_8%)]"
-      />
+      {shouldShowSendButton ? (
+        <ChatSendButton
+          onClick={props.preview ? undefined : props.onSubmit}
+          disabled={props.preview ? false : props.disabled || !props.canSubmit}
+          label={props.align === 'end' ? 'Next' : 'Send'}
+          icon="send"
+          className="rounded-[var(--chat-radius-message)] border-0 bg-[var(--primary)] font-semibold text-[var(--primary-foreground)] hover:bg-[color-mix(in_oklab,var(--primary)_92%,black_8%)]"
+        />
+      ) : null}
     </div>
   );
 }
@@ -301,6 +305,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           onSkip={onSkip}
           onSubmit={onSubmit}
           align="between"
+          showSendButton={shouldAllowTyping}
         />
       </div>
     );
@@ -411,6 +416,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           onSkip={onSkip}
           onSubmit={onSubmit}
           align="between"
+          showSendButton={false}
         />
       </div>
     );
