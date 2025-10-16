@@ -286,12 +286,16 @@ const LLMSingleQuestionSchema = z.object({
     .describe(
       'Whether the user must answer this question. Default to true. Only make optional when you have a good reason.'
     ),
-  options: z.array(LLMQuestionOptionSchema).describe('Array of answer choices (2-5 recommended)'),
+  options: z
+    .array(LLMQuestionOptionSchema)
+    .describe(
+      'Array of answer choices. Use 2-4 options in almost all cases. Only use 5+ options when genuinely necessary.'
+    ),
   allowCustomInput: z
     .boolean()
     .optional()
     .describe(
-      'Whether to allow a user to type in their own answer instead of choosing one of the provided options. Defaults to false.'
+      'Whether to allow a user to type in their own answer instead of choosing one of the provided options. Set to true instead of adding an "Other" option, as this accurately captures what the user means. Defaults to false.'
     ),
 });
 
@@ -307,11 +311,17 @@ const LLMMultiQuestionSchema = z.object({
     .describe(
       'Whether the user must answer this question. Default to true. Only make optional when you have a good reason.'
     ),
-  options: z.array(LLMQuestionOptionSchema).describe('Array of answer choices (2-8 recommended)'),
+  options: z
+    .array(LLMQuestionOptionSchema)
+    .describe(
+      'Array of answer choices. Use 2-4 options in almost all cases. Only use 5+ options when genuinely necessary.'
+    ),
   allowCustomInput: z
     .boolean()
     .optional()
-    .describe('Whether to allow a custom "Other" text input option'),
+    .describe(
+      'Whether to allow users to type their own answer. Set to true instead of adding an "Other" option, as this accurately captures what the user means.'
+    ),
   validation: LLMMultiValidationSchema,
 });
 
