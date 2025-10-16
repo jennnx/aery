@@ -32,8 +32,12 @@ export const generateQuiz = action({
       }
     );
     const businessSummary: string | undefined = profile?.summary ?? undefined;
+    const businessResearch: string | undefined = profile?.research ?? undefined;
     if (!businessSummary || businessSummary.trim().length === 0) {
       throw new Error('Business summary unavailable. Complete profiling first.');
+    }
+    if (!businessResearch || businessResearch.trim().length === 0) {
+      throw new Error('Business research unavailable. Complete profiling first.');
     }
 
     const generateQuestionsFromPrompt = async (rawPrompt: string) => {
@@ -70,7 +74,7 @@ export const generateQuiz = action({
     const generateResultsPrompt = async (params: {
       title: string;
       purpose: string;
-      businessSummary: string;
+      businessResearch: string;
     }) => {
       const prompt = buildResultsAuthorPrompt(params);
       const WrappedSchema = z.object({ prompt: ResultsReleaseSchema.shape.prompt });
@@ -86,7 +90,7 @@ export const generateQuiz = action({
     const [questions, welcome, resultsPrompt] = await Promise.all([
       generateQuestionsFromPrompt(args.prompt),
       generateWelcomeScreen({ title: args.title, purpose: args.purpose, businessSummary }),
-      generateResultsPrompt({ title: args.title, purpose: args.purpose, businessSummary }),
+      generateResultsPrompt({ title: args.title, purpose: args.purpose, businessResearch }),
     ]);
 
     await ctx.runMutation(internal.quizzes.mutations.finalizeQuizGeneration, {
