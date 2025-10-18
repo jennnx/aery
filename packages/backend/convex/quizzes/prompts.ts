@@ -115,9 +115,14 @@ Quiz:
 </context>
 
 <output_contract>
-Return ONLY a JSON object that conforms to the WelcomeScreen schema fields (no markdown, no comments):
-{ "enabled": boolean, "layout": "full" | "split", "title": string, "subtitle"?: string, "ctaLabel": string }
-Do NOT include any image-related keys.
+Return ONLY a JSON object (no markdown, no comments) with the shape:
+{
+  "welcome": { "title": string, "subtitle"?: string, "ctaLabel": string },
+  "imageSearchTerm": string
+}
+- The welcome copy must stay within the provided field limits.
+- The imageSearchTerm must be a short, vivid description (max 60 characters) of the photo style that would best support the quiz.
+- Do NOT mention images within the welcome copy itself.
 </output_contract>`;
 }
 

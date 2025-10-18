@@ -48,11 +48,16 @@ describe('image-processing', () => {
     expect(dimensions.height).toBe(600);
   });
 
-  it('rewrites storage URLs to the CDN proxy path', () => {
-    expect(rewriteStorageUrlForCdn('https://storage.convex.site/img')).toBe(
-      '/_image?u=https%3A%2F%2Fstorage.convex.site%2Fimg'
-    );
+  it('rewrites Convex storage URLs to the CDN proxy path', () => {
+    expect(
+      rewriteStorageUrlForCdn('https://example.convex.cloud/api/storage/1234567890')
+    ).toBe('/_image?u=https%3A%2F%2Fexample.convex.cloud%2Fapi%2Fstorage%2F1234567890');
     expect(rewriteStorageUrlForCdn(null)).toBeNull();
+  });
+
+  it('leaves external CDN URLs untouched', () => {
+    const pexelsUrl = 'https://images.pexels.com/photos/12345/pexels-photo-12345.jpeg';
+    expect(rewriteStorageUrlForCdn(pexelsUrl)).toBe(pexelsUrl);
   });
 
   it('processes images with injected dependencies', async () => {

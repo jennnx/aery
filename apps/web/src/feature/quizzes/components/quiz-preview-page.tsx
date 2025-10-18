@@ -23,6 +23,7 @@ import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { formatValidationError } from '@/lib/format-validation-error';
+import { getWelcomeImageSources } from '@/lib/quiz-welcome-utils';
 
 function buildQuestionHistoryEntry(question: QuestionDraft): QuizChatMessage {
   return {
@@ -147,7 +148,11 @@ export default function QuizPreviewPage() {
   const showProgress = payload?.C.showProgress ?? true;
   const displayAeryLogo = payload?.C.displayAeryLogo ?? true;
   const assistantLogoImageUrl = useStorageUrl(assistantLogoStorageId);
-  const welcomeImageUrl = useStorageUrl(welcome.image?.storageId ?? null);
+  const welcomeImage = welcome.image ?? null;
+  const { externalUrl: welcomeImageExternalUrl, storageId: welcomeImageStorageId } =
+    getWelcomeImageSources(welcomeImage);
+  const welcomeImageFromStorage = useStorageUrl(welcomeImageStorageId);
+  const resolvedWelcomeImageUrl = welcomeImageExternalUrl ?? welcomeImageFromStorage ?? null;
   const questions = useMemo(() => payload?.Q ?? [], [payload]);
 
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
@@ -523,10 +528,10 @@ export default function QuizPreviewPage() {
       <main className="h-full min-h-0 flex-1">
         <div className="h-full w-full">
           {welcome.enabled && phase === 'welcome' ? (
-            <WelcomeScreen
-              config={welcome}
-              theme={theme}
-              imageUrl={welcomeImageUrl ?? undefined}
+          <WelcomeScreen
+            config={welcome}
+            theme={theme}
+            imageUrl={resolvedWelcomeImageUrl ?? undefined}
               onStart={handleStart}
               surfaceProps={surfaceProps}
               displayAeryLogo={displayAeryLogo}
