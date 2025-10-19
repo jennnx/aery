@@ -121,10 +121,20 @@ export type QuizTheme = z.infer<typeof QuizThemeSchema>;
 // Welcome screen
 // ----------------------------------------------------------------------------
 
-const WelcomeScreenImageBaseSchema = z.object({
+const WelcomeScreenImageStorageSchema = z.object({
   storageId: zid('_storage'),
   objectFit: z.enum(['cover', 'contain']),
 });
+
+const WelcomeScreenImageExternalSchema = z.object({
+  url: z.string().url(),
+  objectFit: z.enum(['cover', 'contain']),
+});
+
+const WelcomeScreenImageSchema = z.union([
+  WelcomeScreenImageStorageSchema,
+  WelcomeScreenImageExternalSchema,
+]);
 
 export const WelcomeScreenBaseSchema = z.object({
   enabled: z.boolean(),
@@ -136,20 +146,12 @@ export const WelcomeScreenBaseSchema = z.object({
   title: z.string().max(160),
   subtitle: z.string().max(400).optional(),
   ctaLabel: z.string().max(80),
-  image: WelcomeScreenImageBaseSchema.nullable().optional(),
+  image: WelcomeScreenImageSchema.nullable().optional(),
 });
 
 export const WelcomeScreenDraftSchema = WelcomeScreenBaseSchema.partial();
 
-export const WelcomeScreenReleaseSchema = WelcomeScreenBaseSchema.superRefine((value, ctx) => {
-  if (value.layout === 'full' && value.image) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['image'],
-      message: 'image is not supported for full layout',
-    });
-  }
-});
+export const WelcomeScreenReleaseSchema = WelcomeScreenBaseSchema;
 
 export const DEFAULT_WELCOME_SCREEN: z.infer<typeof WelcomeScreenBaseSchema> =
   createDefaultWelcomeScreen();
@@ -178,7 +180,7 @@ export type AssistantLogoDraft = z.infer<typeof AssistantLogoDraftSchema>;
 export type AssistantLogo = z.infer<typeof AssistantLogoReleaseSchema>;
 export type AssistantLogoType = AssistantLogo['type'];
 export type WelcomeScreenConfig = z.infer<typeof WelcomeScreenReleaseSchema>;
-export type WelcomeScreenImage = z.infer<typeof WelcomeScreenImageBaseSchema>;
+export type WelcomeScreenImage = z.infer<typeof WelcomeScreenImageSchema>;
 export type WelcomeScreenImageFit = WelcomeScreenImage['objectFit'];
 export type WelcomeScreenLayout = WelcomeScreenConfig['layout'];
 

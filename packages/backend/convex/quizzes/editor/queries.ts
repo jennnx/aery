@@ -232,7 +232,12 @@ export const getWelcomeScreen = query({
     if (welcome.image) {
       lines.push('');
       lines.push('--- Image ---');
-      lines.push(`  Storage ID: ${welcome.image.storageId}`);
+      if ('url' in welcome.image && welcome.image.url) {
+        lines.push(`  External URL: ${welcome.image.url}`);
+      }
+      if ('storageId' in welcome.image && welcome.image.storageId) {
+        lines.push(`  Storage ID: ${welcome.image.storageId}`);
+      }
       lines.push(`  Object Fit: ${welcome.image.objectFit || 'cover'}`);
       lines.push(`  (Image editing not yet supported by AI)`);
     }

@@ -1,7 +1,7 @@
 import {
+  DEFAULT_WELCOME_IMAGE_FIT,
   LLMQuestionSchema,
   RESULT_PROMPT_MAX_LENGTH,
-  ResultsReleaseSchema,
   WelcomeScreenBaseSchema,
   WelcomeScreenReleaseSchema,
 } from '@aery/types';
@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { internal } from '../_generated/api';
 import { action } from '../_generated/server';
 import { ai } from '../lib/ai';
+import { env } from '../lib/env';
 import { assignQuestionAndOptionIds } from './assign_ids';
 import { convertLLMQuestionsToDraft } from './llm_to_draft';
 import {
@@ -63,10 +64,13 @@ export const generateQuiz = action({
       return assignQuestionAndOptionIds(conversion.questions);
     };
 
-    const llmWelcomeSchema = WelcomeScreenBaseSchema.pick({
-      ctaLabel: true,
-      title: true,
-      subtitle: true,
+    const llmWelcomeSchema = z.object({
+      welcome: WelcomeScreenBaseSchema.pick({
+        ctaLabel: true,
+        title: true,
+        subtitle: true,
+      }),
+      imageSearchTerm: z.string().trim().min(1).max(60),
     });
 
     const generateWelcomeScreen = async (params: {
@@ -80,11 +84,16 @@ export const generateQuiz = action({
         prompt,
         schema: llmWelcomeSchema,
       });
-      return WelcomeScreenReleaseSchema.parse({
-        ...object,
+      const parsed = llmWelcomeSchema.parse(object);
+      const welcome = WelcomeScreenReleaseSchema.parse({
+        ...parsed.welcome,
         enabled: true,
         layout: 'full',
       } satisfies z.infer<typeof WelcomeScreenReleaseSchema>);
+      return {
+        welcome,
+        imageSearchTerm: parsed.imageSearchTerm,
+      };
     };
 
     const generateResultsPrompt = async (params: {
@@ -103,11 +112,45 @@ export const generateQuiz = action({
       return object.prompt;
     };
 
-    const [questions, welcome, resultsPrompt] = await Promise.all([
+    const [questions, welcomeResult, resultsPrompt] = await Promise.all([
       generateQuestionsFromPrompt(args.prompt),
       generateWelcomeScreen({ title: args.title, purpose: args.purpose, businessSummary }),
       generateResultsPrompt({ title: args.title, purpose: args.purpose, businessResearch }),
     ]);
+
+    let { welcome, imageSearchTerm } = welcomeResult;
+
+    const query = imageSearchTerm.trim().slice(0, 80);
+    if (query && !welcome.image) {
+      try {
+        const response = await fetch(
+          `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=1&orientation=landscape`,
+          {
+            headers: {
+              Authorization: env.PEXELS_API_KEY,
+            },
+          }
+        );
+        if (response.ok) {
+          const data = (await response.json()) as {
+            photos?: Array<{ src?: { large2x?: string; landscape?: string } }>;
+          };
+          const photo = data.photos?.[0];
+          const candidateUrl = photo?.src?.large2x ?? photo?.src?.landscape ?? null;
+          if (candidateUrl) {
+            welcome = {
+              ...welcome,
+              image: {
+                url: candidateUrl,
+                objectFit: DEFAULT_WELCOME_IMAGE_FIT,
+              },
+            };
+          }
+        }
+      } catch {
+        // Ignore image lookup failures; welcome screen copy is still valid.
+      }
+    }
 
     await ctx.runMutation(internal.quizzes.mutations.finalizeQuizGeneration, {
       userId: args.userId,

@@ -26,6 +26,7 @@ const envSchema = z.object({
   OPENROUTER_API_KEY: z.string().min(1, 'OPENROUTER_API_KEY is required'),
   EXA_API_KEY: z.string().min(1, 'EXA_API_KEY is required'),
   OPENAI_API_KEY: z.string().min(1, 'OPENAI_API_KEY is required'),
+  PEXELS_API_KEY: z.string().min(1, 'PEXELS_API_KEY is required'),
 
   // Application configuration
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),

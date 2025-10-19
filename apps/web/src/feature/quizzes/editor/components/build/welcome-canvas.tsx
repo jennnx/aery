@@ -1,5 +1,4 @@
 import { api } from '@aery/backend/_generated/api';
-import type { Id } from '@aery/backend/_generated/dataModel';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import {
   DEFAULT_QUIZ_THEME,
@@ -27,11 +26,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { useStorageUrl } from '@/hooks/use-storage-url';
-import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
+import { getWelcomeConfig, getWelcomeImageSources, isStorageId } from '@/lib/quiz-welcome-utils';
 import { CanvasLayout } from '../layout/canvas-layout';
 import { MagicInput } from '../ui/magic-input';
-
-const isStorageId = (value: unknown): value is Id<'_storage'> => typeof value === 'string';
 
 const WELCOME_LAYOUT_LABELS: Record<WelcomeScreenConfig['layout'], string> = {
   full: 'Full page',
@@ -134,7 +131,10 @@ export function WelcomeCanvas() {
   const setImage = useQuizDraftStore(s => s.setWelcomeImage);
   const setImageFit = useQuizDraftStore(s => s.setWelcomeImageFit);
   const welcome = useMemo(() => getWelcomeConfig(draft), [draft]);
-  const welcomeImageUrl = useStorageUrl(welcome.image?.storageId ?? null);
+  const welcomeImage = welcome.image ?? null;
+  const { externalUrl: welcomeExternalUrl, storageId: welcomeImageStorageId } =
+    getWelcomeImageSources(welcomeImage);
+  const welcomeImageUrl = useStorageUrl(welcomeImageStorageId);
   const { activeBusinessProfileId } = useAuthState();
 
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
@@ -216,7 +216,7 @@ export function WelcomeCanvas() {
     });
   }, [setImage]);
 
-  const effectiveImageUrl = localPreview ?? welcomeImageUrl ?? null;
+  const effectiveImageUrl = localPreview ?? welcomeExternalUrl ?? welcomeImageUrl ?? null;
 
   return (
     <CanvasLayout>
@@ -249,7 +249,7 @@ export function WelcomeCanvas() {
                     <FieldLabel className="text-sm font-medium">Layout</FieldLabel>
                     <FieldDescription>
                       {welcome.layout === 'full'
-                        ? 'Full page layout centers your message and hides the image panel.'
+                        ? 'Full page layout centers your message with optional imagery.'
                         : 'Half page layout splits the screen between your copy and a supporting image.'}
                     </FieldDescription>
                   </FieldContent>
@@ -348,18 +348,16 @@ export function WelcomeCanvas() {
                     />
                   )}
                 </Field>
-                {welcome.layout === 'split' ? (
-                  <ImageControls
-                    disabled={uploading}
-                    uploading={uploading}
-                    imageUrl={welcomeImageUrl ?? null}
-                    localPreview={localPreview}
-                    onUpload={handleUpload}
-                    onRemove={handleRemove}
-                    objectFit={welcome.image?.objectFit ?? DEFAULT_WELCOME_IMAGE_FIT}
-                    onFitChange={setImageFit}
-                  />
-                ) : null}
+                <ImageControls
+                  disabled={uploading}
+                  uploading={uploading}
+                  imageUrl={welcomeExternalUrl ?? welcomeImageUrl ?? null}
+                  localPreview={localPreview}
+                  onUpload={handleUpload}
+                  onRemove={handleRemove}
+                  objectFit={welcome.image?.objectFit ?? DEFAULT_WELCOME_IMAGE_FIT}
+                  onFitChange={setImageFit}
+                />
               </FieldGroup>
             ) : (
               <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/70 p-6 text-center">

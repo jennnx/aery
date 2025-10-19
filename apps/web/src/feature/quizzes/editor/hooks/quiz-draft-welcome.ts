@@ -40,18 +40,11 @@ export const createWelcomeSlice = <TState extends SliceStoreBase>(
 
   return {
     setWelcomeEnabled: enabled => updateWelcome({ enabled }),
-    setWelcomeLayout: layout =>
-      updateWelcome(prev => ({
-        layout,
-        image: layout === 'split' ? prev.image : null,
-      })),
+    setWelcomeLayout: layout => updateWelcome({ layout }),
     setWelcomeTitle: title => updateWelcome({ title }),
     setWelcomeSubtitle: subtitle => updateWelcome({ subtitle }),
     setWelcomeCtaLabel: label => updateWelcome({ ctaLabel: label }),
-    setWelcomeImage: image =>
-      updateWelcome(prev => ({
-        image: prev.layout === 'split' ? image : null,
-      })),
+    setWelcomeImage: image => updateWelcome({ image }),
     setWelcomeImageFit: fit =>
       updateWelcome(prev => ({
         image: prev.image ? { ...prev.image, objectFit: fit } : prev.image,

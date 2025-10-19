@@ -268,6 +268,15 @@ function defaultCreateCanvas(width: number, height: number): HTMLCanvasElement {
 
 export function rewriteStorageUrlForCdn(url: string | null | undefined): string | null {
   if (!url) return null;
-  const encoded = encodeURIComponent(url);
-  return `/_image?u=${encoded}`;
+  try {
+    const parsed = new URL(url);
+    const isConvexHost = parsed.hostname.endsWith('.convex.cloud');
+    const isStoragePath = parsed.pathname.startsWith('/api/storage/');
+    if (isConvexHost && isStoragePath) {
+      return `/_image?u=${encodeURIComponent(url)}`;
+    }
+    return url;
+  } catch {
+    return url;
+  }
 }
