@@ -22,7 +22,7 @@ Furthermore, Aery's quizzes provide end-to-end personalization by default. The r
 
 Aery also provides a powerful analytics platform. We like to think of ourselves more as a data platform than a simple analytics platform. The Dashboard contains crucial big-picture metrics like impressions, completion rate, and so on — giving a clear view to the business owner on Aery's ROI for their company. The user can also analyze row-by-row information, being able to trace a particular lead, their quiz answers, and lead qualification metrics that Aery provides.
 
-As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by September 30, 2025, focused on fast, early traction and MRR to support an angel/seed raise. Target customers are SMB and mid-market marketing teams in SaaS companies. To summarize, Aery's primary differentiators are three-fold: 1) Overcoming "Blank Page Syndrome" via intelligent brainstorming agents and editor agents; 2) Dynamic customized results for the end-user; and 3) a powerful analytics platform with lead-qualification built-in.
+As for market positioning, Aery is a B2B SaaS in active development toward public launch, focused on fast, early traction and MRR to support an angel/seed raise. Target customers are SMB and mid-market marketing teams in SaaS companies. To summarize, Aery's primary differentiators are three-fold: 1) Overcoming "Blank Page Syndrome" via intelligent brainstorming agents and editor agents; 2) Dynamic customized results for the end-user; and 3) a powerful analytics platform with lead-qualification built-in.
 
 ## 🚨 READ BEFORE YOU CODE
 
@@ -244,16 +244,39 @@ Both are Vercel-deployed React apps that read from immutable `quizReleases` tabl
 
 ### AI Client Setup
 
+**AIClient** is a lightweight wrapper that provides typed access to OpenRouter models. It does NOT provide inference methods directly - it only returns model instances to use with Vercel AI SDK functions.
+
+**Location:** `packages/ai/src/lib/ai-client.ts`
+
 ```typescript
 import { AIClient } from '@aery/ai';
+import { generateText } from 'ai';
 
+// Initialize client
 const ai = new AIClient({
   apiKey: process.env.OPENROUTER_API_KEY!,
   defaultModel: 'GROK_4_FAST',
 });
+
+// Get model to use with Vercel AI SDK
+const model = ai.defaultModel();  // Returns OpenRouter chat model
+const customModel = ai.model('GPT_5');  // Get specific model
+
+// Use with Vercel AI SDK functions
+const { text } = await generateText({
+  model: ai.defaultModel(),
+  prompt: 'Your prompt here',
+});
 ```
 
-### Invocation Methods
+**Available Models:**
+- `GROK_4_FAST` - Default, fast responses
+- `GPT_5` - OpenAI's latest
+- `GEMINI_2_5_FLASH` - Google's Gemini
+
+### AI Invocation Methods (Vercel AI SDK)
+
+Use these Vercel AI SDK functions with models from AIClient:
 
 1. **`generateText()`** - Unstructured text output
 2. **`generateObject()`** - Type-safe structured output with Zod schema

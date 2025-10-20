@@ -6,6 +6,8 @@ This document covers AI inference patterns in our application: API setup, invoca
 
 ## AI Client Setup
 
+**AIClient** is a lightweight wrapper that provides typed access to OpenRouter models. It does NOT provide inference methods directly - it only returns model instances to use with Vercel AI SDK functions.
+
 **Location:** `packages/ai/src/lib/ai-client.ts`
 
 ```typescript
@@ -16,13 +18,20 @@ export const ai = new AIClient({
   defaultModel: 'GROK_4_FAST', // or 'GPT_5'
 });
 
-const model = ai.defaultModel(); // Get default model
+const model = ai.defaultModel(); // Get default model - returns OpenRouter chat model
 const customModel = ai.model('GPT_5'); // Get specific model
 ```
 
+**Available Models:**
+- `GROK_4_FAST` - Default, fast responses
+- `GPT_5` - OpenAI's latest
+- `GEMINI_2_5_FLASH` - Google's Gemini
+
 ---
 
-## Ways to Invoke AI/LLM Calls
+## Ways to Invoke AI/LLM Calls (Vercel AI SDK)
+
+Use these Vercel AI SDK functions with models from AIClient:
 
 ### 1. `generateText()` - Unstructured Text
 
