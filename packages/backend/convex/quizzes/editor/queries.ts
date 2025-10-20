@@ -238,7 +238,6 @@ export const getWelcomeScreen = query({
       if ('storageId' in welcome.image && welcome.image.storageId) {
         lines.push(`  Storage ID: ${welcome.image.storageId}`);
       }
-      lines.push(`  Object Fit: ${welcome.image.objectFit || 'cover'}`);
       lines.push(`  (Image editing not yet supported by AI)`);
     }
 

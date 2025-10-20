@@ -55,5 +55,3 @@ export const DEFAULT_QUIZ_THEME = {
   spaceScale: [0.9],
   radius: 'md' as const,
 } satisfies QuizTheme;
-
-export const DEFAULT_WELCOME_IMAGE_FIT = 'cover' as const;

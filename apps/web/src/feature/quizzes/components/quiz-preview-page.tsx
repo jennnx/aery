@@ -139,7 +139,6 @@ export default function QuizPreviewPage() {
         title: '',
         subtitle: '',
         ctaLabel: '',
-        layout: 'full' as const,
         image: null,
       };
     return payload.C.welcome;

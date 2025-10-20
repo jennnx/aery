@@ -25,7 +25,6 @@ export const createDefaultResultsDraft = () => ({
 
 export const createDefaultWelcomeScreen = () => ({
   enabled: false,
-  layout: 'full' as const,
   title: 'Ready to get started?',
   subtitle: 'Take a quick quiz so we can personalize your recommendations.',
   ctaLabel: "Let's begin",

@@ -107,12 +107,10 @@ export type QuizTheme = z.infer<typeof QuizThemeSchema>;
 
 const WelcomeScreenImageStorageSchema = z.object({
   storageId: zid('_storage'),
-  objectFit: z.enum(['cover', 'contain']),
 });
 
 const WelcomeScreenImageExternalSchema = z.object({
   url: z.string().url(),
-  objectFit: z.enum(['cover', 'contain']),
 });
 
 const WelcomeScreenImageSchema = z.union([
@@ -122,11 +120,6 @@ const WelcomeScreenImageSchema = z.union([
 
 export const WelcomeScreenBaseSchema = z.object({
   enabled: z.boolean(),
-  layout: z
-    .enum(['full', 'split'])
-    .describe(
-      'Layout of the welcome screen. Prefer `full` by default, and use `split` in order to embed an image.'
-    ),
   title: z.string().max(160),
   subtitle: z.string().max(400).optional(),
   ctaLabel: z.string().max(80),
@@ -165,8 +158,6 @@ export type AssistantLogo = z.infer<typeof AssistantLogoReleaseSchema>;
 export type AssistantLogoType = AssistantLogo['type'];
 export type WelcomeScreenConfig = z.infer<typeof WelcomeScreenReleaseSchema>;
 export type WelcomeScreenImage = z.infer<typeof WelcomeScreenImageSchema>;
-export type WelcomeScreenImageFit = WelcomeScreenImage['objectFit'];
-export type WelcomeScreenLayout = WelcomeScreenConfig['layout'];
 
 // ============================================================================
 // QUIZ PAYLOADS - Draft and Release
@@ -418,7 +409,6 @@ export {
   DEFAULT_ASSISTANT_LOGO,
   DEFAULT_QUIZ_THEME,
   DEFAULT_RESULTS_PROMPT,
-  DEFAULT_WELCOME_IMAGE_FIT,
 } from './defaults';
 export {
   createDefaultQuizDraft,

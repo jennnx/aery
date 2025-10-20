@@ -1,5 +1,4 @@
 import {
-  DEFAULT_WELCOME_IMAGE_FIT,
   LLMQuestionSchema,
   RESULT_PROMPT_MAX_LENGTH,
   WelcomeScreenBaseSchema,
@@ -92,7 +91,6 @@ export const generateQuiz = action({
       const welcome = WelcomeScreenReleaseSchema.parse({
         ...parsed.welcome,
         enabled: true,
-        layout: 'full',
       } satisfies z.infer<typeof WelcomeScreenReleaseSchema>);
       return {
         welcome,
@@ -146,7 +144,6 @@ export const generateQuiz = action({
               ...welcome,
               image: {
                 url: candidateUrl,
-                objectFit: DEFAULT_WELCOME_IMAGE_FIT,
               },
             };
           }

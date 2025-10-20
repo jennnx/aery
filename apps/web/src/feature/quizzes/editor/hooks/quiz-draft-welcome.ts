@@ -5,12 +5,10 @@ import { getWelcomeConfig } from '@/lib/quiz-welcome-utils';
 
 export type WelcomeSliceActions = {
   setWelcomeEnabled: (enabled: boolean) => void;
-  setWelcomeLayout: (layout: WelcomeScreenConfig['layout']) => void;
   setWelcomeTitle: (title: string) => void;
   setWelcomeSubtitle: (subtitle: string) => void;
   setWelcomeCtaLabel: (label: string) => void;
   setWelcomeImage: (image: WelcomeScreenImage | null) => void;
-  setWelcomeImageFit: (fit: WelcomeScreenImage['objectFit']) => void;
 };
 
 export const createWelcomeSlice = <TState extends SliceStoreBase>(
@@ -40,14 +38,9 @@ export const createWelcomeSlice = <TState extends SliceStoreBase>(
 
   return {
     setWelcomeEnabled: enabled => updateWelcome({ enabled }),
-    setWelcomeLayout: layout => updateWelcome({ layout }),
     setWelcomeTitle: title => updateWelcome({ title }),
     setWelcomeSubtitle: subtitle => updateWelcome({ subtitle }),
     setWelcomeCtaLabel: label => updateWelcome({ ctaLabel: label }),
     setWelcomeImage: image => updateWelcome({ image }),
-    setWelcomeImageFit: fit =>
-      updateWelcome(prev => ({
-        image: prev.image ? { ...prev.image, objectFit: fit } : prev.image,
-      })),
   };
 };

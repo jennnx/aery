@@ -25,6 +25,7 @@ import { CanvasLayout } from '../layout/canvas-layout';
 import { CanvasSection } from '../ui/canvas-section';
 import { SectionHeader } from '../ui/section-header';
 import ResultsPromptEditor from './results-prompt-editor';
+import ResultsSettings from './results-settings';
 
 export default function ResultsCanvas() {
   const results = useQuizDraftStore(s => s.draft?.results);
@@ -220,6 +221,8 @@ export default function ResultsCanvas() {
         >
           {hasSummary && summary ? <p className="text-sm">{summary}</p> : null}
         </CanvasSection>
+
+        <ResultsSettings />
 
         <CanvasSection
           title="Results Prompt (Advanced)"

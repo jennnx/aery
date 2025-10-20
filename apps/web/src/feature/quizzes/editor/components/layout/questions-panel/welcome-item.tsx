@@ -4,7 +4,6 @@ import { Sparkles } from 'lucide-react';
 
 type WelcomeConfig = {
   enabled: boolean;
-  layout: 'split' | 'full';
   title?: string | null;
 };
 
@@ -114,9 +113,6 @@ export default function WelcomeItem({
       <div className="relative z-10 min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
           <span className="text-xs font-medium text-gray-500">Welcome</span>
-          <Badge variant="outline" className="text-xs">
-            {welcomeConfig.layout === 'split' ? 'Half page' : 'Full page'}
-          </Badge>
           {welcomeConfig.enabled ? null : (
             <Badge variant="secondary" className="text-xs">
               Disabled

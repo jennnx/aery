@@ -53,7 +53,6 @@ export function WelcomeScreen({
     <Button
       type="button"
       size="lg"
-      className="mt-4"
       onClick={interactive ? handleClick : undefined}
       disabled={!interactive}
     >
@@ -61,62 +60,26 @@ export function WelcomeScreen({
     </Button>
   );
 
-  const renderFullLayout = () => (
-    <div className="flex h-full flex-1 flex-col items-center justify-center gap-6 px-6 py-10 text-center">
+  const content = (
+    <div className="flex h-full flex-1 flex-col items-center justify-center gap-8 px-6 py-10 text-center">
       {renderLogo()}
-      <div className="mx-auto max-w-2xl space-y-4">
+      <div className="mx-auto space-y-12">
         <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">{config.title}</h1>
         {imageUrl ? (
           <img
             src={imageUrl}
             alt="Welcome illustration"
-            className={cn('h-full w-full max-h-[50%] rounded-lg object-cover my-4')}
+            className="h-full w-full max-h-[65%] rounded-lg object-cover my-4"
             loading="lazy"
           />
         ) : null}
         {config.subtitle ? (
           <p className="text-foreground/70 text-base leading-relaxed">{config.subtitle}</p>
         ) : null}
+        {renderCta()}
       </div>
-      {renderCta()}
     </div>
   );
-
-  const renderSplitLayout = () => {
-    const fitClass = config.image?.objectFit === 'contain' ? 'object-contain' : 'object-cover';
-    return (
-      <div className="flex h-full flex-1 flex-col gap-6 overflow-hidden md:flex-row">
-        <div className="order-2 flex flex-1 items-center justify-center px-6 py-10 text-center md:order-1 md:items-start md:text-left">
-          <div className="w-full space-y-4">
-            <div className="flex flex-col items-center gap-4 md:items-start">
-              {renderLogo()}
-              <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">{config.title}</h1>
-            </div>
-            {config.subtitle ? (
-              <p className="text-foreground/70 text-base leading-relaxed">{config.subtitle}</p>
-            ) : null}
-            <div className="md:justify-start md:text-left">{renderCta()}</div>
-          </div>
-        </div>
-        <div className="bg-muted/60 order-1 flex min-h-[240px] flex-1 items-center justify-center md:order-2">
-          {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt="Welcome illustration"
-              className={cn('h-full w-full rounded-lg', fitClass)}
-              loading="lazy"
-            />
-          ) : (
-            <div className="bg-background/60 text-foreground/60 flex h-full w-full items-center justify-center rounded-lg border border-dashed border-[var(--border)] px-6 text-center text-sm">
-              Add an image in the editor to complete this layout.
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  const content = config.layout === 'split' ? renderSplitLayout() : renderFullLayout();
 
   return (
     <QuizThemeProvider theme={theme} className="h-full w-full">
