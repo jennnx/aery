@@ -9,6 +9,7 @@ import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 export type ResultsSliceActions = {
   setResultsPrompt: (prompt: string) => void;
   resetResultsPrompt: () => void;
+  setResultsSummary: (summary: string, hash: string) => void;
 };
 
 const normalizePrompt = (value: string): string => {
@@ -34,6 +35,16 @@ export const createResultsSlice = <TState extends SliceStoreBase>(
   resetResultsPrompt: () => {
     mutateDraft(set, (_state, draft) => {
       draft.results = createDefaultResultsDraft();
+    });
+  },
+  setResultsSummary: (summary, hash) => {
+    mutateDraft(set, (_state, draft) => {
+      const base = draft.results ?? createDefaultResultsDraft();
+      draft.results = {
+        ...base,
+        summary,
+        hashForSummary: hash,
+      };
     });
   },
 });

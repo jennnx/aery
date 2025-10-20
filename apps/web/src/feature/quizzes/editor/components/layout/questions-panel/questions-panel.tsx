@@ -56,6 +56,7 @@ export default function QuestionsPanel() {
   const selectedWelcome = useEditorStore(s => s.selectedWelcome);
   const activeTab = useEditorStore(s => s.activeTab);
   const isBuild = activeTab === 'build';
+  const isDesign = activeTab === 'design';
   const questions: Array<QuestionDraft> = useMemo(() => draft?.Q ?? [], [draft]);
   const welcomeConfig = useMemo(() => getWelcomeConfig(draft), [draft]);
 
@@ -85,7 +86,7 @@ export default function QuestionsPanel() {
       <Card
         className={`relative z-10 flex h-full ${isCollapsed ? 'w-12' : 'w-80'} flex-col border-0 bg-white/95 shadow-lg backdrop-blur transition-all duration-200`}
       >
-        <div className="flex-1 overflow-hidden p-2">
+        <div className="flex-1 overflow-y-auto p-2">
           <AnimatePresence initial={false}>
             {items.map((item, idx) => {
               if (item.kind === 'welcome') {
@@ -119,7 +120,8 @@ export default function QuestionsPanel() {
                   key={question.id}
                   isCollapsed={isCollapsed}
                   isBuild={isBuild}
-                  selected={isBuild && selectedQuestionId === question.id}
+                  isDesign={isDesign}
+                  selected={(isBuild || isDesign) && selectedQuestionId === question.id}
                   question={question}
                   questionNumber={questionNumber}
                   onSelectQuestion={() => selectQuestion(question.id)}

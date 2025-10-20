@@ -1,7 +1,7 @@
 import type { Answer, QuestionRelease, QuizReleasePayload } from '@aery/types';
 import { create } from 'zustand';
 
-export type RuntimePhase = 'welcome' | 'inProgress' | 'result';
+export type RuntimePhase = 'welcome' | 'inProgress' | 'splash' | 'result';
 
 type QuizRuntimeState = {
   payload: QuizReleasePayload | null;
@@ -10,6 +10,8 @@ type QuizRuntimeState = {
   answers: Array<Answer | null>;
   startedAt: number | null;
   completedAt: number | null;
+  resultCode: string | null;
+  isGeneratingResult: boolean;
 };
 
 type QuizRuntimeActions = {
@@ -18,6 +20,10 @@ type QuizRuntimeActions = {
   setAnswer: (index: number, answer: Answer | null) => void;
   next: () => void;
   back: () => void;
+  showSplash: () => void;
+  showResult: () => void;
+  setResultCode: (code: string) => void;
+  setIsGeneratingResult: (loading: boolean) => void;
   reset: () => void;
 };
 
@@ -34,6 +40,8 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
   answers: [],
   startedAt: null,
   completedAt: null,
+  resultCode: null,
+  isGeneratingResult: false,
 
   initialize: payload => {
     const hasWelcome = payload.C.welcome.enabled;
@@ -44,6 +52,8 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
       answers: buildInitialAnswers(payload),
       startedAt: hasWelcome ? null : Date.now(),
       completedAt: null,
+      resultCode: null,
+      isGeneratingResult: false,
     });
   },
 
@@ -66,14 +76,11 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
     if (!payload) return;
 
     if (phase === 'inProgress') {
-      const lastIndex = payload.Q.length - 1;
       const nextIndex = currentIndex + 1;
-      if (currentIndex < lastIndex) {
-        set({ currentIndex: nextIndex });
-        return;
-      }
-      set({ phase: 'result', completedAt: Date.now() });
-      return;
+      // Always advance to next index (even beyond last question)
+      // This makes getCurrentQuestion() return null after the last question
+      // which triggers the completion CTA
+      set({ currentIndex: nextIndex });
     }
   },
 
@@ -99,6 +106,22 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
     }
   },
 
+  showSplash: () => {
+    set({ phase: 'splash' });
+  },
+
+  showResult: () => {
+    set({ phase: 'result', completedAt: Date.now() });
+  },
+
+  setResultCode: code => {
+    set({ resultCode: code });
+  },
+
+  setIsGeneratingResult: loading => {
+    set({ isGeneratingResult: loading });
+  },
+
   reset: () => {
     set({
       payload: null,
@@ -107,6 +130,8 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
       answers: [],
       startedAt: null,
       completedAt: null,
+      resultCode: null,
+      isGeneratingResult: false,
     });
   },
 }));

@@ -467,17 +467,18 @@ const MultiAnswerBaseSchema = z.array(
 
 export const SingleAnswerSchema = SingleAnswerBaseSchema;
 export const MultiAnswerSchema = MultiAnswerBaseSchema;
+export const AnswerSchema = z.union([
+  SingleAnswerSchema,
+  MultiAnswerSchema,
+  z.string(),
+  z.number(),
+]);
 
 // ----------------------------------------------------------------------------
 // Type exports
 // ----------------------------------------------------------------------------
 
-export type Answer =
-  | z.infer<typeof SingleAnswerSchema>
-  | z.infer<typeof MultiAnswerSchema>
-  | number // Likert
-  | string // Text
-  | number; // Number
+export type Answer = z.infer<typeof AnswerSchema>;
 
 export type MultiAnswer = z.infer<typeof MultiAnswerSchema>;
 

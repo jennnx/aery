@@ -91,6 +91,7 @@ export const getQuizMeta = zQuery({
       purpose: z.string(),
       slug: z.string(),
       activeReleaseId: z.union([zid('quizReleases'), z.null()]),
+      businessProfileId: zid('businessProfiles'),
     }),
     z.null(),
   ]),
@@ -103,6 +104,7 @@ export const getQuizMeta = zQuery({
       purpose: quiz.purpose,
       slug: quiz.slug,
       activeReleaseId: quiz.activeReleaseId,
+      businessProfileId: quiz.businessProfileId,
     } as const;
   },
 });

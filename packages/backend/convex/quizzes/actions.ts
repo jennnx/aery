@@ -5,20 +5,24 @@ import {
   WelcomeScreenBaseSchema,
   WelcomeScreenReleaseSchema,
 } from '@aery/types';
-import { generateObject } from 'ai';
+import { generateObject, generateText } from 'ai';
 import { v } from 'convex/values';
+import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
-import { internal } from '../_generated/api';
+import { api, internal } from '../_generated/api';
 import { action } from '../_generated/server';
 import { ai } from '../lib/ai';
 import { env } from '../lib/env';
+import { zAction } from '../utils/zod';
 import { assignQuestionAndOptionIds } from './assign_ids';
+import { computeHash } from './editor/lib';
 import { convertLLMQuestionsToDraft } from './llm_to_draft';
 import {
   buildResultsAuthorPrompt,
   buildWelcomeScreenPrompt,
   quizGenerationSystemPrompt,
 } from './prompts';
+import { buildResultsSummaryPrompt } from './prompts/results_summary';
 
 export const generateQuiz = action({
   args: {
@@ -161,5 +165,111 @@ export const generateQuiz = action({
     });
 
     return null;
+  },
+});
+
+export const regenerateResultsPrompt = zAction({
+  args: {
+    quizId: zid('quizzes'),
+    userRequests: z.string().optional(),
+  },
+  handler: async (ctx, args) => {
+    const quiz = await ctx.runQuery(api.quizzes.queries.getQuizMeta, { quizId: args.quizId });
+
+    if (!quiz) throw new Error('Expected quiz, but got none');
+
+    const profile = await ctx.runQuery(api.businessProfiles.queries.getBusinessProfileById, {
+      businessProfileId: quiz.businessProfileId,
+    });
+
+    if (!profile || !profile.research) throw new Error('Expected profile, but got none');
+
+    let prompt = buildResultsAuthorPrompt({
+      title: quiz.title,
+      purpose: quiz.purpose,
+      businessResearch: profile.research,
+    });
+
+    if (args.userRequests) {
+      prompt += `\n\n\n\n<additional_user_requests>In addition to the above, the owner of the business specifically requested the following additional instructions when generating or filling in the results prompt. The user's request comes first. If some of these following instructions require changing the template outside of the fields in the curly braces, please do so: ${args.userRequests}</additional_user_requests>`;
+    }
+
+    const { object } = await generateObject({
+      model: ai.defaultModel(),
+      prompt,
+      schema: z.object({
+        prompt: z.string().max(RESULT_PROMPT_MAX_LENGTH),
+      }),
+    });
+
+    return object.prompt;
+  },
+});
+
+// Generate a human-readable summary of the results prompt
+export const generateResultsSummary = zAction({
+  args: {
+    quizId: zid('quizzes'),
+  },
+  returns: z.union([
+    z.object({
+      ok: z.literal(true),
+      summary: z.string(),
+      hash: z.string(),
+    }),
+    z.object({
+      ok: z.literal(false),
+      code: z.string(),
+      message: z.string().optional(),
+    }),
+  ]),
+  handler: async (
+    ctx,
+    args
+  ): Promise<
+    | {
+        ok: true;
+        summary: string;
+        hash: string;
+      }
+    | {
+        ok: false;
+        code: string;
+        message: string | undefined;
+      }
+  > => {
+    // This query automatically checks for auth + quiz ownership
+    const draft = await ctx.runQuery(api.quizzes.queries.getDraft, { quizId: args.quizId });
+    if (!draft) {
+      return {
+        ok: false,
+        code: 'NOT_FOUND',
+        message: 'Quiz not found',
+      };
+    }
+
+    const prompt = draft.payload.results.prompt;
+    if (!prompt?.trim()) {
+      return {
+        ok: false,
+        code: 'EMPTY_PROMPT',
+        message: 'Prompt is missing',
+      };
+    }
+
+    const result = await generateText({
+      prompt: buildResultsSummaryPrompt(prompt),
+      model: ai.defaultModel(),
+      temperature: 0.2,
+    });
+
+    const summary = result.text;
+    const hash = await computeHash(prompt);
+
+    return {
+      ok: true as const,
+      summary,
+      hash,
+    };
   },
 });

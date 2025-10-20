@@ -10,6 +10,7 @@ import {
 type QuestionItemProps = {
   isCollapsed: boolean;
   isBuild: boolean;
+  isDesign: boolean;
   selected: boolean;
   question: QuestionDraft;
   questionNumber: number;
@@ -20,31 +21,35 @@ type QuestionItemProps = {
 export default function QuestionItem({
   isCollapsed,
   isBuild,
+  isDesign,
   selected,
   question,
   questionNumber,
   onSelectQuestion,
   onJumpToBuildQuestion,
 }: QuestionItemProps) {
+  // Stay on current tab if in build or design mode
+  const shouldStayOnCurrentTab = isBuild || isDesign;
+
   if (isCollapsed) {
     return (
       <motion.div
         className={`group relative mb-2 flex h-8 w-8 items-center justify-center rounded-md border ${
           selected ? 'border-blue-200 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50'
-        } ${isBuild ? 'cursor-pointer' : 'cursor-default'}`}
-        role={isBuild ? 'button' : undefined}
-        tabIndex={isBuild ? 0 : -1}
+        } ${shouldStayOnCurrentTab ? 'cursor-pointer' : 'cursor-default'}`}
+        role={shouldStayOnCurrentTab ? 'button' : undefined}
+        tabIndex={shouldStayOnCurrentTab ? 0 : -1}
         aria-current={selected ? 'true' : undefined}
         title={question.prompt?.trim() || 'Untitled question'}
         onClick={() => {
-          if (isBuild) {
+          if (shouldStayOnCurrentTab) {
             onSelectQuestion();
           } else {
             onJumpToBuildQuestion();
           }
         }}
         onKeyDown={e => {
-          if (!isBuild) return;
+          if (!shouldStayOnCurrentTab) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             onSelectQuestion();
@@ -67,20 +72,20 @@ export default function QuestionItem({
   return (
     <motion.div
       className={`group relative mb-2 flex items-center gap-2 rounded-lg border border-transparent bg-white p-3 transition-colors duration-200 ease-out hover:bg-gray-50 ${
-        isBuild ? 'cursor-pointer' : 'cursor-default'
+        shouldStayOnCurrentTab ? 'cursor-pointer' : 'cursor-default'
       }`}
-      role={isBuild ? 'button' : undefined}
-      tabIndex={isBuild ? 0 : -1}
+      role={shouldStayOnCurrentTab ? 'button' : undefined}
+      tabIndex={shouldStayOnCurrentTab ? 0 : -1}
       aria-current={selected ? 'true' : undefined}
       onClick={() => {
-        if (isBuild) {
+        if (shouldStayOnCurrentTab) {
           onSelectQuestion();
         } else {
           onJumpToBuildQuestion();
         }
       }}
       onKeyDown={e => {
-        if (!isBuild) return;
+        if (!shouldStayOnCurrentTab) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onSelectQuestion();

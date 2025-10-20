@@ -2,6 +2,7 @@
   "extends": "@aery/typescript-config/react-library.json",
   "compilerOptions": {
     "module": "ESNext",
+    "lib": ["ES2022", "DOM"],
     "moduleResolution": "Bundler",
     "noEmit": true,
     "baseUrl": ".",
@@ -15,5 +16,5 @@
     }
   },
   "include": ["."],
-  "exclude": ["node_modules", "dist", "src/components/ai-elements"]
+  "exclude": ["node_modules", "dist"]
 }

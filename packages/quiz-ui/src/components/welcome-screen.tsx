@@ -64,8 +64,16 @@ export function WelcomeScreen({
   const renderFullLayout = () => (
     <div className="flex h-full flex-1 flex-col items-center justify-center gap-6 px-6 py-10 text-center">
       {renderLogo()}
-      <div className="mx-auto max-w-xl space-y-4">
+      <div className="mx-auto max-w-2xl space-y-4">
         <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">{config.title}</h1>
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt="Welcome illustration"
+            className={cn('h-full w-full max-h-[50%] rounded-lg object-cover my-4')}
+            loading="lazy"
+          />
+        ) : null}
         {config.subtitle ? (
           <p className="text-foreground/70 text-base leading-relaxed">{config.subtitle}</p>
         ) : null}
@@ -79,7 +87,7 @@ export function WelcomeScreen({
     return (
       <div className="flex h-full flex-1 flex-col gap-6 overflow-hidden md:flex-row">
         <div className="order-2 flex flex-1 items-center justify-center px-6 py-10 text-center md:order-1 md:items-start md:text-left">
-          <div className="w-full max-w-xl space-y-4">
+          <div className="w-full space-y-4">
             <div className="flex flex-col items-center gap-4 md:items-start">
               {renderLogo()}
               <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">{config.title}</h1>

@@ -51,7 +51,8 @@ function sanitizeImage(image: unknown): WelcomeScreenImage | null {
 
 export const isStorageWelcomeImage = (
   image: WelcomeScreenImage | null | undefined
-): image is WelcomeScreenImage & { storageId: Id<'_storage'> } => Boolean(image && 'storageId' in image);
+): image is WelcomeScreenImage & { storageId: Id<'_storage'> } =>
+  Boolean(image && 'storageId' in image);
 
 export const isExternalWelcomeImage = (
   image: WelcomeScreenImage | null | undefined

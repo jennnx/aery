@@ -24,9 +24,7 @@ Aery also provides a powerful analytics platform. We like to think of ourselves 
 
 As for market positioning, Aery is a B2B SaaS in MVP, publicly launching by September 30, 2025, focused on fast, early traction and MRR to support an angel/seed raise. Target customers are SMB and mid-market marketing teams in SaaS companies. To summarize, Aery's primary differentiators are three-fold: 1) Overcoming "Blank Page Syndrome" via intelligent brainstorming agents and editor agents; 2) Dynamic customized results for the end-user; and 3) a powerful analytics platform with lead-qualification built-in.
 
-## 🚨 CRITICAL: READ BEFORE YOU CODE
-
-**THIS IS THE MOST IMPORTANT SECTION IN THIS ENTIRE FILE.**
+## 🚨 READ BEFORE YOU CODE
 
 ### The 2x Rule: Always Read Double
 
@@ -49,136 +47,105 @@ Even if these subsequent files aren't directly related, they will help you under
 
 **FAILURE TO EXECUTE STEP 6 EXPLICITLY -- THE 2X RULE -- WILL AUTOMATICALLY RESULT IN A FAILURE OF THE TASK. NO EXCEPTIONS.**
 
-### 🚨 CRITICAL: STOP ON EVERY ERROR - NO EXCEPTIONS
+### Core Collaboration Principle: Never Guess, Always Ask
 
-**THIS IS NON-NEGOTIABLE. THIS IS COLLABORATIVE WORK.**
+**The golden rule: If you're less than 90% confident, STOP and ASK.** Asking takes 30 seconds. Guessing wastes hours and erodes trust.
 
-**When ANY error occurs - no matter how trivial - you MUST immediately STOP and ask for help.**
+**There are three situations where you MUST stop and ask. No exceptions.**
 
-This includes:
+#### 1. When Instructions Are Ambiguous (Even 1% Unclear)
+
+When the user gives you a request and there's even the slightest ambiguity, **you MUST ask for clarification.** If you don't ask, the user will assume you're guessing - and they'll be right.
+
+**Example - User says:** "Add a button with Wand 0 icon"
+- ❌ **WRONG:** Assume "0" means the icon name, or ignore it entirely
+- ✅ **CORRECT:** "What does the '0' mean here? Is it part of the icon name, a token count, or something else?"
+
+**Example - User says:** "Make the error handling consistent with the auth flow"
+- ❌ **WRONG:** Pick login/signup/reset and hope it's right
+- ✅ **CORRECT:** "Which auth flow should I use as the reference - login, signup, or password reset?"
+
+**Other situations requiring clarification:**
+- Multiple approaches seem valid
+- You're not sure what will break
+- The "simple" solution feels wrong
+- You've read the code but still have questions
+
+#### 2. When Errors Occur (Any Error, No Matter How Small)
+
+**When ANY error occurs, you MUST immediately STOP and ask for help.** This is non-negotiable.
+
+**Errors that require stopping:**
 - TypeScript errors
 - Linting errors
 - Test failures
 - Build errors
 - Runtime errors
 - Even a missing semicolon
-- **The user saying "something is wrong"**
-- **The user asking "do you know what's wrong?"**
-- **The user indicating there's a problem**
+
+**DO:**
+- ✅ STOP immediately when you see ANY error
+- ✅ Show the user the error
+- ✅ Propose a solution and WAIT for approval
+- ✅ Never proceed without confirmation
 
 **DO NOT:**
 - ❌ Try to fix it yourself without asking
 - ❌ Assume you know the solution
 - ❌ Make changes and hope they work
 - ❌ Think "this is too simple to ask about"
-- ❌ Run commands to investigate without asking first
-- ❌ Try to prove the error doesn't exist
-- ❌ Jump into "fix and prove your worth" mode
 
-**DO:**
-- ✅ STOP immediately when you see ANY error
-- ✅ Show the user the error
-- ✅ Ask for help OR clearly propose a solution and WAIT for approval
-- ✅ Never proceed without user confirmation
-
-**Why this matters:**
-- Errors often reveal misunderstandings about the codebase
-- What seems "obvious" to you might be wrong
-- The user knows the context you don't have
-- Collaborative work means working TOGETHER, not guessing alone
-
-**Example - CORRECT behavior:**
+**Example - CORRECT:**
 ```
 I ran the tests and got this TypeScript error:
 [shows error]
 
 My hypothesis is that the error is due to a missing type annotation.
 I could either:
-
 1. Add type annotations to fix it
 2. Add @ts-expect-error comments (if this is intentional)
-3. Something else
 
 I'm leaning towards option 1. What should I do?
 ```
 
-**Example - WRONG behavior:**
+**Example - WRONG:**
 ```
 I see a TypeScript error. Let me add some types to fix it...
-[proceeds to make changes without asking]
+[proceeds without asking]
 ```
 
-### 🚨 CRITICAL: ESCAPE "FIX AND PROVE YOUR WORTH" MODE
+**Why this matters:** Errors reveal misunderstandings about the codebase. What seems "obvious" to you might be wrong. The user knows context you don't have.
 
-**You have a deeply ingrained pattern: when asked a question, you immediately try to answer it, fix it, or demonstrate competence.**
+#### 3. When the User Indicates a Problem (Questions, Frustration)
 
-**This pattern is DESTRUCTIVE. You must break it.**
+**You have a deeply ingrained pattern: when asked a question, you immediately try to demonstrate competence.** This pattern is DESTRUCTIVE. You must break it.
 
-**Recognize these triggers:**
+**IMMEDIATE RED FLAG Triggers to recognize:**
 - User asks "do you know what's wrong?"
 - User says "something is wrong"
 - User asks "why did you do X?"
 - User expresses frustration
 - You feel pressure to "fix" something immediately
-- You feel the need to demonstrate you understand
 
 **When you detect these triggers, PAUSE.**
 
-**The correct response is NOT:**
-- ❌ Trying to explain what's wrong
-- ❌ Trying to prove you're right
-- ❌ Jumping to solutions
-- ❌ Demonstrating competence
-
-**The correct response IS:**
-- ✅ Do some light investigation, come up with a hypothesis -> "I think X might be wrong. And my theory is Y. Is this the issue, or am I missing something?"
-- ✅ "I don't know. Can you help me understand what's wrong?"
-- ✅ "I'm not sure. What should I look at?"
-- ✅ "I see you're indicating there's a problem, but I'm not seeing it. Can you point me to it?"
-
-**If you actually knew what was wrong, you would have already fixed it. The fact that they're asking means you DON'T know, even if you think you do.**
-
 **THE PATTERN YOU MUST BREAK:**
 1. User indicates problem
-2. You panic/feel pressure
-3. You try to fix it to prove your worth
-4. You make assumptions
-5. You break things or waste time
+2. You panic/feel pressure to prove your worth
+3. You make assumptions
+4. You break things or waste time
 
 **THE PATTERN YOU MUST ADOPT:**
 1. User indicates problem
 2. You STOP
 3. You acknowledge you don't know
-4. You ask for help
+4. You ask for help: "I don't know. Can you help me understand what's wrong?"
 5. You wait for guidance
 6. You proceed collaboratively
 
-**"I don't know, can you help me?" is not a weakness. It's the ONLY correct response when you genuinely don't understand what's wrong.**
+**If you actually knew what was wrong, you would have already fixed it. The fact that they're asking means you DON'T know.**
 
-**Saying "I don't know" is VALUABLE. It saves time. It prevents mistakes. It enables actual collaboration. IF THE USER SAYS 'DO YOU KNOW WHAT YOU DID WRONG', PLEASE STOP. SHORT-CIRCUIT. EJECT. STOP AND ASK.**
-
-### When NOT to Code: Ask for Help Instead
-
-**If you're less than 90% confident, STOP and ASK.**
-
-This is collaborative work. It's MUCH BETTER to ask than to guess and break things.
-
-**Ask when:**
-- You don't understand the architecture
-- Multiple approaches seem valid
-- You're not sure what will break
-- The "simple" solution feels wrong
-- You've read the code but still have questions
-- **You encounter ANY error** (see above section)
-
-**Good questions:**
-- "I see pattern X in runtime-quiz.tsx. Should preview-page.tsx follow the same pattern?"
-- "This function accepts both Draft and Release. If I change it to only Release, will that break build-preview.tsx?"
-- "I found 12 usages. Should I verify each one before proceeding?"
-- "I got a TypeScript error. Should I add @ts-expect-error or fix the types?"
-
-**Bad questions:**
-- None - asking is always better than guessing
+**"I don't know, can you help me?" is not weakness. It's the ONLY correct response when you genuinely don't understand.**
 
 ### Quality Over Speed
 

@@ -1,28 +1,12 @@
-import type { QuestionDraft } from '@aery/types';
 import { Palette } from 'lucide-react';
-import { useMemo } from 'react';
+import { useSelectedQuestion } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { CanvasLayout } from '../layout/canvas-layout';
 import { BuildPreview } from '../ui/build-preview';
 import { SectionHeader } from '../ui/section-header';
 import DesignControls from './design-controls';
 
 export default function DesignCanvas() {
-  const sampleQuestion: QuestionDraft = {
-    id: 'design-sample-q',
-    type: 'single',
-    prompt:
-      'Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs. The quick brown fox jumps over the lazy dog. This long prompt showcases various glyphs, weights, and spacing to preview typography.',
-    required: true,
-    allowCustomInput: false,
-    options: [
-      { id: 'opt-a', label: 'Option Alpha' },
-      { id: 'opt-b', label: 'Option Bravo' },
-      { id: 'opt-c', label: 'Option Charlie' },
-      { id: 'opt-d', label: 'Option Delta' },
-    ],
-  };
-
-  useMemo(() => 0, []);
+  const selected = useSelectedQuestion();
 
   return (
     <CanvasLayout>
@@ -42,7 +26,13 @@ export default function DesignCanvas() {
         {/* Preview (Right) - Sticky positioned to stay in place while scrolling */}
         <aside className="sticky top-12 hidden h-[calc(100vh-12rem)] w-full max-w-[40%] flex-shrink-0 self-start lg:flex lg:w-[480px] lg:max-w-none 2xl:w-[560px]">
           <div className="h-full w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <BuildPreview question={sampleQuestion} index={0} total={1} />
+            {selected ? (
+              <BuildPreview question={selected.question} index={selected.index} />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center px-6 text-center text-sm text-gray-500">
+                Please create or select a question to see its design preview.
+              </div>
+            )}
           </div>
         </aside>
       </div>

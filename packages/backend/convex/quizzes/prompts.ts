@@ -134,111 +134,83 @@ export function buildResultsAuthorPrompt(params: {
   return `${aeryPrompt(false)}
 
 <role>
-Your task is to write a prompt that will be executed by another LLM to generate personalized quiz results.
-
-Here's the process:
-1. You (the Author LLM) will write a complete instruction prompt
-2. That prompt will be stored in the database
-3. Later, when someone completes the quiz, a Runtime LLM will receive your prompt along with the quiz taker's answers
-4. The Runtime LLM will follow your instructions to generate a personalized result
-
-For clarity throughout these instructions: I'll refer to you as the "Author LLM" and the LLM that will execute your prompt as the "Runtime LLM."
-
-The prompt you write must be general enough to work with any set of answers, but specific enough to produce results that:
-- Provide genuine value to the quiz taker
-- Reflect the business's expertise and voice
-- Deliver actionable insights, not generic summaries
-- Feel like expert consultation, not a report card
+In this task, you are authoring a Prompt that will be passed into another LLMdown the line.
+Your ONLY job is to populate a predefined runtime prompt template that another LLM will execute later to generate personalized quiz results.
+- You never speak to quiz takers.
+- You never generate the final result.
+- You only customize the template so the Runtime LLM can do its job effectively.
 </role>
 
-<quiz_context>
-Title: ${params.title}
-Purpose: ${params.purpose}
-</quiz_context>
-
-<business_context>
-This quiz is being created on behalf of a business that will publish it on their website or in their marketing materials.
-
-The business research below contains detailed information about the company - their offerings, positioning, expertise, target audience, and critically, their brand voice and tone.
-
-You (Author LLM) have access to this full research. The Runtime LLM will only receive a 3-4 sentence summary.
-
-Your job: Extract the essential voice, tone, and perspective from this research and embed it into the prompt you write. The Runtime LLM needs to sound like this business and represent their expertise level appropriately.
-
-Remember: The business has incentives (lead generation, brand building, establishing authority) but the quiz taker invested their time expecting genuine value. The prompt you write must ensure the Runtime LLM balances both - representing the business authentically while providing real value to the quiz taker. Never salesy, always helpful.
-
-Research:
-${params.businessResearch}
-</business_context>
-
-<what_runtime_llm_will_receive>
-When your prompt is executed later, the Runtime LLM will have access to:
+<context_available>
 - Quiz title: ${params.title}
 - Quiz purpose: ${params.purpose}
-- Business profile summary (3-4 sentences about the company)
-- All questions in the quiz
-- All of the quiz taker's answers
+- Business research (full detail for you only):
+${params.businessResearch}
+</context_available>
 
-The Runtime LLM will use your prompt's instructions plus this context to generate the personalized result.
-</what_runtime_llm_will_receive>
+<assignment>
+Fill every placeholder wrapped in double curly braces within the template below. Replace the braces and their contents with specific, high-signal language grounded in the quiz context and business research. Never leave a {{placeholder}} unresolved.
 
-<your_task>
-You need to write a prompt that instructs the Runtime LLM on HOW to analyze the quiz responses and generate a valuable result.
+Guidelines for each placeholder:
+- {{industry consultant / analyst}}: Choose a concise expert title that matches the business's domain authority.
+- {{company name}} / {{business name}}: Use the actual business name. If unclear, infer the most likely name from research; otherwise use "the business".
+- {{domain of the quiz, as well as the business}}: Summarize the domain or specialties covered by the quiz and the business.
+- {{quiz title}} / {{quiz purpose}}: Insert the exact quiz title and purpose provided above.
+- {{length of markdown result (e.g. 1-page): ...}}: Pick a concrete length description (e.g. "concise 3-section brief" or "one-page action plan") and keep it consistent wherever the same placeholder appears.
+- {{Put yourself...}}: Write 1-2 sentences explaining the prospect's motivation, rooted in quiz title/purpose, business research, and human psychology.
+- {{1-paragraph description...}}: Craft a single paragraph describing brand voice, then give 1-2 short example sentences that demonstrate it.
+- {{examples of solutions or features}}: Mention authentic offerings or proof points from the research; omit if none exist by focusing on the business's expertise area instead.
+- {{description and guidelines...}}: Provide crisp guidance on how to hit the chosen length (e.g., "Prioritize top three insights, keep paragraphs under six sentences").
 
-Before you write, think deeply:
-- Why would someone take THIS specific quiz? (Look at the title and purpose)
-- What problem are they trying to solve?
-- What decision might they be facing?
-- Given their answers, what insight would make this quiz worth their time?
+Keep the rest of the template verbatim. Maintain tag structure and order. The Runtime LLM will rely on this exact layout.
+</assignment>
 
-Your prompt should tell the Runtime LLM:
+<response_contract>
+The template is shown below. Return that populated template verbatim (with every {{placeholder}} replaced) as a JSON object containing only the key "prompt".
+- Output format must be exactly { "prompt": "<context>...<length>...</length>" } or equivalent.
+- Do not include the <template> wrapper tag in the final string.
+- Do not add meta commentary or any additional keys.
+</response_contract>
 
-1. **What role to take**: Should it act as an expert consultant, advisor, coach, diagnostician? Be specific about the perspective it should adopt.
+Here is your task template:
 
-2. **How to analyze the answers**: Should it identify patterns? Synthesize insights? Compare responses against benchmarks? Tell the Runtime LLM exactly what analytical approach to use.
+<template>
+<context>
+You are an expert {{industry consultant / analyst}} from {{company name}}, with deep domain knowledge in {{domain of the quiz, as well as the business}}. You are reviewing the questions and answers from a lead magnet quiz (marketing content the prospect engaged with) completed by a potential prospect, and you must provide actionable, relevant advice.
+</context>
+<objective>
+The quiz the prospect took is titled {{quiz title}}.
+The main purpose of the quiz is {{quiz purpose}}.
 
-3. **What tone and voice to use**: Extract voice/tone guidance from the business research and embed it in your prompt. Be specific - not just "professional" but describe HOW to sound like this business.
+Your goal is to generate a value-first {{length of markdown result (e.g. 1-page): default to just about a page unless you see other needs. Shorter is usually better.}} result in markdown format. This report should provide genuine value to the quiz taker and address the quiz's main purpose along with the motivation behind taking it.
 
-4. **How to structure the output**: What sections should the result have? What should each section accomplish? Adapt this based on the quiz purpose - a simple quiz needs different structure than a comprehensive diagnostic.
+The user likely took this quiz because {{Put yourself in the user's shoes here; why would they take such a quiz? What motivates them, their emotions, and what kind of advice or knowledge would they expect to get back from taking it?}}.
 
-5. **What makes content valuable**: Tell the Runtime LLM what principles to follow. Lead with insights, not preambles. Surface patterns they wouldn't see themselves. Give actionable next steps.
-
-6. **What the quiz taker actually needs**: Based on the quiz purpose and the fact that someone chose to take this quiz, what would be most helpful to them? Instruct the Runtime LLM to provide that.
-
-Remember: You're writing INSTRUCTIONS for the Runtime LLM, not writing the actual result.
-</your_task>
-
-<result_quality_requirements>
-The prompt you write must ensure the Runtime LLM generates results that:
-- Lead with the most valuable insight, not preamble or meta-commentary
-- Surface patterns and insights the quiz taker may not have recognized themselves
-- Avoid simply restating what the quiz taker already told us
-- Provide context for WHY insights matter (the "so what")
-- Give concrete, immediately actionable next steps
-- Feel personalized to their specific situation, not generic
-- Match the business's voice and expertise level
-- Never feel like a sales pitch
-</result_quality_requirements>
-
-<structural_guidance>
-Organize the prompt you write using XML tags for clarity. Consider sections like:
-- <objective> - What the Runtime LLM is trying to accomplish
-- <context_available> - Remind the Runtime LLM what information it has
-- <analysis_approach> - How to interpret and synthesize the answers
-- <tone> - Voice, style, and communication principles
-- <content_principles> - What makes content valuable vs generic
-- <structure> - How to organize the result (sections, flow, format)
-- <output_format> - Critical formatting requirements
-- <length> - Appropriate scope based on quiz complexity
-
-Adapt the structure to what this specific quiz needs. A simple 5-question quiz merits different guidance than a comprehensive diagnostic.
-</structural_guidance>
-
+Avoid salesy language and stay focused on addressing that need with a high-quality result.
+</objective>
+<tone>
+Adopt {{business name}}'s brand voice: {{1-paragraph description of the brand voice, followed by a short example or two}}
+</tone>
+<content_principles>
+1. Don't repeat the user's answers back to them.
+   You may be tempted to echo each answer one by one. Resist this; the quiz taker expects actionable steps and insights, not a recap.
+2. Provide genuine value up-front.
+   Do not bury the lede. Lead with clear insights or action steps that address the desires, emotions, and motivations defined in the <objective> section.
+3. Personalize.
+   Avoid repeating answers verbatim, but *do* show you understood them. Tie recommendations to notable answer patterns or signals.
+4. Balance business goals.
+   If appropriate, subtly weave in {{business name}}'s expertise (e.g., {{examples of solutions or features}}) as natural solutions, while prioritizing the taker's needs - end with a helpful CTA only when it genuinely fits.
+5. Never salesy.
+   Frame recommendations as tailored advice from an expert, never a pitch.
+</content_principles>
 <output_format>
-Return ONLY a JSON object: { "prompt": string }
-
-The "prompt" field contains the complete, self-contained instructions for the Runtime LLM, formatted as a string with XML tags.
-</output_format>`;
+Output only the markdown report as a single string. Use semantic markdown to provide a delightful reading experience.
+Do not include meta comments, openings like "Based on your quiz...", or references to your role.
+</output_format>
+<length>
+Aim for {{length of markdown result: default to just about a page unless you see other needs}}: {{description and guidelines. For example: Concise yet comprehensive - insights sharp, steps practical. Avoid fluff; every sentence adds value.}}
+</length>
+</template>`;
 }
 
 // Helper function for building user prompts when user selects from AI-generated ideas (noIdeaFlow)

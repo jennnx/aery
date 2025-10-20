@@ -49,9 +49,9 @@ describe('image-processing', () => {
   });
 
   it('rewrites Convex storage URLs to the CDN proxy path', () => {
-    expect(
-      rewriteStorageUrlForCdn('https://example.convex.cloud/api/storage/1234567890')
-    ).toBe('/_image?u=https%3A%2F%2Fexample.convex.cloud%2Fapi%2Fstorage%2F1234567890');
+    expect(rewriteStorageUrlForCdn('https://example.convex.cloud/api/storage/1234567890')).toBe(
+      '/_image?u=https%3A%2F%2Fexample.convex.cloud%2Fapi%2Fstorage%2F1234567890'
+    );
     expect(rewriteStorageUrlForCdn(null)).toBeNull();
   });
 

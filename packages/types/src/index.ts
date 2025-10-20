@@ -13,25 +13,7 @@ import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { RESULT_PROMPT_MAX_LENGTH, SPACE_MAX, SPACE_MIN } from './constants';
 import { createDefaultWelcomeScreen, createUserTemplateSchema, hex } from './helpers';
-import {
-  type ImageVariant,
-  LikertQuestionDraftSchema,
-  LikertQuestionReleaseSchema,
-  MultiQuestionDraftSchema,
-  MultiQuestionReleaseSchema,
-  NumberQuestionDraftSchema,
-  NumberQuestionReleaseSchema,
-  type QuestionDraft,
-  QuestionDraftSchema,
-  QuestionOptionDraftSchema,
-  QuestionOptionReleaseSchema,
-  type QuestionRelease,
-  QuestionReleaseSchema,
-  SingleQuestionDraftSchema,
-  SingleQuestionReleaseSchema,
-  TextQuestionDraftSchema,
-  TextQuestionReleaseSchema,
-} from './questions';
+import { QuestionDraftSchema, QuestionReleaseSchema } from './questions';
 import { refineQuestions } from './validators/release/refine-questions';
 
 // ============================================================================
@@ -48,6 +30,8 @@ export const UserTemplateSchema = createUserTemplateSchema(allowedPromptTokensBa
 
 const ResultsBaseSchema = z.object({
   prompt: z.string().max(RESULT_PROMPT_MAX_LENGTH),
+  summary: z.string().optional(),
+  hashForSummary: z.string().optional(),
 });
 
 export const ResultsDraftSchema = ResultsBaseSchema.partial();
@@ -441,35 +425,35 @@ export {
   createDefaultResultsDraft,
   createDefaultWelcomeScreen,
 } from './helpers';
-
+// Q&A render helpers
+export { renderHumanReadableAnswer, renderHumanReadableQuestion } from './qa-render';
 // Answer types and schemas
 export type { Answer, MultiAnswer } from './questions';
-export { NumberInputSchema } from './questions';
-
+// Question schemas and types (re-exported from questions.ts)
+export {
+  AnswerSchema,
+  type ImageVariant,
+  LikertQuestionDraftSchema,
+  LikertQuestionReleaseSchema,
+  MultiQuestionDraftSchema,
+  MultiQuestionReleaseSchema,
+  NumberInputSchema,
+  NumberQuestionDraftSchema,
+  NumberQuestionReleaseSchema,
+  type QuestionDraft,
+  QuestionDraftSchema,
+  QuestionOptionDraftSchema,
+  QuestionOptionReleaseSchema,
+  type QuestionRelease,
+  QuestionReleaseSchema,
+  SingleQuestionDraftSchema,
+  SingleQuestionReleaseSchema,
+  TextQuestionDraftSchema,
+  TextQuestionReleaseSchema,
+} from './questions';
 // Answer validation functions
 export { isQuestionSkippable, validateAnswerForQuestion } from './validators/validate-answer';
 export { validateDraftAsRelease } from './validators/validate-draft-as-release';
 // Validators
 export { validateReleasePayload } from './validators/validate-release-payload';
 export { validateSubmissionResult } from './validators/validate-submission-result';
-
-// Question schemas and types (re-exported from questions.ts)
-export {
-  QuestionDraftSchema,
-  QuestionReleaseSchema,
-  type QuestionDraft,
-  type QuestionRelease,
-  type ImageVariant,
-  QuestionOptionDraftSchema,
-  QuestionOptionReleaseSchema,
-  SingleQuestionDraftSchema,
-  SingleQuestionReleaseSchema,
-  MultiQuestionDraftSchema,
-  MultiQuestionReleaseSchema,
-  LikertQuestionDraftSchema,
-  LikertQuestionReleaseSchema,
-  TextQuestionDraftSchema,
-  TextQuestionReleaseSchema,
-  NumberQuestionDraftSchema,
-  NumberQuestionReleaseSchema,
-};

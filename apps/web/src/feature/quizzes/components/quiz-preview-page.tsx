@@ -1,6 +1,8 @@
 import { api } from '@aery/backend/_generated/api';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
+import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
+import { SplashScreen } from '@aery/quiz-ui/components/splash-screen';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import type { Answer, MultiAnswer, QuestionDraft, QuestionRelease } from '@aery/types';
@@ -14,13 +16,15 @@ import {
 import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import type { ChatOption } from '@aery/ui/components/chat-options';
-import { useQuery } from 'convex/react';
+import { toast } from '@aery/ui/components/sonner';
+import { useAction, useQuery } from 'convex/react';
 import { AlertTriangle, ArrowLeft, RefreshCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useHydrateDraft } from '@/feature/quizzes/editor/hooks/use-hydrate-draft';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
+import { useQuizPreviewStore } from '@/feature/quizzes/editor/hooks/use-quiz-preview-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { formatValidationError } from '@/lib/format-validation-error';
 import { getWelcomeImageSources } from '@/lib/quiz-welcome-utils';
@@ -157,41 +161,73 @@ export default function QuizPreviewPage() {
 
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
 
-  const [history, setHistory] = useState<Array<QuizChatMessage>>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Array<Answer | null>>([]);
+  // Store selectors
+  const phase = useQuizPreviewStore(s => s.phase);
+  const currentIndex = useQuizPreviewStore(s => s.currentIndex);
+  const answers = useQuizPreviewStore(s => s.answers);
+  const resultCode = useQuizPreviewStore(s => s.resultCode);
+  const isGeneratingResult = useQuizPreviewStore(s => s.isGeneratingResult);
+  const initialize = useQuizPreviewStore(s => s.initialize);
+  const start = useQuizPreviewStore(s => s.start);
+  const setAnswer = useQuizPreviewStore(s => s.setAnswer);
+  const next = useQuizPreviewStore(s => s.next);
+  const showSplash = useQuizPreviewStore(s => s.showSplash);
+  const showComplete = useQuizPreviewStore(s => s.showComplete);
+  const setResultCode = useQuizPreviewStore(s => s.setResultCode);
+  const setIsGeneratingResult = useQuizPreviewStore(s => s.setIsGeneratingResult);
+  const reset = useQuizPreviewStore(s => s.reset);
+
+  // Result generation action
+  const generateResultPreview = useAction(api.runtime.actions.generateQuizResultPreview);
+
+  // Local state for text input only
   const [inputValue, setInputValue] = useState('');
-  const [phase, setPhase] = useState<'welcome' | 'inProgress' | 'complete'>(
-    welcome.enabled ? 'welcome' : 'inProgress'
-  );
 
-  const resetState = useCallback(() => {
-    setHistory([]);
-    setCurrentIndex(0);
-    setInputValue('');
-    setAnswers(Array.from({ length: questions.length }, () => null));
-    setPhase(welcome.enabled ? 'welcome' : 'inProgress');
-  }, [questions.length, welcome.enabled]);
-
-  const handleStart = useCallback(() => {
-    setHistory([]);
-    setCurrentIndex(0);
-    setInputValue('');
-    setAnswers(Array.from({ length: questions.length }, () => null));
-    setPhase('inProgress');
-  }, [questions.length]);
-
+  // Initialize store when payload changes
+  const initializedFor = useMemo(() => ({ current: null as string | null }), []);
   useEffect(() => {
-    resetState();
-  }, [resetState]);
-
-  useEffect(() => {
-    const hasNoCurrentQuestion = !questions[currentIndex];
-    if (hasNoCurrentQuestion && currentIndex !== 0) {
-      setCurrentIndex(0);
-      setInputValue('');
+    if (payload && initializedFor.current !== quizId) {
+      initialize(payload);
+      initializedFor.current = quizId;
     }
-  }, [questions, currentIndex]);
+  }, [payload, quizId, initialize, initializedFor]);
+
+  // Handle splash screen timeout
+  useEffect(() => {
+    if (phase === 'splash') {
+      const timer = setTimeout(() => {
+        showComplete();
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [phase, showComplete]);
+
+  // Generate quiz result when entering complete phase
+  useEffect(() => {
+    if (phase === 'complete' && !resultCode && !isGeneratingResult && quizId) {
+      setIsGeneratingResult(true);
+      generateResultPreview({ quizId, answers })
+        .then(result => {
+          setResultCode(result.code);
+        })
+        .catch(error => {
+          console.error('Failed to generate result:', error);
+          toast.error('Failed to generate result. Please try again.');
+        })
+        .finally(() => {
+          setIsGeneratingResult(false);
+        });
+    }
+  }, [
+    phase,
+    resultCode,
+    isGeneratingResult,
+    quizId,
+    answers,
+    generateResultPreview,
+    setResultCode,
+    setIsGeneratingResult,
+  ]);
 
   useEffect(() => {
     const q = questions[currentIndex];
@@ -238,35 +274,31 @@ export default function QuizPreviewPage() {
     });
   }, [question, answers, currentIndex, allowSkip, phase]);
 
-  const appendHistory = useCallback((q: QuestionRelease, nextAnswer: Answer | null) => {
-    setHistory(prev => [
-      ...prev,
-      buildQuestionHistoryEntry(q),
-      {
-        id: `user-${q.id}-${Date.now()}`,
+  // Compute history inline instead of storing it
+  const history = useMemo(() => {
+    const items: Array<QuizChatMessage> = [];
+    for (let i = 0; i < currentIndex; i += 1) {
+      const answeredQuestion = questions[i];
+      if (!answeredQuestion) continue;
+      items.push(buildQuestionHistoryEntry(answeredQuestion));
+      const answerValue = answers[i];
+      const recordedAnswer = answerValue !== undefined ? answerValue : null;
+      items.push({
+        id: `user-${answeredQuestion.id}`,
         role: 'user',
-        content: formatAnswerForHistory(q, nextAnswer),
-      },
-    ]);
-  }, []);
+        content: formatAnswerForHistory(answeredQuestion, recordedAnswer),
+      });
+    }
+    return items;
+  }, [answers, currentIndex, questions]);
 
   const advance = useCallback(
-    (q: QuestionRelease, nextAnswer: Answer | null) => {
-      appendHistory(q, nextAnswer);
-      setAnswers(prev => {
-        const copy = prev.slice();
-        copy[currentIndex] = nextAnswer;
-        return copy;
-      });
-      const nextIndex = currentIndex + 1;
-      if (nextIndex >= questions.length) {
-        setPhase('complete');
-      } else {
-        setCurrentIndex(nextIndex);
-      }
+    (_q: QuestionRelease, nextAnswer: Answer | null) => {
+      setAnswer(currentIndex, nextAnswer);
+      next();
       setInputValue('');
     },
-    [appendHistory, currentIndex, questions.length]
+    [setAnswer, next, currentIndex]
   );
 
   const onPick = useCallback(
@@ -283,97 +315,98 @@ export default function QuizPreviewPage() {
     (opt: ChatOption) => {
       const q = question;
       if (!q || q.type !== 'multi') return;
-      setAnswers(prev => {
-        const copy = prev.slice();
-        const current = Array.isArray(copy[currentIndex])
-          ? ([...copy[currentIndex]] as MultiAnswer)
-          : [];
-        const idx = current.findIndex(
-          entry => entry.source === 'option' && entry.optionId === opt.id
-        );
-        if (idx >= 0) {
-          current.splice(idx, 1);
-        } else {
-          current.push({ source: 'option', optionId: opt.id });
-        }
-        copy[currentIndex] = current.length === 0 ? null : current;
-        return copy;
-      });
+      const current = Array.isArray(answers[currentIndex])
+        ? ([...answers[currentIndex]] as MultiAnswer)
+        : [];
+      const idx = current.findIndex(
+        entry => entry.source === 'option' && entry.optionId === opt.id
+      );
+      if (idx >= 0) {
+        current.splice(idx, 1);
+      } else {
+        current.push({ source: 'option', optionId: opt.id });
+      }
+      setAnswer(currentIndex, current.length === 0 ? null : current);
     },
-    [currentIndex, question]
+    [currentIndex, question, answers, setAnswer]
   );
 
-  const onSubmit = useCallback(() => {
-    const q = question;
-    if (!q) return;
+  const onSubmit = useCallback(
+    (directValue?: string) => {
+      const q = question;
+      if (!q) return;
 
-    if (q.type === 'single') {
-      const trimmed = inputValue.trim();
-      if (!q.allowCustomInput || trimmed.length === 0) return;
-      const validation = validateAnswerForQuestion(q, {
-        source: 'custom',
-        text: trimmed,
-      });
-      if (!validation.valid) return;
-      advance(q, validation.normalized);
-      return;
-    }
-
-    if (q.type === 'multi') {
-      const selectedRaw = answers[currentIndex];
-      const selected = selectedRaw === undefined ? null : selectedRaw;
-      const base: Answer | null = Array.isArray(selected)
-        ? (selected.slice() as MultiAnswer)
-        : null;
-      const augmented = (() => {
-        if (!q.allowCustomInput) return base;
+      if (q.type === 'single') {
         const trimmed = inputValue.trim();
-        if (trimmed.length === 0) return base;
-        const arr = Array.isArray(base) ? base.slice() : [];
-        arr.push({ source: 'custom', text: trimmed });
-        return arr as Answer;
-      })();
-
-      if (q.allowCustomInput && inputValue.trim().length > 0) {
-        const withCustom = validateAnswerForQuestion(q, augmented);
-        if (!withCustom.valid) return;
-        advance(q, withCustom.normalized);
+        if (!q.allowCustomInput || trimmed.length === 0) return;
+        const validation = validateAnswerForQuestion(q, {
+          source: 'custom',
+          text: trimmed,
+        });
+        if (!validation.valid) return;
+        advance(q, validation.normalized);
         return;
       }
 
-      const normalized = validateAnswerForQuestion(q, selected);
-      if (!normalized.valid) return;
-      advance(q, normalized.normalized);
-      return;
-    }
+      if (q.type === 'multi') {
+        const selectedRaw = answers[currentIndex];
+        const selected = selectedRaw === undefined ? null : selectedRaw;
+        const base: Answer | null = Array.isArray(selected)
+          ? (selected.slice() as MultiAnswer)
+          : null;
+        const augmented = (() => {
+          if (!q.allowCustomInput) return base;
+          const trimmed = inputValue.trim();
+          if (trimmed.length === 0) return base;
+          const arr = Array.isArray(base) ? base.slice() : [];
+          arr.push({ source: 'custom', text: trimmed });
+          return arr as Answer;
+        })();
 
-    if (q.type === 'likert' || q.type === 'number') {
-      const trimmed = inputValue.trim();
-      if (trimmed.length === 0) {
-        if (allowSkip) advance(q, null);
+        if (q.allowCustomInput && inputValue.trim().length > 0) {
+          const withCustom = validateAnswerForQuestion(q, augmented);
+          if (!withCustom.valid) return;
+          advance(q, withCustom.normalized);
+          return;
+        }
+
+        const normalized = validateAnswerForQuestion(q, selected);
+        if (!normalized.valid) return;
+        advance(q, normalized.normalized);
         return;
       }
-      const parsed = NumberInputSchema.safeParse(trimmed);
-      if (!parsed.success) return;
-      const numeric = Number(parsed.data);
-      if (!Number.isFinite(numeric)) return;
-      const normalized = validateAnswerForQuestion(q, numeric);
-      if (!normalized.valid) return;
-      advance(q, normalized.normalized);
-      return;
-    }
 
-    if (q.type === 'text') {
-      const trimmed = inputValue.trim();
-      if (trimmed.length === 0) {
-        if (allowSkip) advance(q, null);
+      if (q.type === 'likert' || q.type === 'number') {
+        // Use directValue if provided (from click/keyboard), otherwise use inputValue (from typing)
+        const valueToUse = directValue !== undefined ? directValue : inputValue;
+        const trimmed = valueToUse.trim();
+        if (trimmed.length === 0) {
+          if (allowSkip) advance(q, null);
+          return;
+        }
+        const parsed = NumberInputSchema.safeParse(trimmed);
+        if (!parsed.success) return;
+        const numeric = Number(parsed.data);
+        if (!Number.isFinite(numeric)) return;
+        const normalized = validateAnswerForQuestion(q, numeric);
+        if (!normalized.valid) return;
+        advance(q, normalized.normalized);
         return;
       }
-      const normalized = validateAnswerForQuestion(q, trimmed);
-      if (!normalized.valid) return;
-      advance(q, normalized.normalized);
-    }
-  }, [question, inputValue, answers, currentIndex, advance, allowSkip]);
+
+      if (q.type === 'text') {
+        const trimmed = inputValue.trim();
+        if (trimmed.length === 0) {
+          if (allowSkip) advance(q, null);
+          return;
+        }
+        const normalized = validateAnswerForQuestion(q, trimmed);
+        if (!normalized.valid) return;
+        advance(q, normalized.normalized);
+      }
+    },
+    [question, inputValue, answers, currentIndex, advance, allowSkip]
+  );
 
   const onSkip = useCallback(() => {
     const q = question;
@@ -382,34 +415,16 @@ export default function QuizPreviewPage() {
     advance(q, null);
   }, [question, allowSkip, advance]);
 
-  const completeHistory = useMemo<QuizChatMessage[]>(() => {
-    if (phase !== 'complete') return history;
-    return [
-      ...history,
-      {
-        id: 'result-preview',
-        role: 'assistant' as const,
-        content: (
-          <div className="space-y-2">
-            <p className="text-foreground text-base font-semibold">Results preview coming soon</p>
-            <p className="text-foreground/70 text-sm">
-              We’ll summarise the experience here once the runtime result surface ships.
-            </p>
-          </div>
-        ),
-        assistantLogoSrc: assistantLogoImageUrl ?? undefined,
-      } as QuizChatMessage,
-    ];
-  }, [phase, history, assistantLogoImageUrl]);
+  const handleShowSplash = useCallback(() => {
+    showSplash();
+  }, [showSplash]);
 
   const rendererMessages = useMemo<Array<QuizChatMessage>>(() => {
     const isWelcome = phase === 'welcome';
-    const isComplete = phase === 'complete';
     if (isWelcome) return [];
-    if (isComplete) return completeHistory;
     const currentQ = question;
     return [...history, ...(currentQ ? [buildQuestionHistoryEntry(currentQ)] : [])];
-  }, [phase, completeHistory, history, question]);
+  }, [phase, history, question]);
 
   if (!payload) {
     return (
@@ -486,8 +501,15 @@ export default function QuizPreviewPage() {
     className: 'h-full w-full',
   } as const;
 
+  // Check if we've completed all questions
+  // After answering the last question, currentIndex will be >= questions.length
+  const allQuestionsAnswered = answers.every(answer => answer !== undefined);
+  const hasCompletedAllQuestions = currentIndex >= questions.length;
+  const showCompletionCta =
+    phase === 'inProgress' && hasCompletedAllQuestions && allQuestionsAnswered;
+
   const composer =
-    phase === 'inProgress' && model
+    phase === 'inProgress' && model && !showCompletionCta
       ? {
           model,
           inputValue,
@@ -498,6 +520,8 @@ export default function QuizPreviewPage() {
           onSkip,
         }
       : undefined;
+
+  const completionCta = showCompletionCta ? { onClick: handleShowSplash } : undefined;
 
   return (
     <div className="flex h-screen min-h-screen flex-col bg-slate-100/80">
@@ -519,7 +543,14 @@ export default function QuizPreviewPage() {
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline">Preview</Badge>
-          <Button variant="outline" size="sm" onClick={resetState}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setInputValue('');
+              reset();
+            }}
+          >
             <RefreshCcw className="mr-2 h-4 w-4" />
             Reset
           </Button>
@@ -528,15 +559,28 @@ export default function QuizPreviewPage() {
       <main className="h-full min-h-0 flex-1">
         <div className="h-full w-full">
           {welcome.enabled && phase === 'welcome' ? (
-          <WelcomeScreen
-            config={welcome}
-            theme={theme}
-            imageUrl={resolvedWelcomeImageUrl ?? undefined}
-              onStart={handleStart}
+            <WelcomeScreen
+              config={welcome}
+              theme={theme}
+              imageUrl={resolvedWelcomeImageUrl ?? undefined}
+              onStart={start}
               surfaceProps={surfaceProps}
               displayAeryLogo={displayAeryLogo}
             />
-          ) : question || phase === 'complete' ? (
+          ) : phase === 'splash' ? (
+            <SplashScreen
+              theme={theme}
+              surfaceProps={surfaceProps}
+              displayAeryLogo={displayAeryLogo}
+            />
+          ) : phase === 'complete' ? (
+            <ResultsScreen
+              theme={theme}
+              displayAeryLogo={displayAeryLogo}
+              code={resultCode ?? undefined}
+              isLoading={isGeneratingResult}
+            />
+          ) : question || showCompletionCta ? (
             <QuizRenderer
               theme={theme}
               logoUrl={assistantLogoImageUrl ?? undefined}
@@ -548,6 +592,7 @@ export default function QuizPreviewPage() {
                 visible: showProgress,
               }}
               composer={composer}
+              completionCta={completionCta}
               surfaceProps={surfaceProps}
               displayAeryLogo={displayAeryLogo}
             />

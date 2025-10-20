@@ -11,6 +11,7 @@
   "dependencies": {
     "@base-ui-components/react": "1.0.0-beta.2",
     "@hookform/resolvers": "^5.2.1",
+    "@mdx-js/mdx": "^3.1.1",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-avatar": "^1.1.10",
@@ -38,11 +39,11 @@
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^0.475.0",
     "motion": "^12.23.14",
-    "pica": "^9.0.1",
     "next-themes": "^0.4.4",
+    "pica": "^9.0.1",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
     "react-day-picker": "^9.4.2",
+    "react-dom": "^19.1.0",
     "react-dropzone": "^14.3.8",
     "react-hook-form": "^7.62.0",
     "react-syntax-highlighter": "^15.6.6",
@@ -62,6 +63,7 @@
   "devDependencies": {
     "@aery/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "^4.0.8",
+    "@tailwindcss/typography": "^0.5.19",
     "@turbo/gen": "^2.4.2",
     "@types/node": "^22.16.0",
     "@types/pica": "^9.0.5",
@@ -76,6 +78,10 @@
     "./postcss.config.mjs": "./postcss.config.mjs",
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
-    "./hooks/*": "./src/hooks/*.tsx"
+    "./components/blocks/*": "./src/components/blocks/*.{ts,tsx}",
+    "./components/blocks/mdx-content": "./src/components/blocks/mdx-content.tsx",
+    "./components/blocks/compose-helper-text": "./src/components/blocks/compose-helper-text.ts",
+    "./hooks/*": "./src/hooks/*.tsx",
+    "./results-mdx": "./src/components/results-mdx.tsx"
   }
 }

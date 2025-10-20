@@ -136,7 +136,7 @@ export type QuestionComposerProps = {
   onPick?: (opt: ChatOption) => void; // single pick
   onToggle?: (opt: ChatOption) => void; // multi toggle
   onInputChange?: (value: string) => void; // text/number input
-  onSubmit?: () => void;
+  onSubmit?: (value?: string) => void; // optional value to submit directly
   onSkip?: () => void;
 };
 
@@ -164,8 +164,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
   // let users press A, B, C... to select. Auto-submit for single.
   React.useEffect(() => {
     if (disabled || model.preview) return;
-    const isChoice = model.kind === 'single' || model.kind === 'multi';
-    const allowShortcuts = isChoice && !shouldAllowTyping;
+    const allowShortcuts = model.kind === 'single' || model.kind === 'multi';
     if (!allowShortcuts) return;
     const opts = model.options ?? [];
     const letterToIndex: Record<string, number> = {};
@@ -196,16 +195,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [
-    disabled,
-    model.preview,
-    model.kind,
-    model.options,
-    shouldAllowTyping,
-    onPick,
-    onToggle,
-    onSubmit,
-  ]);
+  }, [disabled, model.preview, model.kind, model.options, onPick, onToggle, onSubmit]);
 
   // Keyboard shortcuts for Likert: press 1-9 to select that value
   // Only enabled if all values in the scale are integers 1-9
@@ -238,8 +228,9 @@ export function QuestionComposer(props: QuestionComposerProps) {
       if (digit < min || digit > max) return;
 
       e.preventDefault();
-      onInputChange?.(String(digit));
-      onSubmit?.();
+      const value = String(digit);
+      onInputChange?.(value);
+      onSubmit?.(value); // Pass value directly to avoid state race condition
     };
 
     window.addEventListener('keydown', handler);
@@ -389,8 +380,9 @@ export function QuestionComposer(props: QuestionComposerProps) {
                 className="flex flex-1 flex-col items-center gap-3"
                 onClick={() => {
                   if (disabled) return;
-                  onInputChange?.(String(v));
-                  if (!model.preview) onSubmit?.();
+                  const value = String(v);
+                  onInputChange?.(value);
+                  if (!model.preview) onSubmit?.(value); // Pass value directly to avoid state race condition
                 }}
               >
                 <div className="text-foreground/70 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_96%,white_4%)] text-[11px] font-semibold transition-colors duration-150 hover:border-[var(--chat-accent)]">

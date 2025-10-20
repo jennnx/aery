@@ -9,6 +9,7 @@ export class AIClient {
   static readonly Models = {
     GROK_4_FAST: 'x-ai/grok-4-fast',
     GPT_5: 'openai/gpt-5',
+    GEMINI_2_5_FLASH: 'google/gemini-2.5-flash',
   } as const;
 
   private readonly openrouter: OpenRouterClient;

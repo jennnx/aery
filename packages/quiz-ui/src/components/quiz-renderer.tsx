@@ -1,5 +1,6 @@
 import type { AssistantLogo, AssistantLogoDraft, QuizTheme } from '@aery/types';
 import { cn } from '@aery/ui/lib/utils';
+import { ArrowRight } from 'lucide-react';
 import * as React from 'react';
 import { AssistantMessage, UserMessage } from './message';
 import { QuestionComposer, type QuestionComposerProps } from './question-composer';
@@ -21,6 +22,12 @@ export interface QuizRendererProps {
   assistantLogo?: AssistantLogo | AssistantLogoDraft;
   messages?: ReadonlyArray<QuizChatMessage>;
   composer?: Omit<QuestionComposerProps, 'logoUrl'>;
+  // When provided, the composer is replaced by a completion CTA button
+  completionCta?: {
+    label?: string;
+    onClick?: () => void;
+    disabled?: boolean;
+  };
   footerSlot?: React.ReactNode;
   surfaceProps?: Omit<QuizSurfaceProps, 'content' | 'children' | 'showAeryWatermark'>;
   surfaceContentClassName?: string;
@@ -39,6 +46,7 @@ export function QuizRenderer({
   assistantLogo,
   messages,
   composer,
+  completionCta,
   footerSlot,
   surfaceProps,
   surfaceContentClassName,
@@ -127,7 +135,19 @@ export function QuizRenderer({
         contentClassName={mergedSurfaceContentClassName}
         content={surfaceContent}
       >
-        {composer ? (
+        {completionCta ? (
+          <div className="flex-none px-1 py-2 sm:px-2">
+            <button
+              type="button"
+              onClick={completionCta.onClick}
+              disabled={completionCta.disabled}
+              className="flex w-full items-center justify-between rounded-[var(--chat-radius-message)] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_98%,white_2%)] px-4 py-3 text-[calc(0.95rem_*_var(--quiz-font-scale,1))] font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--primary)_14%,var(--background)_86%)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] disabled:opacity-60"
+            >
+              <span>{completionCta.label ?? 'See results'}</span>
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </button>
+          </div>
+        ) : composer ? (
           <div className="flex-none">
             <QuestionComposer {...composer} />
           </div>

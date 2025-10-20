@@ -22,6 +22,8 @@ import SettingsBillingPage from '@/pages/settings/billing';
 import SettingsIntegrationsPage from '@/pages/settings/integrations';
 import SettingsProfilePage from '@/pages/settings/profile';
 import SuccessPage from '@/pages/success';
+import AllBlocksPage from '@/pages/test/all-blocks';
+import TestBlocksPage from '@/pages/test-blocks';
 import AuthGate from '@/routes/auth-gate';
 import OnboardingGate from '@/routes/onboarding-gate';
 
@@ -155,6 +157,14 @@ const router = createBrowserRouter([
               {
                 path: 'quiz/:id/preview',
                 element: <QuizPreviewPage />,
+              },
+              {
+                path: 'test/blocks',
+                element: <TestBlocksPage />,
+              },
+              {
+                path: 'test/all-blocks',
+                element: <AllBlocksPage />,
               },
             ],
           },

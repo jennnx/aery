@@ -2,6 +2,8 @@
 import { api } from '@aery/backend/_generated/api';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
+import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
+import { SplashScreen } from '@aery/quiz-ui/components/splash-screen';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import type { Answer, MultiAnswer, QuestionRelease, QuizReleasePayload } from '@aery/types';
@@ -9,7 +11,7 @@ import { isQuestionSkippable, NumberInputSchema, validateAnswerForQuestion } fro
 import type { ChatOption } from '@aery/ui/components/chat-options';
 import { ChatThinking } from '@aery/ui/components/chat-thinking';
 import { rewriteStorageUrlForCdn } from '@aery/ui/lib/image-processing';
-import { useQuery } from 'convex/react';
+import { useAction, useQuery } from 'convex/react';
 import * as React from 'react';
 import { useParams } from 'react-router';
 import { getCurrentQuestion, useQuizRuntimeStore } from '@/state/use-quiz-runtime';
@@ -115,6 +117,7 @@ function InProgressSurface({
   answers,
   setAnswer,
   next,
+  showSplash,
 }: {
   payload: QuizReleasePayload;
   assistantLogoUrl?: string;
@@ -122,6 +125,7 @@ function InProgressSurface({
   answers: Array<Answer | null>;
   setAnswer: (index: number, answer: Answer | null) => void;
   next: () => void;
+  showSplash: () => void;
 }) {
   const q = getCurrentQuestion(payload, currentIndex);
   const [inputRaw, setInputRaw] = React.useState('');
@@ -212,44 +216,49 @@ function InProgressSurface({
     [q, currentIndex, setAnswer, answers]
   );
 
-  const onSubmit = React.useCallback(() => {
-    if (!q) return;
-    if (q.type === 'text') {
-      const value = inputRaw.trim();
-      if (value.length === 0) {
-        if (allowSkip) next();
+  const onSubmit = React.useCallback(
+    (directValue?: string) => {
+      if (!q) return;
+      if (q.type === 'text') {
+        const value = inputRaw.trim();
+        if (value.length === 0) {
+          if (allowSkip) next();
+          return;
+        }
+        const result = validateAnswerForQuestion(q, value);
+        if (!result.valid) return;
+        setAnswer(currentIndex, result.normalized);
+        next();
         return;
       }
-      const result = validateAnswerForQuestion(q, value);
-      if (!result.valid) return;
-      setAnswer(currentIndex, result.normalized);
-      next();
-      return;
-    }
-    if (q.type === 'number' || q.type === 'likert') {
-      if (inputRaw.trim() === '') {
-        if (allowSkip) next();
+      if (q.type === 'number' || q.type === 'likert') {
+        // Use directValue if provided (from click/keyboard), otherwise use inputRaw (from typing)
+        const valueToUse = directValue !== undefined ? directValue : inputRaw;
+        if (valueToUse.trim() === '') {
+          if (allowSkip) next();
+          return;
+        }
+        const parsed = NumberInputSchema.safeParse(valueToUse);
+        if (!parsed.success) return;
+        const value = parsed.data;
+        if (!(typeof value === 'number' && Number.isFinite(value))) return;
+        const result = validateAnswerForQuestion(q, value);
+        if (!result.valid) return;
+        setAnswer(currentIndex, result.normalized);
+        next();
         return;
       }
-      const parsed = NumberInputSchema.safeParse(inputRaw);
-      if (!parsed.success) return;
-      const value = parsed.data;
-      if (!(typeof value === 'number' && Number.isFinite(value))) return;
-      const result = validateAnswerForQuestion(q, value);
-      if (!result.valid) return;
-      setAnswer(currentIndex, result.normalized);
-      next();
-      return;
-    }
-    if (q.type === 'multi') {
-      const currentValue = answers[currentIndex];
-      const current = currentValue === undefined ? null : currentValue;
-      const validation = validateAnswerForQuestion(q, current);
-      if (!validation.valid) return;
-      setAnswer(currentIndex, validation.normalized);
-      next();
-    }
-  }, [q, inputRaw, allowSkip, next, setAnswer, currentIndex, answers]);
+      if (q.type === 'multi') {
+        const currentValue = answers[currentIndex];
+        const current = currentValue === undefined ? null : currentValue;
+        const validation = validateAnswerForQuestion(q, current);
+        if (!validation.valid) return;
+        setAnswer(currentIndex, validation.normalized);
+        next();
+      }
+    },
+    [q, inputRaw, allowSkip, next, setAnswer, currentIndex, answers]
+  );
 
   const onSkip = React.useCallback(() => {
     if (!(q && allowSkip)) return;
@@ -257,7 +266,13 @@ function InProgressSurface({
     next();
   }, [q, allowSkip, setAnswer, currentIndex, next]);
 
-  if (!(q && model)) return null;
+  // Check if we've completed all questions
+  // After answering the last question, currentIndex will be >= questions.length
+  const allQuestionsAnswered = answers.every(answer => answer !== undefined);
+  const hasCompletedAllQuestions = currentIndex >= payload.Q.length;
+  const showCompletionCta = hasCompletedAllQuestions && allQuestionsAnswered;
+
+  if (!showCompletionCta && !(q && model)) return null;
 
   return (
     <QuizRenderer
@@ -270,15 +285,20 @@ function InProgressSurface({
         total: payload.Q.length,
         visible: payload.C.showProgress !== false,
       }}
-      composer={{
-        model,
-        inputValue: inputRaw,
-        onInputChange: setInputRaw,
-        onPick,
-        onToggle,
-        onSubmit,
-        onSkip,
-      }}
+      composer={
+        !showCompletionCta && q && model
+          ? {
+              model,
+              inputValue: inputRaw,
+              onInputChange: setInputRaw,
+              onPick,
+              onToggle,
+              onSubmit,
+              onSkip,
+            }
+          : undefined
+      }
+      completionCta={showCompletionCta ? { onClick: showSplash } : undefined}
       surfaceProps={{ className: 'h-full w-full' }}
       displayAeryLogo={payload.C.displayAeryLogo !== false}
     />
@@ -297,10 +317,19 @@ export default function RuntimeQuiz() {
   const phase = useQuizRuntimeStore(s => s.phase);
   const currentIndex = useQuizRuntimeStore(s => s.currentIndex);
   const answers = useQuizRuntimeStore(s => s.answers);
+  const resultCode = useQuizRuntimeStore(s => s.resultCode);
+  const isGeneratingResult = useQuizRuntimeStore(s => s.isGeneratingResult);
   const initialize = useQuizRuntimeStore(s => s.initialize);
   const start = useQuizRuntimeStore(s => s.start);
   const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
   const next = useQuizRuntimeStore(s => s.next);
+  const showSplash = useQuizRuntimeStore(s => s.showSplash);
+  const showResult = useQuizRuntimeStore(s => s.showResult);
+  const setResultCode = useQuizRuntimeStore(s => s.setResultCode);
+  const setIsGeneratingResult = useQuizRuntimeStore(s => s.setIsGeneratingResult);
+
+  // Result generation action
+  const generateResult = useAction(api.runtime.actions.generateQuizResult);
 
   const releaseId = data?.releaseId;
   const initializedFor = React.useRef<string | null>(null);
@@ -310,6 +339,42 @@ export default function RuntimeQuiz() {
       initializedFor.current = releaseId;
     }
   }, [releaseId, payload, initialize]);
+
+  // Handle splash screen timeout
+  React.useEffect(() => {
+    if (phase === 'splash') {
+      const timer = setTimeout(() => {
+        showResult();
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [phase, showResult]);
+
+  // Generate quiz result when entering result phase
+  React.useEffect(() => {
+    if (phase === 'result' && !resultCode && !isGeneratingResult && releaseId) {
+      setIsGeneratingResult(true);
+      generateResult({ releaseId, answers })
+        .then(result => {
+          setResultCode(result.code);
+        })
+        .catch(error => {
+          console.error('Failed to generate result:', error);
+        })
+        .finally(() => {
+          setIsGeneratingResult(false);
+        });
+    }
+  }, [
+    phase,
+    resultCode,
+    isGeneratingResult,
+    releaseId,
+    answers,
+    generateResult,
+    setResultCode,
+    setIsGeneratingResult,
+  ]);
 
   if (data === undefined) return <LoadingSurface />;
   if (data === null) return <NotPublishedSurface />;
@@ -327,54 +392,32 @@ export default function RuntimeQuiz() {
           answers={answers}
           setAnswer={setAnswer}
           next={next}
+          showSplash={showSplash}
+        />
+      </div>
+    );
+  }
+
+  if (phase === 'splash' && payload) {
+    return (
+      <div className="h-screen min-h-screen">
+        <SplashScreen
+          theme={payload.C.theme}
+          surfaceProps={{ className: 'h-full w-full' }}
+          displayAeryLogo={payload.C.displayAeryLogo !== false}
         />
       </div>
     );
   }
 
   if (phase === 'result' && payload) {
-    const transcript: Array<QuizChatMessage> = [];
-    payload.Q.forEach((question: QuestionRelease, index: number) => {
-      transcript.push(buildQuestionHistoryEntry(question));
-      const answerValue = answers[index];
-      let recordedAnswer: Answer | null = null;
-      if (answerValue !== undefined) {
-        recordedAnswer = answerValue;
-      }
-      transcript.push({
-        id: `user-${question.id}`,
-        role: 'user',
-        content: formatAnswerForHistory(question, recordedAnswer),
-      });
-    });
-    const messages: Array<QuizChatMessage> = [
-      ...transcript,
-      {
-        id: 'results-coming-soon',
-        role: 'assistant',
-        assistantLogoSrc: cdnAssistantLogoUrl ?? undefined,
-        content: (
-          <div className="space-y-2">
-            <p className="text-foreground text-base font-semibold">
-              Thanks for completing the quiz!
-            </p>
-            <p className="text-foreground/70 text-sm">
-              Dynamic result rendering is shipping soon. In production we'll synthesise your answers
-              into a tailored outcome here.
-            </p>
-          </div>
-        ),
-      },
-    ];
     return (
       <div className="h-screen min-h-screen">
-        <QuizRenderer
+        <ResultsScreen
           theme={payload.C.theme}
-          logoUrl={cdnAssistantLogoUrl ?? undefined}
-          assistantLogo={payload.C.assistantLogo}
-          messages={messages}
-          surfaceProps={{ className: 'h-full w-full' }}
           displayAeryLogo={payload.C.displayAeryLogo !== false}
+          code={resultCode ?? undefined}
+          isLoading={isGeneratingResult}
         />
       </div>
     );

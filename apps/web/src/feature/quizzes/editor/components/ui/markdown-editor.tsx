@@ -39,6 +39,7 @@ type ToolbarButtonProps = {
   icon: ComponentType<{ className?: string }>;
   label: string;
   active?: boolean;
+  disabled?: boolean;
 };
 
 type CharacterLimitPluginProps = {
@@ -54,6 +55,7 @@ type MarkdownEditorProps = {
   contentClassName?: string;
   className?: string;
   maxLength?: number;
+  editable?: boolean;
 };
 
 const THEME = {
@@ -78,7 +80,7 @@ const THEME = {
   code: 'block rounded bg-slate-900 p-3 font-mono text-sm text-slate-100 overflow-x-auto',
 };
 
-function ToolbarButton({ onClick, icon: Icon, label, active }: ToolbarButtonProps) {
+function ToolbarButton({ onClick, icon: Icon, label, active, disabled }: ToolbarButtonProps) {
   return (
     <Button
       type="button"
@@ -86,6 +88,7 @@ function ToolbarButton({ onClick, icon: Icon, label, active }: ToolbarButtonProp
       variant="ghost"
       className={cn('h-8 w-8 p-0', active && 'bg-slate-100')}
       onClick={onClick}
+      disabled={disabled}
       aria-label={label}
       aria-pressed={active ? 'true' : 'false'}
       title={label}
@@ -95,7 +98,7 @@ function ToolbarButton({ onClick, icon: Icon, label, active }: ToolbarButtonProp
   );
 }
 
-function FormatToolbar() {
+function FormatToolbar({ disabled }: { disabled?: boolean }) {
   const [editor] = useLexicalComposerContext();
 
   const [isBold, setIsBold] = useState(false);
@@ -153,24 +156,33 @@ function FormatToolbar() {
   }, [editor]);
 
   return (
-    <div className="mb-3 flex items-center gap-1 rounded-md border border-slate-200 bg-white p-1 shadow-sm">
+    <div
+      className={cn(
+        'mb-3 flex items-center gap-1 rounded-md border border-slate-200 bg-white p-1 shadow-sm',
+        disabled && 'pointer-events-none opacity-50'
+      )}
+      aria-disabled={disabled ? 'true' : undefined}
+    >
       <ToolbarButton
         onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')}
         icon={Bold}
         label="Bold (**)**"
         active={isBold}
+        disabled={disabled}
       />
       <ToolbarButton
         onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')}
         icon={Italic}
         label="Italic (*)"
         active={isItalic}
+        disabled={disabled}
       />
       <ToolbarButton
         onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'underline')}
         icon={Underline}
         label="Underline (_)"
         active={isUnderline}
+        disabled={disabled}
       />
       <div className="mx-1 h-5 w-px bg-slate-200" aria-hidden={true} />
       <ToolbarButton
@@ -178,6 +190,7 @@ function FormatToolbar() {
         icon={Code}
         label="Inline code (`)"
         active={isCodeInline}
+        disabled={disabled}
       />
       <ToolbarButton
         onClick={() =>
@@ -191,6 +204,7 @@ function FormatToolbar() {
         icon={Code2}
         label="Code block (```)"
         active={isCodeBlock}
+        disabled={disabled}
       />
     </div>
   );
@@ -302,6 +316,16 @@ function OutboundMarkdownOnChange({
   );
 }
 
+function EditableStatePlugin({ editable }: { editable: boolean }) {
+  const [editor] = useLexicalComposerContext();
+
+  useEffect(() => {
+    editor.setEditable(editable);
+  }, [editor, editable]);
+
+  return null;
+}
+
 export function MarkdownEditor({
   value,
   onChange,
@@ -311,6 +335,7 @@ export function MarkdownEditor({
   contentClassName,
   className,
   maxLength,
+  editable = true,
 }: MarkdownEditorProps) {
   const initialConfig = useMemo(
     () => ({
@@ -328,7 +353,7 @@ export function MarkdownEditor({
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
-      <FormatToolbar />
+      <FormatToolbar disabled={!editable} />
       <div className={cn('rounded-lg border border-slate-200 bg-white shadow-sm', className)}>
         <RichTextPlugin
           contentEditable={
@@ -338,12 +363,15 @@ export function MarkdownEditor({
                 contentClassName
               )}
               aria-label={ariaLabel}
-              spellCheck={true}
+              aria-readonly={editable ? undefined : 'true'}
+              aria-disabled={editable ? undefined : 'true'}
+              spellCheck={editable}
             />
           }
           placeholder={placeholderElement}
           ErrorBoundary={LexicalErrorBoundary}
         />
+        <EditableStatePlugin editable={editable} />
         <HistoryPlugin />
         <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
         {typeof maxLength === 'number' ? <CharacterLimitPlugin maxLength={maxLength} /> : null}

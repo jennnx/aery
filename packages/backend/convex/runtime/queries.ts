@@ -1,7 +1,14 @@
-import { QuizReleasePayloadSchema, validateReleasePayload } from '@aery/types';
+import {
+  QuizReleasePayloadSchema,
+  validateDraftAsRelease,
+  validateReleasePayload,
+} from '@aery/types';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
+import type { Id } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
+import { ensureQuizOwnedBy } from '../users/ownership';
+import { requireAuth } from '../users/utils';
 import { zQuery } from '../utils/zod';
 
 // Public runtime query: load release payload by quiz slug
@@ -74,6 +81,73 @@ export const getRuntimeReleaseBySlug = zQuery({
       payload,
       assistantLogoUrl,
       welcomeImageUrl,
+    };
+  },
+});
+
+// Returns the minimal context required to generate runtime results for a release
+export const getResultsRuntimeContext = zQuery({
+  args: { releaseId: zid('quizReleases') },
+  handler: async (ctx: QueryCtx, args: { releaseId: Id<'quizReleases'> }) => {
+    const release = await ctx.db.get(args.releaseId);
+    if (!release) {
+      throw new Error('Release not found');
+    }
+    const quiz = await ctx.db.get(release.quizId);
+    if (!quiz) {
+      throw new Error('Quiz not found');
+    }
+    const businessProfile = await ctx.db.get(quiz.businessProfileId);
+
+    const validation = validateReleasePayload(release.payload);
+    if (!validation.ok) {
+      throw new Error('Invalid release payload');
+    }
+    const payload = QuizReleasePayloadSchema.parse(release.payload);
+
+    return {
+      resultsPrompt: payload.results.prompt,
+      quizTitle: quiz.title,
+      quizPurpose: quiz.purpose,
+      businessSummary: businessProfile?.summary ?? '',
+      questions: payload.Q,
+    };
+  },
+});
+
+// Returns the minimal context required to generate preview results for a draft
+// This requires authentication and checks quiz ownership
+export const getResultsPreviewContext = zQuery({
+  args: { quizId: zid('quizzes') },
+  handler: async (ctx: QueryCtx, args: { quizId: Id<'quizzes'> }) => {
+    const user = await requireAuth(ctx);
+    const quiz = await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
+
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    if (!draft) {
+      throw new Error('Draft not found');
+    }
+
+    const businessProfile = await ctx.db.get(quiz.businessProfileId);
+
+    // Validate draft as release to ensure it's complete enough for result generation
+    const validation = validateDraftAsRelease(draft.payload);
+    if (!validation.ok) {
+      throw new Error('Draft is not ready for result generation');
+    }
+
+    const payload = QuizReleasePayloadSchema.parse(validation.payload);
+
+    return {
+      resultsPrompt: payload.results.prompt,
+      quizTitle: quiz.title,
+      quizPurpose: quiz.purpose,
+      businessSummary: businessProfile?.summary ?? '',
+      questions: payload.Q,
     };
   },
 });
