@@ -17,7 +17,7 @@ import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import type { ChatOption } from '@aery/ui/components/chat-options';
 import { toast } from '@aery/ui/components/sonner';
-import { useAction, useQuery } from 'convex/react';
+import { useAction, useMutation, useQuery } from 'convex/react';
 import { AlertTriangle, ArrowLeft, RefreshCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
