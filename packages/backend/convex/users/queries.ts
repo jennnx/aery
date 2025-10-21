@@ -15,26 +15,6 @@ export const isOnboarded = query({
 
 export const authState = query({
   args: {},
-  returns: v.union(
-    v.null(),
-    v.object({
-      convexUserId: v.id('users'),
-      activeBusinessProfileId: v.union(v.id('businessProfiles'), v.null()),
-      activeBusinessProfile: v.union(v.any(), v.null()),
-      planTier: v.union(v.literal('launch'), v.literal('pro'), v.literal('scale'), v.null()),
-      subscriptionStatus: v.union(
-        v.literal('incomplete'),
-        v.literal('incomplete_expired'),
-        v.literal('trialing'),
-        v.literal('active'),
-        v.literal('past_due'),
-        v.literal('canceled'),
-        v.literal('unpaid'),
-        v.null()
-      ),
-      isOnboarded: v.boolean(),
-    })
-  ),
   handler: async (
     ctx
   ): Promise<{
@@ -54,9 +34,8 @@ export const authState = query({
     const activeProfile = activeProfileRaw && !activeProfileRaw.isDeleted ? activeProfileRaw : null;
     const activeProfileId = activeProfile ? activeProfile._id : null;
 
-    const planTier: PlanTier | null = (self?.planTier as PlanTier | undefined) ?? null;
-    const subscriptionStatus: SubscriptionStatus | null =
-      (self?.subscriptionStatus as SubscriptionStatus | undefined) ?? null;
+    const planTier: PlanTier | null = self?.planTier ?? null;
+    const subscriptionStatus: SubscriptionStatus | null = self?.subscriptionStatus ?? null;
     return {
       convexUserId: user.convexUserId,
       activeBusinessProfileId: activeProfileId,
@@ -71,7 +50,6 @@ export const authState = query({
 // Helper query for `requireAuth` in contexts like workflows where we don't have direct access to the convex context.
 export const me = query({
   args: {},
-  returns: v.any(),
   handler: async ctx => {
     const user = await requireAuth(ctx);
     return user;

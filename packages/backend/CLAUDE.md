@@ -187,7 +187,55 @@ export const myQuery = zQuery({
 
 As much as possible, do not use convex's `query` and functions. Use the zod-compatible `z-functions` and provide zod objects and primitives as args.
 
-**Validators:** Always include `args`. Never include `returns`.
+**Validators:** Always include `args`.
+
+**CRITICAL: Do NOT use `returns` validators** unless you have an extremely strong reason:
+
+Convex automatically infers return types from your handler's return value. Manually typing `returns` is:
+- ❌ A DRY violation (duplicates schema/types you already defined)
+- ❌ More work to maintain
+- ❌ Error-prone (can drift from actual handler return type)
+
+**Only use `returns` when:**
+1. TypeScript cannot infer the return type (e.g., circular references in handler logic)
+2. You need extra-safe runtime validation of the returned object (rare)
+
+**Examples:**
+
+```typescript
+// ✅ GOOD - Let Convex auto-infer
+export const getUser = query({
+  args: { id: v.id('users') },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.id);
+  },
+});
+
+// ❌ BAD - Manually typing the entire return schema
+export const getUser = query({
+  args: { id: v.id('users') },
+  returns: v.union(
+    v.object({
+      _id: v.id('users'),
+      name: v.string(),
+      // ... 50 more lines duplicating the schema
+    }),
+    v.null()
+  ),
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.id);
+  },
+});
+
+// ❌ EVEN WORSE - Using v.any()
+export const getUser = query({
+  args: { id: v.id('users') },
+  returns: v.any(), // Defeats the purpose of type safety!
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.id);
+  },
+});
+```
 
 **Calling Functions:**
 - Use function references from `api` (public) or `internal` (private) objects
