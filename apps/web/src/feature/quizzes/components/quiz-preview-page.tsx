@@ -178,18 +178,22 @@ export default function QuizPreviewPage() {
 
   // Result generation action
   const generateResultPreview = useAction(api.runtime.actions.generateQuizResultPreview);
+  const recordSubmission = useMutation(api.runtime.mutations.recordSubmission);
 
   // Local state for text input only
   const [inputValue, setInputValue] = useState('');
 
   // Initialize store when payload changes
   const initializedFor = useMemo(() => ({ current: null as string | null }), []);
+  const hasRecordedSubmission = useMemo(() => ({ current: false }), []);
+
   useEffect(() => {
     if (payload && initializedFor.current !== quizId) {
       initialize(payload);
       initializedFor.current = quizId;
+      hasRecordedSubmission.current = false;
     }
-  }, [payload, quizId, initialize, initializedFor]);
+  }, [payload, quizId, initialize, initializedFor, hasRecordedSubmission]);
 
   // Handle splash screen timeout
   useEffect(() => {
@@ -208,6 +212,18 @@ export default function QuizPreviewPage() {
       generateResultPreview({ quizId, answers })
         .then(result => {
           setResultCode(result.code);
+
+          // Record submission exactly once after receiving valid MDX
+          if (!hasRecordedSubmission.current && result.content) {
+            hasRecordedSubmission.current = true;
+            recordSubmission({
+              quizId,
+              answers,
+              resultMdx: result.content,
+            }).catch(error => {
+              console.error('Failed to record submission:', error);
+            });
+          }
         })
         .catch(error => {
           console.error('Failed to generate result:', error);
@@ -224,8 +240,10 @@ export default function QuizPreviewPage() {
     quizId,
     answers,
     generateResultPreview,
+    recordSubmission,
     setResultCode,
     setIsGeneratingResult,
+    hasRecordedSubmission,
   ]);
 
   useEffect(() => {
@@ -548,6 +566,7 @@ export default function QuizPreviewPage() {
             size="sm"
             onClick={() => {
               setInputValue('');
+              hasRecordedSubmission.current = false;
               reset();
             }}
           >
