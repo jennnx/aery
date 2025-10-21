@@ -454,6 +454,7 @@ export const publishDraft = zMutation({
       message: z.string().optional(),
       errors: z.array(z.string()).optional(),
       issues: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+      latestReleaseId: zid('quizReleases').optional(),
     }),
   ]),
   handler: async (ctx, args) => {
@@ -518,6 +519,7 @@ export const publishDraft = zMutation({
           ok: false as const,
           code: 'NO_CHANGES',
           message: 'Draft payload is identical to the previous release',
+          latestReleaseId: latestRelease._id,
         };
       }
     }

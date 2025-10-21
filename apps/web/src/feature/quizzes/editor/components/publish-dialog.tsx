@@ -3,7 +3,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@aery/ui/components/dialog';
@@ -11,7 +10,7 @@ import { Input } from '@aery/ui/components/input';
 import { Label } from '@aery/ui/components/label';
 import { toast } from '@aery/ui/components/sonner';
 import { Switch } from '@aery/ui/components/switch';
-import { Copy } from 'lucide-react';
+import { CheckCircle, Copy, Globe } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 
 type Props = {
@@ -36,7 +35,7 @@ export default function PublishDialog({
   const runtimeUrl = useMemo(() => {
     const base = import.meta.env?.VITE_RUNTIME_URL as string | undefined;
     const resolvedBase = base && base.length > 0 ? base : 'http://localhost:5174';
-    const s = slug ?? 'your-quiz-slug';
+    const s = slug ?? '';
     return `${resolvedBase.replace(/\/$/, '')}/q/${s}`;
   }, [slug]);
 
@@ -85,29 +84,29 @@ export default function PublishDialog({
 
           <div className="flex items-center justify-between rounded-md border p-3">
             <div>
-              <div className="text-sm font-medium">Availability</div>
-              <div className="text-muted-foreground text-xs">
-                Turn your quiz {isActive ? 'off' : 'on'} for respondents
+              <div className="text-sm font-medium">{isActive ? 'Live' : 'Unpublished'}</div>
+              <div>
+                <div className="text-muted-foreground text-xs">
+                  {isActive
+                    ? 'Your quiz is active for all to see!'
+                    : 'Turn your quiz on to the world!'}
+                </div>
               </div>
             </div>
-            <Switch
-              checked={isActive}
-              disabled={isSubmitting}
-              onCheckedChange={handleAvailabilityToggle}
-            />
+            <div className="flex justify-center items-center gap-2 ">
+              {isActive ? (
+                <CheckCircle className="h-4 w-4 text-green-500" />
+              ) : (
+                <Globe className="h-4 w-4" />
+              )}
+              <Switch
+                checked={isActive}
+                disabled={isSubmitting}
+                onCheckedChange={handleAvailabilityToggle}
+              />
+            </div>
           </div>
         </div>
-
-        <DialogFooter>
-          <div className="flex w-full items-center justify-between gap-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Close
-            </Button>
-            <Button onClick={onPublish} disabled={isSubmitting}>
-              {isActive ? 'Republish' : 'Publish'}
-            </Button>
-          </div>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

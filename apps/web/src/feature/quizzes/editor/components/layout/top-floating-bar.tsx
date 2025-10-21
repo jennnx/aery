@@ -202,12 +202,17 @@ export default function TopFloatingBar({ onPublishClick, publishDisabled, isPubl
             </Button>
             <Button
               size="sm"
+              className="border-secondary"
               onClick={onPublishClick}
               disabled={publishDisabled}
-              variant={'default'}
+              variant={'outline'}
             >
-              {isPublished ? <Check className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
-              {isPublished ? 'Published' : 'Publish'}
+              {isPublished ? (
+                <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+              {isPublished ? 'Live' : 'Publish'}
             </Button>
             <UserMenu triggerClassName="h-8 w-8" />
             <div className="h-6 w-px bg-gray-200" />

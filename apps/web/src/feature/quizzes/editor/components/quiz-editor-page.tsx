@@ -47,6 +47,7 @@ export default function QuizEditorPage() {
   const selectQuestion = useEditorStore(s => s.selectQuestion);
 
   const publishDraftMutation = useMutation(api.quizzes.mutations.publishDraft);
+  const activateReleaseMutation = useMutation(api.quizzes.mutations.activateRelease);
   const deactivateMutation = useMutation(api.quizzes.mutations.deactivateQuiz);
   const retryQuizGenerationMutation = useMutation(api.quizzes.mutations.retryQuizGeneration);
 
@@ -143,9 +144,23 @@ export default function QuizEditorPage() {
             toast.error(errs[0] ?? 'There were errors validating your quiz');
             break;
           }
-          case 'NO_CHANGES':
-            toast.info('No changes since last release');
+          case 'NO_CHANGES': {
+            // No changes since last release, but we still want to activate it
+            if (res.latestReleaseId) {
+              const activateRes = await activateReleaseMutation({
+                quizId,
+                releaseId: res.latestReleaseId,
+              });
+              if (activateRes.ok) {
+                toast.success('Quiz turned on');
+              } else {
+                toast.error(activateRes.message ?? activateRes.code ?? 'Failed to activate');
+              }
+            } else {
+              toast.info('No changes since last release');
+            }
             break;
+          }
           case 'STALE_DRAFT':
             toast.warning('Draft is stale—reload to continue');
             break;
@@ -159,7 +174,7 @@ export default function QuizEditorPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [forceSave, publishDraftMutation, quizId]);
+  }, [forceSave, publishDraftMutation, quizId, activateReleaseMutation]);
 
   const onDeactivate = useCallback(async () => {
     setSubmitting(true);
