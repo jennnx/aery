@@ -377,8 +377,9 @@ export default function QuizPreviewPage() {
 
       if (q.type === 'likert' || q.type === 'number') {
         // Use directValue if provided (from click/keyboard), otherwise use inputValue (from typing)
-        const valueToUse = directValue !== undefined ? directValue : inputValue;
-        const trimmed = valueToUse.trim();
+        const valueToUse =
+          directValue !== undefined && typeof directValue === 'string' ? directValue : inputValue;
+        const trimmed = valueToUse?.trim();
         if (trimmed.length === 0) {
           if (allowSkip) advance(q, null);
           return;

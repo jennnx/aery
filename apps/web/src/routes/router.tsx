@@ -25,7 +25,7 @@ import SuccessPage from '@/pages/success';
 import AllBlocksPage from '@/pages/test/all-blocks';
 import TestBlocksPage from '@/pages/test-blocks';
 import AuthGate from '@/routes/auth-gate';
-import OnboardingGate from '@/routes/onboarding-gate';
+import OnboardingAndPricingGate from '@/routes/onboarding-gate';
 
 const router = createBrowserRouter([
   {
@@ -51,7 +51,7 @@ const router = createBrowserRouter([
           },
           // All other routes require onboarding
           {
-            element: <OnboardingGate />,
+            element: <OnboardingAndPricingGate />,
             children: [
               {
                 element: <AppLayout />,

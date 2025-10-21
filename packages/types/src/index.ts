@@ -237,9 +237,9 @@ const LeadScoringReleaseSchema = z.discriminatedUnion('mode', [
   LeadScoringCustomBaseSchema.extend({
     prompt: z
       .string()
-      .min(10, { message: 'leads.scoring.prompt must be at least 10 characters' })
+      .min(10, { message: 'When using custom mode, prompt must be at least 10 characters' })
       .refine(value => /\S/.test(value), {
-        message: 'leads.scoring.prompt must contain non-whitespace characters',
+        message: 'When using custom mode, prompt must contain non-whitespace characters',
       }),
   }),
 ]);

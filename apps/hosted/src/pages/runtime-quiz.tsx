@@ -233,7 +233,8 @@ function InProgressSurface({
       }
       if (q.type === 'number' || q.type === 'likert') {
         // Use directValue if provided (from click/keyboard), otherwise use inputRaw (from typing)
-        const valueToUse = directValue !== undefined ? directValue : inputRaw;
+        const valueToUse =
+          directValue !== undefined && typeof directValue === 'string' ? directValue : inputRaw;
         if (valueToUse.trim() === '') {
           if (allowSkip) next();
           return;

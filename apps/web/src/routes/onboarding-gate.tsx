@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuthState } from '@/hooks/use-auth-state';
 
-export default function OnboardingGate() {
+export default function OnboardingAndPricingGate() {
   const { isOnboarded, planTier } = useAuthState();
   const location = useLocation();
 
