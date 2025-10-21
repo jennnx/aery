@@ -122,6 +122,7 @@ export const createCheckoutSession = action({
         success_url: successUrl,
         cancel_url: cancelUrl,
         subscription_data: {
+          trial_period_days: 14,
           metadata: {
             userId: me.workosUserId,
             planTier: plan,

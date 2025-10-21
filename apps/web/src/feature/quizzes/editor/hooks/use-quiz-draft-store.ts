@@ -9,6 +9,8 @@ import type {
   CoreSliceState,
 } from '@/feature/quizzes/editor/hooks/quiz-draft-core';
 import { createCoreSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-core';
+import type { LeadsSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-leads';
+import { createLeadsSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-leads';
 import type { QuestionsSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-questions';
 import { createQuestionsSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-questions';
 import type { ResultsSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-results';
@@ -18,8 +20,6 @@ import type { ThemeSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draf
 import { createThemeSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-theme';
 import type { WelcomeSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-welcome';
 import { createWelcomeSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-welcome';
-import type { LeadsSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-leads';
-import { createLeadsSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-leads';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 
 export type DraftStoreState = CoreSliceState;

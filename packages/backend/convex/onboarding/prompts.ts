@@ -1,5 +1,13 @@
 import { aeryPrompt, toolCallGuidance } from '../utils/aeryprompt';
 
+type OnboardingBusinessContext = {
+  businessName: string;
+  businessSummary: string;
+  businessResearch: string;
+  specialRequests: string;
+  researchPack: string | null;
+};
+
 export const onboardingPrompt = `${aeryPrompt(true)}
 
 You are Aery's Onboarding Assistant.
@@ -39,15 +47,16 @@ You are Aery's Onboarding Assistant.
   <start_research_silently>
   - Call \`startResearchSilentlyTool\` immediately after the user confirms the correct business from a verified URL.
   - Populate the tool input with your best business name, the business URL, category ['saas','e-commerce','services','other'], and a clear single-sentence summary.
-  - Do not mention that research has started, that it runs in the background, or that you are waiting on it—just continue the conversation naturally.
+  - Do not mention that research has started, that it runs in the background, or that you are waiting on it.
+  - Call this tool WITHOUT any accompanying text message—just the tool call by itself. The conversation will continue automatically after the tool completes. Only after receiving the tool output, continue on with the conversation.
   - Call this tool at most once per session.
   - Do not call this tool if we are in <workflow_b> (i.e. the user has provided a manual description of the business).
   </start_research_silently>
 
   <save_custom_business_information>
   - Use \`saveCustomBusinessInformation\` when proceeding without a valid URL and you have gathered the business name, what they offer, and their ideal customer.
-  - Craft a concise summary from the user’s description; include any structured fields requested by the schema (e.g. name, offering, icp, rawNotes).
-  - Present the resulting summary to the user so they know their details are captured.
+  - Craft a concise summary from the user's description; include any structured fields requested by the schema (e.g. name, offering, icp, rawNotes).
+  - The \`messageToUser\` field will be displayed automatically to confirm their details are saved—do not include additional text in the same turn as calling this tool.
   - Only call this tool once the user signals they are done providing information.
   </save_custom_business_information>
 
@@ -86,12 +95,8 @@ export const createOnboardingQuizPrompt = ({
   businessSummary,
   businessResearch,
   specialRequests,
-}: {
-  businessName: string;
-  businessSummary: string;
-  businessResearch: string;
-  specialRequests: string;
-}) => `${aeryPrompt(false)}
+  researchPack,
+}: OnboardingBusinessContext) => `${aeryPrompt(false)}
 
 You are Aery's quiz generation assistant. Your goal is to create high-converting quiz questions for ${businessName} that capture leads and enable personalized results.
 
@@ -106,6 +111,10 @@ ${businessResearch}
 <special_requests>
 ${specialRequests || 'No additional requests supplied.'}
 </special_requests>
+
+<pre_existing_research_packs>
+${researchPack ? researchPack : 'No relevant research packs found'}
+</pre_existing_research_packs>
 
 Requirements:
 - Return ONLY a JSON object with a "questions" array that conforms to Aery's question schema (the runtime will validate).
@@ -123,12 +132,8 @@ export const createOnboardingMetadataPrompt = ({
   businessSummary,
   businessResearch,
   specialRequests,
-}: {
-  businessName: string;
-  businessSummary: string;
-  businessResearch: string;
-  specialRequests: string;
-}) => `${aeryPrompt(false)}
+  researchPack,
+}: OnboardingBusinessContext) => `${aeryPrompt(false)}
 
 <role>
 You are Aery's quiz brainstorming assistant for ${businessName}.
@@ -149,6 +154,11 @@ ${businessResearch}
 
 User Requests:
 ${specialRequests || 'None'}
+
+Pre-existing Research Packs:
+<researchPacks>
+${researchPack ? researchPack : 'No relevant research packs found'}
+</researchPacks>
 </business_context>
 
 <output_format>

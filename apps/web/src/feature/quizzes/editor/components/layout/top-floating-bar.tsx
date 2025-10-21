@@ -10,7 +10,7 @@ import {
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
 import { useMutation, useQuery } from 'convex/react';
-import { ArrowLeft, Check, ChevronRight, Eye, Upload, Wand2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Eye, Upload, Wand2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useState } from 'react';
 import { Link, useNavigate } from 'react-router';

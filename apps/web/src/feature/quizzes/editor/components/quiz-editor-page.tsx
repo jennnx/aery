@@ -205,7 +205,7 @@ export default function QuizEditorPage() {
   // Block navigation when there are unsaved changes
   useBeforeUnload(
     useCallback(
-      (event) => {
+      event => {
         if (dirty) {
           event.preventDefault();
           event.returnValue = ''; // Required to show browser's native confirmation dialog
