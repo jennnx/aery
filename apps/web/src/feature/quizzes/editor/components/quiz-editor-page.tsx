@@ -3,7 +3,7 @@ import { Button } from '@aery/ui/components/button';
 import { toast } from '@aery/ui/components/sonner';
 import { useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, unstable_usePrompt, useBeforeUnload } from 'react-router';
 import CreationSplash from '@/feature/quizzes/components/creation-splash';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useHydrateDraft } from '@/feature/quizzes/editor/hooks/use-hydrate-draft';
@@ -40,6 +40,7 @@ export default function QuizEditorPage() {
   const status = useQuizDraftStore(s => s.status);
   const forceSave = useQuizDraftStore(s => s.forceSave);
   const draft = useQuizDraftStore(s => s.draft);
+  const dirty = useQuizDraftStore(s => s.dirty);
   const questions = useMemo(() => draft?.Q ?? [], [draft]);
   const selectedId = useEditorStore(s => s.selectedQuestionId);
   const selectedWelcome = useEditorStore(s => s.selectedWelcome);
@@ -185,6 +186,26 @@ export default function QuizEditorPage() {
     else if (selectedId && !questions.some(q => q.id === selectedId) && firstId)
       selectQuestion(firstId);
   }, [questions, selectedId, selectQuestion, selectedWelcome]);
+
+  // Block navigation when there are unsaved changes
+  useBeforeUnload(
+    useCallback(
+      (event) => {
+        if (dirty) {
+          event.preventDefault();
+          event.returnValue = ''; // Required to show browser's native confirmation dialog
+        }
+      },
+      [dirty]
+    )
+  );
+
+  // Block in-app navigation with native browser confirm dialog
+  unstable_usePrompt({
+    message: 'You have unsaved changes. Are you sure you want to leave?',
+    when: ({ currentLocation, nextLocation }) =>
+      dirty && currentLocation.pathname !== nextLocation.pathname,
+  });
 
   if (gate) return gate;
 
