@@ -1,6 +1,6 @@
 import { findFontByStack, SUPPORTED_FONTS } from '@aery/quiz-ui';
 import type { QuizDraftPayload } from '@aery/types';
-import { SPACE_MAX, SPACE_MIN } from '@aery/types';
+import { createDefaultConfig, SPACE_MAX, SPACE_MIN } from '@aery/types';
 import {
   Field,
   FieldContent,
@@ -93,7 +93,7 @@ export default function DesignControls() {
                 const currentDraft = useQuizDraftStore.getState().draft;
                 const draftTheme = currentDraft?.C?.theme ?? theme;
                 const nextC: QuizDraftPayload['C'] = {
-                  ...(currentDraft?.C ?? { theme: draftTheme, assistantLogo: { type: 'sparkle' } }),
+                  ...(currentDraft?.C ?? createDefaultConfig()),
                   theme: draftTheme,
                   showProgress: checked,
                 };
@@ -137,7 +137,7 @@ export default function DesignControls() {
                 const currentDraft = useQuizDraftStore.getState().draft;
                 const draftTheme = currentDraft?.C?.theme ?? theme;
                 const nextC: QuizDraftPayload['C'] = {
-                  ...(currentDraft?.C ?? { theme: draftTheme, assistantLogo: { type: 'sparkle' } }),
+                  ...(currentDraft?.C ?? createDefaultConfig()),
                   theme: draftTheme,
                   displayAeryLogo: checked,
                 };

@@ -213,6 +213,39 @@ export const WelcomeScreenReleaseSchema = WelcomeScreenBaseSchema;
 
 export const DEFAULT_WELCOME_SCREEN: z.infer<typeof WelcomeScreenBaseSchema> =
   createDefaultWelcomeScreen();
+
+// ----------------------------------------------------------------------------
+// Lead scoring
+// ----------------------------------------------------------------------------
+
+const LeadScoringSmartBaseSchema = z.object({
+  mode: z.literal('smart'),
+});
+
+const LeadScoringCustomBaseSchema = z.object({
+  mode: z.literal('custom'),
+  prompt: z.string(),
+});
+
+const LeadScoringDraftSchema = z.discriminatedUnion('mode', [
+  LeadScoringSmartBaseSchema,
+  LeadScoringCustomBaseSchema,
+]);
+
+const LeadScoringReleaseSchema = z.discriminatedUnion('mode', [
+  LeadScoringSmartBaseSchema,
+  LeadScoringCustomBaseSchema.extend({
+    prompt: z
+      .string()
+      .min(10, { message: 'leads.scoring.prompt must be at least 10 characters' })
+      .refine(value => /\S/.test(value), {
+        message: 'leads.scoring.prompt must contain non-whitespace characters',
+      }),
+  }),
+]);
+
+export type LeadScoringConfig = z.infer<typeof LeadScoringReleaseSchema>;
+
 // ----------------------------------------------------------------------------
 // Complete config schema
 // ----------------------------------------------------------------------------
@@ -223,12 +256,21 @@ export const BaseConfigSchema = z.object({
   showProgress: z.boolean(),
   displayAeryLogo: z.boolean(),
   theme: QuizThemeSchema,
+  leads: z.object({
+    scoring: LeadScoringReleaseSchema,
+  }),
 });
 
 export const DraftConfigSchema = BaseConfigSchema.partial().extend({
   theme: QuizThemeSchema,
   assistantLogo: AssistantLogoDraftSchema.optional().default({ type: 'sparkle' }),
   welcome: WelcomeScreenDraftSchema.optional(),
+  leads: z
+    .object({
+      scoring: LeadScoringDraftSchema,
+    })
+    .optional()
+    .default({ scoring: { mode: 'smart' } }),
 });
 
 export const ReleaseConfigSchema = BaseConfigSchema;
@@ -488,10 +530,12 @@ export {
 } from './constants';
 export {
   DEFAULT_ASSISTANT_LOGO,
+  DEFAULT_LEAD_SCORING,
   DEFAULT_QUIZ_THEME,
   DEFAULT_RESULTS_PROMPT,
 } from './defaults';
 export {
+  createDefaultConfig,
   createDefaultQuizDraft,
   createDefaultResultsDraft,
   createDefaultWelcomeScreen,

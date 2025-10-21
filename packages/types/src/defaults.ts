@@ -44,6 +44,10 @@ export const DEFAULT_ASSISTANT_LOGO = {
   type: 'sparkle',
 } as const;
 
+export const DEFAULT_LEAD_SCORING = {
+  mode: 'smart',
+} as const;
+
 export const DEFAULT_QUIZ_THEME = {
   primaryColor: '#4F46E5',
   primaryForegroundColor: '#FFFFFF',

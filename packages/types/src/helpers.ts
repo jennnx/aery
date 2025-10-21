@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import type { QuizDraftPayload, ResultsImage, ResultsLink } from '.';
 import { HEX_COLOR_REGEX } from './constants';
-import { DEFAULT_QUIZ_THEME, DEFAULT_RESULTS_PROMPT } from './defaults';
+import { DEFAULT_LEAD_SCORING, DEFAULT_QUIZ_THEME, DEFAULT_RESULTS_PROMPT } from './defaults';
 
 export const hex = (label: string) =>
   z.string().regex(HEX_COLOR_REGEX, `${label} must be a hex color`);
@@ -42,17 +42,26 @@ export const createDefaultWelcomeScreen = () => ({
 });
 
 /**
+ * Create a minimal default config object.
+ * Use this instead of manually constructing C objects to ensure all required fields are present.
+ */
+export const createDefaultConfig = (): QuizDraftPayload['C'] => ({
+  theme: { ...DEFAULT_QUIZ_THEME },
+  showProgress: true,
+  displayAeryLogo: true,
+  assistantLogo: { type: 'sparkle' },
+  welcome: { enabled: true },
+  leads: {
+    scoring: { ...DEFAULT_LEAD_SCORING },
+  },
+});
+
+/**
  * Create a minimal QuizDraftPayload with default values.
  * Useful for tests and initialization of new quizzes.
  */
 export const createDefaultQuizDraft: () => QuizDraftPayload = () => ({
   Q: [],
-  C: {
-    theme: { ...DEFAULT_QUIZ_THEME },
-    showProgress: true,
-    displayAeryLogo: true,
-    assistantLogo: { type: 'sparkle' },
-    welcome: { enabled: true },
-  },
+  C: createDefaultConfig(),
   results: createDefaultResultsDraft(),
 });

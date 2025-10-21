@@ -1,7 +1,7 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import type { AssistantLogo, AssistantLogoType, QuizDraftPayload, QuizTheme } from '@aery/types';
-import { AssistantLogoDraftSchema, DEFAULT_QUIZ_THEME } from '@aery/types';
+import { AssistantLogoDraftSchema, createDefaultConfig, DEFAULT_QUIZ_THEME } from '@aery/types';
 import { Field, FieldDescription, FieldLabel } from '@aery/ui/components/field';
 import { ImageUploader } from '@aery/ui/components/image-uploader';
 import { Input } from '@aery/ui/components/input';
@@ -61,7 +61,7 @@ export function AssistantLogoControls() {
       const parsed = AssistantLogoDraftSchema.parse(nextAssistantLogo);
 
       const nextC: QuizDraftPayload['C'] = {
-        ...(draft?.C ?? { theme }),
+        ...(draft?.C ?? createDefaultConfig()),
         theme,
         assistantLogo: parsed,
       };
