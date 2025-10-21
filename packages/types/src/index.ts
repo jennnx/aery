@@ -28,13 +28,51 @@ export const UserTemplateSchema = createUserTemplateSchema(allowedPromptTokensBa
 // RESULTS (R) - Generated personalized quiz results
 // ============================================================================
 
+// ----------------------------------------------------------------------------
+// Results link schema
+// ----------------------------------------------------------------------------
+
+const ResultsLinkBaseSchema = z.object({
+  id: z.string(),
+  description: z.string(),
+  url: z.string(),
+});
+
+// ----------------------------------------------------------------------------
+// Results image schema
+// ----------------------------------------------------------------------------
+
+const ResultsImageBaseSchema = z.object({
+  storageId: zid('_storage'),
+  description: z.string(),
+});
+
+// ----------------------------------------------------------------------------
+// Results schemas
+// ----------------------------------------------------------------------------
+
 const ResultsBaseSchema = z.object({
   prompt: z.string().max(RESULT_PROMPT_MAX_LENGTH),
   summary: z.string().optional(),
   hashForSummary: z.string().optional(),
+  customInstructions: z.string(),
+  links: z.array(ResultsLinkBaseSchema),
+  images: z.array(ResultsImageBaseSchema),
 });
 
-export const ResultsDraftSchema = ResultsBaseSchema.partial();
+export const ResultsDraftSchema = ResultsBaseSchema.omit({
+  prompt: true,
+  customInstructions: true,
+  links: true,
+  images: true,
+})
+  .partial()
+  .extend({
+    prompt: z.string().max(RESULT_PROMPT_MAX_LENGTH),
+    customInstructions: z.string().default(''),
+    links: z.array(ResultsLinkBaseSchema).default([]),
+    images: z.array(ResultsImageBaseSchema).default([]),
+  });
 export type ResultsDraft = z.infer<typeof ResultsDraftSchema>;
 
 export const ResultsReleaseSchema = ResultsBaseSchema.extend({
@@ -45,9 +83,52 @@ export const ResultsReleaseSchema = ResultsBaseSchema.extend({
     .refine(value => /\S/.test(value), {
       message: 'results.prompt must contain at least one non-whitespace character',
     }),
+}).superRefine((val, ctx) => {
+  // Validate that each link has non-empty description and valid URL
+  val.links.forEach((link, index) => {
+    if (!link.description || !/\S/.test(link.description)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['links', index, 'description'],
+        message:
+          'link description is required and must contain at least one non-whitespace character',
+      });
+    }
+    if (!link.url || !/\S/.test(link.url)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['links', index, 'url'],
+        message: 'link url is required and must contain at least one non-whitespace character',
+      });
+    }
+    // Validate URL format
+    try {
+      new URL(link.url);
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['links', index, 'url'],
+        message: 'link url must be a valid URL',
+      });
+    }
+  });
+
+  // Validate that each image has non-empty description
+  val.images.forEach((image, index) => {
+    if (!image.description || !/\S/.test(image.description)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['images', index, 'description'],
+        message:
+          'image description is required and must contain at least one non-whitespace character',
+      });
+    }
+  });
 });
 
 export type ResultsRelease = z.infer<typeof ResultsReleaseSchema>;
+export type ResultsLink = z.infer<typeof ResultsLinkBaseSchema>;
+export type ResultsImage = z.infer<typeof ResultsImageBaseSchema>;
 
 // ============================================================================
 // CONFIG (C) - Quiz presentation and settings

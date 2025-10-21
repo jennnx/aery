@@ -1,31 +1,36 @@
+import type { Id } from '@aery/backend/_generated/dataModel';
 import { Button } from '@aery/ui/components/button';
 import { Field, FieldDescription, FieldLabel } from '@aery/ui/components/field';
 import { Input } from '@aery/ui/components/input';
 import { Textarea } from '@aery/ui/components/textarea';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 import { CanvasSection } from '../ui/canvas-section';
-
-interface Link {
-  id: string;
-  description: string;
-  url: string;
-}
+import { ImagesDialog } from './images-dialog';
 
 export default function ResultsSettings() {
-  const [customInstructions, setCustomInstructions] = useState('');
-  const [links, setLinks] = useState<Link[]>([]);
+  const customInstructions = useQuizDraftStore(s => s.draft?.results?.customInstructions ?? '');
+  const links = useQuizDraftStore(s => s.draft?.results?.links ?? []);
+  const images = useQuizDraftStore(s => s.draft?.results?.images ?? []);
+  const setCustomInstructions = useQuizDraftStore(s => s.setCustomInstructions);
+  const addLinkAction = useQuizDraftStore(s => s.addLink);
+  const updateLinkAction = useQuizDraftStore(s => s.updateLink);
+  const removeLinkAction = useQuizDraftStore(s => s.removeLink);
+
+  const [isImagesDialogOpen, setIsImagesDialogOpen] = useState(false);
 
   const addLink = () => {
-    setLinks([...links, { id: crypto.randomUUID(), description: '', url: '' }]);
+    addLinkAction({ id: crypto.randomUUID(), description: '', url: '' });
   };
 
   const removeLink = (id: string) => {
-    setLinks(links.filter(link => link.id !== id));
+    removeLinkAction(id);
   };
 
   const updateLink = (id: string, field: 'description' | 'url', value: string) => {
-    setLinks(links.map(link => (link.id === id ? { ...link, [field]: value } : link)));
+    updateLinkAction(id, field, value);
   };
 
   return (
@@ -96,11 +101,82 @@ export default function ResultsSettings() {
           <FieldDescription>
             The LLM may include these images in results as it sees fit, or per your instructions
           </FieldDescription>
-          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/50 px-4 py-8 text-center">
-            <p className="text-sm text-slate-500">Coming soon</p>
-          </div>
+
+          <ImagesInput images={images} onManage={() => setIsImagesDialogOpen(true)} />
         </Field>
       </div>
+
+      <ImagesDialog open={isImagesDialogOpen} onOpenChange={setIsImagesDialogOpen} />
     </CanvasSection>
+  );
+}
+
+function ImagesInput({
+  images,
+  onManage,
+}: {
+  images: Array<{ storageId: Id<'_storage'>; description: string }>;
+  onManage: () => void;
+}) {
+  const imageCount = images.length;
+
+  // Case 1: No images - show "Add Images" button
+  if (imageCount === 0) {
+    return (
+      <Button variant="outline" size="sm" onClick={onManage} className="gap-1.5 max-w-fit">
+        <Plus className="h-3.5 w-3.5" />
+        <span>Add Images</span>
+      </Button>
+    );
+  }
+
+  // Case 2: 1-3 images - show images horizontally
+  if (imageCount <= 3) {
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex gap-2">
+          {images.slice(0, 3).map(image => (
+            <ImagePreview key={image.storageId} storageId={image.storageId} />
+          ))}
+        </div>
+        <Button variant="outline" size="sm" onClick={onManage}>
+          Manage Images
+        </Button>
+      </div>
+    );
+  }
+
+  // Case 3: 4+ images - show first 3 and "+X more"
+  const remainingCount = imageCount - 3;
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex gap-2">
+        {images.slice(0, 3).map(image => (
+          <ImagePreview key={image.storageId} storageId={image.storageId} />
+        ))}
+        <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+          +{remainingCount} more
+        </div>
+      </div>
+      <Button variant="outline" size="sm" onClick={onManage}>
+        Manage Images
+      </Button>
+    </div>
+  );
+}
+
+function ImagePreview({ storageId }: { storageId: Id<'_storage'> }) {
+  const url = useStorageUrl(storageId);
+
+  return (
+    <div className="h-16 w-16 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+      {url ? (
+        <img src={url} alt="" className="h-full w-full object-cover" />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center">
+          <span className="text-[10px] text-slate-400">Loading</span>
+        </div>
+      )}
+    </div>
   );
 }

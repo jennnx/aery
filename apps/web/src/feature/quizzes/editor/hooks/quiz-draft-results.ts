@@ -1,7 +1,9 @@
+import type { Id } from '@aery/backend/_generated/dataModel';
 import {
   createDefaultResultsDraft,
   DEFAULT_RESULTS_PROMPT,
   RESULT_PROMPT_MAX_LENGTH,
+  type ResultsLink,
 } from '@aery/types';
 import type { SliceSet, SliceStoreBase } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
@@ -10,6 +12,13 @@ export type ResultsSliceActions = {
   setResultsPrompt: (prompt: string) => void;
   resetResultsPrompt: () => void;
   setResultsSummary: (summary: string, hash: string) => void;
+  setCustomInstructions: (value: string) => void;
+  addLink: (link: ResultsLink) => void;
+  updateLink: (id: string, field: 'description' | 'url', value: string) => void;
+  removeLink: (id: string) => void;
+  addImage: (storageId: Id<'_storage'>, description: string) => void;
+  updateImage: (storageId: Id<'_storage'>, description: string) => void;
+  removeImage: (storageId: Id<'_storage'>) => void;
 };
 
 const normalizePrompt = (value: string): string => {
@@ -19,12 +28,29 @@ const normalizePrompt = (value: string): string => {
   return coerced.slice(0, RESULT_PROMPT_MAX_LENGTH);
 };
 
+const getResultsBase = (
+  results: ReturnType<typeof createDefaultResultsDraft> | undefined
+): ReturnType<typeof createDefaultResultsDraft> => {
+  const defaults = createDefaultResultsDraft();
+  if (!results) return defaults;
+
+  // Merge, but ensure required fields from defaults are preserved
+  return {
+    prompt: results.prompt ?? defaults.prompt,
+    customInstructions: results.customInstructions ?? defaults.customInstructions,
+    links: results.links ?? defaults.links,
+    images: results.images ?? defaults.images,
+    summary: results.summary,
+    hashForSummary: results.hashForSummary,
+  };
+};
+
 export const createResultsSlice = <TState extends SliceStoreBase>(
   set: SliceSet<TState>
 ): ResultsSliceActions => ({
   setResultsPrompt: prompt => {
     mutateDraft(set, (_state, draft) => {
-      const base = draft.results ?? createDefaultResultsDraft();
+      const base = getResultsBase(draft.results);
       const normalized = normalizePrompt(prompt);
       draft.results = {
         ...base,
@@ -39,11 +65,76 @@ export const createResultsSlice = <TState extends SliceStoreBase>(
   },
   setResultsSummary: (summary, hash) => {
     mutateDraft(set, (_state, draft) => {
-      const base = draft.results ?? createDefaultResultsDraft();
+      const base = getResultsBase(draft.results);
       draft.results = {
         ...base,
         summary,
         hashForSummary: hash,
+      };
+    });
+  },
+  setCustomInstructions: value => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        customInstructions: value,
+      };
+    });
+  },
+  addLink: link => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        links: [...base.links, link],
+      };
+    });
+  },
+  updateLink: (id, field, value) => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        links: base.links.map(link => (link.id === id ? { ...link, [field]: value } : link)),
+      };
+    });
+  },
+  removeLink: id => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        links: base.links.filter(link => link.id !== id),
+      };
+    });
+  },
+  addImage: (storageId, description) => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        images: [...base.images, { storageId, description }],
+      };
+    });
+  },
+  updateImage: (storageId, description) => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        images: base.images.map(img =>
+          img.storageId === storageId ? { ...img, description } : img
+        ),
+      };
+    });
+  },
+  removeImage: storageId => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        images: base.images.filter(img => img.storageId !== storageId),
       };
     });
   },

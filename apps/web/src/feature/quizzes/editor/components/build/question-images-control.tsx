@@ -11,6 +11,7 @@ import { useAction, useMutation } from 'convex/react';
 import * as React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import type { FileRejection } from 'react-dropzone';
+import { z } from 'zod';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { ImageCropDialog } from '../ui/image-crop-dialog';
@@ -201,12 +202,12 @@ export function QuestionMediaManager({ question }: { question: QuestionDraft }) 
       if (!res.ok) {
         throw new Error(`Upload failed (${res.status})`);
       }
-      const json = (await res.json()) as { storageId?: string };
-      const storageId = json.storageId as Id<'_storage'> | undefined;
-      if (!storageId) {
-        throw new Error('Upload succeeded but no storageId returned');
+      const json = await res.json();
+      const parsed = z.object({ storageId: z.string() }).safeParse(json);
+      if (!parsed.success) {
+        throw new Error('Upload succeeded but response format is invalid');
       }
-      return storageId;
+      return parsed.data.storageId as Id<'_storage'>;
     },
     [generateUploadUrl]
   );

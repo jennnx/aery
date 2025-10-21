@@ -3,7 +3,7 @@
  */
 
 import { z } from 'zod';
-import type { QuizDraftPayload } from '.';
+import type { QuizDraftPayload, ResultsImage, ResultsLink } from '.';
 import { HEX_COLOR_REGEX } from './constants';
 import { DEFAULT_QUIZ_THEME, DEFAULT_RESULTS_PROMPT } from './defaults';
 
@@ -19,8 +19,18 @@ export const createUserTemplateSchema = (allowed: ReadonlyArray<string>) =>
       return matches.every(m => (allowed as ReadonlyArray<string>).includes(m));
     }, 'Unsupported placeholder detected in userTemplate');
 
-export const createDefaultResultsDraft = () => ({
+export const createDefaultResultsDraft = (): {
+  prompt: string;
+  summary?: string;
+  hashForSummary?: string;
+  customInstructions: string;
+  links: ResultsLink[];
+  images: ResultsImage[];
+} => ({
   prompt: DEFAULT_RESULTS_PROMPT,
+  customInstructions: '',
+  links: [],
+  images: [],
 });
 
 export const createDefaultWelcomeScreen = () => ({
