@@ -11,7 +11,7 @@ import { isQuestionSkippable, NumberInputSchema, validateAnswerForQuestion } fro
 import type { ChatOption } from '@aery/ui/components/chat-options';
 import { ChatThinking } from '@aery/ui/components/chat-thinking';
 import { rewriteStorageUrlForCdn } from '@aery/ui/lib/image-processing';
-import { useAction, useQuery } from 'convex/react';
+import { useAction, useMutation, useQuery } from 'convex/react';
 import * as React from 'react';
 import { useParams } from 'react-router';
 import { getCurrentQuestion, useQuizRuntimeStore } from '@/state/use-quiz-runtime';
@@ -331,13 +331,17 @@ export default function RuntimeQuiz() {
 
   // Result generation action
   const generateResult = useAction(api.runtime.actions.generateQuizResult);
+  const recordSubmission = useMutation(api.runtime.mutations.recordSubmission);
 
   const releaseId = data?.releaseId;
   const initializedFor = React.useRef<string | null>(null);
+  const hasRecordedSubmission = React.useRef(false);
+
   React.useEffect(() => {
     if (releaseId && payload && initializedFor.current !== releaseId) {
       initialize(payload);
       initializedFor.current = releaseId;
+      hasRecordedSubmission.current = false;
     }
   }, [releaseId, payload, initialize]);
 
@@ -358,6 +362,18 @@ export default function RuntimeQuiz() {
       generateResult({ releaseId, answers })
         .then(result => {
           setResultCode(result.code);
+
+          // Record submission exactly once after receiving valid MDX
+          if (!hasRecordedSubmission.current && result.content) {
+            hasRecordedSubmission.current = true;
+            recordSubmission({
+              releaseId,
+              answers,
+              resultMdx: result.content,
+            }).catch(error => {
+              console.error('Failed to record submission:', error);
+            });
+          }
         })
         .catch(error => {
           console.error('Failed to generate result:', error);
@@ -373,6 +389,7 @@ export default function RuntimeQuiz() {
     releaseId,
     answers,
     generateResult,
+    recordSubmission,
     setResultCode,
     setIsGeneratingResult,
   ]);

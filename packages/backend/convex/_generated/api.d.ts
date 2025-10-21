@@ -63,6 +63,7 @@ import type * as researchPacks_actions from "../researchPacks/actions.js";
 import type * as researchPacks_mutations from "../researchPacks/mutations.js";
 import type * as researchPacks_queries from "../researchPacks/queries.js";
 import type * as runtime_actions from "../runtime/actions.js";
+import type * as runtime_mutations from "../runtime/mutations.js";
 import type * as runtime_prompts from "../runtime/prompts.js";
 import type * as runtime_queries from "../runtime/queries.js";
 import type * as test_fixtures from "../test_fixtures.js";
@@ -150,6 +151,7 @@ declare const fullApi: ApiFromModules<{
   "researchPacks/mutations": typeof researchPacks_mutations;
   "researchPacks/queries": typeof researchPacks_queries;
   "runtime/actions": typeof runtime_actions;
+  "runtime/mutations": typeof runtime_mutations;
   "runtime/prompts": typeof runtime_prompts;
   "runtime/queries": typeof runtime_queries;
   test_fixtures: typeof test_fixtures;
