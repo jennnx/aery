@@ -3,10 +3,12 @@
  * Extracted from actions.ts to improve single responsibility and testability.
  */
 
+import { createExaClient } from '@aery/ai';
 import type { QuestionDraft } from '@aery/types';
 import {
   LLMQuestionSchema,
   RESULT_PROMPT_MAX_LENGTH,
+  type ResultsLink,
   WelcomeScreenBaseSchema,
   WelcomeScreenReleaseSchema,
 } from '@aery/types';
@@ -156,7 +158,7 @@ const llmWelcomeSchema = z.object({
     title: true,
     subtitle: true,
   }),
-  imageSearchTerm: z.string().trim().min(1).max(60),
+  imageSearchTerm: z.string().trim().min(1).max(100),
 });
 
 /**
@@ -293,4 +295,25 @@ export async function addPexelsImageToWelcome(
       url: imageUrl,
     },
   };
+}
+
+// ============================================================================
+// Pre-populate Links array
+// ============================================================================
+export async function generateLinksArray(urlOrName: string): Promise<ResultsLink[]> {
+  const exa = createExaClient(env.EXA_API_KEY);
+  const { results } = await exa.searchAndContents(urlOrName, {
+    type: 'auto',
+    numResults: 10,
+    summary: {
+      query:
+        'Return a very brief 1-2 sentence summary of *what* the page is about, not the *contents* of the page.',
+    },
+  });
+
+  return results.map(result => ({
+    id: crypto.randomUUID(),
+    url: result.url,
+    description: `${result.title}\n\n${result.summary}`,
+  }));
 }

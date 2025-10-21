@@ -17,10 +17,9 @@ export const ProsCons = ({ title, children }: React.PropsWithChildren<ProsConsPr
 
   return (
     <div
-      className="my-8 rounded-xl border p-6 shadow-sm"
+      className="my-8 rounded-xl border p-6 shadow-sm bg-background"
       style={{
         borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
-        background: 'color-mix(in oklab, var(--background) 98%, black 2%)',
       }}
     >
       {title && <h3 className="text-lg font-semibold mb-5">{title}</h3>}

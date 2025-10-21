@@ -12,10 +12,9 @@ export type MetricsProps = z.input<typeof MetricsProps>;
 export const Metrics = ({ title, children }: React.PropsWithChildren<MetricsProps>) => {
   return (
     <div
-      className="my-6 rounded-lg border p-5"
+      className="my-6 rounded-lg border p-5 bg-background"
       style={{
         borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
-        background: 'color-mix(in oklab, var(--background) 98%, black 2%)',
       }}
     >
       {title && <h3 className="text-base font-semibold mb-4">{title}</h3>}

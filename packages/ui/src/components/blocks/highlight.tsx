@@ -34,11 +34,10 @@ export const Highlight = ({
 
   return (
     <div
-      className="my-6 rounded-lg border p-4 pt-0 border-l-4"
+      className="my-8 rounded-lg border p-4 pt-0 border-l-4 bg-background"
       style={{
         borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
         borderLeftColor: borderColorByVariant[variant],
-        background: 'color-mix(in oklab, var(--background) 98%, black 2%)',
       }}
     >
       <div className="flex items-center justify-between gap-3 mb-2">

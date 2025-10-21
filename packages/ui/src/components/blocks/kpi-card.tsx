@@ -15,11 +15,10 @@ export type KpiProps = z.input<typeof KpiProps>;
 export const Kpi = ({ label, value, delta, hint }: KpiProps) => {
   return (
     <div
-      className="rounded-md ring-1 p-4"
+      className="rounded-md ring-1 p-4 bg-background"
       style={
         {
           borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
-          background: 'color-mix(in oklab, var(--background) 98%, black 2%)',
           '--tw-ring-color': 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
         } as React.CSSProperties
       }

@@ -1,15 +1,16 @@
 import { RESULT_PROMPT_MAX_LENGTH } from '@aery/types';
 import { generateObject, generateText } from 'ai';
-import { v } from 'convex/values';
+
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { api, internal } from '../_generated/api';
-import { action } from '../_generated/server';
+
 import { ai } from '../lib/ai';
 import { zAction } from '../utils/zod';
 import { computeHash } from './editor/lib';
 import {
   addPexelsImageToWelcome,
+  generateLinksArray,
   generateQuestionsFromPrompt,
   generateResultsPrompt,
   generateWelcomeScreen,
@@ -18,16 +19,16 @@ import {
 import { buildResultsAuthorPrompt } from './prompts';
 import { buildResultsSummaryPrompt } from './prompts/results_summary';
 
-export const generateQuiz = action({
+export const generateQuiz = zAction({
   args: {
-    userId: v.string(),
-    businessProfileId: v.id('businessProfiles'),
-    quizId: v.id('quizzes'),
-    prompt: v.string(),
-    title: v.string(),
-    purpose: v.string(),
+    userId: z.string(),
+    businessProfileId: zid('businessProfiles'),
+    quizId: zid('quizzes'),
+    prompt: z.string(),
+    title: z.string(),
+    purpose: z.string(),
   },
-  returns: v.null(),
+  returns: z.null(),
   handler: async (ctx, args) => {
     // Fetch and validate business profile
     const rawProfile = await ctx.runQuery(
@@ -41,7 +42,7 @@ export const generateQuiz = action({
     const profile = validateBusinessProfile(rawProfile);
 
     // Generate all quiz components in parallel
-    const [questions, welcomeResult, resultsPrompt] = await Promise.all([
+    const [questions, welcomeResult, resultsPrompt, links] = await Promise.all([
       generateQuestionsFromPrompt(args.prompt),
       generateWelcomeScreen({
         title: args.title,
@@ -53,6 +54,7 @@ export const generateQuiz = action({
         purpose: args.purpose,
         businessResearch: profile.research,
       }),
+      generateLinksArray(rawProfile.websiteUrl ?? `${rawProfile.name} - ${profile.summary}`),
     ]);
 
     // Add Pexels image to welcome screen if needed
@@ -68,6 +70,7 @@ export const generateQuiz = action({
       questions,
       welcome,
       resultsPrompt,
+      links,
     });
 
     return null;

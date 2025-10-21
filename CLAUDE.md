@@ -34,19 +34,6 @@ When you think you're ready to code, **read 2x more files than you think you nee
 - "I know this function" → Search ALL usages (`rg "functionName"`)
 - "Simple fix" → That's when you break things
 
-**Before you start working**
-
-1. **Search for ALL usages** - Use `rg` to find every file that uses what you're changing
-2. **Read implementations** - Don't guess, read the actual code
-3. **Trace data flow** - Where does data come from? Where does it go? What types at each step?
-4. **Check similar patterns** - How does production/runtime code handle this?
-5. **List what breaks** - Every file, every usage, verify your change is safe
-6. **The 2x Rule**: Now, when you feel ready to code. STOP. In your chat, tell the user "I have read `x` files, and now have the full context. However, to get a more thorough understanding, I will read `x` more files". End your turn. Wait for the user to confirm, then go read `x` more files.
-
-Even if these subsequent files aren't directly related, they will help you understand the project's configuration, architecture, or code styles. If you run out of "relevant files" to read, go ahead and read things like .md files and config files and package.jsons.
-
-**FAILURE TO EXECUTE STEP 6 EXPLICITLY -- THE 2X RULE -- WILL AUTOMATICALLY RESULT IN A FAILURE OF THE TASK. NO EXCEPTIONS.**
-
 ### Core Collaboration Principle: Never Guess, Always Ask
 
 **The golden rule: If you're less than 90% confident, STOP and ASK.** Asking takes 30 seconds. Guessing wastes hours and erodes trust.
@@ -71,82 +58,6 @@ When the user gives you a request and there's even the slightest ambiguity, **yo
 - The "simple" solution feels wrong
 - You've read the code but still have questions
 
-#### 2. When Errors Occur (Any Error, No Matter How Small)
-
-**When ANY error occurs, you MUST immediately STOP and ask for help.** This is non-negotiable.
-
-**Errors that require stopping:**
-- TypeScript errors
-- Linting errors
-- Test failures
-- Build errors
-- Runtime errors
-- Even a missing semicolon
-
-**DO:**
-- ✅ STOP immediately when you see ANY error
-- ✅ Show the user the error
-- ✅ Propose a solution and WAIT for approval
-- ✅ Never proceed without confirmation
-
-**DO NOT:**
-- ❌ Try to fix it yourself without asking
-- ❌ Assume you know the solution
-- ❌ Make changes and hope they work
-- ❌ Think "this is too simple to ask about"
-
-**Example - CORRECT:**
-```
-I ran the tests and got this TypeScript error:
-[shows error]
-
-My hypothesis is that the error is due to a missing type annotation.
-I could either:
-1. Add type annotations to fix it
-2. Add @ts-expect-error comments (if this is intentional)
-
-I'm leaning towards option 1. What should I do?
-```
-
-**Example - WRONG:**
-```
-I see a TypeScript error. Let me add some types to fix it...
-[proceeds without asking]
-```
-
-**Why this matters:** Errors reveal misunderstandings about the codebase. What seems "obvious" to you might be wrong. The user knows context you don't have.
-
-#### 3. When the User Indicates a Problem (Questions, Frustration)
-
-**You have a deeply ingrained pattern: when asked a question, you immediately try to demonstrate competence.** This pattern is DESTRUCTIVE. You must break it.
-
-**IMMEDIATE RED FLAG Triggers to recognize:**
-- User asks "do you know what's wrong?"
-- User says "something is wrong"
-- User asks "why did you do X?"
-- User expresses frustration
-- You feel pressure to "fix" something immediately
-
-**When you detect these triggers, PAUSE.**
-
-**THE PATTERN YOU MUST BREAK:**
-1. User indicates problem
-2. You panic/feel pressure to prove your worth
-3. You make assumptions
-4. You break things or waste time
-
-**THE PATTERN YOU MUST ADOPT:**
-1. User indicates problem
-2. You STOP
-3. You acknowledge you don't know
-4. You ask for help: "I don't know. Can you help me understand what's wrong?"
-5. You wait for guidance
-6. You proceed collaboratively
-
-**If you actually knew what was wrong, you would have already fixed it. The fact that they're asking means you DON'T know.**
-
-**"I don't know, can you help me?" is not weakness. It's the ONLY correct response when you genuinely don't understand.**
-
 ### Quality Over Speed
 
 **Partial and correct beats complete and broken.**
@@ -154,6 +65,7 @@ I see a TypeScript error. Let me add some types to fix it...
 ✅ Acceptable:
 - "I've read the code. I have questions about X."
 - "I can safely fix A and B. C needs more research."
+- "I did Y like you asked, but I just couldn't get Z to work. I'm happy to continue working on it, but I just wanted to let you know I've been having trouble, and might take a lot longer than I thought."
 
 ❌ Unacceptable:
 - Changing code you haven't read
@@ -161,8 +73,6 @@ I see a TypeScript error. Let me add some types to fix it...
 - Rushing to provide complete solution
 
 ## Common Commands
-
-All commands should be run from the repository root:
 
 ```bash
 pnpm -w dev              # Start all dev processes (Vite, Convex)
@@ -177,7 +87,7 @@ pnpm -w test             # Run all tests
 ### Tool Choice
 
 Prefer modern command-line tools for better usability and reduced error-proneness:
-- Use `rg` (ripgrep) instead of `grep` or the built-in read tools.
+- Use `rg` (ripgrep) instead of `grep`
 - Use `sd` instead of `sed`
 - Use `fd` instead of `find`
 
@@ -412,37 +322,11 @@ gt submit                       # Update PR
    - NEVER duplicate type definitions across files
    - NEVER manually rewrite types in schemas - use `z.infer<>` or derive from the canonical type
 
-### Development Philosophy
-
-App is in MVP with zero users. Prioritize:
-- **Speed over perfection** - Don't over-engineer
-- **No backwards compatibility** - Breaking changes are fine
-- **Move fast** - No legacy users to support
-
 ## Environment Variables
 
 Managed via Turborepo's `globalEnv` in `turbo.json`. Set variables on:
 - **Vercel** for frontend apps
 - **Convex Dashboard** for backend
-
-## Testing
-
-```bash
-# Run all tests
-pnpm -w test
-
-# Web app tests
-cd apps/web
-pnpm test                # Run once
-pnpm test:watch          # Watch mode
-pnpm test:ui             # Vitest UI
-
-# Backend tests
-cd packages/backend
-pnpm test
-```
-
-Uses Vitest with jsdom for React components.
 
 ## Additional Resources
 

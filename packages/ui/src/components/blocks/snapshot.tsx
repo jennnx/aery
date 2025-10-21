@@ -17,10 +17,9 @@ export const Snapshot = ({
 }: React.PropsWithChildren<SnapshotProps>) => {
   return (
     <div
-      className="my-8 rounded-2xl border p-6 pt-0 shadow-sm relative overflow-hidden"
+      className="my-8 rounded-2xl border p-6 pt-0 shadow-sm relative overflow-hidden bg-background"
       style={{
         borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
-        background: 'color-mix(in oklab, var(--background) 98%, black 2%)',
       }}
     >
       {/* Subtle top accent bar to signal importance */}

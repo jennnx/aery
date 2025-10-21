@@ -38,11 +38,10 @@ export const Score = ({ label, value, band, hint, variant = 'ring' }: ScoreProps
   if (variant === 'bar') {
     return (
       <div
-        className="rounded-lg ring-1 p-4"
+        className="rounded-lg ring-1 p-4 bg-background"
         style={
           {
             borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
-            background: 'color-mix(in oklab, var(--background) 98%, black 2%)',
             '--tw-ring-color': 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
           } as React.CSSProperties
         }
@@ -69,11 +68,10 @@ export const Score = ({ label, value, band, hint, variant = 'ring' }: ScoreProps
       clamped >= 90 ? 'A+' : clamped >= 80 ? 'A' : clamped >= 70 ? 'B' : clamped >= 60 ? 'C' : 'D';
     return (
       <div
-        className="rounded-lg ring-1 p-4 flex items-center gap-4"
+        className="rounded-lg ring-1 p-4 flex items-center gap-4 bg-background"
         style={
           {
             borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
-            background: 'color-mix(in oklab, var(--background) 98%, black 2%)',
             '--tw-ring-color': 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
           } as React.CSSProperties
         }
@@ -105,11 +103,10 @@ export const Score = ({ label, value, band, hint, variant = 'ring' }: ScoreProps
   // ring (default)
   return (
     <div
-      className="rounded-lg ring-1 p-4"
+      className="rounded-lg ring-1 p-4 bg-background"
       style={
         {
           borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
-          background: 'color-mix(in oklab, var(--background) 98%, black 2%)',
           '--tw-ring-color': 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
         } as React.CSSProperties
       }
@@ -123,10 +120,7 @@ export const Score = ({ label, value, band, hint, variant = 'ring' }: ScoreProps
               background: `conic-gradient(${progressColor} 0 ${clamped}%, ${track} ${clamped}% 100%)`,
             }}
           />
-          <div
-            className="absolute inset-1 rounded-full flex items-center justify-center"
-            style={{ background: 'color-mix(in oklab, var(--background) 98%, black 2%)' }}
-          >
+          <div className="absolute inset-1 rounded-full flex items-center justify-center bg-background">
             <span className="text-sm font-semibold">{clamped}</span>
           </div>
         </div>
@@ -158,7 +152,7 @@ export const ScoreModule = {
     name,
     oneLiner: 'Scored assessment display',
     description:
-      'The Score block displays a single 0-100 numeric assessment with a visual representation and quality band. Typically used inside ScoreGroup for multi-axis evaluations, but can be standalone. Three variants offer different visual styles: ring (circular progress), bar (horizontal bar chart), tile (letter grade card). Band determines color: Low (red/destructive), Intermediate (blended primary), High (primary).',
+      'The Score block displays a single 0-100 numeric assessment with a visual representation and quality band. Use within ScoreGroup if there are more than 1 criteria to grade against. If using alone, render standalone. Three variants offer different visual styles: ring (circular progress), bar (horizontal bar chart), tile (letter grade card). Band determines color: Low (red/destructive), Intermediate (blended primary), High (primary).',
     api: 'label (required): Metric name. value (required): Score from 0-100 (auto-clamped). band (required): Quality tier—"Low", "Intermediate", or "High". hint (optional): Explanatory text, defaults to percentage for bar variant. variant (optional): "ring" (default, circular), "bar" (horizontal progress), or "tile" (letter grade). Does NOT accept children.',
     visual:
       'All variants render in rounded card with light background and ring. RING: Circular conic-gradient progress (h-16 w-16) with centered value, label and band chip to the right, optional hint below. BAR: Label and band chip on top, horizontal progress bar (h-2.5) with percentage fill, hint/percentage below. TILE: Letter grade badge on left (12x12, A+ to D based on score), label and band chip on right, optional hint below. Band chip is small rounded pill (11px text) with 10% primary background.',

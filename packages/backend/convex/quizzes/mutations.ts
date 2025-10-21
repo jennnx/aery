@@ -316,6 +316,13 @@ export const finalizeQuizGeneration = internalMutation({
     questions: v.any(),
     welcome: v.any(),
     resultsPrompt: v.string(),
+    links: v.array(
+      v.object({
+        id: v.string(),
+        url: v.string(),
+        description: v.string(),
+      })
+    ),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -350,6 +357,7 @@ export const finalizeQuizGeneration = internalMutation({
       },
       results: {
         prompt: args.resultsPrompt,
+        links: args.links,
       },
     } as Record<string, unknown>;
     const parsed = QuizDraftPayloadSchema.parse(nextPayload);

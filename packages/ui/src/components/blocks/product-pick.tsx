@@ -34,14 +34,13 @@ export const ProductPick = ({
   const Wrapper: React.ElementType = href ? 'a' : 'div';
   const baseStyle = {
     borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
-    background: 'color-mix(in oklab, var(--background) 98%, black 2%)',
   };
 
   if (variant === 'hero') {
     return (
       <Wrapper
         {...(href ? { href, target: '_blank', rel: 'noreferrer' } : {})}
-        className="group block rounded-2xl border shadow-sm transition-colors overflow-hidden no-underline"
+        className="group block rounded-2xl border shadow-sm transition-colors overflow-hidden no-underline bg-background"
         style={{ ...baseStyle, cursor: href ? ('pointer' as const) : undefined }}
       >
         {image ? (
@@ -94,7 +93,7 @@ export const ProductPick = ({
     return (
       <Wrapper
         {...(href ? { href, target: '_blank', rel: 'noreferrer' } : {})}
-        className="group block rounded-2xl border shadow-sm transition-colors p-5 no-underline"
+        className="group block rounded-2xl border shadow-sm transition-colors p-5 no-underline bg-background"
         style={{ ...baseStyle, cursor: href ? ('pointer' as const) : undefined }}
       >
         <div className="flex-1">
@@ -129,7 +128,7 @@ export const ProductPick = ({
   return (
     <Wrapper
       {...(href ? { href, target: '_blank', rel: 'noreferrer' } : {})}
-      className="group block rounded-2xl border shadow-sm transition-colors p-5 no-underline"
+      className="group block rounded-2xl border shadow-sm transition-colors p-5 no-underline bg-background"
       style={{ ...baseStyle, cursor: href ? ('pointer' as const) : undefined }}
     >
       <div className="flex flex-col gap-8 sm:flex-row sm:items-start">

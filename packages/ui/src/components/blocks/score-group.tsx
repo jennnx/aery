@@ -12,10 +12,9 @@ export type ScoreGroupProps = z.input<typeof ScoreGroupProps>;
 export const ScoreGroup = ({ title, children }: React.PropsWithChildren<ScoreGroupProps>) => {
   return (
     <div
-      className="my-6 rounded-lg border p-5"
+      className="my-6 rounded-lg border p-5 bg-background"
       style={{
         borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
-        background: 'color-mix(in oklab, var(--background) 98%, black 2%)',
       }}
     >
       {title && <h3 className="text-base font-semibold mb-4">{title}</h3>}
@@ -33,7 +32,7 @@ export const ScoreGroupModule = {
     name,
     oneLiner: 'Container for multiple Score blocks',
     description:
-      'The ScoreGroup is a grid container for displaying multiple Score components together as a cohesive multi-axis assessment. Use it to present 3-6 related scores (e.g., evaluating different aspects of performance, quality, or fit). The grid layout ensures consistent spacing and alignment.',
+      'The ScoreGroup is a grid container for displaying multiple Score components together as a cohesive multi-axis assessment. Use it to present 2-6 related scores (e.g., evaluating different aspects of performance, quality, or fit). The grid layout ensures consistent spacing and alignment.',
     api: 'title (optional): Heading above the score grid. children (required): Score components (typically 3-6).',
     visual:
       'Rounded card (rounded-lg) with light background and border. Optional title at top (base semibold, mb-4). Responsive grid inside: 1 column on mobile, 2 columns on sm+. Gap of gap-3 between Score items. Padding p-5, margins my-6.',

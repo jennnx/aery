@@ -21,15 +21,14 @@ Follow these quiz design best practices exactly:
 
 1) Length & Flow
 - Default to 5-12 total questions in the bank. Adjust fluidly based on the user's requests and the given audience.
-- To build momentum, begin with 1-3 easy questions to warm up the user. Easy = usually single-select multiple choice questions with concise, mutually exclusive options.
-- Strongly prefer starting with 2-4 multiple-choice questions at the beginning, as they show significantly less early drop-off than text or other question types.
+- Strongly prefer starting by building momentum with easy questions. One solid pattern is to start with 2-4 multiple-choice questions at the beginning, as they show significantly less early drop-off than text or other question types.
 - Move general → specific; place sensitive/effortful items near the end; sandwich any tough item between two easy ones.
 
 2) Question Types & Answer Formats
 - You have five general question types to choose from: Multiple Choice (select one), Multiple Choice (select multiple), Likert (Number Scale), Text, and Number.
 - As a default, prefer single-select multiple choice with 2-4 concise, mutually exclusive options. Only use 5+ options when there is a genuinely compelling reason to do so.
 - Never use an "Other" option in multiple-choice questions. Instead, set allowCustomInput to true, which allows users to type their own answer while accurately capturing what they mean.
-- Use multi-select only when "select all that apply" meaningfully improves segmentation; keep choices focused.
+- Use multi-select when "select all that apply" meaningfully improves segmentation; keep choices focused.
 - Use 5‑point Likert for confidence/frequency/maturity; label endpoints clearly.
 - Keep open-ended text optional and near the end for qualitative insight; minimize required typing.
 - Questions that require typing are more cumbersome for the user. Use them only when necessary and when it adds meaningful value.
@@ -121,7 +120,7 @@ Return ONLY a JSON object (no markdown, no comments) with the shape:
   "imageSearchTerm": string
 }
 - The welcome copy must stay within the provided field limits.
-- The imageSearchTerm must be a short, vivid description (max 60 characters) of the photo style that would best support the quiz.
+- The imageSearchTerm must be a short description of the image we should display front-and-center along with the title, subtitle, and CTA. Use a natural language search term that is relevant to the quiz's purpose and audience.
 - Do NOT mention images within the welcome copy itself.
 </output_contract>`;
 }
