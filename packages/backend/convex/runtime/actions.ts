@@ -14,6 +14,7 @@ import { api } from '../_generated/api';
 import { ai } from '../lib/ai';
 import { zAction } from '../utils/zod';
 import { buildResultsRuntimeSystem } from './prompts';
+import type { ResultsRuntimeContext } from './queries';
 
 // ============================================================================
 // Quiz Result Generation
@@ -33,20 +34,13 @@ import { buildResultsRuntimeSystem } from './prompts';
  *
  * Returns the generated result as Markdown-formatted string.
  */
-// local answer schemas removed in favor of shared AnswerSchema
 
 /**
  * Shared helper that generates result content from context and answers.
  * Used by both public runtime and authenticated preview actions.
  */
 async function generateResultContent(params: {
-  context: {
-    resultsPrompt: string;
-    quizTitle: string;
-    quizPurpose: string;
-    businessSummary: string;
-    questions: unknown[];
-  };
+  context: ResultsRuntimeContext;
   answers: Array<z.infer<typeof AnswerSchema> | null>;
 }): Promise<{ content: string; code: string }> {
   const { context, answers } = params;
@@ -56,6 +50,9 @@ async function generateResultContent(params: {
     purpose: context.quizPurpose,
     businessSummary: context.businessSummary,
     resultsPrompt: context.resultsPrompt,
+    customInstructions: context.customInstructions,
+    links: context.links,
+    images: context.images,
   });
 
   const lines: string[] = [];
@@ -99,15 +96,12 @@ export const generateQuizResult = zAction({
   returns: z.object({ content: z.string(), code: z.string() }),
   handler: async (ctx, args): Promise<{ content: string; code: string }> => {
     // Load server-side context via zQuery (ownership validated in query)
-    const context: {
-      resultsPrompt: string;
-      quizTitle: string;
-      quizPurpose: string;
-      businessSummary: string;
-      questions: unknown[];
-    } = await ctx.runQuery(api.runtime.queries.getResultsRuntimeContext, {
-      releaseId: args.releaseId,
-    });
+    const context: ResultsRuntimeContext = await ctx.runQuery(
+      api.runtime.queries.getResultsRuntimeContext,
+      {
+        releaseId: args.releaseId,
+      }
+    );
 
     return generateResultContent({ context, answers: args.answers });
   },
@@ -127,15 +121,12 @@ export const generateQuizResultPreview = zAction({
   returns: z.object({ content: z.string(), code: z.string() }),
   handler: async (ctx, args): Promise<{ content: string; code: string }> => {
     // Load server-side context via zQuery (auth + ownership validated in query)
-    const context: {
-      resultsPrompt: string;
-      quizTitle: string;
-      quizPurpose: string;
-      businessSummary: string;
-      questions: unknown[];
-    } = await ctx.runQuery(api.runtime.queries.getResultsPreviewContext, {
-      quizId: args.quizId,
-    });
+    const context: ResultsRuntimeContext = await ctx.runQuery(
+      api.runtime.queries.getResultsPreviewContext,
+      {
+        quizId: args.quizId,
+      }
+    );
 
     return generateResultContent({ context, answers: args.answers });
   },

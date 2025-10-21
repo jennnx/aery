@@ -1,5 +1,6 @@
 import {
   QuizReleasePayloadSchema,
+  type ResultsLink,
   validateDraftAsRelease,
   validateReleasePayload,
 } from '@aery/types';
@@ -10,6 +11,33 @@ import type { QueryCtx } from '../_generated/server';
 import { ensureQuizOwnedBy } from '../users/ownership';
 import { requireAuth } from '../users/utils';
 import { zQuery } from '../utils/zod';
+
+// ============================================================================
+// SHARED RUNTIME TYPES
+// ============================================================================
+
+/**
+ * Transformed image type for runtime (storageId → url)
+ */
+export type ResultsImageWithUrl = {
+  description: string;
+  url: string;
+};
+
+/**
+ * Context required to generate quiz results at runtime.
+ * Single source of truth for the runtime context shape.
+ */
+export type ResultsRuntimeContext = {
+  resultsPrompt: string;
+  customInstructions: string;
+  links: ResultsLink[];
+  images: ResultsImageWithUrl[];
+  quizTitle: string;
+  quizPurpose: string;
+  businessSummary: string;
+  questions: unknown[];
+};
 
 // Public runtime query: load release payload by quiz slug
 // Returns { quizId, releaseId, payload } or null if not published/not found
@@ -88,7 +116,10 @@ export const getRuntimeReleaseBySlug = zQuery({
 // Returns the minimal context required to generate runtime results for a release
 export const getResultsRuntimeContext = zQuery({
   args: { releaseId: zid('quizReleases') },
-  handler: async (ctx: QueryCtx, args: { releaseId: Id<'quizReleases'> }) => {
+  handler: async (
+    ctx: QueryCtx,
+    args: { releaseId: Id<'quizReleases'> }
+  ): Promise<ResultsRuntimeContext> => {
     const release = await ctx.db.get(args.releaseId);
     if (!release) {
       throw new Error('Release not found');
@@ -105,8 +136,20 @@ export const getResultsRuntimeContext = zQuery({
     }
     const payload = QuizReleasePayloadSchema.parse(release.payload);
 
+    // Get image URLs for all images in the results
+    const imageUrls: ResultsImageWithUrl[] = [];
+    for (const image of payload.results.images) {
+      const url = await ctx.storage.getUrl(image.storageId);
+      if (url) {
+        imageUrls.push({ description: image.description, url });
+      }
+    }
+
     return {
       resultsPrompt: payload.results.prompt,
+      customInstructions: payload.results.customInstructions,
+      links: payload.results.links,
+      images: imageUrls,
       quizTitle: quiz.title,
       quizPurpose: quiz.purpose,
       businessSummary: businessProfile?.summary ?? '',
@@ -119,7 +162,10 @@ export const getResultsRuntimeContext = zQuery({
 // This requires authentication and checks quiz ownership
 export const getResultsPreviewContext = zQuery({
   args: { quizId: zid('quizzes') },
-  handler: async (ctx: QueryCtx, args: { quizId: Id<'quizzes'> }) => {
+  handler: async (
+    ctx: QueryCtx,
+    args: { quizId: Id<'quizzes'> }
+  ): Promise<ResultsRuntimeContext> => {
     const user = await requireAuth(ctx);
     const quiz = await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
 
@@ -142,8 +188,20 @@ export const getResultsPreviewContext = zQuery({
 
     const payload = QuizReleasePayloadSchema.parse(validation.payload);
 
+    // Get image URLs for all images in the results
+    const imageUrls: ResultsImageWithUrl[] = [];
+    for (const image of payload.results.images) {
+      const url = await ctx.storage.getUrl(image.storageId);
+      if (url) {
+        imageUrls.push({ description: image.description, url });
+      }
+    }
+
     return {
       resultsPrompt: payload.results.prompt,
+      customInstructions: payload.results.customInstructions,
+      links: payload.results.links,
+      images: imageUrls,
       quizTitle: quiz.title,
       quizPurpose: quiz.purpose,
       businessSummary: businessProfile?.summary ?? '',
