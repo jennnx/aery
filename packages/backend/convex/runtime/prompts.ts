@@ -89,7 +89,7 @@ export function buildResultsRuntimeSystem(params: {
       'The following images are available for you to include in the result using standard Markdown image syntax.'
     );
     sections.push(
-      'You may include these images where relevant based on the custom instructions and context. The key here is \"may\". You do not need to feel pressured to add any; only include if necessary and adds direct value.'
+      'You may include these images where relevant based on the custom instructions and context. The key here is "may". You do not need to feel pressured to add any; only include if necessary and adds direct value.'
     );
     sections.push('');
     sections.push(

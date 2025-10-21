@@ -1,9 +1,4 @@
-import {
-  LLMQuestionSchema,
-  RESULT_PROMPT_MAX_LENGTH,
-  WelcomeScreenBaseSchema,
-  WelcomeScreenReleaseSchema,
-} from '@aery/types';
+import { RESULT_PROMPT_MAX_LENGTH } from '@aery/types';
 import { generateObject, generateText } from 'ai';
 import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
@@ -11,16 +6,16 @@ import { z } from 'zod';
 import { api, internal } from '../_generated/api';
 import { action } from '../_generated/server';
 import { ai } from '../lib/ai';
-import { env } from '../lib/env';
 import { zAction } from '../utils/zod';
-import { assignQuestionAndOptionIds } from './assign_ids';
 import { computeHash } from './editor/lib';
-import { convertLLMQuestionsToDraft } from './llm_to_draft';
 import {
-  buildResultsAuthorPrompt,
-  buildWelcomeScreenPrompt,
-  quizGenerationSystemPrompt,
-} from './prompts';
+  addPexelsImageToWelcome,
+  generateQuestionsFromPrompt,
+  generateResultsPrompt,
+  generateWelcomeScreen,
+  validateBusinessProfile,
+} from './generation_helpers';
+import { buildResultsAuthorPrompt } from './prompts';
 import { buildResultsSummaryPrompt } from './prompts/results_summary';
 
 export const generateQuiz = action({
@@ -34,125 +29,39 @@ export const generateQuiz = action({
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const profile = await ctx.runQuery(
+    // Fetch and validate business profile
+    const rawProfile = await ctx.runQuery(
       internal.businessProfiles.queries._getBusinessProfileForUser,
       {
         businessProfileId: args.businessProfileId,
         workosUserId: args.userId,
       }
     );
-    const businessSummary: string | undefined = profile?.summary ?? undefined;
-    const businessResearch: string | undefined = profile?.research ?? undefined;
-    if (!businessSummary || businessSummary.trim().length === 0) {
-      throw new Error('Business summary unavailable. Complete profiling first.');
-    }
-    if (!businessResearch || businessResearch.trim().length === 0) {
-      throw new Error('Business research unavailable. Complete profiling first.');
-    }
 
-    const generateQuestionsFromPrompt = async (rawPrompt: string) => {
-      const QuizGenerationSchema = z.object({
-        questions: z.array(LLMQuestionSchema),
-      });
-      const { object } = await generateObject({
-        model: ai.defaultModel(),
-        system: quizGenerationSystemPrompt,
-        prompt: rawPrompt,
-        schema: QuizGenerationSchema,
-      });
-      const conversion = convertLLMQuestionsToDraft((object as { questions: unknown }).questions);
-      if (!conversion.ok) {
-        throw new Error(`Failed to convert LLM questions: ${conversion.errors.join(', ')}`);
-      }
-      return assignQuestionAndOptionIds(conversion.questions);
-    };
+    const profile = validateBusinessProfile(rawProfile);
 
-    const llmWelcomeSchema = z.object({
-      welcome: WelcomeScreenBaseSchema.pick({
-        ctaLabel: true,
-        title: true,
-        subtitle: true,
-      }),
-      imageSearchTerm: z.string().trim().min(1).max(60),
-    });
-
-    const generateWelcomeScreen = async (params: {
-      title: string;
-      purpose: string;
-      businessSummary: string;
-    }) => {
-      const prompt = buildWelcomeScreenPrompt(params);
-      const { object } = await generateObject({
-        model: ai.defaultModel(),
-        prompt,
-        schema: llmWelcomeSchema,
-      });
-      const parsed = llmWelcomeSchema.parse(object);
-      const welcome = WelcomeScreenReleaseSchema.parse({
-        ...parsed.welcome,
-        enabled: true,
-      } satisfies z.infer<typeof WelcomeScreenReleaseSchema>);
-      return {
-        welcome,
-        imageSearchTerm: parsed.imageSearchTerm,
-      };
-    };
-
-    const generateResultsPrompt = async (params: {
-      title: string;
-      purpose: string;
-      businessResearch: string;
-    }) => {
-      const prompt = buildResultsAuthorPrompt(params);
-      const { object } = await generateObject({
-        model: ai.defaultModel(),
-        prompt,
-        schema: z.object({
-          prompt: z.string().max(RESULT_PROMPT_MAX_LENGTH),
-        }),
-      });
-      return object.prompt;
-    };
-
+    // Generate all quiz components in parallel
     const [questions, welcomeResult, resultsPrompt] = await Promise.all([
       generateQuestionsFromPrompt(args.prompt),
-      generateWelcomeScreen({ title: args.title, purpose: args.purpose, businessSummary }),
-      generateResultsPrompt({ title: args.title, purpose: args.purpose, businessResearch }),
+      generateWelcomeScreen({
+        title: args.title,
+        purpose: args.purpose,
+        businessSummary: profile.summary,
+      }),
+      generateResultsPrompt({
+        title: args.title,
+        purpose: args.purpose,
+        businessResearch: profile.research,
+      }),
     ]);
 
-    let { welcome, imageSearchTerm } = welcomeResult;
+    // Add Pexels image to welcome screen if needed
+    const welcome = await addPexelsImageToWelcome(
+      welcomeResult.welcome,
+      welcomeResult.imageSearchTerm
+    );
 
-    const query = imageSearchTerm.trim().slice(0, 80);
-    if (query && !welcome.image) {
-      try {
-        const response = await fetch(
-          `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=1&orientation=landscape`,
-          {
-            headers: {
-              Authorization: env.PEXELS_API_KEY,
-            },
-          }
-        );
-        if (response.ok) {
-          const data = (await response.json()) as {
-            photos?: Array<{ src?: { large2x?: string; landscape?: string } }>;
-          };
-          const photo = data.photos?.[0];
-          const candidateUrl = photo?.src?.large2x ?? photo?.src?.landscape ?? null;
-          if (candidateUrl) {
-            welcome = {
-              ...welcome,
-              image: {
-                url: candidateUrl,
-              },
-            };
-          }
-        }
-      } catch {
-        // Ignore image lookup failures; welcome screen copy is still valid.
-      }
-    }
-
+    // Finalize quiz generation by updating the draft
     await ctx.runMutation(internal.quizzes.mutations.finalizeQuizGeneration, {
       userId: args.userId,
       quizId: args.quizId,
