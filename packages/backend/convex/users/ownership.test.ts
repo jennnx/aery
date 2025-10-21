@@ -378,14 +378,22 @@ describe('ownership validation', () => {
       // Alice cannot access Bob's profile
       await expect(
         t.run(async ctx => {
-          return await ensureBusinessProfileOwnedBy(ctx, bobProfile._id, makeWorkOSUserId('user-alice'));
+          return await ensureBusinessProfileOwnedBy(
+            ctx,
+            bobProfile._id,
+            makeWorkOSUserId('user-alice')
+          );
         })
       ).rejects.toThrowError('Unauthorized');
 
       // Bob cannot access Alice's profile
       await expect(
         t.run(async ctx => {
-          return await ensureBusinessProfileOwnedBy(ctx, aliceProfile._id, makeWorkOSUserId('user-bob'));
+          return await ensureBusinessProfileOwnedBy(
+            ctx,
+            aliceProfile._id,
+            makeWorkOSUserId('user-bob')
+          );
         })
       ).rejects.toThrowError('Unauthorized');
     });
