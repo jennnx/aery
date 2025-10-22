@@ -21,6 +21,7 @@ import type { InferUITool } from 'ai';
 import { ArrowUp } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { TestModeBadge } from '@/feature/onboarding/components/test-mode-badge';
 import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
 import { useAuthState } from '@/hooks/use-auth-state';
 
@@ -31,7 +32,11 @@ export type OnboardingLoadingStatePayload = {
 
 export const ONBOARDING_LOADING_STATE_KEY = 'aery:onboarding-loading-state';
 
-export function OnboardingChat() {
+type OnboardingChatProps = {
+  testMode?: boolean;
+};
+
+export function OnboardingChat({ testMode = false }: OnboardingChatProps) {
   const [inputValue, setInputValue] = useState('');
   const promptInputRef = useRef<PromptInputHandle>(null);
   const navigate = useNavigate();
@@ -41,6 +46,7 @@ export function OnboardingChat() {
   const { messages, sendMessage, ready, status, businessProfilingJobId, specialRequests } =
     useOnboardingChat({
       activeBusinessProfileId,
+      testMode,
     });
 
   const [confirming, setConfirming] = useState(false);
@@ -76,11 +82,12 @@ export function OnboardingChat() {
         // best-effort persistence
       }
 
-      navigate('/onboarding/loading', {
+      const loadingPath = testMode ? '/onboarding/loading?testMode=true' : '/onboarding/loading';
+      navigate(loadingPath, {
         state: payload,
       });
     },
-    [confirming, businessProfilingJobId, navigate, specialRequests]
+    [confirming, businessProfilingJobId, navigate, specialRequests, testMode]
   );
 
   return (
@@ -89,6 +96,7 @@ export function OnboardingChat() {
 
       <div className="border-border/60 flex flex-shrink-0 items-center border-b px-6 py-4">
         <img src="/aery_logo_text.svg" alt="Aery" className="h-24 w-auto" />
+        {testMode && <TestModeBadge variant="inline" />}
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col pb-8">

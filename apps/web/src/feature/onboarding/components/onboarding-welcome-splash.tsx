@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useReducer } from 'react';
+import { TestModeBadge } from '@/feature/onboarding/components/test-mode-badge';
 import { useTypewriter } from '@/hooks/use-typewriter';
 
 const WELCOME_TEXT_1 = 'Hey, welcome!';
@@ -57,9 +58,10 @@ function reducer(state: MachineState, action: MachineAction): MachineState {
 
 type OnboardingWelcomeSplashProps = {
   onStart: () => void;
+  testMode?: boolean;
 };
 
-export function OnboardingWelcomeSplash({ onStart }: OnboardingWelcomeSplashProps) {
+export function OnboardingWelcomeSplash({ onStart, testMode }: OnboardingWelcomeSplashProps) {
   const [machine, dispatch] = useReducer(reducer, initialMachineState);
 
   // Timers for animation and typewriter
@@ -141,6 +143,7 @@ export function OnboardingWelcomeSplash({ onStart }: OnboardingWelcomeSplashProp
 
   return (
     <div className="flex h-screen flex-col items-center justify-center">
+      {testMode && <TestModeBadge />}
       <motion.div className="relative h-32 w-32 overflow-visible">
         {/* Cat image with scale-down and fade-out transition */}
         <motion.img

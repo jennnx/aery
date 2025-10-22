@@ -26,6 +26,7 @@ import {
 type UseOnboardingLoadingOptions = {
   payload: OnboardingLoadingStatePayload | null;
   activeBusinessProfileId: Id<'businessProfiles'> | null;
+  testMode?: boolean;
 };
 
 // ============================================================================
@@ -133,6 +134,7 @@ function onboardingReducer(state: OnboardingState, action: OnboardingAction): On
 export function useOnboardingLoading({
   payload,
   activeBusinessProfileId,
+  testMode = false,
 }: UseOnboardingLoadingOptions) {
   // ============================================================================
   // CHECK FOR IN-PROGRESS QUIZ (EDGE CASE RECOVERY)
@@ -257,7 +259,10 @@ export function useOnboardingLoading({
 
     const complete = async () => {
       try {
-        await markOnboardingComplete({ quizId: markingCompleteQuizId });
+        // Skip marking user as onboarded in test mode
+        if (!testMode) {
+          await markOnboardingComplete({ quizId: markingCompleteQuizId });
+        }
         if (cancelled) return;
         dispatch({ type: 'COMPLETION_MARKED' });
         try {
@@ -278,7 +283,7 @@ export function useOnboardingLoading({
     return () => {
       cancelled = true;
     };
-  }, [state.phase, markingCompleteQuizId, markOnboardingComplete]);
+  }, [state.phase, markingCompleteQuizId, markOnboardingComplete, testMode]);
 
   // ============================================================================
   // COMPUTED VALUES - Map state machine to display props

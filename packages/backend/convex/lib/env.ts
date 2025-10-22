@@ -33,6 +33,13 @@ const envSchema = z.object({
 
   // Admin configuration
   ADMIN_EMAILS: z.string().default(''),
+
+  // Environment detection
+  DEV: z
+    .string()
+    .optional()
+    .transform((val) => val === 'development')
+    .default('production'),
 });
 
 /**

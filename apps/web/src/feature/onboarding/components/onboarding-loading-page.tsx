@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import {
   ONBOARDING_LOADING_STATE_KEY,
   type OnboardingLoadingStatePayload,
@@ -11,6 +11,8 @@ import { useAuthState } from '@/hooks/use-auth-state';
 export default function OnboardingLoadingPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isTestMode = searchParams.get('testMode') === 'true';
   const locationState = location.state as OnboardingLoadingStatePayload | null;
   const [persistedState, setPersistedState] = useState<OnboardingLoadingStatePayload | null>(null);
 
@@ -43,6 +45,7 @@ export default function OnboardingLoadingPage() {
   } = useOnboardingLoading({
     payload: state ?? null,
     activeBusinessProfileId,
+    testMode: isTestMode,
   });
 
   if (!(state && activeBusinessProfileId)) {
@@ -71,6 +74,7 @@ export default function OnboardingLoadingPage() {
       onSeeQuiz={handleSeeQuiz}
       onEditQuiz={handleEditQuiz}
       quizReady={Boolean(quizId)}
+      testMode={isTestMode}
     />
   );
 }

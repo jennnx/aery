@@ -10,6 +10,7 @@ import {
 import { cn } from '@aery/ui/lib/utils';
 import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 import { MorphingText } from '@/components/splash/morphing-text';
+import { TestModeBadge } from '@/feature/onboarding/components/test-mode-badge';
 import { SparklesText } from '@/components/splash/sparkles-text';
 
 const morphingTexts = [
@@ -32,6 +33,7 @@ type OnboardingLoadingScreenProps = {
   onSeeQuiz: () => void;
   onEditQuiz: () => void;
   quizReady: boolean;
+  testMode?: boolean;
 };
 
 export function OnboardingLoadingScreen({
@@ -45,9 +47,11 @@ export function OnboardingLoadingScreen({
   onSeeQuiz,
   onEditQuiz,
   quizReady,
+  testMode = false,
 }: OnboardingLoadingScreenProps) {
   return (
     <div className="from-background via-background to-background relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b">
+      {testMode && <TestModeBadge />}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.08),_transparent_60%)]" />
       <div className="relative z-10 flex flex-col items-center gap-12 px-6 text-center">
         <SparklesText className="text-4xl font-semibold md:text-6xl">

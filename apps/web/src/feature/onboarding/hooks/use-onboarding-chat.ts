@@ -37,6 +37,7 @@ const INITIAL_MESSAGES: OnboardingChatMessage[] = [
 
 type UseOnboardingChatOptions = {
   activeBusinessProfileId: Id<'businessProfiles'> | null;
+  testMode?: boolean;
 };
 
 type ConfirmPayload = {
@@ -44,7 +45,7 @@ type ConfirmPayload = {
   input: InferUITool<typeof confirmOnboardingQuizTool>['input'];
 };
 
-export function useOnboardingChat({ activeBusinessProfileId }: UseOnboardingChatOptions) {
+export function useOnboardingChat({ activeBusinessProfileId, testMode = false }: UseOnboardingChatOptions) {
   const { getAccessToken, isLoading: authLoading } = useAuth();
 
   const base = import.meta.env?.VITE_CONVEX_REQUEST_URL as string | undefined;
@@ -102,8 +103,8 @@ export function useOnboardingChat({ activeBusinessProfileId }: UseOnboardingChat
             websiteUrl: normalizedUrl,
             category,
             summary,
-            overwriteExisting: true,
-            businessProfileId: activeBusinessProfileId,
+            overwriteExisting: testMode ? null : true,
+            businessProfileId: testMode ? undefined : activeBusinessProfileId,
           });
 
           if (scheduledId) {

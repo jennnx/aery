@@ -1,6 +1,6 @@
 import type { QuizTheme } from '@aery/types';
 import { MDXContent } from '@aery/ui/components/blocks/mdx-content';
-import { ChatThinking } from '@aery/ui/components/chat-thinking';
+import { QuizLoading } from '@aery/ui/components/quiz-loading';
 import { QuizThemeProvider } from './quiz-theme-provider';
 
 export interface ResultsScreenProps {
@@ -21,10 +21,7 @@ export function ResultsScreen({
       <div className="flex h-full min-h-screen w-full flex-col overflow-y-auto bg-background">
         <div className="flex flex-1 flex-col items-center px-6 py-10 sm:px-8 sm:py-12">
           {isLoading ? (
-            <div className="flex flex-col items-center gap-4 py-20">
-              <ChatThinking />
-              <p className="text-foreground/70 text-sm">Generating your personalized results...</p>
-            </div>
+            <QuizLoading context="generating" className="flex flex-col items-center gap-8 py-20" />
           ) : resultCode ? (
             <div className="w-full max-w-xl lg:max-w-2xl xl:max-w-3xl prose space-y-6 pt-20 pb-8">
               <MDXContent code={resultCode} />

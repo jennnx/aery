@@ -2,7 +2,6 @@ import { api } from '@aery/backend/_generated/api';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
-import { SplashScreen } from '@aery/quiz-ui/components/splash-screen';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import type { Answer, MultiAnswer, QuestionDraft, QuestionRelease } from '@aery/types';
@@ -170,7 +169,6 @@ export default function QuizPreviewPage() {
   const start = useQuizPreviewStore(s => s.start);
   const setAnswer = useQuizPreviewStore(s => s.setAnswer);
   const next = useQuizPreviewStore(s => s.next);
-  const showSplash = useQuizPreviewStore(s => s.showSplash);
   const showComplete = useQuizPreviewStore(s => s.showComplete);
   const setResultCode = useQuizPreviewStore(s => s.setResultCode);
   const setIsGeneratingResult = useQuizPreviewStore(s => s.setIsGeneratingResult);
@@ -194,16 +192,6 @@ export default function QuizPreviewPage() {
       hasRecordedSubmission.current = false;
     }
   }, [payload, quizId, initialize, initializedFor, hasRecordedSubmission]);
-
-  // Handle splash screen timeout
-  useEffect(() => {
-    if (phase === 'splash') {
-      const timer = setTimeout(() => {
-        showComplete();
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [phase, showComplete]);
 
   // Generate quiz result when entering complete phase
   useEffect(() => {
@@ -433,9 +421,9 @@ export default function QuizPreviewPage() {
     advance(q, null);
   }, [question, allowSkip, advance]);
 
-  const handleShowSplash = useCallback(() => {
-    showSplash();
-  }, [showSplash]);
+  const handleShowComplete = useCallback(() => {
+    showComplete();
+  }, [showComplete]);
 
   const rendererMessages = useMemo<Array<QuizChatMessage>>(() => {
     const isWelcome = phase === 'welcome';
@@ -539,7 +527,7 @@ export default function QuizPreviewPage() {
         }
       : undefined;
 
-  const completionCta = showCompletionCta ? { onClick: handleShowSplash } : undefined;
+  const completionCta = showCompletionCta ? { onClick: handleShowComplete } : undefined;
 
   return (
     <div className="flex h-screen min-h-screen flex-col bg-slate-100/80">
@@ -583,12 +571,6 @@ export default function QuizPreviewPage() {
               theme={theme}
               imageUrl={resolvedWelcomeImageUrl ?? undefined}
               onStart={start}
-              surfaceProps={surfaceProps}
-              displayAeryLogo={displayAeryLogo}
-            />
-          ) : phase === 'splash' ? (
-            <SplashScreen
-              theme={theme}
               surfaceProps={surfaceProps}
               displayAeryLogo={displayAeryLogo}
             />

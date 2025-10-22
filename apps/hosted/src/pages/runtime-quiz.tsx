@@ -3,7 +3,6 @@ import { api } from '@aery/backend/_generated/api';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
-import { SplashScreen } from '@aery/quiz-ui/components/splash-screen';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import type { Answer, MultiAnswer, QuestionRelease, QuizReleasePayload } from '@aery/types';
@@ -117,7 +116,7 @@ function InProgressSurface({
   answers,
   setAnswer,
   next,
-  showSplash,
+  showResult,
 }: {
   payload: QuizReleasePayload;
   assistantLogoUrl?: string;
@@ -125,7 +124,7 @@ function InProgressSurface({
   answers: Array<Answer | null>;
   setAnswer: (index: number, answer: Answer | null) => void;
   next: () => void;
-  showSplash: () => void;
+  showResult: () => void;
 }) {
   const q = getCurrentQuestion(payload, currentIndex);
   const [inputRaw, setInputRaw] = React.useState('');
@@ -299,7 +298,7 @@ function InProgressSurface({
             }
           : undefined
       }
-      completionCta={showCompletionCta ? { onClick: showSplash } : undefined}
+      completionCta={showCompletionCta ? { onClick: showResult } : undefined}
       surfaceProps={{ className: 'h-full w-full' }}
       displayAeryLogo={payload.C.displayAeryLogo !== false}
     />
@@ -324,7 +323,6 @@ export default function RuntimeQuiz() {
   const start = useQuizRuntimeStore(s => s.start);
   const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
   const next = useQuizRuntimeStore(s => s.next);
-  const showSplash = useQuizRuntimeStore(s => s.showSplash);
   const showResult = useQuizRuntimeStore(s => s.showResult);
   const setResultCode = useQuizRuntimeStore(s => s.setResultCode);
   const setIsGeneratingResult = useQuizRuntimeStore(s => s.setIsGeneratingResult);
@@ -344,16 +342,6 @@ export default function RuntimeQuiz() {
       hasRecordedSubmission.current = false;
     }
   }, [releaseId, payload, initialize]);
-
-  // Handle splash screen timeout
-  React.useEffect(() => {
-    if (phase === 'splash') {
-      const timer = setTimeout(() => {
-        showResult();
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [phase, showResult]);
 
   // Generate quiz result when entering result phase
   React.useEffect(() => {
@@ -410,19 +398,7 @@ export default function RuntimeQuiz() {
           answers={answers}
           setAnswer={setAnswer}
           next={next}
-          showSplash={showSplash}
-        />
-      </div>
-    );
-  }
-
-  if (phase === 'splash' && payload) {
-    return (
-      <div className="h-screen min-h-screen">
-        <SplashScreen
-          theme={payload.C.theme}
-          surfaceProps={{ className: 'h-full w-full' }}
-          displayAeryLogo={payload.C.displayAeryLogo !== false}
+          showResult={showResult}
         />
       </div>
     );

@@ -17,7 +17,7 @@ export const ScoreGroup = ({ title, children }: React.PropsWithChildren<ScoreGro
         borderColor: 'color-mix(in oklab, var(--foreground) 25%, var(--background) 75%)',
       }}
     >
-      {title && <h3 className="text-base font-semibold mb-4">{title}</h3>}
+      {title && <h3 className="text-base font-semibold mb-4 mt-2">{title}</h3>}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{children}</div>
     </div>
   );
