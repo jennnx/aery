@@ -2,8 +2,10 @@ import { AnswerSchema } from '@aery/types';
 import { zid } from 'convex-helpers/server/zod';
 import stringify from 'fast-json-stable-stringify';
 import { z } from 'zod';
+import { internal } from '../_generated/api';
 import type { Doc } from '../_generated/dataModel';
-import { zMutation } from '../utils/zod';
+import { zInternalMutation, zMutation } from '../utils/zod';
+import { LeadProcessingOutputSchema } from './types';
 
 const CommonSubmissionArgs = {
   answers: z.array(z.union([AnswerSchema, z.null()])),
@@ -30,13 +32,17 @@ export const storeSubmission = zMutation({
       throw new Error('Release not found');
     }
 
-    await ctx.db.insert('submissions', {
+    const result = await ctx.db.insert('submissions', {
       quizId: release.quizId,
       releaseId: release._id,
       draftId: null,
       source: 'hosted',
       answers: submission.answers,
       markdownResult: submission.resultMdx.trim(),
+    });
+
+    ctx.scheduler.runAfter(0, internal.runtime.actions._internalGenerateLead, {
+      submissionId: result,
     });
   },
 });
@@ -63,5 +69,39 @@ export const previewStoreSubmission = zMutation({
       submissionPreview: stringify(previewSubmission),
       quizId: draft.quizId,
     };
+  },
+});
+
+export const _internalSaveLeadData = zInternalMutation({
+  args: { submissionId: zid('submissions'), leadData: LeadProcessingOutputSchema },
+  handler: async (ctx, { submissionId, leadData }) => {
+    const submission = await ctx.db.get(submissionId);
+    if (!submission) {
+      throw new Error('Submission not found');
+    }
+
+    if (!submission.releaseId) {
+      throw new Error('Cannot create lead from preview submission');
+    }
+
+    const release = await ctx.db.get(submission.releaseId);
+    if (!release) {
+      throw new Error('Release not found');
+    }
+
+    const quiz = await ctx.db.get(submission.quizId);
+    if (!quiz) {
+      throw new Error('Quiz not found');
+    }
+
+    await ctx.db.insert('leads', {
+      quizId: submission.quizId,
+      businessProfileId: quiz.businessProfileId,
+      releaseId: submission.releaseId,
+      submissionId,
+      pii: leadData.pii,
+      leadScore: leadData.leadScore,
+      notes: leadData.notes ?? '',
+    });
   },
 });

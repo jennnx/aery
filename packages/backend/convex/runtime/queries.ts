@@ -10,7 +10,7 @@ import type { Id } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 import { ensureQuizOwnedBy } from '../users/ownership';
 import { requireAuth } from '../users/utils';
-import { zQuery } from '../utils/zod';
+import { zInternalQuery, zQuery } from '../utils/zod';
 
 // ============================================================================
 // SHARED RUNTIME TYPES
@@ -206,6 +206,49 @@ export const getResultsPreviewContext = zQuery({
       quizPurpose: quiz.purpose,
       businessSummary: businessProfile?.summary ?? '',
       questions: payload.Q,
+    };
+  },
+});
+
+export const _internalGetLeadDetails = zInternalQuery({
+  args: { submissionId: zid('submissions') },
+  handler: async (ctx, { submissionId }) => {
+    const submission = await ctx.db.get(submissionId);
+
+    if (!submission) {
+      throw new Error('Submission not found');
+    }
+
+    if (!submission.releaseId) {
+      throw new Error('Submission is not a release (called from preview)');
+    }
+
+    const release = await ctx.db.get(submission.releaseId);
+    if (!release) {
+      throw new Error('Release not found');
+    }
+
+    const quiz = await ctx.db.get(submission.quizId);
+    if (!quiz) {
+      throw new Error('Quiz not found');
+    }
+
+    const profile = await ctx.db.get(quiz.businessProfileId);
+    if (!profile || !profile.summary) {
+      throw new Error('Invalid profile');
+    }
+
+    const payload = QuizReleasePayloadSchema.parse(release.payload);
+    const questions = payload.Q;
+    const leadScoringConfig = payload.C.leads.scoring;
+
+    return {
+      businessProfileId: profile._id,
+      businessProfileSummary: profile.summary ?? '',
+      quizPurpose: quiz.purpose,
+      answers: submission.answers,
+      questions,
+      leadScoringConfig,
     };
   },
 });

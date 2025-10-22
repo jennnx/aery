@@ -66,6 +66,7 @@ import type * as runtime_actions from "../runtime/actions.js";
 import type * as runtime_mutations from "../runtime/mutations.js";
 import type * as runtime_prompts from "../runtime/prompts.js";
 import type * as runtime_queries from "../runtime/queries.js";
+import type * as runtime_types from "../runtime/types.js";
 import type * as test_fixtures from "../test_fixtures.js";
 import type * as types from "../types.js";
 import type * as uploads from "../uploads.js";
@@ -154,6 +155,7 @@ declare const fullApi: ApiFromModules<{
   "runtime/mutations": typeof runtime_mutations;
   "runtime/prompts": typeof runtime_prompts;
   "runtime/queries": typeof runtime_queries;
+  "runtime/types": typeof runtime_types;
   test_fixtures: typeof test_fixtures;
   types: typeof types;
   uploads: typeof uploads;

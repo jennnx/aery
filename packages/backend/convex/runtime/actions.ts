@@ -7,14 +7,15 @@ import {
   renderHumanReadableQuestion,
 } from '@aery/types';
 import { compile } from '@mdx-js/mdx';
-import { generateText } from 'ai';
+import { generateObject, generateText } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
 import z from 'zod';
-import { api } from '../_generated/api';
+import { api, internal } from '../_generated/api';
 import { ai } from '../lib/ai';
-import { zAction } from '../utils/zod';
-import { buildResultsRuntimeSystem } from './prompts';
+import { zAction, zInternalAction } from '../utils/zod';
+import { buildLeadProcessingPrompt, buildResultsRuntimeSystem } from './prompts';
 import type { ResultsRuntimeContext } from './queries';
+import { LeadProcessingOutputSchema } from './types';
 
 // ============================================================================
 // Quiz Result Generation
@@ -132,82 +133,63 @@ export const generateQuizResultPreview = zAction({
   },
 });
 
-export const testMDX = zAction({
-  args: {},
-  handler: async () => {
-    const mdxSource = `<Preamble
-  title="Your Marketing Automation Readiness Report"
-  subtitle="Based on your responses about team size, current tools, and growth goals"
-/>
+export const _internalGenerateLead = zInternalAction({
+  args: {
+    submissionId: zid('submissions'),
+  },
+  handler: async (ctx, { submissionId }) => {
+    const data = await ctx.runQuery(internal.runtime.queries._internalGetLeadDetails, {
+      submissionId,
+    });
 
-<Snapshot badge="TL;DR">
-You have a solid foundation for marketing automation, but you're doing a lot of manual work that could be automated. Your biggest opportunity is lead qualification—you're capturing leads but not prioritizing them effectively.
-</Snapshot>
+    const customScoringPrompt =
+      data.leadScoringConfig?.mode === 'custom' ? data.leadScoringConfig.prompt : null;
 
-## What We Found
+    // Step 1: Prepare and package data / args
+    const system = buildLeadProcessingPrompt({
+      leadProcessingInstructions: customScoringPrompt,
+      businessSummary: data.businessProfileSummary,
+      quizPurpose: data.quizPurpose,
+    });
 
-Based on your quiz responses, your team of 12 is typical for a Series A SaaS company at your stage. You're using HubSpot for CRM and have basic email automation set up, which puts you ahead of about 60% of companies your size.
+    // Step 2: Format Q&A using the same pattern as generateResultContent
+    const lines: string[] = [];
+    lines.push('These are the questions and answers from this session:');
+    lines.push('');
+    for (let i = 0; i < data.questions.length; i += 1) {
+      const qUnknown = data.questions[i];
+      const parsed = QuestionReleaseSchema.safeParse(qUnknown);
+      if (!parsed.success) continue;
+      const q = parsed.data;
+      const a = i < data.answers.length ? data.answers[i] : undefined;
+      lines.push(`<question_${i + 1}>`);
+      lines.push(renderHumanReadableQuestion(q, i));
+      lines.push('');
+      lines.push('User answered:');
+      lines.push(renderHumanReadableAnswer(a, q));
+      lines.push(`</question_${i + 1}>`);
+      lines.push('');
+    }
+    const formattedQandA = lines.join('\n');
 
-However, we noticed a few patterns that suggest you're leaving revenue on the table:
+    // Step 3: Query LLM
+    const response = await generateObject({
+      system,
+      model: ai.defaultModel(),
+      temperature: 0.2,
+      schema: LeadProcessingOutputSchema,
+      messages: [
+        {
+          role: 'user',
+          content: formattedQandA,
+        },
+      ],
+    });
 
-- You mentioned spending 5+ hours per week manually reviewing and qualifying inbound leads
-- Your team doesn't have a systematic way to score or prioritize leads
-- Follow-up is mostly manual, which means response time varies widely
-
-The good news? These are all solvable problems, and the infrastructure you already have makes implementation straightforward.
-
-## Your Readiness Scores
-
-<ScoreGroup title="Assessment Breakdown">
-  <Score value={85} label="Technical Infrastructure" band="High" hint="HubSpot + existing automation" />
-  <Score value={72} label="Team Capability" band="Intermediate" hint="Motivated but stretched thin" />
-  <Score value={58} label="Process Maturity" band="Low" hint="Ad-hoc qualification" />
-</ScoreGroup>
-
-**Technical Infrastructure (85/100):** You're already using HubSpot with API access, and your engineering team has bandwidth to implement integrations. This is a strong foundation.
-
-**Team Capability (72/100):** Your marketing team understands the value of automation and has successfully launched campaigns before. The learning curve here will be minimal.
-
-**Process Maturity (58/100):** This is your biggest gap. Without documented lead scoring criteria or qualification workflows, you're relying on individual judgment, which doesn't scale.
-
-<Highlight variant="success" title="Quick Win: Automated Lead Scoring">
-Since you already capture 8-10 data points per lead (company size, role, tech stack, urgency), you can deploy predictive lead scoring **this week**. Companies similar to yours see 40% more demos booked in the first month just from better prioritization.
-</Highlight>
-
-## Recommended Next Steps
-
-We'd suggest tackling this in phases rather than trying to automate everything at once:
-
-**Phase 1 (Weeks 1-2): Lead Scoring**
-Set up automated scoring based on the signals you're already capturing. This doesn't require new forms or questions—just a scoring model that runs in the background and tags leads in HubSpot as "hot," "warm," or "cold."
-
-You mentioned your sales team currently responds to leads within 2-4 hours on average. With scoring in place, you can get hot leads to under 30 minutes while still maintaining good follow-up on the rest.
-
-**Phase 2 (Weeks 3-4): Personalized Follow-Up**
-Right now, everyone who fills out your contact form gets the same email. With the data you're collecting, you could send different emails based on company size, industry, or pain points mentioned. This isn't complicated—it's just conditional logic in HubSpot.
-
-**Phase 3 (Month 2): Nurture Sequences**
-For leads that aren't ready to talk to sales yet, set up automated nurture tracks that provide value over time. You mentioned creating a lot of content—this is how you make that content work harder for you.
-
-## Why This Matters Now
-
-You're at an inflection point. At 12 people, you can still get away with manual processes. But if you hit your growth goals for next year (sounds like you're targeting 20-25 headcount), the current approach will break.
-
-The cost of implementing this now: roughly 10-15 hours of setup plus ongoing iteration.
-
-The cost of waiting: your sales team will spend more and more time on unqualified leads, your close rate will suffer, and you'll need to hire additional SDRs sooner than necessary.
-
-## Resources to Help You Get Started
-
-If you decide to move forward, here are a few resources that will save you time:
-
-- **HubSpot's Lead Scoring Setup Guide** has templates you can customize for B2B SaaS
-- **Our Lead Qualification Framework** (based on analyzing 500+ SaaS companies) helps you identify which signals actually predict deal closure
-- **Email Sequence Templates** for different company sizes and use cases
-
-The key is to start simple and iterate based on what you learn.`;
-
-    const code = String(await compile(mdxSource, { outputFormat: 'function-body' }));
-    return code;
+    // Step 4: Save Lead Data
+    await ctx.runMutation(internal.runtime.mutations._internalSaveLeadData, {
+      submissionId,
+      leadData: response.object,
+    });
   },
 });

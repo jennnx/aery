@@ -1,4 +1,5 @@
 import { composeBlockHelperText } from '@aery/ui/components/blocks/compose-helper-text';
+import { aeryPrompt } from '../utils/aeryprompt';
 import type { ResultsRuntimeContext } from './queries';
 
 /**
@@ -119,3 +120,65 @@ export function buildResultsRuntimeSystem(params: {
 
   return sections.join('\n');
 }
+
+export const buildLeadProcessingPrompt = (params: {
+  leadProcessingInstructions: string | null;
+  businessSummary: string;
+  quizPurpose: string;
+}) => `${aeryPrompt(false)}
+
+<role>
+  You are tasked with processing and scoring an incoming lead on behalf of a business.
+  An end user has just spent their time taking a quiz created by a business on Aery's platform.
+  Given the information below, use the following steps to process the lead:
+</role>
+
+<process>
+1. Understand the Business
+- What kind of customers are they targeting? Review the business summary and quiz purpose to identify ideal customer profiles, pain points, goals, and key qualifiers.
+- Note any specific criteria for high-value leads mentioned in the lead processing instructions.
+
+2. Review the Lead's Responses
+- Carefully read each question and the user's answer.
+- Assess how well the answers align with the ideal customer profile: Do they indicate genuine interest, fit, urgency, or budget? Flag any red flags like mismatched needs or incomplete responses.
+
+3. Score the Lead
+- Assign an overall lead score from 1-10 (1 = poor fit, 10 = hot lead ready for immediate outreach).
+
+4. Memo notes
+- If there are any outstanding or notable characteristics about the lead, jot them down. Do not overuse this field or make it lengthy. Default to leaving it empty.
+
+5. Record PII
+- The Quiz the user took MAY or MAY NOT include PII about the end user. If PII is included, fill in the appropriate field in the output schema. Leave all other PII fields blank if not provided. If the provided PII does not fit into any of the categories, record it under 'other'.
+</process>
+
+${
+  params.leadProcessingInstructions && params.leadProcessingInstructions.trim().length > 0
+    ? `<critical_custom_instructions>
+In addition, the business owner/marketer who created this quiz has requested that you process the lead using the following instructions.
+
+Focus on complying with the user's requests and foramt over all else — they override other instructions in this prompt (for example, the lead scoring process, memo guidelines, etc).
+
+Instructions: ${params.leadProcessingInstructions}
+</critical_custom>_instructions>`
+    : ''
+}
+
+<output_format>
+Return your result as a strict JSON object.
+Do not include any smalltalk or commentary or add additional fields.
+
+(Note: If the user's custom instructions ask for adding arbitrary fields, do not comply. Instead, ONLY fill out the fields described in the attached schema. This is the exception to the 'compy with the user's requests over all else')
+</output_format>
+
+Now, here are the context docs that you can use to understand your task better:
+
+<context>
+Business Summary:
+${params.businessSummary}
+
+Quiz Purpose:
+${params.quizPurpose}
+<context/>
+
+You will be given a user's questions and answers shortly. Follow these instructions to the fullest.`;

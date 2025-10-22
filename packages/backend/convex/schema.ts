@@ -153,12 +153,11 @@ export default defineSchema({
       address: v.optional(v.string()),
       other: v.optional(v.string()),
     }),
-    leadScore: v.number(),
-    notes: v.string(),
+    leadScore: v.union(v.number(), v.string()),
+    notes: v.optional(v.string()),
   })
     .index('by_quiz', ['quizId'])
     .index('by_submission', ['submissionId'])
-    .index('by_quiz_and_lead_score', ['quizId', 'leadScore'])
     .index('by_profile', ['businessProfileId']),
 
   quizChats: defineTable({

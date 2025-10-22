@@ -24,7 +24,6 @@ import SettingsProfilePage from '@/pages/settings/profile';
 import SuccessPage from '@/pages/success';
 import AllBlocksPage from '@/pages/test/all-blocks';
 import UILoaderPage from '@/pages/test/ui-loader';
-import TestBlocksPage from '@/pages/test-blocks';
 import AuthGate from '@/routes/auth-gate';
 import DevGate from '@/routes/dev-gate';
 import OnboardingAndPricingGate from '@/routes/onboarding-gate';
@@ -168,10 +167,6 @@ const router = createBrowserRouter([
       {
         element: <DevGate />,
         children: [
-          {
-            path: 'test/blocks',
-            element: <TestBlocksPage />,
-          },
           {
             path: 'test/all-blocks',
             element: <AllBlocksPage />,

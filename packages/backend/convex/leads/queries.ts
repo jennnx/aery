@@ -231,7 +231,10 @@ export const getTopQuizzes = query({
         continue;
       }
 
-      const totalLeadScore = leads.reduce((sum, lead) => sum + lead.leadScore, 0);
+      const totalLeadScore = leads.reduce((sum, lead) => {
+        const score = typeof lead.leadScore === 'number' ? lead.leadScore : 0;
+        return sum + score;
+      }, 0);
       const averageLeadScore = leadCount > 0 ? Number((totalLeadScore / leadCount).toFixed(1)) : 0;
 
       rows.push({
@@ -307,7 +310,7 @@ export const getRecentLeads = query({
         firstName: v.union(v.null(), v.string()),
         lastName: v.union(v.null(), v.string()),
         fullName: v.union(v.null(), v.string()),
-        leadScore: v.union(v.null(), v.number()),
+        leadScore: v.union(v.null(), v.number(), v.string()),
       })
     ),
     continueCursor: v.union(v.null(), v.string()),
