@@ -197,7 +197,7 @@ export default function QuizPreviewPage() {
 
   // Convex actions/mutations
   const generateResultPreview = useAction(api.runtime.actions.generateQuizResultPreview);
-  const storeSubmission = useMutation(api.runtime.mutations.storeSubmission);
+  const storeSubmission = useMutation(api.runtime.mutations.previewStoreSubmission);
 
   // Async state
   const hasRecordedSubmission = useQuizPreviewStore(s => s.hasRecordedSubmission);

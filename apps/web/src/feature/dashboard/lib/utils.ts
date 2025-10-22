@@ -49,11 +49,11 @@ export function formatDuration(durationMs: number) {
 }
 
 export function getLeadDisplayName(lead: DashboardLead) {
-  if (lead.fullName && lead.fullName.trim().length > 0) return lead.fullName;
-  if (lead.name && lead.name.trim().length > 0) return lead.name;
-  const combined = [lead.firstName, lead.lastName].filter(Boolean).join(' ').trim();
+  if (lead.pii.fullName && lead.pii.fullName.trim().length > 0) return lead.pii.fullName;
+  if (lead.pii.name && lead.pii.name.trim().length > 0) return lead.pii.name;
+  const combined = [lead.pii.firstName, lead.pii.lastName].filter(Boolean).join(' ').trim();
   if (combined.length > 0) return combined;
-  if (lead.email && lead.email.trim().length > 0) return lead.email;
+  if (lead.pii.email && lead.pii.email.trim().length > 0) return lead.pii.email;
   return 'Unknown lead';
 }
 

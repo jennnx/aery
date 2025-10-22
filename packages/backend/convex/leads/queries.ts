@@ -61,26 +61,19 @@ export const getDashboardStats = query({
     }
 
     let leadsCount = 0;
-    let consentedLeadCount = 0;
 
     for (const quiz of quizzes) {
       const leads = await ctx.db
         .query('leads')
-        .withIndex('by_quiz_and_created_at', q =>
+        .withIndex('by_quiz', q =>
           q
             .eq('quizId', quiz._id)
-            .gte('createdAt', rangeStartUtc)
-            .lt('createdAt', rangeEndUtcExclusive)
+            .gte('_creationTime', rangeStartUtc)
+            .lt('_creationTime', rangeEndUtcExclusive)
         )
         .collect();
 
       leadsCount += leads.length;
-
-      for (const lead of leads) {
-        if (lead.marketingConsent) {
-          consentedLeadCount += 1;
-        }
-      }
     }
 
     if (leadsCount === 0) {
@@ -88,13 +81,12 @@ export const getDashboardStats = query({
     }
 
     const impressions = leadsCount * 7;
-    const averageLeadScore = Number(((consentedLeadCount / leadsCount) * 100).toFixed(1));
 
     return {
       leads: leadsCount,
       impressions,
       completionRate: 74,
-      averageLeadScore,
+      averageLeadScore: 0,
     };
   },
 });
@@ -150,16 +142,16 @@ export const getDashboardDailyLeads = query({
     for (const quiz of quizzes) {
       const leads = await ctx.db
         .query('leads')
-        .withIndex('by_quiz_and_created_at', q =>
+        .withIndex('by_quiz', q =>
           q
             .eq('quizId', quiz._id)
-            .gte('createdAt', rangeStartUtc)
-            .lt('createdAt', rangeEndUtcExclusive)
+            .gte('_creationTime', rangeStartUtc)
+            .lt('_creationTime', rangeEndUtcExclusive)
         )
         .collect();
 
       for (const lead of leads) {
-        const day = alignToLocalDay(lead.createdAt, offsetMs);
+        const day = alignToLocalDay(lead._creationTime, offsetMs);
         const current = buckets.get(day);
         if (current !== undefined) {
           buckets.set(day, current + 1);
@@ -226,11 +218,11 @@ export const getTopQuizzes = query({
     for (const quiz of quizzes) {
       const leads = await ctx.db
         .query('leads')
-        .withIndex('by_quiz_and_created_at', q =>
+        .withIndex('by_quiz', q =>
           q
             .eq('quizId', quiz._id)
-            .gte('createdAt', rangeStartUtc)
-            .lt('createdAt', rangeEndUtcExclusive)
+            .gte('_creationTime', rangeStartUtc)
+            .lt('_creationTime', rangeEndUtcExclusive)
         )
         .collect();
 
@@ -239,8 +231,8 @@ export const getTopQuizzes = query({
         continue;
       }
 
-      const consentedCount = leads.filter(lead => lead.marketingConsent).length;
-      const averageLeadScore = Number(((consentedCount / leadCount) * 100).toFixed(1));
+      const totalLeadScore = leads.reduce((sum, lead) => sum + lead.leadScore, 0);
+      const averageLeadScore = leadCount > 0 ? Number((totalLeadScore / leadCount).toFixed(1)) : 0;
 
       rows.push({
         quizId: quiz._id,
@@ -280,29 +272,17 @@ export const countRecentLeads = query({
       return 0;
     }
 
-    const allLeads = await ctx.db
+    const leads = await ctx.db
       .query('leads')
-      .withIndex('by_created_at', q =>
-        q.gte('createdAt', rangeStartUtc).lt('createdAt', rangeEndUtcExclusive)
+      .withIndex('by_profile', q =>
+        q
+          .eq('businessProfileId', profileId)
+          .gte('_creationTime', rangeStartUtc)
+          .lt('_creationTime', rangeEndUtcExclusive)
       )
       .collect();
 
-    const quizCache = new Map<Id<'quizzes'>, Doc<'quizzes'> | null>();
-    let count = 0;
-
-    for (const lead of allLeads) {
-      let quiz = quizCache.get(lead.quizId);
-      if (quiz === undefined) {
-        quiz = await ctx.db.get(lead.quizId);
-        quizCache.set(lead.quizId, quiz ?? null);
-      }
-
-      if (quiz && quiz.businessProfileId === profileId) {
-        count++;
-      }
-    }
-
-    return count;
+    return leads.length;
   },
 });
 
@@ -355,92 +335,54 @@ export const getRecentLeads = query({
     }
 
     const limit = Math.max(1, Math.min(args.paginationOpts.numItems, 50));
-    let cursor = args.paginationOpts.cursor ?? null;
-    let done = false;
-    const collected: Array<{
+
+    const pageResult = await ctx.db
+      .query('leads')
+      .withIndex('by_profile', q =>
+        q
+          .eq('businessProfileId', profileId)
+          .gte('_creationTime', rangeStartUtc)
+          .lt('_creationTime', rangeEndUtcExclusive)
+      )
+      .order('desc')
+      .paginate({
+        numItems: limit,
+        cursor: args.paginationOpts.cursor ?? null,
+      });
+
+    const quizCache = new Map<Id<'quizzes'>, Doc<'quizzes'> | null>();
+    const leadsWithQuizData: Array<{
       lead: Doc<'leads'>;
       quiz: Doc<'quizzes'>;
     }> = [];
-    const quizCache = new Map<Id<'quizzes'>, Doc<'quizzes'> | null>();
 
-    while (collected.length < limit && !done) {
-      const previousLength = collected.length;
-
-      const pageResult = await ctx.db
-        .query('leads')
-        .withIndex('by_created_at', q =>
-          q.gte('createdAt', rangeStartUtc).lt('createdAt', rangeEndUtcExclusive)
-        )
-        .order('desc')
-        .paginate({
-          numItems: limit,
-          cursor: cursor ?? null,
-        });
-
-      const page = pageResult.page;
-
-      for (const lead of page) {
-        let quiz = quizCache.get(lead.quizId);
-        if (quiz === undefined) {
-          quiz = await ctx.db.get(lead.quizId);
-          quizCache.set(lead.quizId, quiz ?? null);
-        }
-
-        if (!quiz) {
-          continue;
-        }
-
-        if (quiz.businessProfileId !== profileId) {
-          continue;
-        }
-
-        collected.push({ lead, quiz });
-
-        if (collected.length === limit) {
-          cursor = pageResult.continueCursor ?? null;
-          done = pageResult.isDone && cursor === null;
-          break;
-        }
+    for (const lead of pageResult.page) {
+      let quiz = quizCache.get(lead.quizId);
+      if (quiz === undefined) {
+        quiz = await ctx.db.get(lead.quizId);
+        quizCache.set(lead.quizId, quiz ?? null);
       }
 
-      if (collected.length === previousLength && page.length > 0) {
-        // We processed items but didn't collect any - break to avoid infinite loop
-        done = true;
-      }
-
-      if (collected.length < limit) {
-        if (pageResult.isDone) {
-          cursor = null;
-          done = true;
-        } else {
-          cursor = pageResult.continueCursor ?? null;
-          if (!cursor) {
-            done = true;
-          }
-        }
-      }
-
-      if (page.length === 0 && pageResult.isDone) {
-        cursor = null;
-        done = true;
+      if (quiz) {
+        leadsWithQuizData.push({ lead, quiz });
       }
     }
 
     return {
-      leads: collected.map(({ lead, quiz }) => ({
+      leads: leadsWithQuizData.map(({ lead, quiz }) => ({
         leadId: lead._id,
         quizId: quiz._id,
         quizSlug: quiz.slug ?? '',
         quizTitle: quiz.title,
-        createdAt: lead.createdAt,
-        email: lead.email ?? null,
-        firstName: lead.firstName ?? null,
-        lastName: lead.lastName ?? null,
-        fullName: lead.fullName ?? lead.name ?? null,
-        leadScore: null,
+        createdAt: lead._creationTime,
+        email: lead.pii.email ?? null,
+        firstName: lead.pii.firstName ?? null,
+        lastName: lead.pii.lastName ?? null,
+        fullName: lead.pii.fullName ?? lead.pii.name ?? null,
+        leadScore: lead.leadScore,
       })),
-      continueCursor: cursor,
-      isDone: done || cursor === null,
+      continueCursor: pageResult.continueCursor ?? null,
+      isDone: pageResult.isDone,
     };
   },
 });

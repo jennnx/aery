@@ -129,54 +129,37 @@ export default defineSchema({
     releaseId: v.union(v.id('quizReleases'), v.null()),
     draftId: v.union(v.id('quizDrafts'), v.null()),
     source: v.union(v.literal('hosted'), v.literal('preview')),
-    createdAt: v.number(),
     clientSessionId: v.optional(v.string()),
     answers: v.array(v.any()),
-    answersHash: v.string(),
-    result: v.optional(
-      v.object({
-        renderedMarkdown: v.string(),
-        cacheHit: v.optional(v.boolean()),
-        genModel: v.optional(v.string()),
-        genLatencyMs: v.optional(v.number()),
-        promptHash: v.optional(v.string()),
-        tokenUsage: v.optional(v.object({ inputTokens: v.number(), outputTokens: v.number() })),
-      })
-    ),
-    metrics: v.object({
-      startedAt: v.number(),
-      completedAt: v.number(),
-      durationMs: v.number(),
-      nQuestionsAnswered: v.number(),
-    }),
+    markdownResult: v.string(),
   })
     .index('by_quiz', ['quizId'])
-    .index('by_release', ['releaseId'])
-    .index('by_created_at', ['createdAt'])
-    .index('by_quiz_and_created_at', ['quizId', 'createdAt'])
-    .index('by_release_and_created_at', ['releaseId', 'createdAt']),
+    .index('by_release', ['releaseId']),
 
-  // Leads (PII/consent) stored separately; references submission
+  // Leads (PII/consent) stored separately;
   leads: defineTable({
     quizId: v.id('quizzes'),
+    businessProfileId: v.id('businessProfiles'),
     releaseId: v.id('quizReleases'),
     submissionId: v.id('submissions'),
-    createdAt: v.number(),
-    email: v.optional(v.string()),
-    name: v.optional(v.string()),
-    firstName: v.optional(v.string()),
-    lastName: v.optional(v.string()),
-    fullName: v.optional(v.string()),
-    phone: v.optional(v.string()),
-    address: v.optional(v.string()),
-    marketingConsent: v.boolean(),
-    privacyLink: v.optional(v.string()),
-    consentAt: v.optional(v.number()),
+    pii: v.object({
+      email: v.optional(v.string()),
+      name: v.optional(v.string()),
+      companyName: v.optional(v.string()),
+      firstName: v.optional(v.string()),
+      lastName: v.optional(v.string()),
+      fullName: v.optional(v.string()),
+      phone: v.optional(v.string()),
+      address: v.optional(v.string()),
+      other: v.optional(v.string()),
+    }),
+    leadScore: v.number(),
+    notes: v.string(),
   })
-    .index('by_quiz_and_created_at', ['quizId', 'createdAt'])
-    .index('by_submission_and_created_at', ['submissionId', 'createdAt'])
+    .index('by_quiz', ['quizId'])
     .index('by_submission', ['submissionId'])
-    .index('by_created_at', ['createdAt']),
+    .index('by_quiz_and_lead_score', ['quizId', 'leadScore'])
+    .index('by_profile', ['businessProfileId']),
 
   quizChats: defineTable({
     quizId: v.id('quizzes'),

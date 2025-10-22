@@ -19,5 +19,4 @@ export type MetricSeriesPoint = {
 
 export type DashboardLead = Doc<'leads'> & {
   quizTitle: string;
-  metrics?: Doc<'submissions'>['metrics'];
 };

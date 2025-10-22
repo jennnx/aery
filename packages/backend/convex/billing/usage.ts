@@ -152,8 +152,8 @@ export async function getPlanUsageForUser(
     for (const quiz of quizzes) {
       const leads = await ctx.db
         .query('leads')
-        .withIndex('by_quiz_and_created_at', q =>
-          q.eq('quizId', quiz._id).gte('createdAt', periodStart).lt('createdAt', periodEnd)
+        .withIndex('by_quiz', q =>
+          q.eq('quizId', quiz._id).gte('_creationTime', periodStart).lt('_creationTime', periodEnd)
         )
         .collect();
       totalLeads += leads.length;

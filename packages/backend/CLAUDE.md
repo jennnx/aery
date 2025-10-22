@@ -1,5 +1,59 @@
 # Convex best practices
 
+## Schema Definitions
+
+Every table will automatically receive an `_id` and a `_creationTime` field.
+Do not define these manually.
+
+When defining indexes:
+- the by_creation_time index will be added automatically, do not manually invoke.
+- The _creatiomTime field will be appended to every defined index. Do not define it manually.
+
+Examples:
+
+Example 1
+
+```javascript
+// WRONG -- Convex automatically appends _creationTime to every table. This will error.
+  quiz: defineTable({
+    name: v.string(),
+    score: v.number(),
+    _creationTime: v.timestamp(),
+  })
+```
+
+Example 2
+
+```javascript
+// WRONG -- Convex automatically appends by_creation_time to every table. This will error.
+  quiz: defineTable({
+    name: v.string(),
+    score: v.number(),
+  }).index('by_creation_time', ["_creationTime"])
+```
+
+Example 3
+
+```javascript
+// WRONG -- Convex automatically appends _creationTime to every index. This will error.
+  quiz: defineTable({
+    name: v.string(),
+    score: v.number(),
+  }).index('by_score_and_number', ["score", "_creationTime"]),
+```
+
+Example 4
+
+```javascript
+// Correct
+quiz: defineTable({
+    name: v.string(),
+    score: v.number(),
+  }).index('by_score', ["score"])
+
+// And then you can reference '_id', '_creationTime', or 'score' in the `withIndex` query.
+```
+
 ## Internal Functions
 
 Internal functions are functions that are not exposed to the client.

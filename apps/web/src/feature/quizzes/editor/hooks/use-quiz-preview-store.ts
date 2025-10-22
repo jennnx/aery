@@ -22,7 +22,7 @@ type GenerateResultPreviewFn = ReturnType<
 >;
 
 type StoreSubmissionFn = ReturnType<
-  typeof useMutation<typeof api.runtime.mutations.storeSubmission>
+  typeof useMutation<typeof api.runtime.mutations.previewStoreSubmission>
 >;
 
 type QuizPreviewActions = {
