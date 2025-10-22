@@ -1,4 +1,7 @@
+import type { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/types';
 import type { Answer, QuestionRelease, QuizReleasePayload } from '@aery/types';
+import type { useAction, useMutation } from 'convex/react';
 import { create } from 'zustand';
 
 export type RuntimePhase = 'welcome' | 'inProgress' | 'splash' | 'result';
@@ -12,7 +15,14 @@ type QuizRuntimeState = {
   completedAt: number | null;
   resultCode: string | null;
   isGeneratingResult: boolean;
+  hasRecordedSubmission: boolean;
 };
+
+type GenerateResultFn = ReturnType<typeof useAction<typeof api.runtime.actions.generateQuizResult>>;
+
+type StoreSubmissionFn = ReturnType<
+  typeof useMutation<typeof api.runtime.mutations.storeSubmission>
+>;
 
 type QuizRuntimeActions = {
   initialize: (payload: QuizReleasePayload) => void;
@@ -22,8 +32,11 @@ type QuizRuntimeActions = {
   back: () => void;
   showSplash: () => void;
   showResult: () => void;
-  setResultCode: (code: string) => void;
-  setIsGeneratingResult: (loading: boolean) => void;
+  generateAndRecordResult: (params: {
+    releaseId: Id<'quizReleases'>;
+    generateResult: GenerateResultFn;
+    storeSubmission: StoreSubmissionFn;
+  }) => Promise<void>;
   reset: () => void;
 };
 
@@ -42,6 +55,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
   completedAt: null,
   resultCode: null,
   isGeneratingResult: false,
+  hasRecordedSubmission: false,
 
   initialize: payload => {
     const hasWelcome = payload.C.welcome.enabled;
@@ -54,6 +68,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
       completedAt: null,
       resultCode: null,
       isGeneratingResult: false,
+      hasRecordedSubmission: false,
     });
   },
 
@@ -114,12 +129,47 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
     set({ phase: 'result', completedAt: Date.now() });
   },
 
-  setResultCode: code => {
-    set({ resultCode: code });
-  },
+  generateAndRecordResult: async ({ releaseId, generateResult, storeSubmission }) => {
+    const state = get();
 
-  setIsGeneratingResult: loading => {
-    set({ isGeneratingResult: loading });
+    // Guard: don't run if already generating or already recorded
+    if (state.isGeneratingResult || state.hasRecordedSubmission) {
+      return;
+    }
+
+    set({ isGeneratingResult: true });
+
+    try {
+      // Normalize answers (undefined → null)
+      const normalizedAnswers = state.answers.map(answer => (answer === undefined ? null : answer));
+
+      // Generate result
+      const result = await generateResult({ releaseId, answers: normalizedAnswers });
+
+      // Update result code and stop loading (let UI render immediately)
+      set({ resultCode: result.code, isGeneratingResult: false });
+
+      // Record submission in background (don't block UI rendering)
+      if (result.content) {
+        storeSubmission({
+          submission: {
+            flow: 'hosted',
+            releaseId,
+            answers: normalizedAnswers,
+            resultMdx: result.content,
+          },
+        })
+          .then(() => {
+            set({ hasRecordedSubmission: true });
+          })
+          .catch(error => {
+            console.error('Failed to record submission:', error);
+          });
+      }
+    } catch (error) {
+      console.error('Failed to generate result:', error);
+      set({ isGeneratingResult: false });
+    }
   },
 
   reset: () => {
@@ -132,6 +182,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
       completedAt: null,
       resultCode: null,
       isGeneratingResult: false,
+      hasRecordedSubmission: false,
     });
   },
 }));

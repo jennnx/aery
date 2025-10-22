@@ -38,7 +38,7 @@ const envSchema = z.object({
   DEV: z
     .string()
     .optional()
-    .transform((val) => val === 'development')
+    .transform(val => val === 'development')
     .default('production'),
 });
 

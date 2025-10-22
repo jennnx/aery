@@ -126,7 +126,9 @@ export default defineSchema({
   // Runtime submissions (persisted per respondent)
   submissions: defineTable({
     quizId: v.id('quizzes'),
-    releaseId: v.id('quizReleases'),
+    releaseId: v.union(v.id('quizReleases'), v.null()),
+    draftId: v.union(v.id('quizDrafts'), v.null()),
+    source: v.union(v.literal('hosted'), v.literal('preview')),
     createdAt: v.number(),
     clientSessionId: v.optional(v.string()),
     answers: v.array(v.any()),

@@ -10,8 +10,8 @@ import {
 import { cn } from '@aery/ui/lib/utils';
 import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 import { MorphingText } from '@/components/splash/morphing-text';
-import { TestModeBadge } from '@/feature/onboarding/components/test-mode-badge';
 import { SparklesText } from '@/components/splash/sparkles-text';
+import { TestModeBadge } from '@/feature/onboarding/components/test-mode-badge';
 
 const morphingTexts = [
   'Drafting questions',

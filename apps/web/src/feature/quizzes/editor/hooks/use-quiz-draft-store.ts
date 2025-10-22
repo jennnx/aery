@@ -40,7 +40,10 @@ declare global {
   interface ImportMetaHot {
     // Provide strongly typed hot.data field
     data: {
-      __quizDraftStoreData__?: Pick<DraftStoreState, 'quizId' | 'draft' | 'dirty' | 'lastSavedAt'>;
+      __quizDraftStoreData__?: Pick<
+        DraftStoreState,
+        'quizId' | 'draftId' | 'draft' | 'dirty' | 'lastSavedAt'
+      >;
       // Allow other fields set by Vite/plugins
       [key: string]: unknown;
     };
@@ -49,7 +52,7 @@ declare global {
       cb: (data: {
         __quizDraftStoreData__?: Pick<
           DraftStoreState,
-          'quizId' | 'draft' | 'dirty' | 'lastSavedAt'
+          'quizId' | 'draftId' | 'draft' | 'dirty' | 'lastSavedAt'
         >;
         [key: string]: unknown;
       }) => void
@@ -100,8 +103,8 @@ if (process.env.NODE_ENV !== 'production' && import.meta.hot?.data) {
     }));
   }
   import.meta.hot.dispose(data => {
-    const { quizId, draft, dirty, lastSavedAt } = useQuizDraftStore.getState();
-    data.__quizDraftStoreData__ = { quizId, draft, dirty, lastSavedAt };
+    const { quizId, draftId, draft, dirty, lastSavedAt } = useQuizDraftStore.getState();
+    data.__quizDraftStoreData__ = { quizId, draftId, draft, dirty, lastSavedAt };
   });
 }
 

@@ -15,10 +15,19 @@ import {
 import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import type { ChatOption } from '@aery/ui/components/chat-options';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@aery/ui/components/dialog';
+import { Item, ItemContent, ItemDescription, ItemTitle } from '@aery/ui/components/item';
 import { toast } from '@aery/ui/components/sonner';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import { AlertTriangle, ArrowLeft, RefreshCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { Link } from 'react-router';
 import { useHydrateDraft } from '@/feature/quizzes/editor/hooks/use-hydrate-draft';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
@@ -170,68 +179,63 @@ export default function QuizPreviewPage() {
   const setAnswer = useQuizPreviewStore(s => s.setAnswer);
   const next = useQuizPreviewStore(s => s.next);
   const showComplete = useQuizPreviewStore(s => s.showComplete);
-  const setResultCode = useQuizPreviewStore(s => s.setResultCode);
-  const setIsGeneratingResult = useQuizPreviewStore(s => s.setIsGeneratingResult);
+  const generateAndRecordResult = useQuizPreviewStore(s => s.generateAndRecordResult);
   const reset = useQuizPreviewStore(s => s.reset);
+  const submissionData = useQuizPreviewStore(s => s.submissionData);
+  const submissionDisplay = useMemo(() => {
+    if (!submissionData || submissionData.length === 0) return null;
+    try {
+      const parsed: unknown = JSON.parse(submissionData);
+      return JSON.stringify(parsed, null, 2);
+    } catch (error) {
+      console.error('Error parsing submission data:', error);
+      return null;
+    }
+  }, [submissionData]);
 
-  // Result generation action
+  const draftId = useQuizDraftStore(s => s.draftId);
+
+  // Convex actions/mutations
   const generateResultPreview = useAction(api.runtime.actions.generateQuizResultPreview);
-  const recordSubmission = useMutation(api.runtime.mutations.recordSubmission);
+  const storeSubmission = useMutation(api.runtime.mutations.storeSubmission);
+
+  // Async state
+  const hasRecordedSubmission = useQuizPreviewStore(s => s.hasRecordedSubmission);
 
   // Local state for text input only
   const [inputValue, setInputValue] = useState('');
 
   // Initialize store when payload changes
   const initializedFor = useMemo(() => ({ current: null as string | null }), []);
-  const hasRecordedSubmission = useMemo(() => ({ current: false }), []);
 
   useEffect(() => {
     if (payload && initializedFor.current !== quizId) {
       initialize(payload);
       initializedFor.current = quizId;
-      hasRecordedSubmission.current = false;
     }
-  }, [payload, quizId, initialize, initializedFor, hasRecordedSubmission]);
+  }, [payload, quizId, initialize, initializedFor]);
 
-  // Generate quiz result when entering complete phase
+  // Generate quiz result and record submission when entering complete phase
   useEffect(() => {
-    if (phase === 'complete' && !resultCode && !isGeneratingResult && quizId) {
-      setIsGeneratingResult(true);
-      generateResultPreview({ quizId, answers })
-        .then(result => {
-          setResultCode(result.code);
-
-          // Record submission exactly once after receiving valid MDX
-          if (!hasRecordedSubmission.current && result.content) {
-            hasRecordedSubmission.current = true;
-            recordSubmission({
-              quizId,
-              answers,
-              resultMdx: result.content,
-            }).catch(error => {
-              console.error('Failed to record submission:', error);
-            });
-          }
-        })
-        .catch(error => {
-          console.error('Failed to generate result:', error);
-          toast.error('Failed to generate result. Please try again.');
-        })
-        .finally(() => {
-          setIsGeneratingResult(false);
-        });
+    if (phase === 'complete' && !resultCode && !isGeneratingResult && quizId && draftId) {
+      generateAndRecordResult({
+        quizId,
+        draftId,
+        generateResultPreview,
+        storeSubmission,
+      }).catch(_error => {
+        toast.error('Failed to generate result. Please try again.');
+      });
     }
   }, [
     phase,
     resultCode,
     isGeneratingResult,
     quizId,
-    answers,
+    draftId,
+    generateAndRecordResult,
     generateResultPreview,
-    recordSubmission,
-    setResultCode,
-    setIsGeneratingResult,
-    hasRecordedSubmission,
+    storeSubmission,
   ]);
 
   useEffect(() => {
@@ -554,7 +558,6 @@ export default function QuizPreviewPage() {
             size="sm"
             onClick={() => {
               setInputValue('');
-              hasRecordedSubmission.current = false;
               reset();
             }}
           >
@@ -563,8 +566,8 @@ export default function QuizPreviewPage() {
           </Button>
         </div>
       </header>
-      <main className="h-full min-h-0 flex-1">
-        <div className="h-full w-full">
+      <main className="relative h-full min-h-0 flex-1">
+        <div className="h-full w-full relative">
           {welcome.enabled && phase === 'welcome' ? (
             <WelcomeScreen
               config={welcome}
@@ -608,6 +611,29 @@ export default function QuizPreviewPage() {
             </div>
           )}
         </div>
+        {phase === 'complete' && hasRecordedSubmission && submissionData ? (
+          <Dialog>
+            <DialogTrigger>
+              <Item
+                className="absolute block bottom-4 right-8 cursor-pointer hover:bg-primary/10"
+                variant={'outline'}
+              >
+                <ItemContent>
+                  <ItemTitle className="text-xs text-muted-foreground">Preview Only</ItemTitle>
+                  <ItemDescription>See sample submission</ItemDescription>
+                </ItemContent>
+              </Item>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Submission Preview</DialogTitle>
+              </DialogHeader>
+              <div className="mt-4 prose w-full">
+                <ReactMarkdown>{`\`\`\`json\n${submissionDisplay}\n\`\`\``}</ReactMarkdown>
+              </div>
+            </DialogContent>
+          </Dialog>
+        ) : null}
       </main>
     </div>
   );

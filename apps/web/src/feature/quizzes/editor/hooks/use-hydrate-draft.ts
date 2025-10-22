@@ -42,6 +42,7 @@ export function useHydrateDraft(quizId: Id<'quizzes'>) {
 
       init({
         quizId,
+        draftId: serverResponse.draftId,
         payload: payloadWithResults,
         lastSavedAt: serverResponse.updatedAt,
       });
@@ -59,6 +60,7 @@ export function useHydrateDraft(quizId: Id<'quizzes'>) {
 
       init({
         quizId,
+        draftId: serverResponse.draftId,
         payload: payloadWithResults,
         lastSavedAt: serverResponse.updatedAt,
       });
@@ -76,6 +78,7 @@ export function useHydrateDraft(quizId: Id<'quizzes'>) {
 
       init({
         quizId,
+        draftId: serverResponse.draftId,
         payload: payloadWithResults,
         lastSavedAt: serverResponse.updatedAt,
       });
@@ -97,6 +100,7 @@ export function useHydrateDraft(quizId: Id<'quizzes'>) {
 
       init({
         quizId,
+        draftId: serverResponse.draftId,
         payload: payloadWithResults,
         lastSavedAt: serverResponse.updatedAt,
       });

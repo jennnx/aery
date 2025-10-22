@@ -45,7 +45,10 @@ type ConfirmPayload = {
   input: InferUITool<typeof confirmOnboardingQuizTool>['input'];
 };
 
-export function useOnboardingChat({ activeBusinessProfileId, testMode = false }: UseOnboardingChatOptions) {
+export function useOnboardingChat({
+  activeBusinessProfileId,
+  testMode = false,
+}: UseOnboardingChatOptions) {
   const { getAccessToken, isLoading: authLoading } = useAuth();
 
   const base = import.meta.env?.VITE_CONVEX_REQUEST_URL as string | undefined;

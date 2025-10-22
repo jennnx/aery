@@ -22,6 +22,7 @@ let registeredSaveFn: SaveFn | null = null;
 
 export type CoreSliceState = {
   quizId: Id<'quizzes'> | null;
+  draftId: Id<'quizDrafts'> | null;
   draft: QuizDraftPayload | null;
   status: DraftStatus;
   error?: string;
@@ -30,7 +31,12 @@ export type CoreSliceState = {
 };
 
 export type CoreSliceActions = {
-  init: (args: { quizId: Id<'quizzes'>; payload: QuizDraftPayload; lastSavedAt?: number }) => void;
+  init: (args: {
+    quizId: Id<'quizzes'>;
+    draftId?: Id<'quizDrafts'>;
+    payload: QuizDraftPayload;
+    lastSavedAt?: number;
+  }) => void;
   setStatePatch: (patch: Partial<QuizDraftPayload>) => void;
   registerSaver: (fn: SaveFn) => void;
   forceSave: () => Promise<
@@ -46,15 +52,17 @@ export type CreateCoreSlice = (
 
 export const createCoreSlice: CreateCoreSlice = (set, get) => ({
   quizId: null,
+  draftId: null,
   draft: null,
   status: 'idle',
   error: undefined,
   dirty: false,
   lastSavedAt: undefined,
 
-  init: ({ quizId, payload, lastSavedAt }) => {
+  init: ({ quizId, draftId, payload, lastSavedAt }) => {
     set(state => {
       state.quizId = quizId;
+      state.draftId = draftId ?? null;
       state.draft = payload;
       state.lastSavedAt = lastSavedAt;
       state.dirty = false;

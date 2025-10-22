@@ -1,43 +1,100 @@
 import { AnswerSchema } from '@aery/types';
 import { zid } from 'convex-helpers/server/zod';
+import stringify from 'fast-json-stable-stringify';
 import { z } from 'zod';
+import { computeHash } from '../quizzes/editor/lib';
 import { zMutation } from '../utils/zod';
 
-/**
- * Records a quiz submission after a user completes a quiz and receives their result.
- * This mutation is called exactly once when a valid MDX result is generated.
- *
- * Args:
- * - releaseId: The ID of the quiz release (for runtime/hosted flow)
- * - quizId: The ID of the quiz (for preview flow)
- * - answers: Array of user's answers to quiz questions
- * - resultMdx: The generated MDX string for the personalized result
- *
- * At least one of releaseId or quizId must be provided.
- *
- * Note: This is a public mutation (no auth) as it's triggered by anonymous quiz takers.
- */
-export const recordSubmission = zMutation({
-  args: {
-    releaseId: zid('quizReleases').optional(),
-    quizId: zid('quizzes').optional(),
-    answers: z.array(z.union([AnswerSchema, z.null()])),
-    resultMdx: z.string(),
-  },
-  returns: z.object({
-    releaseId: zid('quizReleases').optional(),
-    quizId: zid('quizzes').optional(),
-    answers: z.array(z.union([AnswerSchema, z.null()])),
-    resultMdx: z.string(),
-  }),
-  handler: async (_ctx, args) => {
-    // For now, just echo back the arguments
-    // TODO: Implement actual submission logic (parse results, score lead, store in db)
-    return {
-      releaseId: args.releaseId,
-      quizId: args.quizId,
-      answers: args.answers,
-      resultMdx: args.resultMdx,
-    };
+const CommonSubmissionArgs = {
+  answers: z.array(z.union([AnswerSchema, z.null()])),
+  resultMdx: z.string().min(1),
+} as const;
+
+const HostedSubmissionArgs = z.object({
+  flow: z.literal('hosted'),
+  releaseId: zid('quizReleases'),
+  ...CommonSubmissionArgs,
+});
+
+const PreviewSubmissionArgs = z.object({
+  flow: z.literal('preview'),
+  draftId: zid('quizDrafts'),
+  ...CommonSubmissionArgs,
+});
+
+const SubmissionArgs = z.discriminatedUnion('flow', [HostedSubmissionArgs, PreviewSubmissionArgs]);
+
+export const storeSubmission = zMutation({
+  args: { submission: SubmissionArgs },
+  handler: async (
+    ctx,
+    { submission }
+  ): Promise<undefined | { submissionPreview: string; quizId: string }> => {
+    const canonicalAnswers = stringify(submission.answers);
+    const answersHash = await computeHash(canonicalAnswers);
+
+    const completedAt = Date.now();
+    const startedAt = completedAt;
+    const nQuestionsAnswered = submission.answers.reduce<number>(
+      (count, answer) => (answer === null ? count : count + 1),
+      0
+    );
+
+    if (submission.flow === 'hosted') {
+      const release = await ctx.db.get(submission.releaseId);
+      if (!release) {
+        throw new Error('Release not found');
+      }
+
+      await ctx.db.insert('submissions', {
+        quizId: release.quizId,
+        releaseId: release._id,
+        draftId: null,
+        source: 'hosted',
+        createdAt: completedAt,
+        answers: submission.answers,
+        answersHash,
+        result: {
+          renderedMarkdown: submission.resultMdx.trim(),
+        },
+        metrics: {
+          startedAt,
+          completedAt,
+          durationMs: completedAt - startedAt,
+          nQuestionsAnswered,
+        },
+      });
+    } else {
+      // Preview mode - don't save to DB, just return what it would look like
+      const draft = await ctx.db.get(submission.draftId);
+      if (!draft) {
+        throw new Error('Draft not found');
+      }
+
+      const quiz = await ctx.db.get(draft.quizId);
+      const previewSubmission = {
+        quizId: draft.quizId,
+        releaseId: quiz?.activeReleaseId ?? null,
+        draftId: draft._id,
+        source: 'preview' as const,
+        createdAt: completedAt,
+        answers: submission.answers,
+        answersHash,
+        result: {
+          renderedMarkdown: submission.resultMdx.trim(),
+        },
+        metrics: {
+          startedAt,
+          completedAt,
+          durationMs: completedAt - startedAt,
+          nQuestionsAnswered,
+        },
+      };
+
+      return {
+        submissionPreview: stringify(previewSubmission),
+        quizId: draft.quizId,
+      };
+    }
   },
 });

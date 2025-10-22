@@ -324,62 +324,39 @@ export default function RuntimeQuiz() {
   const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
   const next = useQuizRuntimeStore(s => s.next);
   const showResult = useQuizRuntimeStore(s => s.showResult);
-  const setResultCode = useQuizRuntimeStore(s => s.setResultCode);
-  const setIsGeneratingResult = useQuizRuntimeStore(s => s.setIsGeneratingResult);
+  const generateAndRecordResult = useQuizRuntimeStore(s => s.generateAndRecordResult);
 
-  // Result generation action
+  // Convex actions/mutations
   const generateResult = useAction(api.runtime.actions.generateQuizResult);
-  const recordSubmission = useMutation(api.runtime.mutations.recordSubmission);
+  const storeSubmission = useMutation(api.runtime.mutations.storeSubmission);
 
   const releaseId = data?.releaseId;
   const initializedFor = React.useRef<string | null>(null);
-  const hasRecordedSubmission = React.useRef(false);
 
   React.useEffect(() => {
     if (releaseId && payload && initializedFor.current !== releaseId) {
       initialize(payload);
       initializedFor.current = releaseId;
-      hasRecordedSubmission.current = false;
     }
   }, [releaseId, payload, initialize]);
 
-  // Generate quiz result when entering result phase
+  // Generate quiz result and record submission when entering result phase
   React.useEffect(() => {
     if (phase === 'result' && !resultCode && !isGeneratingResult && releaseId) {
-      setIsGeneratingResult(true);
-      generateResult({ releaseId, answers })
-        .then(result => {
-          setResultCode(result.code);
-
-          // Record submission exactly once after receiving valid MDX
-          if (!hasRecordedSubmission.current && result.content) {
-            hasRecordedSubmission.current = true;
-            recordSubmission({
-              releaseId,
-              answers,
-              resultMdx: result.content,
-            }).catch(error => {
-              console.error('Failed to record submission:', error);
-            });
-          }
-        })
-        .catch(error => {
-          console.error('Failed to generate result:', error);
-        })
-        .finally(() => {
-          setIsGeneratingResult(false);
-        });
+      generateAndRecordResult({
+        releaseId,
+        generateResult,
+        storeSubmission,
+      });
     }
   }, [
     phase,
     resultCode,
     isGeneratingResult,
     releaseId,
-    answers,
+    generateAndRecordResult,
     generateResult,
-    recordSubmission,
-    setResultCode,
-    setIsGeneratingResult,
+    storeSubmission,
   ]);
 
   if (data === undefined) return <LoadingSurface />;

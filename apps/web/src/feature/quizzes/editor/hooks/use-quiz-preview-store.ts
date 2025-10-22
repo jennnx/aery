@@ -1,4 +1,7 @@
+import type { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/types';
 import type { Answer, QuizReleasePayload } from '@aery/types';
+import type { useAction, useMutation } from 'convex/react';
 import { create } from 'zustand';
 
 export type PreviewPhase = 'welcome' | 'inProgress' | 'splash' | 'complete';
@@ -10,7 +13,17 @@ type QuizPreviewState = {
   answers: Array<Answer | null>;
   resultCode: string | null;
   isGeneratingResult: boolean;
+  hasRecordedSubmission: boolean;
+  submissionData: string | null;
 };
+
+type GenerateResultPreviewFn = ReturnType<
+  typeof useAction<typeof api.runtime.actions.generateQuizResultPreview>
+>;
+
+type StoreSubmissionFn = ReturnType<
+  typeof useMutation<typeof api.runtime.mutations.storeSubmission>
+>;
 
 type QuizPreviewActions = {
   initialize: (payload: QuizReleasePayload) => void;
@@ -19,8 +32,12 @@ type QuizPreviewActions = {
   next: () => void;
   showSplash: () => void;
   showComplete: () => void;
-  setResultCode: (code: string) => void;
-  setIsGeneratingResult: (loading: boolean) => void;
+  generateAndRecordResult: (params: {
+    quizId: Id<'quizzes'>;
+    draftId: Id<'quizDrafts'>;
+    generateResultPreview: GenerateResultPreviewFn;
+    storeSubmission: StoreSubmissionFn;
+  }) => Promise<void>;
   reset: () => void;
 };
 
@@ -37,6 +54,8 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
   answers: [],
   resultCode: null,
   isGeneratingResult: false,
+  hasRecordedSubmission: false,
+  submissionData: null,
 
   initialize: payload => {
     const hasWelcome = payload.C.welcome.enabled;
@@ -47,6 +66,8 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
       answers: buildInitialAnswers(payload),
       resultCode: null,
       isGeneratingResult: false,
+      hasRecordedSubmission: false,
+      submissionData: null,
     });
   },
 
@@ -76,12 +97,49 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
     set({ phase: 'complete' });
   },
 
-  setResultCode: code => {
-    set({ resultCode: code });
-  },
+  generateAndRecordResult: async ({ quizId, draftId, generateResultPreview, storeSubmission }) => {
+    const state = get();
 
-  setIsGeneratingResult: loading => {
-    set({ isGeneratingResult: loading });
+    // Guard: don't run if already generating or already recorded
+    if (state.isGeneratingResult || state.hasRecordedSubmission) {
+      return;
+    }
+
+    set({ isGeneratingResult: true });
+
+    try {
+      // Normalize answers (undefined → null)
+      const normalizedAnswers = state.answers.map(answer => (answer === undefined ? null : answer));
+
+      // Generate result
+      const result = await generateResultPreview({ quizId, answers: normalizedAnswers });
+
+      // Update result code and stop loading (let UI render immediately)
+      set({ resultCode: result.code, isGeneratingResult: false });
+
+      // Record submission in background (don't block UI rendering)
+      if (result.content) {
+        storeSubmission({
+          submission: {
+            flow: 'preview',
+            draftId,
+            answers: normalizedAnswers,
+            resultMdx: result.content,
+          },
+        })
+          .then(response => {
+            if (response) {
+              set({ hasRecordedSubmission: true, submissionData: response.submissionPreview });
+            }
+          })
+          .catch(error => {
+            console.error('Failed to record submission:', error);
+          });
+      }
+    } catch (error) {
+      console.error('Failed to generate result:', error);
+      set({ isGeneratingResult: false });
+    }
   },
 
   reset: () => {
@@ -94,6 +152,8 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
         answers: buildInitialAnswers(payload),
         resultCode: null,
         isGeneratingResult: false,
+        hasRecordedSubmission: false,
+        submissionData: null,
       });
     }
   },

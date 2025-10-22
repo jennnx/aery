@@ -322,6 +322,176 @@ gt submit                       # Update PR
    - NEVER duplicate type definitions across files
    - NEVER manually rewrite types in schemas - use `z.infer<>` or derive from the canonical type
 
+### No Split-Brain: Leverage Existing Type Systems
+
+**We use Zod and Convex for a reason - they provide type safety out of the box. NEVER manually duplicate what these systems already give us.**
+
+#### The Split-Brain Anti-Pattern
+
+A "split-brain" occurs when you manually define types/schemas that already exist in another part of the system. This creates:
+- **Maintenance nightmare:** Changes in one place don't propagate
+- **Type drift:** Manual types become outdated
+- **Lost type safety:** The whole point of TypeScript/Zod/Convex is automatic type checking
+
+#### Common Split-Brain Mistakes
+
+**❌ BAD - Manually typing Convex functions:**
+```typescript
+// DON'T manually type what Convex auto-generates
+type MyMutationFn = (args: {
+  userId: string;
+  data: { name: string; email: string };
+}) => Promise<{ id: string; success: boolean }>;
+
+// This will break if the mutation signature changes on the backend
+```
+
+**✅ GOOD - Use Convex's generated types:**
+```typescript
+// Use ReturnType and Convex's generated API types
+type MyMutationFn = ReturnType<typeof useMutation<typeof api.myModule.myMutation>>;
+
+// Automatically stays in sync with backend changes
+```
+
+---
+
+**❌ BAD - Manually duplicating Zod schemas:**
+```typescript
+// In file A:
+export const UserSchema = z.object({
+  name: z.string(),
+  email: z.string().email(),
+});
+
+// In file B (DON'T DO THIS):
+type User = {
+  name: string;
+  email: string;
+};  // ← Manual duplication
+```
+
+**✅ GOOD - Derive from schema:**
+```typescript
+// In file A:
+export const UserSchema = z.object({
+  name: z.string(),
+  email: z.string().email(),
+});
+export type User = z.infer<typeof UserSchema>;
+
+// In file B:
+import type { User } from './fileA';  // ← Use the derived type
+```
+
+---
+
+**❌ BAD - Recreating function return types:**
+```typescript
+// The backend function returns something complex
+// DON'T manually type it
+type BackendResponse = {
+  items: Array<{ id: string; name: string }>;
+  total: number;
+  hasMore: boolean;
+};
+```
+
+**✅ GOOD - Extract the type:**
+```typescript
+// Use TypeScript utility types
+type BackendResponse = Awaited<ReturnType<typeof api.myModule.getItems>>;
+
+// Or for React Query/Convex hooks:
+type QueryResult = ReturnType<typeof useQuery<typeof api.myModule.getItems>>;
+```
+
+#### Tools to Avoid Split-Brain
+
+**Always prefer these TypeScript utilities over manual typing:**
+
+1. **`ReturnType<T>`** - Get return type of a function
+2. **`Parameters<T>`** - Get parameter types of a function
+3. **`Awaited<T>`** - Unwrap Promise types
+4. **`Pick<T, K>`** - Select specific fields from a type
+5. **`Omit<T, K>`** - Remove specific fields from a type
+6. **`Extract<T, U>`** - Extract matching types from union
+7. **`z.infer<T>`** - Derive TypeScript type from Zod schema
+
+**Examples:**
+
+```typescript
+// ✅ Extract function return type
+type MutationResult = Awaited<ReturnType<typeof myMutation>>;
+
+// ✅ Get hook return type (for Convex mutations/actions)
+type UseMutationReturn = ReturnType<typeof useMutation<typeof api.module.fn>>;
+
+// ✅ Extract specific fields without duplicating
+type UserProfile = Pick<User, 'name' | 'email' | 'avatar'>;
+
+// ✅ Derive type from Zod schema
+export const ConfigSchema = z.object({ theme: z.string() });
+export type Config = z.infer<typeof ConfigSchema>;
+```
+
+#### Convex-Specific Patterns
+
+**For Convex mutations/actions in React:**
+
+```typescript
+// ✅ CORRECT: Let Convex infer the types
+import { api } from '@aery/backend/_generated/api';
+import { useAction, useMutation } from 'convex/react';
+
+type MyActionFn = ReturnType<typeof useAction<typeof api.module.myAction>>;
+type MyMutationFn = ReturnType<typeof useMutation<typeof api.module.myMutation>>;
+
+function MyComponent() {
+  const myAction: MyActionFn = useAction(api.module.myAction);
+  const myMutation: MyMutationFn = useMutation(api.module.myMutation);
+
+  // Types are automatically correct and stay in sync
+}
+```
+
+**❌ NEVER do this:**
+
+```typescript
+// DON'T manually type Convex function signatures
+type MyActionFn = (args: { foo: string }) => Promise<{ bar: number }>;
+type MyMutationFn = (args: { baz: boolean }) => Promise<void>;
+
+// These will drift when backend changes
+```
+
+#### When Manual Types Are Acceptable
+
+Manual types are ONLY acceptable when:
+1. **No source of truth exists** - You're defining a new type that doesn't come from elsewhere
+2. **UI-only state** - Component-specific state that never touches the backend
+3. **Temporary transformation** - Intermediate types used only within a single function
+
+**Example of acceptable manual type:**
+```typescript
+// ✅ OK - This is UI-only state, not duplicating anything
+type FormState = {
+  isDirty: boolean;
+  errors: Record<string, string>;
+  isSubmitting: boolean;
+};
+```
+
+#### The Rule
+
+**Before manually typing anything, ask:**
+1. Does this type already exist in Zod schema? → Use `z.infer<>`
+2. Does this come from a Convex function? → Use `ReturnType<>` or `Parameters<>`
+3. Does this come from another function? → Use TypeScript utilities
+4. Is this truly new? → Only then manually define it
+
+**If you find yourself copy-pasting a type definition, you're doing it wrong.**
+
 ## Environment Variables
 
 Managed via Turborepo's `globalEnv` in `turbo.json`. Set variables on:

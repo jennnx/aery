@@ -1,3 +1,4 @@
+export type { Id } from './_generated/dataModel';
 export type { ProfileFlowToolSet } from './businessProfiles/http';
 export type { OnboardingToolSet } from './onboarding/http';
 export type { QuizIdeasToolSet } from './quizIdeas/tools';
