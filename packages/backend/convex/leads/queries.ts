@@ -256,10 +256,11 @@ export const countRecentLeads = query({
   args: {
     range: DASHBOARD_RANGE,
     timeZoneOffsetMinutes: v.optional(v.number()),
+    businessProfileId: v.id('businessProfiles'),
   },
   returns: v.number(),
   handler: async (ctx, args) => {
-    const user = await requireAuth(ctx);
+    await requireAuth(ctx);
 
     const offsetMinutes = args.timeZoneOffsetMinutes ?? 0;
     const offsetMs = offsetMinutes * 60 * 1000;
@@ -270,10 +271,7 @@ export const countRecentLeads = query({
       offsetMs
     );
 
-    const profileId = user.activeBusinessProfileId;
-    if (!profileId) {
-      return 0;
-    }
+    const profileId = args.businessProfileId;
 
     const leads = await ctx.db
       .query('leads')
@@ -293,6 +291,7 @@ export const getRecentLeads = query({
   args: {
     range: DASHBOARD_RANGE,
     timeZoneOffsetMinutes: v.optional(v.number()),
+    businessProfileId: v.id('businessProfiles'),
     paginationOpts: v.object({
       numItems: v.number(),
       cursor: v.optional(v.string()),
@@ -317,7 +316,7 @@ export const getRecentLeads = query({
     isDone: v.boolean(),
   }),
   handler: async (ctx, args) => {
-    const user = await requireAuth(ctx);
+    await requireAuth(ctx);
 
     const offsetMinutes = args.timeZoneOffsetMinutes ?? 0;
     const offsetMs = offsetMinutes * 60 * 1000;
@@ -328,14 +327,7 @@ export const getRecentLeads = query({
       offsetMs
     );
 
-    const profileId = user.activeBusinessProfileId;
-    if (!profileId) {
-      return {
-        leads: [],
-        continueCursor: null,
-        isDone: true,
-      };
-    }
+    const profileId = args.businessProfileId;
 
     const limit = Math.max(1, Math.min(args.paginationOpts.numItems, 50));
 

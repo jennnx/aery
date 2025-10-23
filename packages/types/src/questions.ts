@@ -160,6 +160,8 @@ export const QuestionOptionReleaseSchema = QuestionOptionBaseSchema.extend({
     }),
 });
 
+export type QuestionOption = z.infer<typeof QuestionOptionDraftSchema>;
+
 // ----------------------------------------------------------------------------
 // Question validation schemas
 // ----------------------------------------------------------------------------

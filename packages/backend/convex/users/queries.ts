@@ -1,7 +1,9 @@
 import { v } from 'convex/values';
+import z from 'zod';
 import type { Doc, Id } from '../_generated/dataModel';
 import { query } from '../_generated/server';
 import type { PlanTier, SubscriptionStatus } from '../types';
+import { zInternalQuery } from '../utils/zod';
 import { auth, requireAuth } from './utils';
 
 export const isOnboarded = query({
@@ -53,5 +55,17 @@ export const me = query({
   handler: async ctx => {
     const user = await requireAuth(ctx);
     return user;
+  },
+});
+
+export const userExists = zInternalQuery({
+  args: { workosUserId: z.string() },
+  handler: async (ctx, { workosUserId }) => {
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_workos_user_id', q => q.eq('workosUserId', workosUserId))
+      .first();
+
+    return !!user;
   },
 });

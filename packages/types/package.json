@@ -17,6 +17,10 @@
     "./ai": {
       "types": "./src/ai.ts",
       "default": "./src/ai.ts"
+    },
+    "./helpers": {
+      "types": "./src/helpers.ts",
+      "default": "./src/helpers.ts"
     }
   },
   "scripts": {

@@ -557,6 +557,7 @@ export {
   NumberQuestionReleaseSchema,
   type QuestionDraft,
   QuestionDraftSchema,
+  type QuestionOption,
   QuestionOptionDraftSchema,
   QuestionOptionReleaseSchema,
   type QuestionRelease,

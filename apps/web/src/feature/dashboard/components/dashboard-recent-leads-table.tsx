@@ -17,9 +17,9 @@ import {
 } from '@aery/ui/components/table';
 import { useQuery } from 'convex/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-
+import { useAuthState } from '@/hooks/use-auth-state';
 import type { DashboardDateRangeValue } from '../lib/dashboard-date-range-options';
 import { formatDateTime } from '../lib/utils';
 
@@ -30,31 +30,27 @@ type Props = {
 export function DashboardRecentLeadsTable({ range }: Props) {
   const timeZoneOffsetMinutes = useMemo(() => new Date().getTimezoneOffset(), []);
 
+  const { activeBusinessProfileId } = useAuthState();
+
   const [cursor, setCursor] = useState<string | null>(null);
   const [cursorHistory, setCursorHistory] = useState<Array<string | null>>([]);
 
-  useEffect(() => {
-    setCursor(null);
-    setCursorHistory([]);
-  }, []);
+  const queryArgs = activeBusinessProfileId
+    ? {
+        range,
+        timeZoneOffsetMinutes,
+        paginationOpts: cursor ? { numItems: 10, cursor } : { numItems: 10 },
+        businessProfileId: activeBusinessProfileId,
+      }
+    : 'skip';
 
-  const queryArgs = useMemo(() => {
-    const paginationOpts = cursor ? { numItems: 10, cursor } : { numItems: 10 };
-
-    return {
-      range,
-      timeZoneOffsetMinutes,
-      paginationOpts,
-    };
-  }, [range, timeZoneOffsetMinutes, cursor]);
-
-  const countArgs = useMemo(
-    () => ({
-      range,
-      timeZoneOffsetMinutes,
-    }),
-    [range, timeZoneOffsetMinutes]
-  );
+  const countArgs = activeBusinessProfileId
+    ? {
+        range,
+        timeZoneOffsetMinutes,
+        businessProfileId: activeBusinessProfileId,
+      }
+    : 'skip';
 
   const result = useQuery(api.leads.queries.getRecentLeads, queryArgs);
   const totalCount = useQuery(api.leads.queries.countRecentLeads, countArgs);

@@ -1,6 +1,5 @@
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 import { useDashboardDateRange } from '../hooks/use-dashboard-date-range';
-
 import { DashboardDateRangeSelect } from './dashboard-date-range-select';
 import { DashboardLeadsChart } from './dashboard-leads-chart';
 import { DashboardRecentLeadsTable } from './dashboard-recent-leads-table';
