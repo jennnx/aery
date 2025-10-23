@@ -2,6 +2,7 @@ import type { QuizTheme, WelcomeScreenConfig } from '@aery/types';
 import { Button } from '@aery/ui/components/button';
 import { cn } from '@aery/ui/lib/utils';
 import * as React from 'react';
+import { BusinessLogoHeader } from './business-logo-header';
 import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
 import { QuizThemeProvider } from './quiz-theme-provider';
 
@@ -9,6 +10,8 @@ export interface WelcomeScreenProps {
   config: WelcomeScreenConfig;
   theme: QuizTheme;
   logoUrl?: string;
+  businessLogoUrl?: string;
+  businessLogoPlacement?: 'top-left' | 'top-right';
   imageUrl?: string | null;
   onStart?: () => void;
   preview?: boolean;
@@ -21,6 +24,8 @@ export function WelcomeScreen({
   config,
   theme,
   logoUrl,
+  businessLogoUrl,
+  businessLogoPlacement,
   imageUrl,
   onStart,
   preview = false,
@@ -83,13 +88,16 @@ export function WelcomeScreen({
 
   return (
     <QuizThemeProvider theme={theme} className="h-full w-full">
-      <QuizSurface
-        {...surfaceRest}
-        scrollContent={scrollContent ?? false}
-        contentClassName={contentClassName}
-        content={content}
-        showAeryWatermark={displayAeryLogo}
-      />
+      <div className="flex h-full w-full flex-col">
+        <BusinessLogoHeader logoUrl={businessLogoUrl} placement={businessLogoPlacement} />
+        <QuizSurface
+          {...surfaceRest}
+          scrollContent={scrollContent ?? false}
+          contentClassName={contentClassName}
+          content={content}
+          showAeryWatermark={displayAeryLogo}
+        />
+      </div>
     </QuizThemeProvider>
   );
 }

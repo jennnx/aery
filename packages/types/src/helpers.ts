@@ -5,7 +5,12 @@
 import { z } from 'zod';
 import type { QuizDraftPayload, ResultsImage, ResultsLink } from '.';
 import { HEX_COLOR_REGEX } from './constants';
-import { DEFAULT_LEAD_SCORING, DEFAULT_QUIZ_THEME, DEFAULT_RESULTS_PROMPT } from './defaults';
+import {
+  DEFAULT_BUSINESS_LOGO,
+  DEFAULT_LEAD_SCORING,
+  DEFAULT_QUIZ_THEME,
+  DEFAULT_RESULTS_PROMPT,
+} from './defaults';
 
 export const hex = (label: string) =>
   z.string().regex(HEX_COLOR_REGEX, `${label} must be a hex color`);
@@ -50,6 +55,7 @@ export const createDefaultConfig = (): QuizDraftPayload['C'] => ({
   showProgress: true,
   displayAeryLogo: true,
   assistantLogo: { type: 'sparkle' },
+  businessLogo: { ...DEFAULT_BUSINESS_LOGO },
   welcome: { enabled: true },
   leads: {
     scoring: { ...DEFAULT_LEAD_SCORING },

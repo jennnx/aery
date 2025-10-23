@@ -16,18 +16,18 @@ import { generateTextAnswer } from './text';
  * @returns Answer object or null if skipped
  */
 export function generateAnswer(question: QuestionDraft): Answer | null {
-	switch (question.type) {
-		case 'single':
-			return generateSingleAnswer(question);
-		case 'multi':
-			return generateMultiAnswer(question);
-		case 'likert':
-			return generateLikertAnswer(question);
-		case 'text':
-			return generateTextAnswer(question);
-		case 'number':
-			return generateNumberAnswer(question);
-	}
+  switch (question.type) {
+    case 'single':
+      return generateSingleAnswer(question);
+    case 'multi':
+      return generateMultiAnswer(question);
+    case 'likert':
+      return generateLikertAnswer(question);
+    case 'text':
+      return generateTextAnswer(question);
+    case 'number':
+      return generateNumberAnswer(question);
+  }
 }
 
 /**
@@ -36,5 +36,5 @@ export function generateAnswer(question: QuestionDraft): Answer | null {
  * @returns Array of answers (same length as questions, nulls allowed for skipped questions)
  */
 export function generateAnswers(questions: QuestionDraft[]): (Answer | null)[] {
-	return questions.map((question) => generateAnswer(question));
+  return questions.map(question => generateAnswer(question));
 }

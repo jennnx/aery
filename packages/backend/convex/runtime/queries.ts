@@ -50,6 +50,7 @@ export const getRuntimeReleaseBySlug = zQuery({
       slug: z.string(),
       assistantLogoUrl: z.string().url().optional(),
       welcomeImageUrl: z.string().url().optional(),
+      businessLogoUrl: z.string().url().optional(),
       releaseId: zid('quizReleases'),
       payload: QuizReleasePayloadSchema,
     }),
@@ -77,6 +78,7 @@ export const getRuntimeReleaseBySlug = zQuery({
     const payload = QuizReleasePayloadSchema.parse(release.payload);
     let assistantLogoUrl: string | undefined;
     let welcomeImageUrl: string | undefined;
+    let businessLogoUrl: string | undefined;
     try {
       // Get assistant logo if type is 'image'
       const assistantLogoStorageId =
@@ -98,6 +100,17 @@ export const getRuntimeReleaseBySlug = zQuery({
           welcomeImageUrl = imageUrl;
         }
       }
+      // Get business logo if enabled and has image
+      const businessLogoStorageId =
+        payload.C?.businessLogo?.enabled && payload.C?.businessLogo?.imageStorageId
+          ? payload.C.businessLogo.imageStorageId
+          : undefined;
+      if (businessLogoStorageId) {
+        const url = await ctx.storage.getUrl(businessLogoStorageId);
+        if (url) {
+          businessLogoUrl = url;
+        }
+      }
     } catch {
       // best effort; ignore errors
     }
@@ -109,6 +122,7 @@ export const getRuntimeReleaseBySlug = zQuery({
       payload,
       assistantLogoUrl,
       welcomeImageUrl,
+      businessLogoUrl,
     };
   },
 });

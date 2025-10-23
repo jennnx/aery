@@ -4,6 +4,8 @@ import type { QuestionDraft } from '@aery/types';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
+import type { BusinessLogoSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-business-logo';
+import { createBusinessLogoSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-business-logo';
 import type {
   CoreSliceActions,
   CoreSliceState,
@@ -28,6 +30,7 @@ export type DraftStoreActions = CoreSliceActions &
   ResultsSliceActions &
   ThemeSliceActions &
   WelcomeSliceActions &
+  BusinessLogoSliceActions &
   LeadsSliceActions & {
     // Enhanced actions that coordinate between slices
     removeQuestionWithCleanup: (questionId: string) => string | null;
@@ -72,6 +75,7 @@ export const useQuizDraftStore = create<DraftStore>()(
         ...createResultsSlice(S),
         ...createThemeSlice(S),
         ...createWelcomeSlice(S),
+        ...createBusinessLogoSlice<DraftStore>(S),
         ...createLeadsSlice(S),
       };
       return {

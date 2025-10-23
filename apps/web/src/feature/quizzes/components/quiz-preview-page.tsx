@@ -156,9 +156,13 @@ export default function QuizPreviewPage() {
   const assistantLogo = payload?.C.assistantLogo;
   const assistantLogoStorageId =
     assistantLogo?.type === 'image' ? (assistantLogo.imageStorageId ?? null) : null;
+  const businessLogo = payload?.C.businessLogo;
   const showProgress = payload?.C.showProgress ?? true;
   const displayAeryLogo = payload?.C.displayAeryLogo ?? true;
   const assistantLogoImageUrl = useStorageUrl(assistantLogoStorageId);
+  const businessLogoImageUrl = useStorageUrl(
+    businessLogo?.enabled && businessLogo?.imageStorageId ? businessLogo.imageStorageId : null
+  );
   const welcomeImage = welcome.image ?? null;
   const { externalUrl: welcomeImageExternalUrl, storageId: welcomeImageStorageId } =
     getWelcomeImageSources(welcomeImage);
@@ -572,6 +576,8 @@ export default function QuizPreviewPage() {
             <WelcomeScreen
               config={welcome}
               theme={theme}
+              businessLogoUrl={businessLogoImageUrl ?? undefined}
+              businessLogoPlacement={businessLogo?.placement}
               imageUrl={resolvedWelcomeImageUrl ?? undefined}
               onStart={start}
               surfaceProps={surfaceProps}
@@ -580,6 +586,8 @@ export default function QuizPreviewPage() {
           ) : phase === 'complete' ? (
             <ResultsScreen
               theme={theme}
+              businessLogoUrl={businessLogoImageUrl ?? undefined}
+              businessLogoPlacement={businessLogo?.placement}
               displayAeryLogo={displayAeryLogo}
               code={resultCode ?? undefined}
               isLoading={isGeneratingResult}
@@ -589,6 +597,8 @@ export default function QuizPreviewPage() {
               theme={theme}
               logoUrl={assistantLogoImageUrl ?? undefined}
               assistantLogo={assistantLogo}
+              businessLogoUrl={businessLogoImageUrl ?? undefined}
+              businessLogoPlacement={businessLogo?.placement}
               messages={rendererMessages}
               progress={{
                 currentIndex,

@@ -11,25 +11,25 @@ import { faker } from '@faker-js/faker';
  * @returns Answer object or null if skipped
  */
 export function generateSingleAnswer(
-	question: Extract<QuestionDraft, { type: 'single' }>
+  question: Extract<QuestionDraft, { type: 'single' }>
 ): Answer | null {
-	// Optional questions have 10% chance of being skipped
-	if (!question.required && faker.datatype.boolean({ probability: 0.1 })) {
-		return null;
-	}
+  // Optional questions have 10% chance of being skipped
+  if (!question.required && faker.datatype.boolean({ probability: 0.1 })) {
+    return null;
+  }
 
-	// 20% chance of custom input if allowed
-	if (question.allowCustomInput && faker.datatype.boolean({ probability: 0.2 })) {
-		return {
-			source: 'custom',
-			text: faker.lorem.sentence(),
-		};
-	}
+  // 20% chance of custom input if allowed
+  if (question.allowCustomInput && faker.datatype.boolean({ probability: 0.2 })) {
+    return {
+      source: 'custom',
+      text: faker.lorem.sentence(),
+    };
+  }
 
-	// Default: Select a random option
-	const option = faker.helpers.arrayElement(question.options);
-	return {
-		source: 'option',
-		optionId: option.id,
-	};
+  // Default: Select a random option
+  const option = faker.helpers.arrayElement(question.options);
+  return {
+    source: 'option',
+    optionId: option.id,
+  };
 }

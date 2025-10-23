@@ -44,6 +44,11 @@ export const DEFAULT_ASSISTANT_LOGO = {
   type: 'sparkle',
 } as const;
 
+export const DEFAULT_BUSINESS_LOGO = {
+  enabled: false,
+  placement: 'top-left',
+} as const;
+
 export const DEFAULT_LEAD_SCORING = {
   mode: 'smart',
 } as const;

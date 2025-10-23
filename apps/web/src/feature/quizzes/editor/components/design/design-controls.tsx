@@ -21,6 +21,7 @@ import { CanvasSection } from '../ui/canvas-section';
 import { ColorPickerField } from '../ui/color-picker-field';
 import { DesignSelect } from '../ui/design-select';
 import { AssistantLogoControls } from './assistant-logo-controls';
+import { BusinessLogoControls } from './business-logo-controls';
 
 const FONT_OPTIONS = SUPPORTED_FONTS.map(f => ({
   key: f.key,
@@ -108,6 +109,8 @@ export default function DesignControls() {
         subtitle="Upload your logo and tune the palette so the quiz feels unmistakably yours."
       >
         <FieldGroup>
+          <BusinessLogoControls />
+
           <Field orientation="horizontal">
             <FieldContent>
               <div className="flex items-center gap-2">

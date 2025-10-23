@@ -19,12 +19,16 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
   const assistantLogoStorageId = useQuizDraftStore(s =>
     s.draft?.C.assistantLogo?.type === 'image' ? s.draft?.C.assistantLogo.imageStorageId : undefined
   );
+  const businessLogo = useQuizDraftStore(s => s.draft?.C.businessLogo);
   const showProgress = useQuizDraftStore(s => s.draft?.C.showProgress ?? true);
   const displayAeryLogo = useQuizDraftStore(s => s.draft?.C.displayAeryLogo ?? true);
   const totalQuestions = useQuizDraftStore(s => s.draft?.Q.length ?? 1);
   // Only get image URL when type is 'image' to prevent interference with other types
   const assistantLogoImageUrl = useStorageUrl(
     assistantLogo?.type === 'image' ? assistantLogoStorageId : undefined
+  );
+  const businessLogoImageUrl = useStorageUrl(
+    businessLogo?.enabled && businessLogo?.imageStorageId ? businessLogo.imageStorageId : null
   );
   const model = React.useMemo(
     () =>
@@ -70,6 +74,9 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
       theme={theme}
       logoUrl={assistantLogoImageUrl ?? undefined}
       assistantLogo={assistantLogo}
+      businessLogoUrl={businessLogoImageUrl ?? undefined}
+      businessLogoPlacement={businessLogo?.placement}
+      businessLogoInContent={true}
       messages={messages}
       progress={{
         currentIndex: index ?? 0,

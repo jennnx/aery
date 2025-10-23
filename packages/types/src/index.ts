@@ -170,6 +170,30 @@ export const AssistantLogoReleaseSchema = z.discriminatedUnion('type', [
   AssistantLogoNoneBaseSchema,
 ]);
 
+// ----------------------------------------------------------------------------
+// Business logo schema
+// ----------------------------------------------------------------------------
+
+const BusinessLogoBaseSchema = z.object({
+  enabled: z.boolean(),
+  placement: z.enum(['top-left', 'top-right']),
+  imageStorageId: zid('_storage').optional(),
+});
+
+export const BusinessLogoDraftSchema = BusinessLogoBaseSchema;
+
+export const BusinessLogoReleaseSchema = BusinessLogoBaseSchema.superRefine((val, ctx) => {
+  // Only validate: if enabled, image must be provided
+  if (val.enabled && !val.imageStorageId) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['imageStorageId'],
+      message: 'imageStorageId is required when business logo is enabled',
+    });
+  }
+  // Allow imageStorageId to persist when disabled so users can toggle freely
+});
+
 export const QuizThemeSchema = z.object({
   primaryColor: hex('primaryColor'),
   primaryForegroundColor: hex('primaryForegroundColor').optional(),
@@ -253,6 +277,7 @@ export type LeadScoringConfig = z.infer<typeof LeadScoringReleaseSchema>;
 export const BaseConfigSchema = z.object({
   welcome: WelcomeScreenReleaseSchema,
   assistantLogo: AssistantLogoReleaseSchema,
+  businessLogo: BusinessLogoReleaseSchema,
   showProgress: z.boolean(),
   displayAeryLogo: z.boolean(),
   theme: QuizThemeSchema,
@@ -264,6 +289,10 @@ export const BaseConfigSchema = z.object({
 export const DraftConfigSchema = BaseConfigSchema.partial().extend({
   theme: QuizThemeSchema,
   assistantLogo: AssistantLogoDraftSchema.optional().default({ type: 'sparkle' }),
+  businessLogo: BusinessLogoDraftSchema.optional().default({
+    enabled: false,
+    placement: 'top-left',
+  }),
   welcome: WelcomeScreenDraftSchema.optional(),
   leads: z
     .object({
@@ -279,6 +308,9 @@ export const ReleaseConfigSchema = BaseConfigSchema;
 export type AssistantLogoDraft = z.infer<typeof AssistantLogoDraftSchema>;
 export type AssistantLogo = z.infer<typeof AssistantLogoReleaseSchema>;
 export type AssistantLogoType = AssistantLogo['type'];
+export type BusinessLogoDraft = z.infer<typeof BusinessLogoDraftSchema>;
+export type BusinessLogo = z.infer<typeof BusinessLogoReleaseSchema>;
+export type BusinessLogoPlacement = BusinessLogo['placement'];
 export type WelcomeScreenConfig = z.infer<typeof WelcomeScreenReleaseSchema>;
 export type WelcomeScreenImage = z.infer<typeof WelcomeScreenImageSchema>;
 

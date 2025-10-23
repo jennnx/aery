@@ -1,10 +1,13 @@
 import type { QuizTheme } from '@aery/types';
 import { MDXContent } from '@aery/ui/components/blocks/mdx-content';
 import { QuizLoading } from '@aery/ui/components/quiz-loading';
+import { BusinessLogoHeader } from './business-logo-header';
 import { QuizThemeProvider } from './quiz-theme-provider';
 
 export interface ResultsScreenProps {
   theme: QuizTheme;
+  businessLogoUrl?: string;
+  businessLogoPlacement?: 'top-left' | 'top-right';
   displayAeryLogo?: boolean;
   code?: string;
   isLoading?: boolean;
@@ -12,6 +15,8 @@ export interface ResultsScreenProps {
 
 export function ResultsScreen({
   theme,
+  businessLogoUrl,
+  businessLogoPlacement,
   displayAeryLogo = false,
   code: resultCode,
   isLoading = false,
@@ -19,6 +24,7 @@ export function ResultsScreen({
   return (
     <QuizThemeProvider theme={theme} className="h-full w-full">
       <div className="flex h-full min-h-screen w-full flex-col overflow-y-auto bg-background">
+        <BusinessLogoHeader logoUrl={businessLogoUrl} placement={businessLogoPlacement} />
         <div className="flex flex-1 flex-col items-center px-6 py-10 sm:px-8 sm:py-12">
           {isLoading ? (
             <QuizLoading context="generating" className="flex flex-col items-center gap-8 py-20" />

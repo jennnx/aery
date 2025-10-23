@@ -435,6 +435,29 @@ export const clearQuestionImages = mutation({
     return null;
   },
 });
+
+// Delete business logo image blob from storage
+export const deleteBusinessLogoImage = mutation({
+  args: {
+    quizId: v.id('quizzes'),
+    storageId: v.id('_storage'),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
+
+    // Best-effort deletion - blob may already be deleted
+    try {
+      await ctx.storage.delete(args.storageId);
+    } catch {
+      // Already deleted or doesn't exist
+    }
+
+    return null;
+  },
+});
+
 // Publish Draft -> Release, validate strictly, reject if identical to previous release
 //
 export const publishDraft = zMutation({

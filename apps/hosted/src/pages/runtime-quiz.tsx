@@ -112,6 +112,7 @@ function formatAnswerForHistory(question: QuestionRelease, answer: Answer | null
 function InProgressSurface({
   payload,
   assistantLogoUrl,
+  businessLogoUrl,
   currentIndex,
   answers,
   setAnswer,
@@ -120,6 +121,7 @@ function InProgressSurface({
 }: {
   payload: QuizReleasePayload;
   assistantLogoUrl?: string;
+  businessLogoUrl?: string;
   currentIndex: number;
   answers: Array<Answer | null>;
   setAnswer: (index: number, answer: Answer | null) => void;
@@ -279,6 +281,8 @@ function InProgressSurface({
       theme={payload.C.theme}
       logoUrl={assistantLogoUrl}
       assistantLogo={payload.C.assistantLogo}
+      businessLogoUrl={businessLogoUrl}
+      businessLogoPlacement={payload.C.businessLogo?.placement}
       messages={messages}
       progress={{
         currentIndex,
@@ -364,6 +368,7 @@ export default function RuntimeQuiz() {
 
   const cdnAssistantLogoUrl = rewriteStorageUrlForCdn(data.assistantLogoUrl);
   const cdnWelcomeImageUrl = rewriteStorageUrlForCdn(data.welcomeImageUrl);
+  const cdnBusinessLogoUrl = rewriteStorageUrlForCdn(data.businessLogoUrl);
 
   if (phase === 'inProgress' && payload) {
     return (
@@ -371,6 +376,7 @@ export default function RuntimeQuiz() {
         <InProgressSurface
           payload={payload}
           assistantLogoUrl={cdnAssistantLogoUrl ?? undefined}
+          businessLogoUrl={cdnBusinessLogoUrl ?? undefined}
           currentIndex={currentIndex}
           answers={answers}
           setAnswer={setAnswer}
@@ -386,6 +392,8 @@ export default function RuntimeQuiz() {
       <div className="h-screen min-h-screen">
         <ResultsScreen
           theme={payload.C.theme}
+          businessLogoUrl={cdnBusinessLogoUrl ?? undefined}
+          businessLogoPlacement={payload.C.businessLogo?.placement}
           displayAeryLogo={payload.C.displayAeryLogo !== false}
           code={resultCode ?? undefined}
           isLoading={isGeneratingResult}
@@ -405,6 +413,8 @@ export default function RuntimeQuiz() {
         <WelcomeScreen
           config={welcomeConfig}
           theme={payload.C.theme}
+          businessLogoUrl={cdnBusinessLogoUrl ?? undefined}
+          businessLogoPlacement={payload.C.businessLogo?.placement}
           imageUrl={cdnWelcomeImageUrl ?? undefined}
           onStart={start}
           surfaceProps={{ className: 'h-full w-full' }}
