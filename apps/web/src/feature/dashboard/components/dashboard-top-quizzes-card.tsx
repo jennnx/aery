@@ -86,7 +86,7 @@ export function DashboardTopQuizzesCard({ range }: Props) {
                     {row.impressions.toLocaleString()}
                   </TableCell>
                   <TableCell className="py-4 text-left">
-                    {row.averageLeadScore.toFixed(1)}%
+                    {row.averageLeadScore.toFixed(1)}
                   </TableCell>
                 </TableRow>
               ))

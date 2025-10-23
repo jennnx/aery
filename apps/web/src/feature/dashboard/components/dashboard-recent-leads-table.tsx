@@ -131,7 +131,7 @@ export function DashboardRecentLeadsTable({ range }: Props) {
                     </Link>
                   </TableCell>
                   <TableCell className="py-4 text-left">
-                    {row.leadScore === null ? '—' : `${row.leadScore}%`}
+                    {row.leadScore === null ? '—' : `${row.leadScore}`}
                   </TableCell>
                   <TableCell className="text-muted-foreground py-4 text-left">
                     {formatDateTime(row.createdAt)}

@@ -88,7 +88,7 @@ function formatAnswerForHistory(question: QuestionRelease, answer: Answer | null
           if (entry.source === 'custom') {
             return (
               <div key={`custom-${idx}`} className="flex items-center gap-2">
-                <span className="bg-foreground/60 h-1.5 w-1.5 rounded-full" />
+                <span className="bg-[var(--chat-accent-foreground)] h-1.5 w-1.5 rounded-full" />
                 <span>{entry.text}</span>
               </div>
             );
@@ -98,7 +98,7 @@ function formatAnswerForHistory(question: QuestionRelease, answer: Answer | null
           );
           return (
             <div key={entry.optionId} className="flex items-center gap-2">
-              <span className="bg-foreground/60 h-1.5 w-1.5 rounded-full" />
+              <span className="bg-[var(--chat-accent-foreground)] h-1.5 w-1.5 rounded-full" />
               <span>{opt ? opt.label : 'Selected option'}</span>
             </div>
           );

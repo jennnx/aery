@@ -55,7 +55,7 @@ export function DashboardStats({ range }: DashboardStatsProps) {
       },
       {
         label: 'Average Lead Score',
-        value: formatPercent(data.averageLeadScore, 1),
+        value: data.averageLeadScore,
       },
     ];
   }, [stats]);
