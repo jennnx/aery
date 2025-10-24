@@ -1,12 +1,8 @@
+import type { api } from '@aery/backend/_generated/api';
 import type { Doc } from '@aery/backend/_generated/dataModel';
+import type { FunctionReturnType } from 'convex/server';
 
-export type DashboardStatsPayload = {
-  leads: number;
-  impressions: number;
-  completionRate: number;
-  averageLeadScore: number;
-};
-
+export type DashboardStatsPayload = FunctionReturnType<typeof api.leads.queries.getDashboardStats>;
 export type DashboardDailyLeadPoint = {
   ts: number;
   leads: number;

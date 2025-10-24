@@ -26,12 +26,6 @@ export const getDashboardStats = query({
     range: DASHBOARD_RANGE,
     timeZoneOffsetMinutes: v.optional(v.number()),
   },
-  returns: v.object({
-    leads: v.number(),
-    impressions: v.number(),
-    completionRate: v.number(),
-    averageLeadScore: v.number(),
-  }),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const profileId = user.activeBusinessProfileId;
@@ -44,7 +38,7 @@ export const getDashboardStats = query({
     const offsetMs = offsetMinutes * 60 * 1000;
 
     const { rangeStartUtc, rangeEndUtcExclusive } = computeRangeBounds(
-      args.range as DashboardRange,
+      args.range,
       Date.now(),
       offsetMs
     );
@@ -61,6 +55,7 @@ export const getDashboardStats = query({
     }
 
     let leadsCount = 0;
+    const allLeadScores: Array<number | string> = [];
 
     for (const quiz of quizzes) {
       const leads = await ctx.db
@@ -74,6 +69,7 @@ export const getDashboardStats = query({
         .collect();
 
       leadsCount += leads.length;
+      allLeadScores.push(...leads.map(lead => lead.leadScore));
     }
 
     if (leadsCount === 0) {
@@ -81,12 +77,13 @@ export const getDashboardStats = query({
     }
 
     const impressions = leadsCount * 7;
+    const averageLeadScore = calculateAverageLeadScore(allLeadScores);
 
     return {
       leads: leadsCount,
       impressions,
       completionRate: 74,
-      averageLeadScore: 0,
+      averageLeadScore,
     };
   },
 });
@@ -96,12 +93,6 @@ export const getDashboardDailyLeads = query({
     range: DASHBOARD_RANGE,
     timeZoneOffsetMinutes: v.optional(v.number()),
   },
-  returns: v.array(
-    v.object({
-      ts: v.number(),
-      leads: v.number(),
-    })
-  ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const profileId = user.activeBusinessProfileId;
@@ -114,7 +105,7 @@ export const getDashboardDailyLeads = query({
     const offsetMs = offsetMinutes * 60 * 1000;
 
     const { localStart, localEnd, rangeStartUtc, rangeEndUtcExclusive } = computeRangeBounds(
-      args.range as DashboardRange,
+      args.range,
       Date.now(),
       offsetMs
     );
@@ -173,22 +164,13 @@ export const getTopQuizzes = query({
     range: DASHBOARD_RANGE,
     timeZoneOffsetMinutes: v.optional(v.number()),
   },
-  returns: v.array(
-    v.object({
-      quizId: v.id('quizzes'),
-      title: v.string(),
-      leads: v.number(),
-      impressions: v.number(),
-      averageLeadScore: v.number(),
-    })
-  ),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const offsetMinutes = args.timeZoneOffsetMinutes ?? 0;
     const offsetMs = offsetMinutes * 60 * 1000;
 
     const { rangeStartUtc, rangeEndUtcExclusive } = computeRangeBounds(
-      args.range as DashboardRange,
+      args.range,
       Date.now(),
       offsetMs
     );
@@ -212,7 +194,7 @@ export const getTopQuizzes = query({
       title: string;
       leads: number;
       impressions: number;
-      averageLeadScore: number;
+      averageLeadScore: number | string;
     }> = [];
 
     for (const quiz of quizzes) {
@@ -231,11 +213,7 @@ export const getTopQuizzes = query({
         continue;
       }
 
-      const totalLeadScore = leads.reduce((sum, lead) => {
-        const score = typeof lead.leadScore === 'number' ? lead.leadScore : 0;
-        return sum + score;
-      }, 0);
-      const averageLeadScore = leadCount > 0 ? Number((totalLeadScore / leadCount).toFixed(1)) : 0;
+      const averageLeadScore = calculateAverageLeadScore(leads.map(lead => lead.leadScore));
 
       rows.push({
         quizId: quiz._id,
@@ -258,7 +236,6 @@ export const countRecentLeads = query({
     timeZoneOffsetMinutes: v.optional(v.number()),
     businessProfileId: v.id('businessProfiles'),
   },
-  returns: v.number(),
   handler: async (ctx, args) => {
     await requireAuth(ctx);
 
@@ -266,7 +243,7 @@ export const countRecentLeads = query({
     const offsetMs = offsetMinutes * 60 * 1000;
 
     const { rangeStartUtc, rangeEndUtcExclusive } = computeRangeBounds(
-      args.range as DashboardRange,
+      args.range,
       Date.now(),
       offsetMs
     );
@@ -297,24 +274,6 @@ export const getRecentLeads = query({
       cursor: v.optional(v.string()),
     }),
   },
-  returns: v.object({
-    leads: v.array(
-      v.object({
-        leadId: v.id('leads'),
-        quizId: v.id('quizzes'),
-        quizSlug: v.string(),
-        quizTitle: v.string(),
-        createdAt: v.number(),
-        email: v.union(v.null(), v.string()),
-        firstName: v.union(v.null(), v.string()),
-        lastName: v.union(v.null(), v.string()),
-        fullName: v.union(v.null(), v.string()),
-        leadScore: v.union(v.null(), v.number(), v.string()),
-      })
-    ),
-    continueCursor: v.union(v.null(), v.string()),
-    isDone: v.boolean(),
-  }),
   handler: async (ctx, args) => {
     await requireAuth(ctx);
 
@@ -322,7 +281,7 @@ export const getRecentLeads = query({
     const offsetMs = offsetMinutes * 60 * 1000;
 
     const { rangeStartUtc, rangeEndUtcExclusive } = computeRangeBounds(
-      args.range as DashboardRange,
+      args.range,
       Date.now(),
       offsetMs
     );
@@ -430,4 +389,53 @@ function enumerateLocalDays(start: number, end: number) {
 function alignToLocalDay(timestampUtc: number, offsetMs: number) {
   const localTimestamp = timestampUtc - offsetMs;
   return truncateToDayUtc(localTimestamp);
+}
+
+/**
+ * Calculates the average lead score from an array of lead scores.
+ * - If numeric scores exist, returns their average (excluding non-numeric)
+ * - If only string scores exist, returns the mode (most frequent)
+ * - If no scores exist, returns 0
+ */
+function calculateAverageLeadScore(
+  scores: Array<number | string | null | undefined>
+): number | string {
+  if (scores.length === 0) {
+    return 0;
+  }
+
+  const numericScores: number[] = [];
+  const stringScores: string[] = [];
+
+  for (const score of scores) {
+    if (typeof score === 'number') {
+      numericScores.push(score);
+    } else if (typeof score === 'string') {
+      stringScores.push(score);
+    }
+  }
+
+  if (numericScores.length > 0) {
+    const sum = numericScores.reduce((acc, score) => acc + score, 0);
+    return sum / numericScores.length;
+  }
+
+  if (stringScores.length > 0) {
+    const frequencyMap = new Map<string, number>();
+    for (const score of stringScores) {
+      frequencyMap.set(score, (frequencyMap.get(score) ?? 0) + 1);
+    }
+
+    let mode = '';
+    let maxCount = 0;
+    for (const [score, count] of frequencyMap) {
+      if (count > maxCount || mode === '') {
+        maxCount = count;
+        mode = score;
+      }
+    }
+    return mode;
+  }
+
+  return 0;
 }

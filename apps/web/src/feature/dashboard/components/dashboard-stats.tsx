@@ -5,6 +5,7 @@ import { useQuery } from 'convex/react';
 import { useMemo } from 'react';
 
 import type { DashboardDateRangeValue } from '../lib/dashboard-date-range-options';
+import { formatAverageLeadScore } from '../lib/format-average-lead-score';
 import type { DashboardStatsPayload } from '../lib/types';
 
 const DEFAULT_STATS: DashboardStatsPayload = {
@@ -55,7 +56,7 @@ export function DashboardStats({ range }: DashboardStatsProps) {
       },
       {
         label: 'Average Lead Score',
-        value: data.averageLeadScore,
+        value: formatAverageLeadScore(data.averageLeadScore),
       },
     ];
   }, [stats]);
