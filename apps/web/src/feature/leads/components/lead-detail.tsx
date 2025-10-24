@@ -1,6 +1,6 @@
-import { useParams, Link } from 'react-router';
-import { ArrowLeft } from 'lucide-react';
 import { Button } from '@aery/ui/components/button';
+import { ArrowLeft } from 'lucide-react';
+import { Link, useParams } from 'react-router';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 
 export default function LeadDetail() {
@@ -31,9 +31,7 @@ export default function LeadDetail() {
         <div className="rounded-lg border border-dashed border-muted-foreground/25 p-8">
           <div className="flex flex-col items-center justify-center gap-2 text-center text-muted-foreground">
             <p className="text-lg font-medium">Lead detail page coming soon</p>
-            <p className="text-sm">
-              This page will display full lead information including:
-            </p>
+            <p className="text-sm">This page will display full lead information including:</p>
             <ul className="mt-2 text-left text-sm">
               <li>• Complete PII details</li>
               <li>• Quiz responses and answers</li>

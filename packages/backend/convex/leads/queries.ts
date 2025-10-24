@@ -1,5 +1,5 @@
+import type { OrderedQuery, Query } from 'convex/server';
 import { v } from 'convex/values';
-import type { Query, OrderedQuery } from 'convex/server';
 import type { DataModel, Doc, Id } from '../_generated/dataModel';
 import { query } from '../_generated/server';
 
@@ -366,11 +366,9 @@ export const getRecentLeads = query({
         quizSlug: quiz.slug ?? '',
         quizTitle: quiz.title,
         createdAt: lead._creationTime,
-        email: lead.pii.email ?? null,
-        firstName: lead.pii.firstName ?? null,
-        lastName: lead.pii.lastName ?? null,
-        fullName: lead.pii.fullName ?? lead.pii.name ?? null,
+        pii: lead.pii,
         leadScore: lead.leadScore,
+        notes: lead.notes ?? null,
       })),
       continueCursor: pageResult.continueCursor ?? null,
       isDone: pageResult.isDone,
@@ -477,7 +475,8 @@ export const getLeadsForTable = query({
       // Filter by business profile
       if (dateFrom !== undefined && dateTo !== undefined) {
         indexedQuery = tableQuery.withIndex('by_profile', q =>
-          q.eq('businessProfileId', args.businessProfileId)
+          q
+            .eq('businessProfileId', args.businessProfileId)
             .gte('_creationTime', dateFrom)
             .lte('_creationTime', dateTo)
         );
@@ -514,7 +513,9 @@ export const getLeadsForTable = query({
       );
 
       // Manual pagination
-      const cursorNum = args.paginationOpts.cursor ? Number.parseInt(args.paginationOpts.cursor, 10) : 0;
+      const cursorNum = args.paginationOpts.cursor
+        ? Number.parseInt(args.paginationOpts.cursor, 10)
+        : 0;
       const start = cursorNum;
       const end = start + limit;
 
@@ -547,8 +548,15 @@ export const getLeadsForTable = query({
         const phoneMatch = lead.pii.phone?.toLowerCase().includes(searchLower);
         const nameMatch = lead.pii.name?.toLowerCase().includes(searchLower);
 
-        return emailMatch || fullNameMatch || firstNameMatch || lastNameMatch ||
-               companyMatch || phoneMatch || nameMatch;
+        return (
+          emailMatch ||
+          fullNameMatch ||
+          firstNameMatch ||
+          lastNameMatch ||
+          companyMatch ||
+          phoneMatch ||
+          nameMatch
+        );
       });
     }
 
@@ -627,7 +635,8 @@ export const countLeadsForTable = query({
       // Filter by business profile
       if (dateFrom !== undefined && dateTo !== undefined) {
         indexedQuery = tableQuery.withIndex('by_profile', q =>
-          q.eq('businessProfileId', args.businessProfileId)
+          q
+            .eq('businessProfileId', args.businessProfileId)
             .gte('_creationTime', dateFrom)
             .lte('_creationTime', dateTo)
         );
@@ -661,8 +670,15 @@ export const countLeadsForTable = query({
         const phoneMatch = lead.pii.phone?.toLowerCase().includes(searchLower);
         const nameMatch = lead.pii.name?.toLowerCase().includes(searchLower);
 
-        return emailMatch || fullNameMatch || firstNameMatch || lastNameMatch ||
-               companyMatch || phoneMatch || nameMatch;
+        return (
+          emailMatch ||
+          fullNameMatch ||
+          firstNameMatch ||
+          lastNameMatch ||
+          companyMatch ||
+          phoneMatch ||
+          nameMatch
+        );
       });
       return filteredLeads.length;
     }

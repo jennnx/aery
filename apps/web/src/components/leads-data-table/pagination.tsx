@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@aery/ui/components/button';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface DataTablePaginationProps {
   /** Current page number (1-indexed) */

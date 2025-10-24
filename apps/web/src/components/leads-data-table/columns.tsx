@@ -1,11 +1,11 @@
+import { Badge } from '@aery/ui/components/badge';
+import { Button } from '@aery/ui/components/button';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
 import { Link } from 'react-router';
-import { Badge } from '@aery/ui/components/badge';
-import { Button } from '@aery/ui/components/button';
+import { formatDateTime } from '../../feature/dashboard/lib/utils';
 import { detectPIIColumns, PII_FIELD_LABELS, type PIIField } from '../../lib/detect-pii-columns';
 import { leadScoreSorter } from '../../lib/lead-score-sorter';
-import { formatDateTime } from '../../feature/dashboard/lib/utils';
 
 /**
  * Lead data structure as returned from Convex query
@@ -76,7 +76,7 @@ function createQuizColumn(): ColumnDef<LeadTableRow> {
         <Link
           to={`/quizzes/${quizId}`}
           className="text-primary hover:underline"
-          onClick={(e) => e.stopPropagation()}
+          onClick={e => e.stopPropagation()}
         >
           {quizTitle}
         </Link>

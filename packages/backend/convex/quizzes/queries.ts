@@ -275,12 +275,14 @@ export const getQuizDetail = zQuery({
       .collect();
 
     const recentLeads = leads.slice(0, 10).map(lead => ({
-      id: lead._id,
-      name: formatLeadName(lead.pii),
-      email: lead.pii.email ?? null,
-      capturedAt: lead._creationTime,
-      leadScore: lead.leadScore ?? null,
-      intent: deriveLeadIntent(lead.leadScore),
+      leadId: lead._id,
+      quizId: quiz._id,
+      quizSlug: quiz.slug ?? '',
+      quizTitle: quiz.title,
+      createdAt: lead._creationTime,
+      pii: lead.pii,
+      leadScore: lead.leadScore,
+      notes: lead.notes ?? null,
     }));
 
     const averageLeadScore = calculateAverageLeadScore(leads.map(lead => lead.leadScore));
@@ -330,40 +332,4 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 function truncateToDay(timestamp: number) {
   return Math.floor(timestamp / DAY_MS) * DAY_MS;
-}
-
-function formatLeadName(pii: {
-  fullName?: string | null;
-  name?: string | null;
-  firstName?: string | null;
-  lastName?: string | null;
-  email?: string | null;
-}) {
-  if (pii.fullName && pii.fullName.trim().length > 0) {
-    return pii.fullName;
-  }
-  const combined = [pii.firstName, pii.lastName].filter(Boolean).join(' ').trim();
-  if (combined.length > 0) {
-    return combined;
-  }
-  if (pii.name && pii.name.trim().length > 0) {
-    return pii.name;
-  }
-  if (pii.email && pii.email.trim().length > 0) {
-    return pii.email;
-  }
-  return 'Unknown lead';
-}
-
-function deriveLeadIntent(score: unknown): 'high' | 'medium' | 'low' | 'unknown' {
-  if (typeof score === 'number') {
-    if (score >= 80) {
-      return 'high';
-    }
-    if (score >= 60) {
-      return 'medium';
-    }
-    return 'low';
-  }
-  return 'unknown';
 }

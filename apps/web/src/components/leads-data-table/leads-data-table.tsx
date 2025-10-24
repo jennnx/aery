@@ -1,13 +1,4 @@
 import {
-  flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
-  type SortingState,
-  useReactTable,
-} from '@tanstack/react-table';
-import { useNavigate } from 'react-router';
-import { useMemo, useState } from 'react';
-import {
   Table,
   TableBody,
   TableCell,
@@ -15,6 +6,15 @@ import {
   TableHeader,
   TableRow,
 } from '@aery/ui/components/table';
+import {
+  flexRender,
+  getCoreRowModel,
+  getSortedRowModel,
+  type SortingState,
+  useReactTable,
+} from '@tanstack/react-table';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { createLeadColumns, type LeadTableRow } from './columns';
 import { DataTablePagination } from './pagination';
 
@@ -115,9 +115,8 @@ export function LeadsDataTable({
   };
 
   // Calculate total pages if we have total count
-  const totalPages = totalCount && enablePagination
-    ? Math.ceil(totalCount / (leads.length || 1))
-    : undefined;
+  const totalPages =
+    totalCount && enablePagination ? Math.ceil(totalCount / (leads.length || 1)) : undefined;
 
   return (
     <div className="space-y-4">
