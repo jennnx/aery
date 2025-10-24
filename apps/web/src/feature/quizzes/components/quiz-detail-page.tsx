@@ -20,30 +20,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@aery/ui/components/card';
-import { Skeleton } from '@aery/ui/components/skeleton';
 import { toast } from '@aery/ui/components/sonner';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@aery/ui/components/table';
+import { Table, TableBody, TableCell, TableRow } from '@aery/ui/components/table';
 import { cn } from '@aery/ui/lib/utils';
 import { useQuery } from 'convex/react';
-import {
-  Activity,
-  ArrowUpRight,
-  BarChart3,
-  CalendarDays,
-  Clock3,
-  type LucideIcon,
-  Target,
-  Users,
-} from 'lucide-react';
-import { useCallback, useMemo } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import type { FunctionReturnType } from 'convex/server';
+import { ArrowUpRight, Eye, Pencil, TimerReset } from 'lucide-react';
+import { useMemo } from 'react';
+import { Link, useParams } from 'react-router';
 import {
   Area,
   AreaChart,
@@ -54,588 +38,572 @@ import {
   YAxis,
 } from 'recharts';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
+import { formatAverageLeadScore } from '@/feature/dashboard/lib/format-average-lead-score';
 
-type LeadRow = {
-  id: string;
-  name: string;
-  email: string;
-  company: string;
-  score: number;
-  source: string;
-  createdAt: number;
-  marketingConsent: boolean;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const NUMBER_FORMATTER = new Intl.NumberFormat('en-US');
+
+type QuizDetailResponse = FunctionReturnType<typeof api.quizzes.queries.getQuizDetail>;
+type UiDetail = {
+  quiz: {
+    title: string;
+    purpose: string;
+    status: 'active' | 'draft';
+    updatedAt: number;
+    liveUrl: string | null;
+  };
+  metrics: {
+    leads: number;
+    averageLeadScore: number | string;
+  };
+  trend: Array<{ date: number; leads: number }>;
+  recentLeads: LeadEntry[];
 };
 
-type DerivedQuizInsights = {
-  stats: Array<{
-    label: string;
-    value: string;
-    change: number;
-    helper: string;
-    icon: LucideIcon;
-  }>;
-  trend: Array<{ label: string; completions: number }>;
-  leads: LeadRow[];
-  status: 'active' | 'draft';
-  previewUrl: string | null;
+const FALLBACK_DETAIL: UiDetail = createFallbackDetail();
+
+type Metric = {
+  id: string;
+  label: string;
+  value: string;
+  helper?: string;
+};
+
+type TrendPoint = {
+  label: string;
+  leads: number;
+};
+
+type LeadEntry = {
+  id: string;
+  name: string;
+  email: string | null;
+  capturedAt: number;
+  leadScore: number | string | null;
+  intent: 'high' | 'medium' | 'low' | 'unknown';
 };
 
 export default function QuizDetailPage() {
-  const params = useParams<{ quizId: string }>();
-  const rawQuizId = params.quizId;
-  const quizId = rawQuizId as Id<'quizzes'> | undefined;
+  const params = useParams<{ quizId?: Id<'quizzes'> }>();
+  const quizId = params.quizId;
 
-  const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, quizId ? { quizId } : 'skip');
+  const detail = useQuery(api.quizzes.queries.getQuizDetail, quizId ? { quizId } : 'skip');
 
-  const isLoading = quizId ? quizMeta === undefined : false;
-
-  const derived = useMemo<DerivedQuizInsights | null>(() => {
-    if (!quizId) return null;
-    if (!quizMeta) return null;
-
-    const seed = hashString(`${quizId}:${quizMeta.slug}`);
-    const random = createSeededRandom(seed);
-
-    const impressions = 1200 + Math.round(random() * 4800);
-    const starts = Math.max(Math.round(impressions * (0.42 + random() * 0.18)), 1);
-    const completions = Math.max(Math.round(starts * (0.6 + random() * 0.25)), 1);
-    const qualifiedLeads = Math.max(Math.round(completions * (0.68 + random() * 0.18)), 1);
-    const avgDurationSeconds = Math.round(180 + random() * 150);
-
-    const stats: DerivedQuizInsights['stats'] = [
-      {
-        label: 'Impressions',
-        value: new Intl.NumberFormat('en-US').format(impressions),
-        change: getChange(random),
-        helper: 'Last 7 days',
-        icon: Users,
-      },
-      {
-        label: 'Completions',
-        value: new Intl.NumberFormat('en-US').format(completions),
-        change: getChange(random),
-        helper: `${Math.round((completions / Math.max(starts, 1)) * 100)}% completion rate`,
-        icon: Activity,
-      },
-      {
-        label: 'Qualified leads',
-        value: new Intl.NumberFormat('en-US').format(qualifiedLeads),
-        change: getChange(random),
-        helper: `${Math.round((qualifiedLeads / Math.max(impressions, 1)) * 1000) / 10}% visitor conversion`,
-        icon: Target,
-      },
-      {
-        label: 'Avg. completion time',
-        value: formatDuration(avgDurationSeconds),
-        change: getChange(random, true),
-        helper: 'Median of the last 50 runs',
-        icon: Clock3,
-      },
-    ];
-
-    const trend = Array.from({ length: 8 }).map((_, index) => {
-      const baseline = completions / 8;
-      const variation = (random() - 0.5) * baseline * 0.4;
-      return {
-        label: `W${index + 1}`,
-        completions: Math.max(Math.round(baseline + variation), 0),
-      };
-    });
-
-    const leads = generateLeads(random, qualifiedLeads);
-
-    return {
-      stats,
-      trend,
-      leads,
-      status: quizMeta.activeReleaseId ? 'active' : 'draft',
-      previewUrl: quizMeta.slug ? `https://quiz.tryaery.com/${quizMeta.slug}` : null,
-    };
-  }, [quizId, quizMeta]);
-
-  const handleDelete = useCallback(() => {
-    toast.warning("Quiz deletion isn't available yet", {
-      description:
-        'Archiving quizzes is coming soon. For now you can deactivate releases from the editor.',
-    });
-  }, []);
-
-  const skeletonIds = useMemo(() => Array.from({ length: 4 }, (_, i) => `skeleton-${i}`), []);
-
-  if (!quizId) {
-    return <Navigate to="/quizzes" replace={true} />;
-  }
-
-  if (isLoading) {
-    return (
-      <UniversalMainPadding className="overflow-y-auto py-8 pb-16">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-          <Card className="bg-background/60 border-border/60 border shadow-sm">
-            <CardContent className="space-y-4 pt-6">
-              <Skeleton className="h-8 w-32" />
-              <Skeleton className="h-10 w-2/3" />
-              <Skeleton className="h-5 w-1/2" />
-            </CardContent>
-          </Card>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {skeletonIds.map(id => (
-              <Card key={id} className="bg-background/60 border-border/60 border shadow-sm">
-                <CardContent className="space-y-3 pt-6">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-8 w-20" />
-                  <Skeleton className="h-4 w-28" />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-          <Card className="bg-background/60 border-border/60 border shadow-sm">
-            <CardHeader>
-              <CardTitle>Performance trend</CardTitle>
-              <CardDescription>Loading recent activity…</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Skeleton className="h-64 w-full" />
-            </CardContent>
-          </Card>
-          <Card className="bg-background/60 border-border/60 border shadow-sm">
-            <CardHeader>
-              <CardTitle>Recent leads</CardTitle>
-              <CardDescription>Loading latest submissions…</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Skeleton className="h-52 w-full" />
-            </CardContent>
-          </Card>
-        </div>
-      </UniversalMainPadding>
-    );
-  }
-
-  if (!(quizMeta && derived)) {
-    return (
-      <UniversalMainPadding className="py-8 pb-16">
-        <Card className="bg-background/60 border-border/60 border p-10 text-center shadow-sm">
-          <div className="space-y-4">
-            <p className="text-lg font-semibold">Quiz not found</p>
-            <p className="text-muted-foreground text-sm">
-              The quiz you're looking for may have been removed or you no longer have access.
-            </p>
-            <div>
-              <Button asChild={true}>
-                <Link to="/quizzes">Back to quizzes</Link>
-              </Button>
-            </div>
-          </div>
-        </Card>
-      </UniversalMainPadding>
-    );
-  }
+  const uiDetail = useMemo(() => mapDetail(detail), [detail]);
+  const metrics = buildMetrics(uiDetail.metrics);
+  const trend = buildTrend(uiDetail.trend);
+  const leads = uiDetail.recentLeads;
 
   return (
-    <UniversalMainPadding className="overflow-y-auto py-8 pb-16">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <Card className="bg-background/80 border-border/60 border shadow-sm">
-          <CardContent className="space-y-6 pt-8">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge
-                    variant={derived.status === 'active' ? 'secondary' : 'outline'}
-                    className={cn(
-                      'flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium',
-                      derived.status === 'active'
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200'
-                        : 'text-muted-foreground'
-                    )}
-                  >
-                    {derived.status === 'active' ? 'Active' : 'Draft'}
-                  </Badge>
-                  {derived.previewUrl ? (
-                    <a
-                      href={derived.previewUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs"
-                    >
-                      <BarChart3 className="size-3.5" />
-                      Live link
-                      <ArrowUpRight className="size-3.5" />
-                    </a>
-                  ) : null}
-                </div>
-                <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-                  {quizMeta.title}
-                </h1>
-                <p className="text-muted-foreground max-w-2xl text-sm md:text-base">
-                  {quizMeta.purpose ||
-                    'This quiz helps you capture and qualify leads with a guided experience tailored to your audience.'}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <Button variant="outline" size="sm" asChild={true}>
-                  <Link to={`/quiz/${quizId}/preview`}>Preview</Link>
-                </Button>
-                <Button size="sm" asChild={true}>
-                  <Link to={`/quiz/${quizId}/edit`}>Edit quiz</Link>
-                </Button>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild={true}>
-                    <Button variant="destructive" size="sm">
-                      Delete
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete this quiz?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Removing a quiz will also disconnect any embeds and archive associated
-                        analytics.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={handleDelete}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      >
-                        Understood
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-            </div>
-            <div className="text-muted-foreground flex flex-wrap items-center gap-4 text-sm">
-              <div className="inline-flex items-center gap-2">
-                <CalendarDays className="size-4" />
-                <span>
-                  Published slug:{' '}
-                  <span className="text-foreground font-medium">{quizMeta.slug}</span>
-                </span>
-              </div>
-              <div className="inline-flex items-center gap-2">
-                <Target className="size-4" />
-                <span>
-                  Active release:{' '}
-                  <span className="text-foreground font-medium">
-                    {quizMeta.activeReleaseId ? 'Live to capture leads' : 'Awaiting first publish'}
-                  </span>
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {derived.stats.map(stat => {
-            const isPositive = stat.change >= 0;
-            return (
-              <Card key={stat.label} className="bg-background/60 border-border/60 border shadow-sm">
-                <CardContent className="space-y-4 pt-6">
-                  <div className="text-muted-foreground flex items-center justify-between text-sm">
-                    <span>{stat.label}</span>
-                    <stat.icon className="text-foreground/70 size-4" />
-                  </div>
-                  <div className="text-3xl font-semibold tracking-tight">{stat.value}</div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1 rounded-full px-2 py-1 font-medium',
-                        isPositive
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200'
-                          : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200'
-                      )}
-                    >
-                      {isPositive ? '+' : ''}
-                      {Math.abs(stat.change).toFixed(1)}%
-                    </span>
-                    <span className="text-muted-foreground">vs previous period</span>
-                  </div>
-                  <p className="text-muted-foreground text-xs">{stat.helper}</p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-          <Card className="bg-background/60 border-border/60 border shadow-sm lg:col-span-3">
-            <CardHeader className="pb-2">
-              <CardTitle>Performance trend</CardTitle>
-              <CardDescription>Completions over the last eight weeks</CardDescription>
-            </CardHeader>
-            <CardContent className="h-72">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={derived.trend}>
-                  <defs>
-                    <linearGradient id="quiz-detail-gradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--color-chart-1)" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="var(--color-chart-1)" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" />
-                  <XAxis
-                    dataKey="label"
-                    tickLine={false}
-                    axisLine={false}
-                    tick={{
-                      fill: 'var(--color-muted-foreground)',
-                      fontSize: 12,
-                    }}
-                  />
-                  <YAxis
-                    tickLine={false}
-                    axisLine={false}
-                    tick={{
-                      fill: 'var(--color-muted-foreground)',
-                      fontSize: 12,
-                    }}
-                  />
-                  <Tooltip
-                    cursor={{
-                      stroke: 'var(--color-chart-1)',
-                      strokeDasharray: '4 4',
-                    }}
-                    contentStyle={{
-                      background: 'var(--color-card)',
-                      border: '1px solid var(--color-border)',
-                      borderRadius: '0.75rem',
-                      boxShadow: 'var(--shadow-md)',
-                      color: 'var(--color-foreground)',
-                    }}
-                    labelStyle={{ color: 'var(--color-muted-foreground)' }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="completions"
-                    stroke="var(--color-chart-1)"
-                    strokeWidth={2}
-                    fill="url(#quiz-detail-gradient)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-          <Card className="bg-background/60 border-border/60 border shadow-sm lg:col-span-2">
-            <CardHeader className="pb-2">
-              <CardTitle>Optimization insights</CardTitle>
-              <CardDescription>Where your quiz is performing best</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5 pt-4">
-              <InsightRow
-                label="Top acquisition channel"
-                value="Embedded widget"
-                helper="42% of completions originate from the website embed."
-              />
-              <InsightRow
-                label="Best performing outcome"
-                value="Automation Blueprint"
-                helper="Leads selecting this outcome convert 1.6× more often."
-              />
-              <InsightRow
-                label="Drop-off focus"
-                value="Question 4"
-                helper="Consider rewriting this branching question to reduce 18% exit rate."
-              />
-            </CardContent>
-          </Card>
-        </div>
-
-        <Card className="bg-background/60 border-border/60 border shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle>Recent leads</CardTitle>
-            <CardDescription>Latest submissions captured from this quiz</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-4">Lead</TableHead>
-                    <TableHead>Company</TableHead>
-                    <TableHead>Score</TableHead>
-                    <TableHead>Source</TableHead>
-                    <TableHead>Captured</TableHead>
-                    <TableHead className="pr-4 text-right">Consent</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {derived.leads.map(lead => (
-                    <TableRow key={lead.id} className="group">
-                      <TableCell className="pl-4">
-                        <div className="min-w-0">
-                          <p className="text-foreground text-sm leading-tight font-medium">
-                            {lead.name}
-                          </p>
-                          <p className="text-muted-foreground text-xs">{lead.email}</p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-foreground/80 text-sm">{lead.company}</span>
-                      </TableCell>
-                      <TableCell>
-                        <span className="bg-primary/10 text-primary rounded-full px-2 py-1 text-xs font-semibold">
-                          {lead.score}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-muted-foreground text-xs">{lead.source}</span>
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-muted-foreground text-xs">
-                          {formatDate(lead.createdAt)}
-                        </span>
-                      </TableCell>
-                      <TableCell className="pr-4 text-right">
-                        <span
-                          className={cn(
-                            'inline-flex items-center justify-end gap-1 rounded-full px-2 py-1 text-xs font-medium',
-                            lead.marketingConsent
-                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200'
-                              : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-200'
-                          )}
-                        >
-                          {lead.marketingConsent ? 'Opted in' : 'Declined'}
-                        </span>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
+    <UniversalMainPadding className="py-10">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 pb-16">
+        <OverviewSection overview={uiDetail.quiz} quizIdParam={quizId} />
+        <MetricsSection metrics={metrics} />
+        <PerformanceSection data={trend} />
+        <RecentLeadsSection leads={leads} quizIdParam={quizId} />
+        <DangerZone />
       </div>
     </UniversalMainPadding>
   );
 }
 
-function InsightRow({ label, value, helper }: { label: string; value: string; helper: string }) {
+function OverviewSection({
+  overview,
+  quizIdParam,
+}: {
+  overview: {
+    title: string;
+    purpose: string;
+    status: 'active' | 'draft';
+    updatedAt: number;
+    liveUrl: string | null;
+  };
+  quizIdParam: Id<'quizzes'> | undefined;
+}) {
+  const previewHref = quizIdParam ? `/quiz/${quizIdParam}/preview` : '#';
+  const editHref = quizIdParam ? `/quiz/${quizIdParam}/edit` : '#';
+
   return (
-    <div className="space-y-1.5">
-      <p className="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
-        {label}
-      </p>
-      <p className="text-foreground text-lg font-semibold">{value}</p>
-      <p className="text-muted-foreground text-sm leading-relaxed">{helper}</p>
+    <Card className="border-border/50 bg-card/80 shadow-sm">
+      <CardContent className="flex flex-col gap-6 p-8">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <Badge
+                variant="secondary"
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-semibold',
+                  overview.status === 'active'
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-100'
+                    : 'bg-muted text-muted-foreground'
+                )}
+              >
+                {overview.status === 'active' ? 'Active' : 'Draft'}
+              </Badge>
+              <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+                <TimerReset className="size-3.5" />
+                Updated {formatRelative(overview.updatedAt)}
+              </div>
+            </div>
+            <div className="space-y-3">
+              <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+                {overview.title}
+              </h1>
+              <p className="text-muted-foreground text-base leading-relaxed md:text-lg">
+                {overview.purpose}
+              </p>
+            </div>
+            {overview.liveUrl ? (
+              <a
+                href={overview.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-medium text-primary transition hover:underline"
+              >
+                {overview.liveUrl}
+                <ArrowUpRight className="size-3.5" />
+              </a>
+            ) : null}
+          </div>
+          <div className="flex flex-shrink-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+            <Button variant="outline" className="gap-2" asChild={true}>
+              <Link to={previewHref}>
+                <Eye className="size-4" />
+                Preview
+              </Link>
+            </Button>
+            <Button className="gap-2" asChild={true}>
+              <Link to={editHref}>
+                <Pencil className="size-4" />
+                Edit quiz
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function MetricsSection({ metrics }: { metrics: Metric[] }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {metrics.map(metric => (
+        <Card
+          key={metric.id}
+          className="border-border/40 bg-card/70 shadow-sm transition hover:border-border/80"
+        >
+          <CardContent className="flex flex-col gap-3 p-6">
+            <span className="text-xs font-medium tracking-[0.12em] text-muted-foreground">
+              {metric.label}
+            </span>
+            <span className="text-3xl font-semibold tracking-tight">{metric.value}</span>
+            {metric.helper ? (
+              <span className="text-sm text-muted-foreground">{metric.helper}</span>
+            ) : null}
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }
 
-let leadCounter = 0;
-
-function generateLeads(random: () => number, baseline: number): LeadRow[] {
-  const firstNames: readonly [string, ...string[]] = [
-    'Alex',
-    'Jordan',
-    'Taylor',
-    'Priya',
-    'Noah',
-    'Amelia',
-    'Sofia',
-    'Mateo',
-    'Morgan',
-    'Jade',
-  ];
-  const lastNames: readonly [string, ...string[]] = [
-    'Nguyen',
-    'Patel',
-    'Kim',
-    'Garcia',
-    'Johnson',
-    'Martinez',
-    'Olsen',
-    'Fischer',
-    'Adeyemi',
-    'Baker',
-  ];
-  const companies: readonly [string, ...string[]] = [
-    'Nimbus Labs',
-    'Horizon Ops',
-    'Lighthouse CRM',
-    'Atlas Robotics',
-    'Northwind Media',
-    'SignalWorks',
-    'Crescent Ventures',
-    'Brightside AI',
-  ];
-  const sources: readonly [string, ...string[]] = [
-    'Landing page',
-    'Embedded widget',
-    'Email nurture',
-    'Direct link',
-  ];
-
-  const now = Date.now();
-  const count = Math.min(8, Math.max(4, Math.round(baseline / 20)));
-
-  return Array.from({ length: count }).map(() => {
-    const first = pickRandom(firstNames, random) as string;
-    const last = pickRandom(lastNames, random) as string;
-    const name = `${first} ${last}`;
-    const company = pickRandom(companies, random) as string;
-    const score = 65 + Math.round(random() * 35);
-    const source = pickRandom(sources, random) as string;
-    const createdAt = now - Math.round(random() * 1000 * 60 * 720); // Random time in last 12 hours
-    const marketingConsent = random() > 0.22;
-    const [companyRoot = company] = company.split(' ');
-    const emailDomain = companyRoot.replace(/[^a-zA-Z]/g, '').toLowerCase();
-    const uniqueId = `lead-${leadCounter++}-${Math.random().toString(36).substr(2, 9)}`; // Stable unique without index
-
-    return {
-      id: uniqueId,
-      name,
-      email: `${first.toLowerCase()}.${last.toLowerCase()}@${emailDomain}.com`,
-      company,
-      score,
-      source,
-      createdAt,
-      marketingConsent,
-    } satisfies LeadRow;
-  });
+function PerformanceSection({ data }: { data: TrendPoint[] }) {
+  return (
+    <Card className="border-border/50 bg-card/80 shadow-sm">
+      <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
+        <CardTitle className="text-base font-semibold">Performance (last 7 days)</CardTitle>
+        <CardDescription>Leads captured for this quiz over the past week.</CardDescription>
+      </CardHeader>
+      <CardContent className="h-[280px] px-3 pb-8 pt-2 sm:px-8">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ left: 12, right: 12, top: 12, bottom: 16 }}>
+            <defs>
+              <linearGradient id="quiz-detail-trend" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="var(--color-chart-1)" stopOpacity={0.25} />
+                <stop offset="95%" stopColor="var(--color-chart-1)" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" vertical={false} />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
+            />
+            <Tooltip
+              cursor={{ stroke: 'var(--color-chart-1)', strokeDasharray: '4 4' }}
+              contentStyle={{
+                background: 'var(--color-card)',
+                border: '1px solid var(--color-border)',
+                borderRadius: '0.75rem',
+                boxShadow: 'var(--shadow-md)',
+                color: 'var(--color-foreground)',
+              }}
+              labelStyle={{ color: 'var(--color-muted-foreground)' }}
+              formatter={value => [`${value as number} leads`, '']}
+            />
+            <Area
+              type="monotone"
+              dataKey="leads"
+              stroke="var(--color-chart-1)"
+              strokeWidth={2}
+              fill="url(#quiz-detail-trend)"
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </CardContent>
+    </Card>
+  );
 }
 
-function pickRandom<T>(items: readonly [T, ...T[]], random: () => number): T {
-  const index = Math.min(items.length - 1, Math.max(0, Math.floor(random() * items.length)));
-  // biome-ignore lint/suspicious/noExplicitAny: This is a test component that will be deleted soon
-  return items[index] as any;
+function RecentLeadsSection({
+  leads,
+  quizIdParam,
+}: {
+  leads: LeadEntry[];
+  quizIdParam: Id<'quizzes'> | undefined;
+}) {
+  const leadsHref = quizIdParam ? `/leads?quizId=${encodeURIComponent(quizIdParam)}` : '/leads';
+
+  return (
+    <Card className="border-border/50 bg-card/80 shadow-sm">
+      <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
+        <CardTitle className="text-base font-semibold">Recent leads</CardTitle>
+        <CardDescription>Latest submissions captured by this quiz.</CardDescription>
+      </CardHeader>
+      <CardContent className="p-0">
+        <Table>
+          <TableBody>
+            {leads.map(lead => (
+              <TableRow key={lead.id} className="border-border/50 border-t">
+                <TableCell className="align-top">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium leading-tight text-foreground">{lead.name}</p>
+                    <p className="text-xs text-muted-foreground">{lead.email ?? '—'}</p>
+                  </div>
+                </TableCell>
+                <TableCell className="align-top">
+                  <span className="text-xs text-muted-foreground">
+                    Captured {formatRelative(lead.capturedAt)}
+                  </span>
+                </TableCell>
+                <TableCell className="align-top text-right">
+                  <span className="text-sm font-semibold text-foreground">
+                    {formatLeadScore(lead.leadScore)}
+                  </span>
+                  <span
+                    className={cn(
+                      'ml-2 rounded-full px-2 py-0.5 text-xs font-medium',
+                      lead.intent === 'high' && 'bg-emerald-100 text-emerald-700',
+                      lead.intent === 'medium' && 'bg-amber-100 text-amber-700',
+                      lead.intent === 'low' && 'bg-muted text-muted-foreground',
+                      lead.intent === 'unknown' && 'bg-muted text-muted-foreground'
+                    )}
+                  >
+                    {formatLeadIntent(lead.intent)}
+                  </span>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+      <div className="flex items-center justify-end px-6 pb-6 pt-4">
+        {/* TODO: Build /leads page with quizId filtering before enabling this entry point. */}
+        <Link
+          to={leadsHref}
+          className="inline-flex items-center gap-2 text-sm font-medium text-primary transition hover:underline"
+        >
+          View all leads for this quiz
+          <ArrowUpRight className="size-3.5" />
+        </Link>
+      </div>
+    </Card>
+  );
 }
 
-function hashString(value: string) {
-  let hash = 0;
-  for (let i = 0; i < value.length; i += 1) {
-    hash = Math.imul(31, hash) + value.charCodeAt(i);
-    hash |= 0; // Convert to 32bit integer
+function DangerZone() {
+  return (
+    <Card className="border-border/60 bg-card shadow-sm">
+      <CardHeader className="gap-2 p-6 pb-3">
+        <CardTitle className="text-base font-semibold">Danger zone</CardTitle>
+        <CardDescription className="text-sm text-muted-foreground">
+          Deleting this quiz will permanently remove analytics and lead capture. This cannot be
+          undone.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="p-6 pt-0">
+        <AlertDialog>
+          <AlertDialogTrigger asChild={true}>
+            <Button
+              variant="outline"
+              className="text-red-500 font-light hover:bg-red-400 hover:text-white"
+            >
+              Delete quiz
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this quiz?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Archiving quizzes is coming soon. For now, deletion is unavailable.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() =>
+                  toast.warning("Quiz deletion isn't available yet", {
+                    description:
+                      'Archiving quizzes is coming soon. For now you can deactivate releases from the editor.',
+                  })
+                }
+              >
+                Understood
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </CardContent>
+    </Card>
+  );
+}
+
+function mapDetail(detail: QuizDetailResponse | null | undefined): UiDetail {
+  if (!detail) {
+    return FALLBACK_DETAIL;
   }
-  return hash >>> 0;
-}
 
-function createSeededRandom(seed: number) {
-  let state = seed || 1;
-  return () => {
-    state = (state + 0x6d_2b_79_f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+  const recentLeads = detail.recentLeads.slice(0, 10).map(lead => ({
+    id: String(lead.id),
+    name: lead.name,
+    email: lead.email ?? null,
+    capturedAt: lead.capturedAt,
+    leadScore: lead.leadScore ?? null,
+    intent: lead.intent ?? 'unknown',
+  }));
+
+  return {
+    quiz: {
+      title: detail.quiz.title,
+      purpose: detail.quiz.purpose,
+      status: detail.quiz.status,
+      updatedAt: detail.quiz.updatedAt,
+      liveUrl: detail.quiz.liveUrl,
+    },
+    metrics: {
+      leads: detail.metrics.leads,
+      averageLeadScore: detail.metrics.averageLeadScore,
+    },
+    trend: detail.trend,
+    recentLeads,
   };
 }
 
-function getChange(random: () => number, invert = false) {
-  const base = (random() - 0.4) * 12;
-  return invert ? -base : base;
+function buildMetrics(metrics: UiDetail['metrics']): Metric[] {
+  const leadCount = metrics.leads;
+  const averageLeadScore = metrics.averageLeadScore;
+  const averageLeadScoreDisplay = formatAverageLeadScore(averageLeadScore);
+  const averageLeadScoreValue = averageLeadScoreDisplay === '' ? '—' : averageLeadScoreDisplay;
+
+  return [
+    {
+      id: 'leads',
+      label: 'Leads',
+      value: NUMBER_FORMATTER.format(leadCount),
+      helper: 'Total captured so far',
+    },
+    {
+      id: 'averageLeadScore',
+      label: 'Average lead score',
+      value: averageLeadScoreValue,
+      helper: 'Based on captured leads',
+    },
+    {
+      id: 'impressions',
+      label: 'Impressions',
+      value: '3,483',
+      helper: 'Hard-coded until tracking ships',
+    },
+    {
+      id: 'avgCompletionTime',
+      label: 'Avg. completion time',
+      value: '3m 25s',
+      helper: 'Hard-coded placeholder',
+    },
+  ];
 }
 
-function formatDuration(seconds: number) {
-  const minutes = Math.floor(seconds / 60);
-  const remainder = seconds % 60;
-  return `${minutes}m ${remainder.toString().padStart(2, '0')}s`;
+function buildTrend(trend: UiDetail['trend']): TrendPoint[] {
+  const source = trend.length > 0 ? trend : FALLBACK_DETAIL.trend;
+  return source.map(entry => ({
+    label: formatTrendLabel(entry.date),
+    leads: entry.leads,
+  }));
 }
 
-function formatDate(timestamp: number) {
+function formatRelative(timestamp: number) {
+  const now = Date.now();
+  const diffMs = now - timestamp;
+  const diffMinutes = Math.round(diffMs / (1000 * 60));
+
+  if (diffMinutes < 60) {
+    return `${diffMinutes} min ago`;
+  }
+  const diffHours = Math.round(diffMinutes / 60);
+  if (diffHours < 24) {
+    return `${diffHours} hr${diffHours === 1 ? '' : 's'} ago`;
+  }
+
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
   }).format(new Date(timestamp));
+}
+
+function formatTrendLabel(date: number) {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date(date));
+}
+
+function formatLeadScore(score: LeadEntry['leadScore']): string {
+  if (score === null) {
+    return '—';
+  }
+  if (typeof score === 'number') {
+    return NUMBER_FORMATTER.format(Math.round(score));
+  }
+  return score;
+}
+
+function formatLeadIntent(intent: LeadEntry['intent']) {
+  if (intent === 'high') return 'High intent';
+  if (intent === 'medium') return 'Medium intent';
+  if (intent === 'low') return 'Low intent';
+  return 'Intent pending';
+}
+
+function createFallbackDetail(): UiDetail {
+  const baseDate = truncateToDay(Date.UTC(2025, 1, 18));
+  const sampleCounts = [172, 181, 194, 188, 205, 198, 214];
+  const trend = sampleCounts.map((count, index) => ({
+    date: baseDate - (6 - index) * DAY_MS,
+    leads: count,
+  }));
+
+  const recentLeads: LeadEntry[] = [
+    {
+      id: 'lead-1',
+      name: 'Alex Johnson',
+      email: 'alex.johnson@nimbuslabs.com',
+      capturedAt: Date.parse('2025-02-18T19:15:00.000Z'),
+      leadScore: 86,
+      intent: 'high',
+    },
+    {
+      id: 'lead-2',
+      name: 'Priya Shah',
+      email: 'priya.shah@signalworks.io',
+      capturedAt: Date.parse('2025-02-18T18:42:00.000Z'),
+      leadScore: 79,
+      intent: 'medium',
+    },
+    {
+      id: 'lead-3',
+      name: 'Mateo Garcia',
+      email: 'mateo.garcia@horizonops.com',
+      capturedAt: Date.parse('2025-02-18T17:55:00.000Z'),
+      leadScore: 91,
+      intent: 'high',
+    },
+    {
+      id: 'lead-4',
+      name: 'Sofia Kim',
+      email: 'sofia.kim@atlasrobotics.ai',
+      capturedAt: Date.parse('2025-02-18T16:30:00.000Z'),
+      leadScore: 74,
+      intent: 'medium',
+    },
+    {
+      id: 'lead-5',
+      name: 'Jordan Lee',
+      email: 'jordan.lee@crescentventures.co',
+      capturedAt: Date.parse('2025-02-18T15:12:00.000Z'),
+      leadScore: 67,
+      intent: 'low',
+    },
+    {
+      id: 'lead-6',
+      name: 'Taylor Morgan',
+      email: 'taylor.morgan@northwindmedia.com',
+      capturedAt: Date.parse('2025-02-18T14:22:00.000Z'),
+      leadScore: 83,
+      intent: 'high',
+    },
+    {
+      id: 'lead-7',
+      name: 'Amelia Fischer',
+      email: 'amelia.fischer@brightside.ai',
+      capturedAt: Date.parse('2025-02-18T13:48:00.000Z'),
+      leadScore: 71,
+      intent: 'medium',
+    },
+    {
+      id: 'lead-8',
+      name: 'Morgan Adeyemi',
+      email: 'morgan.adeyemi@automationblueprint.io',
+      capturedAt: Date.parse('2025-02-18T12:40:00.000Z'),
+      leadScore: 90,
+      intent: 'high',
+    },
+    {
+      id: 'lead-9',
+      name: 'Noah Patel',
+      email: 'noah.patel@lighthousecrm.app',
+      capturedAt: Date.parse('2025-02-18T11:55:00.000Z'),
+      leadScore: 77,
+      intent: 'medium',
+    },
+    {
+      id: 'lead-10',
+      name: 'Jade Olsen',
+      email: 'jade.olsen@embeddedwidget.io',
+      capturedAt: Date.parse('2025-02-18T10:15:00.000Z'),
+      leadScore: 63,
+      intent: 'low',
+    },
+  ];
+
+  return {
+    quiz: {
+      title: 'Discover Your Convergence Potential',
+      purpose:
+        'Pinpoint your go-to-market readiness and surface the quickest wins for pipeline growth.',
+      liveUrl: 'https://quiz.tryaery.com/discover-your-convergence-potential',
+      status: 'active',
+      updatedAt: Date.parse('2025-02-18T21:10:00.000Z'),
+    },
+    metrics: {
+      leads: 1082,
+      averageLeadScore: 84,
+    },
+    trend,
+    recentLeads,
+  } satisfies UiDetail;
+}
+
+function truncateToDay(timestamp: number) {
+  return Math.floor(timestamp / DAY_MS) * DAY_MS;
 }

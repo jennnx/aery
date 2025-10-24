@@ -27,6 +27,7 @@ import type * as http from "../http.js";
 import type * as images_process from "../images/process.js";
 import type * as leads_index from "../leads/index.js";
 import type * as leads_queries from "../leads/queries.js";
+import type * as leads_utils from "../leads/utils.js";
 import type * as lib_ai from "../lib/ai.js";
 import type * as lib_env from "../lib/env.js";
 import type * as lib_ui_context from "../lib/ui_context.js";
@@ -137,6 +138,7 @@ declare const fullApi: ApiFromModules<{
   "images/process": typeof images_process;
   "leads/index": typeof leads_index;
   "leads/queries": typeof leads_queries;
+  "leads/utils": typeof leads_utils;
   "lib/ai": typeof lib_ai;
   "lib/env": typeof lib_env;
   "lib/ui_context": typeof lib_ui_context;

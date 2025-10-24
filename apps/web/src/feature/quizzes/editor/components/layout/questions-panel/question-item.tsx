@@ -1,7 +1,8 @@
 import type { QuestionDraft } from '@aery/types';
 import { Badge } from '@aery/ui/components/badge';
+import { Button } from '@aery/ui/components/button';
 import { motion } from '@aery/ui/lib/motion';
-import { GripVertical } from 'lucide-react';
+import { GripVertical, Trash2 } from 'lucide-react';
 import {
   coerceToUIValue,
   getUIOptionByValue,
@@ -16,6 +17,7 @@ type QuestionItemProps = {
   questionNumber: number;
   onSelectQuestion: () => void;
   onJumpToBuildQuestion: () => void;
+  onDeleteQuestion: () => void;
 };
 
 export default function QuestionItem({
@@ -27,6 +29,7 @@ export default function QuestionItem({
   questionNumber,
   onSelectQuestion,
   onJumpToBuildQuestion,
+  onDeleteQuestion,
 }: QuestionItemProps) {
   // Stay on current tab if in build or design mode
   const shouldStayOnCurrentTab = isBuild || isDesign;
@@ -129,6 +132,19 @@ export default function QuestionItem({
           <span className="text-xs text-gray-600">{opt.label}</span>
         </div>
       </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="relative z-10 cursor-pointer h-8 w-8 opacity-0 transition-opacity group-hover:opacity-100 group/delete"
+        onClick={e => {
+          e.stopPropagation();
+          onDeleteQuestion();
+        }}
+        aria-label="Delete question"
+        title="Delete question"
+      >
+        <Trash2 className="h-4 w-4 text-gray-500  group-hover/delete:text-red-500" />
+      </Button>
     </motion.div>
   );
 }

@@ -3,6 +3,7 @@ import type { Doc, Id } from '../_generated/dataModel';
 import { query } from '../_generated/server';
 
 import { requireAuth } from '../users/utils';
+import { calculateAverageLeadScore } from './utils';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -397,45 +398,3 @@ function alignToLocalDay(timestampUtc: number, offsetMs: number) {
  * - If only string scores exist, returns the mode (most frequent)
  * - If no scores exist, returns 0
  */
-function calculateAverageLeadScore(
-  scores: Array<number | string | null | undefined>
-): number | string {
-  if (scores.length === 0) {
-    return 0;
-  }
-
-  const numericScores: number[] = [];
-  const stringScores: string[] = [];
-
-  for (const score of scores) {
-    if (typeof score === 'number') {
-      numericScores.push(score);
-    } else if (typeof score === 'string') {
-      stringScores.push(score);
-    }
-  }
-
-  if (numericScores.length > 0) {
-    const sum = numericScores.reduce((acc, score) => acc + score, 0);
-    return sum / numericScores.length;
-  }
-
-  if (stringScores.length > 0) {
-    const frequencyMap = new Map<string, number>();
-    for (const score of stringScores) {
-      frequencyMap.set(score, (frequencyMap.get(score) ?? 0) + 1);
-    }
-
-    let mode = '';
-    let maxCount = 0;
-    for (const [score, count] of frequencyMap) {
-      if (count > maxCount || mode === '') {
-        maxCount = count;
-        mode = score;
-      }
-    }
-    return mode;
-  }
-
-  return 0;
-}

@@ -48,6 +48,7 @@ export default function QuestionsPanel() {
 
   const draft = useQuizDraftStore(s => s.draft);
   const addQuestion = useQuizDraftStore(s => s.addQuestion);
+  const removeQuestionWithCleanup = useQuizDraftStore(s => s.removeQuestionWithCleanup);
   const selectQuestion = useEditorStore(s => s.selectQuestion);
   const selectWelcome = useEditorStore(s => s.selectWelcome);
   const jumpToWelcome = useEditorStore(s => s.jumpToWelcome);
@@ -79,6 +80,10 @@ export default function QuestionsPanel() {
   const handleAdd = (type: 'single' | 'multi' | 'likert' | 'text' | 'number') => {
     const id = addQuestion(type);
     if (id) selectQuestion(id);
+  };
+
+  const handleDelete = (questionId: string) => {
+    removeQuestionWithCleanup(questionId);
   };
 
   return (
@@ -126,6 +131,7 @@ export default function QuestionsPanel() {
                   questionNumber={questionNumber}
                   onSelectQuestion={() => selectQuestion(question.id)}
                   onJumpToBuildQuestion={() => jumpToBuildQuestion(question.id)}
+                  onDeleteQuestion={() => handleDelete(question.id)}
                 />
               );
             })}

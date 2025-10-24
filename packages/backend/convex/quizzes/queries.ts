@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { query } from '../_generated/server';
+import { calculateAverageLeadScore } from '../leads/utils';
 import type { Id } from '../types';
 import { ensureQuizOwnedBy, getOwnedQuizOrNull } from '../users/ownership';
 import { requireAuth } from '../users/utils';
@@ -253,3 +254,116 @@ export const getRunningQuizCreationJobId = query({
 });
 
 // Status query: return the last quiz creation result (quizId + createdAt) if present
+export const getQuizDetail = zQuery({
+  args: { quizId: zid('quizzes') },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
+    if (!quiz) {
+      return null;
+    }
+
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    const leads = await ctx.db
+      .query('leads')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .order('desc')
+      .collect();
+
+    const recentLeads = leads.slice(0, 10).map(lead => ({
+      id: lead._id,
+      name: formatLeadName(lead.pii),
+      email: lead.pii.email ?? null,
+      capturedAt: lead._creationTime,
+      leadScore: lead.leadScore ?? null,
+      intent: deriveLeadIntent(lead.leadScore),
+    }));
+
+    const averageLeadScore = calculateAverageLeadScore(leads.map(lead => lead.leadScore));
+
+    const now = truncateToDay(Date.now());
+    const start = now - 6 * DAY_MS;
+    const buckets = new Map<number, number>();
+    for (let day = start; day <= now; day += DAY_MS) {
+      buckets.set(day, 0);
+    }
+    for (const lead of leads) {
+      const day = truncateToDay(lead._creationTime);
+      if (day >= start) {
+        buckets.set(day, (buckets.get(day) ?? 0) + 1);
+      }
+    }
+
+    const trend = Array.from(buckets.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([date, count]) => ({
+        date,
+        leads: count,
+      }));
+
+    const status: 'active' | 'draft' = quiz.activeReleaseId ? 'active' : 'draft';
+
+    return {
+      quiz: {
+        title: quiz.title,
+        purpose: quiz.purpose,
+        slug: quiz.slug,
+        liveUrl: quiz.slug ? `https://quiz.tryaery.com/${quiz.slug}` : null,
+        status,
+        updatedAt: draft?.updatedAt ?? quiz._creationTime,
+      },
+      metrics: {
+        leads: leads.length,
+        averageLeadScore,
+      },
+      trend,
+      recentLeads,
+    };
+  },
+});
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function truncateToDay(timestamp: number) {
+  return Math.floor(timestamp / DAY_MS) * DAY_MS;
+}
+
+function formatLeadName(pii: {
+  fullName?: string | null;
+  name?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+}) {
+  if (pii.fullName && pii.fullName.trim().length > 0) {
+    return pii.fullName;
+  }
+  const combined = [pii.firstName, pii.lastName].filter(Boolean).join(' ').trim();
+  if (combined.length > 0) {
+    return combined;
+  }
+  if (pii.name && pii.name.trim().length > 0) {
+    return pii.name;
+  }
+  if (pii.email && pii.email.trim().length > 0) {
+    return pii.email;
+  }
+  return 'Unknown lead';
+}
+
+function deriveLeadIntent(score: unknown): 'high' | 'medium' | 'low' | 'unknown' {
+  if (typeof score === 'number') {
+    if (score >= 80) {
+      return 'high';
+    }
+    if (score >= 60) {
+      return 'medium';
+    }
+    return 'low';
+  }
+  return 'unknown';
+}
