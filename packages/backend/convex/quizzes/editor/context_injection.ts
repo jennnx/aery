@@ -6,7 +6,8 @@
 
 import { v } from 'convex/values';
 import { internalQuery } from '../../_generated/server';
-import { computeHash, createUserMsgStringWithSystemPrompt } from './lib';
+import { computeHash } from '../../lib/compute_hash';
+import { createUserMsgStringWithSystemPrompt } from './lib';
 
 export type InjectedContextData = {
   key: 'businessSummary' | 'quizSummary';

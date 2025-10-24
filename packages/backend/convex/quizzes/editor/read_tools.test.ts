@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { internal } from '../../_generated/api';
+import { computeHash } from '../../lib/compute_hash';
 import { getConvexTest } from '../../test.setup';
 import { createFullQuizSetup, createUser } from '../../test_fixtures';
-import { computeHash } from './lib';
 
 describe('Read Tools', () => {
   describe('readQuestions', () => {

@@ -179,19 +179,39 @@ export default defineSchema({
     quizChatId: v.id('quizChats'),
   }).index('by_quiz_chat', ['quizChatId']),
 
-  billingUsage: defineTable({
-    userId: v.id('users'),
+  usageEvents: defineTable({
+    userId: v.string(),
+    // businessProfileId: null for PROFILE_CREATE, required for all others
     businessProfileId: v.union(v.id('businessProfiles'), v.null()),
-    periodStart: v.number(),
-    periodEnd: v.number(),
-    leadCount: v.number(),
+    // quizId: null for PROFILE_CREATE and QUIZ_CREATE, required for all others
+    quizId: v.union(v.id('quizzes'), v.null()),
+
+    // Event type union kept in config/types; stored as string literal here
+    eventType: v.union(
+      v.literal('LEAD_CAPTURED'),
+      v.literal('PREVIEW_RESULT'),
+      v.literal('QUIZ_CREATE'),
+      v.literal('PROFILE_CREATE'),
+      v.literal('MAGIC_EDIT_PAGE'),
+      v.literal('MAGIC_EDIT_INLINE'),
+      v.literal('EDITOR_CHAT_TOOL')
+    ),
+
+    // Resource spends: positive numbers mean "spend"; negative means "refund/credit"
     aiCredits: v.number(),
-    quizCount: v.number(),
-    source: v.union(v.literal('snapshot'), v.literal('incremental')),
-    lastUpdatedAt: v.number(),
+    leads: v.number(),
+
+    // Free applied marker (true when a freebie or exemption was used for this event)
+    isFree: v.boolean(),
+
+    // Idempotency key for deduplication (required for all events)
+    idempotencyKey: v.string(),
   })
-    .index('by_user_period', ['userId', 'periodStart'])
-    .index('by_profile_period', ['businessProfileId', 'periodStart']),
+    .index('by_user', ['userId'])
+    .index('by_user_and_type', ['userId', 'eventType'])
+    .index('by_quiz', ['quizId'])
+    .index('by_quiz_and_type_and_free', ['quizId', 'eventType', 'isFree'])
+    .index('by_idempotency', ['idempotencyKey']),
 
   // Lightweight user feedback for the app
   feedbacks: defineTable({

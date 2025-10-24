@@ -30,7 +30,7 @@ function formatResetLabel(periodEnd: number | null) {
 }
 
 export function DashboardUsageCard() {
-  const usage = useQuery(api.billing.queries.planUsage);
+  const usage = useQuery(api.billing.usage.queries.getPlanUsage);
   const promotionalPricing = useQuery(api.billing.queries.promotionalPricing);
   const createUpgradeCheckoutSession = useAction(api.billing.actions.createUpgradeCheckoutSession);
   const createProUpgradeCheckoutSession = useAction(
@@ -76,7 +76,7 @@ export function DashboardUsageCard() {
 
   const leadStats = useMemo(() => {
     if (!usage) return { used: 0, limit: null, percent: 0 };
-    const { used, limit } = usage.lead;
+    const { used, limit } = usage.leads;
     const denominator = limit ?? Math.max(used, 1);
     return {
       used,

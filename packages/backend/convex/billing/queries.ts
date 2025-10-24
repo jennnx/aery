@@ -3,7 +3,6 @@ import type { QueryCtx } from '../_generated/server';
 import { query } from '../_generated/server';
 import { requireAuth } from '../users/utils';
 import { PLAN_POLICIES } from './policies';
-import { getPlanUsageForUser } from './usage';
 
 export const billingState = query({
   args: {},
@@ -42,16 +41,6 @@ export const billingState = query({
           | null) ?? null,
       billingInterval: (userDoc.billingInterval as 'month' | 'year' | null) ?? null,
     };
-  },
-});
-
-export const planUsage = query({
-  args: {},
-  handler: async ctx => {
-    const user = await requireAuth(ctx);
-    const usage = await getPlanUsageForUser(ctx, user.convexUserId, user.activeBusinessProfileId);
-
-    return usage;
   },
 });
 

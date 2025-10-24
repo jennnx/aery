@@ -25,6 +25,12 @@ export function createFakeId<TableName extends TableNames>(_table: TableName): I
 /**
  * Create a user in the database
  * Required for auth to work in tests
+ *
+ * By default, creates a user with a sensible billing period:
+ * - currentPeriodStart: 10 days ago
+ * - currentPeriodEnd: 20 days from now
+ *
+ * This allows billing usage tests to work without extra setup.
  */
 export async function createUser(
   t: AnyTestHelper,
@@ -32,13 +38,21 @@ export async function createUser(
     workosUserId?: string;
     isOnboarded?: boolean;
     activeBusinessProfileId?: Id<'businessProfiles'> | null;
+    currentPeriodStart?: number;
+    currentPeriodEnd?: number;
   }
 ) {
+  const now = Date.now();
+  const defaultPeriodStart = now - 10 * 24 * 60 * 60 * 1000; // 10 days ago
+  const defaultPeriodEnd = now + 20 * 24 * 60 * 60 * 1000; // 20 days from now
+
   return await t.run(async ctx => {
     const id = await ctx.db.insert('users', {
       workosUserId: overrides?.workosUserId ?? 'test-user',
       isOnboarded: overrides?.isOnboarded ?? true,
       activeBusinessProfileId: overrides?.activeBusinessProfileId ?? null,
+      currentPeriodStart: overrides?.currentPeriodStart ?? defaultPeriodStart,
+      currentPeriodEnd: overrides?.currentPeriodEnd ?? defaultPeriodEnd,
     });
     return ctx.db.get(id);
   });
@@ -151,6 +165,65 @@ export async function createDraft(
         ...createDefaultQuizDraft(),
         Q: [{ id: 'q1', type: 'single', prompt: 'Default question' }],
       },
+    });
+    return ctx.db.get(id);
+  });
+}
+
+/**
+ * Create a quiz release
+ */
+export async function createRelease(
+  t: AnyTestHelper,
+  overrides?: {
+    quizId?: Id<'quizzes'>;
+    version?: number;
+    publishedBy?: string;
+    payload?: unknown;
+    displayAeryLogo?: boolean;
+  }
+) {
+  return await t.run(async ctx => {
+    // If no quizId provided, create a quiz
+    let quizId = overrides?.quizId;
+    if (!quizId) {
+      const businessProfileId = await ctx.db.insert('businessProfiles', {
+        userId: 'test-user',
+        name: 'Test Business',
+        summary: 'Test summary',
+        isDeleted: false,
+      });
+      quizId = await ctx.db.insert('quizzes', {
+        title: 'Test Quiz',
+        purpose: 'Test purpose',
+        businessProfileId,
+        userId: 'test-user',
+        slug: `test-quiz-${Date.now()}`,
+        activeReleaseId: null,
+        creationJobId: null,
+      });
+    }
+
+    // Create payload with displayAeryLogo override if provided
+    let payload = overrides?.payload;
+    if (!payload) {
+      payload = {
+        ...createDefaultQuizDraft(),
+        Q: [{ id: 'q1', type: 'single', prompt: 'Default question' }],
+      };
+      // Apply displayAeryLogo override if specified
+      if (overrides?.displayAeryLogo !== undefined) {
+        (payload as { C: { displayAeryLogo: boolean } }).C.displayAeryLogo =
+          overrides.displayAeryLogo;
+      }
+    }
+
+    const id = await ctx.db.insert('quizReleases', {
+      quizId,
+      version: overrides?.version ?? 1,
+      publishedAt: Date.now(),
+      publishedBy: overrides?.publishedBy ?? 'test-user',
+      payload,
     });
     return ctx.db.get(id);
   });

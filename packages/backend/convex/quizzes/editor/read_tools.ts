@@ -10,7 +10,7 @@ import { v } from 'convex/values';
 import type { Id } from '../../_generated/dataModel';
 import type { MutationCtx } from '../../_generated/server';
 import { internalMutation } from '../../_generated/server';
-import { computeHash } from './lib';
+import { computeHash } from '../../lib/compute_hash';
 
 /**
  * Helper to create a read tool with automatic hash tracking.

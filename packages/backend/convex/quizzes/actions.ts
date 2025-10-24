@@ -6,8 +6,8 @@ import { z } from 'zod';
 import { api, internal } from '../_generated/api';
 
 import { ai } from '../lib/ai';
+import { computeHash } from '../lib/compute_hash';
 import { zAction } from '../utils/zod';
-import { computeHash } from './editor/lib';
 import {
   addPexelsImageToWelcome,
   generateLinksArray,
