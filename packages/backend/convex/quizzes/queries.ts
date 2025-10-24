@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { query } from '../_generated/server';
+import type { Id } from '../types';
 import { ensureQuizOwnedBy, getOwnedQuizOrNull } from '../users/ownership';
 import { requireAuth } from '../users/utils';
 import { zQuery } from '../utils/zod';
@@ -109,19 +110,9 @@ export const getQuizMeta = zQuery({
   },
 });
 
-// List quizzes for the current user's active business profile (descending by creation time)
+// List data for the quizzes page
 export const listForActiveProfile = zQuery({
   args: {},
-  returns: z.array(
-    z.object({
-      _id: zid('quizzes'),
-      _creationTime: z.number(),
-      title: z.string(),
-      purpose: z.string(),
-      businessProfileId: zid('businessProfiles'),
-      activeReleaseId: z.union([zid('quizReleases'), z.null()]),
-    })
-  ),
   handler: async ctx => {
     const user = await requireAuth(ctx);
     const profileId = user.activeBusinessProfileId;
@@ -129,7 +120,7 @@ export const listForActiveProfile = zQuery({
       return [];
     }
 
-    const rows = await ctx.db
+    const quizzes = await ctx.db
       .query('quizzes')
       .withIndex('by_user_and_profile', q =>
         q.eq('userId', user.workosUserId).eq('businessProfileId', profileId)
@@ -137,13 +128,22 @@ export const listForActiveProfile = zQuery({
       .order('desc')
       .collect();
 
-    return rows.map(r => ({
-      _id: r._id,
-      _creationTime: r._creationTime,
-      title: r.title,
-      purpose: r.purpose,
-      businessProfileId: r.businessProfileId,
-      activeReleaseId: r.activeReleaseId,
+    const leads = await ctx.db
+      .query('leads')
+      .withIndex('by_profile', q => q.eq('businessProfileId', profileId))
+      .collect();
+
+    const leadCounts = leads.reduce(
+      (acc, lead) => {
+        acc[lead.quizId] = (acc[lead.quizId] || 0) + 1;
+        return acc;
+      },
+      {} as Record<Id<'quizzes'>, number>
+    );
+
+    return quizzes.map(quiz => ({
+      ...quiz,
+      leads: leadCounts[quiz._id] || 0,
     }));
   },
 });

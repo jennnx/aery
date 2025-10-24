@@ -24,19 +24,10 @@ export function QuizList() {
     );
   }
 
-  const computePseudoLeads = (id: string) => {
-    let hash = 0;
-    for (let i = 0; i < id.length; i += 1) {
-      hash = (hash * 31 + id.charCodeAt(i)) % 9973;
-    }
-    return 120 + (Math.abs(hash) % 380);
-  };
-
   return (
     <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
       {quizzes.map(q => {
         const isActive = q.activeReleaseId !== null;
-        const leads = computePseudoLeads(q._id);
 
         return (
           <Card
@@ -68,7 +59,7 @@ export function QuizList() {
                 <div className="flex flex-wrap items-center gap-4 text-sm">
                   <div className="space-y-1">
                     <p className="text-muted-foreground text-xs tracking-wide ">Leads</p>
-                    <p className="font-medium">{leads.toLocaleString()}</p>
+                    <p className="font-medium">{q.leads}</p>
                   </div>
                   <div className="bg-border/60 hidden h-10 w-px sm:block" />
                   <div className="space-y-1">
