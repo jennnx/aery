@@ -25,6 +25,7 @@ import type * as feedback from "../feedback.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
 import type * as images_process from "../images/process.js";
+import type * as leads_actions from "../leads/actions.js";
 import type * as leads_index from "../leads/index.js";
 import type * as leads_queries from "../leads/queries.js";
 import type * as leads_utils from "../leads/utils.js";
@@ -136,6 +137,7 @@ declare const fullApi: ApiFromModules<{
   files: typeof files;
   http: typeof http;
   "images/process": typeof images_process;
+  "leads/actions": typeof leads_actions;
   "leads/index": typeof leads_index;
   "leads/queries": typeof leads_queries;
   "leads/utils": typeof leads_utils;

@@ -6,6 +6,7 @@ import CallbackPage from '@/pages/callback';
 import FeedbackPage from '@/pages/feedback';
 import Home from '@/pages/home';
 import LeadDetail from '@/pages/lead-detail';
+import LeadResult from '@/pages/lead-result';
 import Leads from '@/pages/leads';
 import NewQuizPage from '@/pages/new-quiz';
 import OnboardingPage from '@/pages/onboarding';
@@ -174,6 +175,10 @@ const router = createBrowserRouter([
               {
                 path: 'quiz/:id/preview',
                 element: <QuizPreviewPage />,
+              },
+              {
+                path: 'leads/:leadId/results',
+                element: <LeadResult />,
               },
             ],
           },

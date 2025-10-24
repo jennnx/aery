@@ -1,15 +1,99 @@
+import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
+import { QuestionReleaseSchema, renderHumanReadableAnswer } from '@aery/types';
+import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
-import { ArrowLeft } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@aery/ui/components/card';
+import { Skeleton } from '@aery/ui/components/skeleton';
+import { useQuery } from 'convex/react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
+import { formatDateTime } from '@/feature/dashboard/lib/utils';
+import { PII_FIELD_LABELS, type PIIField } from '@/lib/detect-pii-columns';
+
+const PII_FIELD_ORDER: PIIField[] = [
+  'email',
+  'fullName',
+  'firstName',
+  'lastName',
+  'companyName',
+  'phone',
+  'address',
+  'name',
+  'other',
+];
+
+function getQuestionTypeLabel(type: string): string {
+  const labels: Record<string, string> = {
+    single: 'Multiple Choice (Single)',
+    multi: 'Multiple Choice (Multi)',
+    likert: 'Number Scale',
+    text: 'Text',
+    number: 'Number',
+  };
+  return labels[type] ?? 'Unknown';
+}
 
 export default function LeadDetail() {
   const { leadId } = useParams<{ leadId: string }>();
 
+  const leadData = useQuery(
+    api.leads.queries.getLeadById,
+    leadId ? { leadId: leadId as Id<'leads'> } : 'skip'
+  );
+
+  if (leadData === undefined) {
+    return (
+      <UniversalMainPadding>
+        <div className="mx-auto max-w-5xl space-y-6">
+          <LeadDetailSkeleton />
+        </div>
+      </UniversalMainPadding>
+    );
+  }
+
+  if (leadData === null) {
+    return (
+      <UniversalMainPadding>
+        <div className="mx-auto max-w-5xl space-y-6">
+          <div>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/leads">
+                <ArrowLeft className="mr-2 size-4" />
+                Back to Leads
+              </Link>
+            </Button>
+          </div>
+          <Card className="border-border/50 bg-card/80 shadow-sm">
+            <CardContent className="p-12 text-center">
+              <p className="text-muted-foreground">Lead not found</p>
+            </CardContent>
+          </Card>
+        </div>
+      </UniversalMainPadding>
+    );
+  }
+
+  const { lead, submission, quiz, questions } = leadData;
+
+  // Detect non-empty PII fields
+  const piiFields = PII_FIELD_ORDER.filter(field => {
+    const value = lead.pii[field];
+    return value && typeof value === 'string' && value.trim().length > 0;
+  });
+
+  // Parse questions for Q&A display with fallback IDs
+  const questionsData = questions.map((q, idx) => ({
+    parsed: QuestionReleaseSchema.safeParse(q),
+    fallbackKey: `question-${idx}`,
+    id: (q as { id?: string })?.id ?? `question-${idx}`,
+  }));
+
   return (
     <UniversalMainPadding>
-      <div className="space-y-6">
-        {/* Back button */}
+      <div className="mx-auto max-w-5xl space-y-8 pb-12">
+        {/* Back Button */}
         <div>
           <Button variant="ghost" size="sm" asChild>
             <Link to="/leads">
@@ -20,29 +104,236 @@ export default function LeadDetail() {
         </div>
 
         {/* Header */}
-        <div>
-          <h1 className="text-2xl font-semibold">Lead Detail</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Lead ID: <code className="rounded bg-muted px-1 py-0.5">{leadId}</code>
+        <div className="space-y-3">
+          <h1 className="text-3xl font-semibold tracking-tight">Lead Detail</h1>
+          <p className="text-sm text-muted-foreground">
+            Submitted {formatDateTime(lead.createdAt)}
           </p>
         </div>
 
-        {/* Placeholder content */}
-        <div className="rounded-lg border border-dashed border-muted-foreground/25 p-8">
-          <div className="flex flex-col items-center justify-center gap-2 text-center text-muted-foreground">
-            <p className="text-lg font-medium">Lead detail page coming soon</p>
-            <p className="text-sm">This page will display full lead information including:</p>
-            <ul className="mt-2 text-left text-sm">
-              <li>• Complete PII details</li>
-              <li>• Quiz responses and answers</li>
-              <li>• Personalized result generated</li>
-              <li>• Lead score and notes</li>
-              <li>• Submission timestamp</li>
-              <li>• CRM sync status</li>
-            </ul>
-          </div>
+        {/* Quiz Context + Lead Score/Notes */}
+        <Card className="border-border/50 bg-card/80 shadow-sm">
+          <CardContent className="space-y-6 p-6">
+            {/* Quiz Info */}
+            <div className="space-y-2">
+              <p className="text-xs font-medium tracking-wide text-muted-foreground">From quiz</p>
+              <Link
+                to={`/quizzes/${quiz._id}`}
+                className="inline-flex items-center text-lg font-medium text-primary transition hover:underline"
+              >
+                {quiz.title}
+              </Link>
+            </div>
+
+            {/* Divider */}
+            <div className="border-border/50 border-t" />
+
+            {/* Lead Score and Notes */}
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="space-y-2">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                  Lead score
+                </p>
+                <div>
+                  {typeof lead.leadScore === 'number' ? (
+                    <Badge
+                      variant={
+                        lead.leadScore >= 7
+                          ? 'default'
+                          : lead.leadScore >= 4
+                            ? 'secondary'
+                            : 'outline'
+                      }
+                      className="text-base font-semibold"
+                    >
+                      {lead.leadScore}
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="text-base font-semibold">
+                      {lead.leadScore}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">AI notes</p>
+                <p className="text-sm leading-relaxed">
+                  {lead.notes && lead.notes.trim().length > 0 ? lead.notes : '—'}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* PII Section */}
+        {piiFields.length > 0 && (
+          <Card className="border-border/50 bg-card/80 shadow-sm">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-base">Contact Information</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {piiFields.map(field => (
+                  <div key={field} className="space-y-1">
+                    <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                      {PII_FIELD_LABELS[field]}
+                    </p>
+                    <p className="text-sm">{lead.pii[field]}</p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Quiz Replay */}
+        <Card className="border-border/50 bg-card/80 shadow-sm">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base">Quiz Answers</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {questionsData.map((item, index) => {
+              if (!item.parsed.success) {
+                return (
+                  <Card key={item.id} className="border-border/40 bg-muted/30">
+                    <CardContent className="p-6">
+                      <p className="text-sm text-muted-foreground">
+                        Question {index + 1}: Unable to parse
+                      </p>
+                    </CardContent>
+                  </Card>
+                );
+              }
+
+              const question = item.parsed.data;
+              const answer = submission.answers[index];
+              const answerText = renderHumanReadableAnswer(answer, question);
+
+              return (
+                <Card key={question.id} className="border-border/40 bg-muted/30">
+                  <CardContent className="space-y-5 p-6">
+                    {/* Question Header */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="secondary" className="font-mono text-xs">
+                        Q{index + 1}
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        {getQuestionTypeLabel(question.type)}
+                      </Badge>
+                    </div>
+
+                    {/* Question Prompt */}
+                    <p className="text-sm font-medium leading-relaxed text-muted-foreground">
+                      {question.prompt}
+                    </p>
+
+                    {/* Answer */}
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                        Answer
+                      </p>
+                      <p className="text-base leading-relaxed">{answerText}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </CardContent>
+        </Card>
+
+        {/* View Result Button */}
+        <div className="flex justify-end">
+          <Button asChild>
+            <Link to={`/leads/${leadId}/results`} className="gap-2">
+              View AI Generated Results
+              <ArrowUpRight className="size-4" />
+            </Link>
+          </Button>
         </div>
       </div>
     </UniversalMainPadding>
+  );
+}
+
+function LeadDetailSkeleton() {
+  return (
+    <>
+      {/* Back Button Skeleton */}
+      <Skeleton className="h-9 w-32" />
+
+      {/* Header Skeleton */}
+      <div className="space-y-3">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-5 w-48" />
+      </div>
+
+      {/* Quiz + Score Card Skeleton */}
+      <Card className="border-border/50 bg-card/80 shadow-sm">
+        <CardContent className="space-y-6 p-6">
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-6 w-48" />
+          </div>
+          <div className="border-border/50 border-t" />
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-16" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-16 w-full" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* PII Card Skeleton */}
+      <Card className="border-border/50 bg-card/80 shadow-sm">
+        <CardHeader className="pb-4">
+          <Skeleton className="h-5 w-48" />
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="space-y-1">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-5 w-32" />
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Quiz Replay Skeleton */}
+      <Card className="border-border/50 bg-card/80 shadow-sm">
+        <CardHeader className="pb-4">
+          <Skeleton className="h-5 w-32" />
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {[1, 2, 3].map(i => (
+            <Card key={i} className="border-border/40 bg-muted/30">
+              <CardContent className="space-y-3 p-4">
+                <div className="flex gap-2">
+                  <Skeleton className="h-5 w-12" />
+                  <Skeleton className="h-5 w-32" />
+                </div>
+                <Skeleton className="h-5 w-full" />
+                <div className="space-y-1">
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-5 w-3/4" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* Button Skeleton */}
+      <div className="flex justify-center">
+        <Skeleton className="h-10 w-40" />
+      </div>
+    </>
   );
 }

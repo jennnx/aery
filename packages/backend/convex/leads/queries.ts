@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import type { DataModel, Doc, Id } from '../_generated/dataModel';
 import { query } from '../_generated/server';
 
+import { ensureQuizOwnedBy } from '../users/ownership';
 import { requireAuth } from '../users/utils';
 import { calculateAverageLeadScore } from './utils';
 
@@ -684,6 +685,134 @@ export const countLeadsForTable = query({
     }
 
     return leads.length;
+  },
+});
+
+export const getLeadById = query({
+  args: {
+    leadId: v.id('leads'),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+
+    const lead = await ctx.db.get(args.leadId);
+    if (!lead) {
+      return null;
+    }
+
+    // Verify ownership via the quiz
+    const quiz = await ctx.db.get(lead.quizId);
+    if (!quiz) {
+      return null;
+    }
+
+    // Use ensureQuizOwnedBy to verify the user owns this quiz
+    await ensureQuizOwnedBy(ctx, quiz._id, user.workosUserId);
+
+    // Fetch related data
+    const submission = await ctx.db.get(lead.submissionId);
+    const release = lead.releaseId ? await ctx.db.get(lead.releaseId) : null;
+
+    if (!submission) {
+      return null;
+    }
+
+    // Parse release payload to get questions
+    let questions: unknown[] = [];
+    if (release?.payload) {
+      const payload = release.payload as { Q?: unknown[] };
+      questions = payload.Q ?? [];
+    }
+
+    return {
+      lead: {
+        _id: lead._id,
+        pii: lead.pii,
+        leadScore: lead.leadScore,
+        notes: lead.notes ?? null,
+        createdAt: lead._creationTime,
+      },
+      submission: {
+        _id: submission._id,
+        answers: submission.answers,
+        markdownResult: submission.markdownResult,
+        source: submission.source,
+      },
+      quiz: {
+        _id: quiz._id,
+        title: quiz.title,
+        slug: quiz.slug,
+      },
+      questions,
+    };
+  },
+});
+
+export const getLeadResultById = query({
+  args: {
+    leadId: v.id('leads'),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+
+    const lead = await ctx.db.get(args.leadId);
+    if (!lead) {
+      return null;
+    }
+
+    // Verify ownership via the quiz
+    const quiz = await ctx.db.get(lead.quizId);
+    if (!quiz) {
+      return null;
+    }
+
+    // Use ensureQuizOwnedBy to verify the user owns this quiz
+    await ensureQuizOwnedBy(ctx, quiz._id, user.workosUserId);
+
+    // Fetch related data
+    const submission = await ctx.db.get(lead.submissionId);
+    const release = lead.releaseId ? await ctx.db.get(lead.releaseId) : null;
+
+    if (!submission) {
+      return null;
+    }
+
+    // Extract theme and business logo from release payload
+    let theme = null;
+    let businessLogoImageStorageId = null;
+    let businessLogoPlacement = null;
+    let displayAeryLogo = true;
+
+    if (release?.payload) {
+      const payload = release.payload as {
+        C?: {
+          theme?: unknown;
+          businessLogo?: { enabled?: boolean; imageStorageId?: string; placement?: string };
+          displayAeryLogo?: boolean;
+        };
+      };
+      theme = payload.C?.theme ?? null;
+      const businessLogo = payload.C?.businessLogo;
+      if (businessLogo?.enabled && businessLogo.imageStorageId) {
+        businessLogoImageStorageId = businessLogo.imageStorageId;
+        businessLogoPlacement = businessLogo.placement ?? 'top-left';
+      }
+      displayAeryLogo = payload.C?.displayAeryLogo ?? true;
+    }
+
+    return {
+      quiz: {
+        _id: quiz._id,
+        title: quiz.title,
+      },
+      submission: {
+        markdownResult: submission.markdownResult,
+      },
+      theme,
+      businessLogoImageStorageId,
+      businessLogoPlacement,
+      displayAeryLogo,
+    };
   },
 });
 
