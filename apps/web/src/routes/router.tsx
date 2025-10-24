@@ -6,6 +6,7 @@ import CallbackPage from '@/pages/callback';
 import FeedbackPage from '@/pages/feedback';
 import Home from '@/pages/home';
 import Leads from '@/pages/leads';
+import LeadDetail from '@/pages/lead-detail';
 import NewQuizPage from '@/pages/new-quiz';
 import OnboardingPage from '@/pages/onboarding';
 import OnboardingLoadingPage from '@/pages/onboarding-loading';
@@ -97,8 +98,23 @@ const router = createBrowserRouter([
                   },
                   {
                     path: 'leads',
-                    element: <Leads />,
-                    handle: { breadcrumb: 'Leads' } as BreadcrumbHandle,
+                    handle: {
+                      breadcrumb: 'Leads',
+                      crumbHref: '/leads',
+                    } as BreadcrumbHandle,
+                    children: [
+                      {
+                        index: true,
+                        element: <Leads />,
+                      },
+                      {
+                        path: ':leadId',
+                        element: <LeadDetail />,
+                        handle: {
+                          breadcrumb: 'Lead Detail',
+                        } as BreadcrumbHandle,
+                      },
+                    ],
                   },
                   {
                     path: 'settings',

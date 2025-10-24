@@ -1,9 +1,45 @@
 import { v } from 'convex/values';
-import type { Doc, Id } from '../_generated/dataModel';
+import type { Query, OrderedQuery } from 'convex/server';
+import type { DataModel, Doc, Id } from '../_generated/dataModel';
 import { query } from '../_generated/server';
 
 import { requireAuth } from '../users/utils';
 import { calculateAverageLeadScore } from './utils';
+
+/**
+ * Compares two lead scores for sorting.
+ * Based on apps/web/src/lib/lead-score-sorter.ts
+ *
+ * Sort order:
+ * - Descending: Numbers (10→1), then Strings (A→Z)
+ * - Ascending: Strings (Z→A), then Numbers (1→10)
+ */
+function compareLeadScores(
+  scoreA: number | string,
+  scoreB: number | string,
+  sortOrder: 'asc' | 'desc'
+): number {
+  const aIsNumber = typeof scoreA === 'number';
+  const bIsNumber = typeof scoreB === 'number';
+
+  // Both are numbers: sort by magnitude
+  if (aIsNumber && bIsNumber) {
+    return sortOrder === 'desc' ? scoreB - scoreA : scoreA - scoreB;
+  }
+
+  // Both are strings: sort alphabetically (A is better than Z)
+  if (!aIsNumber && !bIsNumber) {
+    const comparison = String(scoreA).localeCompare(String(scoreB));
+    return sortOrder === 'desc' ? comparison : -comparison;
+  }
+
+  // Mixed types: numbers come first in desc, strings come first in asc
+  if (sortOrder === 'desc') {
+    return aIsNumber ? -1 : 1;
+  } else {
+    return aIsNumber ? 1 : -1;
+  }
+}
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -391,6 +427,249 @@ function alignToLocalDay(timestampUtc: number, offsetMs: number) {
   const localTimestamp = timestampUtc - offsetMs;
   return truncateToDayUtc(localTimestamp);
 }
+
+export const getLeadsForTable = query({
+  args: {
+    businessProfileId: v.id('businessProfiles'),
+    quizId: v.optional(v.id('quizzes')),
+    dateFrom: v.optional(v.number()),
+    dateTo: v.optional(v.number()),
+    searchText: v.optional(v.string()),
+    sortBy: v.optional(v.string()),
+    sortOrder: v.optional(v.union(v.literal('asc'), v.literal('desc'))),
+    paginationOpts: v.object({
+      numItems: v.number(),
+      cursor: v.optional(v.string()),
+    }),
+  },
+  handler: async (ctx, args) => {
+    await requireAuth(ctx);
+
+    const limit = Math.max(1, Math.min(args.paginationOpts.numItems, 50));
+
+    // Build query based on filters
+    const quizId = args.quizId;
+    const dateFrom = args.dateFrom;
+    const dateTo = args.dateTo;
+
+    const tableQuery = ctx.db.query('leads');
+    let indexedQuery: Query<DataModel['leads']>;
+
+    // Start with appropriate index and apply date range if needed
+    if (quizId !== undefined) {
+      // Filter by quiz
+      if (dateFrom !== undefined && dateTo !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_quiz', q =>
+          q.eq('quizId', quizId).gte('_creationTime', dateFrom).lte('_creationTime', dateTo)
+        );
+      } else if (dateFrom !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_quiz', q =>
+          q.eq('quizId', quizId).gte('_creationTime', dateFrom)
+        );
+      } else if (dateTo !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_quiz', q =>
+          q.eq('quizId', quizId).lte('_creationTime', dateTo)
+        );
+      } else {
+        indexedQuery = tableQuery.withIndex('by_quiz', q => q.eq('quizId', quizId));
+      }
+    } else {
+      // Filter by business profile
+      if (dateFrom !== undefined && dateTo !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_profile', q =>
+          q.eq('businessProfileId', args.businessProfileId)
+            .gte('_creationTime', dateFrom)
+            .lte('_creationTime', dateTo)
+        );
+      } else if (dateFrom !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_profile', q =>
+          q.eq('businessProfileId', args.businessProfileId).gte('_creationTime', dateFrom)
+        );
+      } else if (dateTo !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_profile', q =>
+          q.eq('businessProfileId', args.businessProfileId).lte('_creationTime', dateTo)
+        );
+      } else {
+        indexedQuery = tableQuery.withIndex('by_profile', q =>
+          q.eq('businessProfileId', args.businessProfileId)
+        );
+      }
+    }
+
+    const sortBy = args.sortBy ?? '_creationTime';
+    const sortOrder = args.sortOrder ?? 'desc';
+
+    let filteredLeads: Doc<'leads'>[];
+    let continueCursor: string | null = null;
+    let isDone = false;
+
+    // Handle sorting by leadScore separately (requires manual sorting)
+    if (sortBy === 'leadScore') {
+      // Collect all results for manual sorting
+      const allLeads = await indexedQuery.collect();
+
+      // Apply leadScore sorting using helper function
+      const sortedLeads = allLeads.sort((a, b) =>
+        compareLeadScores(a.leadScore, b.leadScore, sortOrder)
+      );
+
+      // Manual pagination
+      const cursorNum = args.paginationOpts.cursor ? Number.parseInt(args.paginationOpts.cursor, 10) : 0;
+      const start = cursorNum;
+      const end = start + limit;
+
+      filteredLeads = sortedLeads.slice(start, end);
+      isDone = end >= sortedLeads.length;
+      continueCursor = isDone ? null : String(end);
+    } else {
+      // Use Convex index-based sorting for _creationTime
+      const orderedQuery: OrderedQuery<DataModel['leads']> = indexedQuery.order(sortOrder);
+
+      const pageResult = await orderedQuery.paginate({
+        numItems: limit,
+        cursor: args.paginationOpts.cursor ?? null,
+      });
+
+      filteredLeads = pageResult.page;
+      continueCursor = pageResult.continueCursor ?? null;
+      isDone = pageResult.isDone;
+    }
+
+    // Post-pagination filtering for search text
+    if (args.searchText) {
+      const searchLower = args.searchText.toLowerCase();
+      filteredLeads = filteredLeads.filter(lead => {
+        const emailMatch = lead.pii.email?.toLowerCase().includes(searchLower);
+        const fullNameMatch = lead.pii.fullName?.toLowerCase().includes(searchLower);
+        const firstNameMatch = lead.pii.firstName?.toLowerCase().includes(searchLower);
+        const lastNameMatch = lead.pii.lastName?.toLowerCase().includes(searchLower);
+        const companyMatch = lead.pii.companyName?.toLowerCase().includes(searchLower);
+        const phoneMatch = lead.pii.phone?.toLowerCase().includes(searchLower);
+        const nameMatch = lead.pii.name?.toLowerCase().includes(searchLower);
+
+        return emailMatch || fullNameMatch || firstNameMatch || lastNameMatch ||
+               companyMatch || phoneMatch || nameMatch;
+      });
+    }
+
+    // Fetch quiz data for each lead (with caching)
+    const quizCache = new Map<Id<'quizzes'>, Doc<'quizzes'> | null>();
+    const leadsWithQuizData: Array<{
+      lead: Doc<'leads'>;
+      quiz: Doc<'quizzes'> | null;
+    }> = [];
+
+    for (const lead of filteredLeads) {
+      let quiz = quizCache.get(lead.quizId);
+      if (quiz === undefined) {
+        quiz = await ctx.db.get(lead.quizId);
+        quizCache.set(lead.quizId, quiz ?? null);
+      }
+
+      leadsWithQuizData.push({ lead, quiz });
+    }
+
+    return {
+      leads: leadsWithQuizData.map(({ lead, quiz }) => ({
+        leadId: lead._id,
+        quizId: quiz?._id ?? lead.quizId,
+        quizSlug: quiz?.slug ?? '',
+        quizTitle: quiz?.title ?? 'Unknown Quiz',
+        createdAt: lead._creationTime,
+        pii: lead.pii,
+        leadScore: lead.leadScore,
+        notes: lead.notes ?? null,
+      })),
+      continueCursor,
+      isDone,
+    };
+  },
+});
+
+export const countLeadsForTable = query({
+  args: {
+    businessProfileId: v.id('businessProfiles'),
+    quizId: v.optional(v.id('quizzes')),
+    dateFrom: v.optional(v.number()),
+    dateTo: v.optional(v.number()),
+    searchText: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    await requireAuth(ctx);
+
+    // Build query based on filters
+    const quizId = args.quizId;
+    const dateFrom = args.dateFrom;
+    const dateTo = args.dateTo;
+
+    const tableQuery = ctx.db.query('leads');
+    let indexedQuery: Query<DataModel['leads']>;
+
+    // Start with appropriate index and apply date range if needed
+    if (quizId !== undefined) {
+      // Filter by quiz
+      if (dateFrom !== undefined && dateTo !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_quiz', q =>
+          q.eq('quizId', quizId).gte('_creationTime', dateFrom).lte('_creationTime', dateTo)
+        );
+      } else if (dateFrom !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_quiz', q =>
+          q.eq('quizId', quizId).gte('_creationTime', dateFrom)
+        );
+      } else if (dateTo !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_quiz', q =>
+          q.eq('quizId', quizId).lte('_creationTime', dateTo)
+        );
+      } else {
+        indexedQuery = tableQuery.withIndex('by_quiz', q => q.eq('quizId', quizId));
+      }
+    } else {
+      // Filter by business profile
+      if (dateFrom !== undefined && dateTo !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_profile', q =>
+          q.eq('businessProfileId', args.businessProfileId)
+            .gte('_creationTime', dateFrom)
+            .lte('_creationTime', dateTo)
+        );
+      } else if (dateFrom !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_profile', q =>
+          q.eq('businessProfileId', args.businessProfileId).gte('_creationTime', dateFrom)
+        );
+      } else if (dateTo !== undefined) {
+        indexedQuery = tableQuery.withIndex('by_profile', q =>
+          q.eq('businessProfileId', args.businessProfileId).lte('_creationTime', dateTo)
+        );
+      } else {
+        indexedQuery = tableQuery.withIndex('by_profile', q =>
+          q.eq('businessProfileId', args.businessProfileId)
+        );
+      }
+    }
+
+    // Collect all leads matching filters
+    const leads = await indexedQuery.collect();
+
+    // Apply search filter if provided
+    if (args.searchText) {
+      const searchLower = args.searchText.toLowerCase();
+      const filteredLeads = leads.filter(lead => {
+        const emailMatch = lead.pii.email?.toLowerCase().includes(searchLower);
+        const fullNameMatch = lead.pii.fullName?.toLowerCase().includes(searchLower);
+        const firstNameMatch = lead.pii.firstName?.toLowerCase().includes(searchLower);
+        const lastNameMatch = lead.pii.lastName?.toLowerCase().includes(searchLower);
+        const companyMatch = lead.pii.companyName?.toLowerCase().includes(searchLower);
+        const phoneMatch = lead.pii.phone?.toLowerCase().includes(searchLower);
+        const nameMatch = lead.pii.name?.toLowerCase().includes(searchLower);
+
+        return emailMatch || fullNameMatch || firstNameMatch || lastNameMatch ||
+               companyMatch || phoneMatch || nameMatch;
+      });
+      return filteredLeads.length;
+    }
+
+    return leads.length;
+  },
+});
 
 /**
  * Calculates the average lead score from an array of lead scores.

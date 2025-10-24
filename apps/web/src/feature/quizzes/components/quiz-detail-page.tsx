@@ -20,6 +20,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@aery/ui/components/card';
+import { Skeleton } from '@aery/ui/components/skeleton';
 import { toast } from '@aery/ui/components/sonner';
 import { Table, TableBody, TableCell, TableRow } from '@aery/ui/components/table';
 import { cn } from '@aery/ui/lib/utils';
@@ -93,6 +94,17 @@ export default function QuizDetailPage() {
   const metrics = buildMetrics(uiDetail.metrics);
   const trend = buildTrend(uiDetail.trend);
   const leads = uiDetail.recentLeads;
+
+  // Show loading skeleton while query is pending
+  if (detail === undefined) {
+    return (
+      <UniversalMainPadding className="py-10">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 pb-16">
+          <QuizDetailSkeleton />
+        </div>
+      </UniversalMainPadding>
+    );
+  }
 
   return (
     <UniversalMainPadding className="py-10">
@@ -606,4 +618,94 @@ function createFallbackDetail(): UiDetail {
 
 function truncateToDay(timestamp: number) {
   return Math.floor(timestamp / DAY_MS) * DAY_MS;
+}
+
+function QuizDetailSkeleton() {
+  return (
+    <>
+      {/* Overview Skeleton */}
+      <Card className="border-border/50 bg-card/80 shadow-sm">
+        <CardContent className="flex flex-col gap-6 p-8">
+          <div className="flex flex-wrap items-start justify-between gap-6">
+            <div className="space-y-5 flex-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <Skeleton className="h-6 w-16 rounded-full" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+              <div className="space-y-3">
+                <Skeleton className="h-10 w-3/4" />
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-5 w-2/3" />
+              </div>
+              <Skeleton className="h-4 w-48" />
+            </div>
+            <div className="flex flex-shrink-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+              <Skeleton className="h-10 w-28" />
+              <Skeleton className="h-10 w-28" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Metrics Skeleton */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map(i => (
+          <Card key={i} className="border-border/40 bg-card/70 shadow-sm">
+            <CardContent className="flex flex-col gap-3 p-6">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-9 w-20" />
+              <Skeleton className="h-4 w-32" />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Performance Chart Skeleton */}
+      <Card className="border-border/50 bg-card/80 shadow-sm">
+        <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
+          <Skeleton className="h-5 w-48" />
+          <Skeleton className="h-4 w-64" />
+        </CardHeader>
+        <CardContent className="h-[280px] px-3 pb-8 pt-2 sm:px-8">
+          <Skeleton className="h-full w-full" />
+        </CardContent>
+      </Card>
+
+      {/* Recent Leads Skeleton */}
+      <Card className="border-border/50 bg-card/80 shadow-sm">
+        <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-4 w-56" />
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="divide-y divide-border/50">
+            {[1, 2, 3, 4, 5].map(i => (
+              <div key={i} className="flex items-center justify-between gap-4 p-6">
+                <div className="space-y-2 flex-1">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-48" />
+                </div>
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-6 w-20" />
+              </div>
+            ))}
+          </div>
+        </CardContent>
+        <div className="flex items-center justify-end px-6 pb-6 pt-4">
+          <Skeleton className="h-4 w-48" />
+        </div>
+      </Card>
+
+      {/* Danger Zone Skeleton */}
+      <Card className="border-border/60 bg-card shadow-sm">
+        <CardHeader className="gap-2 p-6 pb-3">
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-4 w-full" />
+        </CardHeader>
+        <CardContent className="p-6 pt-0">
+          <Skeleton className="h-10 w-32" />
+        </CardContent>
+      </Card>
+    </>
+  );
 }
