@@ -1,27 +1,15 @@
-import type { Id } from '@aery/backend/types';
 import { create } from 'zustand';
+import type { NewBusinessProfileJob } from '@/feature/jobs/components/profile-job-notification';
 
 // Base type that all jobs inherit from
 export interface BaseJob {
   _id: string;
   _type: string;
+  isDismissable: boolean;
 }
-
-// Specific job type extending the base
-export type NewBusinessProfileJob = BaseJob & {
-  _type: 'NewBusinessProfileJob';
-  convexJobId: string;
-  status: 'inProgress' | 'completed' | 'failed';
-  profileId: Id<'businessProfiles'> | null;
-};
 
 // Union of all possible job types (extensible: add more with | OtherJobType)
 export type GlobalJob = NewBusinessProfileJob;
-
-// Type guard to check if a job is NewBusinessProfileJob (extensible for more types)
-export function isNewBusinessProfileJob(job: GlobalJob): job is NewBusinessProfileJob {
-  return job._type === 'NewBusinessProfileJob';
-}
 
 // Zustand store type
 interface JobStoreState {

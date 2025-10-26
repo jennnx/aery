@@ -248,9 +248,6 @@ export const startBusinessProfiling = mutation({
   returns: v.union(v.id('_scheduled_functions'), v.null()),
   handler: async (ctx, args): Promise<Id<'_scheduled_functions'> | null> => {
     const user = await requireAuth(ctx);
-    // Placeholder account limit policy: always allow for now. TODO: implement limits
-    const _allowed = true;
-    if (!_allowed) throw new Error('Account limit exceeded');
 
     // If a job is already running for this user, no-op
     const runningId = await ctx.runQuery(api.businessProfiles.queries.getRunningProfilingJobId, {});

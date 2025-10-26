@@ -4,6 +4,7 @@ import {
   fetchToolName,
   type OpenRouterProviderOptions,
   startResearchTool,
+  startResearchToolName,
   urlValidatorTool,
   urlValidatorToolName,
 } from '@aery/ai';
@@ -26,7 +27,7 @@ export const profileFlowToolSet = {
   [fetchToolName]: globalTools.fetch,
   // Flow-specific tools
   [urlValidatorToolName]: urlValidatorTool,
-  startResearchTool,
+  [startResearchToolName]: startResearchTool,
   [completeManualProfilingToolName]: completeManualProfilingTool,
 };
 

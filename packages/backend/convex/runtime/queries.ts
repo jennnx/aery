@@ -227,7 +227,7 @@ export const getResultsPreviewContext = zQuery({
   },
 });
 
-export const _internalGetLeadDetails = zInternalQuery({
+export const _internalGetSubmissionDetails = zInternalQuery({
   args: { submissionId: zid('submissions') },
   handler: async (ctx, { submissionId }) => {
     const submission = await ctx.db.get(submissionId);
@@ -260,6 +260,8 @@ export const _internalGetLeadDetails = zInternalQuery({
     const leadScoringConfig = payload.C.leads.scoring;
 
     return {
+      quizOwnerId: profile.userId,
+      quizId: quiz._id,
       businessProfileId: profile._id,
       businessProfileSummary: profile.summary ?? '',
       quizPurpose: quiz.purpose,

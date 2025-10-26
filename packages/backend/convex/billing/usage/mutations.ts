@@ -13,7 +13,8 @@ import { shouldApplyWatermarkFreebie, shouldApplyWeeklyPreviewFreebie } from './
  * Record a usage event for billing purposes
  *
  * This is the core function for logging all chargeable actions.
- * Currently implements basic nominal cost application.
+ *
+ * It does **NOT** guard against overages.
  *
  * ⚠️ SECURITY WARNING ⚠️
  * This is an INTERNAL mutation that accepts raw IDs without auth checks.
@@ -24,10 +25,6 @@ import { shouldApplyWatermarkFreebie, shouldApplyWeeklyPreviewFreebie } from './
  * - Performing any business logic checks BEFORE calling this function
  *
  * DO NOT expose this to the client. DO NOT call without proper validation.
- *
- * TODO (Phase 3 implementation):
- * - Watermark freebies (100 lifetime per quiz)
- * - Weekly preview freebies (30 per PST week)
  */
 export const consume = zInternalMutation({
   args: { event: ConsumeArgsSchema },

@@ -23,13 +23,12 @@ export function NotificationsContainer() {
 
       if (hasChanged) {
         // Determine if dismissible based on status
-        const dismissible = job.status === 'completed' || job.status === 'failed';
 
         toast.custom(() => renderNotification(job), {
           id: job._id,
           toasterId: 'jobs',
           duration: Infinity,
-          dismissible,
+          dismissible: job.isDismissable,
         });
       }
     });

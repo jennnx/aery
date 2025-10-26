@@ -251,7 +251,8 @@ Give your report in markdown with clearly organized sections and headings.
 </Guidelines>
 
 <Tool Use Tips>
-I recommend you use the fetch tool with at least 3 subpages, searching for common pages like 'about' and 'pricing'.
+Always start your work by using the \`fetch\` tool on the business's URL.
+If the business is too obscure and you can't gather enough data from the search tool, **do not guess**. Use the result of the \`fetch\` tool as the source of truth, and leave unknown blocks as <NEED_CLARIFICATION>.
 </Tool Use Tips>
 
 <Business Details>

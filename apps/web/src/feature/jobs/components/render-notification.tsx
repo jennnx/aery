@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import type { GlobalJob } from '@/store/jobs';
-import { isNewBusinessProfileJob } from '@/store/jobs';
-import { ProfileJobNotification } from './profile-job-notification';
+import { isNewBusinessProfileJob, ProfileJobNotification } from './profile-job-notification';
 
 /**
  * Renders the appropriate notification component based on job type.

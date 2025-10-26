@@ -177,7 +177,7 @@ function MetricsSection({ metrics }: { metrics: Metric[] }) {
           className="border-border/40 bg-card/70 shadow-sm transition hover:border-border/80"
         >
           <CardContent className="flex flex-col gap-3 p-6">
-            <span className="text-xs font-medium tracking-[0.12em] text-muted-foreground">
+            <span className="text-xs font-medium tracking-wide text-muted-foreground">
               {metric.label}
             </span>
             <span className="text-3xl font-semibold tracking-tight">{metric.value}</span>

@@ -223,7 +223,7 @@ export const _internalGenerateLead = zInternalAction({
     submissionId: zid('submissions'),
   },
   handler: async (ctx, { submissionId }) => {
-    const data = await ctx.runQuery(internal.runtime.queries._internalGetLeadDetails, {
+    const data = await ctx.runQuery(internal.runtime.queries._internalGetSubmissionDetails, {
       submissionId,
     });
 

@@ -4,6 +4,7 @@ import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { query } from '../_generated/server';
 import { calculateAverageLeadScore } from '../leads/utils';
+import { env } from '../lib/env';
 import type { Id } from '../types';
 import { ensureQuizOwnedBy, getOwnedQuizOrNull } from '../users/ownership';
 import { requireAuth } from '../users/utils';
@@ -314,7 +315,7 @@ export const getQuizDetail = zQuery({
         title: quiz.title,
         purpose: quiz.purpose,
         slug: quiz.slug,
-        liveUrl: quiz.slug ? `https://quiz.tryaery.com/${quiz.slug}` : null,
+        liveUrl: quiz.slug ? `${env.QUIZ_RUNTIME_ORIGIN}/q/${quiz.slug}` : null,
         status,
         updatedAt: draft?.updatedAt ?? quiz._creationTime,
       },

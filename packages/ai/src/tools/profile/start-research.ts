@@ -19,7 +19,7 @@ export const startResearchTool = tool({
     businessName: z.string().describe('The name of the business.'),
     summary: z.string().describe('One-sentence summary of the business.'),
     normalizedUrl: z
-      .union([z.string(), z.null()])
+      .string()
       .describe('Fully valid URL of the business when available (e.g. https://www.google.com).'),
     category: businessCategories,
   }),

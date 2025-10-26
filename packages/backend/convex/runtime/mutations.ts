@@ -43,6 +43,21 @@ export const storeSubmission = zMutation({
       markdownResult: submission.resultMdx.trim(),
     });
 
+    const details = await ctx.runQuery(internal.runtime.queries._internalGetSubmissionDetails, {
+      submissionId: result,
+    });
+
+    // FUTURE: Check here if consume is valid/goes over credit
+    await ctx.runMutation(internal.billing.usage.mutations.consume, {
+      event: {
+        eventType: 'LEAD_CAPTURED',
+        businessProfileId: details.businessProfileId,
+        quizId: details.quizId,
+        userId: details.quizOwnerId,
+        idempotencyKey: await computeHash(submission.resultMdx),
+      },
+    });
+
     ctx.scheduler.runAfter(0, internal.runtime.actions._internalGenerateLead, {
       submissionId: result,
     });

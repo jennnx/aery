@@ -1,42 +1,67 @@
+import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/types';
 import { Button } from '@aery/ui/components/button';
+import { useQuery } from 'convex/react';
 import { CheckCircle2, LoaderCircle, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
-import type { NewBusinessProfileJob } from '@/store/jobs';
-import { useJobStore } from '@/store/jobs';
+import { useAuthState } from '@/hooks/use-auth-state';
+import { type BaseJob, type GlobalJob, useJobStore } from '@/store/jobs';
 
 type ProfileJobNotificationProps = {
   job: NewBusinessProfileJob;
 };
+// Specific job type extending the base
+export type NewBusinessProfileJob = BaseJob & {
+  _type: 'NewBusinessProfileJob';
+  convexJobId: Id<'_scheduled_functions'>;
+};
+
+// Type guard to check if a job is NewBusinessProfileJob (extensible for more types)
+export function isNewBusinessProfileJob(job: GlobalJob): job is NewBusinessProfileJob {
+  return job._type === 'NewBusinessProfileJob';
+}
 
 export function ProfileJobNotification({ job }: ProfileJobNotificationProps) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const { activeBusinessProfileId } = useAuthState();
   const navigate = useNavigate();
   const removeJob = useJobStore(state => state.removeJob);
+  const getJob = useJobStore(state => state.getJob);
+  const updateJob = useJobStore(state => state.updateJob);
+
+  const jobStatus = useQuery(api.utils.scheduled_functions.getScheduledFunctionStatus, {
+    scheduledFunctionId: job.convexJobId,
+  });
+
+  const uiJob = getJob(job._id);
 
   // Timer for elapsed time
   useEffect(() => {
-    if (job.status !== 'inProgress') return;
+    if (jobStatus !== 'inProgress') return;
 
     const interval = setInterval(() => {
       setElapsedSeconds(prev => prev + 1);
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [job.status]);
+  }, [jobStatus]);
 
-  const handleSeeProfile = () => {
-    if (job.profileId) {
-      navigate(`/profiles/${job.profileId}`);
-      toast.dismiss(job._id);
-      removeJob(job._id);
+  useEffect(() => {
+    if (jobStatus === 'success') {
+      if (!uiJob?._id) return;
+      updateJob({ ...uiJob, isDismissable: true });
     }
-  };
+  }, [jobStatus, uiJob, updateJob]);
 
   const handleDismiss = () => {
-    toast.dismiss(job._id);
     removeJob(job._id);
+    toast.dismiss(job._id);
+  };
+
+  const handleSeeProfile = () => {
+    navigate(`/profiles/${activeBusinessProfileId}`);
   };
 
   // Format elapsed time
@@ -48,25 +73,25 @@ export function ProfileJobNotification({ job }: ProfileJobNotificationProps) {
   };
 
   // In Progress: Compact view
-  if (job.status === 'inProgress') {
+  if (jobStatus === 'inProgress') {
     return (
       <div className="flex items-start gap-3 p-3">
         <LoaderCircle className="text-primary size-5 animate-spin flex-shrink-0" />
         <div className="flex-1 space-y-1">
-          <p className="text-sm font-medium">Researching profile...</p>
-          <p className="text-muted-foreground text-xs">
-            {formatElapsed(elapsedSeconds)} elapsed • 90% of jobs finish within 2 minutes
+          <p className="text-sm font-medium">
+            Researching profile
+            <span className="text-muted-foreground text-xs ml-2">
+              ({formatElapsed(elapsedSeconds)})
+            </span>
           </p>
-          <p className="text-muted-foreground text-xs">
-            Feel free to navigate away — we'll notify you when it's done
-          </p>
+          <p className="text-muted-foreground text-xs">90% of jobs finish within 2 minutes</p>
         </div>
       </div>
     );
   }
 
   // Completed: Expanded view with CTA
-  if (job.status === 'completed') {
+  if (jobStatus === 'success') {
     return (
       <div className="flex items-start gap-3 p-4">
         <div className="flex size-9 flex-shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
@@ -93,7 +118,7 @@ export function ProfileJobNotification({ job }: ProfileJobNotificationProps) {
   }
 
   // Failed: Error view
-  if (job.status === 'failed') {
+  if (jobStatus === 'failed') {
     return (
       <div className="flex items-start gap-3 p-4">
         <div className="text-destructive flex size-9 flex-shrink-0 items-center justify-center rounded-full bg-destructive/10">

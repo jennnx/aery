@@ -30,6 +30,7 @@ const envSchema = z.object({
 
   // Application configuration
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
+  QUIZ_RUNTIME_ORIGIN: z.string(),
 
   // Admin configuration
   ADMIN_EMAILS: z.string().default(''),

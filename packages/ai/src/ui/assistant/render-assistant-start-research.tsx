@@ -1,8 +1,10 @@
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
+import { Alert } from '@aery/ui/components/alert';
 import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
 import type { InferUITool, UIMessage, UIMessagePart, UITools } from 'ai';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { isStartResearchPart, type startResearchTool } from '../../tools/profile/start-research';
 
 type JobId = string;
@@ -13,7 +15,6 @@ export type AssistantStartResearchRenderOptions = {
   onStartResearch?: (
     toolCall: InferUITool<typeof startResearchTool>['input']
   ) => Promise<JobId | null>;
-  onGoToNewProfile?: () => void;
   getJobStatus?: (
     jobId: JobId
   ) => 'pending' | 'inProgress' | 'success' | 'failed' | 'canceled' | undefined;
@@ -62,18 +63,14 @@ function StartResearchButton({
   );
 }
 
-type ResearchStartedLoadingProps = {
-  businessName: string;
-};
-
-function ResearchStartedLoading({ businessName }: ResearchStartedLoadingProps) {
+function ResearchStartedLoading() {
   return (
     <div className="mt-2 ml-11">
       <div className="border-border/60 bg-muted/60 rounded-lg border p-3">
         <div className="flex items-start gap-3">
           <Loader variant="loading-dots" text="Researching" />
           <div className="space-y-1">
-            <p className="text-sm font-medium">Researching information on {businessName}...</p>
+            <p className="text-sm font-medium">Research started. Feel free to leave this page.</p>
           </div>
         </div>
       </div>
@@ -104,6 +101,8 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
     addToolResultRef.current = options?.addToolResult;
   }, [options?.addToolResult]);
 
+  const navigate = useNavigate();
+
   const sr = isStartResearchPart(part);
   const jobStatus = jobId && sr ? options?.getJobStatus?.(jobId) : undefined;
   const toolCallId = sr ? part.toolCallId : null;
@@ -114,14 +113,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
     if (!(jobId && jobStatus)) return;
 
     if (jobStatus === 'success') {
-      addToolResultRef.current?.({
-        tool: 'startResearchTool',
-        toolCallId,
-        output: {
-          success: true,
-          jobId,
-        },
-      });
+      navigate(`/profiles`);
     } else if (jobStatus === 'failed' || jobStatus === 'canceled') {
       addToolResultRef.current?.({
         tool: 'startResearchTool',
@@ -133,7 +125,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
         },
       });
     }
-  }, [sr, jobId, jobStatus, toolCallId]);
+  }, [sr, jobId, jobStatus, toolCallId, navigate]);
 
   // Early return check after all hooks have been called
   if (!sr) return null;
@@ -180,9 +172,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
             assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
           />
           <div className="mt-2 ml-11">
-            <Button variant="default" onClick={() => options?.onGoToNewProfile?.()}>
-              Go to new profile
-            </Button>
+            <Alert>Success! You should be redirected shortly.</Alert>
           </div>
         </div>
       );
@@ -197,7 +187,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
             message={input.messageToUser}
             assistantLogoSrc={options?.assistantLogoSrc ?? '/aery_logo.webp'}
           />
-          <ResearchStartedLoading businessName={input.businessName} />
+          <ResearchStartedLoading />
         </div>
       );
     }
