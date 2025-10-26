@@ -2,7 +2,7 @@ import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
 import type { InferUITool, UIMessage, UIMessagePart, UITools } from 'ai';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { isStartResearchPart, type startResearchTool } from '../../tools/profile/start-research';
 
 type JobId = string;
@@ -98,6 +98,12 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
   const [jobId, setJobId] = useState<JobId | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Use ref to avoid infinite loop from unstable options object
+  const addToolResultRef = useRef(options?.addToolResult);
+  useEffect(() => {
+    addToolResultRef.current = options?.addToolResult;
+  }, [options?.addToolResult]);
+
   const sr = isStartResearchPart(part);
   const jobStatus = jobId && sr ? options?.getJobStatus?.(jobId) : undefined;
   const toolCallId = sr ? part.toolCallId : null;
@@ -108,7 +114,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
     if (!(jobId && jobStatus)) return;
 
     if (jobStatus === 'success') {
-      options?.addToolResult?.({
+      addToolResultRef.current?.({
         tool: 'startResearchTool',
         toolCallId,
         output: {
@@ -117,7 +123,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
         },
       });
     } else if (jobStatus === 'failed' || jobStatus === 'canceled') {
-      options?.addToolResult?.({
+      addToolResultRef.current?.({
         tool: 'startResearchTool',
         toolCallId,
         output: {
@@ -127,7 +133,7 @@ function AssistantStartResearchToolPart<TOOLS extends UITools>({
         },
       });
     }
-  }, [sr, jobId, jobStatus, options, toolCallId]);
+  }, [sr, jobId, jobStatus, toolCallId]);
 
   // Early return check after all hooks have been called
   if (!sr) return null;

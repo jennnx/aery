@@ -12,7 +12,7 @@ const PLAN_DETAILS = {
     features: [
       '100 leads per month',
       '300 AI credits per month',
-      '1 business profile',
+      'Unlimited business profiles',
       '1 quiz',
       'Automatic CRM sync',
       'Advanced analytics & reporting',
@@ -25,7 +25,7 @@ const PLAN_DETAILS = {
     features: [
       '500 leads per month',
       '1,000 AI credits per month',
-      '5 business profiles',
+      'Unlimited business profiles',
       '10 quizzes',
       'Automatic CRM sync',
       'Advanced analytics & reporting',

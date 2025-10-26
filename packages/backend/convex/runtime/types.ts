@@ -1,12 +1,17 @@
 import z from 'zod';
 
+/**
+ * Single source of truth for lead score validation.
+ * Intentionally using z.union: User may ask AI to record a letter grade instead of a number.
+ */
+const LeadScoreSchema = z
+  .union([z.number(), z.string()])
+  .describe(
+    'A number between 1 and 10, or a letter grade. Default to Number unless user asks otherwise.'
+  );
+
 export const LeadProcessingOutputSchema = z.object({
-  // intentionally using z.union: User may ask AI to record a letter grade instead, for example.
-  leadScore: z
-    .union([z.number(), z.string()])
-    .describe(
-      'A number between 1 and 10, or a letter grade. Default to Number unless user asks otherwise.'
-    ),
+  leadScore: LeadScoreSchema,
   notes: z.optional(z.string()),
   pii: z.object({
     email: z.optional(z.string()),
@@ -19,4 +24,14 @@ export const LeadProcessingOutputSchema = z.object({
     address: z.optional(z.string()),
     other: z.optional(z.string()),
   }),
+});
+
+/**
+ * Schema for preview results that combines personalized result content with lead scoring.
+ * Used in preview flow to return both result markdown and lead data in a single AI call.
+ */
+export const PreviewResultWithLeadSchema = z.object({
+  result: z.string().describe('Personalized quiz result in markdown format'),
+  leadScore: LeadScoreSchema,
+  notes: z.optional(z.string()).describe('Optional notes about the lead'),
 });

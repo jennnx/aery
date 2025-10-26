@@ -12,6 +12,7 @@ import {
   validateAnswerForQuestion,
   validateDraftAsRelease,
 } from '@aery/types';
+import { Alert, AlertDescription } from '@aery/ui/components/alert';
 import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import type { ChatOption } from '@aery/ui/components/chat-options';
@@ -25,7 +26,7 @@ import {
 import { Item, ItemContent, ItemDescription, ItemTitle } from '@aery/ui/components/item';
 import { toast } from '@aery/ui/components/sonner';
 import { useAction, useMutation, useQuery } from 'convex/react';
-import { AlertTriangle, ArrowLeft, RefreshCcw } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Info, RefreshCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Link } from 'react-router';
@@ -171,6 +172,7 @@ export default function QuizPreviewPage() {
   const questions = useMemo(() => payload?.Q ?? [], [payload]);
 
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
+  const previewUsageStatus = useQuery(api.billing.usage.domains.queries.getPreviewUsageStatus);
 
   // Store selectors
   const phase = useQuizPreviewStore(s => s.phase);
@@ -186,6 +188,8 @@ export default function QuizPreviewPage() {
   const generateAndRecordResult = useQuizPreviewStore(s => s.generateAndRecordResult);
   const reset = useQuizPreviewStore(s => s.reset);
   const submissionData = useQuizPreviewStore(s => s.submissionData);
+  const leadScore = useQuizPreviewStore(s => s.leadScore);
+  const notes = useQuizPreviewStore(s => s.notes);
   const submissionDisplay = useMemo(() => {
     if (!submissionData || submissionData.length === 0) return null;
     try {
@@ -440,6 +444,36 @@ export default function QuizPreviewPage() {
     return [...history, ...(currentQ ? [buildQuestionHistoryEntry(currentQ)] : [])];
   }, [phase, history, question]);
 
+  // Calculate completion state (needed for footerSlot)
+  const allQuestionsAnswered = answers.every(answer => answer !== undefined);
+  const hasCompletedAllQuestions = currentIndex >= questions.length;
+  const showCompletionCta =
+    phase === 'inProgress' && hasCompletedAllQuestions && allQuestionsAnswered && payload;
+
+  // Footer slot with usage alert and conditional CTA (defined before early returns per React rules)
+  const footerSlot = useMemo(() => {
+    if (!showCompletionCta || !previewUsageStatus) return null;
+
+    return (
+      <div className="flex-none space-y-3 px-1 py-2 sm:px-2">
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertDescription>{previewUsageStatus.message}</AlertDescription>
+        </Alert>
+        {previewUsageStatus.canGenerate && (
+          <button
+            type="button"
+            onClick={handleShowComplete}
+            className="flex w-full items-center justify-between rounded-[var(--chat-radius-message)] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_98%,white_2%)] px-4 py-3 text-[calc(0.95rem_*_var(--quiz-font-scale,1))] font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--primary)_14%,var(--background)_86%)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+          >
+            <span>See results</span>
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </button>
+        )}
+      </div>
+    );
+  }, [showCompletionCta, previewUsageStatus, handleShowComplete]);
+
   if (!payload) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100">
@@ -515,13 +549,6 @@ export default function QuizPreviewPage() {
     className: 'h-full w-full',
   } as const;
 
-  // Check if we've completed all questions
-  // After answering the last question, currentIndex will be >= questions.length
-  const allQuestionsAnswered = answers.every(answer => answer !== undefined);
-  const hasCompletedAllQuestions = currentIndex >= questions.length;
-  const showCompletionCta =
-    phase === 'inProgress' && hasCompletedAllQuestions && allQuestionsAnswered;
-
   const composer =
     phase === 'inProgress' && model && !showCompletionCta
       ? {
@@ -534,8 +561,6 @@ export default function QuizPreviewPage() {
           onSkip,
         }
       : undefined;
-
-  const completionCta = showCompletionCta ? { onClick: handleShowComplete } : undefined;
 
   return (
     <div className="flex h-screen min-h-screen flex-col bg-slate-100/80">
@@ -606,7 +631,7 @@ export default function QuizPreviewPage() {
                 visible: showProgress,
               }}
               composer={composer}
-              completionCta={completionCta}
+              footerSlot={footerSlot}
               surfaceProps={surfaceProps}
               displayAeryLogo={displayAeryLogo}
             />
@@ -638,8 +663,30 @@ export default function QuizPreviewPage() {
               <DialogHeader>
                 <DialogTitle>Submission Preview</DialogTitle>
               </DialogHeader>
-              <div className="mt-4 prose w-full">
-                <ReactMarkdown>{`\`\`\`json\n${submissionDisplay}\n\`\`\``}</ReactMarkdown>
+              <div className="mt-4 space-y-6">
+                {/* Lead Score Section */}
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold text-foreground">Lead Score</h3>
+                  <div className="rounded-md border border-border bg-muted/50 px-4 py-2">
+                    <span className="text-lg font-medium">{leadScore ?? 'N/A'}</span>
+                  </div>
+                </div>
+
+                {/* Notes Section */}
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold text-foreground">Notes</h3>
+                  <div className="rounded-md border border-border bg-muted/50 px-4 py-2">
+                    <p className="text-sm text-foreground/80">{notes || 'No notes'}</p>
+                  </div>
+                </div>
+
+                {/* Submission Data */}
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold text-foreground">Submission Data</h3>
+                  <div className="prose w-full max-w-none">
+                    <ReactMarkdown>{`\`\`\`json\n${submissionDisplay}\n\`\`\``}</ReactMarkdown>
+                  </div>
+                </div>
               </div>
             </DialogContent>
           </Dialog>

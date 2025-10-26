@@ -15,7 +15,7 @@ import { ai } from '../lib/ai';
 import { zAction, zInternalAction } from '../utils/zod';
 import { buildLeadProcessingPrompt, buildResultsRuntimeSystem } from './prompts';
 import type { ResultsRuntimeContext } from './queries';
-import { LeadProcessingOutputSchema } from './types';
+import { LeadProcessingOutputSchema, PreviewResultWithLeadSchema } from './types';
 
 // ============================================================================
 // Quiz Result Generation
@@ -89,6 +89,89 @@ async function generateResultContent(params: {
   return { content, code };
 }
 
+/**
+ * Generates both personalized quiz result AND lead scoring data in a single AI call.
+ * Used exclusively for preview flow to avoid consuming additional credits.
+ * Combines result generation and lead processing prompts into one structured output.
+ */
+async function generatePreviewResultWithLead(params: {
+  context: ResultsRuntimeContext;
+  answers: Array<z.infer<typeof AnswerSchema> | null>;
+}): Promise<{ content: string; code: string; leadScore: number | string; notes: string | null }> {
+  const { context, answers } = params;
+
+  // Build the results generation system prompt
+  const resultsSystem = buildResultsRuntimeSystem({
+    title: context.quizTitle,
+    purpose: context.quizPurpose,
+    businessSummary: context.businessSummary,
+    resultsPrompt: context.resultsPrompt,
+    customInstructions: context.customInstructions,
+    links: context.links,
+    images: context.images,
+  });
+
+  // Build questions and answers section
+  const lines: string[] = [];
+  lines.push('These are the questions and answers from this session:');
+  lines.push('');
+  for (let i = 0; i < context.questions.length; i += 1) {
+    const qUnknown = context.questions[i];
+    const parsed = QuestionReleaseSchema.safeParse(qUnknown);
+    if (!parsed.success) continue;
+    const q = parsed.data;
+    const a = i < answers.length ? answers[i] : undefined;
+    lines.push(`<question_${i + 1}>`);
+    lines.push(renderHumanReadableQuestion(q, i));
+    lines.push('');
+    lines.push('User answered:');
+    lines.push(renderHumanReadableAnswer(a, q));
+    lines.push(`</question_${i + 1}>`);
+    lines.push('');
+  }
+
+  // Get lead processing instructions
+  const leadInstructions =
+    context.leadScoringConfig.mode === 'custom' ? context.leadScoringConfig.prompt : null;
+
+  // Build combined system prompt
+  const combinedSystem = `${resultsSystem}
+
+---
+
+IMPORTANT: After generating the personalized result, you must ALSO score this lead.
+
+${buildLeadProcessingPrompt({
+  leadProcessingInstructions: leadInstructions,
+  businessSummary: context.businessSummary,
+  quizPurpose: context.quizPurpose,
+})}`;
+
+  const prompt = `${lines.join('\n')}
+
+Generate TWO things:
+1. A personalized quiz result (markdown format) based on the result generation instructions above
+2. Lead scoring data (leadScore and optional notes) based on the lead processing instructions above`;
+
+  // Use generateObject with structured schema
+  const { object } = await generateObject({
+    model: ai.defaultModel(),
+    schema: PreviewResultWithLeadSchema,
+    system: combinedSystem,
+    prompt,
+  });
+
+  const content = (object.result ?? '').trim();
+  const code = String(await compile(content, { outputFormat: 'function-body' }));
+
+  return {
+    content,
+    code,
+    leadScore: object.leadScore,
+    notes: object.notes ?? null,
+  };
+}
+
 export const generateQuizResult = zAction({
   args: {
     releaseId: zid('quizReleases'),
@@ -113,14 +196,16 @@ export const generateQuizResult = zAction({
  * This action requires authentication and validates quiz ownership.
  * Unlike the public runtime version, this works with quizDrafts and requires
  * the user to be logged in as the quiz owner.
+ *
+ * IMPORTANT: This action generates BOTH result content AND lead scoring data
+ * in a single AI call to avoid consuming additional credits.
  */
 export const generateQuizResultPreview = zAction({
   args: {
     quizId: zid('quizzes'),
     answers: z.array(z.union([AnswerSchema, z.null()])),
   },
-  returns: z.object({ content: z.string(), code: z.string() }),
-  handler: async (ctx, args): Promise<{ content: string; code: string }> => {
+  handler: async (ctx, args) => {
     // Load server-side context via zQuery (auth + ownership validated in query)
     const context: ResultsRuntimeContext = await ctx.runQuery(
       api.runtime.queries.getResultsPreviewContext,
@@ -129,7 +214,7 @@ export const generateQuizResultPreview = zAction({
       }
     );
 
-    return generateResultContent({ context, answers: args.answers });
+    return generatePreviewResultWithLead({ context, answers: args.answers });
   },
 });
 

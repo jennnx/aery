@@ -4,6 +4,8 @@ import stringify from 'fast-json-stable-stringify';
 import { z } from 'zod';
 import { internal } from '../_generated/api';
 import type { Doc } from '../_generated/dataModel';
+import { computeHash } from '../lib/compute_hash';
+import { requireAuth } from '../users/utils';
 import { zInternalMutation, zMutation } from '../utils/zod';
 import { LeadProcessingOutputSchema } from './types';
 
@@ -50,12 +52,32 @@ export const storeSubmission = zMutation({
 export const previewStoreSubmission = zMutation({
   args: { submission: PreviewSubmissionArgs },
   handler: async (ctx, { submission }): Promise<{ submissionPreview: string; quizId: string }> => {
+    const me = await requireAuth(ctx);
+
     const draft = await ctx.db.get(submission.draftId);
     if (!draft) {
       throw new Error('Draft not found');
     }
 
     const quiz = await ctx.db.get(draft.quizId);
+    if (!quiz) {
+      throw new Error('Quiz not found');
+    }
+
+    // Consume usage event for preview result generation
+    // Idempotency key is based on result content - each unique result consumes credits
+    // This ensures that different quiz attempts/answer sets are charged separately
+    const idempotencyKey = await computeHash(submission.resultMdx);
+    await ctx.runMutation(internal.billing.usage.mutations.consume, {
+      event: {
+        eventType: 'PREVIEW_RESULT',
+        userId: me.workosUserId,
+        businessProfileId: quiz.businessProfileId,
+        quizId: quiz._id,
+        idempotencyKey,
+      },
+    });
+
     const previewSubmission = {
       quizId: draft.quizId,
       releaseId: quiz?.activeReleaseId ?? null,

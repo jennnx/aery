@@ -15,6 +15,8 @@ type QuizPreviewState = {
   isGeneratingResult: boolean;
   hasRecordedSubmission: boolean;
   submissionData: string | null;
+  leadScore: number | string | null;
+  notes: string | null;
 };
 
 type GenerateResultPreviewFn = ReturnType<
@@ -56,6 +58,8 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
   isGeneratingResult: false,
   hasRecordedSubmission: false,
   submissionData: null,
+  leadScore: null,
+  notes: null,
 
   initialize: payload => {
     const hasWelcome = payload.C.welcome.enabled;
@@ -68,6 +72,8 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
       isGeneratingResult: false,
       hasRecordedSubmission: false,
       submissionData: null,
+      leadScore: null,
+      notes: null,
     });
   },
 
@@ -111,11 +117,16 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
       // Normalize answers (undefined → null)
       const normalizedAnswers = state.answers.map(answer => (answer === undefined ? null : answer));
 
-      // Generate result
+      // Generate result (now includes lead data)
       const result = await generateResultPreview({ quizId, answers: normalizedAnswers });
 
-      // Update result code and stop loading (let UI render immediately)
-      set({ resultCode: result.code, isGeneratingResult: false });
+      // Update result code, lead data, and stop loading (let UI render immediately)
+      set({
+        resultCode: result.code,
+        leadScore: result.leadScore,
+        notes: result.notes ?? null,
+        isGeneratingResult: false,
+      });
 
       // Record submission in background (don't block UI rendering)
       if (result.content) {
@@ -154,6 +165,8 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
         isGeneratingResult: false,
         hasRecordedSubmission: false,
         submissionData: null,
+        leadScore: null,
+        notes: null,
       });
     }
   },
