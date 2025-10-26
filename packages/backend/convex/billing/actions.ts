@@ -78,23 +78,7 @@ export const createCheckoutSession = action({
     const plan: PlanTier = args.plan;
     const interval = args.interval;
     const me = await ctx.runQuery(api.users.queries.me, {});
-    // Ensure customer exists
-    const existing = me?.stripeCustomerId as string | undefined;
-    let customerId = existing;
-    if (!customerId) {
-      const customer = await stripe.customers.create({
-        email: me.email,
-        name: `${me.first_name ?? ''} ${me.last_name ?? ''}`.trim() || undefined,
-        metadata: {
-          userId: me.workosUserId,
-        },
-      });
-      await ctx.runMutation(internal.billing.mutations.setUserStripeCustomerId, {
-        userId: me.convexUserId,
-        stripeCustomerId: customer.id,
-      });
-      customerId = customer.id;
-    }
+    const { customerId } = await ctx.runAction(api.billing.actions.ensureStripeCustomer, {});
 
     const priceId = resolvePriceId(plan, interval);
     const successUrl = args.successUrl ?? `${appBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`;
@@ -141,177 +125,182 @@ export const createCheckoutSession = action({
   },
 });
 
-export const createProUpgradeCheckoutSession = action({
-  args: {
-    successUrl: v.optional(v.string()),
-    cancelUrl: v.optional(v.string()),
-  },
-  returns: v.object({ url: v.string() }),
-  handler: async (
-    ctx: ActionCtx,
-    args: {
-      successUrl?: string;
-      cancelUrl?: string;
-    }
-  ): Promise<{ url: string }> => {
-    const plan: PlanTier = 'pro';
-    const me = await ctx.runQuery(api.users.queries.me, {});
+function resolveUpgradePath(params: {
+  intent: 'tier_upgrade' | 'interval_switch';
+  currentTier: PlanTier | null | undefined;
+  currentInterval: 'month' | 'year' | null | undefined;
+}): { targetTier: PlanTier; targetInterval: 'month' | 'year'; coupon: string | null } | null {
+  const { intent, currentTier, currentInterval } = params;
 
-    // Require existing customer ID
-    const customerId = me?.stripeCustomerId;
-    if (!customerId) {
-      throw new Error('User must have an existing Stripe customer ID to upgrade');
-    }
+  if (!currentTier || !currentInterval) {
+    return null;
+  }
 
-    // Use user's current billing interval from database
-    const interval: 'month' | 'year' = me?.billingInterval ?? 'month';
-
-    const priceId = resolvePriceId(plan, interval);
-    const successUrl = args.successUrl ?? `${appBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`;
-    const cancelUrl = args.cancelUrl ?? `${appBaseUrl}/settings/billing`;
-
-    const idempotencyKey = `checkout:v2:promo:${me.workosUserId}:${plan}:${interval}`;
-    const session = await stripe.checkout.sessions.create(
-      {
-        mode: 'subscription',
-        customer: customerId,
-        client_reference_id: me.workosUserId,
-        line_items: [
-          {
-            price: priceId,
-            quantity: 1,
-          },
-        ],
-        discounts: [
-          {
-            coupon: proFiftyOffCoupon,
-          },
-        ],
-        billing_address_collection: 'auto',
-        automatic_tax: { enabled: true },
-        customer_update: {
-          address: 'auto',
-          shipping: 'auto',
-        },
-        success_url: successUrl,
-        cancel_url: cancelUrl,
-        subscription_data: {
-          metadata: {
-            userId: me.workosUserId,
-            planTier: plan,
-          },
-        },
-        metadata: {
-          userId: me.workosUserId,
-          planTier: plan,
-        },
-      },
-      { idempotencyKey }
-    );
-
-    if (!session.url) throw new Error('Stripe did not return a Checkout URL');
-    return { url: session.url };
-  },
-});
-
-export const createUpgradeCheckoutSession = action({
-  args: {
-    plan: v.union(v.literal('launch'), v.literal('pro'), v.literal('scale')),
-    successUrl: v.optional(v.string()),
-    cancelUrl: v.optional(v.string()),
-  },
-  returns: v.object({ url: v.string() }),
-  handler: async (
-    ctx: ActionCtx,
-    args: {
-      plan: 'launch' | 'pro' | 'scale';
-      successUrl?: string;
-      cancelUrl?: string;
-    }
-  ): Promise<{ url: string }> => {
-    const plan: PlanTier = args.plan;
-    const me = await ctx.runQuery(api.users.queries.me, {});
-
-    // Require existing customer ID since this is an upgrade
-    const customerId = me?.stripeCustomerId;
-    if (!customerId) {
-      throw new Error('User must have an existing Stripe customer ID to upgrade');
+  if (intent === 'tier_upgrade') {
+    // Only Launch users upgrade via promotional card
+    if (currentTier === 'launch') {
+      return {
+        targetTier: 'pro',
+        targetInterval: currentInterval,
+        coupon: proFiftyOffCoupon,
+      };
     }
 
-    // Use user's current billing interval from database
-    const interval: 'month' | 'year' = me?.billingInterval ?? 'month';
+    // Pro/Scale tier upgrades use settings page, not promotional card
+    return null;
+  }
 
-    const priceId = resolvePriceId(plan, interval);
-    const successUrl = args.successUrl ?? `${appBaseUrl}/success?session_id={CHECKOUT_SESSION_ID}`;
-    const cancelUrl = args.cancelUrl ?? `${appBaseUrl}/settings/billing`;
+  if (intent === 'interval_switch') {
+    // Monthly users can switch to yearly
+    if (currentInterval === 'month') {
+      return {
+        targetTier: currentTier,
+        targetInterval: 'year',
+        coupon: null,
+      };
+    }
 
-    const idempotencyKey = `checkout:v2:upgrade:${me.workosUserId}:${plan}:${interval}`;
-    const session = await stripe.checkout.sessions.create(
-      {
-        mode: 'subscription',
-        customer: customerId,
-        client_reference_id: me.workosUserId,
-        line_items: [
-          {
-            price: priceId,
-            quantity: 1,
-          },
-        ],
-        allow_promotion_codes: true,
-        billing_address_collection: 'auto',
-        automatic_tax: { enabled: true },
-        customer_update: {
-          address: 'auto',
-          shipping: 'auto',
-        },
-        success_url: successUrl,
-        cancel_url: cancelUrl,
-        subscription_data: {
-          metadata: {
-            userId: me.workosUserId,
-            planTier: plan,
-          },
-        },
-        metadata: {
-          userId: me.workosUserId,
-          planTier: plan,
-        },
-      },
-      { idempotencyKey }
-    );
+    return null; // Already on yearly
+  }
 
-    if (!session.url) throw new Error('Stripe did not return a Checkout URL');
-    return { url: session.url };
-  },
-});
+  return null;
+}
 
 export const createBillingPortalSession = action({
   args: {
     returnUrl: v.optional(v.string()),
+    intent: v.optional(v.union(v.literal('tier_upgrade'), v.literal('interval_switch'))),
   },
-  returns: v.object({ url: v.string() }),
-  handler: async (ctx: ActionCtx, args: { returnUrl?: string }): Promise<{ url: string }> => {
+  handler: async (
+    ctx: ActionCtx,
+    args: { returnUrl?: string; intent?: 'tier_upgrade' | 'interval_switch' }
+  ): Promise<{ url: string }> => {
     const me = await ctx.runQuery(api.users.queries.me, {});
-    const existing = me?.stripeCustomerId as string | undefined;
-    let customerId = existing;
-    if (!customerId) {
-      const customer = await stripe.customers.create({
-        email: me.email,
-        name: `${me.first_name ?? ''} ${me.last_name ?? ''}`.trim() || undefined,
-        metadata: { userId: me.workosUserId },
-      });
-      await ctx.runMutation(internal.billing.mutations.setUserStripeCustomerId, {
-        userId: me.convexUserId,
-        stripeCustomerId: customer.id,
-      });
-      customerId = customer.id;
+    if (!me) {
+      throw new Error('User not authenticated. Please sign in and try again.');
     }
+
+    const { customerId } = await ctx.runAction(api.billing.actions.ensureStripeCustomer, {});
+
     const returnUrl = args.returnUrl ?? `${appBaseUrl}/settings/billing`;
 
-    const portal = await stripe.billingPortal.sessions.create({
-      customer: customerId,
-      return_url: returnUrl,
+    if (!args.intent) {
+      const portal = await stripe.billingPortal.sessions.create({
+        customer: customerId,
+        return_url: returnUrl,
+      });
+      return { url: portal.url };
+    }
+
+    if (!me.stripeSubscriptionId) {
+      throw new Error(
+        'No active subscription found. Please complete your subscription setup first.'
+      );
+    }
+
+    let subscription: Stripe.Subscription;
+    try {
+      subscription = await stripe.subscriptions.retrieve(me.stripeSubscriptionId);
+    } catch (error) {
+      console.error('Failed to retrieve subscription:', {
+        userId: me.convexUserId,
+        subscriptionId: me.stripeSubscriptionId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      throw new Error('Unable to access your subscription. Please contact support.');
+    }
+
+    if (subscription.customer !== customerId) {
+      console.error('Subscription ownership mismatch:', {
+        userId: me.convexUserId,
+        subscriptionCustomer: subscription.customer,
+        userCustomer: customerId,
+      });
+      throw new Error('Subscription ownership mismatch. Please contact support.');
+    }
+
+    const validStatuses: Stripe.Subscription.Status[] = ['trialing', 'active'];
+    if (!validStatuses.includes(subscription.status)) {
+      throw new Error(
+        `Cannot upgrade subscription in status: ${subscription.status}. Please resolve your subscription status first.`
+      );
+    }
+
+    const items = subscription.items.data;
+    if (items.length === 0) {
+      throw new Error('Your subscription has no active items. Please contact support.');
+    }
+    if (items.length > 1) {
+      throw new Error('Your subscription has multiple items. Please contact support.');
+    }
+
+    const item = items[0];
+    if (!item || !item.id || !item.price || !item.price.id) {
+      throw new Error('Your subscription structure is invalid. Please contact support.');
+    }
+
+    const subscriptionItemId = item.id;
+
+    const upgradePath = resolveUpgradePath({
+      intent: args.intent,
+      currentTier: me.planTier,
+      currentInterval: me.billingInterval,
     });
+
+    if (!upgradePath) {
+      throw new Error('No upgrade available for your current plan.');
+    }
+
+    const { targetTier, targetInterval, coupon } = upgradePath;
+
+    let targetPriceId: string;
+    try {
+      targetPriceId = resolvePriceId(targetTier, targetInterval);
+    } catch (error) {
+      console.error('Failed to resolve price ID:', {
+        targetTier,
+        targetInterval,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      throw new Error('Unable to determine upgrade pricing. Please contact support.');
+    }
+
+    let portal: Stripe.BillingPortal.Session;
+    try {
+      portal = await stripe.billingPortal.sessions.create({
+        customer: customerId,
+        return_url: returnUrl,
+        flow_data: {
+          type: 'subscription_update_confirm',
+          subscription_update_confirm: {
+            subscription: me.stripeSubscriptionId,
+            items: [
+              {
+                id: subscriptionItemId,
+                price: targetPriceId,
+                quantity: 1,
+              },
+            ],
+            discounts: coupon ? [{ coupon }] : [],
+          },
+        },
+      });
+    } catch (error) {
+      console.error('Failed to create portal session:', {
+        userId: me.convexUserId,
+        customerId,
+        targetTier,
+        targetInterval,
+        coupon: coupon ? 'applied' : 'none',
+        error: error instanceof Error ? error.message : String(error),
+      });
+
+      if (error instanceof Error && error.message.includes('coupon')) {
+        throw new Error('Unable to apply promotional discount. Please contact support.');
+      }
+      throw new Error('Unable to start upgrade process. Please try again or contact support.');
+    }
+
     return { url: portal.url };
   },
 });

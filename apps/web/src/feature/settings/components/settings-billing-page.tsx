@@ -135,10 +135,7 @@ export default function SettingsBillingPage() {
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between">
               <div className="space-y-1">
-                <h3 className="text-xl font-semibold text-slate-900">
-                  {currentPlan?.name ?? 'Free Plan'}
-                </h3>
-                {currentPlan && <p className="text-slate-700">{currentPlan.price}</p>}
+                <h3 className="text-xl font-semibold text-slate-900">{currentPlan?.name}</h3>
               </div>
               <div className="flex items-center gap-2">
                 <span

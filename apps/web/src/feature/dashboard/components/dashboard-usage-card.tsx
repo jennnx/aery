@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from '@aery/ui/components/card';
 import { Progress } from '@aery/ui/components/progress';
+import { toast } from '@aery/ui/components/sonner';
 import { useAction, useQuery } from 'convex/react';
 import { Gift } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
@@ -32,10 +33,7 @@ function formatResetLabel(periodEnd: number | null) {
 export function DashboardUsageCard() {
   const usage = useQuery(api.billing.usage.queries.getPlanUsage);
   const promotionalPricing = useQuery(api.billing.queries.promotionalPricing);
-  const createUpgradeCheckoutSession = useAction(api.billing.actions.createUpgradeCheckoutSession);
-  const createProUpgradeCheckoutSession = useAction(
-    api.billing.actions.createProUpgradeCheckoutSession
-  );
+  const createBillingPortalSession = useAction(api.billing.actions.createBillingPortalSession);
 
   const promotionalCopy = useMemo(() => {
     if (!(promotionalPricing?.currentPlanTier && promotionalPricing.billingInterval)) return null;
@@ -47,32 +45,34 @@ export function DashboardUsageCard() {
   }, [promotionalPricing]);
 
   const handleUpgrade = useCallback(async () => {
-    if (!promotionalPricing?.currentPlanTier) return null;
+    if (!promotionalPricing?.currentPlanTier || !promotionalPricing?.billingInterval) {
+      return;
+    }
 
-    let url: string | null = null;
+    let intent: 'tier_upgrade' | 'interval_switch' | null = null;
+
     if (promotionalPricing.currentPlanTier === 'launch') {
-      url = (await createProUpgradeCheckoutSession({})).url;
-    }
-    if (promotionalPricing.currentPlanTier === 'pro') {
-      url = (
-        await createUpgradeCheckoutSession({
-          plan: 'pro',
-        })
-      ).url;
-    }
-    if (promotionalPricing.currentPlanTier === 'scale') {
-      url = (
-        await createUpgradeCheckoutSession({
-          plan: 'scale',
-        })
-      ).url;
-    }
-    if (!url) {
-      return null;
+      intent = 'tier_upgrade';
+    } else if (promotionalPricing.billingInterval === 'month') {
+      intent = 'interval_switch';
     }
 
-    window.location.assign(url);
-  }, [promotionalPricing, createUpgradeCheckoutSession, createProUpgradeCheckoutSession]);
+    if (!intent) {
+      return;
+    }
+
+    try {
+      const { url } = await createBillingPortalSession({ intent });
+      window.location.assign(url);
+    } catch (error) {
+      console.error('Upgrade failed:', error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Failed to start upgrade. Please try again or contact support.'
+      );
+    }
+  }, [promotionalPricing, createBillingPortalSession]);
 
   const leadStats = useMemo(() => {
     if (!usage) return { used: 0, limit: null, percent: 0 };
