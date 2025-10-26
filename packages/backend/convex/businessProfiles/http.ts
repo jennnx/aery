@@ -1,4 +1,6 @@
 import {
+  completeManualProfilingTool,
+  completeManualProfilingToolName,
   fetchToolName,
   type OpenRouterProviderOptions,
   startResearchTool,
@@ -22,9 +24,10 @@ import { profileFlowPrompt } from './prompts';
 export const profileFlowToolSet = {
   // Shared fetch tool bound with EXA key via backend lib/ai
   [fetchToolName]: globalTools.fetch,
-  // Flow-specific terminal tool
+  // Flow-specific tools
   [urlValidatorToolName]: urlValidatorTool,
   startResearchTool,
+  [completeManualProfilingToolName]: completeManualProfilingTool,
 };
 
 export type ProfileFlowToolSet = InferUITools<typeof profileFlowToolSet>;

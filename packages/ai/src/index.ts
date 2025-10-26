@@ -53,6 +53,12 @@ export {
   saveCustomBusinessInformationToolName,
 } from './tools/onboarding/save-custom-business-info';
 export {
+  completeManualProfilingTool,
+  completeManualProfilingToolName,
+  getCurrentCompleteManualProfilingToolPart,
+  isCompleteManualProfilingPart,
+} from './tools/profile/complete-manual-profiling';
+export {
   businessCategories,
   startResearchTool,
   startResearchToolName,

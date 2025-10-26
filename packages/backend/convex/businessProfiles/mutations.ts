@@ -200,7 +200,6 @@ export const saveProfileFromResearch = internalMutation({
     research: v.string(),
     summary: v.string(),
   },
-  returns: v.null(),
   handler: async (ctx, args) => {
     const profileId = await ctx.db.insert('businessProfiles', {
       userId: args.userId,
@@ -232,7 +231,7 @@ export const saveProfileFromResearch = internalMutation({
       });
     }
 
-    return null;
+    return profileId;
   },
 });
 

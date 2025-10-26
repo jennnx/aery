@@ -10,6 +10,10 @@ import {
   renderAssistantChooseIdeaToolPart,
 } from './assistant/render-assistant-choose-idea';
 import {
+  type AssistantCompleteManualProfilingRenderOptions,
+  renderAssistantCompleteManualProfilingToolPart,
+} from './assistant/render-assistant-complete-manual-profiling';
+import {
   type AssistantConfirmOnboardingQuizRenderOptions,
   renderAssistantConfirmOnboardingQuizPart,
 } from './assistant/render-assistant-confirm-onboarding-quiz';
@@ -53,6 +57,7 @@ export type AssistantRenderOptions =
   | AssistantCheckUrlRenderOptions
   | AssistantSaveCustomBusinessInfoRenderOptions
   | AssistantConfirmOnboardingQuizRenderOptions
+  | AssistantCompleteManualProfilingRenderOptions
   | undefined;
 
 export type { AssistantTextRenderOptions } from './assistant/render-assistant-text';
@@ -153,6 +158,14 @@ export function renderAssistantMessage<TOOLS extends UITools>(
           part,
           index,
           options as AssistantCheckUrlRenderOptions | undefined
+        );
+      }
+      case 'tool-completeManualProfiling': {
+        return renderAssistantCompleteManualProfilingToolPart(
+          message,
+          part,
+          index,
+          options as AssistantCompleteManualProfilingRenderOptions | undefined
         );
       }
       default: {

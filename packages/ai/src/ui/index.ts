@@ -3,6 +3,7 @@
 export type { ChooseIdeaItem } from '../tools/new-quiz/choose-idea';
 export * from './assistant/render-assistant-check-url';
 export * from './assistant/render-assistant-choose-idea';
+export * from './assistant/render-assistant-complete-manual-profiling';
 export * from './assistant/render-assistant-confirm-onboarding-quiz';
 export * from './assistant/render-assistant-multiple-choice';
 export * from './assistant/render-assistant-save-custom-business-info';

@@ -1,12 +1,24 @@
 import type { OpenRouterProviderOptions } from '@aery/ai';
-import { generateObject, generateText, stepCountIs } from 'ai';
+import {
+  generateObject,
+  generateText,
+  safeValidateUIMessages,
+  stepCountIs,
+  type UIMessage,
+} from 'ai';
 import { v } from 'convex/values';
 import z from 'zod';
-import { internal } from '../_generated/api';
+import { api, internal } from '../_generated/api';
+import type { Id } from '../_generated/dataModel';
 import { action, internalAction } from '../_generated/server';
 import { ai, tools } from '../lib/ai';
+import { zAction } from '../utils/zod';
 import type { Categories } from './prompts';
-import { buildBusinessProfilePrompt, summarizeBusinessResearchPrompt } from './prompts';
+import {
+  buildBusinessProfilePrompt,
+  summarizeBusinessResearchPrompt,
+  summarizeManualProfilingPrompt,
+} from './prompts';
 
 // Internal scheduled action to perform business profiling via LLM.
 export const runBusinessProfiling = internalAction({
@@ -118,5 +130,68 @@ export const checkUrlExists = action({
     } catch {
       return { exists: false, status: 0, finalUrl: candidate };
     }
+  },
+});
+
+function convertMessagesToTranscript(messages: UIMessage[]): string {
+  return messages
+    .map(msg => {
+      const role = msg.role === 'user' ? 'User' : 'Assistant';
+      const textParts = msg.parts
+        .filter(p => p.type === 'text')
+        .map(p => (p as { type: 'text'; text: string }).text)
+        .join(' ');
+      return `${role}: ${textParts}`;
+    })
+    .join('\n\n');
+}
+
+export const saveManualProfiling = zAction({
+  args: {
+    conversationHistory: z.any(),
+  },
+  handler: async (ctx, args): Promise<{ profileId: Id<'businessProfiles'> }> => {
+    const { workosUserId: userId } = await ctx.runQuery(api.users.queries.me);
+
+    const validationResult = await safeValidateUIMessages({
+      messages: args.conversationHistory,
+    });
+
+    if (!validationResult.success) {
+      throw new Error(`Invalid conversation history: ${validationResult.error.message}`);
+    }
+
+    const conversationTranscript = convertMessagesToTranscript(validationResult.data);
+
+    const extractionResult = await generateObject({
+      model: ai.defaultModel(),
+      prompt: summarizeManualProfilingPrompt(conversationTranscript),
+      schema: z.object({
+        businessName: z.string(),
+        websiteUrl: z.string().nullable(),
+        research: z.string(),
+        summary: z.string(),
+      }),
+      providerOptions: {
+        openrouter: {
+          user: userId,
+        } satisfies OpenRouterProviderOptions,
+      },
+    });
+
+    const { businessName, websiteUrl, research, summary } = extractionResult.object;
+
+    const profileId: Id<'businessProfiles'> = await ctx.runMutation(
+      internal.businessProfiles.mutations.saveProfileFromResearch,
+      {
+        userId,
+        name: businessName,
+        websiteUrl,
+        research,
+        summary,
+      }
+    );
+
+    return { profileId };
   },
 });

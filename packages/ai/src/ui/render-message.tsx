@@ -1,6 +1,7 @@
 import type { UIDataTypes, UIMessage, UITools } from 'ai';
 import type { ReactNode } from 'react';
 import type { AssistantChooseIdeaRenderOptions } from './assistant/render-assistant-choose-idea';
+import type { AssistantCompleteManualProfilingRenderOptions } from './assistant/render-assistant-complete-manual-profiling';
 import type { AssistantConfirmOnboardingQuizRenderOptions } from './assistant/render-assistant-confirm-onboarding-quiz';
 import type { AssistantMultipleChoiceRenderOptions } from './assistant/render-assistant-multiple-choice';
 import type { AssistantSaveCustomBusinessInfoRenderOptions } from './assistant/render-assistant-save-custom-business-info';
@@ -31,7 +32,8 @@ export function renderMessage<TOOLS extends UITools>(
     AssistantStartIdeationRenderOptions &
     AssistantChooseIdeaRenderOptions &
     AssistantSaveCustomBusinessInfoRenderOptions &
-    AssistantConfirmOnboardingQuizRenderOptions
+    AssistantConfirmOnboardingQuizRenderOptions &
+    AssistantCompleteManualProfilingRenderOptions
 ): ReactNode {
   if (isHidden(message)) return null;
 
