@@ -10,6 +10,7 @@ import {
   parsePlanSelectionFromSearch,
   storePendingPlanSelection,
 } from '@/lib/onboarding-plan-selection';
+import { NotificationsContainer } from './feature/jobs/components/notifications-container';
 import { useAuthState } from './hooks/use-auth-state';
 import Spinner from './pages/spinner';
 
@@ -51,6 +52,8 @@ function App() {
   return (
     <TooltipProvider>
       <Toaster richColors={true} position="top-center" />
+      <Toaster id="jobs" position="bottom-right" duration={Infinity} />
+      <NotificationsContainer />
       <Outlet />
     </TooltipProvider>
   );

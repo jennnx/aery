@@ -21,20 +21,27 @@ import type { PromptInputHandle } from '@aery/ui/components/prompt-input';
 import type { InferUITool } from 'ai';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { NewQuizInput } from '@/feature/new-quiz/components/new-quiz-input';
+import { useJobStore } from '@/store/jobs';
 import { useProfileChat } from '../hooks/use-profile-chat';
 
 export function NewProfileChatContainer() {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const { messages, sendMessage, addToolResult, status, ready, onStart } = useProfileChat({});
+  const { messages, sendMessage, addToolResult, status, ready, onStart, setMessages } =
+    useProfileChat({});
 
   const startResearchMutation = useMutation(api.businessProfiles.mutations.startBusinessProfiling);
 
+  const addJob = useJobStore(state => state.addJob);
+  const updateJob = useJobStore(state => state.updateJob);
+
   const [trackedJobId, setTrackedJobId] = useState<Id<'_scheduled_functions'> | null>(null);
+  const [globalJobId, setGlobalJobId] = useState<string | null>(null);
 
   const jobStatus = useQuery(
     api.utils.scheduled_functions.getScheduledFunctionStatus,
@@ -49,6 +56,54 @@ export function NewProfileChatContainer() {
       onStart();
     }
   }, [ready, messages.length, onStart]);
+
+  // Update job status in store when Convex job status changes
+  useEffect(() => {
+    if (!globalJobId || !jobStatus || !trackedJobId) return;
+
+    if (jobStatus === 'success') {
+      updateJob({
+        _id: globalJobId,
+        _type: 'NewBusinessProfileJob',
+        convexJobId: trackedJobId,
+        status: 'completed',
+        profileId: null, // TODO: Profile ID not available until job completes. Need to add return value to runBusinessProfiling action or poll for new profile after completion
+      });
+    } else if (jobStatus === 'failed' || jobStatus === 'canceled') {
+      updateJob({
+        _id: globalJobId,
+        _type: 'NewBusinessProfileJob',
+        convexJobId: trackedJobId,
+        status: 'failed',
+        profileId: null,
+      });
+    }
+  }, [jobStatus, globalJobId, trackedJobId, updateJob]);
+
+  // Append success message when research completes and user is still on this screen
+  const successMessageAppendedRef = useRef(false);
+  useEffect(() => {
+    if (successMessageAppendedRef.current) return;
+    if (jobStatus !== 'success') return;
+    if (location.pathname !== '/profiles/new') return;
+
+    // Append fake assistant message using setMessages
+    setMessages(prev => [
+      ...prev,
+      {
+        id: `success-${Date.now()}`,
+        role: 'assistant',
+        parts: [
+          {
+            type: 'text',
+            text: 'Your profile is ready! You can view it now or continue exploring. [Go to profiles →](/profiles)',
+          },
+        ],
+      },
+    ]);
+
+    successMessageAppendedRef.current = true;
+  }, [jobStatus, location.pathname, setMessages]);
 
   // Convex action: server URL existence check
   const checkUrlExists = useAction(api.businessProfiles.actions.checkUrlExists);
@@ -133,11 +188,23 @@ export function NewProfileChatContainer() {
 
       if (scheduledId) {
         setTrackedJobId(scheduledId);
+
+        // Create a global job ID and add to store
+        const jobId = crypto.randomUUID();
+        setGlobalJobId(jobId);
+
+        addJob({
+          _id: jobId,
+          _type: 'NewBusinessProfileJob',
+          convexJobId: scheduledId,
+          status: 'inProgress',
+          profileId: null,
+        });
       }
 
       return scheduledId;
     },
-    [startResearchMutation]
+    [startResearchMutation, addJob]
   );
 
   const getJobStatus = useCallback(

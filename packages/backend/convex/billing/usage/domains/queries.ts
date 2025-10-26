@@ -90,7 +90,7 @@ export const canUserCreateNewProfile = zQuery({
  */
 export const getPreviewUsageStatus = zQuery({
   args: {},
-  handler: async (ctx) => {
+  handler: async ctx => {
     // Verify authentication (throws if not authenticated)
     const _me = await requireAuth(ctx);
 

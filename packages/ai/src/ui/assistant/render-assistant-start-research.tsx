@@ -71,7 +71,7 @@ function ResearchStartedLoading({ businessName }: ResearchStartedLoadingProps) {
     <div className="mt-2 ml-11">
       <div className="border-border/60 bg-muted/60 rounded-lg border p-3">
         <div className="flex items-start gap-3">
-          <Loader size="sm" variant="wave" />
+          <Loader variant="loading-dots" text="Researching" />
           <div className="space-y-1">
             <p className="text-sm font-medium">Researching information on {businessName}...</p>
           </div>
