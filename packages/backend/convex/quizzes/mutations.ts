@@ -7,7 +7,7 @@ import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
 import stringify from 'fast-json-stable-stringify';
 import { z } from 'zod';
-import { api } from '../_generated/api';
+import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
 import { internalMutation, mutation } from '../_generated/server';
 import { ensureQuizOwnedBy, getOwnedQuizOrNull } from '../users/ownership';
@@ -374,6 +374,24 @@ export const finalizeQuizGeneration = internalMutation({
         updatedAt: Date.now(),
         updatedBy: quiz.userId,
         payload: parsed,
+      });
+    }
+
+    // Consume credits for paid quiz creation
+    // Skip billing for onboarding quizzes (user.isOnboarded === false)
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_workos_user_id', q => q.eq('workosUserId', args.userId))
+      .unique();
+
+    if (user?.isOnboarded) {
+      await ctx.runMutation(internal.billing.usage.mutations.consume, {
+        event: {
+          eventType: 'QUIZ_CREATE',
+          userId: args.userId,
+          businessProfileId: quiz.businessProfileId,
+          idempotencyKey: `quiz-create-${args.quizId}`,
+        },
       });
     }
 

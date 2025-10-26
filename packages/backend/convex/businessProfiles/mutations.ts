@@ -219,6 +219,19 @@ export const saveProfileFromResearch = internalMutation({
     if (userRow) {
       await ctx.db.patch(userRow._id, { activeBusinessProfileId: profileId });
     }
+
+    // Consume credits for paid profile creation
+    // Skip billing for onboarding profiles (user.isOnboarded === false)
+    if (userRow?.isOnboarded) {
+      await ctx.runMutation(internal.billing.usage.mutations.consume, {
+        event: {
+          eventType: 'PROFILE_CREATE',
+          userId: args.userId,
+          idempotencyKey: `profile-create-${profileId}`,
+        },
+      });
+    }
+
     return null;
   },
 });

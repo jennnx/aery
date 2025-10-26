@@ -14,6 +14,7 @@ import type * as billing_mutations from "../billing/mutations.js";
 import type * as billing_policies from "../billing/policies.js";
 import type * as billing_queries from "../billing/queries.js";
 import type * as billing_usage_config from "../billing/usage/config.js";
+import type * as billing_usage_domains_queries from "../billing/usage/domains/queries.js";
 import type * as billing_usage_index from "../billing/usage/index.js";
 import type * as billing_usage_mutations from "../billing/usage/mutations.js";
 import type * as billing_usage_queries from "../billing/usage/queries.js";
@@ -132,6 +133,7 @@ declare const fullApi: ApiFromModules<{
   "billing/policies": typeof billing_policies;
   "billing/queries": typeof billing_queries;
   "billing/usage/config": typeof billing_usage_config;
+  "billing/usage/domains/queries": typeof billing_usage_domains_queries;
   "billing/usage/index": typeof billing_usage_index;
   "billing/usage/mutations": typeof billing_usage_mutations;
   "billing/usage/queries": typeof billing_usage_queries;
