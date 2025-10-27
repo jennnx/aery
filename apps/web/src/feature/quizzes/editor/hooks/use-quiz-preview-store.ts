@@ -1,7 +1,7 @@
 import type { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/types';
 import type { Answer, QuizReleasePayload } from '@aery/types';
-import type { useAction, useMutation } from 'convex/react';
+import type { ReactAction, ReactMutation } from 'convex/react';
 import { create } from 'zustand';
 
 export type PreviewPhase = 'welcome' | 'inProgress' | 'splash' | 'complete';
@@ -19,13 +19,9 @@ type QuizPreviewState = {
   notes: string | null;
 };
 
-type GenerateResultPreviewFn = ReturnType<
-  typeof useAction<typeof api.runtime.actions.generateQuizResultPreview>
->;
+type GenerateResultPreviewFn = ReactAction<typeof api.runtime.actions.generateQuizResultPreview>;
 
-type StoreSubmissionFn = ReturnType<
-  typeof useMutation<typeof api.runtime.mutations.previewStoreSubmission>
->;
+type StoreSubmissionFn = ReactMutation<typeof api.runtime.mutations.previewStoreSubmission>;
 
 type QuizPreviewActions = {
   initialize: (payload: QuizReleasePayload) => void;

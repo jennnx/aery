@@ -11,6 +11,7 @@ import { Link, useParams } from 'react-router';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 import { formatDateTime } from '@/feature/dashboard/lib/utils';
 import { PII_FIELD_LABELS, type PIIField } from '@/lib/detect-pii-columns';
+import { formatShortDuration } from '@/lib/format-duration';
 
 const PII_FIELD_ORDER: PIIField[] = [
   'email',
@@ -76,6 +77,27 @@ export default function LeadDetail() {
   }
 
   const { lead, submission, quiz, questions } = leadData;
+  const durationMs = (submission as { durationMs?: number | null }).durationMs ?? null;
+  const resultGenerationMs =
+    (submission as { resultGenerationMs?: number | null }).resultGenerationMs ?? null;
+  const sessionMeta = (
+    submission as {
+      sessionMeta?: {
+        utm?: {
+          source?: string;
+          medium?: string;
+          campaign?: string;
+          content?: string;
+          term?: string;
+        } | null;
+        referrer?: string | null;
+        embedHost?: string | null;
+        userAgent?: string | null;
+      } | null;
+    }
+  ).sessionMeta;
+
+  // Use shared duration formatter
 
   // Detect non-empty PII fields
   const piiFields = PII_FIELD_ORDER.filter(field => {
@@ -186,6 +208,69 @@ export default function LeadDetail() {
             </CardContent>
           </Card>
         )}
+
+        {/* Metadata Section */}
+        <Card className="border-border/50 bg-card/80 shadow-sm">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base">Metadata</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-6 sm:grid-cols-3">
+              <div className="space-y-2">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                  Quiz duration
+                </p>
+                <p className="text-sm leading-relaxed">{formatShortDuration(durationMs)}</p>
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                  Generation time
+                </p>
+                <p className="text-sm leading-relaxed">{formatShortDuration(resultGenerationMs)}</p>
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">Referrer</p>
+                <p className="text-sm leading-relaxed">{sessionMeta?.referrer || '—'}</p>
+              </div>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-3">
+              <div className="space-y-2">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">Host</p>
+                <p className="text-sm leading-relaxed">{sessionMeta?.embedHost || '—'}</p>
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">UTM</p>
+                <div className="text-sm leading-relaxed">
+                  {(['source', 'medium', 'campaign', 'content', 'term'] as const)
+                    .map(k => ({ key: k, val: sessionMeta?.utm?.[k] }))
+                    .filter(item => (item.val ?? '').toString().trim().length > 0)
+                    .map(item => (
+                      <div key={item.key} className="flex items-center gap-2">
+                        <Badge variant="secondary" className="text-2xs uppercase">
+                          {item.key}
+                        </Badge>
+                        <span>{String(item.val)}</span>
+                      </div>
+                    ))}
+                  {(!sessionMeta?.utm ||
+                    !Object.values(sessionMeta.utm).some(
+                      v => (v ?? '').toString().trim().length > 0
+                    )) &&
+                    '—'}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                  User agent
+                </p>
+                <p className="text-sm leading-relaxed break-words">
+                  {(sessionMeta?.userAgent || '—').slice(0, 200)}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Quiz Replay */}
         <Card className="border-border/50 bg-card/80 shadow-sm">

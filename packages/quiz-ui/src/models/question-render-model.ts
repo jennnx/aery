@@ -22,8 +22,6 @@ export type QuestionRenderModel = {
   preview: boolean;
 };
 
-// buildLikertOptions removed; Likert now renders as a scale + numeric input
-
 function buildBase(prompt: string, hint: string | undefined) {
   return { prompt, hint };
 }

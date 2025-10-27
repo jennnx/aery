@@ -528,6 +528,101 @@ describe('seed mutations', () => {
     });
   });
 
+  describe('insertSession', () => {
+    it('creates a minimal session with required fields', async () => {
+      const t = getConvexTest();
+      const asUser = t.withIdentity({ subject: 'user-sessions', email: 's@example.com' });
+
+      await createUser(asUser, { workosUserId: 'user-sessions', isOnboarded: true });
+
+      const profileData = generateSeedBusinessProfileData('user-sessions');
+      const profileId = await asUser.mutation(internal.seed.mutations.insertBusinessProfile, {
+        workosUserId: 'user-sessions',
+        name: profileData.name,
+        websiteUrl: profileData.websiteUrl,
+        research: profileData.research,
+        summary: profileData.summary,
+      });
+
+      const quizId = await asUser.mutation(internal.seed.mutations.insertQuiz, {
+        title: 'Quiz',
+        purpose: 'Purpose',
+        slug: 'quiz-sessions',
+        businessProfileId: profileId,
+        userId: 'user-sessions',
+      });
+
+      const releaseId = await asUser.mutation(internal.seed.mutations.insertRelease, {
+        quizId,
+        version: 1,
+        payload: {},
+        userId: 'user-sessions',
+      });
+
+      const sessionId = await asUser.mutation(internal.seed.mutations.insertSession, {
+        quizId,
+        releaseId,
+        source: 'hosted',
+      });
+
+      expect(sessionId).toBeDefined();
+      const session = await asUser.run(async ctx => await ctx.db.get(sessionId));
+      expect(session).toMatchObject({ quizId, releaseId, source: 'hosted' });
+    });
+
+    it('creates a full session with optional fields', async () => {
+      const t = getConvexTest();
+      const asUser = t.withIdentity({ subject: 'user-sessions2', email: 's2@example.com' });
+
+      await createUser(asUser, { workosUserId: 'user-sessions2', isOnboarded: true });
+
+      const profileData = generateSeedBusinessProfileData('user-sessions2');
+      const profileId = await asUser.mutation(internal.seed.mutations.insertBusinessProfile, {
+        workosUserId: 'user-sessions2',
+        name: profileData.name,
+        websiteUrl: profileData.websiteUrl,
+        research: profileData.research,
+        summary: profileData.summary,
+      });
+
+      const quizId = await asUser.mutation(internal.seed.mutations.insertQuiz, {
+        title: 'Quiz',
+        purpose: 'Purpose',
+        slug: 'quiz-sessions2',
+        businessProfileId: profileId,
+        userId: 'user-sessions2',
+      });
+
+      const releaseId = await asUser.mutation(internal.seed.mutations.insertRelease, {
+        quizId,
+        version: 1,
+        payload: {},
+        userId: 'user-sessions2',
+      });
+
+      const now = Date.now();
+      const sessionId = await asUser.mutation(internal.seed.mutations.insertSession, {
+        quizId,
+        releaseId,
+        source: 'embed',
+        startedAt: now - 10000,
+        completedAt: now,
+        resultGenerationMs: 1500,
+        utm: { source: 'newsletter', medium: 'email' },
+        referrer: 'https://example.com',
+        embedHost: 'example.com',
+        userAgent: 'Mozilla/5.0',
+      });
+
+      const session = await asUser.run(async ctx => await ctx.db.get(sessionId));
+      expect(session?.source).toBe('embed');
+      expect(session?.startedAt).toBeDefined();
+      expect(session?.completedAt).toBeDefined();
+      expect(session?.resultGenerationMs).toBe(1500);
+      expect(session?.utm?.source).toBe('newsletter');
+    });
+  });
+
   describe('insertLead', () => {
     it('creates lead with correct data', async () => {
       const t = getConvexTest();

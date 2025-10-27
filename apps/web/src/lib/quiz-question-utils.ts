@@ -94,8 +94,6 @@ export function createDefaultQuestion(
   }
 }
 
-// Removed unused helper updateQuestionInPlace
-
 export type TextValidation = {
   minLength: number;
   maxLength: number;

@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as analytics_impressions from "../analytics/impressions.js";
+import type * as analytics_sessions from "../analytics/sessions.js";
 import type * as billing_actions from "../billing/actions.js";
 import type * as billing_index from "../billing/index.js";
 import type * as billing_mutations from "../billing/mutations.js";
@@ -127,6 +129,8 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  "analytics/impressions": typeof analytics_impressions;
+  "analytics/sessions": typeof analytics_sessions;
   "billing/actions": typeof billing_actions;
   "billing/index": typeof billing_index;
   "billing/mutations": typeof billing_mutations;

@@ -114,7 +114,15 @@ function generateMarkdownResult(): string {
   ];
 
   const generator = faker.helpers.arrayElement(templates);
-  return generator();
+  const md = generator();
+  return ensureSecondPerson(md);
+}
+
+function ensureSecondPerson(input: string): string {
+  const lower = input.toLowerCase();
+  if (lower.includes('you')) return input;
+  const appendix = '\n\nYou can use these insights to take your next step.';
+  return `${input}${appendix}`;
 }
 
 /**

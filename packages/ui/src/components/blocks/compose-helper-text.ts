@@ -95,6 +95,9 @@ export function composeBlockHelperText(
   sections.push('   - <Snapshot> for an executive summary or TL;DR');
   sections.push('3. Write the main content using semantic Markdown');
   sections.push('4. Sprinkle in custom blocks SPARINGLY when needed for specialized UI');
+  sections.push(
+    '5. If it makes sense to include CTAs in the response, use <Cta ...> to render a button.'
+  );
   sections.push('');
   sections.push("Don't overuse blocks - let Markdown do the heavy lifting.");
   sections.push("Each block's description below explains when and how to use it.");

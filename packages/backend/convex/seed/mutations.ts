@@ -71,6 +71,32 @@ export const InsertLeadArgsSchema = z.object({
   notes: z.string().optional(),
 });
 
+export const InsertSessionArgsSchema = z.object({
+  quizId: zid('quizzes'),
+  releaseId: zid('quizReleases'),
+  source: z.union([z.literal('hosted'), z.literal('embed')]),
+  startedAt: z.number().optional(),
+  completedAt: z.number().optional(),
+  resultGenerationMs: z.number().optional(),
+  utm: z
+    .object({
+      source: z.string().optional(),
+      medium: z.string().optional(),
+      campaign: z.string().optional(),
+      content: z.string().optional(),
+      term: z.string().optional(),
+    })
+    .optional(),
+  referrer: z.string().optional(),
+  embedHost: z.string().optional(),
+  userAgent: z.string().optional(),
+});
+
+export const InsertImpressionArgsSchema = z.object({
+  quizId: zid('quizzes'),
+  deviceIdHash: z.string(),
+});
+
 /**
  * Inferred types from schemas
  */
@@ -80,6 +106,8 @@ export type InsertDraftArgs = z.infer<typeof InsertDraftArgsSchema>;
 export type InsertReleaseArgs = z.infer<typeof InsertReleaseArgsSchema>;
 export type InsertSubmissionArgs = z.infer<typeof InsertSubmissionArgsSchema>;
 export type InsertLeadArgs = z.infer<typeof InsertLeadArgsSchema>;
+export type InsertSessionArgs = z.infer<typeof InsertSessionArgsSchema>;
+export type InsertImpressionArgs = z.infer<typeof InsertImpressionArgsSchema>;
 
 /**
  * Insert a business profile
@@ -232,6 +260,48 @@ export const insertLead = zInternalMutation({
       pii: args.pii,
       leadScore: args.leadScore,
       notes: args.notes,
+    });
+  },
+});
+
+/**
+ * Insert a quiz session (impression/start/complete record)
+ */
+export const insertSession = zInternalMutation({
+  args: InsertSessionArgsSchema.shape,
+  handler: async (ctx, args) => {
+    // DEV-only check
+    if (!env.DEV) {
+      throw new Error('Seed mutations can only run in development environment');
+    }
+
+    return await ctx.db.insert('quizSessions', {
+      quizId: args.quizId,
+      releaseId: args.releaseId,
+      source: args.source,
+      startedAt: args.startedAt,
+      completedAt: args.completedAt,
+      resultGenerationMs: args.resultGenerationMs,
+      utm: args.utm,
+      referrer: args.referrer,
+      embedHost: args.embedHost,
+      userAgent: args.userAgent,
+    });
+  },
+});
+
+/**
+ * Insert a quiz impression (first load per device)
+ */
+export const insertImpression = zInternalMutation({
+  args: InsertImpressionArgsSchema.shape,
+  handler: async (ctx, args) => {
+    if (!env.DEV) {
+      throw new Error('Seed mutations can only run in development environment');
+    }
+    return await ctx.db.insert('quizImpressions', {
+      quizId: args.quizId,
+      deviceIdHash: args.deviceIdHash,
     });
   },
 });

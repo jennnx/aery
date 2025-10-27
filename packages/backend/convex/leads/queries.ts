@@ -2,7 +2,8 @@ import type { OrderedQuery, Query } from 'convex/server';
 import { v } from 'convex/values';
 import type { DataModel, Doc, Id } from '../_generated/dataModel';
 import { query } from '../_generated/server';
-
+import { aggregateImpressionsForQuizzesInRange } from '../analytics/impressions';
+import { aggregateSessionsForQuizzesInRange } from '../analytics/sessions';
 import { ensureQuizOwnedBy } from '../users/ownership';
 import { requireAuth } from '../users/utils';
 import { calculateAverageLeadScore } from './utils';
@@ -114,13 +115,19 @@ export const getDashboardStats = query({
       return defaultStats();
     }
 
-    const impressions = leadsCount * 7;
+    // Aggregate sessions across all quizzes for impressions/starts/completions
+    const quizIds = quizzes.map(q => q._id);
+    const [impressions, sess] = await Promise.all([
+      aggregateImpressionsForQuizzesInRange(ctx, quizIds, rangeStartUtc, rangeEndUtcExclusive),
+      aggregateSessionsForQuizzesInRange(ctx, quizIds, rangeStartUtc, rangeEndUtcExclusive),
+    ]);
+    const { starts, completions } = sess;
     const averageLeadScore = calculateAverageLeadScore(allLeadScores);
 
     return {
       leads: leadsCount,
       impressions,
-      completionRate: 74,
+      completionRate: starts > 0 ? Math.round((completions / starts) * 100) : 0,
       averageLeadScore,
     };
   },
@@ -253,11 +260,22 @@ export const getTopQuizzes = query({
 
       const averageLeadScore = calculateAverageLeadScore(leads.map(lead => lead.leadScore));
 
+      // Count impressions per quiz from sessions in the range
+      const impressionsInRange = await ctx.db
+        .query('quizImpressions')
+        .withIndex('by_quiz', q =>
+          q
+            .eq('quizId', quiz._id)
+            .gte('_creationTime', rangeStartUtc)
+            .lt('_creationTime', rangeEndUtcExclusive)
+        )
+        .collect();
+
       rows.push({
         quizId: quiz._id,
         title: quiz.title,
         leads: leadCount,
-        impressions: leadCount * 7,
+        impressions: impressionsInRange.length,
         averageLeadScore,
       });
     }
@@ -724,6 +742,45 @@ export const getLeadById = query({
       questions = payload.Q ?? [];
     }
 
+    // Derive attempt duration and generation time from the session if present
+    let durationMs: number | null = null;
+    let resultGenerationMs: number | null = null;
+    let sessionMeta: {
+      utm: {
+        source?: string;
+        medium?: string;
+        campaign?: string;
+        content?: string;
+        term?: string;
+      } | null;
+      referrer: string | null;
+      embedHost: string | null;
+      userAgent: string | null;
+    } | null = null;
+    if (submission.clientSessionId) {
+      try {
+        const session = await ctx.db.get(submission.clientSessionId as Id<'quizSessions'>);
+        if (session) {
+          const start = session.startedAt;
+          const end = session.completedAt;
+          if (typeof start === 'number' && typeof end === 'number' && end >= start) {
+            durationMs = end - start;
+          }
+          if (typeof session.resultGenerationMs === 'number') {
+            resultGenerationMs = session.resultGenerationMs;
+          }
+          sessionMeta = {
+            utm: session.utm ?? null,
+            referrer: session.referrer ?? null,
+            embedHost: session.embedHost ?? null,
+            userAgent: session.userAgent ?? null,
+          };
+        }
+      } catch {
+        // best-effort
+      }
+    }
+
     return {
       lead: {
         _id: lead._id,
@@ -737,6 +794,10 @@ export const getLeadById = query({
         answers: submission.answers,
         markdownResult: submission.markdownResult,
         source: submission.source,
+        delivery: submission.delivery ?? null,
+        durationMs,
+        resultGenerationMs,
+        sessionMeta,
       },
       quiz: {
         _id: quiz._id,

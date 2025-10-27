@@ -56,8 +56,6 @@ export default function QuizEditorPage() {
   const [submitting, setSubmitting] = useState(false);
   const [retrying, setRetrying] = useState(false);
 
-  // Removed success modal state; toast + PublishDialog suffice
-
   const [publishOpen, setPublishOpen] = useState(false);
 
   const onRetry = useCallback(async () => {
@@ -240,7 +238,6 @@ export default function QuizEditorPage() {
         onPublish={onPublish}
         onDeactivate={onDeactivate}
       />
-      {/* Success modal removed; toasts + copy link in PublishDialog are sufficient */}
     </div>
   );
 }

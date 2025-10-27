@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect } from 'react';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useLocalWorkbenchOpen } from '@/feature/quizzes/editor/hooks/use-local-workbench-open';
-// Note: Context chooser removed - using tool-based context fetching
 import { WorkbenchChat } from './workbench-chat';
 import { WorkbenchHeader } from './workbench-header';
 

@@ -3,6 +3,8 @@ import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { query } from '../_generated/server';
+import { countAllTimeImpressionsForQuiz } from '../analytics/impressions';
+import { averageCompletionMsForQuizAllTime } from '../analytics/sessions';
 import { calculateAverageLeadScore } from '../leads/utils';
 import { env } from '../lib/env';
 import type { Id } from '../types';
@@ -310,6 +312,9 @@ export const getQuizDetail = zQuery({
 
     const status: 'active' | 'draft' = quiz.activeReleaseId ? 'active' : 'draft';
 
+    const impressions = await countAllTimeImpressionsForQuiz(ctx, quiz._id);
+    const avgCompletionMs = await averageCompletionMsForQuizAllTime(ctx, quiz._id);
+
     return {
       quiz: {
         title: quiz.title,
@@ -322,6 +327,8 @@ export const getQuizDetail = zQuery({
       metrics: {
         leads: leads.length,
         averageLeadScore,
+        impressions,
+        avgCompletionMs,
       },
       trend,
       recentLeads,

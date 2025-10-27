@@ -40,6 +40,7 @@ import {
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 import { LeadsDataTable, type LeadTableRow } from '@/components/leads-data-table';
 import { formatAverageLeadScore } from '@/feature/dashboard/lib/format-average-lead-score';
+import { formatShortDuration } from '@/lib/format-duration';
 
 const NUMBER_FORMATTER = new Intl.NumberFormat('en-US');
 
@@ -49,7 +50,6 @@ type Metric = {
   id: string;
   label: string;
   value: string;
-  helper?: string;
 };
 
 type TrendPoint = {
@@ -181,9 +181,6 @@ function MetricsSection({ metrics }: { metrics: Metric[] }) {
               {metric.label}
             </span>
             <span className="text-3xl font-semibold tracking-tight">{metric.value}</span>
-            {metric.helper ? (
-              <span className="text-sm text-muted-foreground">{metric.helper}</span>
-            ) : null}
           </CardContent>
         </Card>
       ))}
@@ -328,33 +325,34 @@ function DangerZone() {
 function buildMetrics(metrics: NonNullable<QuizDetailResponse>['metrics']): Metric[] {
   const leadCount = metrics.leads;
   const averageLeadScore = metrics.averageLeadScore;
+  const impressions = metrics.impressions ?? 0;
+  const avgCompletionMs = metrics.avgCompletionMs ?? 0;
+
   const averageLeadScoreDisplay = formatAverageLeadScore(averageLeadScore);
   const averageLeadScoreValue = averageLeadScoreDisplay === '' ? '—' : averageLeadScoreDisplay;
+
+  // duration formatting provided by shared util
 
   return [
     {
       id: 'leads',
       label: 'Leads',
       value: NUMBER_FORMATTER.format(leadCount),
-      helper: 'Total captured so far',
     },
     {
       id: 'averageLeadScore',
       label: 'Average lead score',
       value: averageLeadScoreValue,
-      helper: 'Based on captured leads',
     },
     {
       id: 'impressions',
       label: 'Impressions',
-      value: '3,483',
-      helper: 'Hard-coded until tracking ships',
+      value: NUMBER_FORMATTER.format(impressions),
     },
     {
       id: 'avgCompletionTime',
       label: 'Avg. completion time',
-      value: '3m 25s',
-      helper: 'Hard-coded placeholder',
+      value: formatShortDuration(avgCompletionMs),
     },
   ];
 }
@@ -428,7 +426,6 @@ function QuizDetailSkeleton() {
             <CardContent className="flex flex-col gap-3 p-6">
               <Skeleton className="h-3 w-24" />
               <Skeleton className="h-9 w-20" />
-              <Skeleton className="h-4 w-32" />
             </CardContent>
           </Card>
         ))}

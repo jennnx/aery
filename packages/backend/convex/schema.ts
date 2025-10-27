@@ -43,8 +43,6 @@ export default defineSchema({
     logoStorageId: v.optional(v.id('_storage')),
     websiteUrl: v.optional(v.string()),
 
-    // Note: billing moved to users table
-
     // Fields populated by profiling pipeline
     research: v.optional(v.string()),
     summary: v.optional(v.string()),
@@ -123,6 +121,40 @@ export default defineSchema({
     .index('by_quiz', ['quizId'])
     .index('by_quiz_version', ['quizId', 'version']),
 
+  // Runtime sessions (one per visitor session)
+  quizSessions: defineTable({
+    quizId: v.id('quizzes'),
+    releaseId: v.id('quizReleases'),
+    source: v.union(v.literal('hosted'), v.literal('embed')),
+    startedAt: v.optional(v.number()),
+    completedAt: v.optional(v.number()),
+    resultGenerationMs: v.optional(v.number()),
+    utm: v.optional(
+      v.object({
+        source: v.optional(v.string()),
+        medium: v.optional(v.string()),
+        campaign: v.optional(v.string()),
+        content: v.optional(v.string()),
+        term: v.optional(v.string()),
+      })
+    ),
+    referrer: v.optional(v.string()),
+    embedHost: v.optional(v.string()),
+    userAgent: v.optional(v.string()),
+  })
+    .index('by_quiz', ['quizId'])
+    .index('by_release', ['releaseId'])
+    .index('by_quiz_and_started', ['quizId', 'startedAt'])
+    .index('by_quiz_and_completed', ['quizId', 'completedAt']),
+
+  // Unique quiz impressions per device (first load per quiz/device)
+  quizImpressions: defineTable({
+    quizId: v.id('quizzes'),
+    deviceIdHash: v.string(),
+  })
+    .index('by_quiz', ['quizId'])
+    .index('by_quiz_and_device', ['quizId', 'deviceIdHash']),
+
   // Runtime submissions (persisted per respondent)
   submissions: defineTable({
     quizId: v.id('quizzes'),
@@ -130,6 +162,7 @@ export default defineSchema({
     draftId: v.union(v.id('quizDrafts'), v.null()),
     source: v.union(v.literal('hosted'), v.literal('preview')),
     clientSessionId: v.optional(v.string()),
+    delivery: v.optional(v.union(v.literal('hosted'), v.literal('embed'))),
     answers: v.array(v.any()),
     markdownResult: v.string(),
   })

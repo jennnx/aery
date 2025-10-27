@@ -1,5 +1,6 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/types';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
@@ -118,6 +119,7 @@ function InProgressSurface({
   setAnswer,
   next,
   showResult,
+  maybeMarkStart,
 }: {
   payload: QuizReleasePayload;
   assistantLogoUrl?: string;
@@ -127,6 +129,7 @@ function InProgressSurface({
   setAnswer: (index: number, answer: Answer | null) => void;
   next: () => void;
   showResult: () => void;
+  maybeMarkStart: () => void;
 }) {
   const q = getCurrentQuestion(payload, currentIndex);
   const [inputRaw, setInputRaw] = React.useState('');
@@ -194,10 +197,11 @@ function InProgressSurface({
   const onPick = React.useCallback(
     (opt: ChatOption) => {
       if (!q || q.type !== 'single') return;
+      maybeMarkStart();
       setAnswer(currentIndex, { source: 'option', optionId: opt.id });
       next();
     },
-    [q, currentIndex, setAnswer, next]
+    [q, currentIndex, setAnswer, next, maybeMarkStart]
   );
 
   const onToggle = React.useCallback(
@@ -228,6 +232,7 @@ function InProgressSurface({
         }
         const result = validateAnswerForQuestion(q, value);
         if (!result.valid) return;
+        maybeMarkStart();
         setAnswer(currentIndex, result.normalized);
         next();
         return;
@@ -246,6 +251,7 @@ function InProgressSurface({
         if (!(typeof value === 'number' && Number.isFinite(value))) return;
         const result = validateAnswerForQuestion(q, value);
         if (!result.valid) return;
+        maybeMarkStart();
         setAnswer(currentIndex, result.normalized);
         next();
         return;
@@ -255,11 +261,12 @@ function InProgressSurface({
         const current = currentValue === undefined ? null : currentValue;
         const validation = validateAnswerForQuestion(q, current);
         if (!validation.valid) return;
+        maybeMarkStart();
         setAnswer(currentIndex, validation.normalized);
         next();
       }
     },
-    [q, inputRaw, allowSkip, next, setAnswer, currentIndex, answers]
+    [q, inputRaw, allowSkip, next, setAnswer, currentIndex, answers, maybeMarkStart]
   );
 
   const onSkip = React.useCallback(() => {
@@ -333,9 +340,13 @@ export default function RuntimeQuiz() {
   // Convex actions/mutations
   const generateResult = useAction(api.runtime.actions.generateQuizResult);
   const storeSubmission = useMutation(api.runtime.mutations.storeSubmission);
+  const createSession = useMutation(api.runtime.mutations.createSession);
+  const startSession = useMutation(api.runtime.mutations.startSession);
+  const recordImpression = useMutation(api.runtime.mutations.recordImpression);
 
   const releaseId = data?.releaseId;
   const initializedFor = React.useRef<string | null>(null);
+  const ensuredSessionFor = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     if (releaseId && payload && initializedFor.current !== releaseId) {
@@ -343,6 +354,47 @@ export default function RuntimeQuiz() {
       initializedFor.current = releaseId;
     }
   }, [releaseId, payload, initialize]);
+
+  // Record impression on first load per quiz and device (best-effort)
+  React.useEffect(() => {
+    if (!payload || !data?.quizId) return;
+    const quizId = data.quizId;
+    const key = `aery:impression:quiz:${quizId}`;
+    if (ensuredSessionFor.current === quizId) return;
+    const seen = (() => {
+      try {
+        return typeof localStorage !== 'undefined' && localStorage.getItem(key) === '1';
+      } catch {
+        return false;
+      }
+    })();
+    const deviceId = (() => {
+      try {
+        const dk = 'aery:deviceId';
+        const existing = typeof localStorage !== 'undefined' ? localStorage.getItem(dk) : null;
+        if (existing && existing.length > 0) return existing;
+        const fresh = crypto.randomUUID();
+        if (typeof localStorage !== 'undefined') localStorage.setItem(dk, fresh);
+        return fresh;
+      } catch {
+        return `anon-${Math.random().toString(36).slice(2)}`;
+      }
+    })();
+    const doRecord = async () => {
+      try {
+        await recordImpression({ quizId, deviceId });
+      } catch {
+        // ignore
+      }
+    };
+    if (!seen) {
+      void doRecord();
+      try {
+        if (typeof localStorage !== 'undefined') localStorage.setItem(key, '1');
+      } catch {}
+    }
+    ensuredSessionFor.current = quizId;
+  }, [payload, data?.quizId, recordImpression]);
 
   // Generate quiz result and record submission when entering result phase
   React.useEffect(() => {
@@ -382,6 +434,15 @@ export default function RuntimeQuiz() {
           setAnswer={setAnswer}
           next={next}
           showResult={showResult}
+          maybeMarkStart={() => {
+            if (!releaseId) return;
+            useQuizRuntimeStore.getState().markStartIfNeeded({
+              releaseId,
+              delivery: window.self === window.top ? 'hosted' : 'embed',
+              createSession,
+              startSession,
+            });
+          }}
         />
       </div>
     );
@@ -416,7 +477,16 @@ export default function RuntimeQuiz() {
           businessLogoUrl={cdnBusinessLogoUrl ?? undefined}
           businessLogoPlacement={payload.C.businessLogo?.placement}
           imageUrl={cdnWelcomeImageUrl ?? undefined}
-          onStart={start}
+          onStart={() => {
+            start();
+            if (!releaseId) return;
+            useQuizRuntimeStore.getState().markStartIfNeeded({
+              releaseId,
+              delivery: window.self === window.top ? 'hosted' : 'embed',
+              createSession,
+              startSession,
+            });
+          }}
           surfaceProps={{ className: 'h-full w-full' }}
           displayAeryLogo={payload.C.displayAeryLogo !== false}
         />

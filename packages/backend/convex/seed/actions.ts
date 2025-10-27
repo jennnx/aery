@@ -98,6 +98,11 @@ export const seedMockData = zInternalAction({
       maxSubmissionsPerQuiz,
       minSubmissionsPerQuiz,
       questionsPerQuiz,
+      minSessionsPerQuiz,
+      maxSessionsPerQuiz,
+      startRate,
+      completionRate,
+      embedShare,
     } = SeedConfigSchema.parse(rawConfig ?? {});
 
     const profileIds = await createAndInsertProfiles(ctx, workosUserId, numProfiles);
@@ -126,7 +131,7 @@ export const seedMockData = zInternalAction({
           max: maxSubmissionsPerQuiz,
         });
 
-        // Generate submissions and leads
+        // Generate submissions and leads (each with a corresponding completed session)
         for (let j = 0; j < nSubmissions; j++) {
           const [submissionData, leadData] = generateSubmissionAndLead(
             questions,
@@ -144,6 +149,70 @@ export const seedMockData = zInternalAction({
           await ctx.runMutation(internal.seed.mutations.insertLead, {
             ...leadData,
             submissionId,
+          });
+
+          // Create a matching session (hosted or embed) with start + complete
+          const isEmbed = faker.datatype.boolean({ probability: embedShare });
+          const startedAt = Date.now() - faker.number.int({ min: 5_000, max: 300_000 });
+          const completedAt = Date.now();
+          const resultGenerationMs = faker.number.int({ min: 400, max: 6_000 });
+          await ctx.runMutation(internal.seed.mutations.insertSession, {
+            quizId,
+            releaseId,
+            source: isEmbed ? 'embed' : 'hosted',
+            startedAt,
+            completedAt,
+            resultGenerationMs,
+            referrer: isEmbed ? 'https://example.com/blog' : 'https://quiz.tryaery.com',
+            embedHost: isEmbed ? 'example.com' : undefined,
+            userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+          });
+
+          // Create a unique impression for the device (stable hash surrogate)
+          const deviceHash = faker.string.alphanumeric(32);
+          await ctx.runMutation(internal.seed.mutations.insertImpression, {
+            quizId,
+            deviceIdHash: deviceHash,
+          });
+        }
+
+        // Add additional sessions (impressions/starts/completions) not tied to submissions
+        const targetSessions = faker.number.int({
+          min: Math.max(minSessionsPerQuiz, nSubmissions),
+          max: Math.max(maxSessionsPerQuiz, nSubmissions),
+        });
+        const extraSessions = Math.max(0, targetSessions - nSubmissions);
+        for (let k = 0; k < extraSessions; k++) {
+          const isEmbed = faker.datatype.boolean({ probability: embedShare });
+          const hasStarted = faker.datatype.boolean({ probability: startRate });
+          const hasCompleted = hasStarted
+            ? faker.datatype.boolean({ probability: completionRate })
+            : false;
+          const baseTs = Date.now() - faker.number.int({ min: 60_000, max: 3_600_000 });
+          const startedAt = hasStarted ? baseTs : undefined;
+          const completedAt = hasCompleted
+            ? baseTs + faker.number.int({ min: 10_000, max: 600_000 })
+            : undefined;
+          const resultGenerationMs = hasCompleted
+            ? faker.number.int({ min: 400, max: 8_000 })
+            : undefined;
+          await ctx.runMutation(internal.seed.mutations.insertSession, {
+            quizId,
+            releaseId,
+            source: isEmbed ? 'embed' : 'hosted',
+            startedAt,
+            completedAt,
+            resultGenerationMs,
+            referrer: isEmbed ? 'https://example.com/blog' : 'https://quiz.tryaery.com',
+            embedHost: isEmbed ? 'example.com' : undefined,
+            userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+          });
+
+          // Also create an impression (one per extra session, loosely)
+          const deviceHash = faker.string.alphanumeric(32);
+          await ctx.runMutation(internal.seed.mutations.insertImpression, {
+            quizId,
+            deviceIdHash: deviceHash,
           });
         }
       }

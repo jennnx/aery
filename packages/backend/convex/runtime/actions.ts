@@ -176,6 +176,7 @@ export const generateQuizResult = zAction({
   args: {
     releaseId: zid('quizReleases'),
     answers: z.array(z.union([AnswerSchema, z.null()])),
+    sessionId: zid('quizSessions').optional(),
   },
   returns: z.object({ content: z.string(), code: z.string() }),
   handler: async (ctx, args): Promise<{ content: string; code: string }> => {
@@ -187,7 +188,24 @@ export const generateQuizResult = zAction({
       }
     );
 
-    return generateResultContent({ context, answers: args.answers });
+    const t0 = Date.now();
+    const result = await generateResultContent({ context, answers: args.answers });
+    const t1 = Date.now();
+
+    // Best-effort: update session resultGenerationMs if provided
+    if (args.sessionId) {
+      try {
+        const ms = Math.max(0, t1 - t0);
+        await ctx.runMutation(internal.runtime.mutations._internalMarkGenerationMs, {
+          sessionId: args.sessionId,
+          ms,
+        });
+      } catch {
+        // ignore
+      }
+    }
+
+    return result;
   },
 });
 
@@ -263,6 +281,7 @@ export const _internalGenerateLead = zInternalAction({
       model: ai.defaultModel(),
       temperature: 0.2,
       schema: LeadProcessingOutputSchema,
+      maxRetries: 5, // generous, since MDX can be tricky to generate
       messages: [
         {
           role: 'user',
