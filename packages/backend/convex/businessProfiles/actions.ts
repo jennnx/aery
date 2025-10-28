@@ -149,6 +149,8 @@ function convertMessagesToTranscript(messages: UIMessage[]): string {
 export const saveManualProfiling = zAction({
   args: {
     conversationHistory: z.any(),
+    // Optional: when provided, update this existing profile instead of creating a new one. Used in onboarding flows.
+    businessProfileId: z.string().optional(),
   },
   handler: async (ctx, args): Promise<{ profileId: Id<'businessProfiles'> }> => {
     const { workosUserId: userId } = await ctx.runQuery(api.users.queries.me);
@@ -181,7 +183,21 @@ export const saveManualProfiling = zAction({
 
     const { businessName, websiteUrl, research, summary } = extractionResult.object;
 
-    const profileId: Id<'businessProfiles'> = await ctx.runMutation(
+    // If a profile id is provided, update that profile; otherwise create a new one
+    if (args.businessProfileId) {
+      const profileId = args.businessProfileId as unknown as Id<'businessProfiles'>;
+      await ctx.runMutation(internal.businessProfiles.mutations.saveBusinessResearchAndSummary, {
+        userId,
+        businessProfileId: profileId,
+        name: businessName,
+        websiteUrl,
+        research,
+        summary,
+      });
+      return { profileId };
+    }
+
+    const createdProfileId: Id<'businessProfiles'> = await ctx.runMutation(
       internal.businessProfiles.mutations.saveProfileFromResearch,
       {
         userId,
@@ -192,6 +208,6 @@ export const saveManualProfiling = zAction({
       }
     );
 
-    return { profileId };
+    return { profileId: createdProfileId };
   },
 });

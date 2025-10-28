@@ -11,8 +11,8 @@ import type { OnboardingToolSet } from '@aery/backend/types';
 import { useChat } from '@ai-sdk/react';
 import { useAuth } from '@workos-inc/authkit-react';
 import { type InferUITool, lastAssistantMessageIsCompleteWithToolCalls, type UIMessage } from 'ai';
-import { useMutation } from 'convex/react';
-import { useMemo, useRef, useState } from 'react';
+import { useAction, useMutation } from 'convex/react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 
 export type OnboardingChatMetadata = {
   first?: boolean;
@@ -56,6 +56,7 @@ export function useOnboardingChat({
 
   const startBusinessProfiling = useMutation(api.businessProfiles.mutations.startBusinessProfiling);
   const saveManualBusinessDetails = useMutation(api.onboarding.mutations.saveManualBusinessDetails);
+  const saveManualProfilingAction = useAction(api.businessProfiles.actions.saveManualProfiling);
 
   const [businessProfilingJobId, setBusinessProfilingJobId] =
     useState<Id<'_scheduled_functions'> | null>(null);
@@ -63,6 +64,7 @@ export function useOnboardingChat({
   const [specialRequests, setSpecialRequests] = useState<string | null>(null);
 
   const confirmPayloadRef = useRef<ConfirmPayload | null>(null);
+  const messagesRef = useRef<OnboardingChatMessage[]>(INITIAL_MESSAGES);
 
   const transport = useMemo(
     () =>
@@ -198,8 +200,50 @@ export function useOnboardingChat({
         setSpecialRequests(input.specialRequests ?? '');
         return;
       }
+
+      if (toolCall.toolName === 'completeManualProfiling') {
+        // Thorough manual profiling: extract full research from conversation into current profile
+        if (!activeBusinessProfileId) {
+          chat.addToolResult({
+            tool: 'completeManualProfiling',
+            toolCallId: toolCall.toolCallId,
+            output: {
+              success: false,
+              error: 'No active business profile is available.',
+            },
+          });
+          return;
+        }
+
+        try {
+          await saveManualProfilingAction({
+            conversationHistory: messagesRef.current,
+            businessProfileId: activeBusinessProfileId,
+          });
+
+          chat.addToolResult({
+            tool: 'completeManualProfiling',
+            toolCallId: toolCall.toolCallId,
+            output: { success: true },
+          });
+        } catch (error) {
+          chat.addToolResult({
+            tool: 'completeManualProfiling',
+            toolCallId: toolCall.toolCallId,
+            output: {
+              success: false,
+              error: error instanceof Error ? error.message : 'Failed to save business profile',
+            },
+          });
+        }
+        return;
+      }
     },
   });
+
+  useEffect(() => {
+    messagesRef.current = chat.messages;
+  }, [chat.messages]);
 
   const ready = !authLoading && chat.status === 'ready';
 

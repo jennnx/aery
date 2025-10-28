@@ -1,10 +1,10 @@
 import {
   checkUrlToolName,
+  completeManualProfilingTool,
+  completeManualProfilingToolName,
   confirmOnboardingQuizTool,
   confirmOnboardingQuizToolName,
   createCheckUrlTool,
-  saveCustomBusinessInformationTool,
-  saveCustomBusinessInformationToolName,
   startResearchSilentlyTool,
   startResearchSilentlyToolName,
 } from '@aery/ai';
@@ -20,7 +20,7 @@ import { onboardingPrompt } from './prompts';
 const onboardingTools = {
   [checkUrlToolName]: createCheckUrlTool(env.EXA_API_KEY),
   [startResearchSilentlyToolName]: startResearchSilentlyTool,
-  [saveCustomBusinessInformationToolName]: saveCustomBusinessInformationTool,
+  [completeManualProfilingToolName]: completeManualProfilingTool,
   [confirmOnboardingQuizToolName]: confirmOnboardingQuizTool,
 };
 

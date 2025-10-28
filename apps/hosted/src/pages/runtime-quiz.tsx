@@ -1,6 +1,6 @@
 // biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 import { api } from '@aery/backend/_generated/api';
-import type { Id } from '@aery/backend/types';
+
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
 import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
 import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
