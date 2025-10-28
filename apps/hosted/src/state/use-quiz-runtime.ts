@@ -41,7 +41,7 @@ type QuizRuntimeActions = {
     releaseId: Id<'quizReleases'>;
     generateResult: GenerateResultFn;
     storeSubmission: StoreSubmissionFn;
-  }) => Promise<void>;
+  }) => Promise<string | undefined>;
   ensureSession: (params: {
     releaseId: Id<'quizReleases'>;
     delivery: 'hosted' | 'embed';
@@ -156,7 +156,7 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
 
     // Guard: don't run if already generating or already recorded
     if (state.isGeneratingResult || state.hasRecordedSubmission) {
-      return;
+      return undefined;
     }
 
     set({ isGeneratingResult: true });
@@ -181,9 +181,9 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
         const sessionId = state.sessionId;
         if (!sessionId) {
           console.error('Missing sessionId; cannot record submission');
-          return;
+          return undefined;
         }
-        storeSubmission({
+        const submissionId = await storeSubmission({
           submission: {
             flow: 'hosted',
             releaseId,
@@ -192,17 +192,15 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
             answers: normalizedAnswers,
             resultMdx: result.content,
           },
-        })
-          .then(() => {
-            set({ hasRecordedSubmission: true });
-          })
-          .catch(error => {
-            console.error('Failed to record submission:', error);
-          });
+        });
+        set({ hasRecordedSubmission: true });
+        return submissionId;
       }
+      return undefined;
     } catch (error) {
       console.error('Failed to generate result:', error);
       set({ isGeneratingResult: false });
+      return undefined;
     }
   },
 

@@ -30,7 +30,7 @@ const PreviewSubmissionArgs = z.object({
 
 export const storeSubmission = zMutation({
   args: { submission: HostedSubmissionArgs },
-  handler: async (ctx, { submission }): Promise<undefined> => {
+  handler: async (ctx, { submission }) => {
     const release = await ctx.db.get(submission.releaseId);
     if (!release) {
       throw new Error('Release not found');
@@ -75,6 +75,8 @@ export const storeSubmission = zMutation({
     } catch {
       // ignore errors
     }
+
+    return result;
   },
 });
 

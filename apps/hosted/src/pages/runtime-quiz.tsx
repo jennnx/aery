@@ -15,6 +15,8 @@ import { useAction, useMutation, useQuery } from 'convex/react';
 import * as React from 'react';
 import { useParams } from 'react-router';
 import { getCurrentQuestion, useQuizRuntimeStore } from '@/state/use-quiz-runtime';
+import { useIframeEmbed } from '@/hooks/use-iframe-embed';
+import { useHeightObserver } from '@/hooks/use-height-observer';
 
 // Helpers
 
@@ -337,6 +339,10 @@ export default function RuntimeQuiz() {
   const showResult = useQuizRuntimeStore(s => s.showResult);
   const generateAndRecordResult = useQuizRuntimeStore(s => s.generateAndRecordResult);
 
+  // Iframe embed communication
+  const { isEmbedded, sendReady, sendHeight, sendSubmitted } = useIframeEmbed();
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
   // Convex actions/mutations
   const generateResult = useAction(api.runtime.actions.generateQuizResult);
   const storeSubmission = useMutation(api.runtime.mutations.storeSubmission);
@@ -347,6 +353,17 @@ export default function RuntimeQuiz() {
   const releaseId = data?.releaseId;
   const initializedFor = React.useRef<string | null>(null);
   const ensuredSessionFor = React.useRef<string | null>(null);
+  const hasNotifiedReady = React.useRef(false);
+
+  // Track height changes and send to parent iframe
+  useHeightObserver(containerRef, {
+    onHeightChange: height => {
+      if (isEmbedded) {
+        sendHeight(height);
+      }
+    },
+    debounceMs: 150,
+  });
 
   React.useEffect(() => {
     if (releaseId && payload && initializedFor.current !== releaseId) {
@@ -354,6 +371,14 @@ export default function RuntimeQuiz() {
       initializedFor.current = releaseId;
     }
   }, [releaseId, payload, initialize]);
+
+  // Send ready signal when quiz is loaded and initialized
+  React.useEffect(() => {
+    if (isEmbedded && payload && !hasNotifiedReady.current) {
+      sendReady();
+      hasNotifiedReady.current = true;
+    }
+  }, [isEmbedded, payload, sendReady]);
 
   // Record impression on first load per quiz and device (best-effort)
   React.useEffect(() => {
@@ -403,6 +428,11 @@ export default function RuntimeQuiz() {
         releaseId,
         generateResult,
         storeSubmission,
+      }).then(submissionId => {
+        // Notify parent iframe that quiz was submitted
+        if (isEmbedded && submissionId) {
+          sendSubmitted({ submissionId });
+        }
       });
     }
   }, [
@@ -413,6 +443,8 @@ export default function RuntimeQuiz() {
     generateAndRecordResult,
     generateResult,
     storeSubmission,
+    isEmbedded,
+    sendSubmitted,
   ]);
 
   if (data === undefined) return <LoadingSurface />;
@@ -424,7 +456,7 @@ export default function RuntimeQuiz() {
 
   if (phase === 'inProgress' && payload) {
     return (
-      <div className="h-screen min-h-screen">
+      <div ref={containerRef} className="h-screen min-h-screen">
         <InProgressSurface
           payload={payload}
           assistantLogoUrl={cdnAssistantLogoUrl ?? undefined}
@@ -450,7 +482,7 @@ export default function RuntimeQuiz() {
 
   if (phase === 'result' && payload) {
     return (
-      <div className="h-screen min-h-screen">
+      <div ref={containerRef} className="h-screen min-h-screen">
         <ResultsScreen
           theme={payload.C.theme}
           businessLogoUrl={cdnBusinessLogoUrl ?? undefined}
@@ -470,7 +502,7 @@ export default function RuntimeQuiz() {
       return null;
     }
     return (
-      <div className="h-screen min-h-screen">
+      <div ref={containerRef} className="h-screen min-h-screen">
         <WelcomeScreen
           config={welcomeConfig}
           theme={payload.C.theme}

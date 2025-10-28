@@ -170,20 +170,51 @@ The single React app at `https://quiz.tryaery.com/q/:slug` serves both direct vi
 })();
 ```
 
-### Runtime Height Messaging (React example)
+### Runtime Height Messaging (Implementation)
 
+**Implemented in:** `/apps/hosted/src/hooks/use-height-observer.ts` and `/apps/hosted/src/hooks/use-iframe-embed.ts`
+
+The runtime now includes two React hooks for iframe communication:
+
+1. **`useIframeEmbed()`** - Detects iframe context and provides postMessage senders
+   - Returns `isEmbedded`, `sendReady()`, `sendHeight()`, `sendSubmitted()`, `sendError()`
+   - Uses synchronous `window.self !== window.top` check (no race conditions)
+   - All functions memoized with `useCallback` for stability
+
+2. **`useHeightObserver(elementRef, options)`** - Tracks element height with ResizeObserver
+   - Observes container element and calls `onHeightChange` callback
+   - Debounces updates (150ms) to prevent jank
+   - Uses callback ref pattern to avoid observer recreation on callback changes
+   - Sends initial height immediately on mount
+
+**Integration in RuntimeQuiz:**
 ```tsx
-// inside apps/hosted runtime root layout component
+// apps/hosted/src/pages/runtime-quiz.tsx
+const { isEmbedded, sendReady, sendHeight, sendSubmitted } = useIframeEmbed();
+const containerRef = useRef<HTMLDivElement>(null);
+
+// Track height and send to parent
+useHeightObserver(containerRef, {
+  onHeightChange: height => {
+    if (isEmbedded) sendHeight(height);
+  },
+  debounceMs: 150,
+});
+
+// Send ready signal when quiz loads
 useEffect(() => {
-  const sendHeight = () => {
-    const h = document.documentElement.scrollHeight;
-    window.parent?.postMessage({ type: 'AERY_SET_HEIGHT', height: h }, '*');
-  };
-  const ro = new ResizeObserver(() => sendHeight());
-  ro.observe(document.body);
-  sendHeight();
-  return () => ro.disconnect();
-}, []);
+  if (isEmbedded && payload && !hasNotifiedReady.current) {
+    sendReady();
+    hasNotifiedReady.current = true;
+  }
+}, [isEmbedded, payload, sendReady]);
+
+// Send submission notification
+generateAndRecordResult({ ... }).then(submissionId => {
+  if (isEmbedded && submissionId) {
+    sendSubmitted({ submissionId });
+  }
+});
 ```
 
 ### Security Notes
@@ -224,11 +255,11 @@ useEffect(() => {
 - [x] 6. Add global callbacks and DOM events
   - [x] Attributes: `data-aery-on-submit`, `data-aery-on-load`
   - [x] Dispatch `aery:loaded`, `aery:submit`, `aery:error` CustomEvents with details
-- [ ] 7. Runtime integration (single React app)
-  - [ ] Ensure `/q/:slug` route stable; add `AERY_IFRAME_READY` post on mount
-  - [ ] Add `ResizeObserver`-based height emitter
-  - [ ] Detect iframe context with `window.self !== window.top` and emit `postMessage` events only when embedded
-  - [ ] On completion, persist submission to Convex; emit `AERY_SUBMITTED` with `submissionId`
+- [x] 7. Runtime integration (single React app)
+  - [x] Ensure `/q/:slug` route stable; add `AERY_IFRAME_READY` post on mount
+  - [x] Add `ResizeObserver`-based height emitter
+  - [x] Detect iframe context with `window.self !== window.top` and emit `postMessage` events only when embedded
+  - [x] On completion, persist submission to Convex; emit `AERY_SUBMITTED` with `submissionId`
 - [ ] 8. Convex endpoints and schema checks
   - [ ] Confirm `runtime.queries.getRuntimeReleaseBySlug` returns `{ quizId, releaseId, payload, logoUrl }`
   - [ ] Add `runtime.mutations.recordSubmission` if not present; validate via `@aery/types`
