@@ -132,8 +132,12 @@ function createMessageListener(
       return;
     }
 
-    const type = (data as { type?: string }).type;
-    if (!type) return;
+    // Type guard: ensure data has a string type property
+    if (!('type' in data) || typeof data.type !== 'string') {
+      return;
+    }
+
+    const type = data.type;
 
     const instance = instances.get(container);
     if (!instance) return;
@@ -144,10 +148,12 @@ function createMessageListener(
           return;
         }
 
-        const height = (data as { height?: number }).height;
-        if (typeof height !== 'number' || height < 0) {
+        // Type guard: validate height property
+        if (!('height' in data) || typeof data.height !== 'number' || data.height < 0) {
           return;
         }
+
+        const height = data.height;
 
         if (instance.heightDebounceTimer !== null) {
           clearTimeout(instance.heightDebounceTimer);
@@ -236,6 +242,12 @@ function mount(options: MountOptions): void {
     const heightAttr = el.getAttribute('data-aery-height');
     iframe.style.width = widthAttr ? widthAttr : '100%';
     iframe.style.height = ensurePx(heightAttr);
+  }
+
+  // Apply lazy loading attribute if not explicitly disabled
+  const lazyAttr = el.getAttribute('data-aery-lazy');
+  if (lazyAttr !== 'off') {
+    iframe.setAttribute('loading', 'lazy');
   }
 
   el.innerHTML = '';

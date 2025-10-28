@@ -494,4 +494,47 @@ describe('Aery Embed Loader', () => {
       );
     });
   });
+
+  describe('Lazy loading attribute', () => {
+    it('applies loading="lazy" by default', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'test-slug' });
+
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+      expect(iframe?.getAttribute('loading')).toBe('lazy');
+    });
+
+    it('applies loading="lazy" when data-aery-lazy="auto"', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      container.setAttribute('data-aery-lazy', 'auto');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'test-slug' });
+
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+      expect(iframe?.getAttribute('loading')).toBe('lazy');
+    });
+
+    it('does not apply loading="lazy" when data-aery-lazy="off"', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      container.setAttribute('data-aery-lazy', 'off');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'test-slug' });
+
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+      expect(iframe?.getAttribute('loading')).toBeNull();
+    });
+  });
 });

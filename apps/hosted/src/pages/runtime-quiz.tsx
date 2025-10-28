@@ -340,7 +340,7 @@ export default function RuntimeQuiz() {
   const generateAndRecordResult = useQuizRuntimeStore(s => s.generateAndRecordResult);
 
   // Iframe embed communication
-  const { isEmbedded, sendReady, sendHeight, sendSubmitted } = useIframeEmbed();
+  const { isEmbedded, sendReady, sendHeight, sendSubmitted, sendError } = useIframeEmbed();
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   // Convex actions/mutations
@@ -379,6 +379,13 @@ export default function RuntimeQuiz() {
       hasNotifiedReady.current = true;
     }
   }, [isEmbedded, payload, sendReady]);
+
+  // Send error when quiz is not published
+  React.useEffect(() => {
+    if (data === null && isEmbedded) {
+      sendError({ message: 'Quiz not published', code: 'QUIZ_NOT_FOUND' });
+    }
+  }, [data, isEmbedded, sendError]);
 
   // Record impression on first load per quiz and device (best-effort)
   React.useEffect(() => {
@@ -428,12 +435,23 @@ export default function RuntimeQuiz() {
         releaseId,
         generateResult,
         storeSubmission,
-      }).then(submissionId => {
-        // Notify parent iframe that quiz was submitted
-        if (isEmbedded && submissionId) {
-          sendSubmitted({ submissionId });
-        }
-      });
+      })
+        .then(submissionId => {
+          // Notify parent iframe that quiz was submitted
+          if (isEmbedded && submissionId) {
+            sendSubmitted({ submissionId });
+          }
+        })
+        .catch(error => {
+          // Notify parent iframe of error
+          if (isEmbedded) {
+            sendError({
+              message: 'Failed to generate result',
+              code: 'RESULT_GENERATION_FAILED',
+            });
+          }
+          console.error('Failed to generate/record result:', error);
+        });
     }
   }, [
     phase,
@@ -445,6 +463,7 @@ export default function RuntimeQuiz() {
     storeSubmission,
     isEmbedded,
     sendSubmitted,
+    sendError,
   ]);
 
   if (data === undefined) return <LoadingSurface />;

@@ -271,13 +271,13 @@ generateAndRecordResult({ ... }).then(submissionId => {
   - [ ] Test HTML file, Squarespace/WordPress/Shopify sandbox pages
   - [ ] Verify multiple widgets per page; different slugs; mixed modes
   - [ ] Check mobile responsiveness and scrolling correctness
-- [ ] 11. Performance and lazy
-  - [ ] Ensure loader small and async; add `loading="lazy"` for inline by default
+- [x] 11. Performance and lazy
+  - [x] Ensure loader small and async; add `loading="lazy"` for inline by default
   - [ ] Preconnect to `quiz.tryaery.com` via `<link rel="preconnect">` from loader (optional)
-- [ ] 12. Error handling & observability
-  - [ ] Loader fallbacks and console warnings if slug missing or 404
-  - [ ] Post `AERY_ERROR` to host; dispatch `aery:error`
-  - [ ] Add lightweight ping (optional) when widget initializes with `document.referrer`
+- [x] 12. Error handling & observability
+  - [x] Loader fallbacks and console warnings if slug missing or 404
+  - [x] Post `AERY_ERROR` to host; dispatch `aery:error`
+  - [x] Add lightweight ping (optional) when widget initializes with `document.referrer`
 - [ ] 13. Docs in `apps/web` marketing/editor
   - [ ] Create "Share & Embed" UI to copy snippet; choose mode and options
   - [ ] Show React/HTML examples; mobile guidance; CSP notes
