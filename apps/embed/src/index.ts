@@ -184,7 +184,45 @@ function createMessageListener(
         }
 
         instance.heightDebounceTimer = window.setTimeout(() => {
-          iframe.style.height = `${Math.ceil(height)}px`;
+          const target = Math.ceil(height);
+          iframe.style.height = `${target}px`;
+
+          // Framer compatibility: when our loader is running inside a sandboxed
+          // iframe via srcdoc (about:srcdoc), some wrappers only auto-resize
+          // based on the body/html element size inside that srcdoc, not on
+          // the child iframe's size. Help them out by reflecting the content
+          // height to the srcdoc document and sending a compatibility message.
+          try {
+            const isSrcDoc = document.URL === 'about:srcdoc' || document.location.href === 'about:srcdoc';
+            if (isSrcDoc) {
+              // Reflect height on container as well to improve layout signals
+              container.style.height = `${target}px`;
+
+              // Ensure html/body reflect the content height so ResizeObserver on
+              // body (used by some hosts) will observe the correct height.
+              const docEl = document.documentElement as HTMLElement | null;
+              const bodyEl = document.body as HTMLElement | null;
+              if (docEl) docEl.style.height = `${target}px`;
+              if (bodyEl) bodyEl.style.height = `${target}px`;
+
+              // Best-effort: emit a generic message many hosts accept for resizing.
+              // This is additive to the host's own srcdoc script and does not
+              // affect our strict origin checks for inbound messages.
+              try {
+                // Target the parent origin explicitly for safety; for srcdoc,
+                // window.location.origin equals the parent document's origin.
+                window.parent?.postMessage(
+                  { embedHeight: target, source: 'aery' },
+                  window.location.origin
+                );
+              } catch {
+                /* ignore */
+              }
+            }
+          } catch {
+            // ignore srcdoc detection errors
+          }
+
           instance.heightDebounceTimer = null;
         }, DebounceMs);
         break;
