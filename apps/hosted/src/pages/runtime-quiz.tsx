@@ -475,7 +475,7 @@ export default function RuntimeQuiz() {
 
   if (phase === 'inProgress' && payload) {
     return (
-      <div ref={containerRef} className="h-screen min-h-screen">
+      <div ref={containerRef} className={isEmbedded ? 'w-full' : 'h-screen min-h-screen'}>
         <InProgressSurface
           payload={payload}
           assistantLogoUrl={cdnAssistantLogoUrl ?? undefined}
@@ -501,7 +501,7 @@ export default function RuntimeQuiz() {
 
   if (phase === 'result' && payload) {
     return (
-      <div ref={containerRef} className="h-screen min-h-screen">
+      <div ref={containerRef} className={isEmbedded ? 'w-full' : 'h-screen min-h-screen'}>
         <ResultsScreen
           theme={payload.C.theme}
           businessLogoUrl={cdnBusinessLogoUrl ?? undefined}
@@ -521,7 +521,7 @@ export default function RuntimeQuiz() {
       return null;
     }
     return (
-      <div ref={containerRef} className="h-screen min-h-screen">
+      <div ref={containerRef} className={isEmbedded ? 'w-full' : 'h-screen min-h-screen'}>
         <WelcomeScreen
           config={welcomeConfig}
           theme={payload.C.theme}

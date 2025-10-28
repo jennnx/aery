@@ -296,6 +296,10 @@ function mount(options: MountOptions): void {
     const heightAttr = el.getAttribute('data-aery-height');
     iframe.style.width = widthAttr ? widthAttr : '100%';
     iframe.style.height = ensurePx(heightAttr);
+    // Ensure the container itself can expand to available width
+    if (!el.style.width) {
+      el.style.width = '100%';
+    }
   }
 
   // Apply lazy loading attribute if not explicitly disabled
