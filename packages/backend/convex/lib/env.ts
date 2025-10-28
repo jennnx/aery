@@ -28,6 +28,12 @@ const envSchema = z.object({
   OPENAI_API_KEY: z.string().min(1, 'OPENAI_API_KEY is required'),
   PEXELS_API_KEY: z.string().min(1, 'PEXELS_API_KEY is required'),
 
+  // HubSpot integration
+  HUBSPOT_CLIENT_ID: z.string().min(1, 'HUBSPOT_CLIENT_ID is required'),
+  HUBSPOT_CLIENT_SECRET: z.string().min(1, 'HUBSPOT_CLIENT_SECRET is required'),
+  HUBSPOT_REDIRECT_URI: z.string().min(1, 'HUBSPOT_REDIRECT_URI is required'),
+  HUBSPOT_SCOPES: z.string().min(1, 'HUBSPOT_SCOPES is required'),
+
   // Application configuration
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   QUIZ_RUNTIME_ORIGIN: z.string(),
