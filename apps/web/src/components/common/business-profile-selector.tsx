@@ -41,7 +41,12 @@ export function BusinessProfileSelector() {
           'w-fit border-none px-4 text-sm shadow-none hover:cursor-pointer'
         )}
       >
-        <Select.Value className="text-base" />
+        <Select.Value className="text-base">
+          {(value: string) => {
+            const label = profiles?.find(profile => profile._id === value)?.name;
+            return label || 'value';
+          }}
+        </Select.Value>
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner>
