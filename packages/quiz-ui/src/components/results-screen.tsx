@@ -11,6 +11,7 @@ export interface ResultsScreenProps {
   displayAeryLogo?: boolean;
   code?: string;
   isLoading?: boolean;
+  embedded?: boolean;
 }
 
 export function ResultsScreen({
@@ -20,10 +21,17 @@ export function ResultsScreen({
   displayAeryLogo = false,
   code: resultCode,
   isLoading = false,
+  embedded = false,
 }: ResultsScreenProps) {
   return (
-    <QuizThemeProvider theme={theme} className="h-full w-full">
-      <div className="flex h-full min-h-screen w-full flex-col overflow-y-auto bg-background">
+    <QuizThemeProvider theme={theme} className="w-full h-full">
+      <div
+        className={
+          embedded
+            ? 'flex w-full flex-col bg-background'
+            : 'flex h-full min-h-screen w-full flex-col overflow-y-auto bg-background'
+        }
+      >
         <BusinessLogoHeader logoUrl={businessLogoUrl} placement={businessLogoPlacement} />
         <div className="flex flex-1 flex-col items-center px-6 py-10 sm:px-8 sm:py-12">
           {isLoading ? (

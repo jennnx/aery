@@ -122,6 +122,7 @@ function InProgressSurface({
   next,
   showResult,
   maybeMarkStart,
+  embedded,
 }: {
   payload: QuizReleasePayload;
   assistantLogoUrl?: string;
@@ -132,6 +133,7 @@ function InProgressSurface({
   next: () => void;
   showResult: () => void;
   maybeMarkStart: () => void;
+  embedded: boolean;
 }) {
   const q = getCurrentQuestion(payload, currentIndex);
   const [inputRaw, setInputRaw] = React.useState('');
@@ -312,7 +314,11 @@ function InProgressSurface({
           : undefined
       }
       completionCta={showCompletionCta ? { onClick: showResult } : undefined}
-      surfaceProps={{ className: 'h-full w-full' }}
+      surfaceProps={{
+        className: embedded ? 'w-full' : 'h-full w-full',
+        heightClassName: embedded ? 'h-auto' : undefined,
+        scrollContent: embedded ? false : undefined,
+      }}
       displayAeryLogo={payload.C.displayAeryLogo !== false}
     />
   );
@@ -494,6 +500,7 @@ export default function RuntimeQuiz() {
               startSession,
             });
           }}
+          embedded={isEmbedded}
         />
       </div>
     );
@@ -538,7 +545,11 @@ export default function RuntimeQuiz() {
               startSession,
             });
           }}
-          surfaceProps={{ className: 'h-full w-full' }}
+          surfaceProps={{
+            className: isEmbedded ? 'w-full' : 'h-full w-full',
+            heightClassName: isEmbedded ? 'h-auto' : undefined,
+            scrollContent: isEmbedded ? false : undefined,
+          }}
           displayAeryLogo={payload.C.displayAeryLogo !== false}
         />
       </div>
