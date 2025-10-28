@@ -47,7 +47,7 @@ export default function PublishDialog({
   onToggleOn,
   onDeactivate,
 }: Props) {
-  const [embedMode, setEmbedMode] = useState<'fullPage' | 'inline'>('fullPage');
+  const [embedMode, setEmbedMode] = useState<'fullPage' | 'inline'>('inline');
   const [hostedPageEnabled, setHostedPageEnabled] = useState(true);
 
   const activeRelease = useQuery(api.quizzes.queries.getActiveReleaseInfo, { quizId });
@@ -79,13 +79,19 @@ export default function PublishDialog({
     const cdnBase = import.meta.env?.VITE_EMBED_CDN_URL || 'https://cdn.tryaery.com';
     const scriptUrl = `${cdnBase}/embed/v1-${embedManifest.hash}.js`;
 
-    // Default height for inline mode
+    // Default initial height for inline mode (avoids CLS before auto-height)
     const defaultHeight = 600;
+
+    const containerAttrs =
+      embedLoaderMode === 'inline'
+        ? `data-aery-slug="${slug}"\n  data-aery-mode="${embedLoaderMode}"\n  data-aery-height="${defaultHeight}"
+        `
+        : // Full page: container owns height via viewport units
+          `data-aery-slug="${slug}"\n  data-aery-mode="${embedLoaderMode}"\n  style="height:100vh"`;
 
     return `<div
   class="aery-embed"
-  data-aery-slug="${slug}"
-  data-aery-mode="${embedLoaderMode}"${embedLoaderMode === 'inline' ? `\n  data-aery-height="${defaultHeight}"` : ''}
+  ${containerAttrs}
 ></div>
 <script async src="${scriptUrl}"></script>`;
   }, [slug, embedMode]);
@@ -240,15 +246,6 @@ export default function PublishDialog({
                     }}
                     className="flex justify-between w-full mt-2"
                   >
-                    <FieldLabel htmlFor="fullPage-embed">
-                      <Field orientation="horizontal">
-                        <FieldContent>
-                          <FieldTitle className="font-semibold">Full Page</FieldTitle>
-                          <FieldDescription>Takes up entire screen</FieldDescription>
-                        </FieldContent>
-                        <RadioGroupItem value="fullPage" id="fullPage-embed" />
-                      </Field>
-                    </FieldLabel>
                     <FieldLabel htmlFor="inline-embed">
                       <Field orientation="horizontal">
                         <FieldContent>
@@ -256,6 +253,15 @@ export default function PublishDialog({
                           <FieldDescription>Fits within your content</FieldDescription>
                         </FieldContent>
                         <RadioGroupItem value="inline" id="inline-embed" />
+                      </Field>
+                    </FieldLabel>
+                    <FieldLabel htmlFor="fullPage-embed">
+                      <Field orientation="horizontal">
+                        <FieldContent>
+                          <FieldTitle className="font-semibold">Full Page</FieldTitle>
+                          <FieldDescription>Takes up entire screen</FieldDescription>
+                        </FieldContent>
+                        <RadioGroupItem value="fullPage" id="fullPage-embed" />
                       </Field>
                     </FieldLabel>
                   </RadioGroup>

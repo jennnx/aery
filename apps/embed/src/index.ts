@@ -254,6 +254,9 @@ function mount(options: MountOptions): void {
 
   cleanupInstance(el);
 
+  // In fill mode, we avoid injecting global CSS into the host document.
+  // The container should explicitly control height (e.g., style="height:100vh").
+
   const iframe = document.createElement('iframe');
   iframe.src = createIframeSrc(slug);
   iframe.setAttribute('allow', 'clipboard-write; encrypted-media;');
@@ -266,14 +269,28 @@ function mount(options: MountOptions): void {
   iframe.style.display = 'block';
 
   if (mode === 'fill') {
+    // Respect container sizing; iframe fills the container's height.
     iframe.style.height = '100%';
     if (!el.style.width) {
       el.style.width = '100%';
     }
-    if (!el.style.height) {
-      el.style.height = '100%';
-    }
     el.style.position = el.style.position || 'relative';
+
+    // Warn if no explicit height is provided and computed/box height is zero
+    try {
+      const hasInlineHeight = !!el.style.height;
+      const computed = window.getComputedStyle(el);
+      const computedHeight = parseFloat(computed?.height || '0');
+      const hasBoxHeight = el.offsetHeight > 0;
+      if (!hasInlineHeight && computedHeight <= 0 && !hasBoxHeight) {
+        console.warn(
+          '[AeryEmbed] Fill mode requires a container height (e.g., style="height:100vh").',
+          'Container has no explicit height; embed may not be visible.'
+        );
+      }
+    } catch {
+      // ignore computed style errors
+    }
   } else {
     const widthAttr = el.getAttribute('data-aery-width');
     const heightAttr = el.getAttribute('data-aery-height');

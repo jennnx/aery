@@ -153,6 +153,8 @@ describe('Aery Embed Loader', () => {
   it('applies fill mode sizing rules to the iframe and container', async () => {
     await loadEmbedModule();
 
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -167,8 +169,14 @@ describe('Aery Embed Loader', () => {
     expect(iframe?.style.height).toBe('100%');
     expect(iframe?.style.width).toBe('100%');
     expect(container.style.width).toBe('100%');
-    expect(container.style.height).toBe('100%');
+    // Container height should not be forced by the loader anymore; host controls it.
+    expect(container.style.height).toBe('');
     expect(container.style.position).toBe('relative');
+
+    // Since the test container has no height, a warning is expected.
+    expect(warn).toHaveBeenCalled();
+    const msg = warn.mock.calls.map(args => args.join(' ')).join('\n');
+    expect(msg).toContain('Fill mode requires a container height');
   });
 
   it('refuses to mount on insecure, non-local origins', async () => {
