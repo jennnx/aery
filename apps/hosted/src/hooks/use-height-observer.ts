@@ -24,14 +24,16 @@ export function useHeightObserver(
     callbackRef.current = onHeightChange;
   }, [onHeightChange]);
 
+  // Track the current DOM node so the observer re-attaches when the ref target changes
+  const element = elementRef.current;
+
   useEffect(() => {
-    const element = elementRef.current;
     if (!element) return;
 
     const observer = new ResizeObserver(entries => {
       for (const entry of entries) {
         // Use scrollHeight for full content height including overflow
-        const newHeight = entry.target.scrollHeight;
+        const newHeight = (entry.target as HTMLElement).scrollHeight;
 
         // Only trigger callback if height actually changed
         if (newHeight === lastHeightRef.current) continue;
@@ -52,15 +54,38 @@ export function useHeightObserver(
     observer.observe(element);
 
     // Send initial height immediately
-    const initialHeight = element.scrollHeight;
-    lastHeightRef.current = initialHeight;
-    callbackRef.current(initialHeight);
+    const emitInitial = () => {
+      const initialHeight = element.scrollHeight;
+      lastHeightRef.current = initialHeight;
+      callbackRef.current(initialHeight);
+    };
+    emitInitial();
+
+    // Ensure late-loading assets (fonts/images) trigger a re-measure
+    // Fonts
+    try {
+      // Some browsers may not support document.fonts
+      // @ts-ignore - TS may not know about FontFaceSet
+      const fonts: FontFaceSet | undefined = (document as any).fonts;
+      if (fonts && typeof fonts.ready?.then === 'function') {
+        void fonts.ready.then(() => {
+          // Recalculate after fonts are ready
+          emitInitial();
+        });
+      }
+    } catch {
+      // ignore
+    }
+    // Images
+    const handleWindowLoad = () => emitInitial();
+    window.addEventListener('load', handleWindowLoad);
 
     return () => {
       observer.disconnect();
+      window.removeEventListener('load', handleWindowLoad);
       if (debounceTimerRef.current !== null) {
         clearTimeout(debounceTimerRef.current);
       }
     };
-  }, [elementRef, debounceMs]);
+  }, [element, debounceMs]);
 }

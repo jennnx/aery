@@ -516,6 +516,7 @@ export default function RuntimeQuiz() {
           displayAeryLogo={payload.C.displayAeryLogo !== false}
           code={resultCode ?? undefined}
           isLoading={isGeneratingResult}
+          embedded={isEmbedded}
         />
       </div>
     );
