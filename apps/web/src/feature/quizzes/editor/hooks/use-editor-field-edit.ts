@@ -23,5 +23,5 @@ export function useEditorFieldEdit() {
   const action = useAction(api.quizzes.editor.actions.generateFieldEditSuggestion);
 
   return async (args: GenerateFieldEditArgs): Promise<GenerateFieldEditResult> =>
-    await action(args);
+    await action({ ...args, idempotencyKey: crypto.randomUUID() });
 }

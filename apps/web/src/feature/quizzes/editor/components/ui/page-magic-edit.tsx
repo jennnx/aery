@@ -9,7 +9,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
-import { useAction } from 'convex/react';
+import { useAction, useQuery } from 'convex/react';
 import { Wand2 } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -44,6 +44,12 @@ export function PageMagicEditButton({
   const canSuggest = useMemo(() => true, []);
   const currentValue = useMemo(() => '', []);
   const generatePageEditPlan = useAction(api.quizzes.editor.actions.generatePageEditPlan);
+
+  // Usage gating: Page Magic Edit requires 1 credit; prevent popover when blocked
+  const usageStatus = useQuery(api.billing.usage.domains.queries.getMagicEditUsageStatus, {
+    kind: 'page',
+  });
+  const blocked = usageStatus?.canGenerate === false;
 
   // Build current context for preview from store
   const draft = useQuizDraftStore(s => s.draft);
@@ -103,6 +109,7 @@ export function PageMagicEditButton({
         quizId,
         target: { kind: 'question', questionId },
         instruction: instruction.trim() || 'Tighten copy and improve UX.',
+        idempotencyKey: crypto.randomUUID(),
       });
       if (res.ok) {
         setPlan(res.plan);
@@ -149,14 +156,20 @@ export function PageMagicEditButton({
         <Tooltip delayDuration={300}>
           <TooltipTrigger asChild={true}>
             <PopoverTrigger asChild={true}>
-              <Button variant="outline" size="sm" className="gap-2" onClick={() => setOpen(true)}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={() => setOpen(true)}
+                disabled={blocked}
+              >
                 <Wand2 className="h-4 w-4" />
                 {label}
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>
           <TooltipContent>
-            <p>{tooltip}</p>
+            <p>{blocked && usageStatus?.message ? usageStatus.message : tooltip}</p>
           </TooltipContent>
         </Tooltip>
         <PopoverContent className="w-[28rem] p-4" side="bottom" align="end">

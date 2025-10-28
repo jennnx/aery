@@ -122,6 +122,8 @@ export const generateFieldEditSuggestion = zAction({
     ]),
     currentValue: z.string(),
     instruction: z.string(),
+    // Idempotency per Generate click; required (breaking change acceptable)
+    idempotencyKey: z.string(),
   }),
   returns: z.union([
     z.object({ ok: z.literal(true), value: z.string() }),
@@ -143,21 +145,43 @@ export const generateFieldEditSuggestion = zAction({
       const draft = await ctx.runQuery(api.quizzes.queries.getDraft, {
         quizId: args.quizId,
       });
+
+      // Type-safe extraction of questions array from draft
       const questions: Array<{
         id?: string;
         prompt?: string;
         hintText?: string;
         options?: Array<{ label?: string }>;
-      }> = Array.isArray(draft?.payload?.Q)
-        ? (draft?.payload?.Q as unknown as Array<{
-            id?: string;
-            prompt?: string;
-            hintText?: string;
-            options?: Array<{ label?: string }>;
-          }>)
-        : [];
-      const target = args.target as { questionId: string };
-      const q = questions.find(x => x?.id === target.questionId);
+      }> = [];
+
+      if (Array.isArray(draft?.payload?.Q)) {
+        for (const item of draft.payload.Q) {
+          if (item && typeof item === 'object') {
+            // Extract fields with type checking, handling options specially
+            const extracted: {
+              id?: string;
+              prompt?: string;
+              hintText?: string;
+              options?: Array<{ label?: string }>;
+            } = {
+              id: 'id' in item && typeof item.id === 'string' ? item.id : undefined,
+              prompt: 'prompt' in item && typeof item.prompt === 'string' ? item.prompt : undefined,
+              hintText: 'hintText' in item && typeof item.hintText === 'string' ? item.hintText : undefined,
+            };
+
+            // Handle options array if present
+            if ('options' in item && Array.isArray(item.options)) {
+              extracted.options = item.options;
+            }
+
+            questions.push(extracted);
+          }
+        }
+      }
+
+      // Type is already narrowed by the if condition above
+      const questionId = args.target.questionId;
+      const q = questions.find(x => x?.id === questionId);
       if (q) {
         const optionLabels = Array.isArray(q.options)
           ? q.options.map(o => o?.label ?? '').filter(Boolean)
@@ -212,8 +236,32 @@ export const generateFieldEditSuggestion = zAction({
         } as OpenRouterProviderOptions,
       },
     });
-    const out: z.infer<typeof valueSchema> = result.object as z.infer<typeof valueSchema>;
-    const value: string = (out.value ?? '').trim();
+    // Validate the result object matches our schema
+    const parsed = valueSchema.safeParse(result.object);
+    if (!parsed.success) {
+      throw new Error('Invalid response from AI model');
+    }
+    const value: string = (parsed.data.value ?? '').trim();
+    // Record zero-cost inline edit usage for analytics after successful generation attempt
+    // (regardless of EMPTY/NO_CHANGE), but do not record if the action throws.
+    try {
+      await ctx.runMutation(internal.billing.usage.mutations.consume, {
+        event: {
+          eventType: 'MAGIC_EDIT_INLINE',
+          userId: me.workosUserId,
+          businessProfileId: args.businessProfileId,
+          quizId: args.quizId,
+          idempotencyKey: args.idempotencyKey,
+        },
+      });
+    } catch (error) {
+      // Best-effort only: log but do not block returning suggestion
+      console.error('Failed to record MAGIC_EDIT_INLINE usage:', {
+        userId: me.workosUserId,
+        quizId: args.quizId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
     const prev = (args.currentValue ?? '').trim();
     if (value.length === 0) {
       return {
@@ -247,6 +295,8 @@ const generatePageEditPlan_ = zAction({
       z.object({ kind: z.literal('question'), questionId: z.string() }),
     ]),
     instruction: z.string(),
+    // Idempotency per Generate click; required (breaking change acceptable)
+    idempotencyKey: z.string(),
   }),
   returns: z.union([
     z.object({ ok: z.literal(true), plan: z.custom<PageEditPlan>() }),
@@ -272,7 +322,7 @@ const generatePageEditPlan_ = zAction({
         ? await buildQuestionPageContextFromDraft(
             ctx,
             args.quizId,
-            (args.target as { kind: 'question'; questionId: string }).questionId
+            args.target.questionId
           )
         : await buildWelcomePageContextFromDraft(ctx, args.quizId);
 
@@ -313,13 +363,38 @@ const generatePageEditPlan_ = zAction({
       },
     });
 
-    const plan = result.object as PageEditPlan;
+    // Validate the result object matches our plan schema
+    const planResult = zPageEditPlanSchema.safeParse(result.object);
+    if (!planResult.success) {
+      return { ok: false as const, code: 'INVALID', message: 'Invalid plan from AI model' };
+    }
+    const plan = planResult.data;
 
     if (!plan || (typeof plan === 'object' && Object.keys(plan).length === 0)) {
       return { ok: false as const, code: 'EMPTY', message: 'No plan returned' };
     }
     const sim = await simulatePageEditPlan(ctx, args.quizId, plan);
     if (!sim.ok) return sim;
+
+    // Record usage for page-wide magic edit only after successful generation
+    try {
+      await ctx.runMutation(internal.billing.usage.mutations.consume, {
+        event: {
+          eventType: 'MAGIC_EDIT_PAGE',
+          userId: me.workosUserId,
+          businessProfileId: args.businessProfileId,
+          quizId: args.quizId,
+          idempotencyKey: args.idempotencyKey,
+        },
+      });
+    } catch (error) {
+      // Best-effort only: log but do not block returning the plan
+      console.error('Failed to record MAGIC_EDIT_PAGE usage:', {
+        userId: me.workosUserId,
+        quizId: args.quizId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
     return { ok: true as const, plan: sim.normalizedPlan };
   },
 });

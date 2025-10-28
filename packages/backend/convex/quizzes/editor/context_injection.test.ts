@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { FunctionReturnType } from 'convex/server';
 import { internal } from '../../_generated/api';
 import { computeHash } from '../../lib/compute_hash';
 import { getConvexTest } from '../../test.setup';
@@ -17,7 +18,9 @@ describe('prepareUserMessageWithUniversalContext', () => {
     });
     if (!chat || !quiz || !businessProfile) throw new Error('Setup failed');
 
-    const result = await asUser.run(ctx =>
+    const result: FunctionReturnType<
+      typeof internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext
+    > = await asUser.run(ctx =>
       ctx.runQuery(
         internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext,
         {
@@ -75,7 +78,9 @@ describe('prepareUserMessageWithUniversalContext', () => {
       hash: quizHash,
     });
 
-    const result = await asUser.run(ctx =>
+    const result: FunctionReturnType<
+      typeof internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext
+    > = await asUser.run(ctx =>
       ctx.runQuery(
         internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext,
         {
@@ -128,7 +133,9 @@ describe('prepareUserMessageWithUniversalContext', () => {
       hash: quizHash,
     });
 
-    const result = await asUser.run(ctx =>
+    const result: FunctionReturnType<
+      typeof internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext
+    > = await asUser.run(ctx =>
       ctx.runQuery(
         internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext,
         {
@@ -204,7 +211,9 @@ describe('prepareUserMessageWithUniversalContext', () => {
     });
     if (!chat || !quiz || !businessProfile) throw new Error('Setup failed');
 
-    const result = await asUser.run(ctx =>
+    const result: FunctionReturnType<
+      typeof internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext
+    > = await asUser.run(ctx =>
       ctx.runQuery(
         internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext,
         {

@@ -195,11 +195,11 @@ describe('seed mutations', () => {
 
       expect(quiz1Id).not.toBe(quiz2Id);
 
-      const quiz1 = await asUser.run(async ctx => await ctx.db.get(quiz1Id));
-      const quiz2 = await asUser.run(async ctx => await ctx.db.get(quiz2Id));
+      const quiz1Title = await asUser.run(async ctx => (await ctx.db.get(quiz1Id))?.title);
+      const quiz2Title = await asUser.run(async ctx => (await ctx.db.get(quiz2Id))?.title);
 
-      expect(quiz1?.title).toBe('Quiz 1');
-      expect(quiz2?.title).toBe('Quiz 2');
+      expect(quiz1Title).toBe('Quiz 1');
+      expect(quiz2Title).toBe('Quiz 2');
     });
   });
 

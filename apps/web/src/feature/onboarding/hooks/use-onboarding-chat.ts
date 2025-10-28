@@ -12,7 +12,7 @@ import { useChat } from '@ai-sdk/react';
 import { useAuth } from '@workos-inc/authkit-react';
 import { type InferUITool, lastAssistantMessageIsCompleteWithToolCalls, type UIMessage } from 'ai';
 import { useAction, useMutation } from 'convex/react';
-import { useMemo, useRef, useState, useEffect } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export type OnboardingChatMetadata = {
   first?: boolean;

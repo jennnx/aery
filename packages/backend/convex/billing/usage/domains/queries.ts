@@ -5,10 +5,12 @@
  * (e.g., create quiz, capture lead, etc.) based on their plan limits.
  */
 
+import { z } from 'zod';
 import { api, internal } from '../../../_generated/api';
 import { requireAuth } from '../../../users/utils';
 import { zQuery } from '../../../utils/zod';
 import { NOMINAL_COSTS } from '../config';
+import type { PlanUsage } from '../types';
 
 /**
  * Check if the current user can create a new quiz
@@ -132,6 +134,62 @@ export const getPreviewUsageStatus = zQuery({
       freePreviewsRemaining,
       creditsRequired,
       availableCredits: availableCredits === Number.POSITIVE_INFINITY ? null : availableCredits,
+      message,
+    };
+  },
+});
+
+/**
+ * Magic Edit usage status for editor UI gating
+ *
+ * kind: 'page' → 1 credit required
+ * kind: 'inline' → 0 credits required (always allowed)
+ */
+export const getMagicEditUsageStatus = zQuery({
+  args: { kind: z.union([z.literal('page'), z.literal('inline')]) },
+  handler: async (
+    ctx,
+    { kind }
+  ): Promise<{
+    canGenerate: boolean;
+    creditsRequired: number;
+    availableCredits: number | null;
+    message: string;
+  }> => {
+    // Verify authentication (throws if not authenticated)
+    const _me = await requireAuth(ctx);
+
+    // Current plan usage and limits
+    const planUsage: PlanUsage = await ctx.runQuery(
+      api.billing.usage.queries.getPlanUsage,
+      {}
+    );
+
+    // Determine credits required
+    const creditsRequired = kind === 'page' ? 1 : 0;
+
+    // Available credits (null for unlimited)
+    const availableCredits =
+      planUsage.aiCredits.limit === null
+        ? null
+        : Math.max(0, planUsage.aiCredits.limit - planUsage.aiCredits.used);
+
+    // Allow if unlimited or enough credits for this action
+    const canGenerate: boolean =
+      creditsRequired === 0 ||
+      planUsage.aiCredits.limit === null ||
+      (availableCredits ?? 0) >= creditsRequired;
+
+    const message = canGenerate
+      ? ''
+      : `Required ${creditsRequired} credit, Available ${
+          availableCredits ?? '∞'
+        }. Upgrade to continue.`;
+
+    return {
+      canGenerate,
+      creditsRequired,
+      availableCredits, // null means unlimited
       message,
     };
   },
