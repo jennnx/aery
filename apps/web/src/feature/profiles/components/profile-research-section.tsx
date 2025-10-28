@@ -1,3 +1,5 @@
+import { Response } from '@aery/ui/components/ai-elements/response';
+import { Button } from '@aery/ui/components/button';
 import {
   Card,
   CardContent,
@@ -10,8 +12,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@aery/ui/components/collapsible';
-import { Button } from '@aery/ui/components/button';
-import { Response } from '@aery/ui/components/ai-elements/response';
 import { cn } from '@aery/ui/lib/utils';
 import { ChevronDown, Loader2, Pencil } from 'lucide-react';
 import { MarkdownEditor } from '@/feature/quizzes/editor/components/ui/markdown-editor';
@@ -54,19 +54,10 @@ export function ProfileResearchSection({
           <div className="flex flex-wrap items-center justify-end gap-2">
             {isEditing ? (
               <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onCancel}
-                  disabled={isSaving}
-                >
+                <Button variant="outline" size="sm" onClick={onCancel} disabled={isSaving}>
                   Cancel
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={onSave}
-                  disabled={isSaving || !isChanged}
-                >
+                <Button size="sm" onClick={onSave} disabled={isSaving || !isChanged}>
                   {isSaving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
                   Save
                 </Button>
@@ -109,8 +100,7 @@ export function ProfileResearchSection({
                   className="border-none bg-transparent shadow-none"
                   placeholder={
                     <div className="pointer-events-none px-4 py-3 text-sm text-slate-400 select-none">
-                      Capture the highlights, structure with headings, and use lists for
-                      clarity.
+                      Capture the highlights, structure with headings, and use lists for clarity.
                     </div>
                   }
                 />
@@ -121,8 +111,7 @@ export function ProfileResearchSection({
               </div>
             ) : (
               <p className="text-muted-foreground text-sm">
-                Once Aery's agents finish researching, the full transcript will be available
-                here.
+                Once Aery's agents finish researching, the full transcript will be available here.
               </p>
             )}
           </CardContent>

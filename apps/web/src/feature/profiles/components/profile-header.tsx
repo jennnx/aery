@@ -32,9 +32,7 @@ export function ProfileHeader({
           {logoUrl ? (
             <AvatarImage src={logoUrl} alt={name} />
           ) : (
-            <AvatarFallback className="bg-muted text-sm font-semibold">
-              {initials}
-            </AvatarFallback>
+            <AvatarFallback className="bg-muted text-sm font-semibold">{initials}</AvatarFallback>
           )}
         </Avatar>
         <div className="min-w-0">

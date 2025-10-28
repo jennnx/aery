@@ -1,15 +1,15 @@
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { useParams, Navigate } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 import { useProfileData } from '../hooks/use-profile-data';
 import { useResearchEdit } from '../hooks/use-research-edit';
 import { useSummaryEdit } from '../hooks/use-summary-edit';
 import { ProfileHeader } from './profile-header';
-import { ProfileSummaryCard } from './profile-summary-card';
-import { ProfileMetadataCard } from './profile-metadata-card';
-import { ProfileResearchSection } from './profile-research-section';
 import { ProfileLoadingState } from './profile-loading-state';
+import { ProfileMetadataCard } from './profile-metadata-card';
 import { ProfileNotFoundState } from './profile-not-found-state';
+import { ProfileResearchSection } from './profile-research-section';
+import { ProfileSummaryCard } from './profile-summary-card';
 
 export default function ProfileDetailPage() {
   const params = useParams<{ profileId: string }>();

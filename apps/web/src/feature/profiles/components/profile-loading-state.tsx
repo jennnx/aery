@@ -1,6 +1,4 @@
-import {
-  Card,
-} from '@aery/ui/components/card';
+import { Card } from '@aery/ui/components/card';
 import { Skeleton } from '@aery/ui/components/skeleton';
 
 export function ProfileLoadingState() {

@@ -1,7 +1,5 @@
-import {
-  Card,
-} from '@aery/ui/components/card';
 import { Button } from '@aery/ui/components/button';
+import { Card } from '@aery/ui/components/card';
 import { Link } from 'react-router';
 
 export function ProfileNotFoundState() {

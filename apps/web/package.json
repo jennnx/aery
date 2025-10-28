@@ -44,6 +44,7 @@
     "lexical": "^0.36.2",
     "lucide-react": "^0.475.0",
     "motion": "^12.23.22",
+    "papaparse": "^5.5.3",
     "pica": "^9.0.1",
     "react": "^19.1.0",
     "react-colorful": "^5.6.1",
@@ -64,6 +65,7 @@
   "devDependencies": {
     "@aery/typescript-config": "workspace:*",
     "@types/node": "^22.16.0",
+    "@types/papaparse": "^5.3.16",
     "@types/pica": "^9.0.5",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",

@@ -1,3 +1,4 @@
+import { Button } from '@aery/ui/components/button';
 import {
   Card,
   CardAction,
@@ -6,7 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@aery/ui/components/card';
-import { Button } from '@aery/ui/components/button';
 import { Loader2, Pencil } from 'lucide-react';
 
 interface ProfileSummaryCardProps {
@@ -43,19 +43,10 @@ export function ProfileSummaryCard({
           <CardAction>
             {isEditing ? (
               <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onCancel}
-                  disabled={isSaving}
-                >
+                <Button variant="outline" size="sm" onClick={onCancel} disabled={isSaving}>
                   Cancel
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={onSave}
-                  disabled={isSaving || !isChanged}
-                >
+                <Button size="sm" onClick={onSave} disabled={isSaving || !isChanged}>
                   {isSaving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
                   Save
                 </Button>
@@ -77,7 +68,7 @@ export function ProfileSummaryCard({
         {isEditing ? (
           <textarea
             value={summaryDraft}
-            onChange={(e) => onSummaryDraftChange(e.target.value)}
+            onChange={e => onSummaryDraftChange(e.target.value)}
             className="border-border/60 bg-muted/30 text-foreground rounded-lg border p-3 w-full min-h-[120px] resize-none font-sans text-sm leading-relaxed"
             placeholder="Enter a summary of the business..."
           />

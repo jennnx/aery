@@ -10,6 +10,7 @@ import {
   flexRender,
   getCoreRowModel,
   getSortedRowModel,
+  type RowSelectionState,
   type SortingState,
   useReactTable,
 } from '@tanstack/react-table';
@@ -38,6 +39,9 @@ interface LeadsDataTableProps {
   sortOrder?: 'asc' | 'desc';
   onSortChange?: (sortBy: string, sortOrder: 'asc' | 'desc') => void;
 
+  /** Row selection callback - notifies parent when selection changes */
+  onRowSelectionChange?: (selection: RowSelectionState) => void;
+
   /** Actions */
   onRowClick?: (leadId: string) => void;
 }
@@ -65,6 +69,7 @@ export function LeadsDataTable({
   sortBy,
   sortOrder,
   onSortChange,
+  onRowSelectionChange,
   onRowClick,
 }: LeadsDataTableProps) {
   const navigate = useNavigate();
@@ -80,12 +85,16 @@ export function LeadsDataTable({
     return [];
   });
 
+  // Row selection state (internal only, notifies parent via callback)
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+
   // Create table instance
   const table = useReactTable({
     data: leads,
     columns,
     state: {
       sorting,
+      rowSelection,
     },
     onSortingChange: updater => {
       const newSorting = typeof updater === 'function' ? updater(sorting) : updater;
@@ -97,6 +106,15 @@ export function LeadsDataTable({
         if (sort) {
           onSortChange(sort.id, sort.desc ? 'desc' : 'asc');
         }
+      }
+    },
+    onRowSelectionChange: updater => {
+      const newSelection = typeof updater === 'function' ? updater(rowSelection) : updater;
+      setRowSelection(newSelection);
+
+      // Notify parent if callback provided
+      if (onRowSelectionChange) {
+        onRowSelectionChange(newSelection);
       }
     },
     getCoreRowModel: getCoreRowModel(),
@@ -160,6 +178,7 @@ export function LeadsDataTable({
                   key={row.id}
                   onClick={() => handleRowClick(row.original.leadId)}
                   className="cursor-pointer hover:bg-muted/50"
+                  data-state={row.getIsSelected() && 'selected'}
                 >
                   {row.getVisibleCells().map(cell => (
                     <TableCell key={cell.id}>

@@ -1,5 +1,6 @@
 import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
+import { Checkbox } from '@aery/ui/components/checkbox';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
 import { Link } from 'react-router';
@@ -31,6 +32,9 @@ export type LeadTableRow = {
 export function createLeadColumns(leads: LeadTableRow[]): ColumnDef<LeadTableRow>[] {
   const columns: ColumnDef<LeadTableRow>[] = [];
 
+  // Add select column (always first)
+  columns.push(createSelectColumn());
+
   // Detect which PII fields exist in current page
   const piiFields = detectPIIColumns(leads);
 
@@ -45,6 +49,34 @@ export function createLeadColumns(leads: LeadTableRow[]): ColumnDef<LeadTableRow
   columns.push(createSubmittedColumn());
 
   return columns;
+}
+
+/**
+ * Creates the select column with checkboxes for row selection
+ */
+function createSelectColumn(): ColumnDef<LeadTableRow> {
+  return {
+    id: 'select',
+    header: ({ table }) => (
+      <Checkbox
+        checked={
+          table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && 'indeterminate')
+        }
+        onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
+        aria-label="Select all"
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        checked={row.getIsSelected()}
+        onCheckedChange={value => row.toggleSelected(!!value)}
+        aria-label="Select row"
+        onClick={e => e.stopPropagation()} // Prevent row click when clicking checkbox
+      />
+    ),
+    enableSorting: false,
+    enableHiding: false,
+  };
 }
 
 /**

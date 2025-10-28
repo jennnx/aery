@@ -1,10 +1,11 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
+import type { RowSelectionState } from '@tanstack/react-table';
 import { useQuery } from 'convex/react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
-import { LeadsDataTable } from '@/components/leads-data-table';
+import { LeadsDataTable, type LeadTableRow } from '@/components/leads-data-table';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { LeadsFilters } from './leads-filters';
 
@@ -23,6 +24,9 @@ export default function LeadList() {
 
   // Track cursor history for pagination
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
+
+  // Track row selection
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const updateURLParams = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -123,6 +127,18 @@ export default function LeadList() {
   const canNextPage = leadsData?.isDone === false;
   const canPreviousPage = page > 1;
 
+  // Derive selected leads from row selection state
+  const selectedLeads = useMemo(() => {
+    const selected: LeadTableRow[] = [];
+    for (const key of Object.keys(rowSelection)) {
+      const lead = leads[Number(key)];
+      if (lead) {
+        selected.push(lead);
+      }
+    }
+    return selected;
+  }, [rowSelection, leads]);
+
   return (
     <UniversalMainPadding>
       <div className="space-y-6 pb-8">
@@ -140,6 +156,7 @@ export default function LeadList() {
           searchText={searchText}
           dateFrom={dateFrom}
           dateTo={dateTo}
+          selectedLeads={selectedLeads}
           onQuizChange={handleQuizChange}
           onSearchChange={handleSearchChange}
           onDateRangeChange={handleDateRangeChange}
@@ -158,6 +175,7 @@ export default function LeadList() {
           sortBy={sortBy}
           sortOrder={sortOrder}
           onSortChange={handleSortChange}
+          onRowSelectionChange={setRowSelection}
         />
       </div>
     </UniversalMainPadding>
