@@ -47,7 +47,7 @@ export default function PublishDialog({
   onToggleOn,
   onDeactivate,
 }: Props) {
-  const [embedMode, setEmbedMode] = useState<'fullPage' | 'inline'>('inline');
+  const [embedMode, setEmbedMode] = useState<'fill' | 'grow'>('fill');
   const [hostedPageEnabled, setHostedPageEnabled] = useState(true);
 
   const activeRelease = useQuery(api.quizzes.queries.getActiveReleaseInfo, { quizId });
@@ -73,20 +73,20 @@ export default function PublishDialog({
     if (!slug) return '';
 
     // Map UI mode to embed loader mode
-    const embedLoaderMode = embedMode === 'fullPage' ? 'fill' : 'inline';
+    const embedLoaderMode = embedMode === 'fill' ? 'fill' : 'inline';
 
     // CDN URL with content hash for cache-busting
     const cdnBase = import.meta.env?.VITE_EMBED_CDN_URL || 'https://cdn.tryaery.com';
     const scriptUrl = `${cdnBase}/embed/v1-${embedManifest.hash}.js`;
 
-    // Default initial height for inline mode (avoids CLS before auto-height)
-    const defaultHeight = 600;
+    // Default initial height for grow mode (avoids CLS before auto-height)
+    const defaultHeight = 950;
 
     const containerAttrs =
       embedLoaderMode === 'inline'
         ? `data-aery-slug="${slug}"\n  data-aery-mode="${embedLoaderMode}"\n  data-aery-height="${defaultHeight}"
         `
-        : // Full page: container owns height via viewport units
+        : // Fill: container owns height via viewport units
           `data-aery-slug="${slug}"\n  data-aery-mode="${embedLoaderMode}"\n  style="height:100vh"`;
 
     return `<div
@@ -240,28 +240,32 @@ export default function PublishDialog({
                   <RadioGroup
                     value={embedMode}
                     onValueChange={value => {
-                      if (value === 'fullPage' || value === 'inline') {
-                        setEmbedMode(value);
+                      if (value === 'fill' || value === 'grow') {
+                        setEmbedMode(value as 'fill' | 'grow');
                       }
                     }}
                     className="flex justify-between w-full mt-2"
                   >
-                    <FieldLabel htmlFor="inline-embed">
+                    <FieldLabel htmlFor="fill-embed">
                       <Field orientation="horizontal">
                         <FieldContent>
-                          <FieldTitle className="font-semibold">Inline</FieldTitle>
-                          <FieldDescription>Fits within your content</FieldDescription>
+                          <FieldTitle className="font-semibold">Fill</FieldTitle>
+                          <FieldDescription>
+                            Fill the parent container and scroll once too large
+                          </FieldDescription>
                         </FieldContent>
-                        <RadioGroupItem value="inline" id="inline-embed" />
+                        <RadioGroupItem value="fill" id="fill-embed" />
                       </Field>
                     </FieldLabel>
-                    <FieldLabel htmlFor="fullPage-embed">
+                    <FieldLabel htmlFor="grow-embed">
                       <Field orientation="horizontal">
                         <FieldContent>
-                          <FieldTitle className="font-semibold">Full Page</FieldTitle>
-                          <FieldDescription>Takes up entire screen</FieldDescription>
+                          <FieldTitle className="font-semibold">Grow</FieldTitle>
+                          <FieldDescription>
+                            Component expands the parent container to fit its content
+                          </FieldDescription>
                         </FieldContent>
-                        <RadioGroupItem value="fullPage" id="fullPage-embed" />
+                        <RadioGroupItem value="grow" id="grow-embed" />
                       </Field>
                     </FieldLabel>
                   </RadioGroup>
