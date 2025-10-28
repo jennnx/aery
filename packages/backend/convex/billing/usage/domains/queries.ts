@@ -160,10 +160,7 @@ export const getMagicEditUsageStatus = zQuery({
     const _me = await requireAuth(ctx);
 
     // Current plan usage and limits
-    const planUsage: PlanUsage = await ctx.runQuery(
-      api.billing.usage.queries.getPlanUsage,
-      {}
-    );
+    const planUsage: PlanUsage = await ctx.runQuery(api.billing.usage.queries.getPlanUsage, {});
 
     // Determine credits required
     const creditsRequired = kind === 'page' ? 1 : 0;

@@ -166,7 +166,8 @@ export const generateFieldEditSuggestion = zAction({
             } = {
               id: 'id' in item && typeof item.id === 'string' ? item.id : undefined,
               prompt: 'prompt' in item && typeof item.prompt === 'string' ? item.prompt : undefined,
-              hintText: 'hintText' in item && typeof item.hintText === 'string' ? item.hintText : undefined,
+              hintText:
+                'hintText' in item && typeof item.hintText === 'string' ? item.hintText : undefined,
             };
 
             // Handle options array if present
@@ -319,11 +320,7 @@ const generatePageEditPlan_ = zAction({
 
     const pageContextBlock =
       args.target.kind === 'question'
-        ? await buildQuestionPageContextFromDraft(
-            ctx,
-            args.quizId,
-            args.target.questionId
-          )
+        ? await buildQuestionPageContextFromDraft(ctx, args.quizId, args.target.questionId)
         : await buildWelcomePageContextFromDraft(ctx, args.quizId);
 
     const system = selectPageEditSystem(args.target.kind);

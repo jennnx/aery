@@ -2,7 +2,7 @@ import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
 import type { InferUITool, UIMessage, UIMessagePart, UITools } from 'ai';
-import { CheckCircle2, LoaderCircleIcon } from 'lucide-react';
+import { CheckCircle2, LoaderCircleIcon, Wand2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
   type confirmIdeateQuizTool,
@@ -61,7 +61,11 @@ export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
                 <LoaderCircleIcon className="size-4 animate-spin" />
               </div>
             ) : (
-              'Start Ideation'
+              <div className="flex items-center gap-2">
+                <span>Start Ideation</span>
+                <Wand2 className="size-4" />
+                <span>15</span>
+              </div>
             )}
           </Button>
         </div>

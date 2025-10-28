@@ -2,7 +2,7 @@ export function calculateAverageLeadScore(
   scores: Array<number | string | null | undefined>
 ): number | string {
   if (scores.length === 0) {
-    return 0;
+    return '-';
   }
 
   const numericScores: number[] = [];

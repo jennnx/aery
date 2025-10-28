@@ -1,5 +1,5 @@
 import { ideationOutputSchema } from '@aery/ai';
-import { generateObject } from 'ai';
+import { generateObject, generateText } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { api, internal } from '../_generated/api';

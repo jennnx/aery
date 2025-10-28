@@ -8,16 +8,13 @@ export const ideationOutputSchema = z.object({
   ideaName: z.string(),
   ideaOneLiner: z.string(),
   ideaFullDescription: z.string(),
-  ideaSupportingStat: z.object({
-    text: z.string(),
-    source: z.string(),
-  }),
+  ideaSupportingStat: z.string(),
   ideaSlot: z.enum(['best', 'runner_up', 'creative']),
 });
 
 export const confirmIdeateQuizTool = tool({
   description:
-    'Calling this tool will display a confirmation button to the user with the text `Start Brainstorming`. Provide a short message that will be rendered above the CTA, as well as details learned from your current conversation. Once the button is clicked, our AI will generate three concrete quiz ideas and return them as quiz outputs. It will take about one minute, and the user should stay on this page while it finishes loading.',
+    'Only call this tool when the user does NOT have an idea on the kind of quiz they wish to make. Calling this tool will display a confirmation button to the user with the text `Start Brainstorming`. Provide a short message that will be rendered above the CTA, as well as details learned from your current conversation. Once the button is clicked, our AI will generate three concrete quiz ideas and return them as quiz outputs. It will take about one minute, and the user should stay on this page while it finishes loading.',
   inputSchema: z.object({
     shortMessage: z
       .string()

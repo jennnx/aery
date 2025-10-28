@@ -157,10 +157,7 @@ export const beginQuizCreation = mutation({
           ideaName: v.string(),
           ideaOneLiner: v.string(),
           ideaFullDescription: v.string(),
-          ideaSupportingStat: v.object({
-            text: v.string(),
-            source: v.string(),
-          }),
+          ideaSupportingStat: v.string(),
           ideaSlot: v.union(v.literal('best'), v.literal('runner_up'), v.literal('creative')),
           userRequests: v.optional(v.string()),
         }),

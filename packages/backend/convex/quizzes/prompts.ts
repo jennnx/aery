@@ -225,7 +225,7 @@ export const buildNoIdeaPrompt = ({
   ideaName?: string;
   ideaOneLiner?: string;
   ideaFullDescription?: string;
-  ideaSupportingStat?: { text: string; source: string };
+  ideaSupportingStat?: string;
   userRequests?: string;
 }) => `
 <context>
@@ -234,7 +234,7 @@ Selected AI-Generated Idea:
 - Quiz Concept: ${ideaName || 'N/A'}
 - One-liner: ${ideaOneLiner || 'N/A'}
 - Full Description: ${ideaFullDescription || 'N/A'}
-- Supporting Stat: ${ideaSupportingStat?.text || 'N/A'} (source: ${ideaSupportingStat?.source || 'N/A'})
+- Supporting Stat: ${ideaSupportingStat || 'N/A'}
 - User Requests: ${userRequests || 'None'}
 </context>
 

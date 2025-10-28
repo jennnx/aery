@@ -29,7 +29,7 @@ type IdeaDetailDialogProps = {
 
 /**
  * Dialog that displays the full details of a quiz idea, including
- * the full description and supporting statistics with sources.
+ * the full description and supporting statistics.
  */
 export function IdeaDetailDialog({ idea, disabled, onCreate }: IdeaDetailDialogProps) {
   return (
@@ -98,19 +98,8 @@ export function IdeaDetailDialog({ idea, disabled, onCreate }: IdeaDetailDialogP
               </div>
               <div className="flex-1 space-y-2">
                 <div className="text-foreground text-sm leading-snug font-medium">
-                  {idea.ideaSupportingStat.text}
+                  {idea.ideaSupportingStat}
                 </div>
-                {idea.ideaSupportingStat.source && (
-                  <a
-                    href={idea.ideaSupportingStat.source}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs transition-colors"
-                  >
-                    View source
-                    <ArrowRight className="h-3 w-3" />
-                  </a>
-                )}
               </div>
             </div>
           </div>

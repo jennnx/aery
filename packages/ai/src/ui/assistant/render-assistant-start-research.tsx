@@ -3,6 +3,7 @@ import { Alert } from '@aery/ui/components/alert';
 import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
 import type { InferUITool, UIMessage, UIMessagePart, UITools } from 'ai';
+import { Wand2 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { isStartResearchPart, type startResearchTool } from '../../tools/profile/start-research';
@@ -58,7 +59,13 @@ function StartResearchButton({
 
   return (
     <div className="mt-2 ml-11 flex items-center gap-3">
-      <Button onClick={handleClick}>Start Research</Button>
+      <Button onClick={handleClick}>
+        <div className="flex items-center gap-2">
+          <span>Start Research</span>
+          <Wand2 className="size-4" />
+          <span>15</span>
+        </div>
+      </Button>
     </div>
   );
 }

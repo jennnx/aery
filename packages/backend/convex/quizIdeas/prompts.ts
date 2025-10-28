@@ -152,7 +152,7 @@ Return an array of three ideas, each with the following fields:
 - ideaName: A concise name for the quiz idea
 - ideaOneLiner: A one-sentence description of the quiz
 - ideaFullDescription: A detailed explanation of how the quiz works and why it's effective
-- ideaSupportingStat: An object with 'text' (a relevant statistic) and 'source' (where it came from)
+- ideaSupportingStat: A relevant statistic or supporting claim (string)
 - ideaSlot: Either 'best' (top choice), 'runner_up', or 'creative' (out-of-the-box idea)
 </output_format>
 

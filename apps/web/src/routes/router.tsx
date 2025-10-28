@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import App from '@/app';
 import AppLayout from '@/components/app-layout';
 import type { BreadcrumbHandle } from '@/lib/breadcrumbs';
+import AppErrorBoundary from '@/pages/app-error-boundary';
 import CallbackPage from '@/pages/callback';
 import FeedbackPage from '@/pages/feedback';
 import Home from '@/pages/home';
@@ -9,6 +10,7 @@ import LeadDetail from '@/pages/lead-detail';
 import LeadResult from '@/pages/lead-result';
 import Leads from '@/pages/leads';
 import NewQuizPage from '@/pages/new-quiz';
+import NotFoundPage from '@/pages/not-found';
 import OnboardingPage from '@/pages/onboarding';
 import OnboardingLoadingPage from '@/pages/onboarding-loading';
 import PricingPage from '@/pages/pricing';
@@ -34,6 +36,7 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <App />,
+    errorElement: <AppErrorBoundary />,
     children: [
       {
         element: <AuthGate />,
@@ -183,6 +186,11 @@ const router = createBrowserRouter([
             ],
           },
         ],
+      },
+      // Catch-all 404 route
+      {
+        path: '*',
+        element: <NotFoundPage />,
       },
       // DEV-only routes - bypass all auth/onboarding requirements
       {
