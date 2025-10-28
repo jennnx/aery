@@ -1,6 +1,7 @@
 import { QuizDraftPayloadSchema } from '@aery/types';
 import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
+import stringify from 'fast-json-stable-stringify';
 import { z } from 'zod';
 import { query } from '../_generated/server';
 import { countAllTimeImpressionsForQuiz } from '../analytics/impressions';
@@ -111,6 +112,83 @@ export const getQuizMeta = zQuery({
       activeReleaseId: quiz.activeReleaseId,
       businessProfileId: quiz.businessProfileId,
     } as const;
+  },
+});
+
+// Fetch active release details for publish dialog
+export const getActiveReleaseInfo = zQuery({
+  args: { quizId: zid('quizzes') },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
+    if (!quiz || !quiz.activeReleaseId) return null;
+
+    const release = await ctx.db.get(quiz.activeReleaseId);
+    if (!release) return null;
+
+    return {
+      releaseId: release._id,
+      version: release.version,
+      publishedAt: release.publishedAt,
+    };
+  },
+});
+
+// Fetch the most recent release (not necessarily active) for publish dialog
+export const getLatestRelease = zQuery({
+  args: { quizId: zid('quizzes') },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
+    if (!quiz) return null;
+
+    const release = await ctx.db
+      .query('quizReleases')
+      .withIndex('by_quiz_version', q => q.eq('quizId', args.quizId))
+      .order('desc')
+      .first();
+
+    if (!release) return null;
+
+    return {
+      releaseId: release._id,
+      version: release.version,
+      publishedAt: release.publishedAt,
+    };
+  },
+});
+
+// Check if draft has unpublished changes compared to latest release
+export const hasUnpublishedChanges = zQuery({
+  args: { quizId: zid('quizzes') },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
+    if (!quiz) return false;
+
+    // Get the draft
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    if (!draft) return false;
+
+    // Get the latest release
+    const latestRelease = await ctx.db
+      .query('quizReleases')
+      .withIndex('by_quiz_version', q => q.eq('quizId', args.quizId))
+      .order('desc')
+      .first();
+
+    // If no releases exist, there are unpublished changes
+    if (!latestRelease) return true;
+
+    // Compare canonical JSON (same logic as publishDraft mutation)
+    const draftCanonical = stringify(draft.payload);
+    const releaseCanonical = stringify(latestRelease.payload);
+
+    return draftCanonical !== releaseCanonical;
   },
 });
 

@@ -52,6 +52,8 @@ export default function QuizEditorPage() {
   const retryQuizGenerationMutation = useMutation(api.quizzes.mutations.retryQuizGeneration);
 
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
+  const latestRelease = useQuery(api.quizzes.queries.getLatestRelease, { quizId });
+  const hasChanges = useQuery(api.quizzes.queries.hasUnpublishedChanges, { quizId });
 
   const [submitting, setSubmitting] = useState(false);
   const [retrying, setRetrying] = useState(false);
@@ -120,7 +122,8 @@ export default function QuizEditorPage() {
     lastState.current = state;
   }, [creation]);
 
-  const onPublish = useCallback(async () => {
+  // Handler for "Publish current changes" button - always publishes new version
+  const onPublishChanges = useCallback(async () => {
     setSubmitting(true);
     try {
       const saved = await forceSave();
@@ -143,20 +146,7 @@ export default function QuizEditorPage() {
             break;
           }
           case 'NO_CHANGES': {
-            // No changes since last release, but we still want to activate it
-            if (res.latestReleaseId) {
-              const activateRes = await activateReleaseMutation({
-                quizId,
-                releaseId: res.latestReleaseId,
-              });
-              if (activateRes.ok) {
-                toast.success('Quiz turned on');
-              } else {
-                toast.error(activateRes.message ?? activateRes.code ?? 'Failed to activate');
-              }
-            } else {
-              toast.info('No changes since last release');
-            }
+            toast.info('No changes since last release');
             break;
           }
           case 'STALE_DRAFT':
@@ -172,7 +162,60 @@ export default function QuizEditorPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [forceSave, publishDraftMutation, quizId, activateReleaseMutation]);
+  }, [forceSave, publishDraftMutation, quizId]);
+
+  // Handler for toggle switch turning ON - never publishes, only activates
+  const onToggleOn = useCallback(async () => {
+    setSubmitting(true);
+    try {
+      // If no releases exist, create v1
+      if (!latestRelease) {
+        const saved = await forceSave();
+        if (!saved.success) {
+          toast.error("Couldn't save your changes");
+          return;
+        }
+        const res = await publishDraftMutation({
+          quizId,
+          expectedUpdatedAt: saved.updatedAt,
+        });
+
+        if (res.ok) {
+          toast.success(`Published v${res.version} and turned quiz on`);
+        } else {
+          switch (res.code) {
+            case 'VALIDATION_ERROR': {
+              const errs = res.errors ?? ['Unknown validation error'];
+              toast.error(errs[0] ?? 'There were errors validating your quiz');
+              break;
+            }
+            case 'STALE_DRAFT':
+              toast.warning('Draft is stale—reload to continue');
+              break;
+            default:
+              toast.error(res.message ?? res.code ?? 'Publish failed');
+              break;
+          }
+        }
+      } else {
+        // Releases exist - activate the latest one (never publish)
+        const res = await activateReleaseMutation({
+          quizId,
+          releaseId: latestRelease.releaseId,
+        });
+
+        if (res.ok) {
+          toast.success('Quiz is now live');
+        } else {
+          toast.error(res.message ?? res.code ?? 'Failed to activate');
+        }
+      }
+    } catch {
+      toast.error('Failed to turn quiz on');
+    } finally {
+      setSubmitting(false);
+    }
+  }, [latestRelease, forceSave, publishDraftMutation, quizId, activateReleaseMutation]);
 
   const onDeactivate = useCallback(async () => {
     setSubmitting(true);
@@ -232,10 +275,14 @@ export default function QuizEditorPage() {
       <PublishDialog
         open={publishOpen}
         onOpenChange={setPublishOpen}
+        quizId={quizId}
         slug={quizMeta?.slug ?? null}
         isActive={(quizMeta?.activeReleaseId ?? null) !== null}
         isSubmitting={submitting}
-        onPublish={onPublish}
+        hasUnpublishedChanges={hasChanges ?? false}
+        hasAnyRelease={latestRelease !== null}
+        onPublishChanges={onPublishChanges}
+        onToggleOn={onToggleOn}
         onDeactivate={onDeactivate}
       />
     </div>

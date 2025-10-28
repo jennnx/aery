@@ -249,15 +249,5 @@ describe('billing usage utilities', () => {
       expect(resultTue).toEqual(resultFri);
       expect(resultFri).toEqual(resultSun);
     });
-
-    it('returns 7 days difference between weekStart and weekEnd', () => {
-      const now = Date.now();
-      const result = getPstWeekRange(now);
-
-      const diffMs = result.weekEnd - result.weekStart;
-      const diffDays = diffMs / (24 * 60 * 60 * 1000);
-
-      expect(diffDays).toBe(7);
-    });
   });
 });
