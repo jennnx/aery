@@ -45,3 +45,6 @@ npm-debug.log*
 *.tsbuildinfo
 
 research_packs
+
+# HubSpot config file
+hubspot.config.yml

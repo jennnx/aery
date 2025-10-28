@@ -16,6 +16,7 @@ import { Separator } from '@aery/ui/components/separator';
 import { toast } from '@aery/ui/components/sonner';
 import { Switch } from '@aery/ui/components/switch';
 import { useQuery } from 'convex/react';
+import embedManifest from 'embed/manifest.json';
 import { CheckCircle, Copy, Globe } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
@@ -68,14 +69,35 @@ export default function PublishDialog({
     }
   }, [runtimeUrl]);
 
+  const embedCode = useMemo(() => {
+    if (!slug) return '';
+
+    // Map UI mode to embed loader mode
+    const embedLoaderMode = embedMode === 'fullPage' ? 'fill' : 'inline';
+
+    // CDN URL with content hash for cache-busting
+    const cdnBase = import.meta.env?.VITE_EMBED_CDN_URL || 'https://cdn.tryaery.com';
+    const scriptUrl = `${cdnBase}/embed/v1-${embedManifest.hash}.js`;
+
+    // Default height for inline mode
+    const defaultHeight = 600;
+
+    return `<div
+  class="aery-embed"
+  data-aery-slug="${slug}"
+  data-aery-mode="${embedLoaderMode}"${embedLoaderMode === 'inline' ? `\n  data-aery-height="${defaultHeight}"` : ''}
+></div>
+<script async src="${scriptUrl}"></script>`;
+  }, [slug, embedMode]);
+
   const handleCopyEmbedCode = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText('Embed code will be available soon');
+      await navigator.clipboard.writeText(embedCode);
       toast.success('Copied to clipboard');
     } catch {
       toast.error('Failed to copy');
     }
-  }, []);
+  }, [embedCode]);
 
   const handleAvailabilityToggle = useCallback(
     async (checked: boolean) => {
@@ -242,8 +264,8 @@ export default function PublishDialog({
                 <div className="space-y-2">
                   <Label className="text-xs">Embed code</Label>
                   <div className="relative">
-                    <div className="rounded-md bg-muted p-3 text-xs font-mono text-muted-foreground">
-                      Embed code will be available soon
+                    <div className="rounded-md bg-muted p-3 text-xs font-mono text-muted-foreground whitespace-pre-wrap break-all">
+                      {embedCode || 'Quiz must have a slug to generate embed code'}
                     </div>
                     <Button
                       variant="secondary"
@@ -252,6 +274,7 @@ export default function PublishDialog({
                       className="absolute top-2 right-2"
                       aria-label="Copy embed code"
                       title="Copy embed code"
+                      disabled={!embedCode || !isActive}
                     >
                       <Copy className="h-3 w-3" />
                     </Button>

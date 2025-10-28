@@ -46,6 +46,9 @@ jobs:
       - name: Lint
         run: pnpm exec biome ci
 
+      - name: Build embed (pre-check)
+        run: pnpm --filter embed build
+
       - name: Type check
         run: pnpm types
 

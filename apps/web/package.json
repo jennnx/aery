@@ -19,6 +19,7 @@
     "@aery/quiz-ui": "workspace:*",
     "@aery/types": "workspace:*",
     "@aery/ui": "workspace:*",
+    "embed": "workspace:*",
     "@ai-sdk/react": "^2.0.46",
     "@convex-dev/agent": "^0.2.10",
     "@convex-dev/workos": "^0.0.1",

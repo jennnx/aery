@@ -11,4 +11,5 @@ export default defineConfig({
   clean: true,
   outDir: './dist',
   globalName: 'AeryEmbed',
+  onSuccess: 'node scripts/generate-manifest.mjs',
 });

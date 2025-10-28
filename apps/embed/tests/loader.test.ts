@@ -141,7 +141,7 @@ describe('Aery Embed Loader', () => {
 
     const iframe = container.querySelector('iframe');
     expect(iframe).not.toBeNull();
-    expect(iframe?.src).toBe(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}demo`);
+    expect(iframe?.src).toContain(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}demo`);
     expect(iframe?.style.width).toBe('80%');
     expect(iframe?.style.height).toBe('640px');
     expect(iframe?.getAttribute('sandbox')).toBe(
@@ -182,10 +182,13 @@ describe('Aery Embed Loader', () => {
 
     window.AeryEmbed?.mount?.({ el: container, slug: 'demo' });
 
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('Embeds require HTTPS'),
-      expect.stringContaining('http://example.com')
-    );
+    expect(warn).toHaveBeenCalled();
+    const warnCall = warn.mock.calls[0];
+    expect(warnCall).toBeDefined();
+    if (warnCall) {
+      expect(warnCall[0]).toContain('Embeds require HTTPS');
+      expect(warnCall.join(' ')).toContain('http://example.com');
+    }
     expect(container.querySelector('iframe')).toBeNull();
   });
 
@@ -219,7 +222,7 @@ describe('Aery Embed Loader', () => {
 
     const iframe = container.querySelector('iframe');
     expect(iframe).not.toBeNull();
-    expect(iframe?.src).toBe(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}auto-slug`);
+    expect(iframe?.src).toContain(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}auto-slug`);
   });
 
   function simulateIframeMessage(iframe: HTMLIFrameElement, data: Record<string, unknown>): void {

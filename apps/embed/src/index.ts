@@ -56,9 +56,22 @@ function ensurePx(value: string | null | undefined): string {
 }
 
 function isSecureHost(): boolean {
+  // Primary, tamper-resistant platform signal
+  if (typeof window.isSecureContext === 'boolean' && window.isSecureContext) return true;
+
+  // Fallbacks
   const { protocol, hostname } = window.location;
   if (protocol === 'https:') return true;
-  return hostname === 'localhost' || hostname === '127.0.0.1';
+  if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1') return true;
+
+  // As a last resort, probe top (may throw on cross-origin)
+  try {
+    if (window.top?.location?.protocol === 'https:') return true;
+  } catch {
+    /* ignore */
+  }
+
+  return false;
 }
 
 function isDomainAllowed(slug: string): boolean {
@@ -84,7 +97,18 @@ function cleanupInstance(container: HTMLElement): void {
 }
 
 function createIframeSrc(slug: string): string {
-  return `${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}${encodeURIComponent(slug)}`;
+  // Try to capture the embedding page's origin for server-side validation
+  let parentOrigin = '';
+  try {
+    parentOrigin = window.top?.location?.origin || window.location.origin || '';
+  } catch {
+    // Cross-origin/top not readable; fall back to referrer
+    parentOrigin = document.referrer ? new URL(document.referrer).origin : '';
+  }
+
+  const url = new URL(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}${encodeURIComponent(slug)}`);
+  if (parentOrigin) url.searchParams.set('parent', parentOrigin);
+  return url.toString();
 }
 
 function dispatchCustomEvent(container: HTMLElement, eventName: string, detail: unknown): void {
@@ -204,8 +228,21 @@ function mount(options: MountOptions): void {
 
   if (!isSecureHost()) {
     console.warn(
-      '[AeryEmbed] Embeds require HTTPS. Skipping initialization on insecure origin:',
-      window.location.href
+      '[AeryEmbed] Embeds require HTTPS. Skipping initialization.',
+      'secureContext=',
+      window.isSecureContext,
+      'self=',
+      window.location.href,
+      'top=',
+      (() => {
+        try {
+          return window.top?.location?.href;
+        } catch {
+          return '(unreadable)';
+        }
+      })(),
+      'referrer=',
+      document.referrer || '(none)'
     );
     return;
   }
