@@ -27,6 +27,12 @@ export const LeadProcessingOutputSchema = z.object({
 });
 
 /**
+ * Exported type for Lead PII data.
+ * Single source of truth - DO NOT manually redefine.
+ */
+export type LeadPii = z.infer<typeof LeadProcessingOutputSchema>['pii'];
+
+/**
  * Schema for preview results that combines personalized result content with lead scoring.
  * Used in preview flow to return both result markdown and lead data in a single AI call.
  */

@@ -91,16 +91,7 @@ export const getQuizSummary = query({
 // Fetch quiz meta by id for editor (slug, title, activeReleaseId)
 export const getQuizMeta = zQuery({
   args: { quizId: zid('quizzes') },
-  returns: z.union([
-    z.object({
-      title: z.string(),
-      purpose: z.string(),
-      slug: z.string(),
-      activeReleaseId: z.union([zid('quizReleases'), z.null()]),
-      businessProfileId: zid('businessProfiles'),
-    }),
-    z.null(),
-  ]),
+
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
@@ -111,6 +102,7 @@ export const getQuizMeta = zQuery({
       slug: quiz.slug,
       activeReleaseId: quiz.activeReleaseId,
       businessProfileId: quiz.businessProfileId,
+      sync: quiz.sync,
     } as const;
   },
 });

@@ -29,6 +29,13 @@ import type * as businessProfiles_mutations from "../businessProfiles/mutations.
 import type * as businessProfiles_prompts from "../businessProfiles/prompts.js";
 import type * as businessProfiles_queries from "../businessProfiles/queries.js";
 import type * as businessProfiles_utils from "../businessProfiles/utils.js";
+import type * as crm_actions from "../crm/actions.js";
+import type * as crm_hubspot_api from "../crm/hubspot/api.js";
+import type * as crm_hubspot_mutations from "../crm/hubspot/mutations.js";
+import type * as crm_hubspot_queries from "../crm/hubspot/queries.js";
+import type * as crm_hubspot_utils from "../crm/hubspot/utils.js";
+import type * as crm_queries from "../crm/queries.js";
+import type * as crm_utils from "../crm/utils.js";
 import type * as feedback from "../feedback.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
@@ -154,6 +161,13 @@ declare const fullApi: ApiFromModules<{
   "businessProfiles/prompts": typeof businessProfiles_prompts;
   "businessProfiles/queries": typeof businessProfiles_queries;
   "businessProfiles/utils": typeof businessProfiles_utils;
+  "crm/actions": typeof crm_actions;
+  "crm/hubspot/api": typeof crm_hubspot_api;
+  "crm/hubspot/mutations": typeof crm_hubspot_mutations;
+  "crm/hubspot/queries": typeof crm_hubspot_queries;
+  "crm/hubspot/utils": typeof crm_hubspot_utils;
+  "crm/queries": typeof crm_queries;
+  "crm/utils": typeof crm_utils;
   feedback: typeof feedback;
   files: typeof files;
   http: typeof http;

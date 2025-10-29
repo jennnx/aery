@@ -104,7 +104,7 @@ export default function SettingsIntegrationsPage() {
               <ItemContent>
                 <ItemTitle>HubSpot</ItemTitle>
               </ItemContent>
-              {hubspotConnection !== undefined ? (
+              {connections !== undefined ? (
                 <ItemActions>
                   {hubspotConnection ? (
                     <Badge variant="secondary" className="gap-1.5 h-8">

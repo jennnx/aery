@@ -147,7 +147,7 @@ export const _internalSaveLeadData = zInternalMutation({
       throw new Error('Quiz not found');
     }
 
-    await ctx.db.insert('leads', {
+    const leadId = await ctx.db.insert('leads', {
       quizId: submission.quizId,
       businessProfileId: quiz.businessProfileId,
       releaseId: submission.releaseId,
@@ -156,6 +156,10 @@ export const _internalSaveLeadData = zInternalMutation({
       leadScore: leadData.leadScore,
       notes: leadData.notes ?? '',
     });
+
+    ctx.scheduler.runAfter(0, internal.crm.actions._internalSyncLead, { leadId });
+
+    return leadId;
   },
 });
 

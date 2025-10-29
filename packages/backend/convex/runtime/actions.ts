@@ -281,7 +281,6 @@ export const _internalGenerateLead = zInternalAction({
       model: ai.defaultModel(),
       temperature: 0.2,
       schema: LeadProcessingOutputSchema,
-      maxRetries: 5, // generous, since MDX can be tricky to generate
       messages: [
         {
           role: 'user',

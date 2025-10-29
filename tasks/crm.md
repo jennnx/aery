@@ -10,11 +10,9 @@
 
 ### Setup
 - [ ] Register HubSpot app and obtain OAuth creds
-- [ ] Create HubSpot custom properties: `aery_lead_score_num`, `aery_lead_score_label`, `aery_last_quiz_title`, `aery_last_submission_id`, `aery_utm_source`, `aery_utm_medium`, `aery_utm_campaign`, `aery_utm_content`, `aery_utm_term`
 
 ### Backend (Convex)
-- [ ] Add `integrations` table for HubSpot connections + settings (per Business Profile)
-- [ ] Add per-lead `hubspotSync` envelope (or `leadSyncStates` table) to track sync status
+- [ ] Add per-lead `hubspotSync` envelope to track sync status
 - [ ] Implement utils: `domainFrom`, `isFreemail`, `hasBusinessEmail`
 - [ ] Implement HubSpot contact upsert (dedupe by email); apply merge policy and `aery_*` fields
 - [ ] Implement Company upsert by domain (+ derive `website`); associate Contact ↔ Company
@@ -25,7 +23,6 @@
 
 ### Frontend/Admin
 - [ ] Add HubSpot connect UI (OAuth) per Business Profile; show portal and scopes
-- [ ] Add toggles: Create Company (default ON), Skip freemail (default ON)
 
 ### QA & Validation
 - [ ] Verify Contact-only flows (no email → no sync; freemail/no companyName → Contact only)
@@ -103,12 +100,7 @@ Why: near-zero orphan Companies; 90% correctness with simple rules.
 
 - Omit entirely in V1 (no capture, no mapping, no mentions).
 
-### 6) Settings (Aery → HubSpot UI)
-
-- Toggle: Create Company (when business email + company name) — default ON.
-- Toggle: Skip freemail domains — default ON (hard-required by rule anyway).
-
-### 7) Real-time only
+### 6) Real-time only
 
 - Sync on lead insert. No backfill in V1.
 
@@ -160,9 +152,9 @@ export function hasBusinessEmail(email?: string | null): boolean {
 
 ## Architecture & Flow (V1)
 
-- Connection storage (per Business Profile): HubSpot OAuth tokens + settings.
-- Lead insert hook: after `leads` row is created, schedule `_internalSyncLeadToHubspot(leadId)`.
-- `_internalSyncLeadToHubspot`:
+- Connection storage: Uses existing `oauthProviders` table (per Business Profile) to store HubSpot OAuth tokens.
+- Lead insert hook: after `leads` row is created, schedule `_internalSyncLead(leadId)`.
+- `_internalSyncLead`:
   1) Load `lead`, `quiz`, `submission`, and session attribution (UTM, referrer, embedHost).
   2) Decide Company rule via `hasBusinessEmail` + `companyName`.
   3) Upsert Contact (dedupe by email when present); populate core + `aery_*` fields.
@@ -174,32 +166,29 @@ Real-time only; retries/backoff for transient failures; idempotency using `aery_
 
 ---
 
-## Minimal Data Structures to Add
+## Data Structures
 
-- Per-lead sync envelope (extend `leads` or create a separate `leadSyncStates` table):
+- Per-lead sync envelope (already in `leads` schema under `sync.hubspot`):
   ```ts
-  hubspotSync?: {
-    status: 'pending' | 'ok' | 'error';
-    contactId?: string;
-    companyId?: string;
-    lastSyncAt?: number;
-    lastError?: string;
+  sync?: {
+    hubspot?: {
+      status: 'pending' | 'ok' | 'error';
+      contactId?: string;
+      companyId?: string | null;
+      lastSyncAt?: number;
+      lastError?: string;
+    };
   };
   ```
-- Per-profile connection (new `integrations` table):
-  ```ts
-  { businessProfileId, provider: 'hubspot', portalId, accessToken, refreshToken, expiresAt,
-    scopes, createdByUserId, settings: { createCompanyOnBusinessEmail: boolean, skipFreemail: boolean } }
-  ```
+- Per-profile connection: Uses existing `oauthProviders` table to store encrypted OAuth tokens.
 
 ---
 
 ## Implementation Plan
 
 ### Backend (Convex)
-- Add `integrations` table for HubSpot connections + settings.
-- Add `hubspotSync` envelope to `leads` (or a separate `leadSyncStates` table) to track per-lead sync state.
-- Create `integrations/hubspot` module:
+- Use existing `oauthProviders` table for OAuth token storage.
+- Create `crm/hubspot` module:
   - Actions: contact upsert, company upsert (by domain), associations, note create, robust merge policy.
   - Utilities: mapping builders; dedupe search; property update rules; idempotency check using `aery_last_submission_id`.
 - Wire sync trigger after lead insertion in `runtime/mutations.ts` (real-time only).
@@ -208,7 +197,6 @@ Real-time only; retries/backoff for transient failures; idempotency using `aery_
 ### Frontend/Admin
 - Settings UI per Business Profile:
   - Connect HubSpot (OAuth), display portal and scopes.
-  - Toggles: Create Company (default ON), Skip freemail (default ON).
 
 ### Testing
 - Unit-test utils and mapping functions.

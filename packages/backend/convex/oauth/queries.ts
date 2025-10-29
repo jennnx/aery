@@ -1,14 +1,16 @@
-import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
 import { decrypt } from '../lib/encrypt';
 import type { Id } from '../types';
+import { makeWorkOSUserId } from '../users/ids';
+import { ensureBusinessProfileOwnedBy } from '../users/ownership';
 import { requireOwnerOrAdminForBusinessProfile } from '../users/permissions';
 import { zQuery } from '../utils/zod';
 
 // OAuth provider validator - single source of truth
-export const OAuthProviderValidator = v.union(v.literal('hubspot'));
-export type IntegrationOAuthProviders = 'hubspot';
+export const OAuthProviderSchema = z.enum(['hubspot']);
+export type IntegrationOAuthProviders = z.infer<typeof OAuthProviderSchema>;
 
 /**
  * Helper to decrypt a token stored in "encrypted:iv" format.
@@ -50,15 +52,25 @@ export const getOAuthConnectionsForProfile = zQuery({
  * Helper for mutations that need raw encrypted data (e.g., to check existence and get _id for patching).
  * Does NOT decrypt tokens - use getTokensForProviderDecrypted() if you need decrypted tokens.
  *
- * Note: This function performs its own auth check via requireOwnerOrAdminForBusinessProfile.
+ * Note: This function performs its own authorization check.
+ * - When ownerWorkosUserId is provided (internal/scheduled contexts), it verifies
+ *   ownership via ensureBusinessProfileOwnedBy without relying on auth.
+ * - Otherwise, it requires an authenticated caller with access via
+ *   requireOwnerOrAdminForBusinessProfile.
  */
 export async function getTokensForProvider(
   ctx: QueryCtx | MutationCtx,
   businessProfileId: Id<'businessProfiles'>,
-  providerId: IntegrationOAuthProviders
+  providerId: IntegrationOAuthProviders,
+  ownerWorkosUserId?: string
 ) {
   // Permission check
-  await requireOwnerOrAdminForBusinessProfile(ctx, businessProfileId);
+  if (ownerWorkosUserId) {
+    // For internal/scheduled contexts: verify ownership explicitly without auth context
+    await ensureBusinessProfileOwnedBy(ctx, businessProfileId, makeWorkOSUserId(ownerWorkosUserId));
+  } else {
+    await requireOwnerOrAdminForBusinessProfile(ctx, businessProfileId);
+  }
 
   const tokens = await ctx.db
     .query('oauthProviders')
@@ -74,20 +86,26 @@ export async function getTokensForProvider(
  * Gets OAuth tokens for a specific provider and returns them DECRYPTED.
  * Use this when you need to actually use the tokens (e.g., making API calls).
  */
-export async function getTokensForProviderDecrypted(
-  ctx: QueryCtx | MutationCtx,
-  businessProfileId: Id<'businessProfiles'>,
-  providerId: IntegrationOAuthProviders
-) {
-  const row = await getTokensForProvider(ctx, businessProfileId, providerId);
+export const getTokensForProviderDecrypted = zQuery({
+  args: {
+    businessProfileId: zid('businessProfiles'),
+    providerId: OAuthProviderSchema,
+    // Optional explicit owner id for internal/scheduled contexts where auth is absent
+    ownerWorkosUserId: z.string().optional(),
+  },
+  handler: async (ctx, { businessProfileId, providerId, ownerWorkosUserId }) => {
+    const row = await getTokensForProvider(ctx, businessProfileId, providerId, ownerWorkosUserId);
 
-  if (!row) {
-    return null;
-  }
+    if (!row) {
+      return null;
+    }
 
-  return {
-    ...row,
-    accessToken: await decryptToken(row.encryptedAccessToken),
-    refreshToken: row.encryptedRefreshToken ? await decryptToken(row.encryptedRefreshToken) : null,
-  };
-}
+    return {
+      ...row,
+      accessToken: await decryptToken(row.encryptedAccessToken),
+      refreshToken: row.encryptedRefreshToken
+        ? await decryptToken(row.encryptedRefreshToken)
+        : null,
+    };
+  },
+});

@@ -130,6 +130,96 @@ export const refreshHubspotToken = async (
 };
 
 /**
+ * Ensures required custom contact properties exist in the HubSpot portal.
+ * - Optionally creates a dedicated property group 'aery'
+ * - Idempotently creates any missing properties
+ */
+async function ensureHubspotContactCustomProperties(accessToken: string): Promise<void> {
+  // 1) Ensure property group exists (optional aesthetic grouping)
+  try {
+    const groupsRes = await fetch('https://api.hubapi.com/crm/v3/properties/contacts/groups', {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (groupsRes.ok) {
+      const groupsData = (await groupsRes.json()) as { results?: Array<{ name: string }> };
+      const hasGroup = (groupsData.results ?? []).some(g => g.name === 'aery');
+      if (!hasGroup) {
+        await fetch('https://api.hubapi.com/crm/v3/properties/contacts/groups', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ name: 'aery', label: 'Aery', displayOrder: -1 }),
+        });
+      }
+    }
+  } catch (e) {
+    console.warn('HubSpot: failed to ensure property group', e);
+  }
+
+  // 2) Determine existing contact properties
+  let existing: Set<string> = new Set();
+  try {
+    const propsRes = await fetch('https://api.hubapi.com/crm/v3/properties/contacts', {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (propsRes.ok) {
+      const propsData = (await propsRes.json()) as { results?: Array<{ name: string }> };
+      existing = new Set((propsData.results ?? []).map(p => p.name));
+    }
+  } catch (e) {
+    console.warn('HubSpot: failed to list contact properties', e);
+  }
+
+  // 3) Define required custom properties
+  type PropSpec = {
+    name: string;
+    label: string;
+    type: 'string' | 'number';
+    fieldType: 'text' | 'number';
+    groupName: string;
+  };
+
+  const REQUIRED_PROPS: PropSpec[] = [
+    { name: 'aery_last_submission_id', label: 'Aery Last Submission ID', type: 'string', fieldType: 'text', groupName: 'aery' },
+    { name: 'aery_last_quiz_title', label: 'Aery Last Quiz Title', type: 'string', fieldType: 'text', groupName: 'aery' },
+    { name: 'aery_lead_score_num', label: 'Aery Lead Score (Num)', type: 'number', fieldType: 'number', groupName: 'aery' },
+    { name: 'aery_lead_score_label', label: 'Aery Lead Score (Label)', type: 'string', fieldType: 'text', groupName: 'aery' },
+    { name: 'aery_utm_source', label: 'Aery UTM Source', type: 'string', fieldType: 'text', groupName: 'aery' },
+    { name: 'aery_utm_medium', label: 'Aery UTM Medium', type: 'string', fieldType: 'text', groupName: 'aery' },
+    { name: 'aery_utm_campaign', label: 'Aery UTM Campaign', type: 'string', fieldType: 'text', groupName: 'aery' },
+    { name: 'aery_utm_content', label: 'Aery UTM Content', type: 'string', fieldType: 'text', groupName: 'aery' },
+    { name: 'aery_utm_term', label: 'Aery UTM Term', type: 'string', fieldType: 'text', groupName: 'aery' },
+  ];
+
+  // 4) Create any missing properties idempotently
+  for (const spec of REQUIRED_PROPS) {
+    if (existing.has(spec.name)) continue;
+    try {
+      await fetch('https://api.hubapi.com/crm/v3/properties/contacts', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          groupName: spec.groupName,
+          name: spec.name,
+          label: spec.label,
+          type: spec.type,
+          fieldType: spec.fieldType,
+        }),
+      });
+    } catch (e) {
+      console.warn(`HubSpot: failed to create property ${spec.name}`, e);
+    }
+  }
+}
+
+/**
  * HTTP callback handler for HubSpot OAuth flow.
  * This is the endpoint HubSpot redirects to after user authorization.
  *
@@ -194,6 +284,14 @@ export const handleHubspotCallback = httpAction(async (ctx, request) => {
     await ctx.runMutation(internal.oauth.mutations._deleteOAuthCode, {
       id: oauthCode._id,
     });
+
+    // Ensure custom properties exist for this portal (idempotent)
+    try {
+      await ensureHubspotContactCustomProperties(accessToken);
+    } catch (e) {
+      // Do not block install on schema creation issues; log and continue
+      console.warn('HubSpot: ensure custom properties failed', e);
+    }
 
     // Redirect to success page
     const redirectUrl = new URL('/settings/integrations', env.CLIENT_ORIGIN);

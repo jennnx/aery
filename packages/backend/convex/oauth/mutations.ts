@@ -1,10 +1,11 @@
-import { v } from 'convex/values';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
 import type { Id } from '../_generated/dataModel';
-import { internalMutation, mutation } from '../_generated/server';
 import { requireOwnerOrAdminForBusinessProfile } from '../users/permissions';
 import { requireAuth } from '../users/utils';
+import { zInternalMutation, zMutation } from '../utils/zod';
 import { createHubspotAuthorizationURL } from './hubspot';
-import { OAuthProviderValidator } from './queries';
+import { OAuthProviderSchema } from './queries';
 
 /**
  * Stores OAuth provider tokens for a business profile.
@@ -12,19 +13,19 @@ import { OAuthProviderValidator } from './queries';
  *
  * Security: No auth check needed here because:
  * 1. This is an internal mutation (not exposed to clients)
- * 2. Called only from OAuth callback after state validation
+ * 2. Called only from OAuth callback after state validation, or when refreshing an existing token
  * 3. businessProfileId comes from validated OAuth state record
  *
  * Upserts the connection: if a connection already exists for the same
  * businessProfileId + provider combination, it will be replaced.
  */
-export const storeOAuthTokens = internalMutation({
+export const storeOAuthTokens = zInternalMutation({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    provider: OAuthProviderValidator,
-    encryptedAccessToken: v.string(),
-    encryptedRefreshToken: v.union(v.string(), v.null()),
-    expiresAt: v.union(v.number(), v.null()),
+    businessProfileId: zid('businessProfiles'),
+    provider: OAuthProviderSchema,
+    encryptedAccessToken: z.string(),
+    encryptedRefreshToken: z.string().nullable(),
+    expiresAt: z.number().nullable(),
   },
   handler: async (ctx, args) => {
     // Find existing connection for this provider
@@ -57,10 +58,10 @@ export const storeOAuthTokens = internalMutation({
  * Initiates OAuth flow by generating authorization URL and storing state in database.
  * Returns the authorization URL for the frontend to navigate to.
  */
-export const startOAuthFlow = mutation({
+export const startOAuthFlow = zMutation({
   args: {
-    provider: OAuthProviderValidator,
-    businessProfileId: v.id('businessProfiles'),
+    provider: OAuthProviderSchema,
+    businessProfileId: zid('businessProfiles'),
   },
   handler: async (ctx, args) => {
     // Verify user is authenticated
@@ -99,9 +100,9 @@ export const startOAuthFlow = mutation({
  * Internal mutation to look up OAuth code by state.
  * Returns the OAuth code record or null if not found or expired.
  */
-export const _lookupOAuthCode = internalMutation({
+export const _lookupOAuthCode = zInternalMutation({
   args: {
-    code: v.string(),
+    code: z.string(),
   },
   handler: async (
     ctx,
@@ -138,9 +139,18 @@ export const _lookupOAuthCode = internalMutation({
 /**
  * Internal mutation to delete OAuth code after successful exchange.
  */
-export const _deleteOAuthCode = internalMutation({
+export const _deleteOAuthCode = zInternalMutation({
   args: {
-    id: v.id('oauthCodes'),
+    id: zid('oauthCodes'),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.delete(args.id);
+  },
+});
+
+export const _deletedCorruptedOAuthConnection = zInternalMutation({
+  args: {
+    id: zid('oauthProviders'),
   },
   handler: async (ctx, args) => {
     await ctx.db.delete(args.id);

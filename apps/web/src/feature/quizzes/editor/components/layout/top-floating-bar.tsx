@@ -212,7 +212,7 @@ export default function TopFloatingBar({ onPublishClick, publishDisabled, isPubl
               ) : (
                 <Upload className="h-4 w-4" />
               )}
-              {isPublished ? 'Live' : 'Publish'}
+              Publish
             </Button>
             <UserMenu triggerClassName="h-8 w-8" />
             <div className="h-6 w-px bg-gray-200" />

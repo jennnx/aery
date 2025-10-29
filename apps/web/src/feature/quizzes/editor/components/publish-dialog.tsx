@@ -157,7 +157,7 @@ export default function PublishDialog({
               </div>
             </div>
             <div className="flex items-center gap-3">
-              {isActive && hasAnyRelease && (
+              {isActive && hasAnyRelease && hasUnpublishedChanges && (
                 <Button
                   onClick={onPublishChanges}
                   disabled={isSubmitting}
@@ -179,9 +179,7 @@ export default function PublishDialog({
               />
             </div>
           </div>
-
           <Separator />
-
           {/* Share Section */}
           <div className="space-y-4">
             <h3 className="text-sm font-semibold">Share your live quiz</h3>

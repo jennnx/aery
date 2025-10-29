@@ -678,3 +678,47 @@ export const internalUpdateQuizTitle = internalMutation({
     return null;
   },
 });
+
+export const updateQuizSyncSettings = zMutation({
+  args: {
+    quizId: zid('quizzes'),
+    sync: z.object({
+      hubspot: z.object({
+        enabled: z.boolean(),
+      }),
+    }),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    if (!(await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
+      return { ok: false as const, code: 'UNAUTHORIZED', message: 'Not found' };
+    }
+    await ctx.db.patch(args.quizId, {
+      sync: args.sync,
+    });
+    return { ok: true as const };
+  },
+});
+
+export const internalUpdateQuizSyncSettings = internalMutation({
+  args: {
+    userId: v.string(),
+    quizId: v.id('quizzes'),
+    sync: v.object({
+      hubspot: v.object({
+        enabled: v.boolean(),
+      }),
+    }),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz || quiz.userId !== args.userId) {
+      throw new Error('Quiz not found or unauthorized');
+    }
+    await ctx.db.patch(args.quizId, {
+      sync: args.sync,
+    });
+    return null;
+  },
+});

@@ -115,6 +115,17 @@ export default defineSchema({
     // When generating a quiz from an idea/details, we store the scheduled job id here.
     // If this is null, the quiz is not in a creation/generation phase.
     creationJobId: v.union(v.id('_scheduled_functions'), v.null()),
+
+    // Whether user wishes to sync leads from this quiz automatically
+    sync: v.optional(
+      v.object({
+        hubspot: v.optional(
+          v.object({
+            enabled: v.boolean(),
+          })
+        ),
+      })
+    ),
   })
     .index('by_business_profile', ['businessProfileId'])
     .index('by_user', ['userId'])
@@ -182,7 +193,7 @@ export default defineSchema({
     releaseId: v.union(v.id('quizReleases'), v.null()),
     draftId: v.union(v.id('quizDrafts'), v.null()),
     source: v.union(v.literal('hosted'), v.literal('preview')),
-    clientSessionId: v.optional(v.string()),
+    clientSessionId: v.optional(v.id('quizSessions')),
     delivery: v.optional(v.union(v.literal('hosted'), v.literal('embed'))),
     answers: v.array(v.any()),
     markdownResult: v.string(),
@@ -209,6 +220,21 @@ export default defineSchema({
     }),
     leadScore: v.union(v.number(), v.string()),
     notes: v.optional(v.string()),
+    // CRM sync state per provider
+    sync: v.optional(
+      v.object({
+        hubspot: v.optional(
+          v.object({
+            status: v.union(v.literal('ok'), v.literal('error'), v.literal('pending')),
+            contactId: v.optional(v.string()),
+            companyId: v.optional(v.union(v.string(), v.null())),
+            lastSyncAt: v.optional(v.number()),
+            lastError: v.optional(v.string()),
+          })
+        ),
+        // Future: pipedrive, salesforce, etc.
+      })
+    ),
   })
     .index('by_quiz', ['quizId'])
     .index('by_submission', ['submissionId'])

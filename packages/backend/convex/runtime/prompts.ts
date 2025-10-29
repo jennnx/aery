@@ -149,7 +149,7 @@ export const buildLeadProcessingPrompt = (params: {
 - If there are any outstanding or notable characteristics about the lead, jot them down. Do not overuse this field or make it lengthy. Default to leaving it empty.
 
 5. Record PII
-- The Quiz the user took MAY or MAY NOT include PII about the end user. If PII is included, fill in the appropriate field in the output schema. Leave all other PII fields blank if not provided. If the provided PII does not fit into any of the categories, record it under 'other'.
+- The Quiz the user took MAY or MAY NOT include PII about the end user. If PII is included, fill in the appropriate field in the output schema. If you can reasonably guess PIIs from the user's answers, please do so, but don't make up unrelated details. Leave all other PII fields blank if not provided. If the provided PII does not fit into any of the categories, record it under 'other'.
 </process>
 
 ${
