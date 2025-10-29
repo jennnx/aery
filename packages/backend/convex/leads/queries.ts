@@ -787,6 +787,8 @@ export const getLeadById = query({
         pii: lead.pii,
         leadScore: lead.leadScore,
         notes: lead.notes ?? null,
+        // Expose sync envelope for UI (e.g., CRM sync status badges)
+        sync: lead.sync ?? null,
         createdAt: lead._creationTime,
       },
       submission: {

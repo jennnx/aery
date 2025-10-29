@@ -5,7 +5,9 @@ import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@aery/ui/components/card';
 import { Skeleton } from '@aery/ui/components/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@aery/ui/components/tooltip';
 import { useQuery } from 'convex/react';
+import type { FunctionReturnType } from 'convex/server';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
@@ -42,6 +44,17 @@ export default function LeadDetail() {
   const leadData = useQuery(
     api.leads.queries.getLeadById,
     leadId ? { leadId: leadId as Id<'leads'> } : 'skip'
+  );
+
+  // Prepare dependent queries unconditionally to satisfy hooks rules
+  const quizIdForMeta = leadData?.quiz?._id;
+  const quizMeta = useQuery(
+    api.quizzes.queries.getQuizMeta,
+    quizIdForMeta ? { quizId: quizIdForMeta } : 'skip'
+  );
+  const connections = useQuery(
+    api.oauth.queries.getOAuthConnectionsForProfile,
+    quizMeta ? { businessProfileId: quizMeta.businessProfileId } : 'skip'
   );
 
   if (leadData === undefined) {
@@ -111,6 +124,69 @@ export default function LeadDetail() {
     fallbackKey: `question-${idx}`,
     id: (q as { id?: string })?.id ?? `question-${idx}`,
   }));
+
+  // Derive HubSpot connection presence
+  const hasHubspotConnection = Boolean(connections?.some(conn => conn.provider === 'hubspot'));
+
+  // Access sync envelope (added on backend) with a safe cast for forward-compat
+  type HubspotSync = {
+    status: 'ok' | 'error' | 'pending';
+    contactId?: string;
+    companyId?: string | null;
+    lastSyncAt?: number;
+    lastError?: string;
+  };
+  type LeadById = FunctionReturnType<typeof api.leads.queries.getLeadById>;
+  type LeadForSync = Pick<NonNullable<LeadById>['lead'], '_id' | 'pii'> & {
+    sync?: { hubspot?: HubspotSync };
+  };
+  const leadWithSync = lead as LeadForSync;
+  const hubspotSync: HubspotSync | null = leadWithSync.sync?.hubspot ?? null;
+
+  function renderSyncBadge() {
+    const email = (lead.pii?.email || '').trim();
+
+    if (hubspotSync?.status === 'ok') {
+      const ts = hubspotSync?.lastSyncAt;
+      const when = ts ? formatDateTime(ts) : 'unknown time';
+      return (
+        <Tooltip>
+          <TooltipTrigger asChild={true}>
+            <Badge variant="secondary">Synced</Badge>
+          </TooltipTrigger>
+          <TooltipContent>Synced to HubSpot on {when}</TooltipContent>
+        </Tooltip>
+      );
+    }
+
+    if (hubspotSync?.status === 'error') {
+      const ts = hubspotSync?.lastSyncAt as number | undefined;
+      const when = ts ? formatDateTime(ts) : 'unknown time';
+      return (
+        <Tooltip>
+          <TooltipTrigger asChild={true}>
+            <Badge variant="destructive">Sync error</Badge>
+          </TooltipTrigger>
+          <TooltipContent>Sync failed on {when}. Please sync manually.</TooltipContent>
+        </Tooltip>
+      );
+    }
+
+    // Not synced
+    const reason = !email
+      ? 'Missing email'
+      : !hasHubspotConnection
+        ? 'No CRM connection'
+        : 'Not synced yet';
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild={true}>
+          <Badge variant="outline">Not synced</Badge>
+        </TooltipTrigger>
+        <TooltipContent>{reason}</TooltipContent>
+      </Tooltip>
+    );
+  }
 
   return (
     <UniversalMainPadding>
@@ -191,8 +267,9 @@ export default function LeadDetail() {
         {/* PII Section */}
         {piiFields.length > 0 && (
           <Card className="border-border/50 bg-card/80 shadow-sm">
-            <CardHeader className="pb-4">
+            <CardHeader className="pb-4 flex flex-row items-center justify-between gap-4">
               <CardTitle className="text-base">Contact Information</CardTitle>
+              {renderSyncBadge()}
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">

@@ -184,15 +184,69 @@ async function ensureHubspotContactCustomProperties(accessToken: string): Promis
   };
 
   const REQUIRED_PROPS: PropSpec[] = [
-    { name: 'aery_last_submission_id', label: 'Aery Last Submission ID', type: 'string', fieldType: 'text', groupName: 'aery' },
-    { name: 'aery_last_quiz_title', label: 'Aery Last Quiz Title', type: 'string', fieldType: 'text', groupName: 'aery' },
-    { name: 'aery_lead_score_num', label: 'Aery Lead Score (Num)', type: 'number', fieldType: 'number', groupName: 'aery' },
-    { name: 'aery_lead_score_label', label: 'Aery Lead Score (Label)', type: 'string', fieldType: 'text', groupName: 'aery' },
-    { name: 'aery_utm_source', label: 'Aery UTM Source', type: 'string', fieldType: 'text', groupName: 'aery' },
-    { name: 'aery_utm_medium', label: 'Aery UTM Medium', type: 'string', fieldType: 'text', groupName: 'aery' },
-    { name: 'aery_utm_campaign', label: 'Aery UTM Campaign', type: 'string', fieldType: 'text', groupName: 'aery' },
-    { name: 'aery_utm_content', label: 'Aery UTM Content', type: 'string', fieldType: 'text', groupName: 'aery' },
-    { name: 'aery_utm_term', label: 'Aery UTM Term', type: 'string', fieldType: 'text', groupName: 'aery' },
+    {
+      name: 'aery_last_submission_id',
+      label: 'Aery Last Submission ID',
+      type: 'string',
+      fieldType: 'text',
+      groupName: 'aery',
+    },
+    {
+      name: 'aery_last_quiz_title',
+      label: 'Aery Last Quiz Title',
+      type: 'string',
+      fieldType: 'text',
+      groupName: 'aery',
+    },
+    {
+      name: 'aery_lead_score_num',
+      label: 'Aery Lead Score (Num)',
+      type: 'number',
+      fieldType: 'number',
+      groupName: 'aery',
+    },
+    {
+      name: 'aery_lead_score_label',
+      label: 'Aery Lead Score (Label)',
+      type: 'string',
+      fieldType: 'text',
+      groupName: 'aery',
+    },
+    {
+      name: 'aery_utm_source',
+      label: 'Aery UTM Source',
+      type: 'string',
+      fieldType: 'text',
+      groupName: 'aery',
+    },
+    {
+      name: 'aery_utm_medium',
+      label: 'Aery UTM Medium',
+      type: 'string',
+      fieldType: 'text',
+      groupName: 'aery',
+    },
+    {
+      name: 'aery_utm_campaign',
+      label: 'Aery UTM Campaign',
+      type: 'string',
+      fieldType: 'text',
+      groupName: 'aery',
+    },
+    {
+      name: 'aery_utm_content',
+      label: 'Aery UTM Content',
+      type: 'string',
+      fieldType: 'text',
+      groupName: 'aery',
+    },
+    {
+      name: 'aery_utm_term',
+      label: 'Aery UTM Term',
+      type: 'string',
+      fieldType: 'text',
+      groupName: 'aery',
+    },
   ];
 
   // 4) Create any missing properties idempotently
