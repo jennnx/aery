@@ -69,6 +69,17 @@ export default defineSchema({
     isDeleted: v.boolean(),
   }).index('by_user_id', ['userId']),
 
+  // OAuth provider connections (CRM/ESP integrations)
+  oauthProviders: defineTable({
+    businessProfileId: v.id('businessProfiles'),
+    provider: v.union(v.literal('hubspot')), // Future: add more providers
+    encryptedAccessToken: v.string(),
+    encryptedRefreshToken: v.union(v.string(), v.null()),
+    expiresAt: v.union(v.number(), v.null()), // Timestamp in ms
+  })
+    .index('by_business_profile_and_provider', ['businessProfileId', 'provider'])
+    .index('by_business_profile', ['businessProfileId']),
+
   researchPacks: defineTable({
     market: v.string(),
     report: v.string(),

@@ -193,7 +193,8 @@ function createMessageListener(
           // the child iframe's size. Help them out by reflecting the content
           // height to the srcdoc document and sending a compatibility message.
           try {
-            const isSrcDoc = document.URL === 'about:srcdoc' || document.location.href === 'about:srcdoc';
+            const isSrcDoc =
+              document.URL === 'about:srcdoc' || document.location.href === 'about:srcdoc';
             if (isSrcDoc) {
               // Reflect height on container as well to improve layout signals
               container.style.height = `${target}px`;

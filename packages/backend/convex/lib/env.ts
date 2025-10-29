@@ -32,7 +32,6 @@ const envSchema = z.object({
   HUBSPOT_CLIENT_ID: z.string().min(1, 'HUBSPOT_CLIENT_ID is required'),
   HUBSPOT_CLIENT_SECRET: z.string().min(1, 'HUBSPOT_CLIENT_SECRET is required'),
   HUBSPOT_REDIRECT_URI: z.string().min(1, 'HUBSPOT_REDIRECT_URI is required'),
-  HUBSPOT_SCOPES: z.string().min(1, 'HUBSPOT_SCOPES is required'),
 
   // Application configuration
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
@@ -40,6 +39,8 @@ const envSchema = z.object({
 
   // Admin configuration
   ADMIN_EMAILS: z.string().default(''),
+
+  AUTH_SECRET: z.string().min(1, 'AUTH_SECRET is required'),
 
   // Environment detection
   DEV: z

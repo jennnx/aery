@@ -65,8 +65,7 @@ export function useHeightObserver(
     // Fonts
     try {
       // Some browsers may not support document.fonts
-      // @ts-ignore - TS may not know about FontFaceSet
-      const fonts: FontFaceSet | undefined = (document as any).fonts;
+      const fonts: FontFaceSet | undefined = document.fonts;
       if (fonts && typeof fonts.ready?.then === 'function') {
         void fonts.ready.then(() => {
           // Recalculate after fonts are ready
