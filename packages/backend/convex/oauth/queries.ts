@@ -1,10 +1,14 @@
+import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
 import { decrypt } from '../lib/encrypt';
 import type { Id } from '../types';
 import { requireOwnerOrAdminForBusinessProfile } from '../users/permissions';
 import { zQuery } from '../utils/zod';
-import type { IntegrationOAuthProviders } from './http';
+
+// OAuth provider validator - single source of truth
+export const OAuthProviderValidator = v.union(v.literal('hubspot'));
+export type IntegrationOAuthProviders = 'hubspot';
 
 /**
  * Helper to decrypt a token stored in "encrypted:iv" format.
@@ -43,10 +47,12 @@ export const getOAuthConnectionsForProfile = zQuery({
   },
 });
 /**
- * Internal helper for mutations that need raw encrypted data (e.g., to check existence and get _id for patching).
+ * Helper for mutations that need raw encrypted data (e.g., to check existence and get _id for patching).
  * Does NOT decrypt tokens - use getTokensForProviderDecrypted() if you need decrypted tokens.
+ *
+ * Note: This function performs its own auth check via requireOwnerOrAdminForBusinessProfile.
  */
-export async function _getTokensForProvider(
+export async function getTokensForProvider(
   ctx: QueryCtx | MutationCtx,
   businessProfileId: Id<'businessProfiles'>,
   providerId: IntegrationOAuthProviders
@@ -73,7 +79,7 @@ export async function getTokensForProviderDecrypted(
   businessProfileId: Id<'businessProfiles'>,
   providerId: IntegrationOAuthProviders
 ) {
-  const row = await _getTokensForProvider(ctx, businessProfileId, providerId);
+  const row = await getTokensForProvider(ctx, businessProfileId, providerId);
 
   if (!row) {
     return null;

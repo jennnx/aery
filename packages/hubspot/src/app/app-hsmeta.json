@@ -8,8 +8,8 @@
     "auth": {
       "type": "oauth",
       "redirectUrls": [
-        "http://localhost:5173/settings/integrations/hubspot/callback",
-        "https://app.tryaery.com/settings/integrations/hubspot/callback"
+        "https://proper-platypus-177.convex.cloud/oauth/callback/hubspot",
+        "https://healthy-finch-686.convex.site/oauth/callback/hubspot"
       ],
       "requiredScopes": [
         "oauth",

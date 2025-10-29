@@ -80,6 +80,16 @@ export default defineSchema({
     .index('by_business_profile_and_provider', ['businessProfileId', 'provider'])
     .index('by_business_profile', ['businessProfileId']),
 
+  // OAuth state codes (temporary storage for OAuth flow)
+  oauthCodes: defineTable({
+    userWorkosId: v.string(),
+    businessProfileId: v.id('businessProfiles'),
+    code: v.string(), // OAuth state parameter
+    expiresAt: v.number(), // Timestamp in ms
+  })
+    .index('by_code', ['code'])
+    .index('by_user_workos_id', ['userWorkosId']),
+
   researchPacks: defineTable({
     market: v.string(),
     report: v.string(),

@@ -3,7 +3,6 @@ import { internal } from './_generated/api';
 import type { ActionCtx } from './_generated/server';
 import { httpAction } from './_generated/server';
 import { streamProfileChat } from './businessProfiles/http';
-import { startOAuthFlow } from './oauth/http';
 import { handleHubspotCallback } from './oauth/hubspot';
 import { streamOnboardingChat } from './onboarding/http';
 import { streamIdeationChat } from './quizIdeas/http';
@@ -70,12 +69,6 @@ http.route({
   path: '/editor/chat',
   method: 'OPTIONS',
   handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
-});
-
-http.route({
-  path: '/oauth/connect',
-  method: 'GET',
-  handler: startOAuthFlow,
 });
 
 // OAuth callback endpoints (provider-specific)
