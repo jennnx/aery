@@ -7,6 +7,7 @@ import { internal } from '../../_generated/api';
 import type { ActionCtx } from '../../_generated/server';
 import type { LeadPii } from '../../runtime/types';
 import type { LeadSyncContext } from '../queries';
+import type { UtmParams } from '../types';
 import { domainFrom, hasBusinessEmail } from '../utils';
 import { ensureFreshHubspotToken } from './utils';
 
@@ -23,18 +24,6 @@ type HubSpotSearchResponse = {
 
 type HubSpotCreateResponse = {
   id: string;
-};
-
-/**
- * UTM parameter type shared across all CRM sync functions.
- * Single source of truth to avoid duplication.
- */
-type UtmParams = {
-  source?: string;
-  medium?: string;
-  campaign?: string;
-  content?: string;
-  term?: string;
 };
 
 /**
