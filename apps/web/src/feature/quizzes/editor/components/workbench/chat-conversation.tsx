@@ -1,17 +1,29 @@
 import { renderMessage } from '@aery/ai/ui';
-import type { EditorUIMessage } from '@aery/backend/types';
+import type { EditorUIMessage, Id } from '@aery/backend/types';
 import { AssistantMessage } from '@aery/quiz-ui/components/message';
-import { Conversation, ConversationEmptyState } from '@aery/ui/components/ai-elements/conversation';
+import { ConversationEmptyState } from '@aery/ui/components/ai-elements/conversation';
 import { Loader } from '@aery/ui/components/loader';
+import { Fragment } from 'react';
 import { ChatLoadingSkeleton } from './chat-loading-skeleton';
 
 type ChatConversationProps = {
   messages: EditorUIMessage[];
   isLoading?: boolean;
   isInitialLoading?: boolean;
+  onConfirmChanges?: (args: {
+    toolCallId: string;
+    key: Id<'quizDraftSuggestions'>;
+  }) => Promise<void>;
+  onRejectChanges?: (args: { toolCallId: string }) => void;
 };
 
-export function ChatConversation({ messages, isLoading, isInitialLoading }: ChatConversationProps) {
+export function ChatConversation({
+  messages,
+  isLoading,
+  isInitialLoading,
+  onConfirmChanges,
+  onRejectChanges,
+}: ChatConversationProps) {
   // Show skeleton loading when initially loading messages
   if (isInitialLoading) {
     return <ChatLoadingSkeleton />;
@@ -20,22 +32,23 @@ export function ChatConversation({ messages, isLoading, isInitialLoading }: Chat
   // Show empty state only when not loading and no messages
   if (messages.length === 0) {
     return (
-      <Conversation>
-        <ConversationEmptyState
-          title="Nothing here yet!"
-          description="Send a message to start a conversation"
-        />
-      </Conversation>
+      <ConversationEmptyState
+        title="Nothing here yet!"
+        description="Send a message to start a conversation"
+      />
     );
   }
 
   return (
-    <Conversation>
-      {messages.map(message =>
-        renderMessage(message, {
+    <>
+      {messages.map(message => {
+        const rendered = renderMessage(message, {
           userMessageContentClassName: '!bg-primary !text-primary-foreground',
-        })
-      )}
+          onConfirmChanges,
+          onRejectChanges,
+        });
+        return rendered ? <Fragment key={message.id}>{rendered}</Fragment> : null;
+      })}
       {isLoading && (
         <AssistantMessage
           messageContentClassName="mt-1"
@@ -43,6 +56,6 @@ export function ChatConversation({ messages, isLoading, isInitialLoading }: Chat
           assistantLogoSrc="/aery_logo.webp"
         />
       )}
-    </Conversation>
+    </>
   );
 }

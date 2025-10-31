@@ -40,7 +40,7 @@ export const _internalGenerateChatSummary = internalAction({
     const response = await generateText({
       model: ai.defaultModel(),
       system: chatSummarySystemPrompt(),
-      prompt: args.prompt,
+      prompt: `<user_message>${args.prompt}</user_message>`,
       providerOptions: {
         openrouter: {
           user: args.userId,

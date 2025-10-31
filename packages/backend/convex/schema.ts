@@ -149,6 +149,12 @@ export default defineSchema({
     payload: v.any(),
   }).index('by_quiz', ['quizId']),
 
+  // Draft suggestions cache - temporary storage for AI-generated draft modifications
+  quizDraftSuggestions: defineTable({
+    quizId: v.id('quizzes'),
+    draftPayload: v.any(),
+  }).index('by_quiz', ['quizId']),
+
   // Immutable Releases (published snapshots). Runtime reads these only.
   quizReleases: defineTable({
     quizId: v.id('quizzes'),
@@ -334,12 +340,6 @@ export default defineSchema({
         businessSummary: v.optional(v.string()),
         quizSummary: v.optional(v.string()),
         entireQuiz: v.optional(v.string()),
-        questions: v.optional(v.string()),
-        questionById: v.optional(v.record(v.string(), v.string())),
-        welcomeScreen: v.optional(v.string()),
-        results: v.optional(v.string()),
-        theme: v.optional(v.string()),
-        leadConfig: v.optional(v.string()),
       })
     ),
     createdAt: v.number(),

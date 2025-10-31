@@ -26,6 +26,14 @@ import {
   renderAssistantMultipleChoiceToolPart,
 } from './assistant/render-assistant-multiple-choice';
 import {
+  type AssistantReadEntireQuizRenderOptions,
+  renderAssistantReadEntireQuizToolPart,
+} from './assistant/render-assistant-read-entire-quiz';
+import {
+  type AssistantRequestConfirmChangesRenderOptions,
+  renderAssistantRequestConfirmChangesPart,
+} from './assistant/render-assistant-request-confirm-changes';
+import {
   type AssistantSaveCustomBusinessInfoRenderOptions,
   renderAssistantSaveCustomBusinessInformationPart,
 } from './assistant/render-assistant-save-custom-business-info';
@@ -58,6 +66,8 @@ export type AssistantRenderOptions =
   | AssistantSaveCustomBusinessInfoRenderOptions
   | AssistantConfirmOnboardingQuizRenderOptions
   | AssistantCompleteManualProfilingRenderOptions
+  | AssistantReadEntireQuizRenderOptions
+  | AssistantRequestConfirmChangesRenderOptions
   | undefined;
 
 export type { AssistantTextRenderOptions } from './assistant/render-assistant-text';
@@ -166,6 +176,22 @@ export function renderAssistantMessage<TOOLS extends UITools>(
           part,
           index,
           options as AssistantCompleteManualProfilingRenderOptions | undefined
+        );
+      }
+      case 'tool-readEntireQuiz': {
+        return renderAssistantReadEntireQuizToolPart(
+          message,
+          part,
+          index,
+          options as AssistantReadEntireQuizRenderOptions | undefined
+        );
+      }
+      case 'tool-requestConfirmChangesFromUser': {
+        return renderAssistantRequestConfirmChangesPart(
+          message,
+          part,
+          index,
+          options as AssistantRequestConfirmChangesRenderOptions | undefined
         );
       }
       default: {

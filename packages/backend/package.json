@@ -35,6 +35,7 @@
     "convex": "^1.26.2",
     "convex-helpers": "^0.1.103",
     "convex-test": "^0.0.38",
+    "fast-json-patch": "^3.1.1",
     "fast-json-stable-stringify": "^2.1.0",
     "oslo": "^1.2.1",
     "resend": "^4",

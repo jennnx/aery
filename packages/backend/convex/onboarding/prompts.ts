@@ -122,6 +122,14 @@ You are Aery's Onboarding Assistant.
 </system_events>
 
 ${toolCallGuidance}
+
+<limitations>
+Currently, Aery does not allow for branching in its quizzes — only linear flows are allowed.
+Additionally, you cannot create arbitrary HTML/JS apps or experiences in Aery.
+
+Do not generate any content requiring or suggesting the above features.
+If a user requests one of these explicitly, kindly explain and decline.
+</limitations>
 `;
 
 export const createOnboardingQuizPrompt = ({
@@ -159,6 +167,14 @@ Requirements:
 - Ensure the quiz culminates in a clear outcome that the runtime LLM can elaborate on later.
 
 Do NOT include any commentary, markdown, explanations, title, or purpose—only the JSON object with questions array.
+
+<limitations>
+Currently, Aery does not allow for branching in its quizzes — only linear flows are allowed.
+Additionally, you cannot create arbitrary HTML/JS apps or experiences in Aery.
+
+Do not generate any content requiring or suggesting the above features.
+If a user requests one of these explicitly, kindly explain and decline.
+</limitations>
 `;
 
 export const createOnboardingMetadataPrompt = ({
@@ -206,4 +222,12 @@ Output a JSON object with:
 - Choose the one with highest conversion potential
 - Be decisive
 </instructions>
+
+<limitations>
+Currently, Aery does not allow for branching in its quizzes — only linear flows are allowed.
+Additionally, you cannot create arbitrary HTML/JS apps or experiences in Aery.
+
+Do not generate any content requiring or suggesting the above features.
+If a user requests one of these explicitly, kindly explain and decline.
+</limitations>
 `;

@@ -4,6 +4,7 @@ import type { AssistantChooseIdeaRenderOptions } from './assistant/render-assist
 import type { AssistantCompleteManualProfilingRenderOptions } from './assistant/render-assistant-complete-manual-profiling';
 import type { AssistantConfirmOnboardingQuizRenderOptions } from './assistant/render-assistant-confirm-onboarding-quiz';
 import type { AssistantMultipleChoiceRenderOptions } from './assistant/render-assistant-multiple-choice';
+import type { AssistantRequestConfirmChangesRenderOptions } from './assistant/render-assistant-request-confirm-changes';
 import type { AssistantSaveCustomBusinessInfoRenderOptions } from './assistant/render-assistant-save-custom-business-info';
 import type { AssistantStartIdeationRenderOptions } from './assistant/render-assistant-start-ideation';
 import type { AssistantStartResearchRenderOptions } from './assistant/render-assistant-start-research';
@@ -33,7 +34,8 @@ export function renderMessage<TOOLS extends UITools>(
     AssistantChooseIdeaRenderOptions &
     AssistantSaveCustomBusinessInfoRenderOptions &
     AssistantConfirmOnboardingQuizRenderOptions &
-    AssistantCompleteManualProfilingRenderOptions
+    AssistantCompleteManualProfilingRenderOptions &
+    AssistantRequestConfirmChangesRenderOptions
 ): ReactNode {
   if (isHidden(message)) return null;
 

@@ -512,13 +512,6 @@ export const getChat = internalQuery({
  */
 export const getDraft = internalQuery({
   args: { quizId: v.id('quizzes') },
-  returns: v.object({
-    _id: v.id('quizDrafts'),
-    quizId: v.id('quizzes'),
-    payload: v.any(),
-    updatedAt: v.number(),
-    updatedBy: v.string(),
-  }),
   handler: async (ctx, args) => {
     const draft = await ctx.db
       .query('quizDrafts')

@@ -294,3 +294,255 @@ export function createUserMsgStringWithSystemPrompt(params: {
 
   return combinedText;
 }
+
+// -------------------
+// Quiz formatting helpers
+// -------------------
+
+/**
+ * Format a single question from the draft payload into human-readable text.
+ * Adapted from getQuestion query formatter.
+ */
+function formatQuestion(question: unknown, index: number): string {
+  const q = question as {
+    id: string;
+    type: string;
+    prompt?: string;
+    required?: boolean;
+    hintText?: string | null;
+    options?: Array<{ id: string; label: string }>;
+    allowCustomInput?: boolean;
+    validation?: {
+      minSelections?: number;
+      maxSelections?: number;
+      min?: number;
+      max?: number;
+      minLength?: number;
+      maxLength?: number;
+      minValue?: number;
+      maxValue?: number;
+      integer?: boolean;
+      pattern?: string;
+    };
+    leftLabel?: string;
+    rightLabel?: string;
+    placeholder?: string;
+    images?: unknown[];
+  };
+
+  const lines: string[] = [
+    `=== Question ${index + 1} ===`,
+    `ID: ${q.id}`,
+    `Type: ${q.type}`,
+    `Prompt: ${q.prompt || '(untitled)'}`,
+    `Required: ${q.required !== false ? 'yes' : 'no'}`,
+  ];
+
+  if (q.hintText) {
+    lines.push(`Hint: ${q.hintText}`);
+  }
+
+  // Type-specific fields
+  if (q.type === 'single' || q.type === 'multi') {
+    lines.push('');
+    lines.push('--- Options ---');
+    const options = q.options || [];
+    for (let i = 0; i < options.length; i++) {
+      const opt = options[i];
+      if (opt) {
+        lines.push(`  ${i + 1}. ${opt.label} (id: ${opt.id})`);
+      }
+    }
+    lines.push(`Allow Custom Input: ${q.allowCustomInput ? 'yes' : 'no'}`);
+  }
+
+  if (q.type === 'multi' && q.validation) {
+    lines.push('');
+    lines.push('--- Validation ---');
+    if (q.validation.minSelections !== undefined) {
+      lines.push(`  Min Selections: ${q.validation.minSelections}`);
+    }
+    if (q.validation.maxSelections !== undefined) {
+      lines.push(`  Max Selections: ${q.validation.maxSelections}`);
+    }
+  }
+
+  if (q.type === 'likert') {
+    lines.push('');
+    lines.push('--- Likert Scale ---');
+    const min = q.validation?.min ?? 1;
+    const max = q.validation?.max ?? 5;
+    lines.push(`  Range: ${min} to ${max}`);
+    if (q.leftLabel) {
+      lines.push(`  Left Label: ${q.leftLabel}`);
+    }
+    if (q.rightLabel) {
+      lines.push(`  Right Label: ${q.rightLabel}`);
+    }
+    lines.push(`Allow Custom Input: ${q.allowCustomInput ? 'yes' : 'no'}`);
+  }
+
+  if (q.type === 'text') {
+    lines.push('');
+    lines.push('--- Text Input ---');
+    if (q.placeholder) {
+      lines.push(`  Placeholder: ${q.placeholder}`);
+    }
+    if (q.validation?.minLength !== undefined) {
+      lines.push(`  Min Length: ${q.validation.minLength}`);
+    }
+    if (q.validation?.maxLength !== undefined) {
+      lines.push(`  Max Length: ${q.validation.maxLength}`);
+    }
+    if (q.validation?.pattern) {
+      lines.push(`  Pattern: ${q.validation.pattern}`);
+    }
+  }
+
+  if (q.type === 'number') {
+    lines.push('');
+    lines.push('--- Number Input ---');
+    if (q.placeholder) {
+      lines.push(`  Placeholder: ${q.placeholder}`);
+    }
+    if (q.validation?.minValue !== undefined) {
+      lines.push(`  Min Value: ${q.validation.minValue}`);
+    }
+    if (q.validation?.maxValue !== undefined) {
+      lines.push(`  Max Value: ${q.validation.maxValue}`);
+    }
+    if (q.validation?.integer !== undefined) {
+      lines.push(`  Integer Only: ${q.validation.integer ? 'yes' : 'no'}`);
+    }
+  }
+
+  // Note about images (not yet editable by AI)
+  if (q.images && Array.isArray(q.images) && q.images.length > 0) {
+    lines.push('');
+    lines.push('--- Images ---');
+    lines.push(
+      `  (${q.images.length} image(s) attached - not yet editable by AI, for reference only)`
+    );
+  }
+
+  return lines.join('\n');
+}
+
+/**
+ * Format the entire quiz draft payload into a comprehensive human-readable string.
+ * Includes quiz metadata, all questions with full details, welcome screen, results, and config.
+ *
+ * @param payload - The quiz draft payload
+ * @param metadata - Quiz metadata (title, purpose)
+ * @returns A formatted string representation of the entire quiz
+ */
+export function formatEntireQuizDraft(
+  payload: QuizDraftPayload,
+  metadata: { title: string; purpose: string }
+): string {
+  const lines: string[] = [
+    '=== QUIZ METADATA ===',
+    `Title: ${metadata.title}`,
+    `Purpose: ${metadata.purpose}`,
+    '',
+  ];
+
+  // Format all questions
+  const questions = payload.Q || [];
+  if (questions.length > 0) {
+    lines.push('=== QUESTIONS ===');
+    lines.push(`Total Questions: ${questions.length}`);
+    lines.push('');
+    for (let i = 0; i < questions.length; i++) {
+      lines.push(formatQuestion(questions[i], i));
+      if (i < questions.length - 1) {
+        lines.push('');
+      }
+    }
+    lines.push('');
+  } else {
+    lines.push('=== QUESTIONS ===');
+    lines.push('(No questions yet)');
+    lines.push('');
+  }
+
+  // Format welcome screen config
+  const welcome = payload.C?.welcome;
+  if (welcome) {
+    lines.push('=== WELCOME SCREEN ===');
+    if (welcome.enabled !== undefined) {
+      lines.push(`Enabled: ${welcome.enabled ? 'yes' : 'no'}`);
+    }
+    if (welcome.title) {
+      lines.push(`Title: ${welcome.title}`);
+    }
+    if (welcome.subtitle) {
+      lines.push(`Subtitle: ${welcome.subtitle}`);
+    }
+    if (welcome.ctaLabel) {
+      lines.push(`CTA Label: ${welcome.ctaLabel}`);
+    }
+    if (welcome.image) {
+      lines.push('');
+      lines.push('--- Image ---');
+      if ('url' in welcome.image && welcome.image.url) {
+        lines.push(`  External URL: ${welcome.image.url}`);
+      }
+      if ('storageId' in welcome.image && welcome.image.storageId) {
+        lines.push(`  Storage ID: ${welcome.image.storageId}`);
+      }
+      lines.push(`  (Image editing not yet supported by AI)`);
+    }
+    lines.push('');
+  }
+
+  // Format results config
+  const results = payload.results;
+  if (results) {
+    lines.push('=== RESULTS CONFIGURATION ===');
+    if (results.prompt) {
+      lines.push('Prompt:');
+      lines.push(results.prompt);
+    } else {
+      lines.push('Prompt: (not set)');
+    }
+    lines.push('');
+  }
+
+  // Format lead scoring config (note: lead collection form fields are not in draft payload)
+  const leads = payload.C?.leads;
+  if (leads?.scoring) {
+    lines.push('=== LEAD SCORING ===');
+    if (leads.scoring.mode === 'smart') {
+      lines.push('Mode: Smart (AI-generated scoring)');
+    } else if (leads.scoring.mode === 'custom') {
+      lines.push('Mode: Custom');
+      if (leads.scoring.prompt) {
+        lines.push('Prompt:');
+        lines.push(leads.scoring.prompt);
+      }
+    }
+    lines.push('');
+  }
+
+  // Format theme/design config
+  const theme = payload.C?.theme;
+  if (theme) {
+    lines.push('=== DESIGN CONFIGURATION ===');
+    lines.push(`Primary Color: ${theme.primaryColor}`);
+    if (theme.primaryForegroundColor) {
+      lines.push(`Primary Foreground: ${theme.primaryForegroundColor}`);
+    }
+    lines.push(`Text Color: ${theme.textColor}`);
+    lines.push(`Background Color: ${theme.backgroundColor}`);
+    lines.push(`Font Family: ${theme.fontFamily}`);
+    lines.push(`Font Scale: ${theme.fontScale}`);
+    lines.push(`Space Scale: ${JSON.stringify(theme.spaceScale)}`);
+    lines.push(`Radius: ${theme.radius}`);
+    lines.push('');
+    lines.push('Note: Design/theme editing by AI is not yet supported');
+    lines.push('');
+  }
+
+  return lines.join('\n');
+}

@@ -1,5 +1,10 @@
 import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from '@aery/ui/components/ai-elements/conversation';
 import { useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useRef } from 'react';
 import { useAuthState } from '@/hooks/use-auth-state';
@@ -16,6 +21,7 @@ export function WorkbenchChat() {
   const { currentChatId, setChatId } = useWorkbenchStore();
   const createChat = useMutation(api.quizzes.editor.mutations.createChat);
   const pendingInitialMessageRef = useRef<string | null>(null);
+  const commitDraftSuggestion = useMutation(api.quizzes.editor.drafts.commitDraftSuggestion);
 
   // Note: Only hydrate initialMessages on first load
   const storedMessages = useQuery(
@@ -34,10 +40,22 @@ export function WorkbenchChat() {
   // Only issue a stable chat key when the initial convex query returns with fresh messages
   const chatKey = currentChatId && !initialMessagesLoading ? currentChatId : null;
 
-  const { messages, sendMessage, status, ready } = useEditorChat({
+  const bodyRef = useRef<object | null>(null);
+  useEffect(() => {
+    if (currentChatId) {
+      bodyRef.current = { chatId: currentChatId };
+    } else {
+      bodyRef.current = null;
+    }
+  }, [currentChatId]);
+
+  const { messages, sendMessage, addToolResult, status, ready } = useEditorChat({
     id: chatKey,
     initialMessages: initialMessages ?? [],
+    bodyRef,
   });
+
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // In order to get a streaming response: We create a new chat, kick off a summary, navigate to the new chat on the client, then send the message immediately. Wait for server to populate the initial system message.
   useEffect(() => {
@@ -89,19 +107,66 @@ export function WorkbenchChat() {
     [quizId, businessProfileId, currentChatId, sendMessage, handleCreateNewChat]
   );
 
+  const handleConfirmChanges = useCallback(
+    async ({ toolCallId, key }: { toolCallId: string; key: Id<'quizDraftSuggestions'> }) => {
+      const res = await commitDraftSuggestion({ suggestionId: key });
+      if (!res.ok) {
+        addToolResult({
+          tool: 'requestConfirmChangesFromUser',
+          toolCallId,
+          output: { approved: true, applied: false, error: res.error },
+        });
+        return;
+      }
+
+      addToolResult({
+        tool: 'requestConfirmChangesFromUser',
+        toolCallId,
+        output: { approved: true, applied: true },
+      });
+      return;
+    },
+    [addToolResult, commitDraftSuggestion]
+  );
+
+  const handleRejectChanges = useCallback(
+    ({ toolCallId }: { toolCallId: string }) => {
+      addToolResult({
+        tool: 'requestConfirmChangesFromUser',
+        toolCallId,
+        output: { approved: false, applied: false },
+      });
+    },
+    [addToolResult]
+  );
+
   const isPending = !ready;
+  const inputDisabled = isPending;
+
+  // Autofocus input when ready and not disabled
+  useEffect(() => {
+    if (!inputDisabled && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [inputDisabled]);
 
   return (
-    <div className="relative flex size-full flex-1 flex-col overflow-hidden">
-      <div className="flex-1 overflow-y-auto p-4">
-        <ChatConversation
-          messages={messages}
-          isLoading={status === 'submitted'}
-          isInitialLoading={initialMessagesLoading}
-        />
-      </div>
-      <div className="p-4">
-        <ChatInput onSend={handleSend} disabled={isPending} />
+    <div className="flex min-h-0 flex-1 flex-col pb-8">
+      <Conversation className="min-h-0 w-full flex-1">
+        <ConversationContent className="flex w-full flex-col gap-4 p-4 pb-16">
+          <ChatConversation
+            messages={messages}
+            isLoading={status === 'submitted'}
+            isInitialLoading={initialMessagesLoading}
+            onConfirmChanges={handleConfirmChanges}
+            onRejectChanges={handleRejectChanges}
+          />
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
+
+      <div className="flex-shrink-0 p-4">
+        <ChatInput ref={inputRef} onSend={handleSend} disabled={isPending} />
       </div>
     </div>
   );

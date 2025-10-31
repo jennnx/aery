@@ -225,6 +225,13 @@ export default function ResultsCanvas() {
         <ResultsSettings />
 
         <CanvasSection
+          title="Documents"
+          subtitle="Upload context documents to help the AI generate more informed and personalized results at runtime."
+        >
+          {/* Documents section content will go here */}
+        </CanvasSection>
+
+        <CanvasSection
           title="Results Prompt (Advanced)"
           subtitle="The full prompt the runtime LLM will use to generate results"
         >

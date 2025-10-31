@@ -5,6 +5,10 @@ export class EmbeddingClient {
     OPENAI_TEXT_EMBEDDING_3_LARGE: 'text-embedding-3-large',
   } as const;
 
+  static readonly Dimensions = {
+    OPENAI_TEXT_EMBEDDING_3_LARGE: 3072,
+  } satisfies Record<keyof typeof EmbeddingClient.Models, number>;
+
   private readonly openai: OpenAIProvider;
 
   constructor(options: { apiKey: string }) {

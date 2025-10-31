@@ -8,6 +8,49 @@ export function cors(initialHeaders: Headers) {
   return headers;
 }
 
+export function corsResponse(
+  body: BodyInit | null,
+  status: number,
+  initialHeaders?: HeadersInit
+): Response;
+export function corsResponse(options: {
+  body: BodyInit | null;
+  status: number;
+  initialHeaders?: HeadersInit;
+}): Response;
+export function corsResponse(
+  bodyOrOptions:
+    | BodyInit
+    | null
+    | { body: BodyInit | null; status: number; initialHeaders?: HeadersInit },
+  status?: number,
+  initialHeaders?: HeadersInit
+): Response {
+  let body: BodyInit | null;
+  let responseStatus: number;
+  let headers: HeadersInit | undefined;
+
+  if (typeof bodyOrOptions === 'object' && bodyOrOptions !== null && 'body' in bodyOrOptions) {
+    // Overloaded version with options object
+    body = bodyOrOptions.body;
+    responseStatus = bodyOrOptions.status;
+    headers = bodyOrOptions.initialHeaders;
+  } else {
+    // Overloaded version with separate parameters
+    body = bodyOrOptions as BodyInit | null;
+    responseStatus = status ?? 200;
+    headers = initialHeaders;
+  }
+
+  const responseHeaders =
+    headers instanceof Headers ? cors(headers) : cors(new Headers(headers ?? {}));
+
+  return new Response(body, {
+    status: responseStatus,
+    headers: responseHeaders,
+  });
+}
+
 export function preflightResponse(request: Request): Response {
   const headers = request.headers;
   if (

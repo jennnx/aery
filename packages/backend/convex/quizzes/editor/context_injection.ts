@@ -2,6 +2,7 @@
  * Universal context injection for quiz editor chat
  *
  * Handles eager injection of businessSummary and quizSummary when they change.
+ * Also prepends read-state context to inform the agent about quiz read status.
  */
 
 import { v } from 'convex/values';
@@ -51,6 +52,38 @@ export const prepareUserMessageWithUniversalContext = internalQuery({
       throw new Error('Chat not found');
     }
 
+    // Check read-state: compute current draft hash and compare with stored hash
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    let readStateMessage: string;
+    if (draft?.payload) {
+      // Compute hash the same way readEntireQuiz does: JSON.stringify(payload) then hash
+      const draftPayloadJson = JSON.stringify(draft.payload);
+      const currentDraftHash = await computeHash(draftPayloadJson);
+      const storedEntireQuizHash = chat?.contextHashes?.entireQuiz;
+
+      if (!storedEntireQuizHash) {
+        readStateMessage =
+          'You have not read the quiz contents in detail yet. If appropriate to complete your task, please call the readEntireQuiz tool.';
+      } else if (currentDraftHash === storedEntireQuizHash) {
+        readStateMessage =
+          'Your latest reading of the entire quiz tool is up-to-date with the current state of the quiz.';
+      } else {
+        readStateMessage =
+          'The quiz has been updated since your last reading of the readEntireQuiz tool. If appropriate and needed, please call again to refresh.';
+      }
+    } else {
+      // No draft exists yet
+      readStateMessage =
+        'You have not read the quiz contents in detail yet. If appropriate to complete your task, please call the readEntireQuiz tool.';
+    }
+
+    // Always prepend read-state message
+    systemUpdates.push(`<read_state>\n${readStateMessage}\n</read_state>`);
+
     // Load and check businessSummary
     const businessProfile = await ctx.db.get(args.businessProfileId);
     const businessSummary = businessProfile?.summary ?? '';
@@ -71,11 +104,6 @@ export const prepareUserMessageWithUniversalContext = internalQuery({
     if (!quiz) {
       throw new Error('Quiz not found');
     }
-
-    const draft = await ctx.db
-      .query('quizDrafts')
-      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
-      .unique();
 
     const questions = draft?.payload?.Q || [];
     const quizSummaryTemplate = `
@@ -102,15 +130,8 @@ ${questions.map((q: { prompt?: string }, index: number) => `${index + 1}. ${q.pr
       systemUpdates.push(`<quiz_summary>\n${quizSummaryTemplate}\n</quiz_summary>`);
     }
 
-    // If nothing to inject, return original message
-    if (systemUpdates.length === 0) {
-      return {
-        message: args.userMessage,
-        injectedData: [],
-      };
-    }
-
-    // Inject system updates into user message
+    // Always inject read-state (already added above), plus any changed summaries
+    // If only read-state exists (no summary changes), still inject it
     const combinedSystemContent = systemUpdates.join('\n\n');
     const modifiedMessage = createUserMsgStringWithSystemPrompt({
       userContent: args.userMessage,

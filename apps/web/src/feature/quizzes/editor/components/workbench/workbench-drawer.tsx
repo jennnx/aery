@@ -36,7 +36,7 @@ export function WorkbenchPanel() {
           className="border-border relative z-10 ml-4 flex h-full flex-col rounded-xl border bg-white/95 shadow-lg backdrop-blur"
           style={{ width: 440 }}
         >
-          <div className="flex flex-1 flex-col">
+          <div className="flex min-h-0 flex-1 flex-col">
             <WorkbenchHeader />
             <WorkbenchChat />
           </div>

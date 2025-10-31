@@ -1,17 +1,284 @@
 import type { OpenRouterProviderOptions } from '@aery/ai';
-import { convertToModelMessages, streamText } from 'ai';
+import type { QuizDraftPayload } from '@aery/types';
+import { convertToModelMessages, stepCountIs, streamText } from 'ai';
 import { internal } from '../../_generated/api';
 import type { Id } from '../../_generated/dataModel';
+import type { ActionCtx } from '../../_generated/server';
 import { httpAction } from '../../_generated/server';
 import { ai } from '../../lib/ai';
 import { getHttpUserOrNull } from '../../users/permissions';
-import { cors } from '../../utils/cors';
+import { corsResponse } from '../../utils/cors';
+import {
+  applyChangesToDraftPreviewToolName,
+  createApplyChangesToDraftPreviewTool,
+  createReadEntireQuizTool,
+  readEntireQuizToolName,
+  requestConfirmChangesFromUser,
+  requestConfirmChangesFromUserToolName,
+} from './tools';
 import type { EditorUIMessage } from './types';
 
+type InjectedDataHash = {
+  key: 'businessSummary' | 'quizSummary';
+  hash: string;
+};
+
+type ChatAndQuiz = {
+  chat: { quizId: Id<'quizzes'> };
+  quiz: { businessProfileId: Id<'businessProfiles'> };
+};
+
+type PreparedMessages = {
+  messages: EditorUIMessage[];
+  injectedDataHashes: InjectedDataHash[];
+};
+
+/**
+ * Fetches chat and quiz data for the given chat ID.
+ * Throws errors if chat or quiz is not found.
+ *
+ * @param ctx - The Convex action context
+ * @param chatId - The ID of the quiz editor chat
+ * @returns Chat and quiz data needed for processing
+ * @throws Error if chat or quiz not found
+ */
+async function getChatAndQuiz(ctx: ActionCtx, chatId: Id<'quizEditChats'>): Promise<ChatAndQuiz> {
+  const chat = await ctx.runQuery(internal.quizzes.editor.queries.getChat, {
+    chatId,
+  });
+
+  if (!chat) {
+    throw new Error('Chat not found');
+  }
+
+  const quiz = await ctx.runQuery(internal.quizzes.editor.queries.getQuizForContext, {
+    quizId: chat.quizId,
+  });
+
+  if (!quiz) {
+    throw new Error('Quiz not found');
+  }
+
+  return { chat, quiz };
+}
+
+/**
+ * Prepares a user message with universal context injection.
+ *
+ * Injects business summary and quiz summary into the user message if they've changed
+ * since the last time the LLM saw them. Also saves the original user message to the database
+ * (without injected context) for persistence.
+ *
+ * @param ctx - The Convex action context
+ * @param chatId - The ID of the quiz editor chat
+ * @param quizId - The ID of the quiz
+ * @param businessProfileId - The ID of the business profile
+ * @param userMessage - The user message to prepare
+ * @returns Prepared messages with injected context and injected data hashes
+ */
+async function prepareUserMessageWithContext(
+  ctx: ActionCtx,
+  chatId: Id<'quizEditChats'>,
+  quizId: Id<'quizzes'>,
+  businessProfileId: Id<'businessProfiles'>,
+  userMessage: EditorUIMessage
+): Promise<PreparedMessages> {
+  const userContent = userMessage.parts?.[0]?.type === 'text' ? userMessage.parts[0].text : '';
+
+  const preparedMessage = await ctx.runQuery(
+    internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext,
+    {
+      chatId,
+      quizId,
+      businessProfileId,
+      userMessage: userContent,
+    }
+  );
+
+  const finalUserMessage = {
+    ...userMessage,
+    parts: [{ type: 'text' as const, text: preparedMessage.message }],
+  };
+
+  // Save the original user message (not the injected version)
+  const { id: _unused_id, ...messageWithoutId } = userMessage;
+  await ctx.runMutation(internal.quizzes.editor.mutations.insertMessage, {
+    chatId,
+    message: messageWithoutId,
+  });
+
+  return {
+    messages: [finalUserMessage],
+    injectedDataHashes: preparedMessage.injectedData,
+  };
+}
+
+/**
+ * Prepares messages for streaming, handling both user messages and tool results.
+ *
+ * If the latest message is from a user:
+ * - Applies context injection (business summary, quiz summary)
+ * - Saves the original user message to the database
+ * - Returns messages with injected context and injected data hashes
+ *
+ * If the latest message is NOT from a user (e.g., tool result from async client-side tool):
+ * - Passes messages through as-is without special preparation
+ * - Returns empty injected data hashes
+ *
+ * This distinction is important because async client-side tools (like requestConfirmChangesFromUser)
+ * send tool results as the latest message rather than user messages.
+ *
+ * @param ctx - The Convex action context
+ * @param messages - The array of messages to prepare
+ * @param chatId - The ID of the quiz editor chat
+ * @param quizId - The ID of the quiz
+ * @param businessProfileId - The ID of the business profile
+ * @returns Prepared messages and injected data hashes
+ * @throws Error if no messages provided
+ */
+async function prepareMessages(
+  ctx: ActionCtx,
+  messages: EditorUIMessage[],
+  chatId: Id<'quizEditChats'>,
+  quizId: Id<'quizzes'>,
+  businessProfileId: Id<'businessProfiles'>
+): Promise<PreparedMessages> {
+  const latestMessage = messages.at(-1);
+  if (!latestMessage) {
+    throw new Error('No messages');
+  }
+
+  const isUserMessage = latestMessage.role === 'user';
+
+  if (isUserMessage) {
+    const prepared = await prepareUserMessageWithContext(
+      ctx,
+      chatId,
+      quizId,
+      businessProfileId,
+      latestMessage
+    );
+    // Combine with previous messages
+    return {
+      messages: [...messages.slice(0, -1), ...prepared.messages],
+      injectedDataHashes: prepared.injectedDataHashes,
+    };
+  }
+
+  // Not a user message - pass through as-is without special preparation
+  return {
+    messages,
+    injectedDataHashes: [],
+  };
+}
+
+/**
+ * Creates the set of tools available to the AI agent in the quiz editor.
+ *
+ * Always includes:
+ * - readEntireQuiz: Read the complete quiz draft
+ * - requestConfirmChangesFromUser: Request user confirmation for changes
+ *
+ * Conditionally includes:
+ * - applyChangesToDraftPreview: Preview changes to the draft (only if draft exists)
+ *
+ * @param ctx - The Convex action context
+ * @param chatId - The ID of the quiz editor chat
+ * @param quizId - The ID of the quiz
+ * @param draft - The current quiz draft payload (optional)
+ * @returns Object mapping tool names to tool instances
+ */
+function createEditorTools(
+  ctx: ActionCtx,
+  chatId: Id<'quizEditChats'>,
+  quizId: Id<'quizzes'>,
+  draft: QuizDraftPayload | undefined
+) {
+  const readEntireQuizTool = createReadEntireQuizTool(ctx, chatId, quizId);
+  const applyChangesToDraftPreviewTool =
+    draft !== undefined ? createApplyChangesToDraftPreviewTool(ctx, draft, quizId) : undefined;
+
+  return {
+    [readEntireQuizToolName]: readEntireQuizTool,
+    [requestConfirmChangesFromUserToolName]: requestConfirmChangesFromUser,
+    ...(applyChangesToDraftPreviewTool
+      ? { [applyChangesToDraftPreviewToolName]: applyChangesToDraftPreviewTool }
+      : {}),
+  };
+}
+
+/**
+ * Creates callback functions for handling streaming completion.
+ *
+ * Returns two callbacks:
+ * - onFinish: Called when streaming completes, updates token count and saves context hashes
+ * - onUIMessageFinish: Called when UI message stream completes, saves the assistant's response
+ *
+ * @param ctx - The Convex action context
+ * @param chatId - The ID of the quiz editor chat
+ * @param injectedDataHashes - Array of injected data hashes to save (only populated for user messages)
+ * @returns Object containing onFinish and onUIMessageFinish callbacks
+ */
+function createOnFinishCallbacks(
+  ctx: ActionCtx,
+  chatId: Id<'quizEditChats'>,
+  injectedDataHashes: InjectedDataHash[]
+) {
+  return {
+    onFinish: async (output: { totalUsage: { totalTokens?: number } }) => {
+      // Update total token count
+      await ctx.runMutation(internal.quizzes.editor.mutations.updateChatTotalTokenCount, {
+        chatId,
+        totalTokenCount: output.totalUsage.totalTokens ?? 0,
+      });
+
+      // Save context hashes for any injected data (only if we processed a user message)
+      if (injectedDataHashes.length > 0) {
+        for (const item of injectedDataHashes) {
+          await ctx.runMutation(internal.quizzes.editor.mutations.updateContextHash, {
+            chatId,
+            key: item.key,
+            hash: item.hash,
+          });
+        }
+      }
+    },
+    onUIMessageFinish: async (output: { messages?: EditorUIMessage[] }) => {
+      const latestMessage = output.messages?.at(-1);
+      if (!latestMessage) {
+        return;
+      }
+
+      const { id: _unused_id, ...messageWithoutId } = latestMessage;
+
+      // Save assistant message
+      await ctx.runMutation(internal.quizzes.editor.mutations.insertMessage, {
+        chatId,
+        message: messageWithoutId,
+      });
+    },
+  };
+}
+
+/**
+ * HTTP endpoint for streaming quiz editor chat conversations.
+ *
+ * Handles both user messages and async tool results:
+ * - User messages: Applies context injection and saves to database
+ * - Tool results: Passes through without special preparation
+ *
+ * Creates AI tools dynamically based on draft availability and streams responses
+ * back to the client. Automatically saves messages and updates context hashes
+ * after streaming completes.
+ *
+ * @param ctx - The Convex HTTP action context
+ * @param request - The HTTP request containing messages and chatId
+ * @returns HTTP response with streaming body
+ */
 export const streamQuizEditorChat = httpAction(async (ctx, request) => {
   const user = await getHttpUserOrNull(ctx);
   if (!user) {
-    return new Response('Unauthorized', { status: 401 });
+    return corsResponse('Unauthorized', 401);
   }
 
   const body = (await request.json()) as {
@@ -20,101 +287,67 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
   };
   const { messages, chatId } = body;
 
-  // Validate we have a user message
-  const userMessage = messages.at(-1);
-  if (!userMessage) {
-    return new Response('No user message', { status: 400 });
-  }
+  try {
+    // Get chat and quiz data
+    const { chat, quiz } = await getChatAndQuiz(ctx, chatId);
 
-  // Get chat to find quiz and business profile
-  const chat = await ctx.runQuery(internal.quizzes.editor.queries.getChat, {
-    chatId,
-  });
-
-  if (!chat) {
-    return new Response('Chat not found', { status: 404 });
-  }
-
-  // Get quiz to find business profile (direct db access in http action)
-  const quiz = await ctx.runQuery(internal.quizzes.editor.queries.getQuizForContext, {
-    quizId: chat.quizId,
-  });
-
-  if (!quiz) {
-    return new Response('Quiz not found', { status: 404 });
-  }
-
-  // Prepare user message with universal context injection
-  const userContent =
-    userMessage.role === 'user' && userMessage.parts?.[0]?.type === 'text'
-      ? userMessage.parts[0].text
-      : '';
-
-  const preparedMessage = await ctx.runQuery(
-    internal.quizzes.editor.context_injection.prepareUserMessageWithUniversalContext,
-    {
+    // Prepare messages (with context injection if user message)
+    const { messages: preparedMessages, injectedDataHashes } = await prepareMessages(
+      ctx,
+      messages,
       chatId,
+      chat.quizId,
+      quiz.businessProfileId
+    );
+
+    // Get draft payload for applyChangesToDraftPreview tool
+    const draftDoc = await ctx.runQuery(internal.quizzes.editor.queries.getDraft, {
       quizId: chat.quizId,
-      businessProfileId: quiz.businessProfileId,
-      userMessage: userContent,
+    });
+    // Draft is schema-checked before saving into the db, so this cast is not only safe, but necessary to avoid duplication
+    const draft = draftDoc?.payload as QuizDraftPayload | undefined;
+
+    // Create tools
+    const tools = createEditorTools(ctx, chatId, chat.quizId, draft);
+
+    // Create callbacks
+    const callbacks = createOnFinishCallbacks(ctx, chatId, injectedDataHashes);
+
+    // Stream the response
+    const responseStream = streamText({
+      model: ai.defaultModel(),
+      messages: convertToModelMessages(preparedMessages),
+      tools,
+      stopWhen: stepCountIs(10),
+      providerOptions: {
+        openrouter: {
+          user: user.workosUserId,
+          reasoning: {
+            effort: 'low',
+          },
+        } satisfies OpenRouterProviderOptions,
+      },
+      onFinish: callbacks.onFinish,
+    }).toUIMessageStreamResponse<EditorUIMessage>({
+      onFinish: callbacks.onUIMessageFinish,
+    });
+
+    return corsResponse({
+      body: responseStream.body,
+      status: responseStream.status,
+      initialHeaders: responseStream.headers,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message === 'Chat not found') {
+      return corsResponse('Chat not found', 404);
     }
-  );
-
-  // Update the user message with injected context if any
-  const finalUserMessage = {
-    ...userMessage,
-    parts: [{ type: 'text' as const, text: preparedMessage.message }],
-  };
-
-  // Update messages array with the modified user message
-  const messagesWithInjection = [...messages.slice(0, -1), finalUserMessage];
-
-  // Save the original user message (not the injected version)
-  const { id: _unused_id_1, ...messageWithoutId } = userMessage;
-  await ctx.runMutation(internal.quizzes.editor.mutations.insertMessage, {
-    chatId,
-    message: messageWithoutId,
-  });
-
-  const responseStream = streamText({
-    model: ai.defaultModel(),
-    messages: convertToModelMessages(messagesWithInjection),
-    providerOptions: {
-      openrouter: {
-        user: user.workosUserId,
-        reasoning: {
-          effort: 'low',
-        },
-      } satisfies OpenRouterProviderOptions,
-    },
-    onFinish: async output => {
-      // Update total token count
-      await ctx.runMutation(internal.quizzes.editor.mutations.updateChatTotalTokenCount, {
-        chatId,
-        totalTokenCount: output.totalUsage.totalTokens ?? 0,
-      });
-    },
-  }).toUIMessageStreamResponse<EditorUIMessage>({
-    onFinish: async output => {
-      const latestMessage = output.messages?.at(-1);
-      if (!latestMessage) {
-        return;
-      }
-
-      const { id: _unused_id_2, ...messageWithoutId } = latestMessage;
-
-      // Save assistant message
-      await ctx.runMutation(internal.quizzes.editor.mutations.insertMessage, {
-        chatId,
-        message: messageWithoutId,
-      });
-    },
-  });
-
-  const headers = cors(responseStream.headers);
-
-  return new Response(responseStream.body, {
-    status: responseStream.status,
-    headers,
-  });
+    if (message === 'Quiz not found') {
+      return corsResponse('Quiz not found', 404);
+    }
+    if (message === 'No messages') {
+      return corsResponse('No messages', 400);
+    }
+    throw error;
+  }
 });

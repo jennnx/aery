@@ -2,16 +2,19 @@ import { createAuthedChatTransport } from '@aery/ai';
 import type { EditorUIMessage } from '@aery/backend/types';
 import { type UseChatHelpers, type UseChatOptions, useChat } from '@ai-sdk/react';
 import { useAuth } from '@workos-inc/authkit-react';
-import { useMemo } from 'react';
+import { lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
+import { type RefObject, useMemo } from 'react';
 
 type EditorChatOptions = Partial<UseChatOptions<EditorUIMessage>> & {
   initialMessages?: EditorUIMessage[];
   id?: string | null;
+  bodyRef: RefObject<object | null>;
 };
 
 export function useEditorChat({
   initialMessages,
   id,
+  bodyRef,
   ...opts
 }: EditorChatOptions): UseChatHelpers<EditorUIMessage> & {
   ready: boolean;
@@ -27,8 +30,9 @@ export function useEditorChat({
         baseUrl: base,
         path: '/editor/chat',
         getAccessToken,
+        bodyRef,
       }),
-    [getAccessToken]
+    [getAccessToken, bodyRef]
   );
 
   const chat = useChat<EditorUIMessage>({
@@ -37,6 +41,7 @@ export function useEditorChat({
     // When id changes, the AI SDK chat store will re-key and reset state
     id: id ?? undefined,
     messages: initialMessages ?? [],
+    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
   });
 
   const ready = !authLoading && chat.status === 'ready';

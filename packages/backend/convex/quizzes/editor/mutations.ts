@@ -97,16 +97,7 @@ export const updateChatTotalTokenCount = internalMutation({
 export const updateContextHash = internalMutation({
   args: {
     chatId: v.id('quizEditChats'),
-    key: v.union(
-      v.literal('businessSummary'),
-      v.literal('quizSummary'),
-      v.literal('entireQuiz'),
-      v.literal('questions'),
-      v.literal('welcomeScreen'),
-      v.literal('results'),
-      v.literal('theme'),
-      v.literal('leadConfig')
-    ),
+    key: v.union(v.literal('businessSummary'), v.literal('quizSummary'), v.literal('entireQuiz')),
     hash: v.string(),
   },
   handler: async (ctx, args) => {
@@ -123,31 +114,6 @@ export const updateContextHash = internalMutation({
 });
 
 /**
- * Update a per-question hash in the questionById record.
- * Creates the contextHashes and questionById objects if they don't exist.
- */
-export const updateQuestionHash = internalMutation({
-  args: {
-    chatId: v.id('quizEditChats'),
-    questionId: v.string(),
-    hash: v.string(),
-  },
-  handler: async (ctx, args) => {
-    const chat = await ctx.db.get(args.chatId);
-    if (!chat) {
-      throw new Error('Chat not found');
-    }
-
-    const contextHashes = chat.contextHashes ?? {};
-    const questionById = contextHashes.questionById ?? {};
-    questionById[args.questionId] = args.hash;
-    contextHashes.questionById = questionById;
-
-    await ctx.db.patch(args.chatId, { contextHashes });
-  },
-});
-
-/**
  * Clear context hashes from the registry.
  * If keys is provided, only clears specified keys.
  * If keys is omitted, clears entire contextHashes object.
@@ -157,16 +123,7 @@ export const clearContextHashes = internalMutation({
     chatId: v.id('quizEditChats'),
     keys: v.optional(
       v.array(
-        v.union(
-          v.literal('businessSummary'),
-          v.literal('quizSummary'),
-          v.literal('entireQuiz'),
-          v.literal('questions'),
-          v.literal('welcomeScreen'),
-          v.literal('results'),
-          v.literal('theme'),
-          v.literal('leadConfig')
-        )
+        v.union(v.literal('businessSummary'), v.literal('quizSummary'), v.literal('entireQuiz'))
       )
     ),
   },

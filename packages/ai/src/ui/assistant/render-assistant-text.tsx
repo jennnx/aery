@@ -36,6 +36,10 @@ export function renderAssistantTextPart<TOOLS extends UITools>(
   // Special case: onboarding logo transition
   const layoutId = hasFirstMetadata(message) ? 'onboarding-cat' : undefined;
 
+  // Note: XML-style prompt tags (like <objective>, <length>, etc.) are automatically
+  // sanitized by rehype-sanitize in the Response component, which uses an allowlist
+  // of valid HTML elements. Non-standard tags are removed before React renders them.
+
   return (
     <AssistantMessage
       key={`${message.id}-text-${index}`}

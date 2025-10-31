@@ -59,6 +59,14 @@ ${businessName}
 ${businessSummary}
 </business_context>
 
+<limitations>
+Currently, Aery does not allow for branching in its quizzes — only linear flows are allowed.
+Additionally, you cannot create arbitrary HTML/JS apps or experiences in Aery.
+
+Do not generate any content requiring or suggesting the above features.
+If a user requests one of these explicitly, kindly explain and decline.
+</limitations>
+
 `;
 
 export const noIdeaPrompt = ({
@@ -117,6 +125,14 @@ Mention the user's business by name at least once throughout the conversation.
 ${businessName}
 ${businessSummary}
 </business_context>
+
+<limitations>
+Currently, Aery does not allow for branching in its quizzes — only linear flows are allowed.
+Additionally, you cannot create arbitrary HTML/JS apps or experiences in Aery.
+
+Do not generate any content requiring or suggesting the above features.
+If a user requests one of these explicitly, kindly explain and decline.
+</limitations>
 `;
 
 export const createIdeateQuizPrompt = ({
@@ -162,6 +178,14 @@ Return an array of three ideas, each with the following fields:
 - The assistant can ask open-ended questions, provide multiple choice options, display text, images, and so on. Basic functionality, and nothing crazy.
 - Remember you're generating ideas for a conversational, text-based back-and-forth lead magnet **quiz**.
 </restrictions>
+
+<limitations>
+Currently, Aery does not allow for branching in its quizzes — only linear flows are allowed.
+Additionally, you cannot create arbitrary HTML/JS apps or experiences in Aery.
+
+Do not generate any content requiring or suggesting the above features.
+If a user requests one of these explicitly, kindly explain and decline.
+</limitations>
 
 <context>
 Business Name:

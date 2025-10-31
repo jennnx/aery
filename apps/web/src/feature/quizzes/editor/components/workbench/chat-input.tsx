@@ -8,72 +8,69 @@ import {
   TooltipTrigger,
 } from '@aery/ui/components/tooltip';
 import { Wand2 } from 'lucide-react';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { forwardRef, type KeyboardEvent, useState } from 'react';
 
 type ChatInputProps = {
   onSend: (message: string) => void;
   disabled?: boolean;
 };
 
-export function ChatInput({ onSend, disabled }: ChatInputProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [value, setValue] = useState('');
+export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
+  ({ onSend, disabled }, ref) => {
+    const [value, setValue] = useState('');
 
-  useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.focus();
-    }
-  }, []);
+    const handleSend = () => {
+      if (value.trim() && !disabled) {
+        onSend(value.trim());
+        setValue('');
+      }
+    };
 
-  const handleSend = () => {
-    if (value.trim() && !disabled) {
-      onSend(value.trim());
-      setValue('');
-    }
-  };
+    const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    };
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
-  };
+    // Fixed token cost for tool-based context fetching
+    const tokenCost = 3;
 
-  // Fixed token cost for tool-based context fetching
-  const tokenCost = 3;
+    return (
+      <div className="relative">
+        <Field>
+          <Textarea
+            rows={3}
+            className="no-scrollbar resize-none pr-10"
+            ref={ref}
+            value={value}
+            onChange={e => setValue(e.target.value)}
+            onKeyDown={handleKeyDown}
+            disabled={disabled}
+          />
+        </Field>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild={true}>
+              <Button
+                variant="default"
+                className="absolute right-2 bottom-2 h-8 rounded-md px-3"
+                onClick={handleSend}
+                disabled={!value.trim() || disabled}
+              >
+                <span className="flex items-center gap-1 text-sm font-medium">
+                  <Wand2 className="h-3 w-3" /> {tokenCost}
+                </span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Consumes {tokenCost} credits</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+    );
+  }
+);
 
-  return (
-    <div className="relative">
-      <Field>
-        <Textarea
-          rows={3}
-          className="no-scrollbar resize-none pr-10"
-          ref={textareaRef}
-          value={value}
-          onChange={e => setValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          disabled={disabled}
-        />
-      </Field>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild={true}>
-            <Button
-              variant="default"
-              className="absolute right-2 bottom-2 h-8 rounded-md px-3"
-              onClick={handleSend}
-              disabled={!value.trim() || disabled}
-            >
-              <span className="flex items-center gap-1 text-sm font-medium">
-                <Wand2 className="h-3 w-3" /> {tokenCost}
-              </span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>Consumes {tokenCost} credits</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    </div>
-  );
-}
+ChatInput.displayName = 'ChatInput';
