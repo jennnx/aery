@@ -683,18 +683,30 @@ export const updateQuizSyncSettings = zMutation({
   args: {
     quizId: zid('quizzes'),
     sync: z.object({
-      hubspot: z.object({
-        enabled: z.boolean(),
-      }),
+      hubspot: z
+        .object({
+          enabled: z.boolean(),
+        })
+        .optional(),
+      pipedrive: z
+        .object({
+          enabled: z.boolean(),
+        })
+        .optional(),
     }),
   },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
-    if (!(await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId))) {
+    const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
+    if (!quiz) {
       return { ok: false as const, code: 'UNAUTHORIZED', message: 'Not found' };
     }
+    // Merge new sync settings with existing ones to avoid losing other provider settings
     await ctx.db.patch(args.quizId, {
-      sync: args.sync,
+      sync: {
+        ...quiz.sync,
+        ...args.sync,
+      },
     });
     return { ok: true as const };
   },
@@ -705,9 +717,16 @@ export const internalUpdateQuizSyncSettings = internalMutation({
     userId: v.string(),
     quizId: v.id('quizzes'),
     sync: v.object({
-      hubspot: v.object({
-        enabled: v.boolean(),
-      }),
+      hubspot: v.optional(
+        v.object({
+          enabled: v.boolean(),
+        })
+      ),
+      pipedrive: v.optional(
+        v.object({
+          enabled: v.boolean(),
+        })
+      ),
     }),
   },
   returns: v.null(),
@@ -716,8 +735,12 @@ export const internalUpdateQuizSyncSettings = internalMutation({
     if (!quiz || quiz.userId !== args.userId) {
       throw new Error('Quiz not found or unauthorized');
     }
+    // Merge new sync settings with existing ones to avoid losing other provider settings
     await ctx.db.patch(args.quizId, {
-      sync: args.sync,
+      sync: {
+        ...quiz.sync,
+        ...args.sync,
+      },
     });
     return null;
   },

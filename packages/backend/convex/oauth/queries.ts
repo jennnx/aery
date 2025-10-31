@@ -9,7 +9,7 @@ import { requireOwnerOrAdminForBusinessProfile } from '../users/permissions';
 import { zQuery } from '../utils/zod';
 
 // OAuth provider validator - single source of truth
-export const OAuthProviderSchema = z.enum(['hubspot']);
+export const OAuthProviderSchema = z.enum(['hubspot', 'pipedrive']);
 export type IntegrationOAuthProviders = z.infer<typeof OAuthProviderSchema>;
 
 /**

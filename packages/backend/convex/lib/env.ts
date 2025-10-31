@@ -33,6 +33,11 @@ const envSchema = z.object({
   HUBSPOT_CLIENT_SECRET: z.string().min(1, 'HUBSPOT_CLIENT_SECRET is required'),
   HUBSPOT_REDIRECT_URI: z.string().min(1, 'HUBSPOT_REDIRECT_URI is required'),
 
+  // Pipedrive integration
+  PIPEDRIVE_CLIENT_ID: z.string().min(1, 'PIPEDRIVE_CLIENT_ID is required'),
+  PIPEDRIVE_CLIENT_SECRET: z.string().min(1, 'PIPEDRIVE_CLIENT_SECRET is required'),
+  PIPEDRIVE_REDIRECT_URI: z.string().min(1, 'PIPEDRIVE_REDIRECT_URI is required'),
+
   // Application configuration
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   QUIZ_RUNTIME_ORIGIN: z.string(),

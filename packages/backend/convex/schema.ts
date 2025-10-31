@@ -72,10 +72,12 @@ export default defineSchema({
   // OAuth provider connections (CRM/ESP integrations)
   oauthProviders: defineTable({
     businessProfileId: v.id('businessProfiles'),
-    provider: v.union(v.literal('hubspot')), // Future: add more providers
+    provider: v.union(v.literal('hubspot'), v.literal('pipedrive')),
     encryptedAccessToken: v.string(),
     encryptedRefreshToken: v.union(v.string(), v.null()),
     expiresAt: v.union(v.number(), v.null()), // Timestamp in ms
+    // Pipedrive-specific: cached field name→key mappings for custom fields
+    customFieldKeysJson: v.optional(v.string()),
   })
     .index('by_business_profile_and_provider', ['businessProfileId', 'provider'])
     .index('by_business_profile', ['businessProfileId']),
@@ -120,6 +122,11 @@ export default defineSchema({
     sync: v.optional(
       v.object({
         hubspot: v.optional(
+          v.object({
+            enabled: v.boolean(),
+          })
+        ),
+        pipedrive: v.optional(
           v.object({
             enabled: v.boolean(),
           })
@@ -232,7 +239,15 @@ export default defineSchema({
             lastError: v.optional(v.string()),
           })
         ),
-        // Future: pipedrive, salesforce, etc.
+        pipedrive: v.optional(
+          v.object({
+            status: v.union(v.literal('ok'), v.literal('error'), v.literal('pending')),
+            personId: v.optional(v.string()),
+            organizationId: v.optional(v.union(v.string(), v.null())),
+            lastSyncAt: v.optional(v.number()),
+            lastError: v.optional(v.string()),
+          })
+        ),
       })
     ),
   })
