@@ -1,12 +1,11 @@
 import { RESULT_PROMPT_MAX_LENGTH } from '@aery/types';
-import { generateObject, generateText } from 'ai';
+import { generateObject } from 'ai';
 
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { api, internal } from '../_generated/api';
 
 import { ai } from '../lib/ai';
-import { computeHash } from '../lib/compute_hash';
 import { zAction } from '../utils/zod';
 import {
   addPexelsImageToWelcome,
@@ -17,7 +16,6 @@ import {
   validateBusinessProfile,
 } from './generation_helpers';
 import { buildResultsAuthorPrompt } from './prompts';
-import { buildResultsSummaryPrompt } from './prompts/results_summary';
 
 export const generateQuiz = zAction({
   args: {
@@ -112,73 +110,5 @@ export const regenerateResultsPrompt = zAction({
     });
 
     return object.prompt;
-  },
-});
-
-// Generate a human-readable summary of the results prompt
-export const generateResultsSummary = zAction({
-  args: {
-    quizId: zid('quizzes'),
-  },
-  returns: z.union([
-    z.object({
-      ok: z.literal(true),
-      summary: z.string(),
-      hash: z.string(),
-    }),
-    z.object({
-      ok: z.literal(false),
-      code: z.string(),
-      message: z.string().optional(),
-    }),
-  ]),
-  handler: async (
-    ctx,
-    args
-  ): Promise<
-    | {
-        ok: true;
-        summary: string;
-        hash: string;
-      }
-    | {
-        ok: false;
-        code: string;
-        message: string | undefined;
-      }
-  > => {
-    // This query automatically checks for auth + quiz ownership
-    const draft = await ctx.runQuery(api.quizzes.queries.getDraft, { quizId: args.quizId });
-    if (!draft) {
-      return {
-        ok: false,
-        code: 'NOT_FOUND',
-        message: 'Quiz not found',
-      };
-    }
-
-    const prompt = draft.payload.results.prompt;
-    if (!prompt?.trim()) {
-      return {
-        ok: false,
-        code: 'EMPTY_PROMPT',
-        message: 'Prompt is missing',
-      };
-    }
-
-    const result = await generateText({
-      prompt: buildResultsSummaryPrompt(prompt),
-      model: ai.defaultModel(),
-      temperature: 0.2,
-    });
-
-    const summary = result.text;
-    const hash = await computeHash(prompt);
-
-    return {
-      ok: true as const,
-      summary,
-      hash,
-    };
   },
 });

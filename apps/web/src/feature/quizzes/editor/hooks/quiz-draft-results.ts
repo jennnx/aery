@@ -11,7 +11,6 @@ import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 export type ResultsSliceActions = {
   setResultsPrompt: (prompt: string) => void;
   resetResultsPrompt: () => void;
-  setResultsSummary: (summary: string, hash: string) => void;
   setCustomInstructions: (value: string) => void;
   addLink: (link: ResultsLink) => void;
   updateLink: (id: string, field: 'description' | 'url', value: string) => void;
@@ -40,8 +39,6 @@ const getResultsBase = (
     customInstructions: results.customInstructions ?? defaults.customInstructions,
     links: results.links ?? defaults.links,
     images: results.images ?? defaults.images,
-    summary: results.summary,
-    hashForSummary: results.hashForSummary,
   };
 };
 
@@ -61,16 +58,6 @@ export const createResultsSlice = <TState extends SliceStoreBase>(
   resetResultsPrompt: () => {
     mutateDraft(set, (_state, draft) => {
       draft.results = createDefaultResultsDraft();
-    });
-  },
-  setResultsSummary: (summary, hash) => {
-    mutateDraft(set, (_state, draft) => {
-      const base = getResultsBase(draft.results);
-      draft.results = {
-        ...base,
-        summary,
-        hashForSummary: hash,
-      };
     });
   },
   setCustomInstructions: value => {
