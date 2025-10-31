@@ -51,6 +51,7 @@ import type * as lib_env from "../lib/env.js";
 import type * as lib_ui_context from "../lib/ui_context.js";
 import type * as oauth_hubspot from "../oauth/hubspot.js";
 import type * as oauth_mutations from "../oauth/mutations.js";
+import type * as oauth_pipedrive from "../oauth/pipedrive.js";
 import type * as oauth_queries from "../oauth/queries.js";
 import type * as onboarding_actions from "../onboarding/actions.js";
 import type * as onboarding_http from "../onboarding/http.js";
@@ -183,6 +184,7 @@ declare const fullApi: ApiFromModules<{
   "lib/ui_context": typeof lib_ui_context;
   "oauth/hubspot": typeof oauth_hubspot;
   "oauth/mutations": typeof oauth_mutations;
+  "oauth/pipedrive": typeof oauth_pipedrive;
   "oauth/queries": typeof oauth_queries;
   "onboarding/actions": typeof onboarding_actions;
   "onboarding/http": typeof onboarding_http;

@@ -729,7 +729,6 @@ export const internalUpdateQuizSyncSettings = internalMutation({
       ),
     }),
   },
-  returns: v.null(),
   handler: async (ctx, args) => {
     const quiz = await ctx.db.get(args.quizId);
     if (!quiz || quiz.userId !== args.userId) {

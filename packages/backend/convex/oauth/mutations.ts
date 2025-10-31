@@ -5,6 +5,7 @@ import { requireOwnerOrAdminForBusinessProfile } from '../users/permissions';
 import { requireAuth } from '../users/utils';
 import { zInternalMutation, zMutation } from '../utils/zod';
 import { createHubspotAuthorizationURL } from './hubspot';
+import { createPipedriveAuthorizationURL } from './pipedrive';
 import { OAuthProviderSchema } from './queries';
 
 /**
@@ -26,6 +27,7 @@ export const storeOAuthTokens = zInternalMutation({
     encryptedAccessToken: z.string(),
     encryptedRefreshToken: z.string().nullable(),
     expiresAt: z.number().nullable(),
+    customFieldKeysJson: z.string().optional(),
   },
   handler: async (ctx, args) => {
     // Find existing connection for this provider
@@ -41,6 +43,7 @@ export const storeOAuthTokens = zInternalMutation({
         encryptedAccessToken: args.encryptedAccessToken,
         encryptedRefreshToken: args.encryptedRefreshToken,
         expiresAt: args.expiresAt,
+        customFieldKeysJson: args.customFieldKeysJson,
       });
     } else {
       await ctx.db.insert('oauthProviders', {
@@ -49,6 +52,7 @@ export const storeOAuthTokens = zInternalMutation({
         encryptedAccessToken: args.encryptedAccessToken,
         encryptedRefreshToken: args.encryptedRefreshToken,
         expiresAt: args.expiresAt,
+        customFieldKeysJson: args.customFieldKeysJson,
       });
     }
   },
@@ -76,6 +80,9 @@ export const startOAuthFlow = zMutation({
     switch (args.provider) {
       case 'hubspot':
         authData = await createHubspotAuthorizationURL();
+        break;
+      case 'pipedrive':
+        authData = await createPipedriveAuthorizationURL();
         break;
       default:
         throw new Error('Invalid provider');

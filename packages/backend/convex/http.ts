@@ -4,6 +4,7 @@ import type { ActionCtx } from './_generated/server';
 import { httpAction } from './_generated/server';
 import { streamProfileChat } from './businessProfiles/http';
 import { handleHubspotCallback } from './oauth/hubspot';
+import { handlePipedriveCallback } from './oauth/pipedrive';
 import { streamOnboardingChat } from './onboarding/http';
 import { streamIdeationChat } from './quizIdeas/http';
 import { streamQuizEditorChat } from './quizzes/editor/http';
@@ -76,6 +77,12 @@ http.route({
   path: '/oauth/callback/hubspot',
   method: 'GET',
   handler: handleHubspotCallback,
+});
+
+http.route({
+  path: '/oauth/callback/pipedrive',
+  method: 'GET',
+  handler: handlePipedriveCallback,
 });
 
 http.route({
