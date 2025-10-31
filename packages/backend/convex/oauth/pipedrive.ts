@@ -88,7 +88,7 @@ export const exchangePipedriveCodeForToken = async (
   apiDomain: string;
 }> => {
   try {
-    console.log('[Pipedrive] Starting token exchange, code:', code.substring(0, 10) + '...');
+    console.log('[Pipedrive] Starting token exchange, code:', `${code.substring(0, 10)}...`);
     console.log('[Pipedrive] Calling validateAuthorizationCode...');
 
     const tokens = await client.validateAuthorizationCode<PipedriveTokenResponse>(code, {
@@ -172,6 +172,21 @@ export const refreshPipedriveToken = async (
     }
   }
 };
+
+/**
+ * Helper to log Pipedrive API errors with consistent format.
+ * DRY helper to avoid duplicating error logging pattern.
+ */
+async function logPipedriveApiError(response: Response, context: string): Promise<void> {
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error(`Pipedrive: ${context}`, {
+      status: response.status,
+      statusText: response.statusText,
+      body: errorText,
+    });
+  }
+}
 
 /**
  * Fetches existing field names from Pipedrive API.
@@ -352,7 +367,7 @@ async function ensurePipedriveCustomFields(accessToken: string): Promise<{
     if (existingPersonFields.has(spec.name)) continue;
 
     try {
-      await fetch('https://api.pipedrive.com/v1/personFields', {
+      const response = await fetch('https://api.pipedrive.com/v1/personFields', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -360,6 +375,8 @@ async function ensurePipedriveCustomFields(accessToken: string): Promise<{
         },
         body: JSON.stringify(spec),
       });
+
+      await logPipedriveApiError(response, `failed to create person field ${spec.name}`);
     } catch (e) {
       console.warn(`Pipedrive: failed to create person field ${spec.name}`, e);
     }
@@ -371,7 +388,7 @@ async function ensurePipedriveCustomFields(accessToken: string): Promise<{
   // 5) Create organization "Domain" field if missing
   if (!existingOrgFields.has('Domain')) {
     try {
-      await fetch('https://api.pipedrive.com/v1/organizationFields', {
+      const response = await fetch('https://api.pipedrive.com/v1/organizationFields', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -383,6 +400,8 @@ async function ensurePipedriveCustomFields(accessToken: string): Promise<{
           add_visible_flag: true,
         }),
       });
+
+      await logPipedriveApiError(response, 'failed to create org Domain field');
     } catch (e) {
       console.warn('Pipedrive: failed to create org Domain field', e);
     }
@@ -474,9 +493,16 @@ export const handlePipedriveCallback = httpAction(async (ctx, request) => {
     // Fields can be created on first sync attempt instead.
     let customFieldKeysJson: string | undefined;
     try {
+      console.log('[Pipedrive] Creating custom fields...');
       const { personKeys, orgKeys } = await ensurePipedriveCustomFields(accessToken);
+      console.log('[Pipedrive] Custom fields created. Keys:', {
+        personKeyCount: Object.keys(personKeys).length,
+        orgKeyCount: Object.keys(orgKeys).length,
+        orgKeys,
+      });
       customFieldKeysJson = JSON.stringify({ person: personKeys, org: orgKeys });
     } catch (e) {
+      console.error('[Pipedrive] Custom field creation failed:', e);
       console.warn('Pipedrive: ensure custom fields failed', e);
     }
 

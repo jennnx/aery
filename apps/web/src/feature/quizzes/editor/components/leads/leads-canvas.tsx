@@ -23,6 +23,7 @@ import type { FunctionReturnType } from 'convex/server';
 import { Link2, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import hubspotLogo from '@/assets/hubspot.webp';
+import pipedriveLogo from '@/assets/pipedrive.webp';
 import { useAuthState } from '@/hooks/use-auth-state';
 import { useQuizId } from '../../hooks/use-quiz-id';
 import { CanvasLayout } from '../layout/canvas-layout';
@@ -62,7 +63,9 @@ function CRMRows({
   }
 
   const hubspotConnection = connections.find(conn => conn.provider === 'hubspot');
+  const pipedriveConnection = connections.find(conn => conn.provider === 'pipedrive');
   const hubspotOn = quizMeta?.sync?.hubspot?.enabled;
+  const pipedriveOn = quizMeta?.sync?.pipedrive?.enabled;
 
   return (
     <ItemGroup>
@@ -87,6 +90,39 @@ function CRMRows({
                   sync: {
                     hubspot: {
                       enabled: !hubspotOn,
+                    },
+                  },
+                });
+                if (!result.ok) {
+                  toast.error('Failed to update sync settings');
+                }
+              }}
+            />
+          </ItemActions>
+        </Item>
+      )}
+
+      {pipedriveConnection && (
+        <Item variant="outline" size="sm">
+          <ItemMedia variant="icon" className="w-10 h-10 bg-transparent rounded-full">
+            <img src={pipedriveLogo} alt="Pipedrive" />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>Pipedrive</ItemTitle>
+          </ItemContent>
+          <ItemActions className="flex gap-2 items-center">
+            <Label htmlFor="pipedrive-sync-switch" className="text-sm text-muted-foreground">
+              Auto-sync new leads
+            </Label>
+            <Switch
+              id="pipedrive-sync-switch"
+              checked={pipedriveOn}
+              onCheckedChange={async () => {
+                const result = await updateQuizSync({
+                  quizId,
+                  sync: {
+                    pipedrive: {
+                      enabled: !pipedriveOn,
                     },
                   },
                 });

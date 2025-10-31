@@ -15,6 +15,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import hubspotLogo from '@/assets/hubspot.webp';
+import pipedriveLogo from '@/assets/pipedrive.webp';
 import SettingsSection from '@/feature/settings/components/settings-section';
 import { useAuthState } from '@/hooks/use-auth-state';
 
@@ -31,6 +32,7 @@ export default function SettingsIntegrationsPage() {
   );
 
   const hubspotConnection = connections?.find(conn => conn.provider === 'hubspot');
+  const pipedriveConnection = connections?.find(conn => conn.provider === 'pipedrive');
 
   // Helper to clear a search param
   const clearSearchParam = useCallback(
@@ -51,14 +53,17 @@ export default function SettingsIntegrationsPage() {
     if (connected === 'hubspot') {
       toast.success('HubSpot connected successfully');
       clearSearchParam('connected');
+    } else if (connected === 'pipedrive') {
+      toast.success('Pipedrive connected successfully');
+      clearSearchParam('connected');
     } else if (error === 'oauth_failed') {
-      toast.error('Failed to connect to HubSpot. Please try again.');
+      toast.error('Failed to connect. Please try again.');
       clearSearchParam('error');
     }
   }, [searchParams, clearSearchParam]);
 
   // Handle OAuth connection
-  const handleConnectHubspot = async () => {
+  const handleConnect = async (provider: 'hubspot' | 'pipedrive') => {
     if (!activeBusinessProfileId) return;
 
     try {
@@ -66,15 +71,17 @@ export default function SettingsIntegrationsPage() {
 
       // Call mutation to start OAuth flow
       const result = await startOAuthFlow({
-        provider: 'hubspot',
+        provider,
         businessProfileId: activeBusinessProfileId,
       });
 
-      // Navigate to HubSpot authorization page
+      // Navigate to authorization page
       window.location.href = result.authUrl;
     } catch (error) {
       console.error('OAuth connection error:', error);
-      toast.error('Failed to connect to HubSpot. Please try again.');
+      toast.error(
+        `Failed to connect to ${provider === 'hubspot' ? 'HubSpot' : 'Pipedrive'}. Please try again.`
+      );
       setIsConnecting(false);
     }
   };
@@ -96,7 +103,7 @@ export default function SettingsIntegrationsPage() {
           </p>
 
           <ItemGroup>
-            {/* Hubspot */}
+            {/* HubSpot */}
             <Item variant="outline" size="sm">
               <ItemMedia variant="image" className="w-10 h-10">
                 <img src={hubspotLogo} alt="HubSpot" />
@@ -113,7 +120,34 @@ export default function SettingsIntegrationsPage() {
                     </Badge>
                   ) : (
                     <Button
-                      onClick={handleConnectHubspot}
+                      onClick={() => handleConnect('hubspot')}
+                      disabled={!activeBusinessProfileId || isConnecting}
+                    >
+                      {isConnecting ? 'Connecting...' : 'Connect'}
+                    </Button>
+                  )}
+                </ItemActions>
+              ) : null}
+            </Item>
+
+            {/* Pipedrive */}
+            <Item variant="outline" size="sm">
+              <ItemMedia variant="image" className="w-10 h-10">
+                <img src={pipedriveLogo} alt="Pipedrive" />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>Pipedrive</ItemTitle>
+              </ItemContent>
+              {connections !== undefined ? (
+                <ItemActions>
+                  {pipedriveConnection ? (
+                    <Badge variant="secondary" className="gap-1.5 h-8">
+                      <CheckCircle2 className="h-4 w-4" />
+                      Connected
+                    </Badge>
+                  ) : (
+                    <Button
+                      onClick={() => handleConnect('pipedrive')}
                       disabled={!activeBusinessProfileId || isConnecting}
                     >
                       {isConnecting ? 'Connecting...' : 'Connect'}

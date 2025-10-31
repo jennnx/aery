@@ -82,7 +82,7 @@ export const syncLeadToPipedrive = async (ctx: ActionCtx, context: LeadSyncConte
       organizationId = await upsertOrganization({
         accessToken,
         email: pii.email,
-        companyName: pii.companyName ?? '', // Note, this field will always be valid given shouldCreateOrganization; making typescript happy.
+        companyName: pii.companyName ?? '',
         orgFieldKeys: customFieldKeys.org,
       });
     }
@@ -269,13 +269,22 @@ async function createPerson(
   // Build core properties
   const properties: Record<string, unknown> = {};
 
-  // Name (Pipedrive uses single name field)
-  if (pii.firstName && pii.lastName) {
-    properties.name = `${pii.firstName} ${pii.lastName}`;
-  } else if (pii.name) {
+  // Name (Pipedrive requires this field)
+  if (pii.name) {
     properties.name = pii.name;
   } else if (pii.fullName) {
     properties.name = pii.fullName;
+  } else if (pii.firstName && pii.lastName) {
+    properties.name = `${pii.firstName} ${pii.lastName}`;
+  } else if (pii.firstName) {
+    properties.name = pii.firstName;
+  } else if (pii.lastName) {
+    properties.name = pii.lastName;
+  } else if (pii.email) {
+    // Fallback: use email prefix (before @) as name
+    properties.name = pii.email.split('@')[0];
+  } else {
+    throw new Error('Cannot create Pipedrive person: name and email are both missing');
   }
 
   // Email (array format)
@@ -520,7 +529,13 @@ export async function upsertOrganization(params: {
   // Get domain field key
   const domainFieldKey = orgFieldKeys.domain;
   if (!domainFieldKey) {
-    throw new Error('Domain field key not found in cache');
+    console.error(
+      '[Pipedrive] Domain field key missing. Available org keys:',
+      Object.keys(orgFieldKeys)
+    );
+    throw new Error(
+      'Domain field key not found in cache. Custom fields may not have been created during OAuth. Please disconnect and reconnect Pipedrive integration.'
+    );
   }
 
   // Search for existing organization by domain

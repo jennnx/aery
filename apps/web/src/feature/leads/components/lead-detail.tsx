@@ -125,67 +125,119 @@ export default function LeadDetail() {
     id: (q as { id?: string })?.id ?? `question-${idx}`,
   }));
 
-  // Derive HubSpot connection presence
+  // Derive CRM connection presence
   const hasHubspotConnection = Boolean(connections?.some(conn => conn.provider === 'hubspot'));
+  const hasPipedriveConnection = Boolean(connections?.some(conn => conn.provider === 'pipedrive'));
 
   // Access sync envelope (added on backend) with a safe cast for forward-compat
-  type HubspotSync = {
+  type CRMSync = {
     status: 'ok' | 'error' | 'pending';
     contactId?: string;
+    personId?: string;
     companyId?: string | null;
+    organizationId?: string | null;
     lastSyncAt?: number;
     lastError?: string;
   };
   type LeadById = FunctionReturnType<typeof api.leads.queries.getLeadById>;
   type LeadForSync = Pick<NonNullable<LeadById>['lead'], '_id' | 'pii'> & {
-    sync?: { hubspot?: HubspotSync };
+    sync?: { hubspot?: CRMSync; pipedrive?: CRMSync };
   };
   const leadWithSync = lead as LeadForSync;
-  const hubspotSync: HubspotSync | null = leadWithSync.sync?.hubspot ?? null;
+  const hubspotSync: CRMSync | null = leadWithSync.sync?.hubspot ?? null;
+  const pipedriveSync: CRMSync | null = leadWithSync.sync?.pipedrive ?? null;
 
-  function renderSyncBadge() {
+  function renderSyncBadges() {
     const email = (lead.pii?.email || '').trim();
+    const badges = [];
 
-    if (hubspotSync?.status === 'ok') {
-      const ts = hubspotSync?.lastSyncAt;
-      const when = ts ? formatDateTime(ts) : 'unknown time';
-      return (
-        <Tooltip>
+    // HubSpot badge
+    if (hasHubspotConnection) {
+      if (hubspotSync?.status === 'ok') {
+        const ts = hubspotSync?.lastSyncAt;
+        const when = ts ? formatDateTime(ts) : 'unknown time';
+        badges.push(
+          <Tooltip key="hubspot">
+            <TooltipTrigger asChild={true}>
+              <Badge variant="secondary">Synced to HubSpot</Badge>
+            </TooltipTrigger>
+            <TooltipContent>Synced on {when}</TooltipContent>
+          </Tooltip>
+        );
+      } else if (hubspotSync?.status === 'error') {
+        const ts = hubspotSync?.lastSyncAt as number | undefined;
+        const when = ts ? formatDateTime(ts) : 'unknown time';
+        badges.push(
+          <Tooltip key="hubspot">
+            <TooltipTrigger asChild={true}>
+              <Badge variant="destructive">HubSpot sync error</Badge>
+            </TooltipTrigger>
+            <TooltipContent>Sync failed on {when}</TooltipContent>
+          </Tooltip>
+        );
+      } else {
+        const reason = !email ? 'Missing email' : 'Not synced yet';
+        badges.push(
+          <Tooltip key="hubspot">
+            <TooltipTrigger asChild={true}>
+              <Badge variant="outline">Not synced to HubSpot</Badge>
+            </TooltipTrigger>
+            <TooltipContent>{reason}</TooltipContent>
+          </Tooltip>
+        );
+      }
+    }
+
+    // Pipedrive badge
+    if (hasPipedriveConnection) {
+      if (pipedriveSync?.status === 'ok') {
+        const ts = pipedriveSync?.lastSyncAt;
+        const when = ts ? formatDateTime(ts) : 'unknown time';
+        badges.push(
+          <Tooltip key="pipedrive">
+            <TooltipTrigger asChild={true}>
+              <Badge variant="secondary">Synced to Pipedrive</Badge>
+            </TooltipTrigger>
+            <TooltipContent>Synced on {when}</TooltipContent>
+          </Tooltip>
+        );
+      } else if (pipedriveSync?.status === 'error') {
+        const ts = pipedriveSync?.lastSyncAt as number | undefined;
+        const when = ts ? formatDateTime(ts) : 'unknown time';
+        badges.push(
+          <Tooltip key="pipedrive">
+            <TooltipTrigger asChild={true}>
+              <Badge variant="destructive">Pipedrive sync error</Badge>
+            </TooltipTrigger>
+            <TooltipContent>Sync failed on {when}</TooltipContent>
+          </Tooltip>
+        );
+      } else {
+        const reason = !email ? 'Missing email' : 'Not synced yet';
+        badges.push(
+          <Tooltip key="pipedrive">
+            <TooltipTrigger asChild={true}>
+              <Badge variant="outline">Not synced to Pipedrive</Badge>
+            </TooltipTrigger>
+            <TooltipContent>{reason}</TooltipContent>
+          </Tooltip>
+        );
+      }
+    }
+
+    // If no CRM connections, show generic not synced badge
+    if (badges.length === 0) {
+      badges.push(
+        <Tooltip key="none">
           <TooltipTrigger asChild={true}>
-            <Badge variant="secondary">Synced</Badge>
+            <Badge variant="outline">Not synced</Badge>
           </TooltipTrigger>
-          <TooltipContent>Synced to HubSpot on {when}</TooltipContent>
+          <TooltipContent>No CRM connection</TooltipContent>
         </Tooltip>
       );
     }
 
-    if (hubspotSync?.status === 'error') {
-      const ts = hubspotSync?.lastSyncAt as number | undefined;
-      const when = ts ? formatDateTime(ts) : 'unknown time';
-      return (
-        <Tooltip>
-          <TooltipTrigger asChild={true}>
-            <Badge variant="destructive">Sync error</Badge>
-          </TooltipTrigger>
-          <TooltipContent>Sync failed on {when}. Please sync manually.</TooltipContent>
-        </Tooltip>
-      );
-    }
-
-    // Not synced
-    const reason = !email
-      ? 'Missing email'
-      : !hasHubspotConnection
-        ? 'No CRM connection'
-        : 'Not synced yet';
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild={true}>
-          <Badge variant="outline">Not synced</Badge>
-        </TooltipTrigger>
-        <TooltipContent>{reason}</TooltipContent>
-      </Tooltip>
-    );
+    return <div className="flex gap-2 flex-wrap">{badges}</div>;
   }
 
   return (
@@ -269,7 +321,7 @@ export default function LeadDetail() {
           <Card className="border-border/50 bg-card/80 shadow-sm">
             <CardHeader className="pb-4 flex flex-row items-center justify-between gap-4">
               <CardTitle className="text-base">Contact Information</CardTitle>
-              {renderSyncBadge()}
+              {renderSyncBadges()}
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
