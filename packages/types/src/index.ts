@@ -48,6 +48,15 @@ const ResultsImageBaseSchema = z.object({
 });
 
 // ----------------------------------------------------------------------------
+// Results document schema
+// ----------------------------------------------------------------------------
+
+const ResultsDocumentBaseSchema = z.object({
+  storageId: zid('_storage'),
+  name: z.string(),
+});
+
+// ----------------------------------------------------------------------------
 // Results schemas
 // ----------------------------------------------------------------------------
 
@@ -58,6 +67,7 @@ const ResultsBaseSchema = z.object({
   customInstructions: z.string(),
   links: z.array(ResultsLinkBaseSchema),
   images: z.array(ResultsImageBaseSchema),
+  documents: z.array(ResultsDocumentBaseSchema),
 });
 
 export const ResultsDraftSchema = ResultsBaseSchema.omit({
@@ -65,6 +75,7 @@ export const ResultsDraftSchema = ResultsBaseSchema.omit({
   customInstructions: true,
   links: true,
   images: true,
+  documents: true,
 })
   .partial()
   .extend({
@@ -72,6 +83,7 @@ export const ResultsDraftSchema = ResultsBaseSchema.omit({
     customInstructions: z.string().default(''),
     links: z.array(ResultsLinkBaseSchema).default([]),
     images: z.array(ResultsImageBaseSchema).default([]),
+    documents: z.array(ResultsDocumentBaseSchema).default([]),
   });
 export type ResultsDraft = z.infer<typeof ResultsDraftSchema>;
 
@@ -124,11 +136,32 @@ export const ResultsReleaseSchema = ResultsBaseSchema.extend({
       });
     }
   });
+
+  // Validate that documents array has max 10 items
+  if (val.documents.length > 10) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['documents'],
+      message: 'documents array cannot contain more than 10 items',
+    });
+  }
+
+  // Validate that each document has non-empty name
+  val.documents.forEach((document, index) => {
+    if (!document.name || !/\S/.test(document.name)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['documents', index, 'name'],
+        message: 'document name is required and must contain at least one non-whitespace character',
+      });
+    }
+  });
 });
 
 export type ResultsRelease = z.infer<typeof ResultsReleaseSchema>;
 export type ResultsLink = z.infer<typeof ResultsLinkBaseSchema>;
 export type ResultsImage = z.infer<typeof ResultsImageBaseSchema>;
+export type ResultsDocument = z.infer<typeof ResultsDocumentBaseSchema>;
 
 // ============================================================================
 // CONFIG (C) - Quiz presentation and settings

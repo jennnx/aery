@@ -58,7 +58,7 @@ export const prepareUserMessageWithUniversalContext = internalQuery({
       .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
       .unique();
 
-    let readStateMessage: string;
+    let readStateMessage: string | null = null;
     if (draft?.payload) {
       // Compute hash the same way readEntireQuiz does: JSON.stringify(payload) then hash
       const draftPayloadJson = JSON.stringify(draft.payload);
@@ -80,9 +80,7 @@ export const prepareUserMessageWithUniversalContext = internalQuery({
       readStateMessage =
         'You have not read the quiz contents in detail yet. If appropriate to complete your task, please call the readEntireQuiz tool.';
     }
-
-    // Always prepend read-state message
-    systemUpdates.push(`<read_state>\n${readStateMessage}\n</read_state>`);
+    // Defer adding read-state message until we know whether we will inject anything.
 
     // Load and check businessSummary
     const businessProfile = await ctx.db.get(args.businessProfileId);
@@ -130,16 +128,25 @@ ${questions.map((q: { prompt?: string }, index: number) => `${index + 1}. ${q.pr
       systemUpdates.push(`<quiz_summary>\n${quizSummaryTemplate}\n</quiz_summary>`);
     }
 
-    // Always inject read-state (already added above), plus any changed summaries
-    // If only read-state exists (no summary changes), still inject it
-    const combinedSystemContent = systemUpdates.join('\n\n');
-    const modifiedMessage = createUserMsgStringWithSystemPrompt({
-      userContent: args.userMessage,
-      systemContent: combinedSystemContent,
-    });
+    // Only include read-state/system updates if we actually injected any changed summaries
+    if (injectedData.length > 0) {
+      if (readStateMessage) {
+        systemUpdates.unshift(`<read_state>\n${readStateMessage}\n</read_state>`);
+      }
+      const combinedSystemContent = systemUpdates.join('\n\n');
+      const modifiedMessage = createUserMsgStringWithSystemPrompt({
+        userContent: args.userMessage,
+        systemContent: combinedSystemContent,
+      });
+      return {
+        message: modifiedMessage,
+        injectedData,
+      };
+    }
 
+    // No injections -> return the original message unchanged
     return {
-      message: modifiedMessage,
+      message: args.userMessage,
       injectedData,
     };
   },

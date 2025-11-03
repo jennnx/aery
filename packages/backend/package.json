@@ -18,6 +18,8 @@
   "devDependencies": {
     "@aery/typescript-config": "workspace:*",
     "@faker-js/faker": "^9.3.0",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/word-extractor": "^1.0.6",
     "typescript": "5.7.3",
     "vite": "^7.0.4",
     "vitest": "^2.1.9"
@@ -28,6 +30,7 @@
     "@aery/types": "workspace:*",
     "@aery/ui": "workspace:*",
     "@convex-dev/agent": "^0.2.10",
+    "@convex-dev/rag": "^0.5.4",
     "@convex-dev/workflow": "^0.2.5",
     "@edge-runtime/vm": "^5.0.0",
     "@mdx-js/mdx": "^3.1.1",
@@ -37,10 +40,13 @@
     "convex-test": "^0.0.38",
     "fast-json-patch": "^3.1.1",
     "fast-json-stable-stringify": "^2.1.0",
+    "mammoth": "^1.7.2",
     "oslo": "^1.2.1",
+    "pdf-parse": "^1.1.1",
     "resend": "^4",
     "sharp": "^0.34.4",
     "stripe": "^16.0.0",
+    "word-extractor": "^1.0.4",
     "zod": "^3.25.76"
   }
 }

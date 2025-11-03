@@ -1,23 +1,36 @@
+import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
 import { Button } from '@aery/ui/components/button';
+import { toast } from '@aery/ui/components/sonner';
 import { cn } from '@aery/ui/lib/utils';
+import { useAction, useMutation } from 'convex/react';
 import { FileText, Trash2, Upload } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { type FileRejection, useDropzone } from 'react-dropzone';
+import { z } from 'zod';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 
 const MAX_DOCUMENTS = 10;
 
-interface DocumentFile {
-  id: string;
-  file: File;
-}
-
 export function DocumentsInput() {
-  const [documents, setDocuments] = useState<DocumentFile[]>([]);
+  const documents = useQuizDraftStore(s => s.draft?.results?.documents ?? []);
+  const quizId = useQuizDraftStore(s => s.quizId);
+  const addDocumentAction = useQuizDraftStore(s => s.addDocument);
+  const removeDocumentAction = useQuizDraftStore(s => s.removeDocument);
+  const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
+  const deleteFile = useMutation(api.uploads.deleteFile);
+  const ingestDocument = useAction(api.rag_uploads.ingestUploadedDocument);
+
+  const [uploadingCount, setUploadingCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   const handleDrop = useCallback(
-    (files: File[]) => {
+    async (files: File[]) => {
       setError(null);
+      if (!quizId) {
+        toast.error('Missing quiz context. Please reload and try again.');
+        return;
+      }
       const remainingSlots = MAX_DOCUMENTS - documents.length;
       if (files.length > remainingSlots) {
         setError(
@@ -26,19 +39,85 @@ export function DocumentsInput() {
         return;
       }
 
-      const newDocuments: DocumentFile[] = files.map(file => ({
-        id: crypto.randomUUID(),
-        file,
-      }));
+      // Upload each file
+      for (const file of files) {
+        setUploadingCount(prev => prev + 1);
+        try {
+          // Upload to storage
+          const url = await generateUploadUrl({});
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': file.type || 'application/octet-stream' },
+            body: file,
+          });
 
-      setDocuments(prev => [...prev, ...newDocuments]);
+          if (!res.ok) {
+            throw new Error(`Upload failed (${res.status})`);
+          }
+
+          const json = await res.json();
+          const parsed = z.object({ storageId: z.string() }).safeParse(json);
+
+          if (!parsed.success) {
+            throw new Error('Upload succeeded but response format is invalid');
+          }
+
+          const storageId = parsed.data.storageId as Id<'_storage'>;
+
+          // Add to store
+          addDocumentAction(storageId, file.name);
+
+          // Kick off RAG ingestion synchronously; on failure we clean up immediately
+          try {
+            await ingestDocument({
+              quizId,
+              storageId,
+              fileName: file.name,
+              mimeType: file.type || undefined,
+            });
+            toast.success(`${file.name} uploaded and indexed`);
+          } catch (ingestErr) {
+            console.error('Ingest error:', ingestErr);
+            // Best-effort: delete storage and remove from draft
+            try {
+              await deleteFile({ storageId });
+            } catch {}
+            removeDocumentAction(storageId);
+            toast.error(`Failed to process ${file.name}. It was removed.`);
+          }
+        } catch (error) {
+          console.error('Upload error:', error);
+          toast.error(`Failed to upload ${file.name}. Please try again.`);
+        } finally {
+          setUploadingCount(prev => prev - 1);
+        }
+      }
     },
-    [documents.length]
+    [
+      documents.length,
+      generateUploadUrl,
+      addDocumentAction,
+      ingestDocument,
+      deleteFile,
+      removeDocumentAction,
+      quizId,
+    ]
   );
 
-  const handleRemove = useCallback((id: string) => {
-    setDocuments(prev => prev.filter(doc => doc.id !== id));
-  }, []);
+  const handleRemove = useCallback(
+    async (storageId: Id<'_storage'>) => {
+      try {
+        // Delete file from storage first
+        await deleteFile({ storageId });
+        // Then remove from store
+        removeDocumentAction(storageId);
+      } catch (error) {
+        console.error('Failed to delete file:', error);
+        toast.error('Failed to delete file. Please try again.');
+      }
+    },
+    [deleteFile, removeDocumentAction]
+  );
 
   const handleRejected = useCallback((rejections: FileRejection[]) => {
     if (rejections.length === 0) return;
@@ -71,7 +150,7 @@ export function DocumentsInput() {
     },
     maxSize: 10 * 1024 * 1024, // 10 MB
     multiple: true,
-    disabled: documents.length >= MAX_DOCUMENTS,
+    disabled: documents.length >= MAX_DOCUMENTS || uploadingCount > 0,
   });
 
   // Show grid when documents exist
@@ -82,15 +161,17 @@ export function DocumentsInput() {
           {...getRootProps()}
           className={cn(
             'grid grid-cols-5 gap-3 rounded-lg p-2 transition-colors',
-            isDragActive && 'bg-blue-50'
+            isDragActive && 'bg-blue-50',
+            (documents.length >= MAX_DOCUMENTS || uploadingCount > 0) &&
+              'opacity-50 cursor-not-allowed'
           )}
         >
           <input {...getInputProps()} />
           {documents.map(doc => (
             <DocumentCard
-              key={doc.id}
-              fileName={doc.file.name}
-              onRemove={() => handleRemove(doc.id)}
+              key={doc.storageId}
+              fileName={doc.name}
+              onRemove={() => handleRemove(doc.storageId)}
               isDragActive={isDragActive}
             />
           ))}
@@ -102,7 +183,7 @@ export function DocumentsInput() {
               size="sm"
               type="button"
               className="w-full gap-1.5"
-              disabled={documents.length >= MAX_DOCUMENTS}
+              disabled={documents.length >= MAX_DOCUMENTS || uploadingCount > 0}
               onClick={e => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -110,7 +191,9 @@ export function DocumentsInput() {
               }}
             >
               <Upload className="h-3.5 w-3.5" />
-              Drop files here or click to add ({documents.length}/{MAX_DOCUMENTS})
+              {uploadingCount > 0
+                ? `Uploading... (${uploadingCount})`
+                : `Drop files here or click to add (${documents.length}/${MAX_DOCUMENTS})`}
             </Button>
           </div>
         )}
@@ -133,7 +216,8 @@ export function DocumentsInput() {
           isDragActive
             ? 'border-blue-500 bg-blue-50'
             : 'border-slate-300 bg-slate-50 hover:border-slate-400 hover:bg-slate-100',
-          error && 'border-red-300 bg-red-50'
+          error && 'border-red-300 bg-red-50',
+          uploadingCount > 0 && 'opacity-50 cursor-not-allowed'
         )}
       >
         <input {...getInputProps()} />
@@ -145,7 +229,11 @@ export function DocumentsInput() {
           )}
           <div className="text-center">
             <p className="text-sm font-medium text-slate-900">
-              {isDragActive ? 'Drop files here' : 'Drop files here or click to browse'}
+              {uploadingCount > 0
+                ? `Uploading... (${uploadingCount})`
+                : isDragActive
+                  ? 'Drop files here'
+                  : 'Drop files here or click to browse'}
             </p>
             <p className="mt-1 text-xs text-slate-500">
               PDF, DOC, DOCX, TXT, or MD · up to 10 MB each · max {MAX_DOCUMENTS} files

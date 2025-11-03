@@ -473,30 +473,6 @@ export const getChatInfo = query({
  */
 export const getChat = internalQuery({
   args: { chatId: v.id('quizEditChats') },
-  returns: v.union(
-    v.object({
-      _id: v.id('quizEditChats'),
-      quizId: v.id('quizzes'),
-      title: v.string(),
-      totalTokenCount: v.number(),
-      contextHashes: v.optional(
-        v.object({
-          businessSummary: v.optional(v.string()),
-          quizSummary: v.optional(v.string()),
-          entireQuiz: v.optional(v.string()),
-          questions: v.optional(v.string()),
-          questionById: v.optional(v.record(v.string(), v.string())),
-          welcomeScreen: v.optional(v.string()),
-          results: v.optional(v.string()),
-          theme: v.optional(v.string()),
-          leadConfig: v.optional(v.string()),
-        })
-      ),
-      createdAt: v.number(),
-      updatedAt: v.number(),
-    }),
-    v.null()
-  ),
   handler: async (ctx, args) => {
     const chat = await ctx.db.get(args.chatId);
     if (!chat) {

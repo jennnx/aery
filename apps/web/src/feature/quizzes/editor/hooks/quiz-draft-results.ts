@@ -18,6 +18,8 @@ export type ResultsSliceActions = {
   addImage: (storageId: Id<'_storage'>, description: string) => void;
   updateImage: (storageId: Id<'_storage'>, description: string) => void;
   removeImage: (storageId: Id<'_storage'>) => void;
+  addDocument: (storageId: Id<'_storage'>, name: string) => void;
+  removeDocument: (storageId: Id<'_storage'>) => void;
 };
 
 const normalizePrompt = (value: string): string => {
@@ -39,6 +41,7 @@ const getResultsBase = (
     customInstructions: results.customInstructions ?? defaults.customInstructions,
     links: results.links ?? defaults.links,
     images: results.images ?? defaults.images,
+    documents: results.documents ?? defaults.documents,
   };
 };
 
@@ -122,6 +125,24 @@ export const createResultsSlice = <TState extends SliceStoreBase>(
       draft.results = {
         ...base,
         images: base.images.filter(img => img.storageId !== storageId),
+      };
+    });
+  },
+  addDocument: (storageId, name) => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        documents: [...base.documents, { storageId, name }],
+      };
+    });
+  },
+  removeDocument: storageId => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        documents: base.documents.filter(doc => doc.storageId !== storageId),
       };
     });
   },

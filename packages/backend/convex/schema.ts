@@ -1,3 +1,4 @@
+import { vEntryId } from '@convex-dev/rag';
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
@@ -367,4 +368,16 @@ export default defineSchema({
   health: defineTable({
     count: v.number(),
   }),
+
+  // Mapping between Convex storage files and RAG entries, scoped by quiz and user
+  knowledgeDocs: defineTable({
+    storageId: v.id('_storage'),
+    quizId: v.id('quizzes'),
+    userWorkosId: v.string(),
+    entryId: vEntryId,
+    fileName: v.string(),
+    contentType: v.optional(v.string()),
+  })
+    .index('by_storage_id', ['storageId'])
+    .index('by_quiz', ['quizId']),
 });

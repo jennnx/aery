@@ -3,7 +3,7 @@
  */
 
 import { z } from 'zod';
-import type { QuizDraftPayload, ResultsImage, ResultsLink } from '.';
+import type { QuizDraftPayload, ResultsDocument, ResultsImage, ResultsLink } from '.';
 import { HEX_COLOR_REGEX } from './constants';
 import {
   DEFAULT_BUSINESS_LOGO,
@@ -31,11 +31,13 @@ export const createDefaultResultsDraft = (): {
   customInstructions: string;
   links: ResultsLink[];
   images: ResultsImage[];
+  documents: ResultsDocument[];
 } => ({
   prompt: DEFAULT_RESULTS_PROMPT,
   customInstructions: '',
   links: [],
   images: [],
+  documents: [],
 });
 
 export const createDefaultWelcomeScreen = () => ({

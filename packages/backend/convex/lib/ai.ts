@@ -5,6 +5,8 @@ import {
   createToolSet,
   EmbeddingClient,
 } from '@aery/ai';
+import { RAG } from '@convex-dev/rag';
+import { components } from '../_generated/api';
 import { env } from './env';
 
 export const ai = new AIClient({
@@ -24,4 +26,9 @@ export const tools = createToolSet({
 
 export const embedding = new EmbeddingClient({
   apiKey: env.OPENAI_API_KEY,
+});
+
+export const rag = new RAG(components.rag, {
+  textEmbeddingModel: embedding.model('text-embedding-3-large'),
+  embeddingDimension: EmbeddingClient.Dimensions.OPENAI_TEXT_EMBEDDING_3_LARGE,
 });

@@ -48,6 +48,7 @@ export function ImagesDialog({ open, onOpenChange }: ImagesDialogProps) {
   const updateImageAction = useQuizDraftStore(s => s.updateImage);
   const removeImageAction = useQuizDraftStore(s => s.removeImage);
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
+  const deleteFile = useMutation(api.uploads.deleteFile);
 
   const [uploadingCount, setUploadingCount] = useState(0);
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
@@ -116,15 +117,24 @@ export function ImagesDialog({ open, onOpenChange }: ImagesDialogProps) {
     setPendingImages(prev => prev.map(img => (img.id === id ? { ...img, description } : img)));
   }, []);
 
-  const handleRemovePending = useCallback((id: string) => {
-    setPendingImages(prev => {
-      const image = prev.find(img => img.id === id);
-      if (image?.previewUrl?.startsWith('blob:')) {
-        URL.revokeObjectURL(image.previewUrl);
-      }
-      return prev.filter(img => img.id !== id);
-    });
-  }, []);
+  const handleRemovePending = useCallback(
+    (id: string) => {
+      setPendingImages(prev => {
+        const image = prev.find(img => img.id === id);
+        if (image?.previewUrl?.startsWith('blob:')) {
+          URL.revokeObjectURL(image.previewUrl);
+        }
+        // For pending images, also delete from storage if they were uploaded
+        if (image?.storageId) {
+          deleteFile({ storageId: image.storageId }).catch(error => {
+            console.error('Failed to delete pending image:', error);
+          });
+        }
+        return prev.filter(img => img.id !== id);
+      });
+    },
+    [deleteFile]
+  );
 
   const handleUpdateExistingDescription = useCallback(
     (storageId: Id<'_storage'>, description: string) => {
@@ -134,10 +144,18 @@ export function ImagesDialog({ open, onOpenChange }: ImagesDialogProps) {
   );
 
   const handleRemoveExisting = useCallback(
-    (storageId: Id<'_storage'>) => {
-      removeImageAction(storageId);
+    async (storageId: Id<'_storage'>) => {
+      try {
+        // Delete file from storage first
+        await deleteFile({ storageId });
+        // Then remove from store
+        removeImageAction(storageId);
+      } catch (error) {
+        console.error('Failed to delete file:', error);
+        toast.error('Failed to delete image. Please try again.');
+      }
     },
-    [removeImageAction]
+    [deleteFile, removeImageAction]
   );
 
   const handleSave = useCallback(() => {
