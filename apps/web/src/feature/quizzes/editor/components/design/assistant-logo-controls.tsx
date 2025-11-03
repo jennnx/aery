@@ -52,6 +52,20 @@ export function AssistantLogoControls() {
     currentConfig?.type === 'initials' ? (currentConfig.initials ?? '') : ''
   );
 
+  // Clear error when switching away from image tab or when logo loads successfully
+  useEffect(() => {
+    if (logoType !== 'image') {
+      setError(null);
+    }
+  }, [logoType]);
+
+  // Clear error when logo URL successfully loads
+  useEffect(() => {
+    if (logoType === 'image' && currentLogoUrl && error) {
+      setError(null);
+    }
+  }, [logoType, currentLogoUrl, error]);
+
   const updateAssistantLogo = useCallback(
     (updates: Partial<AssistantLogo>) => {
       const theme: QuizTheme = draft?.C?.theme ?? DEFAULT_QUIZ_THEME;

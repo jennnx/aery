@@ -315,6 +315,8 @@ export function QuestionComposer(props: QuestionComposerProps) {
         };
     const onKeyDown = createEnterSubmitKeyDown(disabled, onSubmit);
     const inputText = (inputValue ?? '').trim();
+    // For multi questions, prioritize model.canSubmit (which checks selected options)
+    // Only allow submission via input text if custom input is allowed
     const canSubmitLocal = Boolean(model.canSubmit) || (shouldAllowTyping && inputText.length > 0);
     return (
       <div className="flex w-full flex-col" style={containerSpacing}>
