@@ -19,6 +19,7 @@ export function buildResultsRuntimeSystem(params: {
   customInstructions: string;
   links: ResultsRuntimeContext['links'];
   images: ResultsRuntimeContext['images'];
+  knowledgeContext?: string | null;
 }): string {
   const sections: string[] = [];
 
@@ -31,6 +32,19 @@ export function buildResultsRuntimeSystem(params: {
     sections.push('');
     sections.push(params.customInstructions.trim());
     sections.push('</vital_custom_instructions>');
+    sections.push('');
+    sections.push('---');
+    sections.push('');
+  }
+
+  if (params.knowledgeContext && params.knowledgeContext.trim().length > 0) {
+    sections.push('<knowledge_context>');
+    sections.push(
+      'These are research and company documents provided for you to use freely. Reference them as needed when crafting the result.'
+    );
+    sections.push('');
+    sections.push(params.knowledgeContext.trim());
+    sections.push('</knowledge_context>');
     sections.push('');
     sections.push('---');
     sections.push('');

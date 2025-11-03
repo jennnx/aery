@@ -14,8 +14,7 @@ export function KnowledgeBaseSection() {
         <div>
           <h4 className="text-sm font-semibold text-slate-900 mb-1">Documents</h4>
           <p className="text-sm text-slate-600 mb-4">
-            Upload context documents to help the AI generate more informed and personalized results
-            at runtime.
+            Provide documents to provide extra context or research for the AI to use
           </p>
           <DocumentsInput />
         </div>

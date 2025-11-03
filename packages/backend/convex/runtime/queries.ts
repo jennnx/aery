@@ -38,6 +38,7 @@ export type ResultsRuntimeContext = {
   businessSummary: string;
   questions: unknown[];
   leadScoringConfig: { mode: 'smart' } | { mode: 'custom'; prompt: string };
+  knowledgeNamespace: string;
 };
 
 // Public runtime query: load release payload by quiz slug
@@ -170,6 +171,7 @@ export const getResultsRuntimeContext = zQuery({
       businessSummary: businessProfile?.summary ?? '',
       questions: payload.Q,
       leadScoringConfig: payload.C.leads.scoring,
+      knowledgeNamespace: `${quiz.userId}:${quiz._id}`,
     };
   },
 });
@@ -223,6 +225,7 @@ export const getResultsPreviewContext = zQuery({
       businessSummary: businessProfile?.summary ?? '',
       questions: payload.Q,
       leadScoringConfig: payload.C.leads.scoring,
+      knowledgeNamespace: `${quiz.userId}:${quiz._id}`,
     };
   },
 });

@@ -11,7 +11,16 @@ import { generateObject, generateText } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
 import z from 'zod';
 import { api, internal } from '../_generated/api';
-import { ai } from '../lib/ai';
+import type { ActionCtx } from '../_generated/server';
+import { ai, rag } from '../lib/ai';
+import {
+  formatKnowledgeSnippets,
+  DEFAULT_CONTEXT as KNOWLEDGE_CONTEXT_WINDOW,
+  DEFAULT_MIN_SCORE as KNOWLEDGE_MIN_SCORE,
+  DEFAULT_LIMIT as KNOWLEDGE_RESULT_LIMIT,
+  PROMPT_SNIPPET_LIMIT,
+  renderKnowledgeContextBlock,
+} from '../quizzes/editor/rag_context';
 import { zAction, zInternalAction } from '../utils/zod';
 import { buildLeadProcessingPrompt, buildResultsRuntimeSystem } from './prompts';
 import type { ResultsRuntimeContext } from './queries';
@@ -36,15 +45,90 @@ import { LeadProcessingOutputSchema, PreviewResultWithLeadSchema } from './types
  * Returns the generated result as Markdown-formatted string.
  */
 
+function buildQuestionAnswerLines(
+  context: ResultsRuntimeContext,
+  answers: Array<z.infer<typeof AnswerSchema> | null>
+): string[] {
+  const lines: string[] = [];
+  lines.push('These are the questions and answers from this session:');
+  lines.push('');
+
+  for (let i = 0; i < context.questions.length; i += 1) {
+    const qUnknown = context.questions[i];
+    const parsed = QuestionReleaseSchema.safeParse(qUnknown);
+    if (!parsed.success) {
+      continue;
+    }
+
+    const question = parsed.data;
+    const answer = i < answers.length ? answers[i] : undefined;
+
+    lines.push(`<question_${i + 1}>`);
+    lines.push(renderHumanReadableQuestion(question, i));
+    lines.push('');
+    lines.push('User answered:');
+    lines.push(renderHumanReadableAnswer(answer, question));
+    lines.push(`</question_${i + 1}>`);
+    lines.push('');
+  }
+
+  return lines;
+}
+
+async function loadKnowledgeContextBlock(
+  ctx: ActionCtx,
+  params: { namespace: string; query: string }
+): Promise<string | null> {
+  const trimmedNamespace = params.namespace.trim();
+  const trimmedQuery = params.query.trim();
+
+  if (trimmedNamespace.length === 0 || trimmedQuery.length === 0) {
+    return null;
+  }
+
+  try {
+    const { results, entries } = await rag.search(ctx, {
+      namespace: trimmedNamespace,
+      query: trimmedQuery,
+      limit: KNOWLEDGE_RESULT_LIMIT,
+      vectorScoreThreshold: KNOWLEDGE_MIN_SCORE,
+      chunkContext: KNOWLEDGE_CONTEXT_WINDOW,
+    });
+
+    if (!entries || entries.length === 0) {
+      return null;
+    }
+
+    const snippets = formatKnowledgeSnippets({ entries, results }).slice(0, PROMPT_SNIPPET_LIMIT);
+
+    if (snippets.length === 0) {
+      return null;
+    }
+
+    return renderKnowledgeContextBlock(snippets);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Shared helper that generates result content from context and answers.
  * Used by both public runtime and authenticated preview actions.
  */
 async function generateResultContent(params: {
+  ctx: ActionCtx;
   context: ResultsRuntimeContext;
   answers: Array<z.infer<typeof AnswerSchema> | null>;
 }): Promise<{ content: string; code: string }> {
-  const { context, answers } = params;
+  const { ctx, context, answers } = params;
+
+  const questionAnswerLines = buildQuestionAnswerLines(context, answers);
+  const prompt = questionAnswerLines.join('\n');
+
+  const knowledgeContext = await loadKnowledgeContextBlock(ctx, {
+    namespace: context.knowledgeNamespace,
+    query: prompt,
+  });
 
   const system = buildResultsRuntimeSystem({
     title: context.quizTitle,
@@ -54,26 +138,8 @@ async function generateResultContent(params: {
     customInstructions: context.customInstructions,
     links: context.links,
     images: context.images,
+    knowledgeContext,
   });
-
-  const lines: string[] = [];
-  lines.push('These are the questions and answers from this session:');
-  lines.push('');
-  for (let i = 0; i < context.questions.length; i += 1) {
-    const qUnknown = context.questions[i];
-    const parsed = QuestionReleaseSchema.safeParse(qUnknown);
-    if (!parsed.success) continue;
-    const q = parsed.data;
-    const a = i < answers.length ? answers[i] : undefined;
-    lines.push(`<question_${i + 1}>`);
-    lines.push(renderHumanReadableQuestion(q, i));
-    lines.push('');
-    lines.push('User answered:');
-    lines.push(renderHumanReadableAnswer(a, q));
-    lines.push(`</question_${i + 1}>`);
-    lines.push('');
-  }
-  const prompt = lines.join('\n');
 
   const { text } = await generateText({
     model: ai.defaultModel(),
@@ -95,10 +161,19 @@ async function generateResultContent(params: {
  * Combines result generation and lead processing prompts into one structured output.
  */
 async function generatePreviewResultWithLead(params: {
+  ctx: ActionCtx;
   context: ResultsRuntimeContext;
   answers: Array<z.infer<typeof AnswerSchema> | null>;
 }): Promise<{ content: string; code: string; leadScore: number | string; notes: string | null }> {
-  const { context, answers } = params;
+  const { ctx, context, answers } = params;
+
+  const questionAnswerLines = buildQuestionAnswerLines(context, answers);
+  const promptBase = questionAnswerLines.join('\n');
+
+  const knowledgeContext = await loadKnowledgeContextBlock(ctx, {
+    namespace: context.knowledgeNamespace,
+    query: promptBase,
+  });
 
   // Build the results generation system prompt
   const resultsSystem = buildResultsRuntimeSystem({
@@ -109,26 +184,8 @@ async function generatePreviewResultWithLead(params: {
     customInstructions: context.customInstructions,
     links: context.links,
     images: context.images,
+    knowledgeContext,
   });
-
-  // Build questions and answers section
-  const lines: string[] = [];
-  lines.push('These are the questions and answers from this session:');
-  lines.push('');
-  for (let i = 0; i < context.questions.length; i += 1) {
-    const qUnknown = context.questions[i];
-    const parsed = QuestionReleaseSchema.safeParse(qUnknown);
-    if (!parsed.success) continue;
-    const q = parsed.data;
-    const a = i < answers.length ? answers[i] : undefined;
-    lines.push(`<question_${i + 1}>`);
-    lines.push(renderHumanReadableQuestion(q, i));
-    lines.push('');
-    lines.push('User answered:');
-    lines.push(renderHumanReadableAnswer(a, q));
-    lines.push(`</question_${i + 1}>`);
-    lines.push('');
-  }
 
   // Get lead processing instructions
   const leadInstructions =
@@ -147,7 +204,7 @@ ${buildLeadProcessingPrompt({
   quizPurpose: context.quizPurpose,
 })}`;
 
-  const prompt = `${lines.join('\n')}
+  const prompt = `${promptBase}
 
 Generate TWO things:
 1. A personalized quiz result (markdown format) based on the result generation instructions above
@@ -189,7 +246,7 @@ export const generateQuizResult = zAction({
     );
 
     const t0 = Date.now();
-    const result = await generateResultContent({ context, answers: args.answers });
+    const result = await generateResultContent({ ctx, context, answers: args.answers });
     const t1 = Date.now();
 
     // Best-effort: update session resultGenerationMs if provided
@@ -232,7 +289,7 @@ export const generateQuizResultPreview = zAction({
       }
     );
 
-    return generatePreviewResultWithLead({ context, answers: args.answers });
+    return generatePreviewResultWithLead({ ctx, context, answers: args.answers });
   },
 });
 

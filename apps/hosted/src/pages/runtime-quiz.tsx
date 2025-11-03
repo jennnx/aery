@@ -228,6 +228,19 @@ function InProgressSurface({
   const onSubmit = React.useCallback(
     (directValue?: string) => {
       if (!q) return;
+      if (q.type === 'single') {
+        const trimmed = inputRaw.trim();
+        if (!q.allowCustomInput || trimmed.length === 0) return;
+        const validation = validateAnswerForQuestion(q, {
+          source: 'custom',
+          text: trimmed,
+        });
+        if (!validation.valid) return;
+        maybeMarkStart();
+        setAnswer(currentIndex, validation.normalized);
+        next();
+        return;
+      }
       if (q.type === 'text') {
         const value = inputRaw.trim();
         if (value.length === 0) {
@@ -262,8 +275,29 @@ function InProgressSurface({
       }
       if (q.type === 'multi') {
         const currentValue = answers[currentIndex];
-        const current = currentValue === undefined ? null : currentValue;
-        const validation = validateAnswerForQuestion(q, current);
+        const selected = currentValue === undefined ? null : currentValue;
+        const base: Answer | null = Array.isArray(selected)
+          ? (selected.slice() as MultiAnswer)
+          : null;
+        const trimmed = inputRaw.trim();
+        const augmented = (() => {
+          if (!q.allowCustomInput) return base;
+          if (trimmed.length === 0) return base;
+          const arr = Array.isArray(base) ? base.slice() : [];
+          arr.push({ source: 'custom', text: trimmed });
+          return arr as Answer;
+        })();
+
+        if (q.allowCustomInput && trimmed.length > 0) {
+          const withCustom = validateAnswerForQuestion(q, augmented);
+          if (!withCustom.valid) return;
+          maybeMarkStart();
+          setAnswer(currentIndex, withCustom.normalized);
+          next();
+          return;
+        }
+
+        const validation = validateAnswerForQuestion(q, selected);
         if (!validation.valid) return;
         maybeMarkStart();
         setAnswer(currentIndex, validation.normalized);

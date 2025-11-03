@@ -82,7 +82,7 @@ export function QuizRenderer({
             businessLogoPlacement === 'top-right' ? 'justify-end' : 'justify-start'
           )}
         >
-          <img src={businessLogoUrl} alt="Business logo" className="h-10 w-auto" loading="lazy" />
+          <img src={businessLogoUrl} alt="Business logo" className="h-8 w-auto" loading="lazy" />
         </div>
       ) : null;
 

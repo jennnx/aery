@@ -221,6 +221,7 @@
     padding-left: var(--quiz-space-8, 32px);
     padding-right: var(--quiz-space-8, 32px);
   }
+
   .aery-quiz-theme .sm\:py-2\.5 {
     padding-top: var(--quiz-space-2-5, 10px);
     padding-bottom: var(--quiz-space-2-5, 10px);
@@ -234,5 +235,12 @@
   }
   .aery-quiz-theme .sm\:gap-3 {
     gap: var(--quiz-space-3, 12px);
+  }
+}
+
+@media (min-width: 1280px) {
+  .aery-quiz-theme .xl\:px-32 {
+    padding-left: var(--quiz-space-32, 128px);
+    padding-right: var(--quiz-space-32, 128px);
   }
 }

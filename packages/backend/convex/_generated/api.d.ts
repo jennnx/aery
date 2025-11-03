@@ -78,6 +78,7 @@ import type * as quizzes_editor_lib from "../quizzes/editor/lib.js";
 import type * as quizzes_editor_mutations from "../quizzes/editor/mutations.js";
 import type * as quizzes_editor_prompts from "../quizzes/editor/prompts.js";
 import type * as quizzes_editor_queries from "../quizzes/editor/queries.js";
+import type * as quizzes_editor_rag_context from "../quizzes/editor/rag_context.js";
 import type * as quizzes_editor_rag_search from "../quizzes/editor/rag_search.js";
 import type * as quizzes_editor_read_write_tools from "../quizzes/editor/read_write_tools.js";
 import type * as quizzes_editor_tools from "../quizzes/editor/tools.js";
@@ -221,6 +222,7 @@ declare const fullApi: ApiFromModules<{
   "quizzes/editor/mutations": typeof quizzes_editor_mutations;
   "quizzes/editor/prompts": typeof quizzes_editor_prompts;
   "quizzes/editor/queries": typeof quizzes_editor_queries;
+  "quizzes/editor/rag_context": typeof quizzes_editor_rag_context;
   "quizzes/editor/rag_search": typeof quizzes_editor_rag_search;
   "quizzes/editor/read_write_tools": typeof quizzes_editor_read_write_tools;
   "quizzes/editor/tools": typeof quizzes_editor_tools;

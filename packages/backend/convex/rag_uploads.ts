@@ -74,8 +74,9 @@ export const ingestUploadedDocument = zAction({
     const key = `storage:${args.storageId}`;
     const contentHash = await contentHashFromArrayBuffer(bytes);
 
+    let entryId: Awaited<ReturnType<typeof rag.add>>['entryId'] | undefined;
     try {
-      const { entryId, status } = await rag.add(ctx, {
+      const result = await rag.add(ctx, {
         namespace,
         key,
         title: args.fileName,
@@ -89,6 +90,7 @@ export const ingestUploadedDocument = zAction({
           uploadedBy: user.subject,
         },
       });
+      entryId = result.entryId;
 
       // Upsert mapping (idempotent by storageId) via internal mutation
       await ctx.runMutation(internal.rag_uploads_mutations._upsertKnowledgeDocForStorage, {
@@ -100,9 +102,15 @@ export const ingestUploadedDocument = zAction({
         contentType: args.mimeType ?? undefined,
       });
 
-      return { entryId, status };
+      return { entryId, status: result.status };
     } catch (_err) {
-      // If embedding or rag.add fails, best-effort cleanup of stored file
+      // Clean up both RAG entry and storage on any failure
+      try {
+        // Need to delete RAG entry if it was created
+        if (entryId) {
+          await rag.delete(ctx, { entryId });
+        }
+      } catch {}
       try {
         await ctx.storage.delete(args.storageId);
       } catch {}

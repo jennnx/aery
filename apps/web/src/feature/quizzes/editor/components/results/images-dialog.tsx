@@ -299,7 +299,7 @@ function ExistingImageCard({
     <div className="space-y-2">
       <div className="group relative aspect-square overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
         {url ? (
-          <img src={url} alt="" className="h-full w-full object-cover" />
+          <img src={url} alt="" className="h-full w-full object-contain" />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
             <span className="text-xs text-slate-400">Loading...</span>
@@ -341,7 +341,7 @@ function PendingImageCard({
     <div className="space-y-2">
       <div className="group relative aspect-square overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
         {previewUrl ? (
-          <img src={previewUrl} alt="" className="h-full w-full object-cover" />
+          <img src={previewUrl} alt="" className="h-full w-full object-contain" />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
             <span className="text-xs text-slate-400">Processing...</span>

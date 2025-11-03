@@ -197,7 +197,7 @@ export function ImageUploader({
       >
         <input {...getInputProps({ id })} />
         {displayUrl ? (
-          <img src={displayUrl} alt="" className="h-full w-full object-cover" />
+          <img src={displayUrl} alt="" className="h-full w-full object-contain" />
         ) : dropLabel ? (
           <div className="flex flex-col items-center gap-1 text-center">{dropLabel}</div>
         ) : (

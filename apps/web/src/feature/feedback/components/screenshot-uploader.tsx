@@ -64,7 +64,7 @@ export default function ScreenshotUploader({
             <input {...getInputProps()} />
             <div className="h-16 w-24 shrink-0 overflow-hidden rounded border bg-gray-50">
               {displayUrl ? (
-                <img src={displayUrl} alt="Preview" className="h-full w-full object-cover" />
+                <img src={displayUrl} alt="Preview" className="h-full w-full object-contain" />
               ) : (
                 <div className="text-muted-foreground flex h-full w-full items-center justify-center text-xs">
                   No image
