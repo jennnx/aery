@@ -38,21 +38,18 @@ export const getQuizOutline = query({
     const questions = draft.payload?.Q || [];
 
     // Format as parseable string
-    const lines: string[] = [
-      '=== QUIZ OUTLINE ===',
-      `Title: ${quiz.title}`,
-      `Purpose: ${quiz.purpose}`,
-      `Total Questions: ${questions.length}`,
-      '',
-      '--- Questions ---',
-    ];
+    const questionLines = questions.map(
+      (q: { type: string; prompt?: string; id: string }, i: number) =>
+        `Question ${i + 1}. [${q.type}] ${q.prompt || '(untitled)'} (id: ${q.id})`
+    );
 
-    for (let i = 0; i < questions.length; i++) {
-      const q = questions[i];
-      lines.push(`Question ${i + 1}. [${q.type}] ${q.prompt || '(untitled)'} (id: ${q.id})`);
-    }
+    return `=== QUIZ OUTLINE ===
+Title: ${quiz.title}
+Purpose: ${quiz.purpose}
+Total Questions: ${questions.length}
 
-    return lines.join('\n');
+--- Questions ---
+${questionLines.join('\n')}`;
   },
 });
 
@@ -90,100 +87,106 @@ export const getQuestion = query({
     }
 
     // Build structured output based on question type
-    const lines: string[] = [
-      '=== QUESTION DETAILS ===',
-      `ID: ${question.id}`,
-      `Type: ${question.type}`,
-      `Prompt: ${question.prompt}`,
-      `Required: ${question.required ? 'yes' : 'no'}`,
-    ];
+    const hintSection = question.hintText ? `\nHint: ${question.hintText}` : '';
 
-    if (question.hintText) {
-      lines.push(`Hint: ${question.hintText}`);
-    }
-
-    // Type-specific fields
+    let typeSpecificSection = '';
     if (question.type === 'single' || question.type === 'multi') {
-      lines.push('');
-      lines.push('--- Options ---');
       const options = question.options || [];
-      for (let i = 0; i < options.length; i++) {
-        const opt = options[i];
-        lines.push(`  ${i + 1}. ${opt.label} (id: ${opt.id})`);
-      }
-      lines.push(`Allow Custom Input: ${question.allowCustomInput ? 'yes' : 'no'}`);
+      const optionLines = options.map(
+        (opt: { label: string; id: string }, i: number) =>
+          `  ${i + 1}. ${opt.label} (id: ${opt.id})`
+      );
+      typeSpecificSection = `\n
+--- Options ---
+${optionLines.join('\n')}
+Allow Custom Input: ${question.allowCustomInput ? 'yes' : 'no'}`;
     }
 
     if (question.type === 'multi' && question.validation) {
-      lines.push('');
-      lines.push('--- Validation ---');
+      const validationParts: string[] = [];
       if (question.validation.minSelections !== undefined) {
-        lines.push(`  Min Selections: ${question.validation.minSelections}`);
+        validationParts.push(`  Min Selections: ${question.validation.minSelections}`);
       }
       if (question.validation.maxSelections !== undefined) {
-        lines.push(`  Max Selections: ${question.validation.maxSelections}`);
+        validationParts.push(`  Max Selections: ${question.validation.maxSelections}`);
+      }
+      if (validationParts.length > 0) {
+        typeSpecificSection += `\n
+--- Validation ---
+${validationParts.join('\n')}`;
       }
     }
 
     if (question.type === 'likert') {
-      lines.push('');
-      lines.push('--- Likert Scale ---');
       const min = question.validation?.min ?? 1;
       const max = question.validation?.max ?? 5;
-      lines.push(`  Range: ${min} to ${max}`);
+      const likertParts = [`  Range: ${min} to ${max}`];
       if (question.leftLabel) {
-        lines.push(`  Left Label: ${question.leftLabel}`);
+        likertParts.push(`  Left Label: ${question.leftLabel}`);
       }
       if (question.rightLabel) {
-        lines.push(`  Right Label: ${question.rightLabel}`);
+        likertParts.push(`  Right Label: ${question.rightLabel}`);
       }
-      lines.push(`Allow Custom Input: ${question.allowCustomInput ? 'yes' : 'no'}`);
+      likertParts.push(`Allow Custom Input: ${question.allowCustomInput ? 'yes' : 'no'}`);
+      typeSpecificSection = `\n
+--- Likert Scale ---
+${likertParts.join('\n')}`;
     }
 
     if (question.type === 'text') {
-      lines.push('');
-      lines.push('--- Text Input ---');
+      const textParts: string[] = [];
       if (question.placeholder) {
-        lines.push(`  Placeholder: ${question.placeholder}`);
+        textParts.push(`  Placeholder: ${question.placeholder}`);
       }
       if (question.validation?.minLength !== undefined) {
-        lines.push(`  Min Length: ${question.validation.minLength}`);
+        textParts.push(`  Min Length: ${question.validation.minLength}`);
       }
       if (question.validation?.maxLength !== undefined) {
-        lines.push(`  Max Length: ${question.validation.maxLength}`);
+        textParts.push(`  Max Length: ${question.validation.maxLength}`);
       }
       if (question.validation?.pattern) {
-        lines.push(`  Pattern: ${question.validation.pattern}`);
+        textParts.push(`  Pattern: ${question.validation.pattern}`);
+      }
+      if (textParts.length > 0) {
+        typeSpecificSection = `\n
+--- Text Input ---
+${textParts.join('\n')}`;
       }
     }
 
     if (question.type === 'number') {
-      lines.push('');
-      lines.push('--- Number Input ---');
+      const numberParts: string[] = [];
       if (question.placeholder) {
-        lines.push(`  Placeholder: ${question.placeholder}`);
+        numberParts.push(`  Placeholder: ${question.placeholder}`);
       }
       if (question.validation?.minValue !== undefined) {
-        lines.push(`  Min Value: ${question.validation.minValue}`);
+        numberParts.push(`  Min Value: ${question.validation.minValue}`);
       }
       if (question.validation?.maxValue !== undefined) {
-        lines.push(`  Max Value: ${question.validation.maxValue}`);
+        numberParts.push(`  Max Value: ${question.validation.maxValue}`);
       }
       if (question.validation?.integer !== undefined) {
-        lines.push(`  Integer Only: ${question.validation.integer ? 'yes' : 'no'}`);
+        numberParts.push(`  Integer Only: ${question.validation.integer ? 'yes' : 'no'}`);
+      }
+      if (numberParts.length > 0) {
+        typeSpecificSection = `\n
+--- Number Input ---
+${numberParts.join('\n')}`;
       }
     }
 
-    // Note about images (not yet editable by AI)
-    if (question.images) {
-      lines.push('');
-      lines.push('--- Images ---');
-      lines.push(
-        `  (${question.images.length} image(s) attached - not yet editable by AI, for reference only)`
-      );
-    }
+    const imagesSection =
+      question.images && Array.isArray(question.images) && question.images.length > 0
+        ? `\n
+--- Images ---
+  (${question.images.length} image(s) attached - not yet editable by AI, for reference only)`
+        : '';
 
-    return lines.join('\n');
+    return `=== QUESTION DETAILS ===
+ID: ${question.id}
+Type: ${question.type}
+Prompt: ${question.prompt}
+Required: ${question.required ? 'yes' : 'no'}${hintSection}${typeSpecificSection}${imagesSection}`;
   },
 });
 

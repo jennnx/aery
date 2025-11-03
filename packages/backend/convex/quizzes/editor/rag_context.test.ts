@@ -57,7 +57,7 @@ describe('rag-context helpers', () => {
     expect(snippets[0]?.text.endsWith('…')).toBe(true);
   });
 
-  it('renders knowledge context blocks separated by horizontal rules', () => {
+  it('renders knowledge context blocks wrapped in resource tags', () => {
     const snippets = [
       {
         entryId: 'entry-4',
@@ -77,6 +77,10 @@ describe('rag-context helpers', () => {
 
     expect(block).toContain('Doc content');
     expect(block).toContain('More content');
-    expect(block).toContain('---');
+    expect(block).toContain('<resource_1>');
+    expect(block).toContain('</resource_1>');
+    expect(block).toContain('<resource_2>');
+    expect(block).toContain('</resource_2>');
+    expect(block).not.toContain('---');
   });
 });

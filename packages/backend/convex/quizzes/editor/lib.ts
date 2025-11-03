@@ -330,102 +330,105 @@ function formatQuestion(question: unknown, index: number): string {
     images?: unknown[];
   };
 
-  const lines: string[] = [
-    `=== Question ${index + 1} ===`,
-    `ID: ${q.id}`,
-    `Type: ${q.type}`,
-    `Prompt: ${q.prompt || '(untitled)'}`,
-    `Required: ${q.required !== false ? 'yes' : 'no'}`,
-  ];
+  const hintSection = q.hintText ? `\nHint: ${q.hintText}` : '';
 
-  if (q.hintText) {
-    lines.push(`Hint: ${q.hintText}`);
-  }
-
-  // Type-specific fields
+  let typeSpecificSection = '';
   if (q.type === 'single' || q.type === 'multi') {
-    lines.push('');
-    lines.push('--- Options ---');
     const options = q.options || [];
-    for (let i = 0; i < options.length; i++) {
-      const opt = options[i];
-      if (opt) {
-        lines.push(`  ${i + 1}. ${opt.label} (id: ${opt.id})`);
-      }
-    }
-    lines.push(`Allow Custom Input: ${q.allowCustomInput ? 'yes' : 'no'}`);
+    const optionLines = options
+      .filter((opt): opt is NonNullable<typeof opt> => opt !== null && opt !== undefined)
+      .map((opt, i) => `  ${i + 1}. ${opt.label} (id: ${opt.id})`);
+    typeSpecificSection = `\n
+--- Options ---
+${optionLines.join('\n')}
+Allow Custom Input: ${q.allowCustomInput ? 'yes' : 'no'}`;
   }
 
   if (q.type === 'multi' && q.validation) {
-    lines.push('');
-    lines.push('--- Validation ---');
+    const validationParts: string[] = [];
     if (q.validation.minSelections !== undefined) {
-      lines.push(`  Min Selections: ${q.validation.minSelections}`);
+      validationParts.push(`  Min Selections: ${q.validation.minSelections}`);
     }
     if (q.validation.maxSelections !== undefined) {
-      lines.push(`  Max Selections: ${q.validation.maxSelections}`);
+      validationParts.push(`  Max Selections: ${q.validation.maxSelections}`);
+    }
+    if (validationParts.length > 0) {
+      typeSpecificSection += `\n
+--- Validation ---
+${validationParts.join('\n')}`;
     }
   }
 
   if (q.type === 'likert') {
-    lines.push('');
-    lines.push('--- Likert Scale ---');
     const min = q.validation?.min ?? 1;
     const max = q.validation?.max ?? 5;
-    lines.push(`  Range: ${min} to ${max}`);
+    const likertParts = [`  Range: ${min} to ${max}`];
     if (q.leftLabel) {
-      lines.push(`  Left Label: ${q.leftLabel}`);
+      likertParts.push(`  Left Label: ${q.leftLabel}`);
     }
     if (q.rightLabel) {
-      lines.push(`  Right Label: ${q.rightLabel}`);
+      likertParts.push(`  Right Label: ${q.rightLabel}`);
     }
-    lines.push(`Allow Custom Input: ${q.allowCustomInput ? 'yes' : 'no'}`);
+    likertParts.push(`Allow Custom Input: ${q.allowCustomInput ? 'yes' : 'no'}`);
+    typeSpecificSection = `\n
+--- Likert Scale ---
+${likertParts.join('\n')}`;
   }
 
   if (q.type === 'text') {
-    lines.push('');
-    lines.push('--- Text Input ---');
+    const textParts: string[] = [];
     if (q.placeholder) {
-      lines.push(`  Placeholder: ${q.placeholder}`);
+      textParts.push(`  Placeholder: ${q.placeholder}`);
     }
     if (q.validation?.minLength !== undefined) {
-      lines.push(`  Min Length: ${q.validation.minLength}`);
+      textParts.push(`  Min Length: ${q.validation.minLength}`);
     }
     if (q.validation?.maxLength !== undefined) {
-      lines.push(`  Max Length: ${q.validation.maxLength}`);
+      textParts.push(`  Max Length: ${q.validation.maxLength}`);
     }
     if (q.validation?.pattern) {
-      lines.push(`  Pattern: ${q.validation.pattern}`);
+      textParts.push(`  Pattern: ${q.validation.pattern}`);
+    }
+    if (textParts.length > 0) {
+      typeSpecificSection = `\n
+--- Text Input ---
+${textParts.join('\n')}`;
     }
   }
 
   if (q.type === 'number') {
-    lines.push('');
-    lines.push('--- Number Input ---');
+    const numberParts: string[] = [];
     if (q.placeholder) {
-      lines.push(`  Placeholder: ${q.placeholder}`);
+      numberParts.push(`  Placeholder: ${q.placeholder}`);
     }
     if (q.validation?.minValue !== undefined) {
-      lines.push(`  Min Value: ${q.validation.minValue}`);
+      numberParts.push(`  Min Value: ${q.validation.minValue}`);
     }
     if (q.validation?.maxValue !== undefined) {
-      lines.push(`  Max Value: ${q.validation.maxValue}`);
+      numberParts.push(`  Max Value: ${q.validation.maxValue}`);
     }
     if (q.validation?.integer !== undefined) {
-      lines.push(`  Integer Only: ${q.validation.integer ? 'yes' : 'no'}`);
+      numberParts.push(`  Integer Only: ${q.validation.integer ? 'yes' : 'no'}`);
+    }
+    if (numberParts.length > 0) {
+      typeSpecificSection = `\n
+--- Number Input ---
+${numberParts.join('\n')}`;
     }
   }
 
-  // Note about images (not yet editable by AI)
-  if (q.images && Array.isArray(q.images) && q.images.length > 0) {
-    lines.push('');
-    lines.push('--- Images ---');
-    lines.push(
-      `  (${q.images.length} image(s) attached - not yet editable by AI, for reference only)`
-    );
-  }
+  const imagesSection =
+    q.images && Array.isArray(q.images) && q.images.length > 0
+      ? `\n
+--- Images ---
+  (${q.images.length} image(s) attached - not yet editable by AI, for reference only)`
+      : '';
 
-  return lines.join('\n');
+  return `=== Question ${index + 1} ===
+ID: ${q.id}
+Type: ${q.type}
+Prompt: ${q.prompt || '(untitled)'}
+Required: ${q.required !== false ? 'yes' : 'no'}${hintSection}${typeSpecificSection}${imagesSection}`;
 }
 
 /**
@@ -440,109 +443,81 @@ export function formatEntireQuizDraft(
   payload: QuizDraftPayload,
   metadata: { title: string; purpose: string }
 ): string {
-  const lines: string[] = [
-    '=== QUIZ METADATA ===',
-    `Title: ${metadata.title}`,
-    `Purpose: ${metadata.purpose}`,
-    '',
-  ];
-
   // Format all questions
   const questions = payload.Q || [];
-  if (questions.length > 0) {
-    lines.push('=== QUESTIONS ===');
-    lines.push(`Total Questions: ${questions.length}`);
-    lines.push('');
-    for (let i = 0; i < questions.length; i++) {
-      lines.push(formatQuestion(questions[i], i));
-      if (i < questions.length - 1) {
-        lines.push('');
-      }
-    }
-    lines.push('');
-  } else {
-    lines.push('=== QUESTIONS ===');
-    lines.push('(No questions yet)');
-    lines.push('');
-  }
+  const questionsSection =
+    questions.length > 0
+      ? `=== QUESTIONS ===
+Total Questions: ${questions.length}
+
+${questions.map((q, i) => formatQuestion(q, i)).join('\n\n')}
+
+`
+      : `=== QUESTIONS ===
+(No questions yet)
+
+`;
 
   // Format welcome screen config
   const welcome = payload.C?.welcome;
-  if (welcome) {
-    lines.push('=== WELCOME SCREEN ===');
-    if (welcome.enabled !== undefined) {
-      lines.push(`Enabled: ${welcome.enabled ? 'yes' : 'no'}`);
-    }
-    if (welcome.title) {
-      lines.push(`Title: ${welcome.title}`);
-    }
-    if (welcome.subtitle) {
-      lines.push(`Subtitle: ${welcome.subtitle}`);
-    }
-    if (welcome.ctaLabel) {
-      lines.push(`CTA Label: ${welcome.ctaLabel}`);
-    }
-    if (welcome.image) {
-      lines.push('');
-      lines.push('--- Image ---');
-      if ('url' in welcome.image && welcome.image.url) {
-        lines.push(`  External URL: ${welcome.image.url}`);
-      }
-      if ('storageId' in welcome.image && welcome.image.storageId) {
-        lines.push(`  Storage ID: ${welcome.image.storageId}`);
-      }
-      lines.push(`  (Image editing not yet supported by AI)`);
-    }
-    lines.push('');
-  }
+  const welcomeSection = welcome
+    ? `=== WELCOME SCREEN ===
+${welcome.enabled !== undefined ? `Enabled: ${welcome.enabled ? 'yes' : 'no'}\n` : ''}${welcome.title ? `Title: ${welcome.title}\n` : ''}${welcome.subtitle ? `Subtitle: ${welcome.subtitle}\n` : ''}${welcome.ctaLabel ? `CTA Label: ${welcome.ctaLabel}\n` : ''}${
+  welcome.image
+    ? `\n--- Image ---
+${'url' in welcome.image && welcome.image.url ? `  External URL: ${welcome.image.url}\n` : ''}${
+  'storageId' in welcome.image && welcome.image.storageId
+    ? `  Storage ID: ${welcome.image.storageId}\n`
+    : ''
+}  (Image editing not yet supported by AI)
+`
+    : ''
+}
+`
+    : '';
 
   // Format results config
   const results = payload.results;
-  if (results) {
-    lines.push('=== RESULTS CONFIGURATION ===');
-    if (results.prompt) {
-      lines.push('Prompt:');
-      lines.push(results.prompt);
-    } else {
-      lines.push('Prompt: (not set)');
-    }
-    lines.push('');
-  }
+  const resultsSection = results
+    ? `=== RESULTS CONFIGURATION ===
+Prompt: ${results.prompt || '(not set)'}
+
+`
+    : '';
 
   // Format lead scoring config (note: lead collection form fields are not in draft payload)
   const leads = payload.C?.leads;
-  if (leads?.scoring) {
-    lines.push('=== LEAD SCORING ===');
-    if (leads.scoring.mode === 'smart') {
-      lines.push('Mode: Smart (AI-generated scoring)');
-    } else if (leads.scoring.mode === 'custom') {
-      lines.push('Mode: Custom');
-      if (leads.scoring.prompt) {
-        lines.push('Prompt:');
-        lines.push(leads.scoring.prompt);
+  const leadsSection = leads?.scoring
+    ? `=== LEAD SCORING ===
+Mode: ${leads.scoring.mode === 'smart' ? 'Smart (AI-generated scoring)' : 'Custom'}${
+        leads.scoring.mode === 'custom' && leads.scoring.prompt
+          ? `\nPrompt:\n${leads.scoring.prompt}`
+          : ''
       }
-    }
-    lines.push('');
-  }
+
+`
+    : '';
 
   // Format theme/design config
   const theme = payload.C?.theme;
-  if (theme) {
-    lines.push('=== DESIGN CONFIGURATION ===');
-    lines.push(`Primary Color: ${theme.primaryColor}`);
-    if (theme.primaryForegroundColor) {
-      lines.push(`Primary Foreground: ${theme.primaryForegroundColor}`);
-    }
-    lines.push(`Text Color: ${theme.textColor}`);
-    lines.push(`Background Color: ${theme.backgroundColor}`);
-    lines.push(`Font Family: ${theme.fontFamily}`);
-    lines.push(`Font Scale: ${theme.fontScale}`);
-    lines.push(`Space Scale: ${JSON.stringify(theme.spaceScale)}`);
-    lines.push(`Radius: ${theme.radius}`);
-    lines.push('');
-    lines.push('Note: Design/theme editing by AI is not yet supported');
-    lines.push('');
-  }
+  const themeSection = theme
+    ? `=== DESIGN CONFIGURATION ===
+Primary Color: ${theme.primaryColor}
+${theme.primaryForegroundColor ? `Primary Foreground: ${theme.primaryForegroundColor}\n` : ''}Text Color: ${theme.textColor}
+Background Color: ${theme.backgroundColor}
+Font Family: ${theme.fontFamily}
+Font Scale: ${theme.fontScale}
+Space Scale: ${JSON.stringify(theme.spaceScale)}
+Radius: ${theme.radius}
 
-  return lines.join('\n');
+Note: Design/theme editing by AI is not yet supported
+
+`
+    : '';
+
+  return `=== QUIZ METADATA ===
+Title: ${metadata.title}
+Purpose: ${metadata.purpose}
+
+${questionsSection}${welcomeSection}${resultsSection}${leadsSection}${themeSection}`.trimEnd();
 }

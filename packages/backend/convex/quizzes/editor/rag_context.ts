@@ -1,5 +1,5 @@
-const DEFAULT_LIMIT = 8;
-const DEFAULT_MIN_SCORE = 0.4;
+const DEFAULT_LIMIT = 5;
+const DEFAULT_MIN_SCORE = 0.5;
 const DEFAULT_CONTEXT = { before: 1, after: 1 } as const;
 const MAX_CHARS_PER_ENTRY = 2000;
 const PROMPT_SNIPPET_LIMIT = 3;
@@ -81,7 +81,9 @@ export function formatKnowledgeSnippets(params: FormatKnowledgeSnippetsParams): 
 }
 
 export function renderKnowledgeContextBlock(snippets: Array<KnowledgeSnippet>): string {
-  return snippets.map(snippet => snippet.text).join('\n\n---\n\n');
+  return snippets
+    .map((snippet, index) => `<resource_${index + 1}>\n${snippet.text}\n</resource_${index + 1}>`)
+    .join('\n\n');
 }
 
 export {

@@ -1,10 +1,12 @@
 'use node';
 
+import type { OpenRouterProviderOptions } from '@aery/ai';
 import {
   AnswerSchema,
   QuestionReleaseSchema,
   renderHumanReadableAnswer,
   renderHumanReadableQuestion,
+  renderQuestionForRAG,
 } from '@aery/types';
 import { compile } from '@mdx-js/mdx';
 import { generateObject, generateText } from 'ai';
@@ -47,11 +49,10 @@ import { LeadProcessingOutputSchema, PreviewResultWithLeadSchema } from './types
 
 function buildQuestionAnswerLines(
   context: ResultsRuntimeContext,
-  answers: Array<z.infer<typeof AnswerSchema> | null>
-): string[] {
-  const lines: string[] = [];
-  lines.push('These are the questions and answers from this session:');
-  lines.push('');
+  answers: Array<z.infer<typeof AnswerSchema> | null>,
+  forRAG: boolean = false
+): string {
+  const questionBlocks: string[] = [];
 
   for (let i = 0; i < context.questions.length; i += 1) {
     const qUnknown = context.questions[i];
@@ -63,26 +64,43 @@ function buildQuestionAnswerLines(
     const question = parsed.data;
     const answer = i < answers.length ? answers[i] : undefined;
 
-    lines.push(`<question_${i + 1}>`);
-    lines.push(renderHumanReadableQuestion(question, i));
-    lines.push('');
-    lines.push('User answered:');
-    lines.push(renderHumanReadableAnswer(answer, question));
-    lines.push(`</question_${i + 1}>`);
-    lines.push('');
+    // Use RAG-specific rendering for RAG queries to avoid diluting search with all options
+    const questionText = forRAG
+      ? renderQuestionForRAG(question, i)
+      : renderHumanReadableQuestion(question, i);
+
+    questionBlocks.push(`<question_${i + 1}>
+${questionText}
+
+User answered:
+${renderHumanReadableAnswer(answer, question)}
+</question_${i + 1}>`);
   }
 
-  return lines;
+  return `These are the questions and answers from this session:
+
+${questionBlocks.join('\n\n')}`;
 }
 
 async function loadKnowledgeContextBlock(
   ctx: ActionCtx,
-  params: { namespace: string; query: string }
+  params: {
+    namespace: string;
+    context: ResultsRuntimeContext;
+    answers: Array<z.infer<typeof AnswerSchema> | null>;
+  }
 ): Promise<string | null> {
   const trimmedNamespace = params.namespace.trim();
-  const trimmedQuery = params.query.trim();
 
-  if (trimmedNamespace.length === 0 || trimmedQuery.length === 0) {
+  if (trimmedNamespace.length === 0) {
+    return null;
+  }
+
+  // Build RAG-specific query without multiple choice options
+  const ragQuery = buildQuestionAnswerLines(params.context, params.answers, true);
+  const trimmedQuery = ragQuery.trim();
+
+  if (trimmedQuery.length === 0) {
     return null;
   }
 
@@ -122,12 +140,12 @@ async function generateResultContent(params: {
 }): Promise<{ content: string; code: string }> {
   const { ctx, context, answers } = params;
 
-  const questionAnswerLines = buildQuestionAnswerLines(context, answers);
-  const prompt = questionAnswerLines.join('\n');
+  const prompt = buildQuestionAnswerLines(context, answers);
 
   const knowledgeContext = await loadKnowledgeContextBlock(ctx, {
     namespace: context.knowledgeNamespace,
-    query: prompt,
+    context,
+    answers,
   });
 
   const system = buildResultsRuntimeSystem({
@@ -142,9 +160,18 @@ async function generateResultContent(params: {
   });
 
   const { text } = await generateText({
-    model: ai.defaultModel(),
+    model: ai.model('GROK_4_FAST'),
     system,
     prompt,
+    temperature: 0.7,
+    providerOptions: {
+      openrouter: {
+        reasoning: {
+          effort: 'high',
+          enabled: true,
+        },
+      } satisfies OpenRouterProviderOptions,
+    },
   });
 
   const content = (text ?? '').trim();
@@ -167,12 +194,12 @@ async function generatePreviewResultWithLead(params: {
 }): Promise<{ content: string; code: string; leadScore: number | string; notes: string | null }> {
   const { ctx, context, answers } = params;
 
-  const questionAnswerLines = buildQuestionAnswerLines(context, answers);
-  const promptBase = questionAnswerLines.join('\n');
+  const promptBase = buildQuestionAnswerLines(context, answers);
 
   const knowledgeContext = await loadKnowledgeContextBlock(ctx, {
     namespace: context.knowledgeNamespace,
-    query: promptBase,
+    context,
+    answers,
   });
 
   // Build the results generation system prompt
@@ -313,24 +340,23 @@ export const _internalGenerateLead = zInternalAction({
     });
 
     // Step 2: Format Q&A using the same pattern as generateResultContent
-    const lines: string[] = [];
-    lines.push('These are the questions and answers from this session:');
-    lines.push('');
+    const questionBlocks: string[] = [];
     for (let i = 0; i < data.questions.length; i += 1) {
       const qUnknown = data.questions[i];
       const parsed = QuestionReleaseSchema.safeParse(qUnknown);
       if (!parsed.success) continue;
       const q = parsed.data;
       const a = i < data.answers.length ? data.answers[i] : undefined;
-      lines.push(`<question_${i + 1}>`);
-      lines.push(renderHumanReadableQuestion(q, i));
-      lines.push('');
-      lines.push('User answered:');
-      lines.push(renderHumanReadableAnswer(a, q));
-      lines.push(`</question_${i + 1}>`);
-      lines.push('');
+      questionBlocks.push(`<question_${i + 1}>
+${renderHumanReadableQuestion(q, i)}
+
+User answered:
+${renderHumanReadableAnswer(a, q)}
+</question_${i + 1}>`);
     }
-    const formattedQandA = lines.join('\n');
+    const formattedQandA = `These are the questions and answers from this session:
+
+${questionBlocks.join('\n\n')}`;
 
     // Step 3: Query LLM
     const response = await generateObject({

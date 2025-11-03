@@ -606,7 +606,11 @@ export {
   createDefaultWelcomeScreen,
 } from './helpers';
 // Q&A render helpers
-export { renderHumanReadableAnswer, renderHumanReadableQuestion } from './qa-render';
+export {
+  renderHumanReadableAnswer,
+  renderHumanReadableQuestion,
+  renderQuestionForRAG,
+} from './qa-render';
 // Answer types and schemas
 export type { Answer, MultiAnswer } from './questions';
 // Question schemas and types (re-exported from questions.ts)

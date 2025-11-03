@@ -110,3 +110,40 @@ export function renderHumanReadableQuestion(q: QuestionRelease, index: number): 
   }
   return parts.join('\n');
 }
+
+/**
+ * Renders a question for RAG queries without including all multiple choice options.
+ * This prevents option labels from diluting the search query.
+ * Only includes the prompt and question type, not the full option list.
+ */
+export function renderQuestionForRAG(q: QuestionRelease, index: number): string {
+  const headerIndex = index + 1;
+  const parts: string[] = [];
+  if (q.type === 'single') {
+    parts.push(`Question ${headerIndex} - Multiple Choice (Single Select)`);
+    parts.push(`Prompt: "${q.prompt}"`);
+    // Intentionally omit options list for RAG queries
+  } else if (q.type === 'multi') {
+    parts.push(`Question ${headerIndex} - Multiple Choice (Multi Select)`);
+    parts.push(`Prompt: "${q.prompt}"`);
+    // Intentionally omit options list for RAG queries
+  } else if (q.type === 'likert') {
+    parts.push(`Question ${headerIndex} - Number Scale (Likert)`);
+    parts.push(`Prompt: "${q.prompt}"`);
+    const v = q.validation;
+    if (v?.min !== undefined && v?.max !== undefined) {
+      const left = q.leftLabel ? `; ${q.leftLabel}` : '';
+      const right = q.rightLabel ? `; ${q.rightLabel}` : '';
+      parts.push(
+        `Scale: ${v.min}–${v.max}${left || right ? ` (${q.leftLabel ?? ''} ↔ ${q.rightLabel ?? ''})` : ''}`
+      );
+    }
+  } else if (q.type === 'text') {
+    parts.push(`Question ${headerIndex} - Text`);
+    parts.push(`Prompt: "${q.prompt}"`);
+  } else {
+    parts.push(`Question ${headerIndex} - Number`);
+    parts.push(`Prompt: "${q.prompt}"`);
+  }
+  return parts.join('\n');
+}
