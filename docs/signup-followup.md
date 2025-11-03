@@ -3,8 +3,8 @@
 ## Immediate TODOs
 
 1. **Set the shared create-account URL**
-   - Populate `VITE_AERYS_CREATE_ACCOUNT_URL` in every environment (local `.env`, Vercel for `apps/marketing` and `apps/web`, and Turbo global env) so the marketing CTAs resolve to the correct WorkOS-powered signup page instead of falling back to `NEXT_PUBLIC_APP_URL`.
-2. **Verify marketing CTA permutations**
+   - Populate `VITE_AERYS_CREATE_ACCOUNT_URL` in every environment (local `.env`, Vercel for `apps/web`, and Turbo global env) so CTAs resolve to the correct WorkOS-powered signup page instead of falling back to `NEXT_PUBLIC_APP_URL`.
+2. **Verify CTA permutations**
    - Confirm that each pricing tier uses the correct `plan` slug (`launch`, `pro`, `scale`) and that both monthly (`month`) and yearly (`year`) intervals reach the create-account page with the right query params from `getCreateAccountUrl`.
 3. **End-to-end test the onboarding shortcut**
    - Click each pricing CTA, ensure WorkOS auth kicks in, and observe that the callback page immediately creates a checkout session via `createCheckoutSession` when `planTier` is unset, skipping `/pricing` when the selection is present.

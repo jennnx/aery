@@ -4,7 +4,7 @@
 
 ### Monorepo overview
 
-- **Workspaces**: Turborepo with apps (`apps/web`, `apps/hosted`, `apps/marketing`) and shared packages (`packages/backend`, `packages/ai`, `packages/quiz-ui`, `packages/ui`, `packages/types`, etc.). The Convex backend lives under `packages/backend/convex`, and React frontends consume those functions through generated APIs.
+- **Workspaces**: Turborepo with apps (`apps/web`, `apps/hosted`) and shared packages (`packages/backend`, `packages/ai`, `packages/quiz-ui`, `packages/ui`, `packages/types`, etc.). The Convex backend lives under `packages/backend/convex`, and React frontends consume those functions through generated APIs.
 - **Shared types & validation**: `@aery/types` provides Zod-based validators (e.g. release payload validation, onboarding schemas) consumed by Convex mutations and front-end forms. Any schema changes ripple across backend publish-time validation and runtime rendering.
 - **State management**: The web app uses React Router v7, Zustand stores (`useQuizDraftStore`, `useEditorStore`), and a custom persistence layer (`useQuizPersistence`, `useRegisterSaver`). Hosted runtime uses Zustand as well, plus shared UI primitives from `@aery/quiz-ui`.
 - **AI / async flows**: Convex actions under `packages/backend/convex` orchestrate long-running quiz creation, research pack generation, and email handling. `packages/ai` wraps provider clients, prompt builders, and moderation policies.
@@ -12,7 +12,7 @@
 ### Existing testing footprint
 
 - **Convex**: Only `packages/backend/convex/quizzes/validate.test.ts` exists, covering a narrow happy path for release validation.
-- **Frontends**: `apps/web` has a single placeholder React Testing Library test. No coverage for hosted runtime or marketing app.
+- **Frontends**: `apps/web` has a single placeholder React Testing Library test. No coverage for hosted runtime.
 - **Shared packages**: `@aery/types/test` includes validator tests, but there is no automation around AI prompts, quiz UI components, or utility libraries.
 - **CI**: No workflows present for running tests; `package.json` exposes `pnpm test` via Turbo, but nothing enforces it.
 
@@ -138,16 +138,11 @@
 - **Outcome screen**: AI summary fallback when fetch fails, CTA buttons.
 - **Embeddable widget**: Resizing, event dispatch, theming overrides.
 
-### 4.5 Marketing site (lightweight)
-
-- Smoke tests for hero CTA, pricing toggles, contact form submission (mock API).
-
-### 4.6 End-to-end journeys (Playwright)
+### 4.5 End-to-end journeys (Playwright)
 
 1. **Onboard ➜ Create quiz ➜ Publish** (web app, seeded backend).
 2. **Hosted completion** using published release from #1, verifying lead submission stored.
 3. **Admin toggles**: set feature flag, refresh page, confirm UI change.
-4. Optional: marketing CTA -> signup link routing.
 
 ## 5. Implementation roadmap
 
