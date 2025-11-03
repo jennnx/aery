@@ -52,7 +52,7 @@ export const generateQuiz = zAction({
         purpose: args.purpose,
         businessResearch: profile.research,
       }),
-      generateLinksArray(rawProfile.websiteUrl ?? `${rawProfile.name} - ${profile.summary}`),
+      generateLinksArray(rawProfile.name, rawProfile.websiteUrl),
     ]);
 
     // Add Pexels image to welcome screen if needed

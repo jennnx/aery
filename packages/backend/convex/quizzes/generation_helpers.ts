@@ -3,7 +3,6 @@
  * Extracted from actions.ts to improve single responsibility and testability.
  */
 
-import { createExaClient } from '@aery/ai';
 import type { QuestionDraft } from '@aery/types';
 import {
   LLMQuestionSchema,
@@ -300,20 +299,27 @@ export async function addPexelsImageToWelcome(
 // ============================================================================
 // Pre-populate Links array
 // ============================================================================
-export async function generateLinksArray(urlOrName: string): Promise<ResultsLink[]> {
-  const exa = createExaClient(env.EXA_API_KEY);
-  const { results } = await exa.searchAndContents(urlOrName, {
-    type: 'auto',
-    numResults: 10,
-    summary: {
-      query:
-        'Return a very brief 1-2 sentence summary of *what* the page is about, not the *contents* of the page.',
-    },
-  });
+/**
+ * Generates links array for quiz results.
+ * Only includes business homepage link if websiteUrl is provided.
+ *
+ * @param businessName - The name of the business
+ * @param websiteUrl - Optional website URL for the business
+ * @returns Array with homepage link if websiteUrl exists, otherwise empty array
+ */
+export function generateLinksArray(
+  businessName: string,
+  websiteUrl?: string | null
+): ResultsLink[] {
+  if (!websiteUrl || websiteUrl.trim() === '') {
+    return [];
+  }
 
-  return results.map(result => ({
-    id: crypto.randomUUID(),
-    url: result.url,
-    description: `${result.title}\n\n${result.summary}`,
-  }));
+  return [
+    {
+      id: crypto.randomUUID(),
+      url: websiteUrl.trim(),
+      description: `${businessName}'s homepage`,
+    },
+  ];
 }
