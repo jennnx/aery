@@ -1,5 +1,5 @@
 import { motion } from '@aery/ui/lib/motion';
-import { Award, GripVertical } from 'lucide-react';
+import { Award } from 'lucide-react';
 
 type ResultsItemProps = {
   isCollapsed: boolean;
@@ -71,7 +71,7 @@ export default function ResultsItem({ isCollapsed, isResults, onSelectResults }:
           }}
         />
       ) : null}
-      <GripVertical className="relative z-10 h-4 w-4 text-gray-400" />
+      <div className="relative z-10 h-4 w-4" />
       <div className="relative z-10 min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
           <span className="text-xs font-medium text-gray-500">Results</span>

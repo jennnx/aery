@@ -45,6 +45,7 @@ function normalizeMultiValidation(
 export type QuestionsSliceActions = {
   addQuestion: (kind: 'single' | 'multi' | 'likert' | 'text' | 'number') => string | null;
   removeQuestion: (questionId: string) => string | null;
+  reorderQuestions: (sourceIndex: number, destinationIndex: number) => void;
   updatePrompt: (questionId: string, prompt: string) => void;
   setOptional: (questionId: string, optional: boolean) => void;
   setAllowCustomInput: (questionId: string, allow: boolean) => void;
@@ -124,6 +125,16 @@ export const createQuestionsSlice = <
         }
       });
       return removedId;
+    },
+
+    reorderQuestions: (sourceIndex, destinationIndex) => {
+      mutateDraft(set, (_state, draft) => {
+        const list = Array.from(draft.Q ?? []);
+        const [removed] = list.splice(sourceIndex, 1);
+        if (!removed) return;
+        list.splice(destinationIndex, 0, removed);
+        draft.Q = list;
+      });
     },
 
     updatePrompt: (questionId, prompt) => {
