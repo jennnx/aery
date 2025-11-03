@@ -3,6 +3,7 @@ import type { Doc, Id } from '@aery/backend/_generated/dataModel';
 import type { PlanTier, SubscriptionStatus } from '@aery/backend/types';
 import { useAuth } from '@workos-inc/authkit-react';
 import { useMutation, useQuery } from 'convex/react';
+import { usePostHog } from 'posthog-js/react';
 import { useEffect, useRef, useState } from 'react';
 
 type WorkOsUser = {
@@ -42,6 +43,7 @@ export function useAuthState(): {
   subscriptionStatus: SubscriptionStatus | null;
 } {
   const { isLoading: workosLoading, user } = useAuth();
+  const posthog = usePostHog();
 
   const authState = useQuery(api.users.queries.authState);
   const syncUser = useMutation(api.users.mutations.syncUser);
@@ -115,6 +117,25 @@ export function useAuthState(): {
         ensureInFlight.current = false;
       });
   }, [authState, ensureActiveBusinessProfile, isAuthenticated]);
+
+  // PostHog identify: sync user to PostHog analytics when authenticated
+  useEffect(() => {
+    if (!posthog) return;
+
+    if (isAuthenticated && user) {
+      const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || undefined;
+      posthog.identify(user.id, {
+        email: user.email,
+        name,
+        firstName: user.firstName ?? undefined,
+        lastName: user.lastName ?? undefined,
+        profilePictureUrl: user.profilePictureUrl ?? undefined,
+      });
+    } else if (!isAuthenticated && !user) {
+      // Reset when user logs out
+      posthog.reset();
+    }
+  }, [posthog, isAuthenticated, user]);
 
   return {
     isLoading,

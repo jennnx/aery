@@ -4,6 +4,7 @@ import { ConvexReactClient } from 'convex/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
+import { PostHogProvider } from 'posthog-js/react';
 import {
   parsePlanSelectionFromState,
   storePendingPlanSelection,
@@ -15,19 +16,29 @@ const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL);
 // biome-ignore lint/style/noNonNullAssertion: React app launch
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AuthKitProvider
-      clientId={import.meta.env.VITE_WORKOS_CLIENT_ID}
-      redirectUri={import.meta.env.VITE_WORKOS_REDIRECT_URI}
-      onRedirectCallback={({ state }) => {
-        const selection = parsePlanSelectionFromState(state);
-        if (selection) {
-          storePendingPlanSelection(selection);
-        }
+    <PostHogProvider
+      apiKey={import.meta.env.VITE_PUBLIC_POSTHOG_KEY}
+      options={{
+        api_host: import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
+        defaults: '2025-05-24',
+        capture_exceptions: true,
+        debug: import.meta.env.MODE === "development",
       }}
     >
-      <ConvexProviderWithAuthKit client={convex} useAuth={useAuth}>
-        <RouterProvider router={router} />
-      </ConvexProviderWithAuthKit>
-    </AuthKitProvider>
+      <AuthKitProvider
+        clientId={import.meta.env.VITE_WORKOS_CLIENT_ID}
+        redirectUri={import.meta.env.VITE_WORKOS_REDIRECT_URI}
+        onRedirectCallback={({ state }) => {
+          const selection = parsePlanSelectionFromState(state);
+          if (selection) {
+            storePendingPlanSelection(selection);
+          }
+        }}
+      >
+        <ConvexProviderWithAuthKit client={convex} useAuth={useAuth}>
+          <RouterProvider router={router} />
+        </ConvexProviderWithAuthKit>
+      </AuthKitProvider>
+    </PostHogProvider>
   </StrictMode>
 );
