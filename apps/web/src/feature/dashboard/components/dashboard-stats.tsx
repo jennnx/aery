@@ -11,8 +11,8 @@ import type { DashboardStatsPayload } from '../lib/types';
 const DEFAULT_STATS: DashboardStatsPayload = {
   leads: 0,
   impressions: 0,
-  completionRate: 74,
-  averageLeadScore: 0,
+  completionRate: 0,
+  averageLeadScore: '-',
 };
 
 const integerFormatter = new Intl.NumberFormat('en-US');

@@ -1,10 +1,10 @@
 import { ConvexProviderWithAuthKit } from '@convex-dev/workos';
 import { AuthKitProvider, useAuth } from '@workos-inc/authkit-react';
 import { ConvexReactClient } from 'convex/react';
+import { PostHogProvider } from 'posthog-js/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
-import { PostHogProvider } from 'posthog-js/react';
 import {
   parsePlanSelectionFromState,
   storePendingPlanSelection,
@@ -22,7 +22,7 @@ createRoot(document.getElementById('root')!).render(
         api_host: import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
         defaults: '2025-05-24',
         capture_exceptions: true,
-        debug: import.meta.env.MODE === "development",
+        debug: import.meta.env.MODE === 'development',
       }}
     >
       <AuthKitProvider

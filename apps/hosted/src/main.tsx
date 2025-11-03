@@ -2,9 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import { ConvexProvider, ConvexReactClient } from 'convex/react';
+import { PostHogProvider } from 'posthog-js/react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import App from './app';
-import { PostHogProvider } from 'posthog-js/react';
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL);
 

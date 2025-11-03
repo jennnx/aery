@@ -56,8 +56,8 @@ type DashboardRange = 'this-month' | 'last-7-days' | 'last-30-days';
 const DEFAULT_STATS = {
   leads: 0,
   impressions: 0,
-  completionRate: 74,
-  averageLeadScore: 0,
+  completionRate: 0,
+  averageLeadScore: '-' as const,
 } as const;
 
 export const getDashboardStats = query({
