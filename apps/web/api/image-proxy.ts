@@ -30,7 +30,6 @@ export default async function handler(req: Request): Promise<Response> {
     const upstreamResp = await fetch(upstreamUrl.toString(), {
       method: 'GET',
       headers: { Accept: '*/*' },
-      cache: 'no-store',
     });
 
     if (!(upstreamResp.ok && upstreamResp.body)) {
