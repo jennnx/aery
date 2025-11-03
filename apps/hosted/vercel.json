@@ -1,7 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/_image", "destination": "/api/image-proxy.js" },
+    {
+      "source": "/_image/:storageId",
+      "destination": "https://proper-platypus-177.convex.site/getImage?storageId=:storageId"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

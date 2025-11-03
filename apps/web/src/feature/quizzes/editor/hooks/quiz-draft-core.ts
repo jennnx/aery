@@ -1,4 +1,3 @@
-import process from 'node:process';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import type { QuizDraftPayload } from '@aery/types';
 import { QuizDraftPayloadSchema } from '@aery/types';
@@ -80,7 +79,7 @@ export const createCoreSlice: CreateCoreSlice = (set, get) => ({
       state.status = 'idle';
       state.error = undefined;
     });
-    if (process.env.NODE_ENV !== 'production') {
+    if (import.meta.env.NODE_ENV !== 'production') {
       const current = get().draft;
       if (current) {
         const parsed = QuizDraftPayloadSchema.safeParse(current);

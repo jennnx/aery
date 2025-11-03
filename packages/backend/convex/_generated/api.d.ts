@@ -44,6 +44,7 @@ import type * as crm_utils from "../crm/utils.js";
 import type * as feedback from "../feedback.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
+import type * as images_http from "../images/http.js";
 import type * as images_process from "../images/process.js";
 import type * as leads_actions from "../leads/actions.js";
 import type * as leads_index from "../leads/index.js";
@@ -188,6 +189,7 @@ declare const fullApi: ApiFromModules<{
   feedback: typeof feedback;
   files: typeof files;
   http: typeof http;
+  "images/http": typeof images_http;
   "images/process": typeof images_process;
   "leads/actions": typeof leads_actions;
   "leads/index": typeof leads_index;

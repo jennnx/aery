@@ -4,7 +4,7 @@ import {
   calculateTargetDimensions,
   processImageForUpload,
   resolveImageProcessingOptions,
-  rewriteStorageUrlForCdn,
+  storageIdToImageUrl,
 } from './image-processing';
 
 class FakeCanvas {
@@ -48,16 +48,10 @@ describe('image-processing', () => {
     expect(dimensions.height).toBe(600);
   });
 
-  it('rewrites Convex storage URLs to the CDN proxy path', () => {
-    expect(rewriteStorageUrlForCdn('https://example.convex.cloud/api/storage/1234567890')).toBe(
-      '/_image?u=https%3A%2F%2Fexample.convex.cloud%2Fapi%2Fstorage%2F1234567890'
-    );
-    expect(rewriteStorageUrlForCdn(null)).toBeNull();
-  });
-
-  it('leaves external CDN URLs untouched', () => {
-    const pexelsUrl = 'https://images.pexels.com/photos/12345/pexels-photo-12345.jpeg';
-    expect(rewriteStorageUrlForCdn(pexelsUrl)).toBe(pexelsUrl);
+  it('converts storage IDs to CDN image URLs', () => {
+    expect(storageIdToImageUrl('k1234567890abcdef')).toBe('/_image/k1234567890abcdef');
+    expect(storageIdToImageUrl(null)).toBeNull();
+    expect(storageIdToImageUrl(undefined)).toBeNull();
   });
 
   it('processes images with injected dependencies', async () => {

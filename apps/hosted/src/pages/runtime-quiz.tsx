@@ -10,7 +10,7 @@ import type { Answer, MultiAnswer, QuestionRelease, QuizReleasePayload } from '@
 import { isQuestionSkippable, NumberInputSchema, validateAnswerForQuestion } from '@aery/types';
 import type { ChatOption } from '@aery/ui/components/chat-options';
 import { ChatThinking } from '@aery/ui/components/chat-thinking';
-import { rewriteStorageUrlForCdn } from '@aery/ui/lib/image-processing';
+import { storageIdToImageUrl } from '@aery/ui/lib/image-processing';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import * as React from 'react';
 import { useParams } from 'react-router';
@@ -509,17 +509,18 @@ export default function RuntimeQuiz() {
   if (data === undefined) return <LoadingSurface />;
   if (data === null) return <NotPublishedSurface />;
 
-  const cdnAssistantLogoUrl = rewriteStorageUrlForCdn(data.assistantLogoUrl);
-  const cdnWelcomeImageUrl = rewriteStorageUrlForCdn(data.welcomeImageUrl);
-  const cdnBusinessLogoUrl = rewriteStorageUrlForCdn(data.businessLogoUrl);
+  const assistantLogoUrl = storageIdToImageUrl(data.assistantLogoStorageId ?? null);
+  const welcomeImageUrl =
+    data.welcomeImageExternalUrl ?? storageIdToImageUrl(data.welcomeImageStorageId ?? null);
+  const businessLogoUrl = storageIdToImageUrl(data.businessLogoStorageId ?? null);
 
   if (phase === 'inProgress' && payload) {
     return (
       <div ref={containerRef} className={isEmbedded ? 'w-full' : 'h-screen min-h-screen'}>
         <InProgressSurface
           payload={payload}
-          assistantLogoUrl={cdnAssistantLogoUrl ?? undefined}
-          businessLogoUrl={cdnBusinessLogoUrl ?? undefined}
+          assistantLogoUrl={assistantLogoUrl ?? undefined}
+          businessLogoUrl={businessLogoUrl ?? undefined}
           currentIndex={currentIndex}
           answers={answers}
           setAnswer={setAnswer}
@@ -545,7 +546,7 @@ export default function RuntimeQuiz() {
       <div ref={containerRef} className={isEmbedded ? 'w-full' : 'h-screen min-h-screen'}>
         <ResultsScreen
           theme={payload.C.theme}
-          businessLogoUrl={cdnBusinessLogoUrl ?? undefined}
+          businessLogoUrl={businessLogoUrl ?? undefined}
           businessLogoPlacement={payload.C.businessLogo?.placement}
           displayAeryLogo={payload.C.displayAeryLogo !== false}
           code={resultCode ?? undefined}
@@ -567,9 +568,9 @@ export default function RuntimeQuiz() {
         <WelcomeScreen
           config={welcomeConfig}
           theme={payload.C.theme}
-          businessLogoUrl={cdnBusinessLogoUrl ?? undefined}
+          businessLogoUrl={businessLogoUrl ?? undefined}
           businessLogoPlacement={payload.C.businessLogo?.placement}
-          imageUrl={cdnWelcomeImageUrl ?? undefined}
+          imageUrl={welcomeImageUrl ?? undefined}
           onStart={() => {
             start();
             if (!releaseId) return;

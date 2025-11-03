@@ -62,8 +62,8 @@ const ImageVariantSchema = z.object({
   slotIndex: z.number().int().min(0).max(3).optional(), // For grid: which slot (0-3)
   variants: z
     .object({
-      medium: z.string(), // URL to medium-sized WebP
-      large: z.string(), // URL to large-sized WebP
+      medium: zid('_storage'), // Storage ID for medium-sized WebP
+      large: zid('_storage'), // Storage ID for large-sized WebP
     })
     .optional(), // Optional until server-side processing completes
 });

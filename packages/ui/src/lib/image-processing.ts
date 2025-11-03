@@ -266,17 +266,11 @@ function defaultCreateCanvas(width: number, height: number): HTMLCanvasElement {
   return canvas;
 }
 
-export function rewriteStorageUrlForCdn(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    const isConvexHost = parsed.hostname.endsWith('.convex.cloud');
-    const isStoragePath = parsed.pathname.startsWith('/api/storage/');
-    if (isConvexHost && isStoragePath) {
-      return `/_image?u=${encodeURIComponent(url)}`;
-    }
-    return url;
-  } catch {
-    return url;
-  }
+/**
+ * Convert a storage ID to the CDN URL format: /_image/{storageId}
+ * This will be rewritten by Vercel to the Convex HTTP endpoint
+ */
+export function storageIdToImageUrl(storageId: string | null | undefined): string | null {
+  if (!storageId) return null;
+  return `/_image/${storageId}`;
 }

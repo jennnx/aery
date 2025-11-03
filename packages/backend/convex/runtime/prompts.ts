@@ -63,7 +63,7 @@ You may include these images where relevant based on the custom instructions and
 
 CRITICAL: When using images, you MUST ONLY use images from this list. Do NOT make up or invent image URLs. If you want to include an image, it MUST be from this list.
 
-${images.map(image => `![${image.description}](${image.url})`).join('\n')}
+${images.map(image => `![${image.description}](/_image/${image.storageId})`).join('\n')}
 </available_images>
 
 `;

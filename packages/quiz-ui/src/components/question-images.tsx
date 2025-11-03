@@ -1,5 +1,5 @@
-// biome-ignore-all lint/suspicious/noArrayIndexKey: marketing component with static array list ordering
 import type { ImageVariant } from '@aery/types';
+import { storageIdToImageUrl } from '@aery/ui/lib/image-processing';
 
 export interface QuestionImagesProps {
   images: Array<ImageVariant> | undefined;
@@ -19,12 +19,16 @@ export function QuestionImages({ images }: QuestionImagesProps) {
   // Single image - preserve aspect ratio, cap height
   if (firstImage?.role === 'single' && firstImage.variants) {
     const { medium, large } = firstImage.variants;
+    const mediumUrl = storageIdToImageUrl(medium);
+    const largeUrl = storageIdToImageUrl(large);
+
+    if (!mediumUrl || !largeUrl) return null;
 
     return (
       <img
         className="h-auto max-h-[30svh] w-full rounded-xl object-contain"
-        src={`/_image?u=${encodeURIComponent(medium)}`}
-        srcSet={`/_image?u=${encodeURIComponent(medium)} 640w, /_image?u=${encodeURIComponent(large)} 1080w`}
+        src={mediumUrl}
+        srcSet={`${mediumUrl} 640w, ${largeUrl} 1080w`}
         sizes="(min-width: 720px) 538px, 80vw"
         alt=""
         loading="lazy"
@@ -50,12 +54,25 @@ export function QuestionImages({ images }: QuestionImagesProps) {
             // If image has variants, render the actual image
             if (img?.variants) {
               const { medium, large } = img.variants;
+              const mediumUrl = storageIdToImageUrl(medium);
+              const largeUrl = storageIdToImageUrl(large);
+
+              if (!mediumUrl || !largeUrl) {
+                // Placeholder if URLs are invalid
+                return (
+                  <div
+                    key={img.storageId}
+                    className="aspect-square w-full rounded-md border border-slate-200/40 bg-slate-100"
+                  />
+                );
+              }
+
               return (
                 <img
-                  key={index}
+                  key={img.storageId}
                   className="aspect-square w-full rounded-md border border-slate-200/60 object-cover shadow-sm"
-                  src={`/_image?u=${encodeURIComponent(medium)}`}
-                  srcSet={`/_image?u=${encodeURIComponent(medium)} 320w, /_image?u=${encodeURIComponent(large)} 560w`}
+                  src={mediumUrl}
+                  srcSet={`${mediumUrl} 320w, ${largeUrl} 560w`}
                   sizes="(min-width: 720px) 267px, calc((80vw - 4px)/2)"
                   alt=""
                   loading="lazy"
@@ -74,7 +91,8 @@ export function QuestionImages({ images }: QuestionImagesProps) {
 
             return (
               <div
-                key={index}
+                // biome-ignore lint/suspicious/noArrayIndexKey: Loading skeleton does not have data
+                key={`placeholder-${index}`}
                 className="aspect-square w-full rounded-md border border-slate-200/40"
                 style={{
                   background: gradients[index],

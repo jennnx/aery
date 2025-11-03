@@ -1,11 +1,10 @@
-import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { rewriteStorageUrlForCdn } from '@aery/ui/lib/image-processing';
-import { useQuery } from 'convex/react';
+import { storageIdToImageUrl } from '@aery/ui/lib/image-processing';
 
+/**
+ * Convert a storage ID to the CDN image URL format: /_image/{storageId}
+ * This will be rewritten by Vercel to the Convex HTTP endpoint
+ */
 export const useStorageUrl = (storageId: Id<'_storage'> | null | undefined) => {
-  const url = useQuery(api.files.getUrl, {
-    storageId: storageId ?? null,
-  });
-  return rewriteStorageUrlForCdn(url);
+  return storageIdToImageUrl(storageId ?? null);
 };

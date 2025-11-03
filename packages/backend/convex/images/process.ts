@@ -15,7 +15,7 @@ const sharp = sharpDefault;
 /**
  * Process an uploaded image to create WebP variants
  * Called by client after an image is uploaded to storage
- * Returns URLs to the processed variants
+ * Returns storage IDs for the processed variants
  */
 export const processImageVariants = action({
   args: {
@@ -23,8 +23,8 @@ export const processImageVariants = action({
     role: v.union(v.literal('single'), v.literal('grid')),
   },
   returns: v.object({
-    medium: v.string(),
-    large: v.string(),
+    medium: v.id('_storage'),
+    large: v.id('_storage'),
   }),
   handler: async (ctx, args) => {
     const { storageId, role } = args;
@@ -58,7 +58,7 @@ async function processSingleImage(
     };
   },
   buffer: Buffer
-): Promise<{ medium: string; large: string }> {
+): Promise<{ medium: Id<'_storage'>; large: Id<'_storage'> }> {
   // Get image metadata
   const metadata = await sharp(buffer).metadata();
   const originalWidth = metadata.width ?? 1080;
@@ -86,21 +86,13 @@ async function processSingleImage(
     .toBuffer();
 
   // Store variants
-  const mediumBlob = new Blob([mediumBuffer], { type: 'image/webp' });
-  const largeBlob = new Blob([largeBuffer], { type: 'image/webp' });
+  const mediumBlob = new Blob([new Uint8Array(mediumBuffer)], { type: 'image/webp' });
+  const largeBlob = new Blob([new Uint8Array(largeBuffer)], { type: 'image/webp' });
 
   const mediumId = await ctx.storage.store(mediumBlob);
   const largeId = await ctx.storage.store(largeBlob);
 
-  // Get URLs
-  const mediumUrl = await ctx.storage.getUrl(mediumId);
-  const largeUrl = await ctx.storage.getUrl(largeId);
-
-  if (!(mediumUrl && largeUrl)) {
-    throw new Error('Failed to get URLs for processed images');
-  }
-
-  return { medium: mediumUrl, large: largeUrl };
+  return { medium: mediumId, large: largeId };
 }
 
 /**
@@ -115,7 +107,7 @@ async function processGridImage(
     };
   },
   buffer: Buffer
-): Promise<{ medium: string; large: string }> {
+): Promise<{ medium: Id<'_storage'>; large: Id<'_storage'> }> {
   // Get image metadata
   const metadata = await sharp(buffer).metadata();
   const originalSize = Math.min(metadata.width ?? 560, metadata.height ?? 560);
@@ -145,19 +137,11 @@ async function processGridImage(
     .toBuffer();
 
   // Store variants
-  const mediumBlob = new Blob([mediumBuffer], { type: 'image/webp' });
-  const largeBlob = new Blob([largeBuffer], { type: 'image/webp' });
+  const mediumBlob = new Blob([new Uint8Array(mediumBuffer)], { type: 'image/webp' });
+  const largeBlob = new Blob([new Uint8Array(largeBuffer)], { type: 'image/webp' });
 
   const mediumId = await ctx.storage.store(mediumBlob);
   const largeId = await ctx.storage.store(largeBlob);
 
-  // Get URLs
-  const mediumUrl = await ctx.storage.getUrl(mediumId);
-  const largeUrl = await ctx.storage.getUrl(largeId);
-
-  if (!(mediumUrl && largeUrl)) {
-    throw new Error('Failed to get URLs for processed images');
-  }
-
-  return { medium: mediumUrl, large: largeUrl };
+  return { medium: mediumId, large: largeId };
 }

@@ -8,37 +8,25 @@ import { defineConfig, type PluginOption } from 'vite';
 const tw = tailwindcss() satisfies PluginOption;
 
 // Dev-only image proxy to mirror Vercel rewrite for /_image
+// Rewrites /_image/{storageId} to Convex HTTP endpoint
 const devImageProxy = (): PluginOption => ({
   name: 'dev-image-proxy',
   configureServer(server) {
     server.middlewares.use('/_image', async (req, res) => {
       try {
-        const url = new URL(req.url ?? '/_image', 'http://localhost');
-        const upstreamParam = url.searchParams.get('u');
-        if (!upstreamParam) {
+        // Extract storageId from path (e.g., /_image/k123abc...)
+        const pathMatch = req.url?.match(/^\/(.+)$/);
+        if (!pathMatch || !pathMatch[1]) {
           res.statusCode = 400;
-          res.end('Missing u param');
+          res.end('Missing storageId in path');
           return;
         }
 
-        let upstream: URL;
-        try {
-          upstream = new URL(upstreamParam);
-        } catch {
-          res.statusCode = 400;
-          res.end('Invalid URL');
-          return;
-        }
+        const storageId = pathMatch[1];
+        // Forward to Convex HTTP endpoint (dev server)
+        const convexUrl = `https://healthy-finch-686.convex.site/getImage?storageId=${encodeURIComponent(storageId)}`;
 
-        const hostOk = upstream.hostname.endsWith('.convex.cloud');
-        const pathOk = upstream.pathname.startsWith('/api/storage/');
-        if (!(hostOk && pathOk)) {
-          res.statusCode = 400;
-          res.end('Upstream not allowed');
-          return;
-        }
-
-        const upstreamResp = await fetch(upstream.toString(), {
+        const upstreamResp = await fetch(convexUrl, {
           method: 'GET',
           headers: { Accept: '*/*' },
           cache: 'no-store',
@@ -50,7 +38,7 @@ const devImageProxy = (): PluginOption => ({
           return;
         }
 
-        const contentType = upstreamResp.headers.get('content-type') ?? 'application/octet-stream';
+        const contentType = upstreamResp.headers.get('content-type') ?? 'image/webp';
         const etag = upstreamResp.headers.get('etag');
         res.statusCode = 200;
         res.setHeader('Content-Type', contentType);

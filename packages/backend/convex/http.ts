@@ -3,6 +3,7 @@ import { internal } from './_generated/api';
 import type { ActionCtx } from './_generated/server';
 import { httpAction } from './_generated/server';
 import { streamProfileChat } from './businessProfiles/http';
+import { getImage } from './images/http';
 import { handleHubspotCallback } from './oauth/hubspot';
 import { handlePipedriveCallback } from './oauth/pipedrive';
 import { streamOnboardingChat } from './onboarding/http';
@@ -109,6 +110,19 @@ http.route({
       return new Response('Webhook error', { status: 500 });
     }
   }),
+});
+
+// Image/file retrieval endpoint
+http.route({
+  path: '/getImage',
+  method: 'GET',
+  handler: getImage,
+});
+
+http.route({
+  path: '/getImage',
+  method: 'OPTIONS',
+  handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
 });
 
 export default http;

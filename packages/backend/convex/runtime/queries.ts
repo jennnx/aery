@@ -17,11 +17,11 @@ import { zInternalQuery, zQuery } from '../utils/zod';
 // ============================================================================
 
 /**
- * Transformed image type for runtime (storageId → url)
+ * Image type for runtime results (keeps storage ID for CDN URL generation)
  */
-export type ResultsImageWithUrl = {
+export type ResultsImageWithStorageId = {
   description: string;
-  url: string;
+  storageId: Id<'_storage'>;
 };
 
 /**
@@ -32,7 +32,7 @@ export type ResultsRuntimeContext = {
   resultsPrompt: string;
   customInstructions: string;
   links: ResultsLink[];
-  images: ResultsImageWithUrl[];
+  images: ResultsImageWithStorageId[];
   quizTitle: string;
   quizPurpose: string;
   businessSummary: string;
@@ -50,9 +50,10 @@ export const getRuntimeReleaseBySlug = zQuery({
       quizId: zid('quizzes'),
       title: z.string(),
       slug: z.string(),
-      assistantLogoUrl: z.string().url().optional(),
-      welcomeImageUrl: z.string().url().optional(),
-      businessLogoUrl: z.string().url().optional(),
+      assistantLogoStorageId: zid('_storage').optional(),
+      welcomeImageStorageId: zid('_storage').optional(),
+      welcomeImageExternalUrl: z.string().url().optional(),
+      businessLogoStorageId: zid('_storage').optional(),
       releaseId: zid('quizReleases'),
       payload: QuizReleasePayloadSchema,
     }),
@@ -78,53 +79,41 @@ export const getRuntimeReleaseBySlug = zQuery({
     if (!validation.ok) return null;
 
     const payload = QuizReleasePayloadSchema.parse(release.payload);
-    let assistantLogoUrl: string | undefined;
-    let welcomeImageUrl: string | undefined;
-    let businessLogoUrl: string | undefined;
-    try {
-      // Get assistant logo if type is 'image'
-      const assistantLogoStorageId =
-        payload.C?.assistantLogo?.type === 'image'
-          ? payload.C?.assistantLogo?.imageStorageId
-          : undefined;
-      if (assistantLogoStorageId) {
-        const url = await ctx.storage.getUrl(assistantLogoStorageId);
-        if (url) {
-          assistantLogoUrl = url;
-        }
-      }
-      const welcomeImage = payload.C.welcome.image ?? null;
-      if (welcomeImage && 'url' in welcomeImage && welcomeImage.url) {
-        welcomeImageUrl = welcomeImage.url;
-      } else if (welcomeImage && 'storageId' in welcomeImage && welcomeImage.storageId) {
-        const imageUrl = await ctx.storage.getUrl(welcomeImage.storageId);
-        if (imageUrl) {
-          welcomeImageUrl = imageUrl;
-        }
-      }
-      // Get business logo if enabled and has image
-      const businessLogoStorageId =
-        payload.C?.businessLogo?.enabled && payload.C?.businessLogo?.imageStorageId
-          ? payload.C.businessLogo.imageStorageId
-          : undefined;
-      if (businessLogoStorageId) {
-        const url = await ctx.storage.getUrl(businessLogoStorageId);
-        if (url) {
-          businessLogoUrl = url;
-        }
-      }
-    } catch {
-      // best effort; ignore errors
+    let assistantLogoStorageId: Id<'_storage'> | undefined;
+    let welcomeImageStorageId: Id<'_storage'> | undefined;
+    let welcomeImageExternalUrl: string | undefined;
+    let businessLogoStorageId: Id<'_storage'> | undefined;
+
+    // Get assistant logo storage ID if type is 'image'
+    if (payload.C?.assistantLogo?.type === 'image') {
+      assistantLogoStorageId = payload.C.assistantLogo.imageStorageId;
     }
+
+    // Get welcome image - can be external URL or storage ID
+    const welcomeImage = payload.C.welcome.image ?? null;
+    if (welcomeImage) {
+      if ('url' in welcomeImage && welcomeImage.url) {
+        welcomeImageExternalUrl = welcomeImage.url;
+      } else if ('storageId' in welcomeImage && welcomeImage.storageId) {
+        welcomeImageStorageId = welcomeImage.storageId;
+      }
+    }
+
+    // Get business logo storage ID if enabled and has image
+    if (payload.C?.businessLogo?.enabled && payload.C?.businessLogo?.imageStorageId) {
+      businessLogoStorageId = payload.C.businessLogo.imageStorageId;
+    }
+
     return {
       quizId: quiz._id,
       title: quiz.title,
       slug: quiz.slug,
       releaseId,
       payload,
-      assistantLogoUrl,
-      welcomeImageUrl,
-      businessLogoUrl,
+      assistantLogoStorageId,
+      welcomeImageStorageId,
+      welcomeImageExternalUrl,
+      businessLogoStorageId,
     };
   },
 });
@@ -152,20 +141,17 @@ export const getResultsRuntimeContext = zQuery({
     }
     const payload = QuizReleasePayloadSchema.parse(release.payload);
 
-    // Get image URLs for all images in the results
-    const imageUrls: ResultsImageWithUrl[] = [];
-    for (const image of payload.results.images) {
-      const url = await ctx.storage.getUrl(image.storageId);
-      if (url) {
-        imageUrls.push({ description: image.description, url });
-      }
-    }
+    // Get image storage IDs for all images in the results
+    const images: ResultsImageWithStorageId[] = payload.results.images.map(image => ({
+      description: image.description,
+      storageId: image.storageId,
+    }));
 
     return {
       resultsPrompt: payload.results.prompt,
       customInstructions: payload.results.customInstructions,
       links: payload.results.links,
-      images: imageUrls,
+      images,
       quizTitle: quiz.title,
       quizPurpose: quiz.purpose,
       businessSummary: businessProfile?.summary ?? '',
@@ -206,20 +192,17 @@ export const getResultsPreviewContext = zQuery({
 
     const payload = QuizReleasePayloadSchema.parse(validation.payload);
 
-    // Get image URLs for all images in the results
-    const imageUrls: ResultsImageWithUrl[] = [];
-    for (const image of payload.results.images) {
-      const url = await ctx.storage.getUrl(image.storageId);
-      if (url) {
-        imageUrls.push({ description: image.description, url });
-      }
-    }
+    // Get image storage IDs for all images in the results
+    const images: ResultsImageWithStorageId[] = payload.results.images.map(image => ({
+      description: image.description,
+      storageId: image.storageId,
+    }));
 
     return {
       resultsPrompt: payload.results.prompt,
       customInstructions: payload.results.customInstructions,
       links: payload.results.links,
-      images: imageUrls,
+      images,
       quizTitle: quiz.title,
       quizPurpose: quiz.purpose,
       businessSummary: businessProfile?.summary ?? '',
