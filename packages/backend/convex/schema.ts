@@ -106,6 +106,7 @@ export default defineSchema({
   quizzes: defineTable({
     title: v.string(),
     purpose: v.string(),
+    isDeleted: v.optional(v.boolean()),
 
     businessProfileId: v.id('businessProfiles'),
     userId: v.string(),
@@ -136,6 +137,7 @@ export default defineSchema({
     ),
   })
     .index('by_business_profile', ['businessProfileId'])
+    .index('by_is_deleted', ['isDeleted'])
     .index('by_user', ['userId'])
     .index('by_user_and_profile', ['userId', 'businessProfileId'])
     .index('by_slug', ['slug'])

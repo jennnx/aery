@@ -202,6 +202,9 @@ export const listForActiveProfile = zQuery({
       .order('desc')
       .collect();
 
+    // Filter out deleted quizzes, no need for compound index since this check is super fast
+    const activeQuizzes = quizzes.filter(quiz => quiz.isDeleted !== true);
+
     const leads = await ctx.db
       .query('leads')
       .withIndex('by_profile', q => q.eq('businessProfileId', profileId))
@@ -215,7 +218,7 @@ export const listForActiveProfile = zQuery({
       {} as Record<Id<'quizzes'>, number>
     );
 
-    return quizzes.map(quiz => ({
+    return activeQuizzes.map(quiz => ({
       ...quiz,
       leads: leadCounts[quiz._id] || 0,
     }));

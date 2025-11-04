@@ -23,11 +23,11 @@ import {
 import { Skeleton } from '@aery/ui/components/skeleton';
 import { toast } from '@aery/ui/components/sonner';
 import { cn } from '@aery/ui/lib/utils';
-import { useQuery } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import { ArrowUpRight, Eye, Pencil, TimerReset } from 'lucide-react';
-
-import { Link, useParams } from 'react-router';
+import * as React from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
 import {
   Area,
   AreaChart,
@@ -60,8 +60,10 @@ type TrendPoint = {
 export default function QuizDetailPage() {
   const params = useParams<{ quizId?: Id<'quizzes'> }>();
   const quizId = params.quizId;
+  const navigate = useNavigate();
 
   const detail = useQuery(api.quizzes.queries.getQuizDetail, quizId ? { quizId } : 'skip');
+  const deleteQuiz = useMutation(api.quizzes.mutations.deleteQuiz);
 
   // Show loading skeleton while query is pending or if no data
   if (detail === undefined || detail === null) {
@@ -84,7 +86,7 @@ export default function QuizDetailPage() {
         <MetricsSection metrics={metrics} />
         <PerformanceSection data={trend} />
         <RecentLeadsSection leads={detail.recentLeads} quizIdParam={quizId} />
-        <DangerZone />
+        <DangerZone quizId={quizId} onDelete={deleteQuiz} onDeleted={() => navigate('/quizzes')} />
       </div>
     </UniversalMainPadding>
   );
@@ -275,14 +277,44 @@ function RecentLeadsSection({
   );
 }
 
-function DangerZone() {
+function DangerZone({
+  quizId,
+  onDelete,
+  onDeleted,
+}: {
+  quizId: Id<'quizzes'> | undefined;
+  onDelete: (args: {
+    quizId: Id<'quizzes'>;
+  }) => Promise<{ ok: true } | { ok: false; code: string; message?: string }>;
+  onDeleted: () => void;
+}) {
+  const [isDeleting, setIsDeleting] = React.useState(false);
+
+  const handleDelete = async () => {
+    if (!quizId) return;
+
+    setIsDeleting(true);
+    try {
+      const result = await onDelete({ quizId });
+      if (result.ok) {
+        toast.success('Quiz deleted successfully');
+        onDeleted();
+      } else {
+        toast.error(result.message || 'Failed to delete quiz');
+        setIsDeleting(false);
+      }
+    } catch {
+      toast.error('An error occurred while deleting the quiz');
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <Card className="border-border/60 bg-card shadow-sm">
       <CardHeader className="gap-2 p-6 pb-3">
         <CardTitle className="text-base font-semibold">Danger zone</CardTitle>
         <CardDescription className="text-sm text-muted-foreground">
-          Deleting this quiz will permanently remove analytics and lead capture. This cannot be
-          undone.
+          Click the button below to delete this quiz.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 pt-0">
@@ -291,28 +323,27 @@ function DangerZone() {
             <Button
               variant="outline"
               className="text-red-500 font-light hover:bg-red-400 hover:text-white"
+              disabled={isDeleting || !quizId}
             >
-              Delete quiz
+              {isDeleting ? 'Deleting...' : 'Delete quiz'}
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Delete this quiz?</AlertDialogTitle>
               <AlertDialogDescription>
-                Archiving quizzes is coming soon. For now, deletion is unavailable.
+                This will hide the quiz from your quiz list. Your leads and analytics will be
+                preserved, but the quiz will no longer be accessible to you or the public.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
               <AlertDialogAction
-                onClick={() =>
-                  toast.warning("Quiz deletion isn't available yet", {
-                    description:
-                      'Archiving quizzes is coming soon. For now you can deactivate releases from the editor.',
-                  })
-                }
+                onClick={handleDelete}
+                disabled={isDeleting}
+                className="bg-red-500 hover:bg-red-600"
               >
-                Understood
+                {isDeleting ? 'Deleting...' : 'Delete quiz'}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

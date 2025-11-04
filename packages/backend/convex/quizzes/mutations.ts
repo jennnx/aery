@@ -126,6 +126,7 @@ export const createMinimalQuiz = zMutation({
       slug: slugCandidate,
       activeReleaseId: null,
       creationJobId: null,
+      isDeleted: false,
     });
 
     // Validate the draft shape with the shared schema
@@ -470,6 +471,42 @@ export const deleteBusinessLogoImage = mutation({
     }
 
     return null;
+  },
+});
+
+// Delete (soft delete) a quiz by setting isDeleted to true and deactivating any active release
+export const deleteQuiz = zMutation({
+  args: {
+    quizId: zid('quizzes'),
+  },
+  returns: z.union([
+    z.object({ ok: z.literal(true) }),
+    z.object({ ok: z.literal(false), code: z.string(), message: z.string().optional() }),
+  ]),
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+
+    // First check if quiz exists and is owned by user
+    const quiz = await ctx.db.get(args.quizId);
+    if (!quiz) {
+      throw new Error('Quiz not found');
+    }
+    if (quiz.userId !== user.workosUserId) {
+      throw new Error('Unauthorized');
+    }
+
+    // Check if already deleted (before ensureQuizOwnedBy which throws for deleted quizzes)
+    if (quiz.isDeleted === true) {
+      return { ok: false, code: 'ALREADY_DELETED', message: 'Quiz is already deleted' };
+    }
+
+    // Set isDeleted to true and deactivate any active release
+    await ctx.db.patch(args.quizId, {
+      isDeleted: true,
+      activeReleaseId: null,
+    });
+
+    return { ok: true as const };
   },
 });
 

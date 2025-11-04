@@ -31,6 +31,9 @@ export const ensureQuizOwnedBy = async (
   if (quiz.userId !== ownerId) {
     throw new Error('Unauthorized');
   }
+  if (quiz.isDeleted === true) {
+    throw new Error('Quiz not found');
+  }
   return quiz;
 };
 

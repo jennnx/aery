@@ -116,6 +116,7 @@ export async function createQuiz(
       slug: overrides?.slug ?? `test-quiz-${Date.now()}`,
       activeReleaseId: overrides?.activeReleaseId ?? null,
       creationJobId: overrides?.creationJobId ?? null,
+      isDeleted: false,
     });
     return ctx.db.get(id);
   });
@@ -154,6 +155,7 @@ export async function createDraft(
         slug: `test-quiz-${Date.now()}`,
         activeReleaseId: null,
         creationJobId: null,
+        isDeleted: false,
       });
     }
 
@@ -201,6 +203,7 @@ export async function createRelease(
         slug: `test-quiz-${Date.now()}`,
         activeReleaseId: null,
         creationJobId: null,
+        isDeleted: false,
       });
     }
 
@@ -259,6 +262,7 @@ export async function createChat(
         slug: `test-quiz-${Date.now()}`,
         activeReleaseId: null,
         creationJobId: null,
+        isDeleted: false,
       });
     }
 
@@ -321,6 +325,7 @@ export async function createFullQuizSetup(
       slug: options?.quiz?.slug ?? `test-quiz-${Date.now()}`,
       activeReleaseId: options?.quiz?.activeReleaseId ?? null,
       creationJobId: options?.quiz?.creationJobId ?? null,
+      isDeleted: false,
     });
 
     // Create draft
