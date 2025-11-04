@@ -8,7 +8,7 @@
     "auth": {
       "type": "oauth",
       "redirectUrls": [
-        "https://proper-platypus-177.convex.cloud/oauth/callback/hubspot",
+        "https://proper-platypus-177.convex.site/oauth/callback/hubspot",
         "https://healthy-finch-686.convex.site/oauth/callback/hubspot"
       ],
       "requiredScopes": [
