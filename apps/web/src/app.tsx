@@ -6,16 +6,18 @@ import { TooltipProvider } from '@aery/ui/components/tooltip';
 import { useAuth } from '@workos-inc/authkit-react';
 import { useEffect } from 'react';
 import { Outlet } from 'react-router';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import {
   parsePlanSelectionFromSearch,
   storePendingPlanSelection,
 } from '@/lib/onboarding-plan-selection';
+import OnboardingPage from '@/pages/onboarding';
+import PricingPage from '@/pages/pricing';
 import { NotificationsContainer } from './feature/jobs/components/notifications-container';
-import { useAuthState } from './hooks/use-auth-state';
 import Spinner from './pages/spinner';
 
 function App() {
-  const { isLoading, isAuthenticated } = useAuthState();
+  const { status } = useAppAuth();
   const { signIn, isLoading: workosLoading, user: workosUser } = useAuth();
 
   // Only trigger WorkOS sign-in if WorkOS itself reports unauthenticated
@@ -43,12 +45,20 @@ function App() {
     signIn();
   }, [workosLoading, workosUser, signIn]);
 
-  // Non-authenticated routes (loading/intermediary states)
-  if (isLoading || !isAuthenticated) {
+  // Gate rendering by app auth status
+  if (status === 'loading' || status === 'unauthenticated') {
     return <Spinner />;
   }
 
-  // Authenticated routes
+  if (status === 'no-plan') {
+    return <PricingPage />;
+  }
+
+  if (status === 'onboarding') {
+    return <OnboardingPage />;
+  }
+
+  // authenticated-and-ready
   return (
     <TooltipProvider>
       <Toaster richColors={true} position="top-center" />

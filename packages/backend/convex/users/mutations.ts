@@ -3,7 +3,7 @@ import { mutation } from '../_generated/server';
 import { _createBusinessProfile } from '../businessProfiles/mutations';
 import { makeWorkOSUserId } from '../users/ids';
 import { ensureQuizOwnedBy } from '../users/ownership';
-import { requireAuth } from './utils';
+import { ensureActiveBusinessProfileFor, ensureAppUser, requireAuth } from './utils';
 
 /**
  * Returns app-specific auth fields from our Convex user
@@ -64,6 +64,42 @@ export const syncUser = mutation({
       activeBusinessProfileId,
       isOnboarded: false,
     };
+  },
+});
+
+// New, explicit idempotent ensure mutation; keep old syncUser for compat
+export const ensureAppUserMutation = mutation({
+  args: {},
+  returns: v.object({
+    id: v.id('users'),
+    isOnboarded: v.boolean(),
+  }),
+  handler: async ctx => {
+    const { convexUserId, isOnboarded } = await ensureAppUser(ctx);
+    return { id: convexUserId, isOnboarded };
+  },
+});
+
+export const bootstrapAuth = mutation({
+  args: {},
+  returns: v.object({
+    convexUserId: v.id('users'),
+    activeBusinessProfileId: v.id('businessProfiles'),
+    isOnboarded: v.boolean(),
+  }),
+  handler: async ctx => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error('Unauthenticated');
+    }
+    const { convexUserId, isOnboarded } = await ensureAppUser(ctx);
+    const activeBusinessProfileId = await ensureActiveBusinessProfileFor(ctx, {
+      user: {
+        workosUserId: makeWorkOSUserId(identity.subject),
+        convexUserId,
+      },
+    });
+    return { convexUserId, activeBusinessProfileId, isOnboarded };
   },
 });
 

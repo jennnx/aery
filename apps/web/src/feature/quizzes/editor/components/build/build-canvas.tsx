@@ -2,7 +2,7 @@ import type { QuestionDraft } from '@aery/types';
 import { Field } from '@aery/ui/components/field';
 import { Input } from '@aery/ui/components/input';
 import { Wrench } from 'lucide-react';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import { useQuizDraftStore } from '../../hooks/use-quiz-draft-store';
 import { CanvasLayout } from '../layout/canvas-layout';
 import { BuildPreview } from '../ui/build-preview';
@@ -18,7 +18,7 @@ import { SingleQuestionEditor } from './single-question-editor';
 import { TextQuestionEditor } from './text-question-editor';
 
 function CommonHeader({ question, index }: { question: QuestionDraft; index: number }) {
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
   const quizId = useQuizDraftStore(s => s.quizId);
 
   if (!(activeBusinessProfileId && quizId)) {
@@ -56,7 +56,7 @@ function CommonHeader({ question, index }: { question: QuestionDraft; index: num
 
 function QuestionSection({ q, index }: { q: QuestionDraft; index: number }) {
   const setPrompt = useQuizDraftStore(s => s.updatePrompt);
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
   const quizId = useQuizDraftStore(s => s.quizId);
 
   return (

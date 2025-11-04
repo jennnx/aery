@@ -6,7 +6,7 @@ import { CheckCircle2, LoaderCircle, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import { type BaseJob, type GlobalJob, useJobStore } from '@/store/jobs';
 
 type ProfileJobNotificationProps = {
@@ -25,7 +25,7 @@ export function isNewBusinessProfileJob(job: GlobalJob): job is NewBusinessProfi
 
 export function ProfileJobNotification({ job }: ProfileJobNotificationProps) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
   const navigate = useNavigate();
   const removeJob = useJobStore(state => state.removeJob);
   const getJob = useJobStore(state => state.getJob);

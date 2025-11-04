@@ -23,7 +23,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { TestModeBadge } from '@/feature/onboarding/components/test-mode-badge';
 import { useOnboardingChat } from '@/feature/onboarding/hooks/use-onboarding-chat';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 
 export type OnboardingLoadingStatePayload = {
   researchJobId: Id<'_scheduled_functions'> | null;
@@ -41,7 +41,7 @@ export function OnboardingChat({ testMode = false }: OnboardingChatProps) {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const navigate = useNavigate();
 
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
 
   const { messages, sendMessage, ready, status, businessProfilingJobId, specialRequests } =
     useOnboardingChat({

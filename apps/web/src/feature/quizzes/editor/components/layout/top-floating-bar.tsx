@@ -18,7 +18,7 @@ import { UserMenu } from '@/components/user-menu';
 import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import { getOS } from '@/lib/get-operating-system';
 import { EditQuizModal } from '../edit-quiz-modal';
 import { PreviewValidationDialog } from '../preview-validation-dialog';
@@ -35,7 +35,7 @@ export default function TopFloatingBar({ onPublishClick, publishDisabled, isPubl
   const activeTab = useEditorStore(s => s.activeTab);
   const setActiveTab = useEditorStore(s => s.setActiveTab);
   const quizId = useQuizId();
-  const { activeBusinessProfile } = useAuthState();
+  const { activeBusinessProfile } = useAppAuth();
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
   const updateQuizTitleMutation = useMutation(api.quizzes.mutations.updateQuizTitle);
   const [editQuizModalOpen, setEditQuizModalOpen] = useState(false);

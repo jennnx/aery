@@ -12,7 +12,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { LeadsDataTable } from '@/components/leads-data-table';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import type { DashboardDateRangeValue } from '../lib/dashboard-date-range-options';
 
 type Props = {
@@ -22,7 +22,7 @@ type Props = {
 export function DashboardRecentLeadsTable({ range }: Props) {
   const timeZoneOffsetMinutes = useMemo(() => new Date().getTimezoneOffset(), []);
 
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
 
   const [currentPage, setCurrentPage] = useState(1);
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);

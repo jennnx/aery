@@ -6,7 +6,7 @@ import {
 } from '@/feature/onboarding/components/onboarding-chat';
 import { OnboardingLoadingScreen } from '@/feature/onboarding/components/onboarding-loading-screen';
 import { useOnboardingLoading } from '@/feature/onboarding/hooks/use-onboarding-loading';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 
 export default function OnboardingLoadingPage() {
   const location = useLocation();
@@ -32,7 +32,7 @@ export default function OnboardingLoadingPage() {
   }, [locationState]);
 
   const state = locationState ?? persistedState;
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
 
   const {
     researchDisplayState,

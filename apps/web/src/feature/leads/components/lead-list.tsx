@@ -6,11 +6,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { UniversalMainPadding } from '@/components/common/universal-main-padding';
 import { LeadsDataTable, type LeadTableRow } from '@/components/leads-data-table';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import { LeadsFilters } from './leads-filters';
 
 export default function LeadList() {
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Parse URL state

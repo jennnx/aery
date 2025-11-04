@@ -28,6 +28,11 @@ createRoot(document.getElementById('root')!).render(
       <AuthKitProvider
         clientId={import.meta.env.VITE_WORKOS_CLIENT_ID}
         redirectUri={import.meta.env.VITE_WORKOS_REDIRECT_URI}
+        devMode={true}
+        onRefreshFailure={({ signIn }) => {
+          // If refresh fails, initiate a new sign-in to recover quietly
+          void signIn();
+        }}
         onRedirectCallback={({ state }) => {
           const selection = parsePlanSelectionFromState(state);
           if (selection) {

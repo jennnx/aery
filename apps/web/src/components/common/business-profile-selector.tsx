@@ -5,14 +5,14 @@ import Select from '@aery/ui/components/select';
 import { cn } from '@aery/ui/lib/utils';
 import { useMutation, useQuery } from 'convex/react';
 import { ChevronDown } from 'lucide-react';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 
 export function BusinessProfileSelector() {
   const profiles = useQuery(api.businessProfiles.queries.getBusinessProfiles);
   const setActiveBusinessProfileMutation = useMutation(
     api.businessProfiles.mutations.setActiveBusinessProfile
   );
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
 
   // Show nothing while loading
   if (profiles === undefined || activeBusinessProfileId === null) {

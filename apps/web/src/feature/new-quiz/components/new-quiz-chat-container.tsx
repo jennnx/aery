@@ -20,7 +20,7 @@ import { toast } from '@aery/ui/components/sonner';
 import { useAction, useMutation } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import type { NewQuizIdeaMessage } from '../hooks/use-create-new-quiz-idea-chat';
 import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
 import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
@@ -34,7 +34,7 @@ export function NewQuizChatContainer() {
   const [ideating, setIdeating] = useState(false);
   const [userRequests, setUserRequests] = useState<string>('');
 
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
   const navigate = useNavigate();
   const beginCreation = useMutation(api.quizzes.mutations.beginQuizCreation);
   type BeginCreationArgs = Parameters<typeof beginCreation>[0];

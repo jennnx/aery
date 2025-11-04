@@ -24,7 +24,7 @@ import { Link2, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import hubspotLogo from '@/assets/hubspot.webp';
 import pipedriveLogo from '@/assets/pipedrive.webp';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import { useQuizId } from '../../hooks/use-quiz-id';
 import { CanvasLayout } from '../layout/canvas-layout';
 import { CanvasSection } from '../ui/canvas-section';
@@ -139,7 +139,7 @@ function CRMRows({
 }
 
 export default function LeadsCanvas() {
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
   const connections = useQuery(
     api.oauth.queries.getOAuthConnectionsForProfile,
     activeBusinessProfileId

@@ -23,7 +23,7 @@ import { useAction, useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { NewQuizInput } from '@/feature/new-quiz/components/new-quiz-input';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import { useJobStore } from '@/store/jobs';
 import { useProfileChat } from '../hooks/use-profile-chat';
 
@@ -33,7 +33,7 @@ export function NewProfileChatContainer() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
 
   const { messages, sendMessage, addToolResult, status, ready, onStart } = useProfileChat({});
 

@@ -17,10 +17,10 @@ import { useSearchParams } from 'react-router';
 import hubspotLogo from '@/assets/hubspot.webp';
 import pipedriveLogo from '@/assets/pipedrive.webp';
 import SettingsSection from '@/feature/settings/components/settings-section';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 
 export default function SettingsIntegrationsPage() {
-  const { activeBusinessProfile, activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfile, activeBusinessProfileId } = useAppAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isConnecting, setIsConnecting] = useState(false);
 

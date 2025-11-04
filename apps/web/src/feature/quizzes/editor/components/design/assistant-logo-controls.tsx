@@ -15,7 +15,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FileRejection } from 'react-dropzone';
 import { z } from 'zod';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 
 const ACCEPTED_IMAGE_TYPES = {
@@ -31,7 +31,7 @@ export function AssistantLogoControls() {
   const quizId = useQuizDraftStore(s => s.quizId);
   const setStatePatch = useQuizDraftStore(s => s.setStatePatch);
   const theme = useQuizDraftStore(s => s.draft?.C?.theme ?? DEFAULT_QUIZ_THEME);
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
 
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
   const currentConfig = draft?.C?.assistantLogo;

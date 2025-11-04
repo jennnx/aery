@@ -10,7 +10,7 @@ import { Input } from '@aery/ui/components/input';
 import Select from '@aery/ui/components/select';
 import { Switch } from '@aery/ui/components/switch';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import {
   coerceToUIValue,
   getUIOptionByValue,
@@ -24,7 +24,7 @@ export function CommonSettingsEditor({ q }: { q: QuestionDraft }) {
   const setOptional = useQuizDraftStore(s => s.setOptional);
   const setHintText = useQuizDraftStore(s => s.setHintText);
   const quizId = useQuizDraftStore(s => s.quizId);
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
   const hintEnabled = typeof q.hintText !== 'undefined';
 
   return (

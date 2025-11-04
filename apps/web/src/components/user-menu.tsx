@@ -3,7 +3,7 @@ import Menu from '@aery/ui/components/dropdown-menu';
 import { useAuth } from '@workos-inc/authkit-react';
 import { LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useAuthState } from '../hooks/use-auth-state';
+import { useAppAuth } from '../hooks/use-app-auth';
 
 type UserMenuProps = {
   trigger?: ReactNode;
@@ -12,7 +12,7 @@ type UserMenuProps = {
 
 export function UserMenu({ trigger, triggerClassName }: UserMenuProps) {
   const { user, signOut } = useAuth();
-  const { planTier } = useAuthState();
+  const { planTier } = useAppAuth();
 
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'User';
   const email = user?.email ?? '';

@@ -16,7 +16,7 @@ import { processImageForUpload } from '@aery/ui/lib/image-processing';
 import { useMutation } from 'convex/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import { useStorageUrl } from '@/hooks/use-storage-url';
 import { getWelcomeConfig, getWelcomeImageSources, isStorageId } from '@/lib/quiz-welcome-utils';
 import { CanvasLayout } from '../layout/canvas-layout';
@@ -83,7 +83,7 @@ export function WelcomeCanvas() {
   const { externalUrl: welcomeExternalUrl, storageId: welcomeImageStorageId } =
     getWelcomeImageSources(welcomeImage);
   const welcomeImageUrl = useStorageUrl(welcomeImageStorageId);
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
 
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
 

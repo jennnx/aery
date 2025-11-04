@@ -7,7 +7,7 @@ import {
 } from '@aery/ui/components/ai-elements/conversation';
 import { useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useRef } from 'react';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import { useEditorChat } from '../../hooks/use-editor-chat';
 import { useQuizId } from '../../hooks/use-quiz-id';
 import { useWorkbenchStore } from '../../hooks/use-workbench-store';
@@ -16,8 +16,8 @@ import { ChatInput } from './chat-input';
 
 export function WorkbenchChat() {
   const quizId = useQuizId();
-  const authState = useAuthState();
-  const businessProfileId = authState?.activeBusinessProfileId;
+  const authState = useAppAuth();
+  const businessProfileId = authState.activeBusinessProfileId;
   const { currentChatId, setChatId } = useWorkbenchStore();
   const createChat = useMutation(api.quizzes.editor.mutations.createChat);
   const pendingInitialMessageRef = useRef<string | null>(null);

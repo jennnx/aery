@@ -2,7 +2,7 @@ import { api } from '@aery/backend/_generated/api';
 import { useAction } from 'convex/react';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import {
   clearPendingPlanSelection,
   peekPendingPlanSelection,
@@ -10,7 +10,9 @@ import {
 
 export default function CallbackPage() {
   const navigate = useNavigate();
-  const { isLoading, isAuthenticated, isOnboarded, planTier } = useAuthState();
+  const { status, isOnboarded, planTier } = useAppAuth();
+  const isLoading = status === 'loading';
+  const isAuthenticated = status !== 'unauthenticated' && status !== 'loading';
   const createCheckoutSession = useAction(api.billing.actions.createCheckoutSession);
   const hasHandledRedirect = useRef(false);
 

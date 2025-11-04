@@ -1,13 +1,13 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@aery/ui/components/avatar';
 import { SidebarMenu, SidebarMenuItem, useSidebar } from '@aery/ui/components/sidebar';
 import { useAuth } from '@workos-inc/authkit-react';
-import { useAuthState } from '../hooks/use-auth-state';
+import { useAppAuth } from '../hooks/use-app-auth';
 import { UserMenu } from './user-menu';
 
 export function NavUser() {
   useSidebar();
   const { user } = useAuth();
-  const { planTier } = useAuthState();
+  const { planTier } = useAppAuth();
 
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'User';
   const avatar = user?.profilePictureUrl ?? '';

@@ -9,11 +9,11 @@ import { Loader2, Star } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { getInitials } from '@/feature/profiles/utils/get-initials';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 
 export function ProfilesList() {
   const navigate = useNavigate();
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
   const profiles = useQuery(api.businessProfiles.queries.getBusinessProfiles, {});
   const setActiveBusinessProfile = useMutation(
     api.businessProfiles.mutations.setActiveBusinessProfile

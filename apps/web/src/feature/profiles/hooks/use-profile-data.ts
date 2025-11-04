@@ -3,7 +3,7 @@ import type { Id } from '@aery/backend/_generated/dataModel';
 import { toast } from '@aery/ui/components/sonner';
 import { useMutation, useQuery } from 'convex/react';
 import { useCallback, useState } from 'react';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 
 export function useProfileData(profileId: Id<'businessProfiles'> | undefined) {
   const profile = useQuery(
@@ -11,7 +11,7 @@ export function useProfileData(profileId: Id<'businessProfiles'> | undefined) {
     profileId ? { businessProfileId: profileId } : 'skip'
   );
 
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
   const setActiveBusinessProfile = useMutation(
     api.businessProfiles.mutations.setActiveBusinessProfile
   );

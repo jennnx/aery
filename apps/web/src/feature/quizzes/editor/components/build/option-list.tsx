@@ -12,7 +12,7 @@ import { toast } from '@aery/ui/components/sonner';
 import { Plus, Wand2 } from 'lucide-react';
 import * as React from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { useAuthState } from '@/hooks/use-auth-state';
+import { useAppAuth } from '@/hooks/use-app-auth';
 import { type FieldEditTarget, useEditorFieldEdit } from '../../hooks/use-editor-field-edit';
 import { useQuizDraftStore } from '../../hooks/use-quiz-draft-store';
 import { getInstructionPlaceholderForTarget } from '../../lib/magic-placeholders';
@@ -204,7 +204,7 @@ type OptionListItemProps = {
 
 export function OptionListItem({ option, index }: OptionListItemProps) {
   const { options, updateOptionLabel, removeOption, questionId } = useOptionsListContext();
-  const { activeBusinessProfileId } = useAuthState();
+  const { activeBusinessProfileId } = useAppAuth();
   const quizId = useQuizDraftStore(s => s.quizId);
 
   return (
