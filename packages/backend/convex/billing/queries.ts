@@ -1,29 +1,26 @@
-import { v } from 'convex/values';
-import type { QueryCtx } from '../_generated/server';
-import { query } from '../_generated/server';
+import { z } from 'zod';
+import type { Id } from '../_generated/dataModel';
 import { requireAuth } from '../users/utils';
+import { zQuery } from '../utils/zod';
 import { PLAN_POLICIES } from './policies';
 
-export const billingState = query({
+export const billingState = zQuery({
   args: {},
-  returns: v.union(
-    v.null(),
-    v.object({
-      planTier: v.union(v.literal('launch'), v.literal('pro'), v.literal('scale'), v.null()),
-      subscriptionStatus: v.union(
-        v.literal('incomplete'),
-        v.literal('incomplete_expired'),
-        v.literal('trialing'),
-        v.literal('active'),
-        v.literal('past_due'),
-        v.literal('canceled'),
-        v.literal('unpaid'),
-        v.null()
-      ),
-      billingInterval: v.union(v.literal('month'), v.literal('year'), v.null()),
-    })
-  ),
-  handler: async (ctx: QueryCtx) => {
+  handler: async (
+    ctx
+  ): Promise<{
+    planTier: 'launch' | 'pro' | 'scale' | null;
+    subscriptionStatus:
+      | 'incomplete'
+      | 'incomplete_expired'
+      | 'trialing'
+      | 'active'
+      | 'past_due'
+      | 'canceled'
+      | 'unpaid'
+      | null;
+    billingInterval: 'month' | 'year' | null;
+  } | null> => {
     const user = await requireAuth(ctx);
     const userDoc = await ctx.db.get(user.convexUserId);
     if (!userDoc) return null;
@@ -44,16 +41,27 @@ export const billingState = query({
   },
 });
 
-export const promotionalPricing = query({
+export const promotionalPricing = zQuery({
   args: {},
-  handler: async ctx => {
+  handler: async (
+    ctx
+  ): Promise<{
+    currentPlanTier: 'launch' | 'pro' | 'scale' | null;
+    billingInterval: 'month' | 'year' | null;
+    launchMonthlyPrice: number;
+    launchYearlyPrice: number;
+    proMonthlyPrice: number;
+    proYearlyPrice: number;
+    scaleMonthlyPrice: number;
+    scaleYearlyPrice: number;
+  } | null> => {
     const user = await requireAuth(ctx);
     const userDoc = await ctx.db.get(user.convexUserId);
     if (!userDoc) return null;
 
     return {
-      currentPlanTier: userDoc.planTier,
-      billingInterval: userDoc.billingInterval,
+      currentPlanTier: userDoc.planTier ?? null,
+      billingInterval: userDoc.billingInterval ?? null,
       launchMonthlyPrice: PLAN_POLICIES.launch.monthlyPrice,
       launchYearlyPrice: PLAN_POLICIES.launch.yearlyPrice,
       proMonthlyPrice: PLAN_POLICIES.pro.monthlyPrice,
@@ -64,16 +72,9 @@ export const promotionalPricing = query({
   },
 });
 
-export const findUserByStripeCustomerId = query({
-  args: { stripeCustomerId: v.string() },
-  returns: v.union(
-    v.null(),
-    v.object({
-      _id: v.id('users'),
-      stripeCustomerId: v.optional(v.string()),
-    })
-  ),
-  handler: async (ctx: QueryCtx, args: { stripeCustomerId: string }) => {
+export const findUserByStripeCustomerId = zQuery({
+  args: { stripeCustomerId: z.string() },
+  handler: async (ctx, args): Promise<{ _id: Id<'users'>; stripeCustomerId?: string } | null> => {
     const u = await ctx.db
       .query('users')
       .withIndex('by_stripe_customer_id', q => q.eq('stripeCustomerId', args.stripeCustomerId))

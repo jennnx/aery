@@ -1,11 +1,12 @@
 import type { OrderedQuery, Query } from 'convex/server';
-import { v } from 'convex/values';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
 import type { DataModel, Doc, Id } from '../_generated/dataModel';
-import { query } from '../_generated/server';
 import { aggregateImpressionsForQuizzesInRange } from '../analytics/impressions';
 import { aggregateSessionsForQuizzesInRange } from '../analytics/sessions';
 import { ensureQuizOwnedBy } from '../users/ownership';
 import { requireAuth } from '../users/utils';
+import { zQuery } from '../utils/zod';
 import { calculateAverageLeadScore } from './utils';
 
 /**
@@ -45,11 +46,11 @@ function compareLeadScores(
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const DASHBOARD_RANGE = v.union(
-  v.literal('this-month'),
-  v.literal('last-7-days'),
-  v.literal('last-30-days')
-);
+const DASHBOARD_RANGE = z.union([
+  z.literal('this-month'),
+  z.literal('last-7-days'),
+  z.literal('last-30-days'),
+]);
 
 type DashboardRange = 'this-month' | 'last-7-days' | 'last-30-days';
 
@@ -60,10 +61,10 @@ const DEFAULT_STATS = {
   averageLeadScore: '-' as const,
 } as const;
 
-export const getDashboardStats = query({
+export const getDashboardStats = zQuery({
   args: {
     range: DASHBOARD_RANGE,
-    timeZoneOffsetMinutes: v.optional(v.number()),
+    timeZoneOffsetMinutes: z.number().optional(),
   },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -133,10 +134,10 @@ export const getDashboardStats = query({
   },
 });
 
-export const getDashboardDailyLeads = query({
+export const getDashboardDailyLeads = zQuery({
   args: {
     range: DASHBOARD_RANGE,
-    timeZoneOffsetMinutes: v.optional(v.number()),
+    timeZoneOffsetMinutes: z.number().optional(),
   },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -204,10 +205,10 @@ export const getDashboardDailyLeads = query({
 
 const TOP_QUIZ_LIMIT = 5;
 
-export const getTopQuizzes = query({
+export const getTopQuizzes = zQuery({
   args: {
     range: DASHBOARD_RANGE,
-    timeZoneOffsetMinutes: v.optional(v.number()),
+    timeZoneOffsetMinutes: z.number().optional(),
   },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -286,11 +287,11 @@ export const getTopQuizzes = query({
   },
 });
 
-export const countRecentLeads = query({
+export const countRecentLeads = zQuery({
   args: {
     range: DASHBOARD_RANGE,
-    timeZoneOffsetMinutes: v.optional(v.number()),
-    businessProfileId: v.id('businessProfiles'),
+    timeZoneOffsetMinutes: z.number().optional(),
+    businessProfileId: zid('businessProfiles'),
   },
   handler: async (ctx, args) => {
     await requireAuth(ctx);
@@ -320,14 +321,14 @@ export const countRecentLeads = query({
   },
 });
 
-export const getRecentLeads = query({
+export const getRecentLeads = zQuery({
   args: {
     range: DASHBOARD_RANGE,
-    timeZoneOffsetMinutes: v.optional(v.number()),
-    businessProfileId: v.id('businessProfiles'),
-    paginationOpts: v.object({
-      numItems: v.number(),
-      cursor: v.optional(v.string()),
+    timeZoneOffsetMinutes: z.number().optional(),
+    businessProfileId: zid('businessProfiles'),
+    paginationOpts: z.object({
+      numItems: z.number(),
+      cursor: z.string().optional(),
     }),
   },
   handler: async (ctx, args) => {
@@ -445,18 +446,18 @@ function alignToLocalDay(timestampUtc: number, offsetMs: number) {
   return truncateToDayUtc(localTimestamp);
 }
 
-export const getLeadsForTable = query({
+export const getLeadsForTable = zQuery({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    quizId: v.optional(v.id('quizzes')),
-    dateFrom: v.optional(v.number()),
-    dateTo: v.optional(v.number()),
-    searchText: v.optional(v.string()),
-    sortBy: v.optional(v.string()),
-    sortOrder: v.optional(v.union(v.literal('asc'), v.literal('desc'))),
-    paginationOpts: v.object({
-      numItems: v.number(),
-      cursor: v.optional(v.string()),
+    businessProfileId: zid('businessProfiles'),
+    quizId: zid('quizzes').optional(),
+    dateFrom: z.number().optional(),
+    dateTo: z.number().optional(),
+    searchText: z.string().optional(),
+    sortBy: z.string().optional(),
+    sortOrder: z.union([z.literal('asc'), z.literal('desc')]).optional(),
+    paginationOpts: z.object({
+      numItems: z.number(),
+      cursor: z.string().optional(),
     }),
   },
   handler: async (ctx, args) => {
@@ -613,13 +614,13 @@ export const getLeadsForTable = query({
   },
 });
 
-export const countLeadsForTable = query({
+export const countLeadsForTable = zQuery({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    quizId: v.optional(v.id('quizzes')),
-    dateFrom: v.optional(v.number()),
-    dateTo: v.optional(v.number()),
-    searchText: v.optional(v.string()),
+    businessProfileId: zid('businessProfiles'),
+    quizId: zid('quizzes').optional(),
+    dateFrom: z.number().optional(),
+    dateTo: z.number().optional(),
+    searchText: z.string().optional(),
   },
   handler: async (ctx, args) => {
     await requireAuth(ctx);
@@ -706,9 +707,9 @@ export const countLeadsForTable = query({
   },
 });
 
-export const getLeadById = query({
+export const getLeadById = zQuery({
   args: {
-    leadId: v.id('leads'),
+    leadId: zid('leads'),
   },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -811,9 +812,9 @@ export const getLeadById = query({
   },
 });
 
-export const getLeadResultById = query({
+export const getLeadResultById = zQuery({
   args: {
-    leadId: v.id('leads'),
+    leadId: zid('leads'),
   },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);

@@ -1,21 +1,21 @@
 import { generateText } from 'ai';
-import { v } from 'convex/values';
-import { mutation } from '../_generated/server';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
 import { ai } from '../lib/ai';
 import { ensureBusinessProfileOwnedBy } from '../users/ownership';
 import { requireAuth } from '../users/utils';
+import { zMutation } from '../utils/zod';
 
 type SaveManualBusinessDetailsResult = { summary: string | null };
 
-export const saveManualBusinessDetails = mutation({
+export const saveManualBusinessDetails = zMutation({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    businessName: v.string(),
-    offering: v.string(),
-    idealCustomer: v.string(),
-    rawNotes: v.string(),
+    businessProfileId: zid('businessProfiles'),
+    businessName: z.string(),
+    offering: z.string(),
+    idealCustomer: z.string(),
+    rawNotes: z.string(),
   },
-  returns: v.object({ summary: v.union(v.string(), v.null()) }),
   handler: async (ctx, args): Promise<SaveManualBusinessDetailsResult> => {
     const user = await requireAuth(ctx);
     await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);

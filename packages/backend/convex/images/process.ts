@@ -4,11 +4,12 @@
 // This file must only be imported by other action files with "use node"
 'use node';
 
-import { v } from 'convex/values';
+import { zid } from 'convex-helpers/server/zod';
 // Import sharp as default export for external package compatibility
 import sharpDefault from 'sharp';
+import { z } from 'zod';
 import type { Id } from '../_generated/dataModel';
-import { action } from '../_generated/server';
+import { zAction } from '../utils/zod';
 
 const sharp = sharpDefault;
 
@@ -17,16 +18,12 @@ const sharp = sharpDefault;
  * Called by client after an image is uploaded to storage
  * Returns storage IDs for the processed variants
  */
-export const processImageVariants = action({
+export const processImageVariants = zAction({
   args: {
-    storageId: v.id('_storage'),
-    role: v.union(v.literal('single'), v.literal('grid')),
+    storageId: zid('_storage'),
+    role: z.union([z.literal('single'), z.literal('grid')]),
   },
-  returns: v.object({
-    medium: v.id('_storage'),
-    large: v.id('_storage'),
-  }),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<{ medium: Id<'_storage'>; large: Id<'_storage'> }> => {
     const { storageId, role } = args;
 
     // Fetch the original image from storage

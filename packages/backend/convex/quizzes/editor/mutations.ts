@@ -1,17 +1,18 @@
-import { v } from 'convex/values';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
 import { internal } from '../../_generated/api';
-import { internalMutation, mutation } from '../../_generated/server';
 import { ensureQuizOwnedBy } from '../../users/ownership';
 import { requireAuth } from '../../users/utils';
+import { zInternalMutation, zMutation } from '../../utils/zod';
 import { buildQuizEditorContext, createSystemMessage } from './lib';
 import { quizEditorSystemPrompt } from './prompts';
 
 // Dummy mutation for creating and starting a thread
-export const createChat = mutation({
+export const createChat = zMutation({
   args: {
-    prompt: v.string(),
-    quizId: v.id('quizzes'),
-    businessProfileId: v.id('businessProfiles'),
+    prompt: z.string(),
+    quizId: zid('quizzes'),
+    businessProfileId: zid('businessProfiles'),
   },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
@@ -48,10 +49,10 @@ export const createChat = mutation({
   },
 });
 
-export const updateChatTitle = internalMutation({
+export const updateChatTitle = zInternalMutation({
   args: {
-    chatId: v.id('quizEditChats'),
-    title: v.string(),
+    chatId: zid('quizEditChats'),
+    title: z.string(),
   },
   handler: async (ctx, args) => {
     await ctx.db.patch(args.chatId, {
@@ -60,12 +61,12 @@ export const updateChatTitle = internalMutation({
   },
 });
 
-export const insertMessage = internalMutation({
+export const insertMessage = zInternalMutation({
   args: {
-    chatId: v.id('quizEditChats'),
-    message: v.object({
-      role: v.union(v.literal('system'), v.literal('user'), v.literal('assistant')),
-      parts: v.array(v.any()),
+    chatId: zid('quizEditChats'),
+    message: z.object({
+      role: z.union([z.literal('system'), z.literal('user'), z.literal('assistant')]),
+      parts: z.array(z.any()),
     }),
   },
   handler: async (ctx, args) => {
@@ -78,10 +79,10 @@ export const insertMessage = internalMutation({
   },
 });
 
-export const updateChatTotalTokenCount = internalMutation({
+export const updateChatTotalTokenCount = zInternalMutation({
   args: {
-    chatId: v.id('quizEditChats'),
-    totalTokenCount: v.number(),
+    chatId: zid('quizEditChats'),
+    totalTokenCount: z.number(),
   },
   handler: async (ctx, args) => {
     await ctx.db.patch(args.chatId, { totalTokenCount: args.totalTokenCount });
@@ -94,11 +95,11 @@ export const updateChatTotalTokenCount = internalMutation({
  * Update a single context hash in the registry.
  * Creates the contextHashes object if it doesn't exist.
  */
-export const updateContextHash = internalMutation({
+export const updateContextHash = zInternalMutation({
   args: {
-    chatId: v.id('quizEditChats'),
-    key: v.union(v.literal('businessSummary'), v.literal('quizSummary'), v.literal('entireQuiz')),
-    hash: v.string(),
+    chatId: zid('quizEditChats'),
+    key: z.union([z.literal('businessSummary'), z.literal('quizSummary'), z.literal('entireQuiz')]),
+    hash: z.string(),
   },
   handler: async (ctx, args) => {
     const chat = await ctx.db.get(args.chatId);
@@ -118,14 +119,14 @@ export const updateContextHash = internalMutation({
  * If keys is provided, only clears specified keys.
  * If keys is omitted, clears entire contextHashes object.
  */
-export const clearContextHashes = internalMutation({
+export const clearContextHashes = zInternalMutation({
   args: {
-    chatId: v.id('quizEditChats'),
-    keys: v.optional(
-      v.array(
-        v.union(v.literal('businessSummary'), v.literal('quizSummary'), v.literal('entireQuiz'))
+    chatId: zid('quizEditChats'),
+    keys: z
+      .array(
+        z.union([z.literal('businessSummary'), z.literal('quizSummary'), z.literal('entireQuiz')])
       )
-    ),
+      .optional(),
   },
   handler: async (ctx, args) => {
     const chat = await ctx.db.get(args.chatId);

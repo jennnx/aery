@@ -1,17 +1,17 @@
-import { v } from 'convex/values';
-import { mutation } from '../_generated/server';
+import { z } from 'zod';
+import { zMutation } from '../utils/zod';
 
-export const bulkInsertResearchPacks = mutation({
+const ResearchPackSchema = z.object({
+  market: z.string(),
+  report: z.string(),
+  embedding: z.array(z.number()),
+});
+
+export const bulkInsertResearchPacks = zMutation({
   args: {
-    researchPacks: v.array(
-      v.object({
-        market: v.string(),
-        report: v.string(),
-        embedding: v.array(v.number()),
-      })
-    ),
+    researchPacks: z.array(ResearchPackSchema),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<void> => {
     const researchPacks = args.researchPacks;
     for (const researchPack of researchPacks) {
       await ctx.db.insert('researchPacks', researchPack);

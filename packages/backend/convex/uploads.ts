@@ -1,14 +1,13 @@
-import { v } from 'convex/values';
-import { mutation } from './_generated/server';
+import { zid } from 'convex-helpers/server/zod';
 import { rag } from './lib/ai';
 import { requireAuth } from './users/utils';
+import { zMutation } from './utils/zod';
 
 // Generate a one-time upload URL for Convex file storage.
 // Client will POST the raw file bytes to this URL and receive a storageId.
-export const generateUploadUrl = mutation({
+export const generateUploadUrl = zMutation({
   args: {},
-  returns: v.string(),
-  handler: async ctx => {
+  handler: async (ctx): Promise<string> => {
     await requireAuth(ctx);
     const url = await ctx.storage.generateUploadUrl();
     return url;
@@ -17,12 +16,11 @@ export const generateUploadUrl = mutation({
 
 // Delete a file from Convex storage.
 // Best-effort deletion - file may already be deleted or not exist.
-export const deleteFile = mutation({
+export const deleteFile = zMutation({
   args: {
-    storageId: v.id('_storage'),
+    storageId: zid('_storage'),
   },
-  returns: v.null(),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<null> => {
     await requireAuth(ctx);
     try {
       // If this storageId was ingested into RAG, delete the RAG entry and mapping first

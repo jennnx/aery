@@ -1,9 +1,7 @@
 import { QuizDraftPayloadSchema } from '@aery/types';
-import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
 import stringify from 'fast-json-stable-stringify';
 import { z } from 'zod';
-import { query } from '../_generated/server';
 import { countAllTimeImpressionsForQuiz } from '../analytics/impressions';
 import { averageCompletionMsForQuizAllTime } from '../analytics/sessions';
 import { calculateAverageLeadScore } from '../leads/utils';
@@ -15,8 +13,8 @@ import { zQuery } from '../utils/zod';
 
 // Return the single draft for a quiz, or null if none exists.
 // Shape: { draftId, payload, updatedAt } | null
-export const getDraft = query({
-  args: { quizId: v.id('quizzes') },
+export const getDraft = zQuery({
+  args: { quizId: zid('quizzes') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
@@ -41,21 +39,10 @@ export const getDraft = query({
 });
 
 // Get quiz summary for editor agent
-export const getQuizSummary = query({
+export const getQuizSummary = zQuery({
   args: {
-    quizId: v.id('quizzes'),
+    quizId: zid('quizzes'),
   },
-  returns: v.object({
-    purpose: v.string(),
-    title: v.string(),
-    numQuestions: v.number(),
-    questions: v.array(
-      v.object({
-        index: v.number(),
-        prompt: v.string(),
-      })
-    ),
-  }),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
 
@@ -306,9 +293,8 @@ export const getQuizCreationStatus = zQuery({
 export { getRuntimeReleaseBySlug } from '../runtime/queries';
 
 // Status query: returns a running/scheduled quiz-creation job id if any, else null
-export const getRunningQuizCreationJobId = query({
+export const getRunningQuizCreationJobId = zQuery({
   args: {},
-  returns: v.union(v.id('_scheduled_functions'), v.null()),
   handler: async ctx => {
     const user = await requireAuth(ctx);
     const ids = (

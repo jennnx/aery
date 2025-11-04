@@ -3,16 +3,14 @@ import {
   QuizDraftPayloadSchema,
   validateReleasePayload,
 } from '@aery/types';
-import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
 import stringify from 'fast-json-stable-stringify';
 import { z } from 'zod';
 import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import { internalMutation, mutation } from '../_generated/server';
 import { ensureQuizOwnedBy, getOwnedQuizOrNull } from '../users/ownership';
 import { requireAuth } from '../users/utils';
-import { zMutation } from '../utils/zod';
+import { zInternalMutation, zMutation } from '../utils/zod';
 import { buildNoIdeaPrompt, buildYesIdeaPrompt } from './prompts';
 
 // Upsert the single draft for a quiz (autosave target)
@@ -148,33 +146,32 @@ export const createMinimalQuiz = zMutation({
 
 // Unified mutation to begin quiz creation from either flow.
 // Accepts a discriminated union and composes a single prompt string for the action.
-export const beginQuizCreation = mutation({
+export const beginQuizCreation = zMutation({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    input: v.union(
-      v.object({
-        kind: v.literal('noIdea'),
-        idea: v.object({
-          ideaName: v.string(),
-          ideaOneLiner: v.string(),
-          ideaFullDescription: v.string(),
-          ideaSupportingStat: v.string(),
-          ideaSlot: v.union(v.literal('best'), v.literal('runner_up'), v.literal('creative')),
-          userRequests: v.optional(v.string()),
+    businessProfileId: zid('businessProfiles'),
+    input: z.union([
+      z.object({
+        kind: z.literal('noIdea'),
+        idea: z.object({
+          ideaName: z.string(),
+          ideaOneLiner: z.string(),
+          ideaFullDescription: z.string(),
+          ideaSupportingStat: z.string(),
+          ideaSlot: z.union([z.literal('best'), z.literal('runner_up'), z.literal('creative')]),
+          userRequests: z.string().optional(),
         }),
       }),
-      v.object({
-        kind: v.literal('yesIdea'),
-        details: v.object({
-          title: v.string(),
-          purpose: v.string(),
-          fullDescription: v.string(),
-          userRequests: v.string(),
+      z.object({
+        kind: z.literal('yesIdea'),
+        details: z.object({
+          title: z.string(),
+          purpose: z.string(),
+          fullDescription: z.string(),
+          userRequests: z.string(),
         }),
-      })
-    ),
+      }),
+    ]),
   },
-  returns: v.object({ quizId: v.id('quizzes') }),
   handler: async (ctx, args): Promise<{ quizId: Id<'quizzes'> }> => {
     const user = await requireAuth(ctx);
 
@@ -246,11 +243,10 @@ export const beginQuizCreation = mutation({
 });
 
 // Retry quiz generation using existing title and purpose
-export const retryQuizGeneration = mutation({
+export const retryQuizGeneration = zMutation({
   args: {
-    quizId: v.id('quizzes'),
+    quizId: zid('quizzes'),
   },
-  returns: v.object({ ok: v.boolean() }),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await getOwnedQuizOrNull(ctx, args.quizId, user.workosUserId);
@@ -307,22 +303,21 @@ export const retryQuizGeneration = mutation({
 });
 
 // Internal mutation: finalize generation by writing Questions into the existing minimal draft
-export const finalizeQuizGeneration = internalMutation({
+export const finalizeQuizGeneration = zInternalMutation({
   args: {
-    userId: v.string(),
-    quizId: v.id('quizzes'),
-    questions: v.any(),
-    welcome: v.any(),
-    resultsPrompt: v.string(),
-    links: v.array(
-      v.object({
-        id: v.string(),
-        url: v.string(),
-        description: v.string(),
+    userId: z.string(),
+    quizId: zid('quizzes'),
+    questions: z.any(),
+    welcome: z.any(),
+    resultsPrompt: z.string(),
+    links: z.array(
+      z.object({
+        id: z.string(),
+        url: z.string(),
+        description: z.string(),
       })
     ),
   },
-  returns: v.null(),
   handler: async (ctx, args) => {
     // Guard that quiz belongs to user
     const quiz = await ctx.db.get(args.quizId);
@@ -398,12 +393,11 @@ export const finalizeQuizGeneration = internalMutation({
 });
 
 // Clear question images and delete the underlying blobs from storage
-export const clearQuestionImages = mutation({
+export const clearQuestionImages = zMutation({
   args: {
-    quizId: v.id('quizzes'),
-    questionId: v.string(),
+    quizId: zid('quizzes'),
+    questionId: z.string(),
   },
-  returns: v.null(),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
@@ -453,12 +447,11 @@ export const clearQuestionImages = mutation({
 });
 
 // Delete business logo image blob from storage
-export const deleteBusinessLogoImage = mutation({
+export const deleteBusinessLogoImage = zMutation({
   args: {
-    quizId: v.id('quizzes'),
-    storageId: v.id('_storage'),
+    quizId: zid('quizzes'),
+    storageId: zid('_storage'),
   },
-  returns: v.null(),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
@@ -695,14 +688,13 @@ export const updateQuizTitle = zMutation({
 });
 
 // Internal mutation for updating quiz title/purpose (used by generation actions)
-export const internalUpdateQuizTitle = internalMutation({
+export const internalUpdateQuizTitle = zInternalMutation({
   args: {
-    userId: v.string(),
-    quizId: v.id('quizzes'),
-    title: v.string(),
-    purpose: v.string(),
+    userId: z.string(),
+    quizId: zid('quizzes'),
+    title: z.string(),
+    purpose: z.string(),
   },
-  returns: v.null(),
   handler: async (ctx, args) => {
     const quiz = await ctx.db.get(args.quizId);
     if (!quiz || quiz.userId !== args.userId) {
@@ -749,21 +741,21 @@ export const updateQuizSyncSettings = zMutation({
   },
 });
 
-export const internalUpdateQuizSyncSettings = internalMutation({
+export const internalUpdateQuizSyncSettings = zInternalMutation({
   args: {
-    userId: v.string(),
-    quizId: v.id('quizzes'),
-    sync: v.object({
-      hubspot: v.optional(
-        v.object({
-          enabled: v.boolean(),
+    userId: z.string(),
+    quizId: zid('quizzes'),
+    sync: z.object({
+      hubspot: z
+        .object({
+          enabled: z.boolean(),
         })
-      ),
-      pipedrive: v.optional(
-        v.object({
-          enabled: v.boolean(),
+        .optional(),
+      pipedrive: z
+        .object({
+          enabled: z.boolean(),
         })
-      ),
+        .optional(),
     }),
   },
   handler: async (ctx, args) => {

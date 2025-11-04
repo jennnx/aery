@@ -1,17 +1,18 @@
-import { v } from 'convex/values';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
 import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
 import type { MutationCtx } from '../_generated/server';
-import { internalMutation, mutation } from '../_generated/server';
 import type { WorkOSUserId } from '../users/ids';
 import { ensureBusinessProfileOwnedBy } from '../users/ownership';
 import { requireAuth } from '../users/utils';
+import { zInternalMutation, zMutation } from '../utils/zod';
 
-export const setActiveBusinessProfile = mutation({
+export const setActiveBusinessProfile = zMutation({
   args: {
-    businessProfileId: v.id('businessProfiles'),
+    businessProfileId: zid('businessProfiles'),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<void> => {
     const { businessProfileId } = args;
 
     const user = await requireAuth(ctx);
@@ -47,13 +48,12 @@ const deleteCurrentProfileLogos = async (
   });
 };
 
-export const setBusinessProfileLogoURL = mutation({
-  args: v.object({
-    businessProfileId: v.id('businessProfiles'),
-    logoUrl: v.string(),
+export const setBusinessProfileLogoURL = zMutation({
+  args: z.object({
+    businessProfileId: zid('businessProfiles'),
+    logoUrl: z.string(),
   }),
-  returns: v.null(),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<null> => {
     const user = await requireAuth(ctx);
     await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
 
@@ -74,13 +74,12 @@ export const setBusinessProfileLogoURL = mutation({
   },
 });
 
-export const setBusinessProfileLogoId = mutation({
-  args: v.object({
-    businessProfileId: v.id('businessProfiles'),
-    storageId: v.id('_storage'),
+export const setBusinessProfileLogoId = zMutation({
+  args: z.object({
+    businessProfileId: zid('businessProfiles'),
+    storageId: zid('_storage'),
   }),
-  returns: v.null(),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<void> => {
     const user = await requireAuth(ctx);
     await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
 
@@ -92,12 +91,12 @@ export const setBusinessProfileLogoId = mutation({
   },
 });
 
-export const updateBusinessResearch = mutation({
+export const updateBusinessResearch = zMutation({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    research: v.string(),
+    businessProfileId: zid('businessProfiles'),
+    research: z.string(),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<void> => {
     const user = await requireAuth(ctx);
 
     await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
@@ -108,12 +107,12 @@ export const updateBusinessResearch = mutation({
   },
 });
 
-export const setBusinessSummary = mutation({
+export const setBusinessSummary = zMutation({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    summary: v.string(),
+    businessProfileId: zid('businessProfiles'),
+    summary: z.string(),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<void> => {
     const user = await requireAuth(ctx);
 
     await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
@@ -127,12 +126,12 @@ export const setBusinessSummary = mutation({
 /**
  * Creates a new business profile for the user.
  */
-export const createBusinessProfile = mutation({
+export const createBusinessProfile = zMutation({
   args: {
-    name: v.string(),
-    websiteUrl: v.optional(v.string()),
+    name: z.string(),
+    websiteUrl: z.string().optional(),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<Id<'businessProfiles'>> => {
     const user = await requireAuth(ctx);
     const id = await _createBusinessProfile(ctx, user, args.name, args.websiteUrl);
     return id;
@@ -183,20 +182,20 @@ const generateName = (user: {
   return `${user.email}'s Business`;
 };
 
-export const saveBusinessResearchAndSummary = internalMutation({
+export const saveBusinessResearchAndSummary = zInternalMutation({
   args: {
-    userId: v.string(),
-    name: v.string(),
-    businessProfileId: v.id('businessProfiles'),
-    research: v.string(),
-    summary: v.string(),
-    websiteUrl: v.union(v.string(), v.null()),
+    userId: z.string(),
+    name: z.string(),
+    businessProfileId: zid('businessProfiles'),
+    research: z.string(),
+    summary: z.string(),
+    websiteUrl: z.union([z.string(), z.null()]),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<void> => {
     const { businessProfileId, research, summary, websiteUrl } = args;
     const profile = await ctx.db.get(businessProfileId);
     if (!profile || profile.userId !== args.userId) {
-      return null;
+      return;
     }
 
     await ctx.db.patch(profile._id, {
@@ -208,15 +207,15 @@ export const saveBusinessResearchAndSummary = internalMutation({
   },
 });
 
-export const saveProfileFromResearch = internalMutation({
+export const saveProfileFromResearch = zInternalMutation({
   args: {
-    userId: v.string(),
-    name: v.string(),
-    websiteUrl: v.union(v.string(), v.null()),
-    research: v.string(),
-    summary: v.string(),
+    userId: z.string(),
+    name: z.string(),
+    websiteUrl: z.union([z.string(), z.null()]),
+    research: z.string(),
+    summary: z.string(),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<Id<'businessProfiles'>> => {
     const profileId = await ctx.db.insert('businessProfiles', {
       userId: args.userId,
       name: args.name,
@@ -252,16 +251,15 @@ export const saveProfileFromResearch = internalMutation({
 });
 
 // Public mutation: starts profiling by scheduling the internal action immediately
-export const startBusinessProfiling = mutation({
+export const startBusinessProfiling = zMutation({
   args: {
-    name: v.string(),
-    websiteUrl: v.optional(v.string()),
-    category: v.string(),
-    summary: v.string(),
-    overwriteExisting: v.union(v.literal(true), v.null()),
-    businessProfileId: v.optional(v.id('businessProfiles')),
+    name: z.string(),
+    websiteUrl: z.string().optional(),
+    category: z.string(),
+    summary: z.string(),
+    overwriteExisting: z.boolean(),
+    businessProfileId: zid('businessProfiles').optional(),
   },
-  returns: v.union(v.id('_scheduled_functions'), v.null()),
   handler: async (ctx, args): Promise<Id<'_scheduled_functions'> | null> => {
     const user = await requireAuth(ctx);
 

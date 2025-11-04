@@ -1,5 +1,6 @@
-import { v } from 'convex/values';
-import { internalMutation } from '../_generated/server';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
+import { zInternalMutation } from '../utils/zod';
 
 type SubscriptionStatus =
   | 'incomplete'
@@ -10,10 +11,9 @@ type SubscriptionStatus =
   | 'canceled'
   | 'unpaid';
 
-export const setUserStripeCustomerId = internalMutation({
-  args: { userId: v.id('users'), stripeCustomerId: v.string() },
-  returns: v.null(),
-  handler: async (ctx, args) => {
+export const setUserStripeCustomerId = zInternalMutation({
+  args: { userId: zid('users'), stripeCustomerId: z.string() },
+  handler: async (ctx, args): Promise<null> => {
     const u = await ctx.db.get(args.userId);
     if (!u) throw new Error('User not found');
     await ctx.db.patch(args.userId, {
@@ -23,27 +23,26 @@ export const setUserStripeCustomerId = internalMutation({
   },
 });
 
-export const setSubscriptionState = internalMutation({
+export const setSubscriptionState = zInternalMutation({
   args: {
-    userId: v.id('users'),
-    stripeSubscriptionId: v.string(),
-    currentPeriodStart: v.number(),
-    status: v.union(
-      v.literal('incomplete'),
-      v.literal('incomplete_expired'),
-      v.literal('trialing'),
-      v.literal('active'),
-      v.literal('past_due'),
-      v.literal('canceled'),
-      v.literal('unpaid')
-    ),
-    planTier: v.union(v.literal('launch'), v.literal('pro'), v.literal('scale')),
-    billingInterval: v.union(v.literal('month'), v.literal('year')),
-    currentPeriodEnd: v.number(),
-    cancelAtPeriodEnd: v.boolean(),
+    userId: zid('users'),
+    stripeSubscriptionId: z.string(),
+    currentPeriodStart: z.number(),
+    status: z.union([
+      z.literal('incomplete'),
+      z.literal('incomplete_expired'),
+      z.literal('trialing'),
+      z.literal('active'),
+      z.literal('past_due'),
+      z.literal('canceled'),
+      z.literal('unpaid'),
+    ]),
+    planTier: z.union([z.literal('launch'), z.literal('pro'), z.literal('scale')]),
+    billingInterval: z.union([z.literal('month'), z.literal('year')]),
+    currentPeriodEnd: z.number(),
+    cancelAtPeriodEnd: z.boolean(),
   },
-  returns: v.null(),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<null> => {
     const u = await ctx.db.get(args.userId);
     if (!u) throw new Error('User not found');
     await ctx.db.patch(args.userId, {

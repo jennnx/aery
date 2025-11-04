@@ -1,21 +1,18 @@
-import { v } from 'convex/values';
 import z from 'zod';
 import type { Doc, Id } from '../_generated/dataModel';
-import { query } from '../_generated/server';
 import type { PlanTier, SubscriptionStatus } from '../types';
-import { zInternalQuery } from '../utils/zod';
+import { zInternalQuery, zQuery } from '../utils/zod';
 import { auth, requireAuth } from './utils';
 
-export const isOnboarded = query({
+export const isOnboarded = zQuery({
   args: {},
-  returns: v.boolean(),
-  handler: async ctx => {
+  handler: async (ctx): Promise<boolean> => {
     const user = await requireAuth(ctx);
     return user.isOnboarded;
   },
 });
 
-export const authState = query({
+export const authState = zQuery({
   args: {},
   handler: async (
     ctx
@@ -50,7 +47,7 @@ export const authState = query({
 });
 
 // Helper query for `requireAuth` in contexts like workflows where we don't have direct access to the convex context.
-export const me = query({
+export const me = zQuery({
   args: {},
   handler: async ctx => {
     const user = await requireAuth(ctx);

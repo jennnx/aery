@@ -1,8 +1,8 @@
-import { v } from 'convex/values';
 import Stripe from 'stripe';
+import { z } from 'zod';
 import { api, internal } from '../_generated/api';
-import { type ActionCtx, action } from '../_generated/server';
 import { env } from '../lib/env';
+import { zAction } from '../utils/zod';
 
 // Note: actions cannot use ctx.db directly. For user identity and DB access,
 // use ctx.runQuery to call public/internal queries.
@@ -31,10 +31,9 @@ function resolvePriceId(plan: PlanTier, interval: 'month' | 'year'): string {
   throw new Error(`Missing Stripe price id env for plan: ${plan} ${interval}`);
 }
 
-export const ensureStripeCustomer = action({
+export const ensureStripeCustomer = zAction({
   args: {},
-  returns: v.object({ customerId: v.string() }),
-  handler: async (ctx: ActionCtx): Promise<{ customerId: string }> => {
+  handler: async (ctx): Promise<{ customerId: string }> => {
     // Current user identity
     const me = await ctx.runQuery(api.users.queries.me, {});
     if (me?.stripeCustomerId) {
@@ -58,23 +57,14 @@ export const ensureStripeCustomer = action({
   },
 });
 
-export const createCheckoutSession = action({
+export const createCheckoutSession = zAction({
   args: {
-    plan: v.union(v.literal('launch'), v.literal('pro'), v.literal('scale')),
-    interval: v.union(v.literal('month'), v.literal('year')),
-    successUrl: v.optional(v.string()),
-    cancelUrl: v.optional(v.string()),
+    plan: z.union([z.literal('launch'), z.literal('pro'), z.literal('scale')]),
+    interval: z.union([z.literal('month'), z.literal('year')]),
+    successUrl: z.string().optional(),
+    cancelUrl: z.string().optional(),
   },
-  returns: v.object({ url: v.string() }),
-  handler: async (
-    ctx: ActionCtx,
-    args: {
-      plan: 'launch' | 'pro' | 'scale';
-      interval: 'month' | 'year';
-      successUrl?: string;
-      cancelUrl?: string;
-    }
-  ): Promise<{ url: string }> => {
+  handler: async (ctx, args): Promise<{ url: string }> => {
     const plan: PlanTier = args.plan;
     const interval = args.interval;
     const me = await ctx.runQuery(api.users.queries.me, {});
@@ -166,15 +156,12 @@ function resolveUpgradePath(params: {
   return null;
 }
 
-export const createBillingPortalSession = action({
+export const createBillingPortalSession = zAction({
   args: {
-    returnUrl: v.optional(v.string()),
-    intent: v.optional(v.union(v.literal('tier_upgrade'), v.literal('interval_switch'))),
+    returnUrl: z.string().optional(),
+    intent: z.union([z.literal('tier_upgrade'), z.literal('interval_switch')]).optional(),
   },
-  handler: async (
-    ctx: ActionCtx,
-    args: { returnUrl?: string; intent?: 'tier_upgrade' | 'interval_switch' }
-  ): Promise<{ url: string }> => {
+  handler: async (ctx, args): Promise<{ url: string }> => {
     const me = await ctx.runQuery(api.users.queries.me, {});
     if (!me) {
       throw new Error('User not authenticated. Please sign in and try again.');

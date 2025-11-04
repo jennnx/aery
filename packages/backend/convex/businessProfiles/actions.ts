@@ -6,13 +6,12 @@ import {
   stepCountIs,
   type UIMessage,
 } from 'ai';
-import { v } from 'convex/values';
+import { zid } from 'convex-helpers/server/zod';
 import z from 'zod';
 import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import { action, internalAction } from '../_generated/server';
 import { ai, tools } from '../lib/ai';
-import { zAction } from '../utils/zod';
+import { zAction, zInternalAction } from '../utils/zod';
 import type { Categories } from './prompts';
 import {
   buildBusinessProfilePrompt,
@@ -21,18 +20,17 @@ import {
 } from './prompts';
 
 // Internal scheduled action to perform business profiling via LLM.
-export const runBusinessProfiling = internalAction({
+export const runBusinessProfiling = zInternalAction({
   args: {
-    userId: v.string(),
-    name: v.string(),
-    websiteUrl: v.union(v.string(), v.null()),
-    category: v.string(),
-    summary: v.string(),
-    overwriteExisting: v.union(v.literal(true), v.null()),
-    businessProfileId: v.union(v.id('businessProfiles'), v.null()),
+    userId: z.string(),
+    name: z.string(),
+    websiteUrl: z.union([z.string(), z.null()]),
+    category: z.string(),
+    summary: z.string(),
+    overwriteExisting: z.boolean(),
+    businessProfileId: z.union([zid('businessProfiles'), z.null()]),
   },
-  returns: v.null(),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<null> => {
     const websiteUrl = args.websiteUrl ?? 'Unavailable';
 
     const prompt = buildBusinessProfilePrompt(
@@ -97,16 +95,18 @@ export const runBusinessProfiling = internalAction({
   },
 });
 
-export const checkUrlExists = action({
+export const checkUrlExists = zAction({
   args: {
-    url: v.string(),
+    url: z.string(),
   },
-  returns: v.object({
-    exists: v.boolean(),
-    status: v.number(),
-    finalUrl: v.string(),
-  }),
-  handler: async (_ctx, args) => {
+  handler: async (
+    _ctx,
+    args
+  ): Promise<{
+    exists: boolean;
+    status: number;
+    finalUrl: string;
+  }> => {
     const normalize = (raw: string): string => {
       const val = raw.trim();
       if (!val) return '';

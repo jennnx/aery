@@ -142,7 +142,7 @@ export function NewProfileChatContainer() {
         websiteUrl: normalizedUrl,
         category,
         summary,
-        overwriteExisting: null,
+        overwriteExisting: false,
       });
 
       if (scheduledId) {

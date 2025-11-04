@@ -1,12 +1,14 @@
-import { v } from 'convex/values';
-import { internalQuery, query } from '../_generated/server';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
+import type { Doc, Id } from '../_generated/dataModel';
 import { makeWorkOSUserId } from '../users/ids';
 import { ensureBusinessProfileOwnedBy, getOwnedBusinessProfileOrNull } from '../users/ownership';
 import { requireAuth } from '../users/utils';
+import { zInternalQuery, zQuery } from '../utils/zod';
 
-export const getBusinessProfiles = query({
+export const getBusinessProfiles = zQuery({
   args: {},
-  handler: async ctx => {
+  handler: async (ctx): Promise<Array<Doc<'businessProfiles'>>> => {
     const user = await requireAuth(ctx);
 
     const businessProfiles = await ctx.db
@@ -18,11 +20,11 @@ export const getBusinessProfiles = query({
   },
 });
 
-export const getBusinessProfileById = query({
+export const getBusinessProfileById = zQuery({
   args: {
-    businessProfileId: v.id('businessProfiles'),
+    businessProfileId: zid('businessProfiles'),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<Doc<'businessProfiles'> | null> => {
     const user = await requireAuth(ctx);
 
     const profile = await getOwnedBusinessProfileOrNull(
@@ -38,10 +40,9 @@ export const getBusinessProfileById = query({
 
 // Internal utility: check if a profiling job is currently running/scheduled for the current user.
 // Returns the running/scheduled job id if found, otherwise null.
-export const getRunningProfilingJobId = query({
+export const getRunningProfilingJobId = zQuery({
   args: {},
-  returns: v.union(v.id('_scheduled_functions'), v.null()),
-  handler: async ctx => {
+  handler: async (ctx): Promise<Id<'_scheduled_functions'> | null> => {
     const me = await requireAuth(ctx);
     const user = await ctx.db
       .query('users')
@@ -64,8 +65,8 @@ export const getRunningProfilingJobId = query({
   },
 });
 
-export const getBusinessProfile = internalQuery({
-  args: { businessProfileId: v.id('businessProfiles') },
+export const getBusinessProfile = zInternalQuery({
+  args: { businessProfileId: zid('businessProfiles') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
 
@@ -75,18 +76,18 @@ export const getBusinessProfile = internalQuery({
 
 // Internal helper for workflows and other server contexts without auth context.
 // Validates ownership based on the provided userId rather than ctx.auth.
-export const _getBusinessProfileForUser = internalQuery({
+export const _getBusinessProfileForUser = zInternalQuery({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    workosUserId: v.string(),
+    businessProfileId: zid('businessProfiles'),
+    workosUserId: z.string(),
   },
   handler: async (ctx, args) =>
     ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, makeWorkOSUserId(args.workosUserId)),
 });
 
-export const getActiveBusinessProfileSummary = query({
+export const getActiveBusinessProfileSummary = zQuery({
   args: {},
-  handler: async ctx => {
+  handler: async (ctx): Promise<{ summary: string | undefined; name: string } | null> => {
     const user = await requireAuth(ctx);
     if (!user.activeBusinessProfileId) return null;
 

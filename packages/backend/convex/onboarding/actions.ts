@@ -1,25 +1,21 @@
 import { generateObject } from 'ai';
-import { v } from 'convex/values';
+import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import { action, internalAction, internalMutation } from '../_generated/server';
 import { ai } from '../lib/ai';
+import { zAction, zInternalAction, zInternalMutation } from '../utils/zod';
 import { createOnboardingMetadataPrompt } from './prompts';
 
-export const generateOnboardingMetadata = internalAction({
+export const generateOnboardingMetadata = zInternalAction({
   args: {
-    businessName: v.string(),
-    businessSummary: v.string(),
-    businessResearch: v.string(),
-    specialRequests: v.string(),
-    researchPack: v.union(v.string(), v.null()),
+    businessName: z.string(),
+    businessSummary: z.string(),
+    businessResearch: z.string(),
+    specialRequests: z.string(),
+    researchPack: z.union([z.string(), z.null()]),
   },
-  returns: v.object({
-    title: v.string(),
-    purpose: v.string(),
-  }),
-  handler: async (_ctx, args) => {
+  handler: async (_ctx, args): Promise<{ title: string; purpose: string }> => {
     const metadataPrompt = createOnboardingMetadataPrompt(args);
 
     const { object: metadata } = await generateObject({
@@ -35,15 +31,14 @@ export const generateOnboardingMetadata = internalAction({
   },
 });
 
-export const saveOnboardingMetadata = internalMutation({
+export const saveOnboardingMetadata = zInternalMutation({
   args: {
-    userId: v.string(),
-    quizId: v.id('quizzes'),
-    title: v.string(),
-    purpose: v.string(),
+    userId: z.string(),
+    quizId: zid('quizzes'),
+    title: z.string(),
+    purpose: z.string(),
   },
-  returns: v.null(),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<null> => {
     const quiz = await ctx.db.get(args.quizId);
     if (!quiz || quiz.userId !== args.userId) {
       throw new Error('Quiz not found or unauthorized');
@@ -56,14 +51,13 @@ export const saveOnboardingMetadata = internalMutation({
   },
 });
 
-export const updateQuizCreationJobId = internalMutation({
+export const updateQuizCreationJobId = zInternalMutation({
   args: {
-    userId: v.string(),
-    quizId: v.id('quizzes'),
-    jobId: v.id('_scheduled_functions'),
+    userId: z.string(),
+    quizId: zid('quizzes'),
+    jobId: zid('_scheduled_functions'),
   },
-  returns: v.null(),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<null> => {
     const quiz = await ctx.db.get(args.quizId);
     if (!quiz || quiz.userId !== args.userId) {
       throw new Error('Quiz not found or unauthorized');
@@ -75,16 +69,18 @@ export const updateQuizCreationJobId = internalMutation({
   },
 });
 
-export const createOnboardingQuiz = action({
+export const createOnboardingQuiz = zAction({
   args: {
-    businessProfileId: v.id('businessProfiles'),
-    specialRequests: v.string(),
+    businessProfileId: zid('businessProfiles'),
+    specialRequests: z.string(),
   },
-  returns: v.object({
-    quizId: v.id('quizzes'),
-    jobId: v.id('_scheduled_functions'),
-  }),
-  handler: async (ctx, args) => {
+  handler: async (
+    ctx,
+    args
+  ): Promise<{
+    quizId: Id<'quizzes'>;
+    jobId: Id<'_scheduled_functions'>;
+  }> => {
     // Get authenticated user
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) {

@@ -1,12 +1,10 @@
 import type { OpenRouterProviderOptions } from '@aery/ai';
 import { generateObject, generateText } from 'ai';
-import { v } from 'convex/values';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { api, internal } from '../../_generated/api';
-import { internalAction } from '../../_generated/server';
 import { ai } from '../../lib/ai';
-import { zAction } from '../../utils/zod';
+import { zAction, zInternalAction } from '../../utils/zod';
 import {
   buildQuestionPageContextFromDraft,
   buildWelcomePageContextFromDraft,
@@ -30,11 +28,11 @@ import { simulatePageEditPlan } from './validate';
 /**
  * Ensure user owns the chat before calling this action
  */
-export const _internalGenerateChatSummary = internalAction({
+export const _internalGenerateChatSummary = zInternalAction({
   args: {
-    chatId: v.id('quizEditChats'),
-    prompt: v.string(),
-    userId: v.string(),
+    chatId: zid('quizEditChats'),
+    prompt: z.string(),
+    userId: z.string(),
   },
   handler: async (ctx, args) => {
     const response = await generateText({

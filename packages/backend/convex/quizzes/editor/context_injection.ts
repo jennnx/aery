@@ -5,9 +5,10 @@
  * Also prepends read-state context to inform the agent about quiz read status.
  */
 
-import { v } from 'convex/values';
-import { internalQuery } from '../../_generated/server';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
 import { computeHash } from '../../lib/compute_hash';
+import { zInternalQuery } from '../../utils/zod';
 import { createUserMsgStringWithSystemPrompt } from './lib';
 
 export type InjectedContextData = {
@@ -25,23 +26,13 @@ export type InjectedContextData = {
  *
  * @returns Modified message and array of injected data with hashes
  */
-export const prepareUserMessageWithUniversalContext = internalQuery({
+export const prepareUserMessageWithUniversalContext = zInternalQuery({
   args: {
-    chatId: v.id('quizEditChats'),
-    quizId: v.id('quizzes'),
-    businessProfileId: v.id('businessProfiles'),
-    userMessage: v.string(),
+    chatId: zid('quizEditChats'),
+    quizId: zid('quizzes'),
+    businessProfileId: zid('businessProfiles'),
+    userMessage: z.string(),
   },
-  returns: v.object({
-    message: v.string(),
-    injectedData: v.array(
-      v.object({
-        key: v.union(v.literal('businessSummary'), v.literal('quizSummary')),
-        data: v.string(),
-        hash: v.string(),
-      })
-    ),
-  }),
   handler: async (ctx, args) => {
     const injectedData: InjectedContextData[] = [];
     const systemUpdates: string[] = [];

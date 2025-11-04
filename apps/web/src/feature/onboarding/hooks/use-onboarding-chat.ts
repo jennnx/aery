@@ -108,7 +108,7 @@ export function useOnboardingChat({
             websiteUrl: normalizedUrl,
             category,
             summary,
-            overwriteExisting: testMode ? null : true,
+            overwriteExisting: !testMode,
             businessProfileId: testMode ? undefined : activeBusinessProfileId,
           });
 

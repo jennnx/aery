@@ -1,16 +1,16 @@
-import { v } from 'convex/values';
-import { mutation } from './_generated/server';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
 import { requireAuth } from './users/utils';
+import { zMutation } from './utils/zod';
 
-export const create = mutation({
+export const create = zMutation({
   args: {
-    type: v.union(v.literal('bug'), v.literal('feature'), v.literal('other')),
-    message: v.string(),
-    screenshotStorageId: v.union(v.id('_storage'), v.null()),
+    type: z.union([z.literal('bug'), z.literal('feature'), z.literal('other')]),
+    message: z.string(),
+    screenshotStorageId: z.union([zid('_storage'), z.null()]),
     // Non-blocking: if upload failed on client, surface to admin via this flag
-    screenshotUploadFailed: v.optional(v.boolean()),
+    screenshotUploadFailed: z.boolean().optional(),
   },
-  returns: v.id('feedbacks'),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const id = await ctx.db.insert('feedbacks', {

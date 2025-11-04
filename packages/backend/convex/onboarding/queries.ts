@@ -1,28 +1,18 @@
-import { v } from 'convex/values';
-import { query } from '../_generated/server';
+import { zid } from 'convex-helpers/server/zod';
+import type { Id } from '../_generated/dataModel';
 import { ensureBusinessProfileOwnedBy } from '../users/ownership';
 import { requireAuth } from '../users/utils';
+import { zQuery } from '../utils/zod';
 
 type ProfilingStatus = {
   state: 'pending' | 'inProgress' | 'success' | 'failed' | 'canceled' | 'unknown';
   completedAt: number | null;
 };
 
-export const getProfilingJobStatus = query({
+export const getProfilingJobStatus = zQuery({
   args: {
-    jobId: v.id('_scheduled_functions'),
+    jobId: zid('_scheduled_functions'),
   },
-  returns: v.object({
-    state: v.union(
-      v.literal('pending'),
-      v.literal('inProgress'),
-      v.literal('success'),
-      v.literal('failed'),
-      v.literal('canceled'),
-      v.literal('unknown')
-    ),
-    completedAt: v.union(v.number(), v.null()),
-  }),
   handler: async (ctx, args): Promise<ProfilingStatus> => {
     const user = await requireAuth(ctx);
 
@@ -48,19 +38,10 @@ export const getProfilingJobStatus = query({
   },
 });
 
-export const getBusinessProfileSnapshot = query({
+export const getBusinessProfileSnapshot = zQuery({
   args: {
-    businessProfileId: v.id('businessProfiles'),
+    businessProfileId: zid('businessProfiles'),
   },
-  returns: v.union(
-    v.null(),
-    v.object({
-      name: v.string(),
-      summary: v.union(v.string(), v.null()),
-      research: v.union(v.string(), v.null()),
-      websiteUrl: v.union(v.string(), v.null()),
-    })
-  ),
   handler: async (
     ctx,
     args
@@ -88,12 +69,11 @@ export const getBusinessProfileSnapshot = query({
   },
 });
 
-export const getInProgressOnboardingQuiz = query({
+export const getInProgressOnboardingQuiz = zQuery({
   args: {
-    businessProfileId: v.id('businessProfiles'),
+    businessProfileId: zid('businessProfiles'),
   },
-  returns: v.union(v.null(), v.id('quizzes')),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<Id<'quizzes'> | null> => {
     const user = await requireAuth(ctx);
     await ensureBusinessProfileOwnedBy(ctx, args.businessProfileId, user.workosUserId);
 

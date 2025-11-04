@@ -1,9 +1,10 @@
-import { v } from 'convex/values';
-import { internalQuery } from '../_generated/server';
+import { zid } from 'convex-helpers/server/zod';
+import type { Doc } from '../_generated/dataModel';
+import { zInternalQuery } from '../utils/zod';
 
-export const getResearchPackById = internalQuery({
+export const getResearchPackById = zInternalQuery({
   args: {
-    id: v.id('researchPacks'),
+    id: zid('researchPacks'),
   },
-  handler: async (ctx, args) => await ctx.db.get(args.id),
+  handler: async (ctx, args): Promise<Doc<'researchPacks'> | null> => await ctx.db.get(args.id),
 });

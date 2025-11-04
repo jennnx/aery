@@ -1,10 +1,10 @@
-import { v } from 'convex/values';
-import { query } from './_generated/server';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
 import { requireAuth } from './users/utils';
+import { zQuery } from './utils/zod';
 
-export const getUrl = query({
-  args: { storageId: v.union(v.id('_storage'), v.null()) },
-  returns: v.union(v.string(), v.null()),
+export const getUrl = zQuery({
+  args: { storageId: z.union([zid('_storage'), z.null()]) },
   handler: async (ctx, args) => {
     if (!args.storageId) return null;
     await requireAuth(ctx);

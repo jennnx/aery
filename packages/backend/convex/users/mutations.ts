@@ -1,8 +1,9 @@
-import { v } from 'convex/values';
-import { mutation } from '../_generated/server';
+import { zid } from 'convex-helpers/server/zod';
+import type { Id } from '../_generated/dataModel';
 import { _createBusinessProfile } from '../businessProfiles/mutations';
 import { makeWorkOSUserId } from '../users/ids';
 import { ensureQuizOwnedBy } from '../users/ownership';
+import { zMutation } from '../utils/zod';
 import { ensureActiveBusinessProfileFor, ensureAppUser, requireAuth } from './utils';
 
 /**
@@ -11,9 +12,15 @@ import { ensureActiveBusinessProfileFor, ensureAppUser, requireAuth } from './ut
  * The name of the function is a bit misleading, since there is no explicit 'syncing' we do in terms of fields.
  * However, this function does ensure every WorkOS user has a corresponding Convex user.
  */
-export const syncUser = mutation({
+export const syncUser = zMutation({
   args: {},
-  handler: async ctx => {
+  handler: async (
+    ctx
+  ): Promise<{
+    id: Id<'users'>;
+    activeBusinessProfileId: Id<'businessProfiles'> | null;
+    isOnboarded: boolean;
+  }> => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) {
       throw new Error('Called storeUser without authentication present');
@@ -68,26 +75,23 @@ export const syncUser = mutation({
 });
 
 // New, explicit idempotent ensure mutation; keep old syncUser for compat
-export const ensureAppUserMutation = mutation({
+export const ensureAppUserMutation = zMutation({
   args: {},
-  returns: v.object({
-    id: v.id('users'),
-    isOnboarded: v.boolean(),
-  }),
-  handler: async ctx => {
+  handler: async (ctx): Promise<{ id: Id<'users'>; isOnboarded: boolean }> => {
     const { convexUserId, isOnboarded } = await ensureAppUser(ctx);
     return { id: convexUserId, isOnboarded };
   },
 });
 
-export const bootstrapAuth = mutation({
+export const bootstrapAuth = zMutation({
   args: {},
-  returns: v.object({
-    convexUserId: v.id('users'),
-    activeBusinessProfileId: v.id('businessProfiles'),
-    isOnboarded: v.boolean(),
-  }),
-  handler: async ctx => {
+  handler: async (
+    ctx
+  ): Promise<{
+    convexUserId: Id<'users'>;
+    activeBusinessProfileId: Id<'businessProfiles'>;
+    isOnboarded: boolean;
+  }> => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) {
       throw new Error('Unauthenticated');
@@ -103,10 +107,9 @@ export const bootstrapAuth = mutation({
   },
 });
 
-export const ensureActiveBusinessProfile = mutation({
+export const ensureActiveBusinessProfile = zMutation({
   args: {},
-  returns: v.id('businessProfiles'),
-  handler: async ctx => {
+  handler: async (ctx): Promise<Id<'businessProfiles'>> => {
     const user = await requireAuth(ctx);
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) {
@@ -155,11 +158,10 @@ export const ensureActiveBusinessProfile = mutation({
   },
 });
 
-export const completeOnboarding = mutation({
+export const completeOnboarding = zMutation({
   args: {
-    quizId: v.id('quizzes'),
+    quizId: zid('quizzes'),
   },
-  returns: v.object({ ok: v.literal(true) }),
   handler: async (ctx, args): Promise<{ ok: true }> => {
     const user = await requireAuth(ctx);
 

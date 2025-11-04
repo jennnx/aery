@@ -1,12 +1,12 @@
 import { embed } from 'ai';
-import { v } from 'convex/values';
+import { z } from 'zod';
 import { internal } from '../_generated/api';
-import { internalAction } from '../_generated/server';
 import { embedding as embeddingClient } from '../lib/ai';
+import { zInternalAction } from '../utils/zod';
 
-export const getResearchPack = internalAction({
+export const getResearchPack = zInternalAction({
   args: {
-    businessSummary: v.string(),
+    businessSummary: z.string(),
   },
   handler: async (ctx, args): Promise<string | null> => {
     const { embedding } = await embed({

@@ -7,10 +7,11 @@
  * Permission model: All queries verify quiz ownership via requireAuth + ensureQuizOwnedBy.
  */
 
-import { v } from 'convex/values';
-import { internalQuery, query } from '../../_generated/server';
+import { zid } from 'convex-helpers/server/zod';
+import { z } from 'zod';
 import { ensureQuizOwnedBy } from '../../users/ownership';
 import { requireAuth } from '../../users/utils';
+import { zInternalQuery, zQuery } from '../../utils/zod';
 
 /**
  * Get quiz outline: question titles/types only (cheap)
@@ -18,9 +19,8 @@ import { requireAuth } from '../../users/utils';
  *
  * Format: Optimized for LLM parsing with clear structure
  */
-export const getQuizOutline = query({
-  args: { quizId: v.id('quizzes') },
-  returns: v.string(),
+export const getQuizOutline = zQuery({
+  args: { quizId: zid('quizzes') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const quiz = await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
@@ -59,12 +59,11 @@ ${questionLines.join('\n')}`;
  *
  * Format: Structured text for easy LLM parsing
  */
-export const getQuestion = query({
+export const getQuestion = zQuery({
   args: {
-    quizId: v.id('quizzes'),
-    questionId: v.string(),
+    quizId: zid('quizzes'),
+    questionId: z.string(),
   },
-  returns: v.string(),
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
@@ -196,9 +195,8 @@ Required: ${question.required ? 'yes' : 'no'}${hintSection}${typeSpecificSection
  *
  * Format: Structured text for easy LLM parsing
  */
-export const getWelcomeScreen = query({
-  args: { quizId: v.id('quizzes') },
-  returns: v.string(),
+export const getWelcomeScreen = zQuery({
+  args: { quizId: zid('quizzes') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
@@ -254,9 +252,8 @@ export const getWelcomeScreen = query({
  *
  * Format: Structured text for easy LLM parsing
  */
-export const getResultsConfig = query({
-  args: { quizId: v.id('quizzes') },
-  returns: v.string(),
+export const getResultsConfig = zQuery({
+  args: { quizId: zid('quizzes') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
@@ -293,9 +290,8 @@ export const getResultsConfig = query({
  *
  * Format: Structured text for easy LLM parsing
  */
-export const getLeadsConfig = query({
-  args: { quizId: v.id('quizzes') },
-  returns: v.string(),
+export const getLeadsConfig = zQuery({
+  args: { quizId: zid('quizzes') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
@@ -357,9 +353,8 @@ export const getLeadsConfig = query({
  *
  * Format: Structured text for easy LLM parsing
  */
-export const getDesignConfig = query({
-  args: { quizId: v.id('quizzes') },
-  returns: v.string(),
+export const getDesignConfig = zQuery({
+  args: { quizId: zid('quizzes') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
@@ -408,17 +403,8 @@ export const getDesignConfig = query({
  * List all chats for a quiz (most recent first)
  * Used by chat history popover
  */
-export const listChatsByQuizId = query({
-  args: { quizId: v.id('quizzes') },
-  returns: v.array(
-    v.object({
-      _id: v.id('quizEditChats'),
-      _creationTime: v.number(),
-      title: v.string(),
-      createdAt: v.number(),
-      updatedAt: v.number(),
-    })
-  ),
+export const listChatsByQuizId = zQuery({
+  args: { quizId: zid('quizzes') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
@@ -443,15 +429,8 @@ export const listChatsByQuizId = query({
  * Get chat metadata (title, token count)
  * Used by workbench header
  */
-export const getChatInfo = query({
-  args: { chatId: v.id('quizEditChats') },
-  returns: v.union(
-    v.object({
-      title: v.string(),
-      totalTokenCount: v.number(),
-    }),
-    v.null()
-  ),
+export const getChatInfo = zQuery({
+  args: { chatId: zid('quizEditChats') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const chat = await ctx.db.get(args.chatId);
@@ -474,8 +453,8 @@ export const getChatInfo = query({
  * Get full chat record including context hashes
  * Used internally for context injection logic (no auth - caller must validate)
  */
-export const getChat = internalQuery({
-  args: { chatId: v.id('quizEditChats') },
+export const getChat = zInternalQuery({
+  args: { chatId: zid('quizEditChats') },
   handler: async (ctx, args) => {
     const chat = await ctx.db.get(args.chatId);
     if (!chat) {
@@ -489,8 +468,8 @@ export const getChat = internalQuery({
  * Get quiz draft payload
  * Used internally for read tools (no auth - caller must validate)
  */
-export const getDraft = internalQuery({
-  args: { quizId: v.id('quizzes') },
+export const getDraft = zInternalQuery({
+  args: { quizId: zid('quizzes') },
   handler: async (ctx, args) => {
     const draft = await ctx.db
       .query('quizDrafts')
@@ -509,14 +488,8 @@ export const getDraft = internalQuery({
  * Get quiz with businessProfileId for context injection
  * Used internally (no auth - caller must validate)
  */
-export const getQuizForContext = internalQuery({
-  args: { quizId: v.id('quizzes') },
-  returns: v.object({
-    _id: v.id('quizzes'),
-    businessProfileId: v.id('businessProfiles'),
-    title: v.string(),
-    purpose: v.string(),
-  }),
+export const getQuizForContext = zInternalQuery({
+  args: { quizId: zid('quizzes') },
   handler: async (ctx, args) => {
     const quiz = await ctx.db.get(args.quizId);
     if (!quiz) {
@@ -537,16 +510,8 @@ export const getQuizForContext = internalQuery({
  *
  * Note: Returns messages in AI SDK UIMessage format with 'id' field
  */
-export const getMessagesForChat = query({
-  args: { chatId: v.id('quizEditChats') },
-  returns: v.array(
-    v.object({
-      id: v.string(),
-      role: v.union(v.literal('system'), v.literal('user'), v.literal('assistant')),
-      parts: v.array(v.any()),
-      createdAt: v.number(),
-    })
-  ),
+export const getMessagesForChat = zQuery({
+  args: { chatId: zid('quizEditChats') },
   handler: async (ctx, args) => {
     const user = await requireAuth(ctx);
     const chat = await ctx.db.get(args.chatId);

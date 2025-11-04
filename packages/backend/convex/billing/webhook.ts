@@ -4,12 +4,12 @@
 // This file must only be imported by other action files with "use node"
 'use node';
 
-import { v } from 'convex/values';
 import Stripe from 'stripe';
+import { z } from 'zod';
 import { api, internal } from '../_generated/api';
 import type { ActionCtx } from '../_generated/server';
-import { internalAction } from '../_generated/server';
 import { env } from '../lib/env';
+import { zInternalAction } from '../utils/zod';
 
 // Unified price ids to resolve plan tiers from subscription items
 const priceLaunchMonth: string = env.STRIPE_PRICE_LAUNCH_MONTH;
@@ -39,12 +39,11 @@ function resolvePlanFromPriceId(priceId: string | null): PlanTier | null {
 
 const stripe: Stripe = new Stripe(env.STRIPE_SECRET_KEY);
 
-export const handle = internalAction({
+export const handle = zInternalAction({
   args: {
-    payload: v.bytes(),
-    signature: v.string(),
+    payload: z.instanceof(ArrayBuffer),
+    signature: z.string(),
   },
-  returns: v.null(),
   handler: async (
     ctx: ActionCtx,
     args: { payload: ArrayBuffer; signature: string }
