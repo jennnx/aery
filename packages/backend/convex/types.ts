@@ -8,6 +8,7 @@ import type { Doc } from './_generated/dataModel';
 
 export type PlanTier = NonNullable<Doc<'users'>['planTier']>;
 export type SubscriptionStatus = NonNullable<Doc<'users'>['subscriptionStatus']>;
+export type BillingInterval = NonNullable<Doc<'users'>['billingInterval']>;
 
 export type {
   EditorUIMessage,

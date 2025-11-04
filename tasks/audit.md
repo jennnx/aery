@@ -11,9 +11,9 @@ This document lists all queries, mutations, actions, internalQueries, internalMu
 ### billing/
 
 #### `billing/queries.ts`
-- [ ] `billingState` - zQuery
-- [ ] `promotionalPricing` - zQuery
-- [ ] `findUserByStripeCustomerId` - zQuery
+- [x] `billingState` - zQuery
+- [x] `promotionalPricing` - zQuery
+- [x] `findUserByStripeCustomerId` - zQuery
 
 #### `billing/mutations.ts`
 - [ ] `setUserStripeCustomerId` - zInternalMutation

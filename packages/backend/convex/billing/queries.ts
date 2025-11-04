@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Id } from '../_generated/dataModel';
+import type { BillingInterval, PlanTier, SubscriptionStatus } from '../types';
 import { requireAuth } from '../users/utils';
 import { zQuery } from '../utils/zod';
 import { PLAN_POLICIES } from './policies';
@@ -9,34 +10,17 @@ export const billingState = zQuery({
   handler: async (
     ctx
   ): Promise<{
-    planTier: 'launch' | 'pro' | 'scale' | null;
-    subscriptionStatus:
-      | 'incomplete'
-      | 'incomplete_expired'
-      | 'trialing'
-      | 'active'
-      | 'past_due'
-      | 'canceled'
-      | 'unpaid'
-      | null;
-    billingInterval: 'month' | 'year' | null;
+    planTier: PlanTier | null;
+    subscriptionStatus: SubscriptionStatus | null;
+    billingInterval: BillingInterval | null;
   } | null> => {
     const user = await requireAuth(ctx);
     const userDoc = await ctx.db.get(user.convexUserId);
     if (!userDoc) return null;
     return {
-      planTier: (userDoc.planTier as 'launch' | 'pro' | 'scale' | null) ?? null,
-      subscriptionStatus:
-        (userDoc.subscriptionStatus as
-          | 'incomplete'
-          | 'incomplete_expired'
-          | 'trialing'
-          | 'active'
-          | 'past_due'
-          | 'canceled'
-          | 'unpaid'
-          | null) ?? null,
-      billingInterval: (userDoc.billingInterval as 'month' | 'year' | null) ?? null,
+      planTier: userDoc.planTier ?? null,
+      subscriptionStatus: userDoc.subscriptionStatus ?? null,
+      billingInterval: userDoc.billingInterval ?? null,
     };
   },
 });
@@ -46,8 +30,8 @@ export const promotionalPricing = zQuery({
   handler: async (
     ctx
   ): Promise<{
-    currentPlanTier: 'launch' | 'pro' | 'scale' | null;
-    billingInterval: 'month' | 'year' | null;
+    currentPlanTier: PlanTier | null;
+    billingInterval: BillingInterval | null;
     launchMonthlyPrice: number;
     launchYearlyPrice: number;
     proMonthlyPrice: number;
@@ -74,12 +58,12 @@ export const promotionalPricing = zQuery({
 
 export const findUserByStripeCustomerId = zQuery({
   args: { stripeCustomerId: z.string() },
-  handler: async (ctx, args): Promise<{ _id: Id<'users'>; stripeCustomerId?: string } | null> => {
+  handler: async (ctx, args): Promise<{ _id: Id<'users'>; stripeCustomerId: string } | null> => {
     const u = await ctx.db
       .query('users')
       .withIndex('by_stripe_customer_id', q => q.eq('stripeCustomerId', args.stripeCustomerId))
       .first();
-    if (!u) return null;
+    if (!u || !u.stripeCustomerId) return null;
     return { _id: u._id, stripeCustomerId: u.stripeCustomerId };
   },
 });
