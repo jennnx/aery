@@ -59,13 +59,37 @@ export const KpiModule = {
   acceptsChildren: false,
   manual: {
     name,
+    componentName: 'Kpi',
     oneLiner: 'Individual KPI metric card',
     description:
-      'The Kpi block displays a single key performance indicator with label, prominent value, and optional change indicator or hint. Typically used inside Metrics containers for dashboard-style summaries. Use for 2-6 important metrics to anchor a section. Keep labels concise and humanize large numbers (e.g., "12.5k" not "12500").',
-    api: 'label (required): Metric name. value (required): String or number to display prominently. delta (optional): Change indicator (e.g., "+18%", "↑ 2.3k"). hint (optional): Explanatory subtext. Does NOT accept children.',
+      'The Kpi block displays a single key performance indicator with label, prominent value, and optional change indicator or hint. Typically used inside Metrics containers for dashboard-style summaries.',
+    props: {
+      label: {
+        type: 'string',
+        required: true,
+        description: 'Metric name (keep concise)',
+      },
+      value: {
+        type: 'string',
+        required: true,
+        description: 'String or number to display prominently (e.g., "12.5k", "3.2%", 4500)',
+        notes: 'Can be string or number - humanize large numbers for readability',
+      },
+      delta: {
+        type: 'string',
+        required: false,
+        description: 'Change indicator shown as badge (e.g., "+18%", "↑ 2.3k", "-5%")',
+      },
+      hint: {
+        type: 'string',
+        required: false,
+        description: 'Explanatory subtext below the value',
+      },
+    },
     visual:
-      'Compact rounded card (rounded-md, ring-1) with light background. Label displays at top (sm medium, 60% opacity). Value is large and bold (2xl semibold, tight leading) below label. Optional delta appears as small rounded pill in top-right (xs text, 10% primary bg). Optional hint shows at bottom (xs, 60% opacity). Padding p-4.',
+      'Compact rounded card with light background. Label at top with 60% opacity. Large bold value (2xl) below. Optional delta badge in top-right corner. Optional hint at bottom.',
     example:
       '<Kpi label="Monthly Visitors" value={12500} delta="+18%" hint="Up from 10.6k last month" />',
+    acceptsChildren: false,
   },
 } satisfies BlockModule<typeof KpiProps>;

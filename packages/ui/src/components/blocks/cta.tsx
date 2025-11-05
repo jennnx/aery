@@ -51,13 +51,42 @@ export const CtaModule = {
   acceptsChildren: true,
   manual: {
     name,
+    componentName: 'Cta',
     oneLiner: 'Call-to-action with button(s)',
     description:
-      'The Cta prompts a clear next step with button(s). Use at the end of reports to offer low-friction actions (e.g., start trial, book demo, view guide). Keep copy helpful, not salesy. Include one primary button and optionally one secondary. The optional children text provides brief context.',
-    api: 'label (required): Primary button text. href (required): Primary button URL. secondaryLabel (optional): Secondary button text. secondaryHref (optional): Secondary button URL. children (optional): Brief descriptive text above buttons.',
+      'The Cta prompts a clear next step with button(s). Use at the end of reports to offer low-friction actions (e.g., start trial, book demo, view guide). Keep copy helpful, not salesy. Convert action-oriented links (with words like "Sign up", "Start", "Get started", "Schedule", "Book", "Try", "Join") to <Cta> components. Use <Resources> instead for groupings of informational links. If none apply, then please by default keep as a standard Markdown link..',
+    props: {
+      label: {
+        type: 'string',
+        required: true,
+        description: 'Primary button text',
+      },
+      href: {
+        type: 'url',
+        required: true,
+        description: 'Primary button URL',
+      },
+      secondaryLabel: {
+        type: 'string',
+        required: false,
+        description: 'Secondary button text',
+      },
+      secondaryHref: {
+        type: 'url',
+        required: false,
+        description: 'Secondary button URL',
+        notes: 'Required if secondaryLabel is provided',
+      },
+      children: {
+        type: 'string',
+        required: false,
+        description: 'Optional brief descriptive text above buttons',
+      },
+    },
     visual:
-      'Primary button (solid fill, h-11) with optional secondary button (outline variant, transparent bg). Optional description text above buttons (sm size, 60% opacity). Buttons arranged horizontally with gap-3, flex-wrap enabled. Links have underlines removed.',
+      'Primary button (solid fill) with optional secondary button (outline). Optional description text above buttons. Buttons arranged horizontally with gap, flex-wrap enabled.',
     example:
       '<Cta label="Start Free Trial" href="https://app.example.com/signup" secondaryLabel="Schedule Demo" secondaryHref="https://example.com/demo">\n\nReady to improve your lead generation? Start with a 14-day free trial—no credit card required.\n\n</Cta>',
+    acceptsChildren: true,
   },
 } satisfies BlockModule<typeof CtaProps>;

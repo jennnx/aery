@@ -43,13 +43,32 @@ export const FigureModule = {
   acceptsChildren: false,
   manual: {
     name,
+    componentName: 'Figure',
     oneLiner: 'Image with optional caption',
     description:
-      'The Figure displays an image with optional caption, typically used to support analysis with diagrams, charts, or screenshots. Use for illustrative content that adds value—avoid purely decorative images. Images are capped at 480px height to prevent dominating the page.',
-    api: 'src (required): Image URL. caption (optional): Descriptive text below image. alt (optional): Alt text, defaults to caption or "Figure". Does NOT accept children.',
+      'The Figure displays an image with optional caption, typically used to support analysis with diagrams, charts, or screenshots. Use for illustrative content that adds value—avoid purely decorative images. Images are capped at 480px height. ALWAYS convert standard Markdown images (![alt](url)) to <Figure> components.',
+    props: {
+      src: {
+        type: 'url',
+        required: true,
+        description: 'Image URL',
+      },
+      caption: {
+        type: 'string',
+        required: false,
+        description: 'Descriptive text displayed below the image',
+      },
+      alt: {
+        type: 'string',
+        required: false,
+        description: 'Alt text for accessibility',
+        default: 'caption or "Figure"',
+      },
+    },
     visual:
-      'Bordered rounded container (rounded-lg, 25% foreground border) with image inside using object-cover and max-h-[480px]. Optional caption below in xs text, centered, 60% opacity. Vertical margins my-6.',
+      'Bordered rounded container with image inside (max-h-480px). Optional caption below in xs text, centered, 60% opacity.',
     example:
       '<Figure src="https://example.com/chart.png" caption="Monthly lead generation trends showing 40% increase after implementing email nurture" alt="Line chart of lead trends" />',
+    acceptsChildren: false,
   },
 } satisfies BlockModule<typeof FigureProps>;

@@ -150,13 +150,45 @@ export const ScoreModule = {
   acceptsChildren: false,
   manual: {
     name,
+    componentName: 'Score',
     oneLiner: 'Scored assessment display',
     description:
-      'The Score block displays a single 0-100 numeric assessment with a visual representation and quality band. Use within ScoreGroup if there are more than 1 criteria to grade against. If using alone, render standalone. Three variants offer different visual styles: ring (circular progress), bar (horizontal bar chart), tile (letter grade card). Band determines color: Low (red/destructive), Medium (blended primary), High (primary).',
-    api: 'label (required): Metric name. value (required): Score from 0-100 (auto-clamped). band (required): Quality tier—"Low", "Medium", or "High". hint (optional): Explanatory text, defaults to percentage for bar variant. variant (optional): "ring" (default, circular), "bar" (horizontal progress), or "tile" (letter grade). Does NOT accept children.',
+      'The Score block displays a single 0-100 numeric assessment with a visual representation and quality band. Use within ScoreGroup if there are more than 1 criteria to grade against. If using alone, render standalone. Three variants offer different visual styles.',
+    props: {
+      label: {
+        type: 'string',
+        required: true,
+        description: 'Metric or category name',
+      },
+      value: {
+        type: 'number',
+        required: true,
+        range: '0-100',
+        description: 'Score value (automatically clamped to range)',
+      },
+      band: {
+        type: 'enum',
+        required: true,
+        enumValues: ['Low', 'Medium', 'High'],
+        description: 'Quality tier that determines color: Low=red, Medium=blended, High=primary',
+      },
+      hint: {
+        type: 'string',
+        required: false,
+        description: 'Explanatory text below the score (defaults to percentage for bar variant)',
+      },
+      variant: {
+        type: 'enum',
+        required: false,
+        enumValues: ['ring', 'bar', 'tile'],
+        default: 'ring',
+        description: 'Visual style: ring=circular progress, bar=horizontal bar, tile=letter grade',
+      },
+    },
     visual:
-      'All variants render in rounded card with light background and ring. RING: Circular conic-gradient progress (h-16 w-16) with centered value, label and band chip to the right, optional hint below. BAR: Label and band chip on top, horizontal progress bar (h-2.5) with percentage fill, hint/percentage below. TILE: Letter grade badge on left (12x12, A+ to D based on score), label and band chip on right, optional hint below. Band chip is small rounded pill (11px text) with 10% primary background.',
+      'All variants render in rounded card with light background. RING: Circular conic-gradient progress with centered value. BAR: Horizontal progress bar with percentage fill. TILE: Letter grade badge (A+ to D based on score). Band chip is small rounded pill with variant-colored background.',
     example:
       '<Score label="Content Quality" value={72} band="Medium" hint="Strong foundation with room for optimization" variant="ring" />',
+    acceptsChildren: false,
   },
 } satisfies BlockModule<typeof ScoreProps>;

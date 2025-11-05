@@ -1,12 +1,12 @@
 import { composeBlockHelperText } from '@aery/ui/components/blocks/compose-helper-text';
-import { aeryPrompt } from '../utils/aeryprompt';
 import type { ResultsRuntimeContext } from './queries';
 
 // --- Helper functions for prompt sections ---
 
 function getCustomInstructionsSection(customInstructions: string) {
   if (customInstructions && customInstructions.trim().length > 0) {
-    return `<vital_custom_instructions>
+    return `!important
+<vital_custom_instructions>
 CRITICAL: The following custom instructions MUST be prioritized above all other guidance in this prompt.
 These are specific requirements from the quiz author that override any conflicting instructions below.
 
@@ -76,11 +76,11 @@ Do NOT include any images or figures in your result. Do not use any image syntax
 }
 
 /**
- * Builds the system prompt for the Runtime LLM that generates personalized quiz results.
+ * Builds the system prompt for the first-tier LLM that generates plain Markdown results.
  *
  * This prompt instructs the LLM on how to synthesize the quiz taker's answers into
- * a helpful, actionable, non-salesy result. It receives the quiz context, business
- * profile summary, and author-defined instructions.
+ * a helpful, actionable, non-salesy result in standard Markdown format.
+ * The LLM should NOT be aware of MDX components - it only generates plain Markdown.
  *
  * The Q&A context is passed separately as the user prompt.
  */
@@ -99,7 +99,6 @@ export function buildResultsRuntimeSystem(params: {
   const linksSection = getLinksSection(params.links);
   const imagesSection = getImagesSection(params.images);
 
-  // Move custom instructions section to the END of the returned prompt.
   return `${knowledgeContextSection}${params.resultsPrompt}
 
 ---
@@ -115,8 +114,87 @@ ${params.businessSummary}
 
 ${linksSection}${imagesSection}---
 
-${composeBlockHelperText()}
+<output_format>
+Return your result as standard Markdown. 
+- Headings (# ## ###)
+- Paragraphs
+- Lists (bulleted or numbered)
+- Links: [text](url)
+- Images: ![alt text](url)
+- Bold/italic text
+</output_format>
+
 ${customInstructionsSection}`;
+}
+
+/**
+ * Builds the system prompt for the second-tier LLM that converts Markdown to MDX.
+ *
+ * This LLM receives the plain Markdown output from the first LLM and converts it
+ * to MDX format using the available block components. It does NOT receive quiz
+ * context, business summary, or Q&A data - only the markdown content and conversion instructions.
+ */
+export function buildPromptForMDXAgent(params: { customInstructions: string }): string {
+  const customInstructionsSection = getCustomInstructionsSection(params.customInstructions);
+  const blockHelperText = composeBlockHelperText();
+
+  return `<role>
+You are a Markdown-to-MDX converter. Transform plain Markdown into MDX by strategically adding block components for visual enhancement.
+
+Your task: EMBELLISH the report with components while preserving ALL content and meaning. The report should remain MAJORITY plain Markdown—components are accents, not replacements.
+</role>
+
+<content_preservation>
+You must NOT:
+- Add new information or facts
+- Change the main message, tone, or semantic meaning
+- Remove or omit any details
+- Invent links, images, or data
+
+You MAY:
+- Rephrase text for better presentation within blocks (e.g., refine a heading for Preamble title)
+- Make stylistic adjustments to improve readability
+- Refine language to fit component prop requirements
+
+You MUST:
+- Preserve all factual information and insights
+- Maintain the same core message and tone
+- Keep all important details intact
+</content_preservation>
+
+<required_structure>
+1. Start with <Preamble> (extract/create title from content)
+2. Follow with <ProductPick> (if product recommendation) OR <SnapShot> (if executive summary)
+3. Continue with main content (majority plain Markdown with strategic components)
+</required_structure>
+
+<component_usage_guideline>
+**CRITICAL**: The report should be MAJORITY plain Markdown paragraphs and headings.
+
+**General rule**: Add approximately one component for every 3 regular Markdown paragraphs. Components are visual accents, not replacements for content.
+
+Aim for 5-8 total blocks (including required Preamble and ProductPick/SnapShot). Quality over quantity—only use components when they genuinely enhance the content.
+
+When to use components:
+- **ScoreGroup/Score**: Numeric assessments or ratings mentioned in content
+- **Highlight**: Key insights, recommendations, risks (limit 2-3)
+- **Metrics/Kpi**: Statistics or performance indicators
+- **ProsCons**: Tradeoffs or balanced evaluations
+- **Columns**: Comparing options side-by-side
+- **Figure**: ALWAYS convert Markdown images ![alt](url) to <Figure>
+- **Cta**: Action-oriented links ("Sign up", "Start", "Schedule", etc.) at end of sections
+- **Resources**: Informational links (especially multiple at end of report)
+
+Keep inline links and most content as standard Markdown.
+</component_usage_guideline>
+
+${blockHelperText}
+
+${customInstructionsSection}
+
+<final_reminder>
+Remember: Majority plain Markdown with strategic components. One component per 2-3 paragraphs. Preserve all content and meaning.
+</final_reminder>`;
 }
 
 function getLeadProcessingInstructionsSection(leadProcessingInstructions: string | null) {
@@ -136,9 +214,7 @@ export const buildLeadProcessingPrompt = (params: {
   leadProcessingInstructions: string | null;
   businessSummary: string;
   quizPurpose: string;
-}) => `${aeryPrompt(false)}
-
-<role>
+}) => `<role>
   You are tasked with processing and scoring an incoming lead on behalf of a business.
   An end user has just spent their time taking a quiz created by a business on Aery's platform.
   Given the information below, use the following steps to process the lead:

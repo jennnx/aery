@@ -10,7 +10,7 @@ export const SnapshotProps = z.object({
 
 export type SnapshotProps = z.input<typeof SnapshotProps>;
 
-export const Snapshot = ({
+export const SnapShot = ({
   badge,
   title = 'TL;DR',
   children,
@@ -58,17 +58,36 @@ export const Snapshot = ({
 export const SnapshotModule = {
   name,
   PropSchema: SnapshotProps,
-  Component: Snapshot,
-  acceptsChildren: false,
+  Component: SnapShot,
+  acceptsChildren: true,
   manual: {
     name,
+    componentName: 'SnapShot',
     oneLiner: 'Executive summary TL;DR card',
     description:
-      'The Snapshot surfaces the most important takeaways at a glance. Use it immediately after Preamble for a concise executive summary (3-5 lines max). The visual prominence (gradient accent bar, elevated card) signals priority. Perfect for key findings or critical insights readers should know even if they skim.',
-    api: 'title (optional): Heading, defaults to "TL;DR". badge (optional): Label in top-right (e.g., "Updated"). children (required): Rich text summary body—keep concise.',
+      'The SnapShot surfaces the most important takeaways at a glance. Use it immediately after Preamble for a concise executive summary (3-5 lines max). Perfect for key findings or critical insights readers should know even if they skim.',
+    props: {
+      title: {
+        type: 'string',
+        required: false,
+        default: 'TL;DR',
+        description: 'Heading for the summary card',
+      },
+      badge: {
+        type: 'string',
+        required: false,
+        description: 'Optional label badge in top-right (e.g., "Updated", "Key Findings")',
+      },
+      children: {
+        type: 'string',
+        required: true,
+        description: 'Rich text summary body—keep concise (3-5 lines max)',
+      },
+    },
     visual:
-      'Rounded card (rounded-2xl) with subtle shadow and light background. Gradient accent bar along top edge (55% to 15% primary opacity). Title is xl semibold. Optional badge is a small rounded pill (12% primary bg). Body text is base size with relaxed leading (space-y-2), 90% opacity. Generous padding (p-6).',
+      'Rounded card with subtle shadow and light background. Gradient accent bar along top edge. Title is xl semibold. Optional badge is small rounded pill. Body text with relaxed leading.',
     example:
-      '<Snapshot title="Bottom Line" badge="Key Findings">\n\nBased on your current traffic and conversion patterns, implementing an email nurture sequence could increase qualified leads by 40-60% within 90 days. Your existing content is strong but under-leveraged for lead generation.\n\n</Snapshot>',
+      '<SnapShot title="Bottom Line" badge="Key Findings">\n\nBased on your current traffic and conversion patterns, implementing an email nurture sequence could increase qualified leads by 40-60% within 90 days. Your existing content is strong but under-leveraged for lead generation.\n\n</SnapShot>',
+    acceptsChildren: true,
   },
 } satisfies BlockModule<typeof SnapshotProps>;

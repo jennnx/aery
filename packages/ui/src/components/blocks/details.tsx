@@ -66,13 +66,37 @@ export const DetailsModule = {
   acceptsChildren: true,
   manual: {
     name,
+    componentName: 'Details',
     oneLiner: 'Collapsible accordion panel',
     description:
-      'The Details block creates a collapsible disclosure panel for tucking away supplementary content. Use it for methodology notes, caveats, technical details, or anything that adds context without cluttering the main flow. Readers can expand it when they want more depth. Starts collapsed by default unless open={true}.',
-    api: 'title (required): Header text for the panel. description (optional): Subtext below title (always visible). open (optional): Boolean to start expanded, defaults to false (collapsed). children (required): Content hidden behind the disclosure.',
+      'The Details block creates a collapsible disclosure panel for tucking away supplementary content. Use it for methodology notes, caveats, technical details, or anything that adds context without cluttering the main flow.',
+    props: {
+      title: {
+        type: 'string',
+        required: true,
+        description: 'Header text for the collapsible panel',
+      },
+      description: {
+        type: 'string',
+        required: false,
+        description: 'Subtext below title (always visible, even when collapsed)',
+      },
+      open: {
+        type: 'boolean',
+        required: false,
+        default: false,
+        description: 'Whether to start expanded (true) or collapsed (false)',
+      },
+      children: {
+        type: 'string',
+        required: true,
+        description: 'Content hidden behind the disclosure (revealed when expanded)',
+      },
+    },
     visual:
-      'Rounded bordered container (ring-1) with clickable header button. Header shows title (sm semibold) and optional description (xs, 60% opacity) on left, chevron icon (w-4 h-4) on right that rotates 180° when open. When expanded, content area appears below with top border, padding px-4 py-3, sm text. Smooth transitions on chevron rotation and hover states.',
+      'Rounded bordered container with clickable header. Header shows title and optional description on left, chevron icon on right. When expanded, content area appears below with top border. Smooth transitions.',
     example:
       '<Details title="Methodology" description="How we calculated these scores" open={false}>\n\nScores are based on weighted analysis of 15+ factors including page load speed, mobile responsiveness, content structure, and meta tag optimization. Each factor is assessed against industry benchmarks and best practices.\n\n</Details>',
+    acceptsChildren: true,
   },
 } satisfies BlockModule<typeof DetailsProps>;

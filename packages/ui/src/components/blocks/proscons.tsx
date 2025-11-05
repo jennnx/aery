@@ -60,13 +60,27 @@ export const ProsConsModule = {
   acceptsChildren: true,
   manual: {
     name,
+    componentName: 'ProsCons',
     oneLiner: 'Side-by-side pros and cons',
     description:
-      'The ProsCons block presents balanced tradeoffs in a two-column layout. Use it to help readers evaluate options by surfacing both benefits and drawbacks. Perfect for comparing a solution, tool, or approach. Keep each list to 3-5 concise bullets for scannability.',
-    api: 'title (optional): Heading above the columns. children (required): Expects exactly two child elements—first is the Pros content, second is Cons. Typically markdown lists.',
+      'The ProsCons block presents balanced tradeoffs in a two-column layout. Use it to help readers evaluate options by surfacing both benefits and drawbacks. Keep each list to 3-5 concise bullets for scannability.',
+    props: {
+      title: {
+        type: 'string',
+        required: false,
+        description: 'Optional heading above the columns',
+      },
+      children: {
+        type: 'string',
+        required: true,
+        description: 'Two markdown lists—first for Pros, second for Cons',
+        notes: 'MUST have exactly two child elements (typically markdown bullet lists)',
+      },
+    },
     visual:
-      'Rounded card (rounded-xl) with light background and border. Optional title at top (lg semibold, mb-5). Two-column grid (stacks on mobile, side-by-side on md+) with gap-6. Each column has rounded light background panel (5% foreground mix), "Pros"/"Cons" label (sm semibold), and bulleted content (sm text, 90% opacity, disc markers).',
+      'Rounded card with light background and border. Optional title at top. Two-column grid (stacks on mobile, side-by-side on md+). Each column has light background panel with "Pros"/"Cons" label and bulleted content.',
     example:
       '<ProsCons title="Email Marketing Platform Tradeoffs">\n\n- Easy drag-and-drop builder\n- Strong deliverability rates\n- Excellent automation workflows\n- Generous free tier for startups\n\n- Limited A/B testing on basic plan\n- Learning curve for advanced features\n- No built-in SMS capabilities\n\n</ProsCons>',
+    acceptsChildren: true,
   },
 } satisfies BlockModule<typeof ProsConsProps>;

@@ -25,13 +25,39 @@ export interface BlockModule<Props extends z.AnyZodObject> {
   acceptsChildren: boolean; // explicit signal for guide usage
 }
 
+export type PropType = 'string' | 'number' | 'boolean' | 'url' | 'enum';
+
+export interface PropSpec {
+  type: PropType;
+  required: boolean;
+  description: string;
+  /** For enum types: exact valid values (case-sensitive) */
+  enumValues?: string[];
+  /** Default value if optional */
+  default?: string | number | boolean;
+  /** For number types: valid range */
+  range?: string;
+  /** Additional constraints or notes */
+  notes?: string;
+}
+
 export interface BlockManual {
+  /** Block name in kebab-case (e.g., 'score-group') */
   name: string;
-  oneLiner: string; // 6-10 words
-  description: string; // what it is and when to use it
-  api: string; // fields/attrs description
-  visual: string; // how it looks + variants
-  example: string; // MDX usage example
+  /** Component name in PascalCase for MDX usage (e.g., 'ScoreGroup') */
+  componentName: string;
+  /** Brief one-line description (6-10 words) */
+  oneLiner: string;
+  /** What it is and when to use it (2-3 sentences) */
+  description: string;
+  /** Structured prop specifications */
+  props: Record<string, PropSpec>;
+  /** Visual appearance description */
+  visual: string;
+  /** Complete MDX usage example */
+  example: string;
+  /** Whether this component accepts children */
+  acceptsChildren: boolean;
 }
 
 export const registry = {
@@ -140,17 +166,12 @@ export function renderBlock(
 }
 
 export const getMDXComponents = (): Record<string, React.FunctionComponent<PropsWithChildren>> => {
-  // Convert kebab-case to PascalCase for JSX usage (e.g., 'score-group' → 'ScoreGroup')
-  const capitalize = (name: string) =>
-    name
-      .split('-')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join('');
-
+  // Use componentName from manual for accurate JSX component names
+  // This ensures the names match what the LLM is instructed to use
   const components: Record<string, React.FunctionComponent<PropsWithChildren>> = {};
-  Object.entries(registry).forEach(([name, _module]) => {
-    const capitalizedName = capitalize(name);
-    components[capitalizedName] = ({ children, ...props }) => renderBlock(name, props, children);
+  Object.entries(registry).forEach(([name, module]) => {
+    const componentName = module.manual.componentName;
+    components[componentName] = ({ children, ...props }) => renderBlock(name, props, children);
   });
   return components;
 };

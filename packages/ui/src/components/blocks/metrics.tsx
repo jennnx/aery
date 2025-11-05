@@ -30,13 +30,27 @@ export const MetricsModule = {
   acceptsChildren: true,
   manual: {
     name,
+    componentName: 'Metrics',
     oneLiner: 'Grid container for KPI cards',
     description:
-      'The Metrics block is a grid container for displaying multiple KpiCard components. Use it to present a dashboard-style summary of key metrics in a clean, scannable layout. Typically contains 2-6 KpiCard children. The grid automatically adjusts from 1 column (mobile) to 2 (tablet) to 3 (desktop).',
-    api: 'title (optional): Heading above the grid. children (required): Typically KpiCard components, but can contain other small blocks.',
+      'The Metrics block is a grid container for displaying multiple Kpi components. Use it to present a dashboard-style summary of key metrics in a clean, scannable layout. Typically contains 2-6 Kpi children.',
+    props: {
+      title: {
+        type: 'string',
+        required: false,
+        description: 'Optional heading above the metrics grid',
+      },
+      children: {
+        type: 'string',
+        required: true,
+        description: 'Kpi components (typically 2-6 instances)',
+        notes: 'Usually contains Kpi blocks but can contain other small blocks',
+      },
+    },
     visual:
-      'Rounded card (rounded-lg) with light background and border. Optional title at top (base semibold, mb-4). Responsive grid inside: 1 column on mobile, 2 on sm screens, 3 on md+. Gap of gap-3 between items. Padding p-5, margins my-6.',
+      'Rounded card with light background and border. Optional title at top. Responsive grid: 1 column mobile, 2 columns sm, 3 columns md+. Gap-3 between items.',
     example:
-      '<Metrics title="Current Performance">\n\n<KpiCard label="Monthly Visitors" value={12500} change={18} trend="up" />\n<KpiCard label="Conversion Rate" value="3.2%" change={-5} trend="down" />\n<KpiCard label="Avg. Session" value="4m 32s" />\n\n</Metrics>',
+      '<Metrics title="Current Performance">\n\n<Kpi label="Monthly Visitors" value={12500} delta="+18%" />\n<Kpi label="Conversion Rate" value="3.2%" delta="-5%" />\n<Kpi label="Avg. Session" value="4m 32s" />\n\n</Metrics>',
+    acceptsChildren: true,
   },
 } satisfies BlockModule<typeof MetricsProps>;

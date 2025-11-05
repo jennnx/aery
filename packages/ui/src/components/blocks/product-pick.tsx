@@ -178,13 +178,61 @@ export const ProductPickModule = {
   acceptsChildren: false,
   manual: {
     name,
+    componentName: 'ProductPick',
     oneLiner: 'Product/solution recommendation card',
     description:
-      'The ProductPick highlights a recommended solution, tool, or option. Use it to surface your top recommendation (hero variant) or present options within analysis (compact/simple). Three variants serve different contexts: hero for prominent top placement, compact for balanced image+text cards, simple for text-only cards.',
-    api: 'title (required): Product/solution name. subtitle (optional): Tagline or category. description (optional): Brief explanation. href (optional): Makes entire card clickable link. image (optional): Product image URL. badge (optional): Label, defaults to "Your Match". variant (optional): "compact" (default, image+text horizontal), "hero" (large image on top), or "simple" (text-only). imageMaxHeight (optional): Max image height in px, defaults to 320. Does NOT accept children.',
+      'The ProductPick highlights a recommended solution, tool, or option. Use it to surface your top recommendation or present options within analysis. Three variants serve different contexts.',
+    props: {
+      title: {
+        type: 'string',
+        required: true,
+        description: 'Product or solution name',
+      },
+      subtitle: {
+        type: 'string',
+        required: false,
+        description: 'Tagline or category (e.g., "All-in-one marketing platform")',
+      },
+      description: {
+        type: 'string',
+        required: false,
+        description: 'Brief explanation of why this is recommended',
+      },
+      href: {
+        type: 'url',
+        required: false,
+        description: 'Makes entire card a clickable link',
+      },
+      image: {
+        type: 'url',
+        required: false,
+        description: 'Product image URL',
+      },
+      badge: {
+        type: 'string',
+        required: false,
+        default: 'Your Match',
+        description: 'Badge label in top-right corner',
+      },
+      variant: {
+        type: 'enum',
+        required: false,
+        enumValues: ['compact', 'hero', 'simple'],
+        default: 'compact',
+        description:
+          'Visual style: compact=horizontal image+text, hero=large image on top, simple=text-only',
+      },
+      imageMaxHeight: {
+        type: 'number',
+        required: false,
+        default: 320,
+        description: 'Maximum image height in pixels (hero variant only)',
+      },
+    },
     visual:
-      'All variants render as rounded cards (rounded-2xl) with light background, border, and shadow. HERO: Full-width image on top (max-height controlled by imageMaxHeight) with 8% foreground background, title (2xl semibold), optional badge (xs pill, 12% primary bg), subtitle (base, 60% opacity), and description below. COMPACT: Horizontal layout with bordered rounded image on left, text stack on right (xl title, sm subtitle/description). SIMPLE: Text-only with xl title, sm subtitle/description, no image. When href is provided, entire card is clickable with hover transition.',
+      'Rounded cards with light background, border, and shadow. HERO: Full-width image on top, title, badge, subtitle, description. COMPACT: Horizontal layout with image on left, text on right. SIMPLE: Text-only, no image.',
     example:
       '<ProductPick variant="hero" title="Recommended Product: HubSpot Marketing Hub" subtitle="All-in-one marketing platform" description="Best fit for your team size and growth trajectory. Combines email, automation, and analytics with strong CRM integration." image="https://example.com/hubspot.png" href="https://hubspot.com" imageMaxHeight={280} />',
+    acceptsChildren: false,
   },
 } satisfies BlockModule<typeof ProductPickProps>;

@@ -54,13 +54,43 @@ export const PreambleModule = {
   acceptsChildren: false,
   manual: {
     name,
+    componentName: 'Preamble',
     oneLiner: 'Hero header for report pages',
     description:
-      'The Preamble is the opening hero section of every report page. It sets context with a prominent title, optional eyebrow label, and optional subtitle. Always use this at the very top to introduce the topic. The optional image provides visual context but should be avoided if using a hero-variant ProductPick to prevent competing visuals.',
-    api: 'title (required): Main heading. eyebrow (optional): Small uppercase label above title. subtitle (optional): Supporting text below title. image (optional): Hero image URL. imageAlt (optional): Alt text, defaults to title. Does NOT accept children.',
+      'The Preamble is the opening hero section of every report page. It sets context with a prominent title, optional eyebrow label, and optional subtitle. Always use this at the very top to introduce the topic. IMPORTANT: The Preamble component already renders the title as an <h1> tag, so do NOT include a separate h1 heading in the MDX content.',
+    props: {
+      title: {
+        type: 'string',
+        required: true,
+        description: 'Main heading for the report',
+      },
+      eyebrow: {
+        type: 'string',
+        required: false,
+        description: 'Small uppercase label above the title',
+      },
+      subtitle: {
+        type: 'string',
+        required: false,
+        description: 'Supporting text below the title',
+      },
+      image: {
+        type: 'url',
+        required: false,
+        description: 'Hero image URL',
+        notes: 'Avoid if using hero-variant ProductPick to prevent competing visuals',
+      },
+      imageAlt: {
+        type: 'string',
+        required: false,
+        description: 'Image alt text',
+        default: 'title',
+      },
+    },
     visual:
-      'Clean vertical stack with generous spacing (mb-8): eyebrow (small, uppercase, 60% opacity) → title (bold 3xl, tight leading) → subtitle (base size, 60% opacity, relaxed leading) → optional image (full-width, bordered rounded banner). Uses theme colors throughout.',
+      'Clean vertical stack with generous spacing: eyebrow (small, uppercase, 60% opacity) → title (bold 3xl) → subtitle (60% opacity) → optional full-width bordered image.',
     example:
       '<Preamble title="Your Marketing Stack Analysis" eyebrow="Report" subtitle="Comprehensive assessment of your current tools and recommendations for optimization" />',
+    acceptsChildren: false,
   },
 } satisfies BlockModule<typeof PreambleProps>;

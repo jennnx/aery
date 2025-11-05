@@ -24,7 +24,11 @@ import {
   renderKnowledgeContextBlock,
 } from '../quizzes/editor/rag_context';
 import { zAction, zInternalAction } from '../utils/zod';
-import { buildLeadProcessingPrompt, buildResultsRuntimeSystem } from './prompts';
+import {
+  buildLeadProcessingPrompt,
+  buildPromptForMDXAgent,
+  buildResultsRuntimeSystem,
+} from './prompts';
 import type { ResultsRuntimeContext } from './queries';
 import { LeadProcessingOutputSchema, PreviewResultWithLeadSchema } from './types';
 
@@ -130,7 +134,70 @@ async function loadKnowledgeContextBlock(
 }
 
 /**
- * Shared helper that generates result content from context and answers.
+ * Converts plain Markdown to MDX format using block components.
+ * Retries up to 3 times on failure.
+ */
+async function convertMarkdownToMDX(params: {
+  markdown: string;
+  customInstructions: string;
+}): Promise<string> {
+  const { markdown, customInstructions } = params;
+
+  const system = buildPromptForMDXAgent({ customInstructions });
+
+  const MdxConversionSchema = z.object({
+    mdx: z
+      .string()
+      .describe('Fully-valid MDX string of the embellished report with block components'),
+  });
+
+  let lastError: Error | null = null;
+  const maxRetries = 3;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt += 1) {
+    try {
+      const { object } = await generateObject({
+        model: ai.defaultModel(),
+        schema: MdxConversionSchema,
+        system,
+        prompt: `Convert the following Markdown content to MDX format:\n\n${markdown}`,
+        temperature: 0.15,
+        providerOptions: {
+          openrouter: {
+            reasoning: {
+              effort: 'low',
+              enabled: true,
+            },
+          } satisfies OpenRouterProviderOptions,
+        },
+      });
+
+      const mdxContent = (object.mdx ?? '').trim();
+      if (mdxContent.length > 0) {
+        return mdxContent;
+      }
+
+      throw new Error('Empty response from MDX conversion');
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+      if (attempt < maxRetries) {
+        // Wait briefly before retry (exponential backoff)
+        await new Promise(resolve => setTimeout(resolve, attempt * 500));
+      }
+    }
+  }
+
+  // If all retries failed, throw the last error
+  throw new Error(
+    `Failed to convert Markdown to MDX after ${maxRetries} attempts: ${lastError?.message ?? 'Unknown error'}`
+  );
+}
+
+/**
+ * Shared helper that generates result content from context and answers using a two-tier approach.
+ * Tier 1: Generate plain Markdown (with full context, reasoning high)
+ * Tier 2: Convert Markdown to MDX (with block components, reasoning low)
+ *
  * Used by both public runtime and authenticated preview actions.
  */
 async function generateResultContent(params: {
@@ -148,6 +215,7 @@ async function generateResultContent(params: {
     answers,
   });
 
+  // Tier 1: Generate plain Markdown (no MDX awareness)
   const system = buildResultsRuntimeSystem({
     title: context.quizTitle,
     purpose: context.quizPurpose,
@@ -159,7 +227,7 @@ async function generateResultContent(params: {
     knowledgeContext,
   });
 
-  const { text } = await generateText({
+  const { text: markdown } = await generateText({
     model: ai.model('GROK_4_FAST'),
     system,
     prompt,
@@ -174,18 +242,26 @@ async function generateResultContent(params: {
     },
   });
 
-  const content = (text ?? '').trim();
+  const plainMarkdown = (markdown ?? '').trim();
+
+  // Tier 2: Convert Markdown to MDX
+  const mdxContent = await convertMarkdownToMDX({
+    markdown: plainMarkdown,
+    customInstructions: context.customInstructions,
+  });
 
   // Compile MDX to executable code for client-side rendering
-  const code = String(await compile(content, { outputFormat: 'function-body' }));
+  const code = String(await compile(mdxContent, { outputFormat: 'function-body' }));
 
-  return { content, code };
+  return { content: mdxContent, code };
 }
 
 /**
- * Generates both personalized quiz result AND lead scoring data in a single AI call.
- * Used exclusively for preview flow to avoid consuming additional credits.
- * Combines result generation and lead processing prompts into one structured output.
+ * Generates both personalized quiz result AND lead scoring data using a two-tier approach.
+ * Tier 1: Generate plain Markdown + lead score/notes (with full context, reasoning high)
+ * Tier 2: Convert Markdown to MDX (with block components, reasoning low)
+ *
+ * Used exclusively for preview flow to return both result content and lead data.
  */
 async function generatePreviewResultWithLead(params: {
   ctx: ActionCtx;
@@ -202,7 +278,7 @@ async function generatePreviewResultWithLead(params: {
     answers,
   });
 
-  // Build the results generation system prompt
+  // Build the results generation system prompt (Tier 1 - plain Markdown)
   const resultsSystem = buildResultsRuntimeSystem({
     title: context.quizTitle,
     purpose: context.quizPurpose,
@@ -218,7 +294,7 @@ async function generatePreviewResultWithLead(params: {
   const leadInstructions =
     context.leadScoringConfig.mode === 'custom' ? context.leadScoringConfig.prompt : null;
 
-  // Build combined system prompt
+  // Build combined system prompt for Tier 1 (MD + lead scoring)
   const combinedSystem = `${resultsSystem}
 
 ---
@@ -234,22 +310,39 @@ ${buildLeadProcessingPrompt({
   const prompt = `${promptBase}
 
 Generate TWO things:
-1. A personalized quiz result (markdown format) based on the result generation instructions above
+1. A personalized quiz result (plain markdown format) based on the result generation instructions above
 2. Lead scoring data (leadScore and optional notes) based on the lead processing instructions above`;
 
-  // Use generateObject with structured schema
+  // Tier 1: Generate plain Markdown + lead score/notes
   const { object } = await generateObject({
-    model: ai.defaultModel(),
+    model: ai.model('GROK_4_FAST'),
     schema: PreviewResultWithLeadSchema,
     system: combinedSystem,
     prompt,
+    temperature: 0.7,
+    providerOptions: {
+      openrouter: {
+        reasoning: {
+          effort: 'high',
+          enabled: true,
+        },
+      } satisfies OpenRouterProviderOptions,
+    },
   });
 
-  const content = (object.result ?? '').trim();
-  const code = String(await compile(content, { outputFormat: 'function-body' }));
+  const plainMarkdown = (object.result ?? '').trim();
+
+  // Tier 2: Convert Markdown to MDX
+  const mdxContent = await convertMarkdownToMDX({
+    markdown: plainMarkdown,
+    customInstructions: context.customInstructions,
+  });
+
+  // Compile MDX to executable code for client-side rendering
+  const code = String(await compile(mdxContent, { outputFormat: 'function-body' }));
 
   return {
-    content,
+    content: mdxContent,
     code,
     leadScore: object.leadScore,
     notes: object.notes ?? null,

@@ -28,13 +28,32 @@ export const ColumnsModule = {
   acceptsChildren: true,
   manual: {
     name,
+    componentName: 'Columns',
     oneLiner: 'Multi-column grid layout container',
     description:
-      'The Columns block creates a responsive multi-column grid for laying out child blocks side-by-side. Use it for comparing options, showing related content in parallel, or creating visual balance. Two-column is best for most use cases; three-column works for smaller, uniform items. Content automatically stacks on mobile.',
-    api: 'layout (required): "two" (2 columns on sm+) or "three" (2 on sm, 3 on lg+). title (optional): Heading above the grid. children (required): Any blocks or content to arrange in columns.',
+      'The Columns block creates a responsive multi-column grid for laying out child blocks side-by-side. Use it for comparing options, showing related content in parallel, or creating visual balance. Content automatically stacks on mobile.',
+    props: {
+      layout: {
+        type: 'enum',
+        required: true,
+        enumValues: ['two', 'three'],
+        description: 'Column count: two=2 columns on sm+, three=2 on sm/3 on lg+',
+      },
+      title: {
+        type: 'string',
+        required: false,
+        description: 'Optional heading above the grid',
+      },
+      children: {
+        type: 'string',
+        required: true,
+        description: 'Any blocks or content to arrange in columns',
+      },
+    },
     visual:
-      'Optional title (xl semibold, mb-4) followed by responsive grid with gap-6. TWO layout: 1 column mobile, 2 columns sm+. THREE layout: 1 column mobile, 2 columns sm, 3 columns lg+. Vertical margins my-6.',
+      'Optional title followed by responsive grid. TWO: 1 column mobile, 2 columns sm+. THREE: 1 column mobile, 2 columns sm, 3 columns lg+. Gap-6 between items.',
     example:
       '<Columns layout="two" title="Recommended Solutions">\n\n<ProductPick variant="simple" title="HubSpot" subtitle="Best for your team size" />\n<ProductPick variant="simple" title="Mailchimp" subtitle="Budget-friendly alternative" />\n\n</Columns>',
+    acceptsChildren: true,
   },
 } satisfies BlockModule<typeof ColumnsProps>;

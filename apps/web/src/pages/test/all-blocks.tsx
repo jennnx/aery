@@ -11,7 +11,7 @@ import { ProsCons } from '@aery/ui/components/blocks/proscons';
 import { Resource } from '@aery/ui/components/blocks/resources';
 import { Score } from '@aery/ui/components/blocks/score';
 import { ScoreGroup } from '@aery/ui/components/blocks/score-group';
-import { Snapshot } from '@aery/ui/components/blocks/snapshot';
+import { SnapShot } from '@aery/ui/components/blocks/snapshot';
 
 export default function AllBlocksPage() {
   return (
@@ -59,32 +59,32 @@ export default function AllBlocksPage() {
           </div>
         </section>
 
-        {/* Snapshot */}
+        {/* SnapShot */}
         <section className="mb-24 pb-16 border-b-2">
-          <h2 className="text-3xl font-bold mb-10 pb-4 border-b-4 border-black">Snapshot</h2>
+          <h2 className="text-3xl font-bold mb-10 pb-4 border-b-4 border-black">SnapShot</h2>
 
           <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
             <h3 className="text-xl font-semibold mb-6 text-gray-800">Default (with TL;DR title)</h3>
-            <Snapshot>
+            <SnapShot>
               You have a solid foundation for marketing automation, but you're doing a lot of manual
               work that could be automated. Your biggest opportunity is lead qualification.
-            </Snapshot>
+            </SnapShot>
           </div>
 
           <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
             <h3 className="text-xl font-semibold mb-6 text-gray-800">With custom badge</h3>
-            <Snapshot badge="Executive Summary">
+            <SnapShot badge="Executive Summary">
               You have a solid foundation for marketing automation, but you're doing a lot of manual
               work that could be automated. Your biggest opportunity is lead qualification.
-            </Snapshot>
+            </SnapShot>
           </div>
 
           <div className="mb-0 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
             <h3 className="text-xl font-semibold mb-6 text-gray-800">With custom title</h3>
-            <Snapshot title="Key Findings" badge="Summary">
+            <SnapShot title="Key Findings" badge="Summary">
               Your team has strong lead capture fundamentals with a 42% form completion rate, but
               you're leaving qualified leads on the table.
-            </Snapshot>
+            </SnapShot>
           </div>
         </section>
 
