@@ -1,6 +1,5 @@
 import { cn } from '@aery/ui/lib/utils';
 import type { ComponentPropsWithoutRef, MouseEventHandler } from 'react';
-import * as React from 'react';
 import { forwardRef } from 'react';
 
 type ChoiceOption = {
@@ -49,27 +48,8 @@ export const MultipleChoiceOptions = forwardRef<HTMLDivElement, Props>(
         onOptionClick(option);
       };
 
-    // Determine layout based on option text length
-    // Default to 4x1 stacked layout, only use 2x2 grid if all options are short enough
-    const shouldUseGridLayout = React.useMemo(() => {
-      if (options.length !== 4) return false;
-
-      // Consider options "short" if they're 25 characters or less
-      const ShortThreshold = 25;
-      return options.every(option => option.label.length <= ShortThreshold);
-    }, [options]);
-
     return (
-      <div
-        ref={ref}
-        className={cn(
-          shouldUseGridLayout
-            ? 'grid w-full [grid-template-columns:repeat(2,1fr)] gap-2.5'
-            : 'flex w-full flex-col gap-2.5',
-          className
-        )}
-        {...rest}
-      >
+      <div ref={ref} className={cn('flex w-full flex-col gap-2.5', className)} {...rest}>
         {options.map(option => {
           const displayLetter = option.letter.toUpperCase();
           const isSelected = selectedOptionIds

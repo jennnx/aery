@@ -144,11 +144,11 @@ export default function AllBlocksPage() {
             </div>
 
             <div className="mb-12 p-8 bg-blue-50 rounded-xl border-2 border-blue-200">
-              <h4 className="text-lg font-medium mb-4 text-gray-700">Ring - Intermediate band</h4>
+              <h4 className="text-lg font-medium mb-4 text-gray-700">Ring - Medium band</h4>
               <Score
                 value={72}
                 label="Infrastructure"
-                band="Intermediate"
+                band="Medium"
                 hint="Ready to scale"
                 variant="ring"
               />
@@ -181,11 +181,11 @@ export default function AllBlocksPage() {
             </div>
 
             <div className="mb-12 p-8 bg-green-50 rounded-xl border-2 border-green-200">
-              <h4 className="text-lg font-medium mb-4 text-gray-700">Bar - Intermediate band</h4>
+              <h4 className="text-lg font-medium mb-4 text-gray-700">Bar - Medium band</h4>
               <Score
                 value={68}
                 label="Team Capability"
-                band="Intermediate"
+                band="Medium"
                 hint="Growing expertise"
                 variant="bar"
               />
@@ -220,13 +220,11 @@ export default function AllBlocksPage() {
             </div>
 
             <div className="mb-12 p-8 bg-purple-50 rounded-xl border-2 border-purple-200">
-              <h4 className="text-lg font-medium mb-4 text-gray-700">
-                Tile - Intermediate band (B)
-              </h4>
+              <h4 className="text-lg font-medium mb-4 text-gray-700">Tile - Medium band (B)</h4>
               <Score
                 value={75}
                 label="Process Quality"
-                band="Intermediate"
+                band="Medium"
                 hint="Good performance"
                 variant="tile"
               />
@@ -264,7 +262,7 @@ export default function AllBlocksPage() {
               <Score
                 value={72}
                 label="Infrastructure"
-                band="Intermediate"
+                band="Medium"
                 hint="Ready to scale"
                 variant="ring"
               />

@@ -94,7 +94,7 @@ A practical, 1–2-page playbook for writing quiz questions that maximize comple
 
 1. **Image pick:** “Which outcome are you chasing right now?”
 2. **Yes/No:** “Do you have a current plan?”
-3. **Branching splitter:** “What best describes you?” (e.g., Beginner / Intermediate / Advanced)
+3. **Branching splitter:** "What best describes you?" (e.g., Beginner / Medium / Advanced)
 4. **MCQ:** Context-specific preference
 5. **Multi-select:** “Top 2–3 challenges (select all that apply)”
 6. **Rating (1–5):** Confidence or frequency

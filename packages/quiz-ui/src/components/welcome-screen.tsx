@@ -66,7 +66,7 @@ export function WelcomeScreen({
   );
 
   const content = (
-    <div className="flex h-full flex-1 flex-col items-center justify-center gap-8 px-6 py-10 text-center">
+    <div className="flex min-h-full flex-1 flex-col items-center justify-center gap-8 px-6 py-10 text-center">
       {renderLogo()}
       <div className="mx-auto space-y-12">
         <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">{config.title}</h1>
@@ -74,7 +74,7 @@ export function WelcomeScreen({
           <img
             src={imageUrl}
             alt="Welcome illustration"
-            className="h-full w-full max-h-[65%] rounded-lg object-cover my-4"
+            className="my-4 max-h-[65vh] w-full rounded-lg object-cover"
             loading="lazy"
           />
         ) : null}
@@ -92,6 +92,8 @@ export function WelcomeScreen({
         <BusinessLogoHeader logoUrl={businessLogoUrl} placement={businessLogoPlacement} />
         <QuizSurface
           {...surfaceRest}
+          // Ensure the surface fills remaining space beneath the header without forcing h-full
+          heightClassName={surfaceRest.heightClassName ?? 'min-h-0 flex-1'}
           scrollContent={scrollContent ?? false}
           contentClassName={contentClassName}
           content={content}

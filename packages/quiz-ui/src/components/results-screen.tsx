@@ -51,7 +51,7 @@ export function ResultsScreen({
         </div>
 
         {displayAeryLogo ? (
-          <div className="flex justify-center border-t border-foreground/10 px-4 pb-6 pt-4 sm:px-8">
+          <div className="flex flex-shrink-0 justify-center border-t border-foreground/10 px-4 pb-6 pt-4 sm:px-8">
             <a
               href="https://tryaery.com"
               target="_blank"

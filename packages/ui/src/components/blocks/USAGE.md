@@ -21,7 +21,7 @@ This guide focuses on how to compose blocks to produce clear, modern report page
 Key finding summary here
 </Snapshot>
 <ScoreGroup title="Multi-Axis Assessment">
-  <Score value={72} label="Quality" band="Intermediate" hint="On track" />
+  <Score value={72} label="Quality" band="Medium" hint="On track" />
   <Score value={85} label="Readiness" band="High" hint="Great fit" />
 </ScoreGroup>
 <Highlight variant="success" title="Quick Win Opportunity" badge="High Impact">

@@ -157,6 +157,14 @@ export function QuizRenderer({
   const { contentClassName: surfaceContentClassNameProp, ...surfaceRest } = surfaceProps ?? {};
   const mergedSurfaceContentClassName = cn(surfaceContentClassNameProp, surfaceContentClassName);
 
+  // When rendering a separate business header above the surface, avoid fixing the surface to h-full.
+  // Default the surface height to flex-1 with min-h-0 so the header + surface do not overflow the page.
+  const headerShown = Boolean(!businessLogoInContent && businessLogoUrl);
+  const resolvedSurfaceProps = {
+    ...surfaceRest,
+    heightClassName: surfaceRest.heightClassName ?? (headerShown ? 'min-h-0 flex-1' : undefined),
+  } as typeof surfaceRest & { heightClassName?: string };
+
   return (
     <QuizThemeProvider theme={theme} className="h-full w-full">
       <div className="flex h-full w-full flex-col">
@@ -164,7 +172,7 @@ export function QuizRenderer({
           <BusinessLogoHeader logoUrl={businessLogoUrl} placement={businessLogoPlacement} />
         ) : null}
         <QuizSurface
-          {...surfaceRest}
+          {...resolvedSurfaceProps}
           showAeryWatermark={displayAeryLogo}
           contentClassName={mergedSurfaceContentClassName}
           content={surfaceContent}

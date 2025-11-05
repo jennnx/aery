@@ -6,7 +6,7 @@ export const name = 'score' as const;
 export const ScoreProps = z.object({
   label: z.string(),
   value: z.coerce.number(),
-  band: z.enum(['Low', 'Intermediate', 'High']),
+  band: z.enum(['Low', 'Medium', 'High']),
   hint: z.string().optional(),
   variant: z.enum(['ring', 'bar', 'tile']).default('ring'),
 });
@@ -152,11 +152,11 @@ export const ScoreModule = {
     name,
     oneLiner: 'Scored assessment display',
     description:
-      'The Score block displays a single 0-100 numeric assessment with a visual representation and quality band. Use within ScoreGroup if there are more than 1 criteria to grade against. If using alone, render standalone. Three variants offer different visual styles: ring (circular progress), bar (horizontal bar chart), tile (letter grade card). Band determines color: Low (red/destructive), Intermediate (blended primary), High (primary).',
-    api: 'label (required): Metric name. value (required): Score from 0-100 (auto-clamped). band (required): Quality tier—"Low", "Intermediate", or "High". hint (optional): Explanatory text, defaults to percentage for bar variant. variant (optional): "ring" (default, circular), "bar" (horizontal progress), or "tile" (letter grade). Does NOT accept children.',
+      'The Score block displays a single 0-100 numeric assessment with a visual representation and quality band. Use within ScoreGroup if there are more than 1 criteria to grade against. If using alone, render standalone. Three variants offer different visual styles: ring (circular progress), bar (horizontal bar chart), tile (letter grade card). Band determines color: Low (red/destructive), Medium (blended primary), High (primary).',
+    api: 'label (required): Metric name. value (required): Score from 0-100 (auto-clamped). band (required): Quality tier—"Low", "Medium", or "High". hint (optional): Explanatory text, defaults to percentage for bar variant. variant (optional): "ring" (default, circular), "bar" (horizontal progress), or "tile" (letter grade). Does NOT accept children.',
     visual:
       'All variants render in rounded card with light background and ring. RING: Circular conic-gradient progress (h-16 w-16) with centered value, label and band chip to the right, optional hint below. BAR: Label and band chip on top, horizontal progress bar (h-2.5) with percentage fill, hint/percentage below. TILE: Letter grade badge on left (12x12, A+ to D based on score), label and band chip on right, optional hint below. Band chip is small rounded pill (11px text) with 10% primary background.',
     example:
-      '<Score label="Content Quality" value={72} band="Intermediate" hint="Strong foundation with room for optimization" variant="ring" />',
+      '<Score label="Content Quality" value={72} band="Medium" hint="Strong foundation with room for optimization" variant="ring" />',
   },
 } satisfies BlockModule<typeof ScoreProps>;

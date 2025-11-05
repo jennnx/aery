@@ -349,7 +349,7 @@ function InProgressSurface({
       }
       completionCta={showCompletionCta ? { onClick: showResult } : undefined}
       surfaceProps={{
-        className: embedded ? 'w-full' : 'h-full w-full',
+        className: embedded ? 'w-full' : 'w-full',
         heightClassName: embedded ? 'h-auto' : undefined,
         scrollContent: embedded ? false : undefined,
       }}
@@ -582,7 +582,7 @@ export default function RuntimeQuiz() {
             });
           }}
           surfaceProps={{
-            className: isEmbedded ? 'w-full' : 'h-full w-full',
+            className: isEmbedded ? 'w-full' : 'w-full',
             heightClassName: isEmbedded ? 'h-auto' : undefined,
             scrollContent: isEmbedded ? false : undefined,
           }}

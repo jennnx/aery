@@ -49,15 +49,18 @@ const QuizSurface = React.forwardRef<HTMLDivElement, QuizSurfaceProps>(
             </Conversation>
           ) : (
             <div
-              className={cn('flex flex-1 flex-col px-4 py-6 sm:px-8 sm:py-10', contentClassName)}
+              className={cn(
+                'flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-6 sm:px-8 sm:py-10',
+                contentClassName
+              )}
             >
               {content}
             </div>
           )
         ) : null}
-        {children ? <div className="px-4 py-4 sm:px-6">{children}</div> : null}
+        {children ? <div className="flex-shrink-0 px-4 py-4 sm:px-6">{children}</div> : null}
         {showAeryWatermark ? (
-          <div className="flex justify-center border-t border-white/20 px-4 pb-6 sm:px-8">
+          <div className="flex flex-shrink-0 justify-center border-t border-white/20 px-4 pb-6 pt-4 sm:px-8">
             <a
               href="https://tryaery.com"
               target="_blank"

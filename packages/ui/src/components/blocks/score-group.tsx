@@ -37,6 +37,6 @@ export const ScoreGroupModule = {
     visual:
       'Rounded card (rounded-lg) with light background and border. Optional title at top (base semibold, mb-4). Responsive grid inside: 1 column on mobile, 2 columns on sm+. Gap of gap-3 between Score items. Padding p-5, margins my-6.',
     example:
-      '<ScoreGroup title="Marketing Performance Assessment">\n\n<Score label="Content Quality" value={72} band="Intermediate" variant="ring" />\n<Score label="SEO Readiness" value={85} band="High" variant="ring" />\n<Score label="Conversion Optimization" value={58} band="Low" variant="ring" />\n<Score label="Analytics Setup" value={91} band="High" variant="ring" />\n\n</ScoreGroup>',
+      '<ScoreGroup title="Marketing Performance Assessment">\n\n<Score label="Content Quality" value={72} band="Medium" variant="ring" />\n<Score label="SEO Readiness" value={85} band="High" variant="ring" />\n<Score label="Conversion Optimization" value={58} band="Low" variant="ring" />\n<Score label="Analytics Setup" value={91} band="High" variant="ring" />\n\n</ScoreGroup>',
   },
 } satisfies BlockModule<typeof ScoreGroupProps>;
