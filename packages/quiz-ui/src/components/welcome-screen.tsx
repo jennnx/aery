@@ -15,6 +15,7 @@ export interface WelcomeScreenProps {
   onStart?: () => void;
   preview?: boolean;
   displayAeryLogo?: boolean;
+  embedded?: boolean;
 }
 
 export function WelcomeScreen({
@@ -27,6 +28,7 @@ export function WelcomeScreen({
   onStart,
   preview = false,
   displayAeryLogo = false,
+  embedded = false,
 }: WelcomeScreenProps) {
   const interactive = Boolean(onStart) && !preview;
   const handleClick = React.useCallback(() => {
@@ -37,7 +39,13 @@ export function WelcomeScreen({
 
   return (
     <QuizThemeProvider theme={theme} className="h-full w-full">
-      <div className="flex h-full min-h-screen w-full flex-col overflow-y-auto bg-background">
+      <div
+        className={
+          embedded
+            ? 'flex w-full flex-col bg-background'
+            : 'flex h-full min-h-screen w-full flex-col overflow-y-auto bg-background'
+        }
+      >
         {businessLogoUrl && (
           <div
             className="w-full px-2 py-4 sm:px-8 sm:py-8 xl:px-32"

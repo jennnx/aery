@@ -312,6 +312,7 @@ export default function RuntimeQuiz() {
         }
       >
         <WelcomeScreen
+          embedded={isEmbedded}
           config={welcomeConfig}
           theme={payload.C.theme}
           businessLogoUrl={businessLogoUrl ?? undefined}

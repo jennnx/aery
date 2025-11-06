@@ -65,6 +65,7 @@ function AnswerInput(props: {
         value={props.value}
         onChange={props.onChange}
         type={props.type}
+        inputMode={props.type === 'number' ? 'numeric' : undefined}
         min={props.min}
         max={props.max}
         step={props.step as unknown as number | string | undefined}
@@ -73,7 +74,7 @@ function AnswerInput(props: {
         onKeyDown={props.onKeyDown}
         aria-describedby={props.describedById}
         condensed={true}
-        className="h-7 border-none bg-transparent px-1.5 py-0.5 text-[calc(0.85rem_*_var(--quiz-font-scale,1))] shadow-none placeholder:[font-size:calc(0.83rem_*_var(--quiz-font-scale,1))] focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="h-9 sm:h-7 border-none bg-transparent px-2 sm:px-1.5 py-0.5 text-[16px] sm:text-[calc(0.85rem_*_var(--quiz-font-scale,1))] shadow-none placeholder:text-[16px] sm:placeholder:[font-size:calc(0.83rem_*_var(--quiz-font-scale,1))] focus-visible:ring-0 focus-visible:ring-offset-0"
       />
     </div>
   );

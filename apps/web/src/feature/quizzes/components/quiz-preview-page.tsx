@@ -145,6 +145,7 @@ export default function QuizPreviewPage() {
         <div className="h-full w-full relative">
           {welcome.enabled && phase === 'welcome' ? (
             <WelcomeScreen
+              embedded={false}
               config={welcome}
               theme={theme}
               businessLogoUrl={businessLogoImageUrl ?? undefined}
