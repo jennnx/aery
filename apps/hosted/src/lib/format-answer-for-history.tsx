@@ -23,7 +23,22 @@ export function formatAnswerForHistory(question: QuestionRelease, answer: Answer
     return (
       <div className="space-y-1">
         {answer.map((entry, idx) => {
-          if (entry.source === 'custom') {
+          // Normalize option id: if entry is a string, use that string; otherwise use entry.optionId
+          const normalizedOptionId =
+            typeof entry === 'string'
+              ? entry
+              : typeof entry === 'object' && entry && 'optionId' in entry
+                ? entry.optionId
+                : undefined;
+
+          // Check if this is a custom entry
+          if (
+            typeof entry === 'object' &&
+            entry !== null &&
+            'source' in entry &&
+            entry.source === 'custom' &&
+            'text' in entry
+          ) {
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: custom entries don't have stable IDs
               <div key={`custom-${idx}`} className="flex items-center gap-2">
@@ -32,11 +47,15 @@ export function formatAnswerForHistory(question: QuestionRelease, answer: Answer
               </div>
             );
           }
-          const opt = question.options.find(
-            (o: { id: string; label: string }) => o.id === entry.optionId
-          );
+
+          const opt = normalizedOptionId
+            ? question.options.find(
+                (o: { id: string; label: string }) => o.id === normalizedOptionId
+              )
+            : undefined;
+          const key = normalizedOptionId ?? `custom-${idx}`;
           return (
-            <div key={entry.optionId} className="flex items-center gap-2">
+            <div key={key} className="flex items-center gap-2">
               <span className="bg-[var(--chat-accent-foreground)] h-1.5 w-1.5 rounded-full" />
               <span>{opt ? opt.label : 'Selected option'}</span>
             </div>

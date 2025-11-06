@@ -5,7 +5,7 @@ export function formatAnswerForHistory(
   answer: Answer | null
 ) {
   if (answer === null) {
-    return <span className="text-[var(--chat-accent-foreground)]/80 italic">Skipped</span>;
+    return <span className="text-[var(--chat-accent-foreground)/80] italic">Skipped</span>;
   }
 
   if (question.type === 'single') {
@@ -37,7 +37,7 @@ export function formatAnswerForHistory(
       return <span className="text-[var(--chat-accent-foreground)]">{String(answer ?? '')}</span>;
     if (answer.length === 0)
       return (
-        <span className="text-[var(--chat-accent-foreground)]/80 italic">Nothing selected</span>
+        <span className="text-[var(--chat-accent-foreground)/80] italic">Nothing selected</span>
       );
     return (
       <div className="space-y-1">
@@ -45,7 +45,7 @@ export function formatAnswerForHistory(
           if (entry.source === 'custom') {
             return (
               <div key={`${question.id}-custom-${idx}`} className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--chat-accent-foreground)]/80" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--chat-accent-foreground)/80]" />
                 <span className="text-[var(--chat-accent-foreground)]">{entry.text}</span>
               </div>
             );
@@ -53,7 +53,7 @@ export function formatAnswerForHistory(
           const opt = question.options.find(o => o.id === entry.optionId);
           return (
             <div key={entry.optionId} className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--chat-accent-foreground)]/80" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--chat-accent-foreground)/80]" />
               <span className="text-[var(--chat-accent-foreground)]">
                 {opt ? opt.label : 'Selected option'}
               </span>

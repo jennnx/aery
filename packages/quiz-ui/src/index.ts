@@ -3,8 +3,6 @@ export * from './components/question-composer';
 export * from './components/question-images';
 export * from './components/quiz-aery-badge-compact';
 export * from './components/quiz-layout';
-export * from './components/quiz-renderer';
-export * from './components/quiz-surface';
 export * from './components/quiz-theme-provider';
 export * from './components/results-screen';
 export * from './components/welcome-screen';

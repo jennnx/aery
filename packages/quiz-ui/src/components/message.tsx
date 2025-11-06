@@ -72,7 +72,7 @@ export const AssistantMessage: React.FC<CommonMessageProps & { avatarLayoutId?: 
       <MessageContent
         className={cn(
           'w-full text-[0.95rem] leading-relaxed',
-          '[&_div]:font-medium [&_p]:font-medium [&_span]:font-medium [&>*]:font-medium',
+          '[&_div]:font-normal [&_p]:font-normal [&_span]:font-normal [&>*]:font-normal',
           'rounded-none',
           messageContentClassName
         )}

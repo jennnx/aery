@@ -60,7 +60,7 @@ export function QuizPreviewContent({
   onShowComplete,
 }: QuizPreviewContentProps) {
   return (
-    <Quiz theme={theme} className="h-full w-full">
+    <Quiz theme={theme} contentClassName="h-full w-full">
       {showProgress && (
         <div className="sticky top-0 z-20 sm:hidden">
           <QuizProgress current={currentIndex + 1} total={questions.length} />
