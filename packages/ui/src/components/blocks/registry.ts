@@ -1,12 +1,10 @@
 import React, { type PropsWithChildren } from 'react';
 import type { z } from 'zod';
-import { ColumnsModule } from './columns';
 import { CtaModule } from './cta';
-import { DetailsModule } from './details';
 import { FigureModule } from './figure';
 import { HighlightModule } from './highlight';
 import { KpiModule } from './kpi-card';
-import { MetricsModule } from './metrics';
+import { KpiGroupModule } from './kpi-group';
 import { PreambleModule } from './preamble';
 import { ProductPickModule } from './product-pick';
 import { ProsConsModule } from './proscons';
@@ -68,12 +66,10 @@ export const registry = {
   [FigureModule.name]: FigureModule,
   [ProsConsModule.name]: ProsConsModule,
   [ProductPickModule.name]: ProductPickModule,
-  [MetricsModule.name]: MetricsModule,
+  [KpiGroupModule.name]: KpiGroupModule,
   [ResourceModule.name]: ResourceModule,
   [ScoreModule.name]: ScoreModule,
   [ScoreGroupModule.name]: ScoreGroupModule,
-  [ColumnsModule.name]: ColumnsModule,
-  [DetailsModule.name]: DetailsModule,
   [KpiModule.name]: KpiModule,
 } as const;
 
@@ -132,9 +128,9 @@ export function renderBlock(
       const props = ProductPickModule.PropSchema.parse(rawProps);
       return React.createElement(ProductPickModule.Component, props, children);
     }
-    case MetricsModule.name: {
-      const props = MetricsModule.PropSchema.parse(rawProps);
-      return React.createElement(MetricsModule.Component, props, children);
+    case KpiGroupModule.name: {
+      const props = KpiGroupModule.PropSchema.parse(rawProps);
+      return React.createElement(KpiGroupModule.Component, props, children);
     }
     case ResourceModule.name: {
       const props = ResourceModule.PropSchema.parse(rawProps);
@@ -147,14 +143,6 @@ export function renderBlock(
     case ScoreGroupModule.name: {
       const props = ScoreGroupModule.PropSchema.parse(rawProps);
       return React.createElement(ScoreGroupModule.Component, props, children);
-    }
-    case ColumnsModule.name: {
-      const props = ColumnsModule.PropSchema.parse(rawProps);
-      return React.createElement(ColumnsModule.Component, props, children);
-    }
-    case DetailsModule.name: {
-      const props = DetailsModule.PropSchema.parse(rawProps);
-      return React.createElement(DetailsModule.Component, props, children);
     }
     case KpiModule.name: {
       const props = KpiModule.PropSchema.parse(rawProps);

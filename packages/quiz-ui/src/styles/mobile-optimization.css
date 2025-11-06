@@ -21,3 +21,15 @@
     --quiz-font-scale: max(0.85, var(--quiz-font-scale, 1));
   }
 }
+
+/* Hide scrollbar */
+.scrollbar-hide,
+.scrollbar-hide > div {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.scrollbar-hide::-webkit-scrollbar,
+.scrollbar-hide > div::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Edge */
+}

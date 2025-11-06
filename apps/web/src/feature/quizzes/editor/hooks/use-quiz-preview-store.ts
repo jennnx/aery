@@ -4,7 +4,7 @@ import type { Answer, QuizReleasePayload } from '@aery/types';
 import type { ReactAction, ReactMutation } from 'convex/react';
 import { create } from 'zustand';
 
-export type PreviewPhase = 'welcome' | 'inProgress' | 'splash' | 'complete';
+export type PreviewPhase = 'welcome' | 'inProgress' | 'complete';
 
 type QuizPreviewState = {
   payload: QuizReleasePayload | null;
@@ -28,7 +28,6 @@ type QuizPreviewActions = {
   start: () => void;
   setAnswer: (index: number, answer: Answer | null) => void;
   next: () => void;
-  showSplash: () => void;
   showComplete: () => void;
   generateAndRecordResult: (params: {
     quizId: Id<'quizzes'>;
@@ -89,10 +88,6 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
     if (state.phase === 'inProgress') {
       set({ currentIndex: state.currentIndex + 1 });
     }
-  },
-
-  showSplash: () => {
-    set({ phase: 'splash' });
   },
 
   showComplete: () => {

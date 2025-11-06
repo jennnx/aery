@@ -9,4 +9,6 @@ export * from './components/quiz-theme-provider';
 export * from './components/results-screen';
 export * from './components/welcome-screen';
 export * from './lib/supported-fonts';
+export * from './lib/use-is-mobile';
+export * from './lib/use-spacer-height';
 export * from './models/question-render-model';

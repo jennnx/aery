@@ -165,7 +165,7 @@ async function convertMarkdownToMDX(params: {
         providerOptions: {
           openrouter: {
             reasoning: {
-              effort: 'low',
+              effort: 'medium',
               enabled: true,
             },
           } satisfies OpenRouterProviderOptions,
@@ -323,7 +323,7 @@ Generate TWO things:
     providerOptions: {
       openrouter: {
         reasoning: {
-          effort: 'high',
+          effort: 'medium',
           enabled: true,
         },
       } satisfies OpenRouterProviderOptions,
@@ -332,14 +332,43 @@ Generate TWO things:
 
   const plainMarkdown = (object.result ?? '').trim();
 
-  // Tier 2: Convert Markdown to MDX
-  const mdxContent = await convertMarkdownToMDX({
-    markdown: plainMarkdown,
-    customInstructions: context.customInstructions,
-  });
+  // Tier 2: Convert Markdown to MDX with retry on compilation failure
+  let mdxContent: string | null = null;
+  let code: string | null = null;
+  let lastCompileError: Error | null = null;
+  const maxRetries = 3;
 
-  // Compile MDX to executable code for client-side rendering
-  const code = String(await compile(mdxContent, { outputFormat: 'function-body' }));
+  for (let attempt = 1; attempt <= maxRetries; attempt += 1) {
+    try {
+      mdxContent = await convertMarkdownToMDX({
+        markdown: plainMarkdown,
+        customInstructions: context.customInstructions,
+      });
+
+      // Compile MDX to executable code for client-side rendering
+      code = String(await compile(mdxContent, { outputFormat: 'function-body' }));
+
+      // If compilation succeeded, break out of retry loop
+      break;
+    } catch (error) {
+      lastCompileError = error instanceof Error ? error : new Error(String(error));
+      if (attempt < maxRetries) {
+        // Wait briefly before retry
+        await new Promise(resolve => setTimeout(resolve, attempt * 500));
+      } else {
+        // If all retries failed, throw with helpful error message
+        throw new Error(
+          `Failed to compile MDX after ${maxRetries} attempts. The generated MDX contains invalid syntax (likely a component or prop name starting with a number). ${lastCompileError?.message ?? 'Unknown error'}`
+        );
+      }
+    }
+  }
+
+  if (!mdxContent || !code) {
+    throw new Error(
+      `Failed to generate MDX content after ${maxRetries} attempts. ${lastCompileError?.message ?? 'Unknown error'}`
+    );
+  }
 
   return {
     content: mdxContent,

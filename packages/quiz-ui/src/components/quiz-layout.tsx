@@ -1,8 +1,13 @@
 import type { QuizTheme } from '@aery/types';
-import { Conversation, ConversationContent } from '@aery/ui/components/ai-elements/conversation';
+import {
+  Conversation,
+  ConversationContent,
+  type ConversationProps,
+} from '@aery/ui/components/ai-elements/conversation';
 import { cn } from '@aery/ui/lib/utils';
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { AERY_LOGO_SRC } from '../assets/aery-logo';
+import { useSpacerHeight } from '../lib/use-spacer-height';
 import { QuizThemeProvider } from './quiz-theme-provider';
 
 // ============================================
@@ -130,10 +135,28 @@ export interface QuizMessagesProps {
  * ```
  */
 export function QuizMessages({ children, className }: QuizMessagesProps) {
+  const contextRef: ConversationProps['contextRef'] = useRef(null);
+
+  const spacerHeight = useSpacerHeight(
+    contextRef.current?.scrollRef,
+    contextRef.current?.contentRef,
+    [children]
+  );
+
   return (
-    <Conversation className={cn('min-h-0 flex-1', className)}>
-      <ConversationContent className="flex flex-col gap-4 px-0 sm:gap-6">
+    <Conversation
+      contextRef={contextRef}
+      className={cn('min-h-0 flex-1 scrollbar-hide', className)}
+      style={
+        {
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+        } as React.CSSProperties
+      }
+    >
+      <ConversationContent className="flex flex-col gap-4 px-0 pt-2 sm:gap-6 sm:pt-0">
         {children}
+        {spacerHeight > 0 && <div style={{ height: spacerHeight }} aria-hidden="true" />}
       </ConversationContent>
     </Conversation>
   );

@@ -1,10 +1,8 @@
-import { Columns } from '@aery/ui/components/blocks/columns';
 import { Cta } from '@aery/ui/components/blocks/cta';
-import { Details } from '@aery/ui/components/blocks/details';
 import { Figure } from '@aery/ui/components/blocks/figure';
 import { Highlight } from '@aery/ui/components/blocks/highlight';
 import { Kpi } from '@aery/ui/components/blocks/kpi-card';
-import { Metrics } from '@aery/ui/components/blocks/metrics';
+import { KpiGroup } from '@aery/ui/components/blocks/kpi-group';
 import { Preamble } from '@aery/ui/components/blocks/preamble';
 import { ProductPick } from '@aery/ui/components/blocks/product-pick';
 import { ProsCons } from '@aery/ui/components/blocks/proscons';
@@ -452,88 +450,17 @@ export default function AllBlocksPage() {
           </div>
         </section>
 
-        {/* Details */}
+        {/* KpiGroup */}
         <section className="mb-24 pb-16 border-b-2">
-          <h2 className="text-3xl font-bold mb-10 pb-4 border-b-4 border-black">Details</h2>
-
-          <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
-            <h3 className="text-xl font-semibold mb-6 text-gray-800">Closed by default</h3>
-            <Details title="How is this score calculated?" open={false}>
-              <p>
-                The score is calculated based on multiple factors including response time,
-                completion rate, data quality, and team engagement metrics. Each factor is weighted
-                according to industry best practices.
-              </p>
-            </Details>
-          </div>
-
-          <div className="mb-0 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
-            <h3 className="text-xl font-semibold mb-6 text-gray-800">
-              Open by default with description
-            </h3>
-            <Details
-              title="Technical Requirements"
-              description="System prerequisites and dependencies"
-              open={true}
-            >
-              <ul>
-                <li>Modern web browser (Chrome, Firefox, Safari, or Edge)</li>
-                <li>JavaScript enabled</li>
-                <li>Minimum screen resolution: 1024x768</li>
-                <li>Stable internet connection recommended</li>
-              </ul>
-            </Details>
-          </div>
-        </section>
-
-        {/* Columns */}
-        <section className="mb-24 pb-16 border-b-2">
-          <h2 className="text-3xl font-bold mb-10 pb-4 border-b-4 border-black">Columns</h2>
-
-          <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
-            <h3 className="text-xl font-semibold mb-6 text-gray-800">Layout: two columns</h3>
-            <Columns layout="two" title="Feature Comparison">
-              <div className="rounded-lg border p-4">
-                <h4 className="font-semibold mb-2">Column 1</h4>
-                <p>Content for the first column</p>
-              </div>
-              <div className="rounded-lg border p-4">
-                <h4 className="font-semibold mb-2">Column 2</h4>
-                <p>Content for the second column</p>
-              </div>
-            </Columns>
-          </div>
-
-          <div className="mb-0 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
-            <h3 className="text-xl font-semibold mb-6 text-gray-800">Layout: three columns</h3>
-            <Columns layout="three">
-              <div className="rounded-lg border p-4">
-                <h4 className="font-semibold mb-2">Column 1</h4>
-                <p>First column content</p>
-              </div>
-              <div className="rounded-lg border p-4">
-                <h4 className="font-semibold mb-2">Column 2</h4>
-                <p>Second column content</p>
-              </div>
-              <div className="rounded-lg border p-4">
-                <h4 className="font-semibold mb-2">Column 3</h4>
-                <p>Third column content</p>
-              </div>
-            </Columns>
-          </div>
-        </section>
-
-        {/* Metrics */}
-        <section className="mb-24 pb-16 border-b-2">
-          <h2 className="text-3xl font-bold mb-10 pb-4 border-b-4 border-black">Metrics</h2>
+          <h2 className="text-3xl font-bold mb-10 pb-4 border-b-4 border-black">KpiGroup</h2>
 
           <div className="mb-0 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
             <h3 className="text-xl font-semibold mb-6 text-gray-800">With KPI cards</h3>
-            <Metrics title="Key Performance Indicators">
+            <KpiGroup title="Key Performance Indicators">
               <Kpi label="Conversion Rate" value="42%" hint="Up from 35% last month" />
               <Kpi label="Total Leads" value="1,247" delta="+18%" />
               <Kpi label="Avg Response Time" value="2.3h" hint="Within SLA" />
-            </Metrics>
+            </KpiGroup>
           </div>
         </section>
 

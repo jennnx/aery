@@ -178,14 +178,18 @@ Aim for 5-8 total blocks (including required Preamble and ProductPick/SnapShot).
 When to use components:
 - **ScoreGroup/Score**: Numeric assessments or ratings mentioned in content
 - **Highlight**: Key insights, recommendations, risks (limit 2-3)
-- **Metrics/Kpi**: Statistics or performance indicators
+- **KpiGroup/Kpi**: Statistics or performance indicators
 - **ProsCons**: Tradeoffs or balanced evaluations
-- **Columns**: Comparing options side-by-side
 - **Figure**: ALWAYS convert Markdown images ![alt](url) to <Figure>
 - **Cta**: Action-oriented links ("Sign up", "Start", "Schedule", etc.) at end of sections
 - **Resources**: Informational links (especially multiple at end of report)
 
 Keep inline links and most content as standard Markdown.
+
+**CRITICAL SYNTAX RULES**:
+- Component names MUST start with a capital letter (e.g., <Preamble>, <Score>, NOT <1Component>)
+- JSX prop names MUST be valid JavaScript identifiers (start with letter, $, or _)
+- Numbered lists should remain as plain Markdown (1., 2., 3.) - DO NOT convert to JSX components
 </component_usage_guideline>
 
 ${blockHelperText}

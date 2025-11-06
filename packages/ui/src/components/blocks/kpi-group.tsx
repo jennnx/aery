@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import type { BlockModule } from './registry';
 
-export const name = 'metrics' as const;
+export const name = 'kpi-group' as const;
 
-export const MetricsProps = z.object({
+export const KpiGroupProps = z.object({
   title: z.string().optional(),
 });
 
-export type MetricsProps = z.input<typeof MetricsProps>;
+export type KpiGroupProps = z.input<typeof KpiGroupProps>;
 
-export const Metrics = ({ title, children }: React.PropsWithChildren<MetricsProps>) => {
+export const KpiGroup = ({ title, children }: React.PropsWithChildren<KpiGroupProps>) => {
   return (
     <div
       className="my-6 rounded-lg border p-5 bg-background"
@@ -23,22 +23,22 @@ export const Metrics = ({ title, children }: React.PropsWithChildren<MetricsProp
   );
 };
 
-export const MetricsModule = {
+export const KpiGroupModule = {
   name,
-  PropSchema: MetricsProps,
-  Component: Metrics,
+  PropSchema: KpiGroupProps,
+  Component: KpiGroup,
   acceptsChildren: true,
   manual: {
     name,
-    componentName: 'Metrics',
+    componentName: 'KpiGroup',
     oneLiner: 'Grid container for KPI cards',
     description:
-      'The Metrics block is a grid container for displaying multiple Kpi components. Use it to present a dashboard-style summary of key metrics in a clean, scannable layout. Typically contains 2-6 Kpi children.',
+      'The KpiGroup block is a grid container for displaying multiple Kpi components. Use it to present a dashboard-style summary of key metrics in a clean, scannable layout. Typically contains 2-6 Kpi children.',
     props: {
       title: {
         type: 'string',
         required: false,
-        description: 'Optional heading above the metrics grid',
+        description: 'Optional heading above the KPI grid',
       },
       children: {
         type: 'string',
@@ -50,7 +50,7 @@ export const MetricsModule = {
     visual:
       'Rounded card with light background and border. Optional title at top. Responsive grid: 1 column mobile, 2 columns sm, 3 columns md+. Gap-3 between items.',
     example:
-      '<Metrics title="Current Performance">\n\n<Kpi label="Monthly Visitors" value={12500} delta="+18%" />\n<Kpi label="Conversion Rate" value="3.2%" delta="-5%" />\n<Kpi label="Avg. Session" value="4m 32s" />\n\n</Metrics>',
+      '<KpiGroup title="Current Performance">\n\n<Kpi label="Monthly Visitors" value={12500} delta="+18%" />\n<Kpi label="Conversion Rate" value="3.2%" delta="-5%" />\n<Kpi label="Avg. Session" value="4m 32s" />\n\n</KpiGroup>',
     acceptsChildren: true,
   },
-} satisfies BlockModule<typeof MetricsProps>;
+} satisfies BlockModule<typeof KpiGroupProps>;

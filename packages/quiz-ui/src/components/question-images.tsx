@@ -25,15 +25,17 @@ export function QuestionImages({ images }: QuestionImagesProps) {
     if (!mediumUrl || !largeUrl) return null;
 
     return (
-      <img
-        className="h-auto max-h-[30svh] w-full rounded-xl object-contain"
-        src={mediumUrl}
-        srcSet={`${mediumUrl} 640w, ${largeUrl} 1080w`}
-        sizes="(min-width: 720px) 538px, 80vw"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
+      <div className="relative w-full" style={{ aspectRatio: '16 / 9' }}>
+        <img
+          className="absolute inset-0 h-full w-full rounded-xl object-contain"
+          src={mediumUrl}
+          srcSet={`${mediumUrl} 640w, ${largeUrl} 1080w`}
+          sizes="(min-width: 720px) 538px, 80vw"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
     );
   }
 

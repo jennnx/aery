@@ -42,7 +42,14 @@ export function ResultsScreen({
         )}
         <div className="flex flex-1 flex-col items-center px-6 py-10 sm:px-8 sm:py-12">
           {isLoading ? (
-            <QuizLoading context="generating" className="flex flex-col items-center gap-8 py-20" />
+            <div className="flex flex-col items-center gap-8 py-20">
+              <QuizLoading context="generating" className="flex flex-col items-center gap-8" />
+              <div className="flex flex-col items-center gap-2 mt-4">
+                <p className="text-foreground/60 text-xs">
+                  Most results generate within 60 seconds
+                </p>
+              </div>
+            </div>
           ) : resultCode ? (
             <div className="w-full max-w-xl lg:max-w-2xl xl:max-w-3xl prose space-y-6 pt-20 pb-8">
               <MDXContent code={resultCode} />
