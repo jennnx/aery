@@ -1,6 +1,7 @@
 export * from './components/multiple-choice-options';
 export * from './components/question-composer';
 export * from './components/question-images';
+export * from './components/quiz-aery-badge-compact';
 export * from './components/quiz-layout';
 export * from './components/quiz-renderer';
 export * from './components/quiz-surface';

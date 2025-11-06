@@ -581,11 +581,6 @@ export default function RuntimeQuiz() {
               startSession,
             });
           }}
-          surfaceProps={{
-            className: isEmbedded ? 'w-full' : 'w-full',
-            heightClassName: isEmbedded ? 'h-auto' : undefined,
-            scrollContent: isEmbedded ? false : undefined,
-          }}
           displayAeryLogo={payload.C.displayAeryLogo !== false}
         />
       </div>

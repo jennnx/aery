@@ -500,7 +500,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.15, ease: 'easeOut' }}
-          className="min-h-0 flex-shrink-0 rounded-[calc(var(--radius-lg))] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_98%,white_2%)] p-3 shadow-sm"
+          className="pb-4 min-h-0 flex-shrink-0 rounded-none border-0 bg-transparent p-0 shadow-none sm:rounded-[calc(var(--radius-lg))] sm:border sm:border-[var(--border)] sm:bg-[color-mix(in_oklab,var(--background)_98%,white_2%)] sm:p-3 sm:shadow-sm"
           style={{
             rowGap: 'calc(0.75rem * var(--quiz-space-scale, 1))',
           }}

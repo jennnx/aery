@@ -18,7 +18,7 @@ type Props = Omit<ComponentPropsWithoutRef<'div'>, 'onClick'> & {
 };
 
 const optionBaseClass = cn(
-  'group relative flex w-full items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--border)] px-3 py-1.5 text-left text-sm text-foreground/85 backdrop-blur-sm transition-colors duration-150',
+  'group relative flex w-full items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--border)] px-3 py-1 text-left text-sm text-foreground/85 backdrop-blur-sm transition-colors duration-150',
   // Minimal surface and hover using theme variables
   'bg-[color-mix(in_oklab,var(--background)_98%,black_2%)] shadow-[0_1px_0_rgba(15,23,42,0.04)]',
   'hover:border-[color-mix(in_oklab,var(--chat-accent)_36%,var(--border)_64%)] hover:bg-[color-mix(in_oklab,var(--chat-accent)_6%,var(--background)_94%)] hover:text-foreground',
@@ -64,7 +64,7 @@ export const MultipleChoiceOptions = forwardRef<HTMLDivElement, Props>(
               data-selected={isSelected}
               className={cn(
                 optionBaseClass,
-                'sm:px-3.5 sm:py-2',
+                'sm:px-3.5 sm:py-1.5',
                 isSelected &&
                   'text-foreground border-[var(--chat-accent)] bg-[color-mix(in_oklab,var(--chat-accent)_10%,var(--background)_90%)]'
               )}

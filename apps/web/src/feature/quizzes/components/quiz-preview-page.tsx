@@ -1,6 +1,17 @@
 import { api } from '@aery/backend/_generated/api';
+import { BusinessLogoHeader } from '@aery/quiz-ui/components/business-logo-header';
+import { AssistantMessage, UserMessage } from '@aery/quiz-ui/components/message';
+import { QuestionComposer } from '@aery/quiz-ui/components/question-composer';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
-import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
+import {
+  Quiz,
+  QuizAeryBadge,
+  QuizContent,
+  QuizFooter,
+  QuizHeader,
+  QuizMessages,
+  QuizProgress,
+} from '@aery/quiz-ui/components/quiz-layout';
 import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
@@ -38,7 +49,13 @@ import { useStorageUrl } from '@/hooks/use-storage-url';
 import { formatValidationError } from '@/lib/format-validation-error';
 import { getWelcomeImageSources } from '@/lib/quiz-welcome-utils';
 
-function buildQuestionHistoryEntry(question: QuestionDraft): QuizChatMessage {
+type QuizMessage = {
+  id: string;
+  role: 'assistant' | 'user';
+  content: React.ReactNode;
+};
+
+function buildQuestionHistoryEntry(question: QuestionDraft): QuizMessage {
   return {
     id: `assistant-${question.id}`,
     role: 'assistant',
@@ -293,7 +310,7 @@ export default function QuizPreviewPage() {
 
   // Compute history inline instead of storing it
   const history = useMemo(() => {
-    const items: Array<QuizChatMessage> = [];
+    const items: Array<QuizMessage> = [];
     for (let i = 0; i < currentIndex; i += 1) {
       const answeredQuestion = questions[i];
       if (!answeredQuestion) continue;
@@ -437,42 +454,18 @@ export default function QuizPreviewPage() {
     showComplete();
   }, [showComplete]);
 
-  const rendererMessages = useMemo<Array<QuizChatMessage>>(() => {
+  const rendererMessages = useMemo(() => {
     const isWelcome = phase === 'welcome';
     if (isWelcome) return [];
     const currentQ = question;
     return [...history, ...(currentQ ? [buildQuestionHistoryEntry(currentQ)] : [])];
   }, [phase, history, question]);
 
-  // Calculate completion state (needed for footerSlot)
+  // Calculate completion state
   const allQuestionsAnswered = answers.every(answer => answer !== undefined);
   const hasCompletedAllQuestions = currentIndex >= questions.length;
   const showCompletionCta =
     phase === 'inProgress' && hasCompletedAllQuestions && allQuestionsAnswered && payload;
-
-  // Footer slot with usage alert and conditional CTA (defined before early returns per React rules)
-  const footerSlot = useMemo(() => {
-    if (!showCompletionCta || !previewUsageStatus) return null;
-
-    return (
-      <div className="flex-none space-y-3 px-1 py-2 sm:px-2">
-        <Alert>
-          <Info className="h-4 w-4" />
-          <AlertDescription>{previewUsageStatus.message}</AlertDescription>
-        </Alert>
-        {previewUsageStatus.canGenerate && (
-          <button
-            type="button"
-            onClick={handleShowComplete}
-            className="flex w-full items-center justify-between rounded-[var(--chat-radius-message)] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_98%,white_2%)] px-4 py-3 text-[calc(0.95rem_*_var(--quiz-font-scale,1))] font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--primary)_14%,var(--background)_86%)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
-          >
-            <span>See results</span>
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </button>
-        )}
-      </div>
-    );
-  }, [showCompletionCta, previewUsageStatus, handleShowComplete]);
 
   if (!payload) {
     return (
@@ -545,10 +538,6 @@ export default function QuizPreviewPage() {
     );
   }
 
-  const surfaceProps = {
-    className: 'h-full w-full',
-  } as const;
-
   const composer =
     phase === 'inProgress' && model && !showCompletionCta
       ? {
@@ -605,7 +594,6 @@ export default function QuizPreviewPage() {
               businessLogoPlacement={businessLogo?.placement}
               imageUrl={resolvedWelcomeImageUrl ?? undefined}
               onStart={start}
-              surfaceProps={surfaceProps}
               displayAeryLogo={displayAeryLogo}
             />
           ) : phase === 'complete' ? (
@@ -618,23 +606,68 @@ export default function QuizPreviewPage() {
               isLoading={isGeneratingResult}
             />
           ) : question || showCompletionCta ? (
-            <QuizRenderer
-              theme={theme}
-              logoUrl={assistantLogoImageUrl ?? undefined}
-              assistantLogo={assistantLogo}
-              businessLogoUrl={businessLogoImageUrl ?? undefined}
-              businessLogoPlacement={businessLogo?.placement}
-              messages={rendererMessages}
-              progress={{
-                currentIndex,
-                total: questions.length,
-                visible: showProgress,
-              }}
-              composer={composer}
-              footerSlot={footerSlot}
-              surfaceProps={surfaceProps}
-              displayAeryLogo={displayAeryLogo}
-            />
+            <Quiz theme={theme} className="h-full w-full">
+              {showProgress && (
+                <div className="sticky top-0 z-20 sm:hidden">
+                  <QuizProgress current={currentIndex + 1} total={questions.length} />
+                </div>
+              )}
+
+              {businessLogoImageUrl && (
+                <QuizHeader className="px-2 py-4 sm:px-8 sm:py-8 xl:px-32">
+                  <BusinessLogoHeader
+                    logoUrl={businessLogoImageUrl}
+                    placement={businessLogo?.placement}
+                  />
+                </QuizHeader>
+              )}
+
+              <QuizContent>
+                {showProgress && (
+                  <div className="hidden sm:block">
+                    <QuizProgress current={currentIndex + 1} total={questions.length} />
+                  </div>
+                )}
+
+                <QuizMessages>
+                  {rendererMessages.map(msg =>
+                    msg.role === 'assistant' ? (
+                      <AssistantMessage
+                        key={msg.id}
+                        message={msg.content}
+                        assistantLogoSrc={assistantLogoImageUrl ?? undefined}
+                        assistantLogoConfig={assistantLogo}
+                      />
+                    ) : (
+                      <UserMessage key={msg.id} message={msg.content} />
+                    )
+                  )}
+                </QuizMessages>
+
+                {composer && <QuestionComposer {...composer} />}
+
+                {showCompletionCta && previewUsageStatus && (
+                  <div className="space-y-3 px-1 py-2 sm:px-2">
+                    <Alert>
+                      <Info className="h-4 w-4" />
+                      <AlertDescription>{previewUsageStatus.message}</AlertDescription>
+                    </Alert>
+                    {previewUsageStatus.canGenerate && (
+                      <Button onClick={handleShowComplete} className="w-full" size="lg">
+                        See results
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </QuizContent>
+
+              {displayAeryLogo && (
+                <QuizFooter className="hidden sm:block">
+                  <QuizAeryBadge />
+                </QuizFooter>
+              )}
+            </Quiz>
           ) : (
             <div className="flex h-full w-full items-center justify-center">
               <div className="max-w-2xl rounded-3xl border border-dashed border-slate-300 bg-white/80 p-12 text-center shadow-inner">

@@ -1,9 +1,8 @@
 import type { QuizTheme, WelcomeScreenConfig } from '@aery/types';
 import { Button } from '@aery/ui/components/button';
-import { cn } from '@aery/ui/lib/utils';
 import * as React from 'react';
+import { AERY_LOGO_SRC } from '../assets/aery-logo';
 import { BusinessLogoHeader } from './business-logo-header';
-import { QuizSurface, type QuizSurfaceProps } from './quiz-surface';
 import { QuizThemeProvider } from './quiz-theme-provider';
 
 export interface WelcomeScreenProps {
@@ -15,8 +14,6 @@ export interface WelcomeScreenProps {
   imageUrl?: string | null;
   onStart?: () => void;
   preview?: boolean;
-  surfaceProps?: Omit<QuizSurfaceProps, 'content' | 'children' | 'showAeryWatermark'>;
-  surfaceContentClassName?: string;
   displayAeryLogo?: boolean;
 }
 
@@ -29,8 +26,6 @@ export function WelcomeScreen({
   imageUrl,
   onStart,
   preview = false,
-  surfaceProps,
-  surfaceContentClassName,
   displayAeryLogo = false,
 }: WelcomeScreenProps) {
   const interactive = Boolean(onStart) && !preview;
@@ -40,65 +35,57 @@ export function WelcomeScreen({
     }
   }, [interactive, onStart]);
 
-  const {
-    contentClassName: contentClassNameProp,
-    scrollContent,
-    ...surfaceRest
-  } = surfaceProps ?? {};
-  const contentClassName = cn(
-    'flex min-h-[420px] flex-1 flex-col p-0',
-    contentClassNameProp,
-    surfaceContentClassName
-  );
-
-  const renderLogo = () =>
-    logoUrl ? <img src={logoUrl} alt="Brand logo" className="h-10 w-auto" loading="lazy" /> : null;
-
-  const renderCta = () => (
-    <Button
-      type="button"
-      size="lg"
-      onClick={interactive ? handleClick : undefined}
-      disabled={!interactive}
-    >
-      {config.ctaLabel}
-    </Button>
-  );
-
-  const content = (
-    <div className="flex min-h-full flex-1 flex-col items-center justify-center gap-8 px-6 py-10 text-center">
-      {renderLogo()}
-      <div className="mx-auto space-y-12">
-        <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">{config.title}</h1>
-        {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt="Welcome illustration"
-            className="my-4 max-h-[65vh] w-full rounded-lg object-cover"
-            loading="lazy"
-          />
-        ) : null}
-        {config.subtitle ? (
-          <p className="text-foreground/70 text-base leading-relaxed">{config.subtitle}</p>
-        ) : null}
-        {renderCta()}
-      </div>
-    </div>
-  );
-
   return (
     <QuizThemeProvider theme={theme} className="h-full w-full">
-      <div className="flex h-full w-full flex-col">
-        <BusinessLogoHeader logoUrl={businessLogoUrl} placement={businessLogoPlacement} />
-        <QuizSurface
-          {...surfaceRest}
-          // Ensure the surface fills remaining space beneath the header without forcing h-full
-          heightClassName={surfaceRest.heightClassName ?? 'min-h-0 flex-1'}
-          scrollContent={scrollContent ?? false}
-          contentClassName={contentClassName}
-          content={content}
-          showAeryWatermark={displayAeryLogo}
-        />
+      <div className="flex h-full min-h-screen w-full flex-col overflow-y-auto bg-background">
+        {businessLogoUrl && (
+          <div
+            className="w-full px-2 py-4 sm:px-8 sm:py-8 xl:px-32"
+            style={{ backgroundColor: 'var(--background)' }}
+          >
+            <BusinessLogoHeader logoUrl={businessLogoUrl} placement={businessLogoPlacement} />
+          </div>
+        )}
+
+        <div className="flex min-h-[420px] flex-1 flex-col items-center justify-center gap-8 px-6 py-10 text-center max-w-2xl mx-auto">
+          {logoUrl && <img src={logoUrl} alt="Brand logo" className="h-10 w-auto" loading="lazy" />}
+          <div className="mx-auto space-y-12">
+            <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">{config.title}</h1>
+            {imageUrl && (
+              <img
+                src={imageUrl}
+                alt="Welcome illustration"
+                className="my-4 w-full rounded-lg object-cover"
+                loading="lazy"
+              />
+            )}
+            {config.subtitle && (
+              <p className="text-foreground/70 text-base leading-relaxed">{config.subtitle}</p>
+            )}
+            <Button
+              type="button"
+              size="lg"
+              onClick={interactive ? handleClick : undefined}
+              disabled={!interactive}
+            >
+              {config.ctaLabel}
+            </Button>
+          </div>
+        </div>
+
+        {displayAeryLogo && (
+          <div className="flex flex-shrink-0 justify-center border-t border-white/20 px-4 pb-6 pt-4 sm:px-8">
+            <a
+              href="https://tryaery.com"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3 py-1.5 text-[11px] font-medium text-slate-600 shadow-[0_6px_24px_rgba(15,23,42,0.08)] backdrop-blur transition-colors hover:text-slate-700"
+            >
+              <span>Made with Aery</span>
+              <img src={AERY_LOGO_SRC} alt="Aery logo" className="h-4 w-4" loading="lazy" />
+            </a>
+          </div>
+        )}
       </div>
     </QuizThemeProvider>
   );

@@ -1,0 +1,23 @@
+/**
+ * Mobile-specific optimizations for quiz rendering
+ * Uses container queries to scale down on smaller viewports
+ */
+
+.aery-quiz-theme {
+  container-type: inline-size;
+  container-name: quiz;
+}
+
+/* Scale down font size on mobile for better space efficiency */
+@container quiz (max-width: 640px) {
+  .aery-quiz-theme {
+    --quiz-font-scale: max(0.9, var(--quiz-font-scale, 1));
+  }
+}
+
+/* Further scale down on very small screens */
+@container quiz (max-width: 400px) {
+  .aery-quiz-theme {
+    --quiz-font-scale: max(0.85, var(--quiz-font-scale, 1));
+  }
+}

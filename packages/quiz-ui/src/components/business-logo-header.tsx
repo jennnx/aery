@@ -10,10 +10,7 @@ export function BusinessLogoHeader({ logoUrl, placement = 'top-left' }: Business
 
   return (
     <div
-      className={cn(
-        'flex w-full pt-4 lg:pt-8 pb-0 sm:pb-4 sm:px-8 px-4 xl:px-32',
-        placement === 'top-right' ? 'justify-end' : 'justify-start'
-      )}
+      className={cn(placement === 'top-right' ? 'justify-end' : 'justify-start')}
       style={{ backgroundColor: 'var(--background)' }}
     >
       <img src={logoUrl} alt="Business logo" className="h-8 w-auto" loading="lazy" />

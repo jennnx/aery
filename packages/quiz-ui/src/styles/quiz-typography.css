@@ -236,6 +236,11 @@
   .aery-quiz-theme .sm\:gap-3 {
     gap: var(--quiz-space-3, 12px);
   }
+
+  .aery-quiz-theme .sm\:py-8 {
+    padding-top: var(--quiz-space-8, 32px);
+    padding-bottom: var(--quiz-space-8, 32px);
+  }
 }
 
 @media (min-width: 1280px) {

@@ -93,7 +93,12 @@ export interface QuizContentProps {
  */
 export function QuizContent({ children, className }: QuizContentProps) {
   return (
-    <div className={cn('flex flex-col min-h-0 flex-1 max-w-2xl px-8 pt-8 gap-1', className)}>
+    <div
+      className={cn(
+        'flex flex-col min-h-0 flex-1 max-w-2xl px-2 sm:px-8 gap-1 mx-auto w-full',
+        className
+      )}
+    >
       {children}
     </div>
   );
@@ -127,7 +132,9 @@ export interface QuizMessagesProps {
 export function QuizMessages({ children, className }: QuizMessagesProps) {
   return (
     <Conversation className={cn('min-h-0 flex-1', className)}>
-      <ConversationContent className="px-0">{children}</ConversationContent>
+      <ConversationContent className="flex flex-col gap-4 px-0 sm:gap-6">
+        {children}
+      </ConversationContent>
     </Conversation>
   );
 }
@@ -157,26 +164,26 @@ export function QuizProgress({ current, total, className }: QuizProgressProps) {
   const clampedPercentage = Math.max(0, Math.min(100, percentage));
 
   return (
-    <div className={cn('mb-3 sm:mb-4', className)}>
-      <div className="flex items-center justify-between pb-1">
-        <div className="text-foreground/60 text-xs font-medium">
-          {total > 0 ? `${current} / ${total}` : ''}
-        </div>
-      </div>
+    <div className={cn('bg-background sm:mb-3 sm:bg-transparent', className)}>
       <div
-        className="h-1.5 w-full overflow-hidden rounded-full"
+        className="h-1 w-full overflow-hidden rounded-none sm:h-1.5 sm:rounded-full"
         style={{
           backgroundColor: 'color-mix(in oklab, var(--primary) 20%, var(--background) 80%)',
         }}
       >
         <div
-          className="h-full rounded-full"
+          className="h-full"
           style={{
             width: `${clampedPercentage}%`,
             backgroundColor: 'var(--primary)',
             transition: 'width 160ms ease-out',
           }}
         />
+      </div>
+      <div className="hidden items-center justify-between pb-1 pt-1 sm:flex">
+        <div className="text-foreground/60 text-xs font-medium">
+          {total > 0 ? `${current} / ${total}` : ''}
+        </div>
       </div>
     </div>
   );

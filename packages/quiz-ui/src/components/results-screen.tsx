@@ -32,7 +32,14 @@ export function ResultsScreen({
             : 'flex h-full min-h-screen w-full flex-col overflow-y-auto bg-background'
         }
       >
-        <BusinessLogoHeader logoUrl={businessLogoUrl} placement={businessLogoPlacement} />
+        {businessLogoUrl && (
+          <div
+            className="w-full px-2 py-4 sm:px-8 sm:py-8 xl:px-32"
+            style={{ backgroundColor: 'var(--background)' }}
+          >
+            <BusinessLogoHeader logoUrl={businessLogoUrl} placement={businessLogoPlacement} />
+          </div>
+        )}
         <div className="flex flex-1 flex-col items-center px-6 py-10 sm:px-8 sm:py-12">
           {isLoading ? (
             <QuizLoading context="generating" className="flex flex-col items-center gap-8 py-20" />

@@ -55,7 +55,7 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
 
   return (
     <Quiz theme={theme} contentClassName="h-full w-full">
-      <QuizContent className="max-w-none w-full">
+      <QuizContent className="max-w-none w-full pt-8">
         {/* Business logo inline (build preview renders logo inside content) */}
         {businessLogoImageUrl && (
           <div
