@@ -19,6 +19,9 @@ export type QuestionRenderModel = {
   disabled?: boolean;
   allowTyping?: boolean;
   scale?: { min: number; max: number; leftLabel?: string; rightLabel?: string };
+  validation?: {
+    maxSelections?: number;
+  };
   preview: boolean;
 };
 
@@ -112,6 +115,7 @@ function buildMulti(
       ? 'Or enter your own answer'
       : 'Choose from one of the options above',
   } as const;
+  const maxSelections = question.validation?.maxSelections;
   return {
     kind: 'multi',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
@@ -121,6 +125,7 @@ function buildMulti(
     canSkip: allowSkip,
     disabled: Boolean(disabled),
     allowTyping: allowCustomInput && !disabled,
+    validation: maxSelections !== undefined ? { maxSelections } : undefined,
     preview: Boolean(preview),
   };
 }

@@ -60,7 +60,7 @@ function AnswerInput(props: {
   describedById?: string;
 }) {
   return (
-    <div className="rounded-[var(--radius-xl)] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_98%,white_2%)] px-2 py-1 shadow-[inset_0_1px_0_rgba(15,23,42,0.04)]">
+    <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_98%,white_2%)] px-2 py-0.5 shadow-[inset_0_1px_0_rgba(15,23,42,0.04)]">
       <ChatInput
         value={props.value}
         onChange={props.onChange}
@@ -73,7 +73,7 @@ function AnswerInput(props: {
         onKeyDown={props.onKeyDown}
         aria-describedby={props.describedById}
         condensed={true}
-        className="h-8 border-none bg-transparent px-1.5 py-1 text-[calc(0.88rem_*_var(--quiz-font-scale,1))] shadow-none placeholder:[font-size:calc(0.86rem_*_var(--quiz-font-scale,1))] focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="h-7 border-none bg-transparent px-1.5 py-0.5 text-[calc(0.85rem_*_var(--quiz-font-scale,1))] shadow-none placeholder:[font-size:calc(0.83rem_*_var(--quiz-font-scale,1))] focus-visible:ring-0 focus-visible:ring-offset-0"
       />
     </div>
   );
@@ -95,7 +95,7 @@ function SkipAndSendRow(props: {
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center gap-3',
+        'flex flex-wrap items-center gap-2',
         props.align === 'end' ? 'justify-end' : 'justify-between'
       )}
     >
@@ -103,7 +103,7 @@ function SkipAndSendRow(props: {
         <Button
           variant="ghost"
           onClick={props.preview ? undefined : props.onSkip}
-          className="shrink-0 text-xs"
+          className="h-7 shrink-0 px-2 text-xs"
           disabled={props.preview ? false : props.disabled}
         >
           Skip
@@ -112,7 +112,9 @@ function SkipAndSendRow(props: {
         <div />
       ) : null}
       {props.centerText && (
-        <span className={cn('text-foreground/60 text-xs italic', props.showSkip ? 'pl-2' : '')}>
+        <span
+          className={cn('text-foreground/60 text-[0.7rem] italic', props.showSkip ? 'pl-2' : '')}
+        >
           {props.centerText}
         </span>
       )}
@@ -122,7 +124,7 @@ function SkipAndSendRow(props: {
           disabled={props.preview ? false : props.disabled || !props.canSubmit}
           label={props.align === 'end' ? 'Next' : 'Send'}
           icon="send"
-          className="rounded-[var(--chat-radius-message)] border-0 bg-[var(--primary)] font-semibold text-[var(--primary-foreground)] hover:bg-[color-mix(in_oklab,var(--primary)_92%,black_8%)]"
+          className="h-7 rounded-[var(--chat-radius-message)] border-0 bg-[var(--primary)] px-3 text-xs font-semibold text-[var(--primary-foreground)] hover:bg-[color-mix(in_oklab,var(--primary)_92%,black_8%)]"
         />
       ) : null}
     </div>
@@ -149,7 +151,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
     model.kind === 'single' || model.kind === 'multi' ? Boolean(model.allowTyping) : true;
   const inputReadOnly = disabled || !shouldAllowTyping;
   const containerSpacing = React.useMemo(
-    () => ({ gap: 'calc(1.5rem * var(--quiz-space-scale, 1))' }),
+    () => ({ gap: 'calc(1rem * var(--quiz-space-scale, 1))' }),
     []
   );
 
@@ -318,6 +320,12 @@ export function QuestionComposer(props: QuestionComposerProps) {
     // For multi questions, prioritize model.canSubmit (which checks selected options)
     // Only allow submission via input text if custom input is allowed
     const canSubmitLocal = Boolean(model.canSubmit) || (shouldAllowTyping && inputText.length > 0);
+
+    // Build helper text based on maxSelections
+    const maxSelections = model.kind === 'multi' ? model.validation?.maxSelections : undefined;
+    const centerText =
+      maxSelections !== undefined ? `Select up to ${maxSelections}` : 'Select all that apply';
+
     return (
       <div className="flex w-full flex-col" style={containerSpacing}>
         <OptionsBlock
@@ -351,7 +359,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
           onSkip={onSkip}
           onSubmit={onSubmit}
           align="between"
-          centerText="Select all that apply"
+          centerText={centerText}
         />
       </div>
     );
@@ -373,13 +381,13 @@ export function QuestionComposer(props: QuestionComposerProps) {
     );
     return (
       <div className="flex flex-col" style={containerSpacing}>
-        <div className="bg-card rounded-md border border-[var(--border)] p-5 shadow-sm">
+        <div className="bg-card rounded-md border border-[var(--border)] p-4 shadow-sm">
           <div className="text-foreground/80 flex items-center justify-between gap-2 text-sm">
             {values.map(v => (
               <button
                 key={v}
                 type="button"
-                className="flex flex-1 flex-col items-center gap-3"
+                className="flex flex-1 flex-col items-center gap-2.5"
                 onClick={() => {
                   if (disabled) return;
                   const value = String(v);
@@ -387,7 +395,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
                   if (!model.preview) onSubmit?.(value); // Pass value directly to avoid state race condition
                 }}
               >
-                <div className="text-foreground/70 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_96%,white_4%)] text-[11px] font-semibold transition-colors duration-150 hover:border-[var(--chat-accent)]">
+                <div className="text-foreground/70 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_96%,white_4%)] text-[12px] font-semibold transition-colors duration-150 hover:border-[var(--chat-accent)]">
                   {v}
                 </div>
                 {values.length <= 7 ? (
@@ -477,7 +485,7 @@ export function QuestionComposer(props: QuestionComposerProps) {
 
   const hintId = React.useId();
   return (
-    <div className="flex h-full w-full flex-col gap-6 px-1 py-2 sm:px-2">
+    <div className="flex w-full flex-col">
       {model.hint ? (
         <p id={hintId} className="sr-only">
           {model.hint}
@@ -488,13 +496,13 @@ export function QuestionComposer(props: QuestionComposerProps) {
         <motion.div
           key={model.kind}
           layout={true}
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="min-h-0 flex-shrink-0 rounded-[calc(var(--radius-xl))] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_97%,white_3%)] p-4 shadow-[0_8px_28px_rgba(15,23,42,0.06)]"
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.15, ease: 'easeOut' }}
+          className="min-h-0 flex-shrink-0 rounded-[calc(var(--radius-lg))] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_98%,white_2%)] p-3 shadow-sm"
           style={{
-            rowGap: 'calc(1.25rem * var(--quiz-space-scale, 1))',
+            rowGap: 'calc(0.75rem * var(--quiz-space-scale, 1))',
           }}
         >
           {renderers[model.kind]()}

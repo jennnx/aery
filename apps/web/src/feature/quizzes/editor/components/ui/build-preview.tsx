@@ -1,8 +1,18 @@
+import { AssistantMessage } from '@aery/quiz-ui/components/message';
+import { QuestionComposer } from '@aery/quiz-ui/components/question-composer';
 import { QuestionImages } from '@aery/quiz-ui/components/question-images';
-import { type QuizChatMessage, QuizRenderer } from '@aery/quiz-ui/components/quiz-renderer';
+import {
+  Quiz,
+  QuizAeryBadge,
+  QuizContent,
+  QuizFooter,
+  QuizMessages,
+  QuizProgress,
+} from '@aery/quiz-ui/components/quiz-layout';
 import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import type { QuestionDraft } from '@aery/types';
 import { DEFAULT_QUIZ_THEME, isQuestionSkippable } from '@aery/types';
+import { cn } from '@aery/ui/lib/utils';
 import * as React from 'react';
 import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useStorageUrl } from '@/hooks/use-storage-url';
@@ -43,53 +53,65 @@ export function BuildPreview({ question, index, total }: BuildPreviewProps) {
   );
   const [inputRaw, setInputRaw] = React.useState<string>('');
 
-  const messages = React.useMemo<Array<QuizChatMessage>>(
-    () => [
-      {
-        id: `assistant-${question.id}`,
-        role: 'assistant',
-        content: (
-          <div className="space-y-4">
-            {/* QuestionRelease text */}
-            <div className="space-y-1">
-              <p className="text-foreground text-[0.95rem] leading-relaxed font-semibold">
-                {question.prompt}
-              </p>
-              {question.hintText ? (
-                <p className="text-foreground/70 text-sm leading-relaxed">{question.hintText}</p>
-              ) : null}
-            </div>
-
-            {/* QuestionRelease images */}
-            <QuestionImages images={question.images} />
-          </div>
-        ),
-      },
-    ],
-    [question]
-  );
-
   return (
-    <QuizRenderer
-      theme={theme}
-      logoUrl={assistantLogoImageUrl ?? undefined}
-      assistantLogo={assistantLogo}
-      businessLogoUrl={businessLogoImageUrl ?? undefined}
-      businessLogoPlacement={businessLogo?.placement}
-      businessLogoInContent={true}
-      messages={messages}
-      progress={{
-        currentIndex: index ?? 0,
-        total: total ?? totalQuestions,
-        visible: showProgress,
-      }}
-      composer={{
-        model,
-        inputValue: inputRaw,
-        onInputChange: setInputRaw,
-      }}
-      surfaceProps={{ className: 'h-full w-full' }}
-      displayAeryLogo={displayAeryLogo}
-    />
+    <Quiz theme={theme} contentClassName="h-full w-full">
+      <QuizContent className="max-w-none w-full">
+        {/* Business logo inline (build preview renders logo inside content) */}
+        {businessLogoImageUrl && (
+          <div
+            className={cn(
+              'flex w-full pb-2 bg-transparent',
+              businessLogo?.placement === 'top-right' ? 'justify-end' : 'justify-start'
+            )}
+          >
+            <img
+              src={businessLogoImageUrl}
+              alt="Business logo"
+              className="h-7 w-auto bg-transparent"
+              loading="lazy"
+            />
+          </div>
+        )}
+
+        {/* Progress bar */}
+        {showProgress && (
+          <QuizProgress current={(index ?? 0) + 1} total={total ?? totalQuestions} />
+        )}
+
+        {/* Messages */}
+        <QuizMessages>
+          <AssistantMessage
+            messageClassName="!px-0 !py-0 w-full"
+            message={
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <p className="text-foreground text-[0.95rem] font-semibold leading-relaxed">
+                    {question.prompt}
+                  </p>
+                  {question.hintText ? (
+                    <p className="text-foreground/70 text-sm leading-relaxed">
+                      {question.hintText}
+                    </p>
+                  ) : null}
+                </div>
+                <QuestionImages images={question.images} />
+              </div>
+            }
+            assistantLogoSrc={assistantLogoImageUrl ?? undefined}
+            assistantLogoConfig={assistantLogo}
+          />
+        </QuizMessages>
+
+        {/* Composer */}
+        <QuestionComposer model={model} inputValue={inputRaw} onInputChange={setInputRaw} />
+      </QuizContent>
+
+      {/* Footer with Aery badge */}
+      {displayAeryLogo && (
+        <QuizFooter>
+          <QuizAeryBadge />
+        </QuizFooter>
+      )}
+    </Quiz>
   );
 }
