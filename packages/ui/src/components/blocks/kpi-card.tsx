@@ -89,7 +89,7 @@ export const KpiModule = {
     visual:
       'Compact rounded card with light background. Label at top with 60% opacity. Large bold value (2xl) below. Optional delta badge in top-right corner. Optional hint at bottom.',
     example:
-      '<Kpi label="Monthly Visitors" value={12500} delta="+18%" hint="Up from 10.6k last month" />',
+      '{ "component": "kpi", "props": { "label": "Monthly Visitors", "value": 12500, "delta": "+18%", "hint": "Up from 10.6k last month" } }',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof KpiProps>;

@@ -5,7 +5,6 @@ import { Kpi } from '@aery/ui/components/blocks/kpi-card';
 import { KpiGroup } from '@aery/ui/components/blocks/kpi-group';
 import { Preamble } from '@aery/ui/components/blocks/preamble';
 import { ProductPick } from '@aery/ui/components/blocks/product-pick';
-import { ProsCons } from '@aery/ui/components/blocks/proscons';
 import { Resource } from '@aery/ui/components/blocks/resources';
 import { Score } from '@aery/ui/components/blocks/score';
 import { ScoreGroup } from '@aery/ui/components/blocks/score-group';
@@ -92,34 +91,42 @@ export default function AllBlocksPage() {
 
           <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
             <h3 className="text-xl font-semibold mb-6 text-gray-800">Variant: neutral (default)</h3>
-            <Highlight variant="neutral" title="Important Information" badge="Note">
-              This is standard information that needs emphasis but isn't categorized as success,
-              warning, or error.
-            </Highlight>
+            <Highlight
+              variant="neutral"
+              title="Important Information"
+              badge="Note"
+              body="This is standard information that needs emphasis but isn't categorized as success, warning, or error."
+            />
           </div>
 
           <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
             <h3 className="text-xl font-semibold mb-6 text-gray-800">Variant: success</h3>
-            <Highlight variant="success" title="Quick Win Identified" badge="High Impact">
-              Your CRM integration is already in place. You can deploy AI-powered lead scoring this
-              week with minimal technical lift.
-            </Highlight>
+            <Highlight
+              variant="success"
+              title="Quick Win Identified"
+              badge="High Impact"
+              body="Your CRM integration is already in place. You can deploy AI-powered lead scoring this week with minimal technical lift."
+            />
           </div>
 
           <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
             <h3 className="text-xl font-semibold mb-6 text-gray-800">Variant: warning</h3>
-            <Highlight variant="warning" title="Risk to Address" badge="Moderate Priority">
-              Without personalized follow-up, 60% of quiz completers disengage within 48 hours.
-              Competitors using dynamic results see 3x higher engagement.
-            </Highlight>
+            <Highlight
+              variant="warning"
+              title="Risk to Address"
+              badge="Moderate Priority"
+              body="Without personalized follow-up, 60% of quiz completers disengage within 48 hours. Competitors using dynamic results see 3x higher engagement."
+            />
           </div>
 
           <div className="mb-0 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
             <h3 className="text-xl font-semibold mb-6 text-gray-800">Variant: destructive</h3>
-            <Highlight variant="destructive" title="Critical Issue Found" badge="Urgent">
-              Your current process has a significant security vulnerability that needs immediate
-              attention.
-            </Highlight>
+            <Highlight
+              variant="destructive"
+              title="Critical Issue Found"
+              badge="Urgent"
+              body="Your current process has a significant security vulnerability that needs immediate attention."
+            />
           </div>
         </section>
 
@@ -344,9 +351,7 @@ export default function AllBlocksPage() {
 
           <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
             <h3 className="text-xl font-semibold mb-6 text-gray-800">Primary button only</h3>
-            <Cta label="Start Free Trial" href="https://example.com/trial">
-              Get full access to all features. No credit card required.
-            </Cta>
+            <Cta text="Start Free Trial" href="https://example.com/trial" />
           </div>
 
           <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
@@ -354,19 +359,16 @@ export default function AllBlocksPage() {
               Primary + Secondary buttons
             </h3>
             <Cta
-              label="Start Free Trial"
+              text="Start Free Trial"
               href="https://example.com/trial"
-              secondaryLabel="Schedule Demo"
+              secondaryText="Schedule Demo"
               secondaryHref="https://example.com/demo"
-            >
-              Try all features in a sandboxed environment. Deploy your first quiz in under 30
-              minutes.
-            </Cta>
+            />
           </div>
 
           <div className="mb-0 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
             <h3 className="text-xl font-semibold mb-6 text-gray-800">Without description</h3>
-            <Cta label="Get Started" href="https://example.com" />
+            <Cta text="Get Started" href="https://example.com" />
           </div>
         </section>
 
@@ -380,51 +382,6 @@ export default function AllBlocksPage() {
               description="Here is some reading for you"
               url="https://google.com"
             />
-          </div>
-        </section>
-
-        {/* ProsCons */}
-        <section className="mb-24 pb-16 border-b-2">
-          <h2 className="text-3xl font-bold mb-10 pb-4 border-b-4 border-black">ProsCons</h2>
-
-          <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
-            <h3 className="text-xl font-semibold mb-6 text-gray-800">With title</h3>
-            <ProsCons title="Marketing Automation Platform">
-              <div>
-                <ul>
-                  <li>Easy to set up and use</li>
-                  <li>Excellent CRM integrations</li>
-                  <li>Responsive customer support</li>
-                  <li>Regular feature updates</li>
-                </ul>
-              </div>
-              <div>
-                <ul>
-                  <li>Limited customization options</li>
-                  <li>Higher price point than competitors</li>
-                  <li>Learning curve for advanced features</li>
-                </ul>
-              </div>
-            </ProsCons>
-          </div>
-
-          <div className="mb-0 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
-            <h3 className="text-xl font-semibold mb-6 text-gray-800">Without title</h3>
-            <ProsCons>
-              <div>
-                <ul>
-                  <li>Fast implementation</li>
-                  <li>Great analytics</li>
-                  <li>Mobile-friendly</li>
-                </ul>
-              </div>
-              <div>
-                <ul>
-                  <li>Requires technical knowledge</li>
-                  <li>No offline mode</li>
-                </ul>
-              </div>
-            </ProsCons>
           </div>
         </section>
 

@@ -66,28 +66,23 @@ function formatPropsCompact(props: Record<string, PropSpec>): string {
 function buildSyntaxSection(): string {
   return `
 <syntax>
-CRITICAL RULES:
-1. Component names MUST use PascalCase (e.g., <Score>, <ScoreGroup>, <Preamble>)
-2. Prop names MUST use camelCase (e.g., label, value, variant)
-3. String props use double quotes: label="Content Quality"
-4. Number props use curly braces: value={72}
-5. Enum props use quoted strings (case-sensitive): band="Medium"
-6. Boolean props use curly braces: disabled={true}
+ZERO AMBIGUITY RULES (JSON Plan):
+1. Component identifier MUST be kebab-case (e.g., "snapshot", "score-group", "cta").
+2. Output shape: { "md": string, "blocks": Record<id, BlockSpec> }.
+3. BlockSpec: { "component": kebab-case string, "props": object }.
+4. Insert placeholders exactly as [[BLOCK:my_id]] on their own line in "md".
+5. Do NOT output MDX. Do NOT include code fences. Return JSON only.
+6. Do NOT place placeholders inside code fences or within props.richText.
 
-Basic component syntax:
-<ComponentName prop1="value" prop2={numericValue}>
-  Optional child content
-</ComponentName>
+Example placeholder usage in md:
 
-Self-closing (no children):
-<ComponentName prop1="value" prop2={numericValue} />
+[[BLOCK:intro_card]]
 
-ANTI-PATTERNS (DO NOT DO):
-❌ <score> - Wrong case (use <Score>)
-❌ band="medium" - Wrong case for enum (use band="Medium")
-❌ value="72" - String instead of number (use value={72})
-❌ variant="medium" - Hallucinated value not in enum
-❌ <Score Label="..." Value={...}> - Props must be camelCase
+Example BlockSpec (for snapshot):
+{
+  "component": "snapshot",
+  "props": { "title": "TL;DR", "badge": "Key Findings", "richText": "- Point A\\n- Point B" }
+}
 </syntax>
 `.trim();
 }
@@ -98,23 +93,14 @@ ANTI-PATTERNS (DO NOT DO):
 function buildUsageGuidelines(): string {
   return `
 <usage_guidelines>
-Write your result primarily in semantic Markdown (headings, paragraphs, lists, etc.).
+Write your result primarily in semantic Markdown (headings, paragraphs, lists, etc.) in "md".
 
-For any blocks that allow URLs or Images, do NOT enter arbitrary URLs, as they may be broken. 
-Only include URLs or Image URLs that you have been given explicitly either in the system 
-instructions or the user message.
+When you need a visual block, insert a placeholder line and define a corresponding BlockSpec in "blocks".
+- Use only kebab-case component names listed below.
+- Provide props required by that component. If a component expects a markdown body, put it in props.richText (Markdown only).
+- For container components, include props.children as an array of BlockSpecs.
 
-Required structure:
-1. Start with <Preamble> (title, optional subtitle/eyebrow)
-2. Follow with either:
-   - <ProductPick> if recommending a specific product/solution
-   - <SnapShot> for an executive summary or TL;DR
-3. Write the main content using semantic Markdown
-4. Sprinkle in custom blocks SPARINGLY when needed for specialized UI
-5. If it makes sense to include CTAs in the response, use <Cta> to render a button
-
-Don't overuse blocks - let Markdown do the heavy lifting.
-Each block's description below explains when and how to use it.
+Do not invent URLs or images. Use only those provided in the links/images sections of the system prompt.
 </usage_guidelines>
 `.trim();
 }
@@ -128,7 +114,7 @@ function buildBlockDocumentation(manual: BlockManual): string {
 
   return `
 ═══════════════════════════════════════════════════════════════
-${manual.componentName}
+${manual.name}  (use as "component" value)
 ═══════════════════════════════════════════════════════════════
 ${manual.oneLiner}
 
@@ -152,15 +138,13 @@ function buildIntroduction(blockCount: number): string {
   return `
 <blocks_guide>
 <critical_instruction>
-Return your ENTIRE answer as a valid MDX string.
-MDX is JSX (React components) embedded in Markdown.
-You MUST follow the exact prop names, types, and enum values specified in each block's JSON schema.
-DO NOT hallucinate prop values that are not explicitly listed in the enum arrays.
+Return ONLY a valid JSON object matching the output contract. Do NOT return MDX.
+All component identifiers MUST be in kebab-case. Examples below use kebab-case.
 </critical_instruction>
 
 <introduction>
-Blocks are custom MDX components for specialized UI elements.
-MDX is a superset of Markdown - you can and should use regular Markdown for the majority of your content.
+Blocks are custom UI elements. You author a JSON plan; the renderer will translate to MDX at runtime.
+Keep most content in "md" (Markdown). Use blocks sparingly to enhance presentation.
 Total blocks available: ${blockCount}.
 </introduction>
 `.trim();

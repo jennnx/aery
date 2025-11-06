@@ -68,7 +68,7 @@ export const FigureModule = {
     visual:
       'Bordered rounded container with image inside (max-h-480px). Optional caption below in xs text, centered, 60% opacity.',
     example:
-      '<Figure src="https://example.com/chart.png" caption="Monthly lead generation trends showing 40% increase after implementing email nurture" alt="Line chart of lead trends" />',
+      '{ "component": "figure", "props": { "src": "https://example.com/chart.png", "caption": "Monthly lead generation trends showing 40% increase after implementing email nurture", "alt": "Line chart of lead trends" } }',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof FigureProps>;

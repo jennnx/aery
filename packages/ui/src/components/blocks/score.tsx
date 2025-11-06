@@ -188,7 +188,7 @@ export const ScoreModule = {
     visual:
       'All variants render in rounded card with light background. RING: Circular conic-gradient progress with centered value. BAR: Horizontal progress bar with percentage fill. TILE: Letter grade badge (A+ to D based on score). Band chip is small rounded pill with variant-colored background.',
     example:
-      '<Score label="Content Quality" value={72} band="Medium" hint="Strong foundation with room for optimization" variant="ring" />',
+      '{ "component": "score", "props": { "label": "Content Quality", "value": 72, "band": "Medium", "hint": "Strong foundation with room for optimization", "variant": "ring" } }',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof ScoreProps>;

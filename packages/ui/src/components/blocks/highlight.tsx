@@ -7,16 +7,12 @@ export const HighlightProps = z.object({
   title: z.string(),
   badge: z.string().optional(),
   variant: z.enum(['neutral', 'success', 'warning', 'destructive']).default('neutral'),
+  body: z.string(),
 });
 
 export type HighlightProps = z.input<typeof HighlightProps>;
 
-export const Highlight = ({
-  title,
-  badge,
-  variant = 'neutral',
-  children,
-}: React.PropsWithChildren<HighlightProps>) => {
+export const Highlight = ({ title, badge, variant = 'neutral', body }: HighlightProps) => {
   // Token-aligned colors using CSS variables to respect QuizThemeProvider
   const borderColorByVariant: Record<typeof variant, string> = {
     neutral: 'var(--ring)',
@@ -55,7 +51,7 @@ export const Highlight = ({
         )}
       </div>
       <div className="text-sm leading-relaxed" style={{ color: 'var(--foreground)' }}>
-        {children}
+        {body}
       </div>
     </div>
   );
@@ -65,7 +61,7 @@ export const HighlightModule = {
   name,
   PropSchema: HighlightProps,
   Component: Highlight,
-  acceptsChildren: true,
+  acceptsChildren: false,
   manual: {
     name,
     componentName: 'Highlight',
@@ -91,16 +87,16 @@ export const HighlightModule = {
         description:
           'Semantic color coding: neutral=general, success=green/wins, warning=orange/risks, destructive=red/critical',
       },
-      children: {
+      body: {
         type: 'string',
         required: true,
-        description: 'Rich text body content explaining the insight',
+        description: 'Body text explaining the insight',
       },
     },
     visual:
       'Rounded card with light background and thick left accent border (border-l-4) color-coded by variant. Title is lg semibold. Optional badge is a rounded pill with variant-matched background. Body text at 60% opacity.',
     example:
-      '<Highlight variant="success" title="Quick Win Opportunity" badge="High Impact">\n\nYour blog posts average 2,000+ monthly views but lack any lead capture. Adding a simple content upgrade to your top 5 posts could generate 50-100 new leads per month with minimal effort.\n\n</Highlight>',
-    acceptsChildren: true,
+      '{ "component": "highlight", "props": { "variant": "success", "title": "Quick Win Opportunity", "badge": "High Impact", "body": "Your blog posts average 2,000+ monthly views but lack any lead capture. Adding a simple content upgrade to your top 5 posts could generate 50-100 new leads per month with minimal effort." } }',
+    acceptsChildren: false,
   },
 } satisfies BlockModule<typeof HighlightProps>;

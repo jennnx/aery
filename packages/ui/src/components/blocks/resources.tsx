@@ -64,7 +64,7 @@ export const ResourceModule = {
     visual:
       'Full-width outlined card with title, optional description, and ExternalLink icon on the right. Entire card is clickable with hover state. Opens in new tab.',
     example:
-      '<Resources title="Email Marketing Best Practices Guide" description="Comprehensive playbook covering segmentation, automation, and conversion optimization" url="https://example.com/guides/email-marketing" />',
+      '{ "component": "resources", "props": { "title": "Email Marketing Best Practices Guide", "description": "Comprehensive playbook covering segmentation, automation, and conversion optimization", "url": "https://example.com/guides/email-marketing" } }',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof ResourceProps>;

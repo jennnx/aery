@@ -41,3 +41,53 @@ export const PreviewResultWithLeadSchema = z.object({
   leadScore: LeadScoreSchema,
   notes: z.optional(z.string()).describe('Optional notes about the lead'),
 });
+
+// ----------------------------------------------------------------------------
+// Single-agent JSON plan for results generation (Markdown + component blocks)
+// ----------------------------------------------------------------------------
+
+export type BlockSpec = {
+  component: string;
+  props: Record<string, unknown>;
+};
+
+export const BlockSpecSchema: z.ZodType<BlockSpec> = z.lazy(
+  (): z.ZodType<BlockSpec> =>
+    z
+      .object({
+        component: z
+          .string()
+          .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/)
+          .describe(
+            'Component identifier in kebab-case only, e.g., "snapshot", "score-group", "cta"'
+          ),
+        // Props are free-form; component-level adapters interpret keys like richText/children
+        props: z.record(z.unknown()),
+      })
+      .strict()
+);
+
+export type ResultPlan = {
+  md: string;
+  blocks: Record<string, BlockSpec>;
+};
+
+export const ResultPlanSchema = z.object({
+  md: z
+    .string()
+    .describe('Primary Markdown content with [[BLOCK:id]] placeholders on their own lines'),
+  blocks: z
+    .record(
+      z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{1,40}$/)
+        .describe('Placeholder id referenced in md via [[BLOCK:id]]'),
+      BlockSpecSchema
+    )
+    .describe('Mapping from placeholder id to block specification'),
+});
+
+export const ResultPlanWithLeadSchema = ResultPlanSchema.extend({
+  leadScore: LeadScoreSchema,
+  notes: z.optional(z.string()),
+});

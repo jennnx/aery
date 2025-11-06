@@ -24,14 +24,10 @@ Key finding summary here
   <Score value={72} label="Quality" band="Medium" hint="On track" />
   <Score value={85} label="Readiness" band="High" hint="Great fit" />
 </ScoreGroup>
-<Highlight variant="success" title="Quick Win Opportunity" badge="High Impact">
-Your team is already using best practices...
-</Highlight>
+<Highlight variant="success" title="Quick Win Opportunity" badge="High Impact" body="Your team is already using best practices..." />
 <Resources title="Implementation Guide" description="Get up and running in 15 minutes" url="https://example.com/guide" />
 <Resources title="Migration Playbook" description="Step-by-step transition guide" url="https://example.com/migration" />
-<Cta label="Start Free Trial" href="https://example.com/trial">
-Try all features in a sandboxed environment. No credit card required.
-</Cta>
+<Cta text="Start Free Trial" href="https://example.com/trial" />
 ```
 
 ### Product Recommendation (MDX)
@@ -53,14 +49,13 @@ Why this recommendation + key gains
 <ScoreGroup title="Your Profile">
   <Score value={91} label="Fit Score" band="High" />
 </ScoreGroup>
-<Cta label="Get Started" href="https://example.com/start" />
+<Cta text="Get Started" href="https://example.com/start" />
 ```
 
 ## Block Notes
 
-- **SnapShot**: Use as the TL;DR, not a sidebar. Keep content concise (bulleted or short paragraphs).
+- **SnapShot**: Use as the TL;DR, not a sidebar. Keep content concise (bulleted or short paragraphs). Provide the body as Markdown (no HTML/JSX tags; do not place component placeholders inside).
 - **Score + ScoreGroup**: `variant` options — `ring` (default), `bar`, `tile` (letter grade). Prefer `ScoreGroup` to show multiple categories.
-- **ProsCons**: Keep each side to 3–5 bullets; avoid essays. Use after `ScoreGroup/Highlight`.
 - **Resources**: Single resource link card. Use multiple `<Resources />` components (3–6) to create a list of external links.
 - **ProductPick**: Default `compact` for runner-ups; `hero` for the primary match; `simple` when imagery isn't valuable.
 

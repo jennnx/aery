@@ -76,15 +76,13 @@ Do NOT include any images or figures in your result. Do not use any image syntax
 }
 
 /**
- * Builds the system prompt for the first-tier LLM that generates plain Markdown results.
- *
- * This prompt instructs the LLM on how to synthesize the quiz taker's answers into
- * a helpful, actionable, non-salesy result in standard Markdown format.
- * The LLM should NOT be aware of MDX components - it only generates plain Markdown.
- *
- * The Q&A context is passed separately as the user prompt.
+ * Builds a single-agent system prompt that instructs the LLM to:
+ * 1) Generate the full report as Markdown in "md"
+ * 2) Insert block placeholders as [[BLOCK:id]] on their own lines
+ * 3) Provide a "blocks" object mapping ids → { component, props, richText?, children? }
+ * 4) Follow link/image constraints and custom instructions
  */
-export function buildResultsRuntimeSystem(params: {
+export function buildResultsSingleAgentSystem(params: {
   title: string;
   purpose: string;
   businessSummary: string;
@@ -98,6 +96,7 @@ export function buildResultsRuntimeSystem(params: {
   const knowledgeContextSection = getKnowledgeContextSection(params.knowledgeContext);
   const linksSection = getLinksSection(params.links);
   const imagesSection = getImagesSection(params.images);
+  const blocksGuide = composeBlockHelperText(); // We keep detailed block docs for reference
 
   return `${knowledgeContextSection}${params.resultsPrompt}
 
@@ -114,91 +113,38 @@ ${params.businessSummary}
 
 ${linksSection}${imagesSection}---
 
-<output_format>
-Return your result as standard Markdown. 
-- Headings (# ## ###)
-- Paragraphs
-- Lists (bulleted or numbered)
-- Links: [text](url)
-- Images: ![alt text](url)
-- Bold/italic text
-</output_format>
-
-${customInstructionsSection}`;
+<output_contract>
+Return ONLY a strict JSON object with the following shape:
+{
+  "md": "string - the main report in Markdown. If you want to use a block, put a placeholder on its OWN LINE like [[BLOCK:some_id]]",
+  "blocks": {
+    "some_id": {
+      "component": "Component identifier in kebab-case only: snapshot, preamble, product-pick, highlight, cta, figure, kpi-group, kpi, score-group, score, resources.",
+      "props": {
+        "...": "props required by that component",
+        "richText": "optional Markdown body when the component expects children (e.g., SnapShot). Do NOT include placeholders inside richText.",
+        "children": [ /* optional nested blocks for container components such as kpi-group or score-group */ ]
+      }
+    },
+    "...": { /* more blocks */ }
+  }
 }
 
-/**
- * Builds the system prompt for the second-tier LLM that converts Markdown to MDX.
- *
- * This LLM receives the plain Markdown output from the first LLM and converts it
- * to MDX format using the available block components. It does NOT receive quiz
- * context, business summary, or Q&A data - only the markdown content and conversion instructions.
- */
-export function buildPromptForMDXAgent(params: { customInstructions: string }): string {
-  const customInstructionsSection = getCustomInstructionsSection(params.customInstructions);
-  const blockHelperText = composeBlockHelperText();
+CRITICAL RULES:
+- Placeholders must be exactly on their own line: [[BLOCK:id]] with id matching /^[A-Za-z0-9_-]{1,40}$/.
+- Do NOT return MDX. Do NOT include code fences. Return JSON only.
+- Use Markdown for the majority of content (headings, paragraphs, lists).
+- Do NOT place placeholders inside code fences or inside component richText.
+- For SnapShot: If you include it, supply body via props.richText (Markdown only — no HTML/JSX, no placeholders).
 
-  return `<role>
-You are a Markdown-to-MDX converter. Transform plain Markdown into MDX by strategically adding block components for visual enhancement.
-
-Your task: EMBELLISH the report with components while preserving ALL content and meaning. The report should remain MAJORITY plain Markdown—components are accents, not replacements.
-</role>
-
-<content_preservation>
-You must NOT:
-- Add new information or facts
-- Change the main message, tone, or semantic meaning
-- Remove or omit any details
-- Invent links, images, or data
-
-You MAY:
-- Rephrase text for better presentation within blocks (e.g., refine a heading for Preamble title)
-- Make stylistic adjustments to improve readability
-- Refine language to fit component prop requirements
-
-You MUST:
-- Preserve all factual information and insights
-- Maintain the same core message and tone
-- Keep all important details intact
-</content_preservation>
-
-<required_structure>
-1. Start with <Preamble> (extract/create title from content)
-2. Follow with <ProductPick> (if product recommendation) OR <SnapShot> (if executive summary)
-3. Continue with main content (majority plain Markdown with strategic components)
-</required_structure>
-
-<component_usage_guideline>
-**CRITICAL**: The report should be MAJORITY plain Markdown paragraphs and headings.
-
-**General rule**: Add approximately one component for every 3 regular Markdown paragraphs. Components are visual accents, not replacements for content.
-
-Aim for 5-8 total blocks (including required Preamble and ProductPick/SnapShot). Quality over quantity—only use components when they genuinely enhance the content.
-
-When to use components:
-- **ScoreGroup/Score**: Numeric assessments or ratings mentioned in content
-- **Highlight**: Key insights, recommendations, risks (limit 2-3)
-- **KpiGroup/Kpi**: Statistics or performance indicators
-- **ProsCons**: Tradeoffs or balanced evaluations
-- **Figure**: ALWAYS convert Markdown images ![alt](url) to <Figure>
-- **Cta**: Action-oriented links ("Sign up", "Start", "Schedule", etc.) at end of sections
-- **Resources**: Informational links (especially multiple at end of report)
-
-Keep inline links and most content as standard Markdown.
-
-**CRITICAL SYNTAX RULES**:
-- Component names MUST start with a capital letter (e.g., <Preamble>, <Score>, NOT <1Component>)
-- JSX prop names MUST be valid JavaScript identifiers (start with letter, $, or _)
-- Numbered lists should remain as plain Markdown (1., 2., 3.) - DO NOT convert to JSX components
-</component_usage_guideline>
-
-${blockHelperText}
+Link/Image policy above is strict. Do not invent URLs or images.
+</output_contract>
 
 ${customInstructionsSection}
 
-<final_reminder>
-Remember: Majority plain Markdown with strategic components. One component per 2-3 paragraphs. Preserve all content and meaning.
-</final_reminder>`;
+<blocks_reference>
+${blocksGuide}
+</blocks_reference>`;
 }
 
 function getLeadProcessingInstructionsSection(leadProcessingInstructions: string | null) {

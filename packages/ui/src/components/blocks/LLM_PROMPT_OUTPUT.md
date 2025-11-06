@@ -131,14 +131,16 @@ Props:
     Optional label badge in top-right (e.g., "Updated", "Key Findings")
 
   • children: string (required)
-    Rich text summary body—keep concise (3-5 lines max)
+    Markdown summary body (richText). Keep concise (3–5 lines). Use Markdown only—no HTML/JSX or component placeholders inside.
 
 Accepts children: Yes
 
 Example:
   <SnapShot title="Bottom Line" badge="Key Findings">
 
-Based on your current traffic and conversion patterns, implementing an email nurture sequence could increase qualified leads by 40-60% within 90 days. Your existing content is strong but under-leveraged for lead generation.
+  - Your current funnel has 2–3 quick wins (high ROI)
+  - Focus on lead nurture to lift conversion in 30–60 days
+  - Prioritize one channel to avoid dilution
 
 </SnapShot>
 
@@ -161,17 +163,13 @@ Props:
     Semantic color coding: neutral=general, success=green/wins, warning=orange/risks, destructive=red/critical
     Note: Case-sensitive - use exact values shown above
 
-  • children: string (required)
-    Rich text body content explaining the insight
+  • body: string (required)
+    Body text explaining the insight
 
-Accepts children: Yes
+Accepts children: No
 
 Example:
-  <Highlight variant="success" title="Quick Win Opportunity" badge="High Impact">
-
-Your blog posts average 2,000+ monthly views but lack any lead capture. Adding a simple content upgrade to your top 5 posts could generate 50-100 new leads per month with minimal effort.
-
-</Highlight>
+  <Highlight variant="success" title="Quick Win Opportunity" badge="High Impact" body="Your blog posts average 2,000+ monthly views but lack any lead capture. Adding a simple content upgrade to your top 5 posts could generate 50-100 new leads per month with minimal effort." />
 
 
 ═══════════════════════════════════════════════════════════════
@@ -182,30 +180,23 @@ Call-to-action with button(s)
 The Cta prompts a clear next step with button(s). Use at the end of reports to offer low-friction actions (e.g., start trial, book demo, view guide). Keep copy helpful, not salesy.
 
 Props:
-  • label: string (required)
+  • text: string (required)
     Primary button text
 
   • href: url (required)
     Primary button URL
 
-  • secondaryLabel: string (optional)
+  • secondaryText: string (optional)
     Secondary button text
 
   • secondaryHref: url (optional)
     Secondary button URL
     Required if secondaryLabel is provided
 
-  • children: string (optional)
-    Optional brief descriptive text above buttons
-
-Accepts children: Yes
+Accepts children: No
 
 Example:
-  <Cta label="Start Free Trial" href="https://app.example.com/signup" secondaryLabel="Schedule Demo" secondaryHref="https://example.com/demo">
-
-Ready to improve your lead generation? Start with a 14-day free trial—no credit card required.
-
-</Cta>
+  <Cta text="Start Free Trial" href="https://app.example.com/signup" secondaryText="Schedule Demo" secondaryHref="https://example.com/demo" />
 
 
 ═══════════════════════════════════════════════════════════════
@@ -229,38 +220,6 @@ Accepts children: No
 
 Example:
   <Figure src="https://example.com/chart.png" caption="Monthly lead generation trends showing 40% increase after implementing email nurture" alt="Line chart of lead trends" />
-
-
-═══════════════════════════════════════════════════════════════
-ProsCons
-═══════════════════════════════════════════════════════════════
-Side-by-side pros and cons
-
-The ProsCons block presents balanced tradeoffs in a two-column layout. Use it to help readers evaluate options by surfacing both benefits and drawbacks. Keep each list to 3-5 concise bullets for scannability.
-
-Props:
-  • title: string (optional)
-    Optional heading above the columns
-
-  • children: string (required)
-    Two markdown lists—first for Pros, second for Cons
-    MUST have exactly two child elements (typically markdown bullet lists)
-
-Accepts children: Yes
-
-Example:
-  <ProsCons title="Email Marketing Platform Tradeoffs">
-
-- Easy drag-and-drop builder
-- Strong deliverability rates
-- Excellent automation workflows
-- Generous free tier for startups
-
-- Limited A/B testing on basic plan
-- Learning curve for advanced features
-- No built-in SMS capabilities
-
-</ProsCons>
 
 
 ═══════════════════════════════════════════════════════════════

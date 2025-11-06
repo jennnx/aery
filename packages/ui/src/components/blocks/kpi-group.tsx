@@ -50,7 +50,7 @@ export const KpiGroupModule = {
     visual:
       'Rounded card with light background and border. Optional title at top. Responsive grid: 1 column mobile, 2 columns sm, 3 columns md+. Gap-3 between items.',
     example:
-      '<KpiGroup title="Current Performance">\n\n<Kpi label="Monthly Visitors" value={12500} delta="+18%" />\n<Kpi label="Conversion Rate" value="3.2%" delta="-5%" />\n<Kpi label="Avg. Session" value="4m 32s" />\n\n</KpiGroup>',
+      '{ "component": "kpi-group", "props": { "title": "Current Performance", "children": [ { "component": "kpi", "props": { "label": "Monthly Visitors", "value": 12500, "delta": "+18%" } }, { "component": "kpi", "props": { "label": "Conversion Rate", "value": "3.2%", "delta": "-5%" } }, { "component": "kpi", "props": { "label": "Avg. Session", "value": "4m 32s" } } ] } }',
     acceptsChildren: true,
   },
 } satisfies BlockModule<typeof KpiGroupProps>;

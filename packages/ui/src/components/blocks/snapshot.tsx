@@ -81,13 +81,14 @@ export const SnapshotModule = {
       children: {
         type: 'string',
         required: true,
-        description: 'Rich text summary body—keep concise (3-5 lines max)',
+        description:
+          'Markdown summary body (richText). Keep concise (3–5 lines). Use Markdown only—no HTML/JSX or component placeholders inside.',
       },
     },
     visual:
       'Rounded card with subtle shadow and light background. Gradient accent bar along top edge. Title is xl semibold. Optional badge is small rounded pill. Body text with relaxed leading.',
     example:
-      '<SnapShot title="Bottom Line" badge="Key Findings">\n\nBased on your current traffic and conversion patterns, implementing an email nurture sequence could increase qualified leads by 40-60% within 90 days. Your existing content is strong but under-leveraged for lead generation.\n\n</SnapShot>',
+      '{ "component": "snapshot", "props": { "title": "Bottom Line", "badge": "Key Findings", "richText": "- Your current funnel has 2–3 quick wins (high ROI)\\n- Focus on lead nurture to lift conversion in 30–60 days\\n- Prioritize one channel to avoid dilution" } }',
     acceptsChildren: true,
   },
 } satisfies BlockModule<typeof SnapshotProps>;

@@ -40,9 +40,7 @@ LLMs generate blocks using MDX syntax (JSX components in Markdown strings):
 
 **Example MDX string returned by LLM:**
 ```mdx
-<Highlight variant="warning" title="Watch out!" badge="Heads up">
-This is important information.
-</Highlight>
+<Highlight variant="warning" title="Watch out!" badge="Heads up" body="This is important information." />
 ```
 
 **Syntax rules for LLM output:**

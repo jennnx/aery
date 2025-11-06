@@ -7,7 +7,6 @@ import { KpiModule } from './kpi-card';
 import { KpiGroupModule } from './kpi-group';
 import { PreambleModule } from './preamble';
 import { ProductPickModule } from './product-pick';
-import { ProsConsModule } from './proscons';
 import { ResourceModule } from './resources';
 import { ScoreModule } from './score';
 import { ScoreGroupModule } from './score-group';
@@ -64,7 +63,6 @@ export const registry = {
   [HighlightModule.name]: HighlightModule,
   [CtaModule.name]: CtaModule,
   [FigureModule.name]: FigureModule,
-  [ProsConsModule.name]: ProsConsModule,
   [ProductPickModule.name]: ProductPickModule,
   [KpiGroupModule.name]: KpiGroupModule,
   [ResourceModule.name]: ResourceModule,
@@ -119,10 +117,6 @@ export function renderBlock(
     case FigureModule.name: {
       const props = FigureModule.PropSchema.parse(rawProps);
       return React.createElement(FigureModule.Component, props, children);
-    }
-    case ProsConsModule.name: {
-      const props = ProsConsModule.PropSchema.parse(rawProps);
-      return React.createElement(ProsConsModule.Component, props, children);
     }
     case ProductPickModule.name: {
       const props = ProductPickModule.PropSchema.parse(rawProps);

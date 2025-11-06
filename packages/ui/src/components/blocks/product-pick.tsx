@@ -232,7 +232,7 @@ export const ProductPickModule = {
     visual:
       'Rounded cards with light background, border, and shadow. HERO: Full-width image on top, title, badge, subtitle, description. COMPACT: Horizontal layout with image on left, text on right. SIMPLE: Text-only, no image.',
     example:
-      '<ProductPick variant="hero" title="Recommended Product: HubSpot Marketing Hub" subtitle="All-in-one marketing platform" description="Best fit for your team size and growth trajectory. Combines email, automation, and analytics with strong CRM integration." image="https://example.com/hubspot.png" href="https://hubspot.com" imageMaxHeight={280} />',
+      '{ "component": "product-pick", "props": { "variant": "hero", "title": "Recommended Product: HubSpot Marketing Hub", "subtitle": "All-in-one marketing platform", "description": "Best fit for your team size and growth trajectory. Combines email, automation, and analytics with strong CRM integration.", "image": "https://example.com/hubspot.png", "href": "https://hubspot.com", "imageMaxHeight": 280 } }',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof ProductPickProps>;

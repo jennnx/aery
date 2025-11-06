@@ -98,6 +98,8 @@ import type * as researchPacks_actions from "../researchPacks/actions.js";
 import type * as researchPacks_mutations from "../researchPacks/mutations.js";
 import type * as researchPacks_queries from "../researchPacks/queries.js";
 import type * as runtime_actions from "../runtime/actions.js";
+import type * as runtime_assemble from "../runtime/assemble.js";
+import type * as runtime_mdx_sanitize from "../runtime/mdx_sanitize.js";
 import type * as runtime_mutations from "../runtime/mutations.js";
 import type * as runtime_prompts from "../runtime/prompts.js";
 import type * as runtime_queries from "../runtime/queries.js";
@@ -243,6 +245,8 @@ declare const fullApi: ApiFromModules<{
   "researchPacks/mutations": typeof researchPacks_mutations;
   "researchPacks/queries": typeof researchPacks_queries;
   "runtime/actions": typeof runtime_actions;
+  "runtime/assemble": typeof runtime_assemble;
+  "runtime/mdx_sanitize": typeof runtime_mdx_sanitize;
   "runtime/mutations": typeof runtime_mutations;
   "runtime/prompts": typeof runtime_prompts;
   "runtime/queries": typeof runtime_queries;
