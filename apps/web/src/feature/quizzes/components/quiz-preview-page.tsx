@@ -108,7 +108,7 @@ export default function QuizPreviewPage() {
 
   if (!payload) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-slate-100">
         <span className="text-sm text-slate-500">Loading preview…</span>
       </div>
     );
@@ -139,9 +139,9 @@ export default function QuizPreviewPage() {
       : undefined;
 
   return (
-    <div className="flex h-screen min-h-screen flex-col bg-slate-100/80">
+    <div className="flex h-[100dvh] min-h-[100dvh] flex-col bg-slate-100/80 pb-[env(safe-area-inset-bottom)]">
       <PreviewHeader quizId={quizId} quizTitle={quizMeta?.title} onReset={handleReset} />
-      <main className="relative h-full min-h-0 flex-1">
+      <main className="relative min-h-0 flex-1 overflow-hidden">
         <div className="h-full w-full relative">
           {welcome.enabled && phase === 'welcome' ? (
             <WelcomeScreen

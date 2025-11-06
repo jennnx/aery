@@ -6,3 +6,12 @@ body,
   min-height: 100vh;
   height: 100vh;
 }
+
+@supports (height: 100dvh) {
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+    height: 100dvh;
+  }
+}

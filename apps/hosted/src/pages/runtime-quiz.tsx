@@ -20,7 +20,7 @@ import { useQuizRuntimeStore } from '@/state/use-quiz-runtime';
 
 function LoadingSurface() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-slate-100">
       <div className="rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-lg backdrop-blur">
         <div className="flex flex-col items-center gap-4 text-center">
           <ChatThinking />
@@ -33,7 +33,7 @@ function LoadingSurface() {
 
 function NotPublishedSurface() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-slate-100">
       <div className="space-y-3 rounded-3xl border border-slate-200 bg-white/90 p-8 text-center shadow-lg backdrop-blur">
         <h1 className="text-lg font-semibold text-slate-800">Not published</h1>
         <p className="text-sm text-slate-500">This quiz is not available right now.</p>
@@ -251,7 +251,12 @@ export default function RuntimeQuiz() {
         : undefined;
 
     return (
-      <div ref={containerRef} className={isEmbedded ? 'w-full' : 'h-screen min-h-screen'}>
+      <div
+        ref={containerRef}
+        className={
+          isEmbedded ? 'w-full' : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
+        }
+      >
         <RuntimeQuizContent
           theme={payload.C.theme}
           showProgress={payload.C.showProgress !== false}
@@ -274,7 +279,12 @@ export default function RuntimeQuiz() {
 
   if (phase === 'result' && payload) {
     return (
-      <div ref={containerRef} className={isEmbedded ? 'w-full' : 'h-screen min-h-screen'}>
+      <div
+        ref={containerRef}
+        className={
+          isEmbedded ? 'w-full' : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
+        }
+      >
         <ResultsScreen
           theme={payload.C.theme}
           businessLogoUrl={businessLogoUrl ?? undefined}
@@ -295,7 +305,12 @@ export default function RuntimeQuiz() {
       return null;
     }
     return (
-      <div ref={containerRef} className={isEmbedded ? 'w-full' : 'h-screen min-h-screen'}>
+      <div
+        ref={containerRef}
+        className={
+          isEmbedded ? 'w-full' : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
+        }
+      >
         <WelcomeScreen
           config={welcomeConfig}
           theme={payload.C.theme}
