@@ -30,7 +30,6 @@ export const ScoreGroupModule = {
   acceptsChildren: true,
   manual: {
     name,
-    componentName: 'ScoreGroup',
     oneLiner: 'Container for multiple Score blocks',
     description:
       'The ScoreGroup is a grid container for displaying multiple Score components together as a cohesive multi-axis assessment. Use it to present 2-6 related scores (e.g., evaluating different aspects of performance, quality, or fit).',
@@ -41,10 +40,10 @@ export const ScoreGroupModule = {
         description: 'Optional heading above the score grid',
       },
       children: {
-        type: 'string',
+        type: 'array',
         required: true,
-        description: 'Score components (typically 2-6 instances)',
-        notes: 'MUST contain Score components as children',
+        description: 'Array of BlockSpec objects (typically 2-6 Score components)',
+        notes: 'Array of nested block specifications. MUST contain Score components as children.',
       },
     },
     visual:

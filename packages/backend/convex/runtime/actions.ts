@@ -9,7 +9,7 @@ import {
   renderQuestionForRAG,
 } from '@aery/types';
 import { compile } from '@mdx-js/mdx';
-import { generateObject } from 'ai';
+import { generateObject, NoObjectGeneratedError } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
 import z from 'zod';
 import { api, internal } from '../_generated/api';
@@ -26,8 +26,8 @@ import {
 import { zAction, zInternalAction } from '../utils/zod';
 import assembleMdxFromPlan from './assemble';
 import { buildLeadProcessingPrompt, buildResultsSingleAgentSystem } from './prompts';
-import type { ResultsRuntimeContext } from './queries';
-import { LeadProcessingOutputSchema, ResultPlanSchema, ResultPlanWithLeadSchema } from './types';
+import type { LeadScoringContext, ResultsRuntimeContext } from './queries';
+import { LeadProcessingOutputSchema, ResultPlanSchema } from './types';
 
 // ============================================================================
 // Quiz Result Generation
@@ -49,7 +49,7 @@ import { LeadProcessingOutputSchema, ResultPlanSchema, ResultPlanWithLeadSchema 
  */
 
 function buildQuestionAnswerLines(
-  context: ResultsRuntimeContext,
+  context: { questions: unknown[] },
   answers: Array<z.infer<typeof AnswerSchema> | null>,
   forRAG: boolean = false
 ): string {
@@ -133,13 +133,13 @@ async function loadKnowledgeContextBlock(
 // Removed Markdown→MDX converter in favor of single-agent JSON plan assembly
 
 /**
- * Shared helper that generates result content using a single-agent JSON plan:
- * - LLM returns { md, blocks }
- * - We assemble MDX deterministically and compile
+ * Helper function that generates markdown result content only.
+ * Structures the prompt (without lead scoring) and calls the AI to generate
+ * the markdown result and block map.
  *
  * Used by both public runtime and authenticated preview actions.
  */
-async function generateResultContent(params: {
+async function generateMarkdownResult(params: {
   ctx: ActionCtx;
   context: ResultsRuntimeContext;
   answers: Array<z.infer<typeof AnswerSchema> | null>;
@@ -154,7 +154,7 @@ async function generateResultContent(params: {
     answers,
   });
 
-  // Single agent: JSON plan (md + blocks)
+  // Build system prompt for markdown generation only (no lead scoring)
   const system = buildResultsSingleAgentSystem({
     title: context.quizTitle,
     purpose: context.quizPurpose,
@@ -166,21 +166,39 @@ async function generateResultContent(params: {
     knowledgeContext,
   });
 
-  const { object } = await generateObject({
-    model: ai.model('GROK_4_FAST'),
-    schema: ResultPlanSchema,
-    system,
-    prompt,
-    temperature: 0.6,
-    providerOptions: {
-      openrouter: {
-        reasoning: {
-          effort: 'high',
-          enabled: true,
-        },
-      } satisfies OpenRouterProviderOptions,
-    },
-  });
+  let object: z.infer<typeof ResultPlanSchema>;
+  try {
+    const result = await generateObject({
+      model: ai.model('GROK_4_FAST'),
+      schema: ResultPlanSchema,
+      system,
+      prompt,
+      temperature: 0.6,
+      providerOptions: {
+        openrouter: {
+          reasoning: {
+            effort: 'high',
+            enabled: true,
+          },
+        } satisfies OpenRouterProviderOptions,
+      },
+    });
+    object = result.object;
+  } catch (error) {
+    if (NoObjectGeneratedError.isInstance(error)) {
+      console.error('NoObjectGeneratedError in generateMarkdownResult:', {
+        message: error.message,
+        text: error.text,
+        response: error.response,
+        usage: error.usage,
+        finishReason: error.finishReason,
+        cause: error.cause,
+        quizTitle: context.quizTitle,
+        quizPurpose: context.quizPurpose,
+      });
+    }
+    throw error;
+  }
 
   // Narrow via schema (even though generateObject validated) to avoid type assertions
   const plan = ResultPlanSchema.parse(object);
@@ -193,9 +211,74 @@ async function generateResultContent(params: {
 }
 
 /**
- * Generates both personalized quiz result AND lead scoring data in a single-agent plan:
- * - Returns { md, blocks, leadScore, notes }
- * - Assembles and compiles MDX deterministically
+ * Helper function that generates lead scoring data only.
+ * Structures the prompt (for JUST the lead scoring) and calls the AI
+ * to generate the lead scoring results.
+ * Used for both the preview flow, and then scheduled in the runtime flow.
+ */
+async function generateLeadScoring(params: {
+  ctx: ActionCtx;
+  context: LeadScoringContext;
+  answers: Array<z.infer<typeof AnswerSchema> | null>;
+}): Promise<z.infer<typeof LeadProcessingOutputSchema>> {
+  const { context, answers } = params;
+
+  // Get lead processing instructions
+  const leadInstructions =
+    context.leadScoringConfig.mode === 'custom' ? context.leadScoringConfig.prompt : null;
+
+  // Build system prompt for lead scoring only
+  const system = buildLeadProcessingPrompt({
+    leadProcessingInstructions: leadInstructions,
+    businessSummary: context.businessSummary,
+    quizPurpose: context.quizPurpose,
+  });
+
+  // Format Q&A - only needs questions from context
+  const prompt = buildQuestionAnswerLines({ questions: context.questions }, answers);
+
+  // Query LLM for lead scoring only
+  let object: z.infer<typeof LeadProcessingOutputSchema>;
+  try {
+    const result = await generateObject({
+      model: ai.model('GROK_4_FAST'),
+      schema: LeadProcessingOutputSchema,
+      system,
+      prompt,
+      temperature: 0.2,
+      providerOptions: {
+        openrouter: {
+          reasoning: {
+            effort: 'medium',
+            enabled: true,
+          },
+        } satisfies OpenRouterProviderOptions,
+      },
+    });
+    object = result.object;
+  } catch (error) {
+    if (NoObjectGeneratedError.isInstance(error)) {
+      console.error('NoObjectGeneratedError in generateLeadScoring:', {
+        message: error.message,
+        text: error.text,
+        response: error.response,
+        usage: error.usage,
+        finishReason: error.finishReason,
+        cause: error.cause,
+        quizPurpose: context.quizPurpose,
+      });
+    }
+    throw error;
+  }
+
+  return object;
+}
+
+/**
+ * Generates both personalized quiz result AND lead scoring data by calling
+ * two separate AI functions in parallel:
+ * - One AI generates markdown result only
+ * - Another AI generates lead scoring only
  *
  * Used exclusively for preview flow to return both result content and lead data.
  */
@@ -206,77 +289,26 @@ async function generatePreviewResultWithLead(params: {
 }): Promise<{ content: string; code: string; leadScore: number | string; notes: string | null }> {
   const { ctx, context, answers } = params;
 
-  const promptBase = buildQuestionAnswerLines(context, answers);
-
-  const knowledgeContext = await loadKnowledgeContextBlock(ctx, {
-    namespace: context.knowledgeNamespace,
-    context,
-    answers,
-  });
-
-  // Build the results generation system prompt (single-agent)
-  const resultsSystem = buildResultsSingleAgentSystem({
-    title: context.quizTitle,
-    purpose: context.quizPurpose,
-    businessSummary: context.businessSummary,
-    resultsPrompt: context.resultsPrompt,
-    customInstructions: context.customInstructions,
-    links: context.links,
-    images: context.images,
-    knowledgeContext,
-  });
-
-  // Get lead processing instructions
-  const leadInstructions =
-    context.leadScoringConfig.mode === 'custom' ? context.leadScoringConfig.prompt : null;
-
-  // Build combined system prompt (plan + lead scoring)
-  const combinedSystem = `${resultsSystem}
-
----
-
-IMPORTANT: After generating the personalized result, you must ALSO score this lead.
-
-${buildLeadProcessingPrompt({
-  leadProcessingInstructions: leadInstructions,
-  businessSummary: context.businessSummary,
-  quizPurpose: context.quizPurpose,
-})}`;
-
-  const prompt = `${promptBase}
-
-Return a JSON object that merges BOTH:
-1) The result plan (fields: md, blocks) per the output contract
-2) Lead scoring data (fields: leadScore, notes) per the lead processing instructions`;
-
-  // Single agent: plan + lead data
-  const { object } = await generateObject({
-    model: ai.model('GROK_4_FAST'),
-    schema: ResultPlanWithLeadSchema,
-    system: combinedSystem,
-    prompt,
-    temperature: 0.6,
-    providerOptions: {
-      openrouter: {
-        reasoning: {
-          effort: 'medium',
-          enabled: true,
-        },
-      } satisfies OpenRouterProviderOptions,
-    },
-  });
-
-  // Extract plan subset without assertions
-  const result = ResultPlanWithLeadSchema.parse(object);
-  const planOnly = { md: result.md, blocks: result.blocks };
-  const mdxContent = assembleMdxFromPlan(planOnly);
-  const code = String(await compile(mdxContent, { outputFormat: 'function-body' }));
+  // Run both AI calls in parallel
+  const [markdownResult, leadScoring] = await Promise.all([
+    generateMarkdownResult({ ctx, context, answers }),
+    generateLeadScoring({
+      ctx,
+      context: {
+        quizPurpose: context.quizPurpose,
+        businessSummary: context.businessSummary,
+        questions: context.questions,
+        leadScoringConfig: context.leadScoringConfig,
+      },
+      answers,
+    }),
+  ]);
 
   return {
-    content: mdxContent,
-    code,
-    leadScore: object.leadScore,
-    notes: object.notes ?? null,
+    content: markdownResult.content,
+    code: markdownResult.code,
+    leadScore: leadScoring.leadScore,
+    notes: leadScoring.notes ?? null,
   };
 }
 
@@ -297,7 +329,7 @@ export const generateQuizResult = zAction({
     );
 
     const t0 = Date.now();
-    const result = await generateResultContent({ ctx, context, answers: args.answers });
+    const result = await generateMarkdownResult({ ctx, context, answers: args.answers });
     const t1 = Date.now();
 
     // Best-effort: update session resultGenerationMs if provided
@@ -324,7 +356,7 @@ export const generateQuizResult = zAction({
  * the user to be logged in as the quiz owner.
  *
  * IMPORTANT: This action generates BOTH result content AND lead scoring data
- * in a single AI call to avoid consuming additional credits.
+ * by calling two separate AI functions in parallel for better context separation.
  */
 export const generateQuizResultPreview = zAction({
   args: {
@@ -353,53 +385,24 @@ export const _internalGenerateLead = zInternalAction({
       submissionId,
     });
 
-    const customScoringPrompt =
-      data.leadScoringConfig?.mode === 'custom' ? data.leadScoringConfig.prompt : null;
-
-    // Step 1: Prepare and package data / args
-    const system = buildLeadProcessingPrompt({
-      leadProcessingInstructions: customScoringPrompt,
-      businessSummary: data.businessProfileSummary,
+    const leadScoringContext: LeadScoringContext = {
       quizPurpose: data.quizPurpose,
+      businessSummary: data.businessProfileSummary,
+      questions: data.questions,
+      leadScoringConfig: data.leadScoringConfig,
+    };
+
+    // Use the shared helper function for lead scoring
+    const leadData = await generateLeadScoring({
+      ctx,
+      context: leadScoringContext,
+      answers: data.answers,
     });
 
-    // Step 2: Format Q&A using the same pattern as generateResultContent
-    const questionBlocks: string[] = [];
-    for (let i = 0; i < data.questions.length; i += 1) {
-      const qUnknown = data.questions[i];
-      const parsed = QuestionReleaseSchema.safeParse(qUnknown);
-      if (!parsed.success) continue;
-      const q = parsed.data;
-      const a = i < data.answers.length ? data.answers[i] : undefined;
-      questionBlocks.push(`<question_${i + 1}>
-${renderHumanReadableQuestion(q, i)}
-
-User answered:
-${renderHumanReadableAnswer(a, q)}
-</question_${i + 1}>`);
-    }
-    const formattedQandA = `These are the questions and answers from this session:
-
-${questionBlocks.join('\n\n')}`;
-
-    // Step 3: Query LLM
-    const response = await generateObject({
-      system,
-      model: ai.defaultModel(),
-      temperature: 0.2,
-      schema: LeadProcessingOutputSchema,
-      messages: [
-        {
-          role: 'user',
-          content: formattedQandA,
-        },
-      ],
-    });
-
-    // Step 4: Save Lead Data
+    // Save Lead Data
     await ctx.runMutation(internal.runtime.mutations._internalSaveLeadData, {
       submissionId,
-      leadData: response.object,
+      leadData,
     });
   },
 });

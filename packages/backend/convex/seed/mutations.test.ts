@@ -668,7 +668,6 @@ describe('seed mutations', () => {
 
       const testPii = {
         email: 'lead@example.com',
-        name: 'John Doe',
         companyName: 'Example Inc',
       };
 

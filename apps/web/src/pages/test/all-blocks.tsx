@@ -1,14 +1,15 @@
+import { BulletSummary } from '@aery/ui/components/blocks/bullet-summary';
 import { Cta } from '@aery/ui/components/blocks/cta';
 import { Figure } from '@aery/ui/components/blocks/figure';
 import { Highlight } from '@aery/ui/components/blocks/highlight';
 import { Kpi } from '@aery/ui/components/blocks/kpi-card';
 import { KpiGroup } from '@aery/ui/components/blocks/kpi-group';
+import { ParagraphSummary } from '@aery/ui/components/blocks/paragraph-summary';
 import { Preamble } from '@aery/ui/components/blocks/preamble';
 import { ProductPick } from '@aery/ui/components/blocks/product-pick';
 import { Resource } from '@aery/ui/components/blocks/resources';
 import { Score } from '@aery/ui/components/blocks/score';
 import { ScoreGroup } from '@aery/ui/components/blocks/score-group';
-import { SnapShot } from '@aery/ui/components/blocks/snapshot';
 
 export default function AllBlocksPage() {
   return (
@@ -56,32 +57,79 @@ export default function AllBlocksPage() {
           </div>
         </section>
 
-        {/* SnapShot */}
+        {/* BulletSummary */}
         <section className="mb-24 pb-16 border-b-2">
-          <h2 className="text-3xl font-bold mb-10 pb-4 border-b-4 border-black">SnapShot</h2>
+          <h2 className="text-3xl font-bold mb-10 pb-4 border-b-4 border-black">BulletSummary</h2>
 
           <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
-            <h3 className="text-xl font-semibold mb-6 text-gray-800">Default (with TL;DR title)</h3>
-            <SnapShot>
-              You have a solid foundation for marketing automation, but you're doing a lot of manual
-              work that could be automated. Your biggest opportunity is lead qualification.
-            </SnapShot>
+            <h3 className="text-xl font-semibold mb-6 text-gray-800">Default (with title)</h3>
+            <BulletSummary
+              title="Bottom Line"
+              content={[
+                'Your current funnel has 2–3 quick wins with high ROI',
+                'Focus on lead nurture to lift conversion in 30–60 days',
+                'Prioritize one channel to avoid dilution',
+              ]}
+            />
           </div>
 
           <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
-            <h3 className="text-xl font-semibold mb-6 text-gray-800">With custom badge</h3>
-            <SnapShot badge="Executive Summary">
-              You have a solid foundation for marketing automation, but you're doing a lot of manual
-              work that could be automated. Your biggest opportunity is lead qualification.
-            </SnapShot>
+            <h3 className="text-xl font-semibold mb-6 text-gray-800">With badge</h3>
+            <BulletSummary
+              title="Key Findings"
+              badge="Updated"
+              content={[
+                'Marketing automation can reduce manual work by 40%',
+                'Personalization increases conversion rates by 3x',
+                'Data-driven decisions lead to better ROI',
+              ]}
+            />
           </div>
 
           <div className="mb-0 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
-            <h3 className="text-xl font-semibold mb-6 text-gray-800">With custom title</h3>
-            <SnapShot title="Key Findings" badge="Summary">
-              Your team has strong lead capture fundamentals with a 42% form completion rate, but
-              you're leaving qualified leads on the table.
-            </SnapShot>
+            <h3 className="text-xl font-semibold mb-6 text-gray-800">Custom title</h3>
+            <BulletSummary
+              title="Executive Summary"
+              content={[
+                'Current state analysis completed',
+                'Three strategic recommendations identified',
+                'Implementation timeline: 60-90 days',
+              ]}
+            />
+          </div>
+        </section>
+
+        {/* ParagraphSummary */}
+        <section className="mb-24 pb-16 border-b-2">
+          <h2 className="text-3xl font-bold mb-10 pb-4 border-b-4 border-black">
+            ParagraphSummary
+          </h2>
+
+          <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
+            <h3 className="text-xl font-semibold mb-6 text-gray-800">Default (with title)</h3>
+            <ParagraphSummary
+              title="Bottom Line"
+              body="Your current funnel has 2–3 quick wins with high ROI. Focus on lead nurture to lift conversion in 30–60 days. Prioritize one channel to avoid dilution."
+            />
+          </div>
+
+          <div className="mb-16 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
+            <h3 className="text-xl font-semibold mb-6 text-gray-800">With badge</h3>
+            <ParagraphSummary
+              title="Key Findings"
+              badge="Updated"
+              body="Marketing automation can reduce manual work by 40%. Personalization increases conversion rates by 3x. Data-driven decisions lead to better ROI."
+            />
+          </div>
+
+          <div className="mb-0 p-8 bg-gray-50 rounded-xl border-2 border-gray-200">
+            <h3 className="text-xl font-semibold mb-6 text-gray-800">
+              Custom title with line breaks
+            </h3>
+            <ParagraphSummary
+              title="Executive Summary"
+              body="Current state analysis completed. Three strategic recommendations identified. Implementation timeline: 60-90 days."
+            />
           </div>
         </section>
 

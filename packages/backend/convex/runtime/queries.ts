@@ -41,6 +41,17 @@ export type ResultsRuntimeContext = {
   knowledgeNamespace: string;
 };
 
+/**
+ * Minimal context required for lead scoring only.
+ * Contains only the fields needed by generateLeadScoring.
+ */
+export type LeadScoringContext = {
+  quizPurpose: string;
+  businessSummary: string;
+  questions: unknown[];
+  leadScoringConfig: { mode: 'smart' } | { mode: 'custom'; prompt: string };
+};
+
 // Public runtime query: load release payload by quiz slug
 // Returns { quizId, releaseId, payload } or null if not published/not found
 export const getRuntimeReleaseBySlug = zQuery({

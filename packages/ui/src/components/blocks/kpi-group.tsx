@@ -30,7 +30,6 @@ export const KpiGroupModule = {
   acceptsChildren: true,
   manual: {
     name,
-    componentName: 'KpiGroup',
     oneLiner: 'Grid container for KPI cards',
     description:
       'The KpiGroup block is a grid container for displaying multiple Kpi components. Use it to present a dashboard-style summary of key metrics in a clean, scannable layout. Typically contains 2-6 Kpi children.',
@@ -41,10 +40,11 @@ export const KpiGroupModule = {
         description: 'Optional heading above the KPI grid',
       },
       children: {
-        type: 'string',
+        type: 'array',
         required: true,
-        description: 'Kpi components (typically 2-6 instances)',
-        notes: 'Usually contains Kpi blocks but can contain other small blocks',
+        description: 'Array of BlockSpec objects (typically 2-6 Kpi components)',
+        notes:
+          'Array of nested block specifications. Usually contains Kpi blocks but can contain other small blocks.',
       },
     },
     visual:

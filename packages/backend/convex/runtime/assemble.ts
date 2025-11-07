@@ -1,6 +1,5 @@
 import { toPascalFromKebab } from '@aery/ui/components/blocks/names';
 import z from 'zod';
-import { sanitizeRichTextForMDXChildren } from './mdx_sanitize';
 import type { BlockSpec, ResultPlan } from './types';
 import { BlockSpecSchema } from './types';
 
@@ -26,10 +25,8 @@ function serializePropValue(value: unknown): string {
 
 function serializeProps(props: Record<string, unknown> | undefined): string {
   if (!props) return '';
-  // Exclude children and richText from attributes
-  const entries = Object.entries(props).filter(
-    ([k, v]) => v !== undefined && k !== 'children' && k !== 'richText'
-  );
+  // Exclude children from attributes
+  const entries = Object.entries(props).filter(([k, v]) => v !== undefined && k !== 'children');
   if (entries.length === 0) return '';
   return ` ${entries.map(([k, v]) => `${k}=${serializePropValue(v)}`).join(' ')}`;
 }
@@ -39,17 +36,6 @@ function renderBlockToMDX(spec: BlockSpec): string {
   const tag = normalizeComponentTag(spec.component);
   const propsStr = serializeProps(spec.props);
 
-  // If richText is provided, render as children (e.g., SnapShot)
-  const RichTextSchema = z.object({ richText: z.string() });
-  const rt = RichTextSchema.safeParse(spec.props);
-  if (rt.success && rt.data.richText.trim().length > 0) {
-    const safe = sanitizeRichTextForMDXChildren(rt.data.richText, {
-      componentName: tag,
-      removePlaceholders: true,
-    });
-    return `<${tag}${propsStr}>\n\n${safe}\n\n</${tag}>`;
-  }
-
   // If there are structured children blocks, render recursively inside
   const ChildrenSchema = z.object({ children: z.array(BlockSpecSchema) });
   const ch = ChildrenSchema.safeParse(spec.props);
@@ -58,7 +44,7 @@ function renderBlockToMDX(spec: BlockSpec): string {
     return `<${tag}${propsStr}>\n${childMDX}\n</${tag}>`;
   }
 
-  // Self-closing when no children/richText
+  // Self-closing when no children
   return `<${tag}${propsStr} />`;
 }
 

@@ -50,7 +50,6 @@ export function formatDuration(durationMs: number) {
 
 export function getLeadDisplayName(lead: DashboardLead) {
   if (lead.pii.fullName && lead.pii.fullName.trim().length > 0) return lead.pii.fullName;
-  if (lead.pii.name && lead.pii.name.trim().length > 0) return lead.pii.name;
   const combined = [lead.pii.firstName, lead.pii.lastName].filter(Boolean).join(' ').trim();
   if (combined.length > 0) return combined;
   if (lead.pii.email && lead.pii.email.trim().length > 0) return lead.pii.email;

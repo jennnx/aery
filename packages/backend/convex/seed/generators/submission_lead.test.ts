@@ -586,7 +586,6 @@ describe('generateSubmissionAndLead', () => {
         if (leadData.pii.firstName) seenFields.add('firstName');
         if (leadData.pii.lastName) seenFields.add('lastName');
         if (leadData.pii.fullName) seenFields.add('fullName');
-        if (leadData.pii.name) seenFields.add('name');
       }
 
       // Should see at least fullName (10% chance) across 200 runs

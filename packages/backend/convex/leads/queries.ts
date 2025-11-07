@@ -566,7 +566,6 @@ export const getLeadsForTable = zQuery({
         const lastNameMatch = lead.pii.lastName?.toLowerCase().includes(searchLower);
         const companyMatch = lead.pii.companyName?.toLowerCase().includes(searchLower);
         const phoneMatch = lead.pii.phone?.toLowerCase().includes(searchLower);
-        const nameMatch = lead.pii.name?.toLowerCase().includes(searchLower);
 
         return (
           emailMatch ||
@@ -574,8 +573,7 @@ export const getLeadsForTable = zQuery({
           firstNameMatch ||
           lastNameMatch ||
           companyMatch ||
-          phoneMatch ||
-          nameMatch
+          phoneMatch
         );
       });
     }
@@ -688,7 +686,6 @@ export const countLeadsForTable = zQuery({
         const lastNameMatch = lead.pii.lastName?.toLowerCase().includes(searchLower);
         const companyMatch = lead.pii.companyName?.toLowerCase().includes(searchLower);
         const phoneMatch = lead.pii.phone?.toLowerCase().includes(searchLower);
-        const nameMatch = lead.pii.name?.toLowerCase().includes(searchLower);
 
         return (
           emailMatch ||
@@ -696,8 +693,7 @@ export const countLeadsForTable = zQuery({
           firstNameMatch ||
           lastNameMatch ||
           companyMatch ||
-          phoneMatch ||
-          nameMatch
+          phoneMatch
         );
       });
       return filteredLeads.length;

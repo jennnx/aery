@@ -16,6 +16,11 @@ function formatPropCompact(propName: string, spec: PropSpec): string {
     typeStr = `enum[${enumStr}]`;
   }
 
+  // Format array type (for children props)
+  if (spec.type === 'array') {
+    typeStr = 'array<BlockSpec>';
+  }
+
   // Build required/optional string with defaults
   const requiredStr = spec.required ? 'required' : 'optional';
   let constraintStr = requiredStr;
@@ -64,45 +69,71 @@ function formatPropsCompact(props: Record<string, PropSpec>): string {
  * Helper: Format MDX syntax rules with examples
  */
 function buildSyntaxSection(): string {
-  return `
-<syntax>
-ZERO AMBIGUITY RULES (JSON Plan):
-1. Component identifier MUST be kebab-case (e.g., "snapshot", "score-group", "cta").
-2. Output shape: { "md": string, "blocks": Record<id, BlockSpec> }.
-3. BlockSpec: { "component": kebab-case string, "props": object }.
-4. Insert placeholders exactly as [[BLOCK:my_id]] on their own line in "md".
-5. Do NOT output MDX. Do NOT include code fences. Return JSON only.
-6. Do NOT place placeholders inside code fences or within props.richText.
+  return `<blocks_syntax>
+Every "Block" you want to render has two parts: a placeholder in the markdown, and a corresponding BlockSpec in the \`blocks\` section of the JSON.
+This section will go over the syntax you will use.
+
+<placeholder_syntax>
+- In your markdown, you will use placeholders to indicate where you want to render a block.
+- Placeholders take on the following form: [[BLOCK:my_id]].
+- Placeholders must be on their own line, with nothing else on the line.
+- The id is a string you will make up, but it must match the following regex: /^[A-Za-z0-9_-]{1,40}$/.
+- Every Placeholder MUST have a corresponding BlockSpec in the \`blocks\` section of the JSON.
 
 Example placeholder usage in md:
+\`\`\`markdown
+## Some content here
 
-[[BLOCK:intro_card]]
+[[BLOCK:summary-1]]
 
-Example BlockSpec (for snapshot):
-{
-  "component": "snapshot",
-  "props": { "title": "TL;DR", "badge": "Key Findings", "richText": "- Point A\\n- Point B" }
+Lorem ipsum 
+\`\`\`
+
+In this case, the id is "summary-1".
+</placeholder_syntax>
+
+<blockspec_syntax>
+- Along with your markdown, you will be required to provide a \`blocks\` record as part of your response. 
+- The \`blocks\` record is a mapping from placeholder ids to BlockSpecs.
+- The component identifier must be in kebab-case, and should ONLY pull from the list of components below.
+- Ensure you provide all necessary props for the component.
+
+Example blocks object (for bullet-summary):
+\`\`\`json
+{ "md": ...some content here...,
+  "blocks": {
+    "summary-1": {
+      "component": "bullet-summary",
+      "props": { "title": "Your executive summary", "badge": "Key Findings", "content": ["Point A", "Point B", "Point C"] }
+    }
+  }
 }
-</syntax>
-`.trim();
+\`\`\`
+</blockspec_syntax>
+</blocks_syntax>`;
 }
 
 /**
  * Helper: Format usage guidelines
  */
 function buildUsageGuidelines(): string {
-  return `
-<usage_guidelines>
-Write your result primarily in semantic Markdown (headings, paragraphs, lists, etc.) in "md".
+  return `<usage_guidelines>
+Write your result primarily in semantic Markdown (headings, paragraphs, lists, etc.), but blocks should be used to enhance the report's readability and visual appeal.
 
-When you need a visual block, insert a placeholder line and define a corresponding BlockSpec in "blocks".
-- Use only kebab-case component names listed below.
-- Provide props required by that component. If a component expects a markdown body, put it in props.richText (Markdown only).
-- For container components, include props.children as an array of BlockSpecs.
+Here is the recommended structure, unless otherwise specified:
+1. Start with <Preamble> at the very beginning of your markdown string.
+  - NOTE: The preamble component already renders a giant <h1> tag; do not include a manual h1 (e.g. "# My Title") in the markdown.
+2. Follow immediately with either:
+  - <ProductPick> if recommending a specific product/solution
+  - <BulletSummary> for an executive summary or TLDR as a bulleted list
+  - <ParagraphSummary> for an executive summary or TLDR as a paragraph
+3. Write the "main content" using semantic Markdown
+4. Sprinkle in custom blocks sparingly when needed for specialized UI
+5. If it makes sense to include CTAs in the response, use <Cta> to render a button (or two, if necessary).
 
-Do not invent URLs or images. Use only those provided in the links/images sections of the system prompt.
-</usage_guidelines>
-`.trim();
+As a general rule of thumb, within the "main content", one block for every 2-3 paragraphs of markdown is a good balance.
+For an average report, you would likely end up with the Preamble, One of [ProductPick, BulletSummary, ParagraphSummary], a CTA, and perhaps 1 or 2 additional blocks.
+</usage_guidelines>`;
 }
 
 /**
@@ -110,10 +141,23 @@ Do not invent URLs or images. Use only those provided in the links/images sectio
  */
 function buildBlockDocumentation(manual: BlockManual): string {
   const propsText = formatPropsCompact(manual.props);
-  const acceptsChildrenText = manual.acceptsChildren ? 'Yes' : 'No';
 
-  return `
-═══════════════════════════════════════════════════════════════
+  // Clarify children concept: children array
+  let childrenNote = '';
+  if (manual.acceptsChildren) {
+    const hasChildrenProp = 'children' in manual.props;
+
+    if (hasChildrenProp) {
+      childrenNote =
+        'Accepts children: Yes (via children prop - JSON array of BlockSpec objects in the plan)';
+    } else {
+      childrenNote = 'Accepts children: Yes';
+    }
+  } else {
+    childrenNote = 'Accepts children: No';
+  }
+
+  return `═══════════════════════════════════════════════════════════════
 ${manual.name}  (use as "component" value)
 ═══════════════════════════════════════════════════════════════
 ${manual.oneLiner}
@@ -123,31 +167,25 @@ ${manual.description}
 Props:
 ${propsText}
 
-Accepts children: ${acceptsChildrenText}
+${childrenNote}
 
 Example:
-  ${manual.example}
-
-`.trim();
+  ${manual.example}`;
 }
 
 /**
  * Helper: Build the introduction section
  */
 function buildIntroduction(blockCount: number): string {
-  return `
-<blocks_guide>
-<critical_instruction>
-Return ONLY a valid JSON object matching the output contract. Do NOT return MDX.
-All component identifiers MUST be in kebab-case. Examples below use kebab-case.
-</critical_instruction>
+  return `<blocks_intro>
+Blocks are custom UI elements that you can sprinkle into your markdown.
+You author a placeholder into your markdown, and accompany it with a JSON plan.
+At runtime, the renderer will then replace your placeholders with the appropriate components.
 
-<introduction>
-Blocks are custom UI elements. You author a JSON plan; the renderer will translate to MDX at runtime.
-Keep most content in "md" (Markdown). Use blocks sparingly to enhance presentation.
+Use blocks sparingly, let Markdown do the heavy lifting.
+
 Total blocks available: ${blockCount}.
-</introduction>
-`.trim();
+</blocks_intro>`;
 }
 
 /**
@@ -157,11 +195,9 @@ function buildAvailableBlocks(blocks: Array<{ name: string; manual: BlockManual 
   // Join blocks with extra whitespace for clear separation
   const blockDocs = blocks.map(({ manual }) => buildBlockDocumentation(manual)).join('\n\n\n');
 
-  return `
-<available_blocks>
+  return `<available_blocks>
 ${blockDocs}
-</available_blocks>
-`.trim();
+</available_blocks>`;
 }
 
 /**
@@ -193,7 +229,6 @@ export function composeBlockHelperText(
     // Validate manual has required fields
     if (
       !manual.name ||
-      !manual.componentName ||
       !manual.oneLiner ||
       !manual.description ||
       !manual.props ||
@@ -212,15 +247,27 @@ export function composeBlockHelperText(
   }
 
   // Compose the complete guide using template composition
+  const intro = buildIntroduction(availableBlocks.length);
+  const syntax = buildSyntaxSection();
+  const usage = buildUsageGuidelines();
+  const blocks = buildAvailableBlocks(availableBlocks);
+
+  // Helper to indent lines (preserve empty lines)
+  const indentLines = (text: string): string => {
+    return text
+      .split('\n')
+      .map(line => (line.trim() === '' ? '' : `  ${line}`))
+      .join('\n');
+  };
+
+  // Indent all sections so they're properly nested within <blocks_reference>
   return `
-${buildIntroduction(availableBlocks.length)}
+${indentLines(intro)}
 
-${buildSyntaxSection()}
+${indentLines(syntax)}
 
-${buildUsageGuidelines()}
+${indentLines(usage)}
 
-${buildAvailableBlocks(availableBlocks)}
-
-</blocks_guide>
+${indentLines(blocks)}
 `.trim();
 }

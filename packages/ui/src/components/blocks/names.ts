@@ -7,7 +7,8 @@ type KebabMap = { [K in KebabBlockName]: string };
 // Centralized, strongly-typed mapping from kebab-case to the rendered PascalCase tag
 export const kebabToPascal: KebabMap = {
   preamble: 'Preamble',
-  snapshot: 'SnapShot',
+  'bullet-summary': 'BulletSummary',
+  'paragraph-summary': 'ParagraphSummary',
   highlight: 'Highlight',
   cta: 'Cta',
   figure: 'Figure',

@@ -6,7 +6,7 @@ This guide focuses on how to compose blocks to produce clear, modern report page
 
 ## Key Principles
 
-- Start with either `preamble -> snapshot` or `preamble -> productPick`.
+- Start with either `preamble -> bullet-summary`, `preamble -> paragraph-summary`, or `preamble -> productPick`.
 - Keep the hero above-the-fold minimal: no competing large images. If using `ProductPick` in `hero` variant, do not also render an image in `Preamble`.
 - Use `ScoreGroup` to communicate multi-axis assessments; support with `Highlight` blocks for key insights.
 - Close with `Resources` (actionable links) and `Cta` as needed.
@@ -17,9 +17,7 @@ This guide focuses on how to compose blocks to produce clear, modern report page
 
 ```mdx
 <Preamble title="Your Assessment Results" subtitle="..." />
-<SnapShot badge="TL;DR">
-Key finding summary here
-</SnapShot>
+<BulletSummary badge="TL;DR" content={["Key finding 1", "Key finding 2", "Key finding 3"]} />
 <ScoreGroup title="Multi-Axis Assessment">
   <Score value={72} label="Quality" band="Medium" hint="On track" />
   <Score value={85} label="Readiness" band="High" hint="Great fit" />
@@ -43,9 +41,7 @@ Key finding summary here
   image="https://example.com/image.jpg"
   href="https://example.com/team"
 />
-<SnapShot>
-Why this recommendation + key gains
-</SnapShot>
+<ParagraphSummary body="Why this recommendation + key gains" />
 <ScoreGroup title="Your Profile">
   <Score value={91} label="Fit Score" band="High" />
 </ScoreGroup>
@@ -54,7 +50,8 @@ Why this recommendation + key gains
 
 ## Block Notes
 
-- **SnapShot**: Use as the TL;DR, not a sidebar. Keep content concise (bulleted or short paragraphs). Provide the body as Markdown (no HTML/JSX tags; do not place component placeholders inside).
+- **BulletSummary**: Use as the TL;DR with bullet points. Takes an array of strings, each rendered as a list item. Keep to 3-5 bullets max.
+- **ParagraphSummary**: Use as the TL;DR with plain text. Takes a single body string (no markdown). Keep to 3-5 sentences max.
 - **Score + ScoreGroup**: `variant` options — `ring` (default), `bar`, `tile` (letter grade). Prefer `ScoreGroup` to show multiple categories.
 - **Resources**: Single resource link card. Use multiple `<Resources />` components (3–6) to create a list of external links.
 - **ProductPick**: Default `compact` for runner-ups; `hero` for the primary match; `simple` when imagery isn't valuable.
@@ -63,5 +60,5 @@ Why this recommendation + key gains
 
 - Never mix `ProductPick(hero)` with a `Preamble` that has an image.
 - Prefer `ScoreGroup` over many separate `Score` blocks.
-- Keep `SnapShot` to ≤ 5 lines; it's a TL;DR.
+- Keep `BulletSummary` to 3-5 bullets and `ParagraphSummary` to 3-5 sentences; they're TL;DRs.
 - Use multiple `<Resources />` components for lists of external links; each requires title, url, and optional description.

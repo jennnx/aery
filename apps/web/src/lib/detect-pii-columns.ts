@@ -9,7 +9,6 @@ export type PIIField =
   | 'companyName'
   | 'phone'
   | 'address'
-  | 'name'
   | 'other';
 
 /**
@@ -23,7 +22,6 @@ const PII_FIELD_ORDER: PIIField[] = [
   'companyName',
   'phone',
   'address',
-  'name',
   'other',
 ];
 
@@ -38,7 +36,6 @@ export const PII_FIELD_LABELS: Record<PIIField, string> = {
   companyName: 'Company',
   phone: 'Phone',
   address: 'Address',
-  name: 'Name',
   other: 'Other',
 };
 

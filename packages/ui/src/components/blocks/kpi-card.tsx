@@ -59,7 +59,6 @@ export const KpiModule = {
   acceptsChildren: false,
   manual: {
     name,
-    componentName: 'Kpi',
     oneLiner: 'Individual KPI metric card',
     description:
       'The Kpi block displays a single key performance indicator with label, prominent value, and optional change indicator or hint. Typically used inside KpiGroup containers for dashboard-style summaries.',

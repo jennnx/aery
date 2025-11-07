@@ -23,7 +23,6 @@ const PII_FIELD_ORDER: PIIField[] = [
   'companyName',
   'phone',
   'address',
-  'name',
   'other',
 ];
 

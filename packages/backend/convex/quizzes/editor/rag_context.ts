@@ -82,7 +82,14 @@ export function formatKnowledgeSnippets(params: FormatKnowledgeSnippetsParams): 
 
 export function renderKnowledgeContextBlock(snippets: Array<KnowledgeSnippet>): string {
   return snippets
-    .map((snippet, index) => `<resource_${index + 1}>\n${snippet.text}\n</resource_${index + 1}>`)
+    .map((snippet, index) => {
+      // Indent each resource item to make it clear it's sub-content
+      const indentedText = snippet.text
+        .split('\n')
+        .map(line => `  ${line}`)
+        .join('\n');
+      return `<resource_${index + 1}>\n${indentedText}\n</resource_${index + 1}>`;
+    })
     .join('\n\n');
 }
 

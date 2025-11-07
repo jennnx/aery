@@ -37,7 +37,6 @@ export const CtaModule = {
   acceptsChildren: false,
   manual: {
     name,
-    componentName: 'Cta',
     oneLiner: 'Call-to-action with button(s)',
     description:
       'The Cta prompts a clear next step with button(s). Use at the end of reports to offer low-friction actions (e.g., start trial, book demo, view guide). Keep copy helpful, not salesy. Convert action-oriented links (with words like "Sign up", "Start", "Get started", "Schedule", "Book", "Try", "Join") to <Cta> components. Use <Resources> instead for groupings of informational links. If none apply, then please by default keep as a standard Markdown link.',
@@ -61,7 +60,7 @@ export const CtaModule = {
         type: 'url',
         required: false,
         description: 'Secondary button URL',
-        notes: 'Required if secondaryLabel is provided',
+        notes: 'Required if secondaryText is provided',
       },
     },
     visual:

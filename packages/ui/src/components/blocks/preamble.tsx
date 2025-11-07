@@ -54,7 +54,6 @@ export const PreambleModule = {
   acceptsChildren: false,
   manual: {
     name,
-    componentName: 'Preamble',
     oneLiner: 'Hero header for report pages',
     description:
       'The Preamble is the opening hero section of every report page. It sets context with a prominent title, optional eyebrow label, and optional subtitle. Always use this at the very top to introduce the topic. IMPORTANT: The Preamble component already renders the title as an <h1> tag, so do NOT include a separate h1 heading in the MDX content.',

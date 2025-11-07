@@ -225,7 +225,6 @@ export default defineSchema({
     submissionId: v.id('submissions'),
     pii: v.object({
       email: v.optional(v.string()),
-      name: v.optional(v.string()),
       companyName: v.optional(v.string()),
       firstName: v.optional(v.string()),
       lastName: v.optional(v.string()),

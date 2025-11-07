@@ -92,18 +92,17 @@ leads: defineTable({
   releaseId: v.id('quizReleases'),
   submissionId: v.id('submissions'),
 
-  // PII (all optional)
-  pii: v.object({
-    email: v.optional(v.string()),
-    name: v.optional(v.string()),
-    companyName: v.optional(v.string()),
-    firstName: v.optional(v.string()),
-    lastName: v.optional(v.string()),
-    fullName: v.optional(v.string()),
-    phone: v.optional(v.string()),
-    address: v.optional(v.string()),
-    other: v.optional(v.string()),
-  }),
+    // PII (all optional)
+    pii: v.object({
+      email: v.optional(v.string()),
+      companyName: v.optional(v.string()),
+      firstName: v.optional(v.string()),
+      lastName: v.optional(v.string()),
+      fullName: v.optional(v.string()),
+      phone: v.optional(v.string()),
+      address: v.optional(v.string()),
+      other: v.optional(v.string()),
+    }),
 
   // Scoring and notes
   leadScore: v.union(v.number(), v.string()), // 1-10 OR "hot"/"warm"/"cold"
@@ -128,9 +127,8 @@ leads: defineTable({
 **Display Priority** (for computed "name" column, if we add one later):
 1. `fullName` (preferred, 10% prob in seed)
 2. `firstName + lastName` (if either exists)
-3. `name` (generic fallback, 1% prob)
-4. `email`
-5. "Unknown lead" (last resort)
+3. `email`
+4. "Unknown lead" (last resort)
 
 **DECISION**: We're showing PII separately (not computing a single "name" column). Each PII field gets its own column if it exists in the current page data.
 
@@ -142,8 +140,7 @@ leads: defineTable({
 5. `companyName` - Company/organization
 6. `phone` - Phone number
 7. `address` - Physical address
-8. `name` - Generic name fallback
-9. `other` - Custom PII
+8. `other` - Custom PII
 
 ### Lead Score System
 
@@ -838,7 +835,7 @@ export const leadScoreSorter: SortingFn<Lead> = (rowA, rowB, columnId) => {
 ```typescript
 // apps/web/src/lib/detect-pii-columns.ts
 
-type PIIField = 'fullName' | 'firstName' | 'lastName' | 'email' | 'companyName' | 'phone' | 'address' | 'name' | 'other';
+type PIIField = 'fullName' | 'firstName' | 'lastName' | 'email' | 'companyName' | 'phone' | 'address' | 'other';
 
 export function detectPIIColumns(leads: Array<{ pii: Record<string, string | undefined> }>): PIIField[] {
   const fieldsPresent = new Set<PIIField>();
@@ -851,7 +848,6 @@ export function detectPIIColumns(leads: Array<{ pii: Record<string, string | und
     'companyName',
     'phone',
     'address',
-    'name',
     'other',
   ];
 

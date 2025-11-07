@@ -51,7 +51,7 @@ export function ResultsScreen({
               </div>
             </div>
           ) : resultCode ? (
-            <div className="w-full max-w-xl lg:max-w-2xl xl:max-w-3xl prose space-y-6 pt-20 pb-8">
+            <div className="w-full max-w-xl lg:max-w-2xl xl:max-w-3xl prose space-y-6 pt-4 sm:pt-8 pb-8">
               <MDXContent code={resultCode} />
             </div>
           ) : (

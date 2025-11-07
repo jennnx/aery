@@ -43,7 +43,6 @@ export const FigureModule = {
   acceptsChildren: false,
   manual: {
     name,
-    componentName: 'Figure',
     oneLiner: 'Image with optional caption',
     description:
       'The Figure displays an image with optional caption, typically used to support analysis with diagrams, charts, or screenshots. Use for illustrative content that adds value—avoid purely decorative images. Images are capped at 480px height. ALWAYS convert standard Markdown images (![alt](url)) to <Figure> components.',

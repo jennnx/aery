@@ -178,7 +178,6 @@ export const ProductPickModule = {
   acceptsChildren: false,
   manual: {
     name,
-    componentName: 'ProductPick',
     oneLiner: 'Product/solution recommendation card',
     description:
       'The ProductPick highlights a recommended solution, tool, or option. Use it to surface your top recommendation or present options within analysis. Three variants serve different contexts.',

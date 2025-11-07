@@ -270,9 +270,7 @@ async function createPerson(
   const properties: Record<string, unknown> = {};
 
   // Name (Pipedrive requires this field)
-  if (pii.name) {
-    properties.name = pii.name;
-  } else if (pii.fullName) {
+  if (pii.fullName) {
     properties.name = pii.fullName;
   } else if (pii.firstName && pii.lastName) {
     properties.name = `${pii.firstName} ${pii.lastName}`;

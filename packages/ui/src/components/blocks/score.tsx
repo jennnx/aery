@@ -150,7 +150,6 @@ export const ScoreModule = {
   acceptsChildren: false,
   manual: {
     name,
-    componentName: 'Score',
     oneLiner: 'Scored assessment display',
     description:
       'The Score block displays a single 0-100 numeric assessment with a visual representation and quality band. Use within ScoreGroup if there are more than 1 criteria to grade against. If using alone, render standalone. Three variants offer different visual styles.',

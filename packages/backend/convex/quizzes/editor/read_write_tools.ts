@@ -90,8 +90,6 @@ export function applyJSONPatch<T>(
   target: unknown,
   validator: z.ZodType<T>
 ): { ok: true; result: T } | { ok: false; error: string } {
-  console.log('applyJSONPatch', patch);
-
   // Validate that target is a plain object or array (JSON Patch requires this)
   if (target === null || target === undefined) {
     return {

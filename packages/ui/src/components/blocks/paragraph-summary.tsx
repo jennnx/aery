@@ -1,20 +1,17 @@
 import { z } from 'zod';
 import type { BlockModule } from './registry';
 
-export const name = 'snapshot' as const;
+export const name = 'paragraph-summary' as const;
 
-export const SnapshotProps = z.object({
+export const ParagraphSummaryProps = z.object({
   badge: z.string().optional(),
   title: z.string().optional().default('TL;DR'),
+  body: z.string(),
 });
 
-export type SnapshotProps = z.input<typeof SnapshotProps>;
+export type ParagraphSummaryProps = z.input<typeof ParagraphSummaryProps>;
 
-export const SnapShot = ({
-  badge,
-  title = 'TL;DR',
-  children,
-}: React.PropsWithChildren<SnapshotProps>) => {
+export const ParagraphSummary = ({ badge, title = 'TL;DR', body }: ParagraphSummaryProps) => {
   return (
     <div
       className="my-8 rounded-2xl border p-6 pt-0 shadow-sm relative overflow-hidden bg-background"
@@ -46,26 +43,25 @@ export const SnapShot = ({
         )}
       </div>
       <div
-        className="text-base leading-relaxed space-y-2"
+        className="text-base leading-relaxed whitespace-pre-line"
         style={{ color: 'color-mix(in oklab, var(--foreground) 90%, transparent 10%)' }}
       >
-        {children}
+        {body}
       </div>
     </div>
   );
 };
 
-export const SnapshotModule = {
+export const ParagraphSummaryModule = {
   name,
-  PropSchema: SnapshotProps,
-  Component: SnapShot,
-  acceptsChildren: true,
+  PropSchema: ParagraphSummaryProps,
+  Component: ParagraphSummary,
+  acceptsChildren: false,
   manual: {
     name,
-    componentName: 'SnapShot',
-    oneLiner: 'Executive summary TL;DR card',
+    oneLiner: 'Paragraph-formatted executive summary card',
     description:
-      'The SnapShot surfaces the most important takeaways at a glance. Use it immediately after Preamble for a concise executive summary (3-5 lines max). Perfect for key findings or critical insights readers should know even if they skim.',
+      'The ParagraphSummary surfaces the most important takeaways at a glance as plain text. Use it immediately after Preamble for a concise executive summary (3-5 sentences max). Perfect for key findings or critical insights readers should know even if they skim. Use plain text only—no markdown formatting.',
     props: {
       title: {
         type: 'string',
@@ -78,17 +74,16 @@ export const SnapshotModule = {
         required: false,
         description: 'Optional label badge in top-right (e.g., "Updated", "Key Findings")',
       },
-      children: {
+      body: {
         type: 'string',
         required: true,
-        description:
-          'Markdown summary body (richText). Keep concise (3–5 lines). Use Markdown only—no HTML/JSX or component placeholders inside.',
+        description: 'Plain text summary body (typically 3-5 sentences). No markdown formatting.',
       },
     },
     visual:
-      'Rounded card with subtle shadow and light background. Gradient accent bar along top edge. Title is xl semibold. Optional badge is small rounded pill. Body text with relaxed leading.',
+      'Rounded card with subtle shadow and light background. Gradient accent bar along top edge. Title is xl semibold. Optional badge is small rounded pill. Body text with relaxed leading, preserves line breaks.',
     example:
-      '{ "component": "snapshot", "props": { "title": "Bottom Line", "badge": "Key Findings", "richText": "- Your current funnel has 2–3 quick wins (high ROI)\\n- Focus on lead nurture to lift conversion in 30–60 days\\n- Prioritize one channel to avoid dilution" } }',
-    acceptsChildren: true,
+      '{ "component": "paragraph-summary", "props": { "title": "Bottom Line", "badge": "Key Findings", "body": "Your current funnel has 2–3 quick wins with high ROI. Focus on lead nurture to lift conversion in 30–60 days. Prioritize one channel to avoid dilution." } }',
+    acceptsChildren: false,
   },
-} satisfies BlockModule<typeof SnapshotProps>;
+} satisfies BlockModule<typeof ParagraphSummaryProps>;

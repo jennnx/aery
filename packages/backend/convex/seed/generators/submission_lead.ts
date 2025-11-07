@@ -133,7 +133,6 @@ function ensureSecondPerson(input: string): string {
  */
 function generatePII(): {
   email?: string;
-  name?: string;
   companyName?: string;
   firstName?: string;
   lastName?: string;
@@ -144,7 +143,6 @@ function generatePII(): {
 } {
   const pii: {
     email?: string;
-    name?: string;
     companyName?: string;
     firstName?: string;
     lastName?: string;
@@ -176,11 +174,6 @@ function generatePII(): {
   // lastName: 1% chance
   if (faker.datatype.boolean({ probability: 0.01 })) {
     pii.lastName = lastName;
-  }
-
-  // name: 1% chance
-  if (faker.datatype.boolean({ probability: 0.01 })) {
-    pii.name = faker.person.fullName();
   }
 
   // companyName: 1% chance

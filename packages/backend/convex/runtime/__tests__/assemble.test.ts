@@ -3,28 +3,46 @@ import { assembleMdxFromPlan } from '../assemble';
 import type { ResultPlan } from '../types';
 
 describe('assembleMdxFromPlan', () => {
-  it('replaces placeholders with rendered components (snapshot with richText)', () => {
+  it('replaces placeholders with rendered components (bullet-summary)', () => {
     const plan: ResultPlan = {
       md: '# Title\n\n[[BLOCK:intro]]\n\nBody paragraph.',
       blocks: {
         intro: {
-          component: 'snapshot',
+          component: 'bullet-summary',
           props: {
             title: 'TL;DR',
             badge: 'Key Findings',
-            richText: '- Point A\n- Point B',
+            content: ['Point A', 'Point B'],
           },
         },
       },
     };
     const mdx = assembleMdxFromPlan(plan);
-    expect(mdx).toContain('<SnapShot');
+    expect(mdx).toContain('<BulletSummary');
     expect(mdx).toContain('title="TL;DR"');
     expect(mdx).toContain('badge="Key Findings"');
-    // richText should be inserted as children and not as an attribute
-    expect(mdx).not.toContain('richText=');
-    expect(mdx).toContain('- Point A');
-    expect(mdx).toContain('- Point B');
+    expect(mdx).toContain('content={["Point A","Point B"]}');
+  });
+
+  it('replaces placeholders with rendered components (paragraph-summary)', () => {
+    const plan: ResultPlan = {
+      md: '# Title\n\n[[BLOCK:intro]]\n\nBody paragraph.',
+      blocks: {
+        intro: {
+          component: 'paragraph-summary',
+          props: {
+            title: 'TL;DR',
+            badge: 'Key Findings',
+            body: 'This is a summary paragraph.',
+          },
+        },
+      },
+    };
+    const mdx = assembleMdxFromPlan(plan);
+    expect(mdx).toContain('<ParagraphSummary');
+    expect(mdx).toContain('title="TL;DR"');
+    expect(mdx).toContain('badge="Key Findings"');
+    expect(mdx).toContain('body="This is a summary paragraph."');
   });
 
   it('renders container with children array (kpi-group with kpi children)', () => {

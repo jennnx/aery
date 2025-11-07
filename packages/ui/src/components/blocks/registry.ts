@@ -1,16 +1,18 @@
 import React, { type PropsWithChildren } from 'react';
 import type { z } from 'zod';
+import { BulletSummaryModule } from './bullet-summary';
 import { CtaModule } from './cta';
 import { FigureModule } from './figure';
 import { HighlightModule } from './highlight';
 import { KpiModule } from './kpi-card';
 import { KpiGroupModule } from './kpi-group';
+import { toPascalFromKebab } from './names';
+import { ParagraphSummaryModule } from './paragraph-summary';
 import { PreambleModule } from './preamble';
 import { ProductPickModule } from './product-pick';
 import { ResourceModule } from './resources';
 import { ScoreModule } from './score';
 import { ScoreGroupModule } from './score-group';
-import { SnapshotModule } from './snapshot';
 
 export interface BlockModule<Props extends z.AnyZodObject> {
   name: string;
@@ -22,7 +24,7 @@ export interface BlockModule<Props extends z.AnyZodObject> {
   acceptsChildren: boolean; // explicit signal for guide usage
 }
 
-export type PropType = 'string' | 'number' | 'boolean' | 'url' | 'enum';
+export type PropType = 'string' | 'number' | 'boolean' | 'url' | 'enum' | 'array';
 
 export interface PropSpec {
   type: PropType;
@@ -39,10 +41,8 @@ export interface PropSpec {
 }
 
 export interface BlockManual {
-  /** Block name in kebab-case (e.g., 'score-group') */
+  /** Block name in kebab-case (e.g., 'score-group') - single source of truth */
   name: string;
-  /** Component name in PascalCase for MDX usage (e.g., 'ScoreGroup') */
-  componentName: string;
   /** Brief one-line description (6-10 words) */
   oneLiner: string;
   /** What it is and when to use it (2-3 sentences) */
@@ -59,7 +59,8 @@ export interface BlockManual {
 
 export const registry = {
   [PreambleModule.name]: PreambleModule,
-  [SnapshotModule.name]: SnapshotModule,
+  [BulletSummaryModule.name]: BulletSummaryModule,
+  [ParagraphSummaryModule.name]: ParagraphSummaryModule,
   [HighlightModule.name]: HighlightModule,
   [CtaModule.name]: CtaModule,
   [FigureModule.name]: FigureModule,
@@ -102,9 +103,13 @@ export function renderBlock(
       const props = PreambleModule.PropSchema.parse(rawProps);
       return React.createElement(PreambleModule.Component, props, children);
     }
-    case SnapshotModule.name: {
-      const props = SnapshotModule.PropSchema.parse(rawProps);
-      return React.createElement(SnapshotModule.Component, props, children);
+    case BulletSummaryModule.name: {
+      const props = BulletSummaryModule.PropSchema.parse(rawProps);
+      return React.createElement(BulletSummaryModule.Component, props, children);
+    }
+    case ParagraphSummaryModule.name: {
+      const props = ParagraphSummaryModule.PropSchema.parse(rawProps);
+      return React.createElement(ParagraphSummaryModule.Component, props, children);
     }
     case HighlightModule.name: {
       const props = HighlightModule.PropSchema.parse(rawProps);
@@ -148,11 +153,11 @@ export function renderBlock(
 }
 
 export const getMDXComponents = (): Record<string, React.FunctionComponent<PropsWithChildren>> => {
-  // Use componentName from manual for accurate JSX component names
-  // This ensures the names match what the LLM is instructed to use
+  // Auto-generate componentName from name (kebab-case) using centralized mapping
+  // This ensures PascalCase names for MDX/JSX while keeping kebab-case as single source of truth
   const components: Record<string, React.FunctionComponent<PropsWithChildren>> = {};
-  Object.entries(registry).forEach(([name, module]) => {
-    const componentName = module.manual.componentName;
+  Object.entries(registry).forEach(([name]) => {
+    const componentName = toPascalFromKebab(name);
     components[componentName] = ({ children, ...props }) => renderBlock(name, props, children);
   });
   return components;

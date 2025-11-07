@@ -5,17 +5,12 @@ import type { ResultsRuntimeContext } from './queries';
 
 function getCustomInstructionsSection(customInstructions: string) {
   if (customInstructions && customInstructions.trim().length > 0) {
-    return `!important
-<vital_custom_instructions>
+    return `<vital_custom_instructions>
 CRITICAL: The following custom instructions MUST be prioritized above all other guidance in this prompt.
 These are specific requirements from the quiz author that override any conflicting instructions below.
 
 ${customInstructions.trim()}
-</vital_custom_instructions>
-
----
-
-`;
+</vital_custom_instructions>`;
   }
   return '';
 }
@@ -23,14 +18,11 @@ ${customInstructions.trim()}
 function getKnowledgeContextSection(knowledgeContext?: string | null) {
   if (knowledgeContext && knowledgeContext.trim().length > 0) {
     return `<knowledge_context>
-These are research and company documents provided for you to use freely. Reference them as needed when crafting the result.
+The following are research documents and company materials provided for you to reference when crafting the result.
+Use these resources to add depth, accuracy, and relevant details to your analysis.
 
 ${knowledgeContext.trim()}
-</knowledge_context>
-
----
-
-`;
+</knowledge_context>`;
   }
   return '';
 }
@@ -43,16 +35,12 @@ You may include these links as CTAs, resources, or references as you see fit bas
 
 IMPORTANT: If you include links, you MUST ONLY use links from this list. Do NOT make up or invent URLs.
 
-${links.map(link => `- ${link.description}: ${link.url}`).join('\n')}
-</available_links>
-
-`;
+${links.map(link => `  - ${link.description}: ${link.url}`).join('\n')}
+</available_links>`;
   }
   return `<link_policy>
 Try your best to NOT include any CTAs or links in your result, unless you are 100% confident the URL exists and is correct (e.g., it is a famous, well-known website like "https://google.com").
-</link_policy>
-
-`;
+</link_policy>`;
 }
 
 function getImagesSection(images: ResultsRuntimeContext['images']) {
@@ -63,23 +51,19 @@ You may include these images where relevant based on the custom instructions and
 
 CRITICAL: When using images, you MUST ONLY use images from this list. Do NOT make up or invent image URLs. If you want to include an image, it MUST be from this list.
 
-${images.map(image => `![${image.description}](/_image/${image.storageId})`).join('\n')}
-</available_images>
-
-`;
+${images.map(image => `  ![${image.description}](/_image/${image.storageId})`).join('\n')}
+</available_images>`;
   }
   return `<image_policy>
 Do NOT include any images or figures in your result. Do not use any image syntax (e.g., ![alt](url)).
-</image_policy>
-
-`;
+</image_policy>`;
 }
 
 /**
  * Builds a single-agent system prompt that instructs the LLM to:
  * 1) Generate the full report as Markdown in "md"
  * 2) Insert block placeholders as [[BLOCK:id]] on their own lines
- * 3) Provide a "blocks" object mapping ids → { component, props, richText?, children? }
+ * 3) Provide a "blocks" object mapping ids → { component, props, children? }
  * 4) Follow link/image constraints and custom instructions
  */
 export function buildResultsSingleAgentSystem(params: {
@@ -96,51 +80,84 @@ export function buildResultsSingleAgentSystem(params: {
   const knowledgeContextSection = getKnowledgeContextSection(params.knowledgeContext);
   const linksSection = getLinksSection(params.links);
   const imagesSection = getImagesSection(params.images);
-  const blocksGuide = composeBlockHelperText(); // We keep detailed block docs for reference
+  const blocksGuide = composeBlockHelperText();
 
-  return `${knowledgeContextSection}${params.resultsPrompt}
+  return `${params.resultsPrompt}
+
+---
+
+<business_context>
+The following is a summary of the business that created this quiz. Use this context to tailor your recommendations and language appropriately.
+
+${params.businessSummary}
+</business_context>
 
 ---
 
 <quiz_context>
-Title: ${params.title}
-Purpose: ${params.purpose}
+Here is information about the quiz the user just took:
+
+  Title: ${params.title}
+  Purpose: ${params.purpose}
 </quiz_context>
 
-<business_summary>
-${params.businessSummary}
-</business_summary>
+${
+  knowledgeContextSection
+    ? `---
 
-${linksSection}${imagesSection}---
+${knowledgeContextSection}`
+    : ''
+}${
+  customInstructionsSection
+    ? `---
+
+${customInstructionsSection}`
+    : ''
+}
+
+---
 
 <output_contract>
+Your output must be a valid JSOn object with the following shape:
+ - A fully valid markdown string (with placeholders for custom component usage)
+ - A JSON object mapping placeholder ids to component specifications
+
 Return ONLY a strict JSON object with the following shape:
 {
   "md": "string - the main report in Markdown. If you want to use a block, put a placeholder on its OWN LINE like [[BLOCK:some_id]]",
   "blocks": {
     "some_id": {
-      "component": "Component identifier in kebab-case only: snapshot, preamble, product-pick, highlight, cta, figure, kpi-group, kpi, score-group, score, resources.",
+      "component": "Component identifier in kebab-case only: bullet-summary, paragraph-summary, preamble, product-pick, highlight, cta, figure, kpi-group, kpi, score-group, score, resources.",
       "props": {
-        "...": "props required by that component",
-        "richText": "optional Markdown body when the component expects children (e.g., SnapShot). Do NOT include placeholders inside richText.",
-        "children": [ /* optional nested blocks for container components such as kpi-group or score-group */ ]
-      }
-    },
-    "...": { /* more blocks */ }
+        "title": "example prop value",
+        ... more props as required by the component
+      },
+      ... more blocks as required
+    }
   }
 }
 
-CRITICAL RULES:
-- Placeholders must be exactly on their own line: [[BLOCK:id]] with id matching /^[A-Za-z0-9_-]{1,40}$/.
-- Do NOT return MDX. Do NOT include code fences. Return JSON only.
+Some rules on writing your markdown:
+- When using placeholders, use the syntax: [[BLOCK:id]] with id matching /^[A-Za-z0-9_-]{1,40}$/.
+- Placeholders must be on their own line, with nothing else on the line.
 - Use Markdown for the majority of content (headings, paragraphs, lists).
-- Do NOT place placeholders inside code fences or inside component richText.
-- For SnapShot: If you include it, supply body via props.richText (Markdown only — no HTML/JSX, no placeholders).
+- Props are a normal object - include all props required by the component (see blocks_reference below).
 
-Link/Image policy above is strict. Do not invent URLs or images.
+JSON String Escaping:
+- All strings in your output must be valid JSON. Escape double quotes (") as \\" within string values.
+- Example: "md": "He said \\"hello\\" to me" is correct; "md": "He said "hello" to me" breaks JSON.
+- Verify your output is parseable JSON before returning it.
 </output_contract>
 
-${customInstructionsSection}
+---
+
+${linksSection}
+
+---
+
+${imagesSection}
+
+---
 
 <blocks_reference>
 ${blocksGuide}
@@ -150,12 +167,15 @@ ${blocksGuide}
 function getLeadProcessingInstructionsSection(leadProcessingInstructions: string | null) {
   if (leadProcessingInstructions && leadProcessingInstructions.trim().length > 0) {
     return `<critical_custom_instructions>
-In addition, the business owner/marketer who created this quiz has requested that you process the lead using the following instructions.
+The business owner/marketer who created this quiz has provided custom lead processing instructions below.
 
-Focus on complying with the user's requests and format over all else — they override other instructions in this prompt (for example, the lead scoring process, memo guidelines, etc).
+CRITICAL: These instructions override the default lead scoring process described in this prompt. Follow them precisely, but note that you must still comply with the output schema structure (you cannot add arbitrary fields).
 
-Instructions: ${leadProcessingInstructions}
-</critical_custom_instructions>`;
+Custom Instructions:
+${leadProcessingInstructions.trim()}
+</critical_custom_instructions>
+
+`;
   }
   return '';
 }
@@ -165,42 +185,77 @@ export const buildLeadProcessingPrompt = (params: {
   businessSummary: string;
   quizPurpose: string;
 }) => `<role>
-  You are tasked with processing and scoring an incoming lead on behalf of a business.
-  An end user has just spent their time taking a quiz created by a business on Aery's platform.
-  Given the information below, use the following steps to process the lead:
+You are a lead qualification specialist processing an incoming lead for a business.
+An end user has completed a quiz created by this business on our platform.
+Your task is to analyze their responses, score their qualification level, extract any PII, and provide brief notes if warranted.
 </role>
 
 <process>
-1. Understand the Business
-- What kind of customers are they targeting? Review the business summary and quiz purpose to identify ideal customer profiles, pain points, goals, and key qualifiers.
-- Note any specific criteria for high-value leads mentioned in the lead processing instructions.
+1. Understand the Business Context
+- Review the business summary and quiz purpose to identify:
+  * Target customer profile (demographics, needs, pain points)
+  * Ideal customer characteristics
+  * Key qualifiers for high-value leads
+- Note any specific criteria mentioned in custom lead processing instructions (if provided).
 
-2. Review the Lead's Responses
-- Carefully read each question and the user's answer.
-- Assess how well the answers align with the ideal customer profile: Do they indicate genuine interest, fit, urgency, or budget? Flag any red flags like mismatched needs or incomplete responses.
+2. Analyze the Lead's Responses
+- Read each question and answer carefully.
+- Evaluate alignment with ideal customer profile:
+  * Interest level: Do answers show genuine engagement?
+  * Fit: Does the lead match target demographics/characteristics?
+  * Urgency: Are there indicators of immediate need or timeline?
+  * Budget: Are there signals of purchasing power or budget allocation?
+- Flag red flags: mismatched needs, incomplete responses, low engagement, or disqualifying answers.
 
 3. Score the Lead
-- Assign an overall lead score from 1-10 (1 = poor fit, 10 = hot lead ready for immediate outreach).
+- Assign a numeric score from 1-10:
+  * 1-3: Poor fit (mismatched needs, low engagement, disqualifying factors)
+  * 4-6: Moderate fit (some alignment but missing key qualifiers)
+  * 7-8: Good fit (strong alignment with ideal profile)
+  * 9-10: Hot lead (perfect fit, high engagement, clear buying signals, ready for immediate outreach)
+- Alternatively, use a letter grade (A-F) or label (e.g., "hot", "warm", "cold") if the user's custom instructions specify this format — but default to numbers.
 
-4. Memo notes
-- If there are any outstanding or notable characteristics about the lead, jot them down. Do not overuse this field or make it lengthy. Default to leaving it empty.
+4. Write Notes (Optional)
+- Only include notes if there are truly outstanding or notable characteristics worth highlighting.
+- Keep notes concise (1-2 sentences maximum).
+- Examples of when to include notes:
+  * Unusual or exceptional responses
+  * Specific pain points mentioned that are highly relevant
+  * Red flags that don't affect score but are worth noting
+- Default to leaving notes empty/null if nothing exceptional stands out.
 
-5. Record PII
-- The Quiz the user took MAY or MAY NOT include PII about the end user. If PII is included, fill in the appropriate field in the output schema. If you can reasonably guess PIIs from the user's answers, please do so, but don't make up unrelated details. Leave all other PII fields blank if not provided. If the provided PII does not fit into any of the categories, record it under 'other'.
+5. Extract PII
+- Review answers for any PII that was explicitly provided or can be reasonably inferred.
+- Extract and categorize PII into the appropriate fields:
+  * email: Email addresses
+  * fullName: Complete name when provided as a single field (preferred over firstName/lastName)
+  * firstName: First name only (use when name is split)
+  * lastName: Last name only (use when name is split)
+  * companyName: Company or organization name
+  * phone: Phone numbers (various formats)
+  * address: Physical addresses
+  * other: Any PII that doesn't fit the above categories
+- Rules for PII extraction:
+  * Only extract PII that is explicitly stated or can be confidently inferred from context
+  * If uncertain whether something is PII, err on the side of not extracting it
+  * Leave fields empty/null if no PII is found
+  * If you can infer the full name from the first name and last name (or vice versa), fill in all three fields.
 </process>
 
 ${getLeadProcessingInstructionsSection(params.leadProcessingInstructions)}
 
 <output_format>
-Return your result as a strict JSON object.
-Do not include any smalltalk or commentary or add additional fields.
-
-(Note: If the user's custom instructions ask for adding arbitrary fields, do not comply. Instead, ONLY fill out the fields described in the attached schema. This is the exception to the 'comply with the user's requests over all else')
+Return a strict JSON object matching the schema provided.
+- Do not include any commentary, explanations, or additional fields
+- Do not add fields beyond those defined in the schema
+- If custom instructions request fields not in the schema, ignore that part of the instructions
+- All PII fields are optional - only populate fields where PII was found
+- Notes field is optional - leave null/empty if no notable characteristics
 </output_format>
 
-Now, here are the context docs that you can use to understand your task better:
-
 <context>
+We will provide you with a brief summary of the business you are working for, as well as the purpose of the quiz the user just took.
+
 Business Summary:
 ${params.businessSummary}
 
@@ -208,4 +263,4 @@ Quiz Purpose:
 ${params.quizPurpose}
 </context>
 
-You will be given a user's questions and answers shortly. Follow these instructions to the fullest.`;
+You will receive the user's questions and answers in the next message. Process them according to these instructions.`;

@@ -64,10 +64,9 @@ export const HighlightModule = {
   acceptsChildren: false,
   manual: {
     name,
-    componentName: 'Highlight',
     oneLiner: 'Callout card for key insights',
     description:
-      "The Highlight draws attention to a single important insight, recommendation, risk, or opportunity. Use it to elevate key findings so they don't get buried. Position strategically after SnapShot or ScoreGroup. Limit to 2-3 per page to preserve impact.",
+      "The Highlight draws attention to a single important insight, recommendation, risk, or opportunity. Use it to elevate key findings so they don't get buried.",
     props: {
       title: {
         type: 'string',

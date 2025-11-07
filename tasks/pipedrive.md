@@ -325,7 +325,7 @@ function buildPersonProperties(pii: LeadPii) {
   return {
     name: pii.firstName && pii.lastName
       ? `${pii.firstName} ${pii.lastName}`
-      : pii.name || pii.fullName,
+      : pii.fullName,
     emails: pii.email ? [{ value: pii.email, primary: true }] : undefined,
     phones: pii.phone ? [{ value: pii.phone, primary: true }] : undefined
   };

@@ -15,7 +15,6 @@ export const LeadProcessingOutputSchema = z.object({
   notes: z.optional(z.string()),
   pii: z.object({
     email: z.optional(z.string()),
-    name: z.optional(z.string()),
     companyName: z.optional(z.string()),
     firstName: z.optional(z.string()),
     lastName: z.optional(z.string()),
@@ -31,16 +30,6 @@ export const LeadProcessingOutputSchema = z.object({
  * Single source of truth - DO NOT manually redefine.
  */
 export type LeadPii = z.infer<typeof LeadProcessingOutputSchema>['pii'];
-
-/**
- * Schema for preview results that combines personalized result content with lead scoring.
- * Used in preview flow to return both result markdown and lead data in a single AI call.
- */
-export const PreviewResultWithLeadSchema = z.object({
-  result: z.string().describe('Personalized quiz result in markdown format'),
-  leadScore: LeadScoreSchema,
-  notes: z.optional(z.string()).describe('Optional notes about the lead'),
-});
 
 // ----------------------------------------------------------------------------
 // Single-agent JSON plan for results generation (Markdown + component blocks)
@@ -59,9 +48,9 @@ export const BlockSpecSchema: z.ZodType<BlockSpec> = z.lazy(
           .string()
           .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/)
           .describe(
-            'Component identifier in kebab-case only, e.g., "snapshot", "score-group", "cta"'
+            'Component identifier in kebab-case only, e.g., "bullet-summary", "score-group", "cta"'
           ),
-        // Props are free-form; component-level adapters interpret keys like richText/children
+        // Props are free-form; component-level adapters interpret keys like children
         props: z.record(z.unknown()),
       })
       .strict()
@@ -78,16 +67,8 @@ export const ResultPlanSchema = z.object({
     .describe('Primary Markdown content with [[BLOCK:id]] placeholders on their own lines'),
   blocks: z
     .record(
-      z
-        .string()
-        .regex(/^[A-Za-z0-9_-]{1,40}$/)
-        .describe('Placeholder id referenced in md via [[BLOCK:id]]'),
+      z.string().describe('Placeholder id referenced in md via [[BLOCK:id]]'),
       BlockSpecSchema
     )
     .describe('Mapping from placeholder id to block specification'),
-});
-
-export const ResultPlanWithLeadSchema = ResultPlanSchema.extend({
-  leadScore: LeadScoreSchema,
-  notes: z.optional(z.string()),
 });
