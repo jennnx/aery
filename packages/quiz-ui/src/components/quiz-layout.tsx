@@ -116,6 +116,7 @@ export function QuizContent({ children, className }: QuizContentProps) {
 export interface QuizMessagesProps {
   children: ReactNode;
   className?: string;
+  disableMobileSpacer?: boolean;
 }
 
 /**
@@ -134,14 +135,15 @@ export interface QuizMessagesProps {
  * </QuizMessages>
  * ```
  */
-export function QuizMessages({ children, className }: QuizMessagesProps) {
+export function QuizMessages({ children, className, disableMobileSpacer }: QuizMessagesProps) {
   const contextRef: ConversationProps['contextRef'] = useRef(null);
 
-  const spacerHeight = useSpacerHeight(
+  const spacerHeightRaw = useSpacerHeight(
     contextRef.current?.scrollRef,
     contextRef.current?.contentRef,
     [children]
   );
+  const spacerHeight = disableMobileSpacer ? 0 : spacerHeightRaw;
 
   return (
     <Conversation

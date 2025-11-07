@@ -27,6 +27,7 @@ type RuntimeQuizContentProps = {
   questions: Array<QuestionRelease>;
   currentIndex: number;
   rendererMessages: Array<RuntimeQuizMessage>;
+  disableMobileSpacer?: boolean;
   composer:
     | {
         model: QuestionRenderModel;
@@ -58,9 +59,10 @@ export function RuntimeQuizContent({
   showCompletionCta,
   onShowComplete,
   embedded,
+  disableMobileSpacer,
 }: RuntimeQuizContentProps) {
   return (
-    <Quiz theme={theme} contentClassName={embedded ? 'h-auto' : 'h-full w-full'}>
+    <Quiz theme={theme} contentClassName={embedded ? 'h-full w-full' : 'h-full w-full'}>
       {showProgress && questions.length > 0 && (
         <div className="sticky top-0 z-20 sm:hidden">
           <QuizProgress
@@ -86,7 +88,7 @@ export function RuntimeQuizContent({
           </div>
         )}
 
-        <QuizMessages>
+        <QuizMessages disableMobileSpacer={Boolean(disableMobileSpacer)}>
           {rendererMessages.map(msg =>
             msg.role === 'assistant' ? (
               <AssistantMessage

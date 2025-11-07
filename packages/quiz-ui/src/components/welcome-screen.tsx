@@ -42,7 +42,7 @@ export function WelcomeScreen({
       <div
         className={
           embedded
-            ? 'flex w-full flex-col bg-background'
+            ? 'flex h-full min-h-0 w-full flex-col overflow-hidden bg-background'
             : 'flex h-full min-h-screen w-full flex-col overflow-y-auto bg-background'
         }
       >

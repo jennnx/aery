@@ -141,11 +141,6 @@ function createMessageListener(
     if (!instance) return;
 
     switch (type) {
-      case 'AERY_SET_HEIGHT': {
-        // Fill mode ignores height updates; container controls height
-        return;
-      }
-
       case 'AERY_IFRAME_READY': {
         dispatchCustomEvent(container, 'aery:loaded', data);
         callGlobalCallback(container, 'data-aery-on-load', data);

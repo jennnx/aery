@@ -8,26 +8,29 @@ import { useEffect, useRef } from 'react';
 interface UseHeightObserverOptions {
   onHeightChange: (height: number) => void;
   debounceMs?: number;
+  disabled?: boolean;
 }
 
 export function useHeightObserver(
   elementRef: React.RefObject<HTMLElement | null>,
   options: UseHeightObserverOptions
 ): void {
-  const { onHeightChange, debounceMs = 150 } = options;
+  const { onHeightChange, debounceMs = 150, disabled } = options;
   const debounceTimerRef = useRef<number | null>(null);
   const lastHeightRef = useRef<number>(0);
   const callbackRef = useRef(onHeightChange);
 
   // Keep callback ref up-to-date without triggering effect re-runs
   useEffect(() => {
+    if (disabled) return;
     callbackRef.current = onHeightChange;
-  }, [onHeightChange]);
+  }, [onHeightChange, disabled]);
 
   // Track the current DOM node so the observer re-attaches when the ref target changes
   const element = elementRef.current;
 
   useEffect(() => {
+    if (disabled) return;
     if (!element) return;
 
     const observer = new ResizeObserver(entries => {
@@ -86,5 +89,5 @@ export function useHeightObserver(
         clearTimeout(debounceTimerRef.current);
       }
     };
-  }, [element, debounceMs]);
+  }, [element, debounceMs, disabled]);
 }

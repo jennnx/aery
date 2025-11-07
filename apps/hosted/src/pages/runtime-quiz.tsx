@@ -7,7 +7,6 @@ import { useAction, useMutation, useQuery } from 'convex/react';
 import * as React from 'react';
 import { useParams } from 'react-router';
 import { RuntimeQuizContent } from '@/components/runtime-quiz-content';
-import { useHeightObserver } from '@/hooks/use-height-observer';
 import { useIframeEmbed } from '@/hooks/use-iframe-embed';
 import { useRuntimeQuizHandlers } from '@/hooks/use-runtime-quiz-handlers';
 import {
@@ -64,8 +63,7 @@ export default function RuntimeQuiz() {
   const generateAndRecordResult = useQuizRuntimeStore(s => s.generateAndRecordResult);
 
   // Iframe embed communication
-  const { isEmbedded, sendReady, sendHeight, sendSubmitted, sendError } = useIframeEmbed();
-  const containerRef = React.useRef<HTMLDivElement>(null);
+  const { isEmbedded, sendReady, sendSubmitted, sendError } = useIframeEmbed();
 
   // Convex actions/mutations
   const generateResult = useAction(api.runtime.actions.generateQuizResult);
@@ -79,15 +77,7 @@ export default function RuntimeQuiz() {
   const ensuredSessionFor = React.useRef<string | null>(null);
   const hasNotifiedReady = React.useRef(false);
 
-  // Track height changes and send to parent iframe
-  useHeightObserver(containerRef, {
-    onHeightChange: height => {
-      if (isEmbedded) {
-        sendHeight(height);
-      }
-    },
-    debounceMs: 150,
-  });
+  // No height messaging in fill-mode embed; parent controls iframe height.
 
   React.useEffect(() => {
     if (releaseId && payload && initializedFor.current !== releaseId) {
@@ -252,9 +242,10 @@ export default function RuntimeQuiz() {
 
     return (
       <div
-        ref={containerRef}
         className={
-          isEmbedded ? 'w-full' : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
+          isEmbedded
+            ? 'w-full h-full min-h-0 overflow-hidden'
+            : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
         }
       >
         <RuntimeQuizContent
@@ -268,6 +259,7 @@ export default function RuntimeQuiz() {
           questions={payload.Q}
           currentIndex={currentIndex}
           rendererMessages={rendererMessages}
+          disableMobileSpacer={isEmbedded}
           composer={composer}
           showCompletionCta={showCompletionCta}
           onShowComplete={showResult}
@@ -280,9 +272,10 @@ export default function RuntimeQuiz() {
   if (phase === 'result' && payload) {
     return (
       <div
-        ref={containerRef}
         className={
-          isEmbedded ? 'w-full' : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
+          isEmbedded
+            ? 'w-full h-full min-h-0 overflow-hidden'
+            : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
         }
       >
         <ResultsScreen
@@ -306,9 +299,10 @@ export default function RuntimeQuiz() {
     }
     return (
       <div
-        ref={containerRef}
         className={
-          isEmbedded ? 'w-full' : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
+          isEmbedded
+            ? 'w-full h-full min-h-0 overflow-hidden'
+            : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
         }
       >
         <WelcomeScreen
