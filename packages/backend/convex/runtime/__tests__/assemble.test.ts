@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { assembleMdxFromPlan } from '../assemble';
 import type { ResultPlan } from '../types';
 
@@ -68,5 +68,78 @@ describe('assembleMdxFromPlan', () => {
     expect(mdx).toContain('label="Visitors"');
     expect(mdx).toContain('value={12500}');
     expect(mdx).toContain('delta="+18%"');
+  });
+
+  it('silently removes placeholder when block spec is missing and logs warning', () => {
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const plan: ResultPlan = {
+      md: '# Title\n\n[[BLOCK:preamble]]\n\nBody paragraph.',
+      blocks: {}, // Empty - no spec for 'preamble'
+    };
+
+    const mdx = assembleMdxFromPlan(plan);
+
+    // Should not contain the placeholder text
+    expect(mdx).not.toContain('[[BLOCK:preamble]]');
+    // Should contain the other content
+    expect(mdx).toContain('# Title');
+    expect(mdx).toContain('Body paragraph.');
+    // Should have logged a warning
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      '[assembleMdxFromPlan] Missing block spec for placeholder: [[BLOCK:preamble]]'
+    );
+
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('removes inline malformed placeholders and logs warning', () => {
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const plan: ResultPlan = {
+      md: '# Title\n\nThis starts with [[BLOCK:preamble]] some text.\n\nBody paragraph.',
+      blocks: {
+        preamble: {
+          component: 'preamble',
+          props: { body: 'Test' },
+        },
+      },
+    };
+
+    const mdx = assembleMdxFromPlan(plan);
+
+    // Should not contain the placeholder text
+    expect(mdx).not.toContain('[[BLOCK:preamble]]');
+    // Should contain cleaned line (text remains, placeholder removed)
+    expect(mdx).toContain('This starts with  some text.');
+    expect(mdx).toContain('Body paragraph.');
+    // Should have logged a warning about malformed placeholder
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      '[assembleMdxFromPlan] Removing malformed inline placeholder: [[BLOCK:preamble]]. ' +
+        'Placeholders must be on their own line.'
+    );
+
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('removes line completely if it only contains a malformed placeholder', () => {
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const plan: ResultPlan = {
+      md: '# Title\n\n  [[BLOCK:preamble]]  extra text\n\nBody paragraph.',
+      blocks: {},
+    };
+
+    const mdx = assembleMdxFromPlan(plan);
+
+    // Should not contain the placeholder
+    expect(mdx).not.toContain('[[BLOCK:preamble]]');
+    // Should keep the extra text
+    expect(mdx).toContain('extra text');
+    // Should contain other content
+    expect(mdx).toContain('# Title');
+    expect(mdx).toContain('Body paragraph.');
+
+    consoleWarnSpy.mockRestore();
   });
 });

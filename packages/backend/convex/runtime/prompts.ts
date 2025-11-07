@@ -138,6 +138,7 @@ Return ONLY a strict JSON object with the following shape:
 }
 
 Some rules on writing your markdown:
+- Always start your markdown with [[BLOCK:preamble]] on its own line (see usage guidelines for examples).
 - When using placeholders, use the syntax: [[BLOCK:id]] with id matching /^[A-Za-z0-9_-]{1,40}$/.
 - Placeholders must be on their own line, with nothing else on the line.
 - Use Markdown for the majority of content (headings, paragraphs, lists).

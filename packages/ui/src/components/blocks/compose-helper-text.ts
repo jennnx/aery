@@ -120,16 +120,51 @@ function buildUsageGuidelines(): string {
   return `<usage_guidelines>
 Write your result primarily in semantic Markdown (headings, paragraphs, lists, etc.), but blocks should be used to enhance the report's readability and visual appeal.
 
-Here is the recommended structure, unless otherwise specified:
-1. Start with <Preamble> at the very beginning of your markdown string.
-  - NOTE: The preamble component already renders a giant <h1> tag; do not include a manual h1 (e.g. "# My Title") in the markdown.
+START RULE:
+Every result MUST start with a Preamble block placeholder on its own line. The Preamble component automatically renders the title as a large heading, so never include a manual heading before or with it.
+
+CORRECT Pattern:
+\`\`\`markdown
+[[BLOCK:preamble]]
+
+[[BLOCK:summary]]
+
+Your first paragraph starts here...
+\`\`\`
+
+INCORRECT Patterns - DO NOT DO THESE:
+
+❌ Bad Pattern 1: Manual heading + Preamble
+\`\`\`markdown
+# My Title
+
+[[BLOCK:preamble]]
+\`\`\`
+Why wrong: Double heading - Preamble renders its own heading.
+
+❌ Bad Pattern 2: Heading mixed with placeholder
+\`\`\`markdown
+# [[BLOCK:preamble]]
+\`\`\`
+Why wrong: Placeholders MUST be on their own line with nothing else.
+
+❌ Bad Pattern 3: Starting with manual heading instead of Preamble
+\`\`\`markdown
+# My Title
+
+Your first paragraph...
+\`\`\`
+Why wrong: Missing required Preamble block entirely.
+
+Recommended Structure:
+1. ALWAYS start with [[BLOCK:preamble]] on its own line (REQUIRED)
 2. Follow immediately with either:
-  - <ProductPick> if recommending a specific product/solution
-  - <BulletSummary> for an executive summary or TLDR as a bulleted list
-  - <ParagraphSummary> for an executive summary or TLDR as a paragraph
-3. Write the "main content" using semantic Markdown
-4. Sprinkle in custom blocks sparingly when needed for specialized UI
-5. If it makes sense to include CTAs in the response, use <Cta> to render a button (or two, if necessary).
+  - [[BLOCK:summary]] using bullet-summary component for an executive summary or TLDR as a bulleted list
+  - [[BLOCK:summary]] using paragraph-summary component for an executive summary or TLDR as a paragraph
+  - [[BLOCK:pick]] using product-pick component if recommending a specific product/solution
+3. Write the "main content" using semantic Markdown (##, ###, paragraphs, lists)
+4. Sprinkle in custom blocks sparingly when needed for specialized UI (e.g., [[BLOCK:highlight]], [[BLOCK:kpi-group]])
+5. End with [[BLOCK:cta]] blocks if CTAs are appropriate
 
 As a general rule of thumb, within the "main content", one block for every 2-3 paragraphs of markdown is a good balance.
 For an average report, you would likely end up with the Preamble, One of [ProductPick, BulletSummary, ParagraphSummary], a CTA, and perhaps 1 or 2 additional blocks.
