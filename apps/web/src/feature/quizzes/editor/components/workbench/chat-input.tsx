@@ -13,14 +13,16 @@ import { forwardRef, type KeyboardEvent, useState } from 'react';
 type ChatInputProps = {
   onSend: (message: string) => void;
   disabled?: boolean;
+  blocked?: boolean;
+  blockedMessage?: string;
 };
 
 export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
-  ({ onSend, disabled }, ref) => {
+  ({ onSend, disabled, blocked, blockedMessage }, ref) => {
     const [value, setValue] = useState('');
 
     const handleSend = () => {
-      if (value.trim() && !disabled) {
+      if (value.trim() && !disabled && !blocked) {
         onSend(value.trim());
         setValue('');
       }
@@ -35,6 +37,9 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 
     // Fixed token cost for tool-based context fetching
     const tokenCost = 3;
+    const isDisabled = !value.trim() || disabled || blocked;
+    const tooltipMessage =
+      blocked && blockedMessage ? blockedMessage : `Consumes ${tokenCost} credits`;
 
     return (
       <div className="relative">
@@ -46,17 +51,17 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
             value={value}
             onChange={e => setValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            disabled={disabled}
+            disabled={disabled || blocked}
           />
         </Field>
         <TooltipProvider>
-          <Tooltip>
+          <Tooltip delayDuration={300}>
             <TooltipTrigger asChild={true}>
               <Button
                 variant="default"
                 className="absolute right-2 bottom-2 h-8 rounded-md px-3"
                 onClick={handleSend}
-                disabled={!value.trim() || disabled}
+                disabled={isDisabled}
               >
                 <span className="flex items-center gap-1 text-sm font-medium">
                   <Wand2 className="h-3 w-3" /> {tokenCost}
@@ -64,7 +69,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Consumes {tokenCost} credits</p>
+              <p>{tooltipMessage}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

@@ -191,3 +191,52 @@ export const getMagicEditUsageStatus = zQuery({
     };
   },
 });
+
+/**
+ * Editor Chat usage status for workbench chat UI gating
+ *
+ * Editor chat requires 3 credits per message.
+ */
+export const getEditorChatUsageStatus = zQuery({
+  args: {},
+  handler: async (
+    ctx
+  ): Promise<{
+    canGenerate: boolean;
+    creditsRequired: number;
+    availableCredits: number | null;
+    message: string;
+  }> => {
+    // Verify authentication (throws if not authenticated)
+    const _me = await requireAuth(ctx);
+
+    // Current plan usage and limits
+    const planUsage: PlanUsage = await ctx.runQuery(api.billing.usage.queries.getPlanUsage, {});
+
+    // Determine credits required
+    const creditsRequired = NOMINAL_COSTS.EDITOR_CHAT_TOOL.aiCredits;
+
+    // Available credits (null for unlimited)
+    const availableCredits =
+      planUsage.aiCredits.limit === null
+        ? null
+        : Math.max(0, planUsage.aiCredits.limit - planUsage.aiCredits.used);
+
+    // Allow if unlimited or enough credits for this action
+    const canGenerate: boolean =
+      planUsage.aiCredits.limit === null || (availableCredits ?? 0) >= creditsRequired;
+
+    const message = canGenerate
+      ? ''
+      : `Required ${creditsRequired} credits, Available ${
+          availableCredits ?? '∞'
+        }. Upgrade to continue.`;
+
+    return {
+      canGenerate,
+      creditsRequired,
+      availableCredits, // null means unlimited
+      message,
+    };
+  },
+});

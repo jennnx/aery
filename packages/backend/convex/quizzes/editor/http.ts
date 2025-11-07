@@ -217,12 +217,20 @@ function createEditorTools(
  * @param ctx - The Convex action context
  * @param chatId - The ID of the quiz editor chat
  * @param injectedDataHashes - Array of injected data hashes to save (only populated for user messages)
+ * @param userId - The WorkOS user ID for billing
+ * @param businessProfileId - The business profile ID for billing
+ * @param quizId - The quiz ID for billing
+ * @param idempotencyKey - The idempotency key for billing (only used if this is a user message)
  * @returns Object containing onFinish and onUIMessageFinish callbacks
  */
 function createOnFinishCallbacks(
   ctx: ActionCtx,
   chatId: Id<'quizEditChats'>,
-  injectedDataHashes: InjectedDataHash[]
+  injectedDataHashes: InjectedDataHash[],
+  userId: string,
+  businessProfileId: Id<'businessProfiles'>,
+  quizId: Id<'quizzes'>,
+  idempotencyKey: string | null
 ) {
   return {
     onFinish: async (output: { totalUsage: { totalTokens?: number } }) => {
@@ -240,6 +248,30 @@ function createOnFinishCallbacks(
             key: item.key,
             hash: item.hash,
           });
+        }
+
+        // Consume credits for editor chat tool usage (only for user messages)
+        // Best-effort only: log but do not block if billing fails
+        if (idempotencyKey) {
+          try {
+            await ctx.runMutation(internal.billing.usage.mutations.consume, {
+              event: {
+                eventType: 'EDITOR_CHAT_TOOL',
+                userId,
+                businessProfileId,
+                quizId,
+                idempotencyKey,
+              },
+            });
+          } catch (error) {
+            // Best-effort only: log but do not block returning response
+            console.error('Failed to record EDITOR_CHAT_TOOL usage:', {
+              userId,
+              quizId,
+              chatId,
+              error: error instanceof Error ? error.message : String(error),
+            });
+          }
         }
       }
     },
@@ -300,6 +332,12 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
       quiz.businessProfileId
     );
 
+    // Generate idempotency key for billing (only if this is a user message)
+    // Use UUID to ensure each user message is charged separately
+    const latestMessage = messages.at(-1);
+    const isUserMessage = latestMessage?.role === 'user';
+    const idempotencyKey = isUserMessage ? crypto.randomUUID() : null;
+
     // Get draft payload for applyChangesToDraftPreview tool
     const draftDoc = await ctx.runQuery(internal.quizzes.editor.queries.getDraft, {
       quizId: chat.quizId,
@@ -311,7 +349,15 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
     const tools = createEditorTools(ctx, chatId, chat.quizId, draft);
 
     // Create callbacks
-    const callbacks = createOnFinishCallbacks(ctx, chatId, injectedDataHashes);
+    const callbacks = createOnFinishCallbacks(
+      ctx,
+      chatId,
+      injectedDataHashes,
+      user.workosUserId,
+      quiz.businessProfileId,
+      chat.quizId,
+      idempotencyKey
+    );
 
     // Stream the response
     const responseStream = streamText({

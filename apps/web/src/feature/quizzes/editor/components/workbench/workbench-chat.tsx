@@ -23,6 +23,10 @@ export function WorkbenchChat() {
   const pendingInitialMessageRef = useRef<string | null>(null);
   const commitDraftSuggestion = useMutation(api.quizzes.editor.drafts.commitDraftSuggestion);
 
+  // Usage gating: Editor Chat requires 3 credits; prevent sending when blocked
+  const usageStatus = useQuery(api.billing.usage.domains.queries.getEditorChatUsageStatus);
+  const blocked = usageStatus?.canGenerate === false;
+
   // Note: Only hydrate initialMessages on first load
   const storedMessages = useQuery(
     api.quizzes.editor.queries.getMessagesForChat,
@@ -166,7 +170,13 @@ export function WorkbenchChat() {
       </Conversation>
 
       <div className="flex-shrink-0 p-4">
-        <ChatInput ref={inputRef} onSend={handleSend} disabled={isPending} />
+        <ChatInput
+          ref={inputRef}
+          onSend={handleSend}
+          disabled={isPending}
+          blocked={blocked}
+          blockedMessage={usageStatus?.message}
+        />
       </div>
     </div>
   );
