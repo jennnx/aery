@@ -40,7 +40,9 @@ export function ResultsScreen({
             <BusinessLogoHeader logoUrl={businessLogoUrl} placement={businessLogoPlacement} />
           </div>
         )}
-        <div className="flex flex-1 flex-col items-center px-6 py-10 sm:px-8 sm:py-12">
+        <div
+          className={`flex flex-1 flex-col items-center px-6 py-10 sm:px-8 sm:py-12 ${embedded ? 'overflow-y-auto min-h-0' : ''}`}
+        >
           {isLoading ? (
             <div className="flex flex-col items-center gap-8 py-20">
               <QuizLoading context="generating" className="flex flex-col items-center gap-8" />

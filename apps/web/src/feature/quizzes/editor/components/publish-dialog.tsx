@@ -233,8 +233,8 @@ export default function PublishDialog({
                     </Button>
                   </div>
                   <p className="text-muted-foreground text-xs">
-                    Paste this code into your website's HTML or use a custom embed component. Set a
-                    width and height on the container for best results.
+                    Paste this code into your website's embed component or html. Set a height of at
+                    least 800px on the container for best results.
                   </p>
                 </div>
               </div>

@@ -55,6 +55,8 @@ import type * as lib_compute_hash from "../lib/compute_hash.js";
 import type * as lib_encrypt from "../lib/encrypt.js";
 import type * as lib_env from "../lib/env.js";
 import type * as lib_ui_context from "../lib/ui_context.js";
+import type * as marketing_actions from "../marketing/actions.js";
+import type * as marketing_mutations from "../marketing/mutations.js";
 import type * as oauth_hubspot from "../oauth/hubspot.js";
 import type * as oauth_mutations from "../oauth/mutations.js";
 import type * as oauth_pipedrive from "../oauth/pipedrive.js";
@@ -202,6 +204,8 @@ declare const fullApi: ApiFromModules<{
   "lib/encrypt": typeof lib_encrypt;
   "lib/env": typeof lib_env;
   "lib/ui_context": typeof lib_ui_context;
+  "marketing/actions": typeof marketing_actions;
+  "marketing/mutations": typeof marketing_mutations;
   "oauth/hubspot": typeof oauth_hubspot;
   "oauth/mutations": typeof oauth_mutations;
   "oauth/pipedrive": typeof oauth_pipedrive;
