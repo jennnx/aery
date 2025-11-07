@@ -5,7 +5,7 @@ type ReadyState = 'loading' | 'interactive' | 'complete';
 declare global {
   interface Window {
     AeryEmbed?: {
-      mount?: (options: { el: HTMLElement; slug: string; mode?: 'inline' | 'fill' }) => void;
+      mount?: (options: { el: HTMLElement; slug: string; mode?: 'fill' }) => void;
       setDomainAllowlistChecker?: (
         checker: ((host: string, slug: string) => boolean) | null
       ) => void;
@@ -129,21 +129,20 @@ describe('Aery Embed Loader', () => {
     expect(typeof window.AeryEmbed?.mount).toBe('function');
   });
 
-  it('mounts an inline iframe with sizing attributes', async () => {
+  it('mounts an iframe with fill mode sizing', async () => {
     await loadEmbedModule();
 
     const container = document.createElement('div');
-    container.setAttribute('data-aery-width', '80%');
-    container.setAttribute('data-aery-height', '640');
+    container.setAttribute('style', 'height: 100vh');
     document.body.appendChild(container);
 
-    window.AeryEmbed?.mount?.({ el: container, slug: 'demo', mode: 'inline' });
+    window.AeryEmbed?.mount?.({ el: container, slug: 'demo' });
 
     const iframe = container.querySelector('iframe');
     expect(iframe).not.toBeNull();
     expect(iframe?.src).toContain(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}demo`);
-    expect(iframe?.style.width).toBe('80%');
-    expect(iframe?.style.height).toBe('640px');
+    expect(iframe?.style.width).toBe('100%');
+    expect(iframe?.style.height).toBe('100%');
     expect(iframe?.getAttribute('sandbox')).toBe(
       'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation'
     );
@@ -243,65 +242,14 @@ describe('Aery Embed Loader', () => {
   }
 
   describe('auto-resize protocol', () => {
-    it('updates iframe height on AERY_SET_HEIGHT message', async () => {
+    it('ignores height updates (fill mode always ignores)', async () => {
       await loadEmbedModule();
 
       const container = document.createElement('div');
+      container.setAttribute('style', 'height: 100vh');
       document.body.appendChild(container);
 
-      window.AeryEmbed?.mount?.({ el: container, slug: 'test-slug' });
-      const iframe = container.querySelector('iframe');
-      expect(iframe).not.toBeNull();
-
-      if (iframe) {
-        iframe.style.height = '600px';
-      }
-
-      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 800 });
-
-      await vi.waitFor(
-        () => {
-          const heightPx = iframe?.style.height;
-          return heightPx === '800px';
-        },
-        { timeout: 500 }
-      );
-    });
-
-    it('debounces rapid height updates', async () => {
-      await loadEmbedModule();
-
-      const container = document.createElement('div');
-      document.body.appendChild(container);
-
-      window.AeryEmbed?.mount?.({ el: container, slug: 'test-slug' });
-      const iframe = container.querySelector('iframe');
-      expect(iframe).not.toBeNull();
-
-      if (iframe) {
-        iframe.style.height = '600px';
-      }
-
-      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 700 });
-      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 800 });
-      simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: 900 });
-
-      await new Promise(resolve => setTimeout(resolve, 200));
-
-      expect(iframe?.style.height).toBe('900px');
-    });
-
-    it('ignores height updates for fill mode', async () => {
-      await loadEmbedModule();
-
-      const container = document.createElement('div');
-      document.body.appendChild(container);
-
-      window.AeryEmbed?.mount?.({
-        el: container,
-        slug: 'test-fill',
-        mode: 'fill',
-      });
+      window.AeryEmbed?.mount?.({ el: container, slug: 'test-fill' });
       const iframe = container.querySelector('iframe');
       expect(iframe).not.toBeNull();
 
@@ -319,15 +267,14 @@ describe('Aery Embed Loader', () => {
       await loadEmbedModule();
 
       const container = document.createElement('div');
+      container.setAttribute('style', 'height: 100vh');
       document.body.appendChild(container);
 
       window.AeryEmbed?.mount?.({ el: container, slug: 'test-slug' });
       const iframe = container.querySelector('iframe');
       expect(iframe).not.toBeNull();
 
-      if (iframe) {
-        iframe.style.height = '600px';
-      }
+      const initialHeight = iframe?.style.height;
 
       simulateIframeMessage(iframe as HTMLIFrameElement, { type: 'AERY_SET_HEIGHT', height: -100 });
       simulateIframeMessage(iframe as HTMLIFrameElement, {
@@ -338,7 +285,7 @@ describe('Aery Embed Loader', () => {
 
       await new Promise(resolve => setTimeout(resolve, 300));
 
-      expect(iframe?.style.height).toBe('600px');
+      expect(iframe?.style.height).toBe(initialHeight);
     });
   });
 

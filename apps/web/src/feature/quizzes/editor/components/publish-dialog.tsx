@@ -2,16 +2,8 @@ import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/types';
 import { Button } from '@aery/ui/components/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@aery/ui/components/dialog';
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldLabel,
-  FieldTitle,
-} from '@aery/ui/components/field';
 import { Input } from '@aery/ui/components/input';
 import { Label } from '@aery/ui/components/label';
-import { RadioGroup, RadioGroupItem } from '@aery/ui/components/radio-group';
 import { Separator } from '@aery/ui/components/separator';
 import { toast } from '@aery/ui/components/sonner';
 import { Switch } from '@aery/ui/components/switch';
@@ -47,7 +39,6 @@ export default function PublishDialog({
   onToggleOn,
   onDeactivate,
 }: Props) {
-  const [embedMode, setEmbedMode] = useState<'fill' | 'grow'>('fill');
   const [hostedPageEnabled, setHostedPageEnabled] = useState(true);
 
   const activeRelease = useQuery(api.quizzes.queries.getActiveReleaseInfo, { quizId });
@@ -72,29 +63,19 @@ export default function PublishDialog({
   const embedCode = useMemo(() => {
     if (!slug) return '';
 
-    // Map UI mode to embed loader mode
-    const embedLoaderMode = embedMode === 'fill' ? 'fill' : 'inline';
-
     // CDN URL with content hash for cache-busting
     const cdnBase = import.meta.env?.VITE_EMBED_CDN_URL || 'https://cdn.tryaery.com';
     const scriptUrl = `${cdnBase}/embed/v1-${embedManifest.hash}.js`;
 
-    // Default initial height for grow mode (avoids CLS before auto-height)
-    const defaultHeight = 950;
-
-    const containerAttrs =
-      embedLoaderMode === 'inline'
-        ? `data-aery-slug="${slug}"\n  data-aery-mode="${embedLoaderMode}"\n  data-aery-height="${defaultHeight}"
-        `
-        : // Fill: container owns height via viewport units
-          `data-aery-slug="${slug}"\n  data-aery-mode="${embedLoaderMode}"\n  style="height:100vh"`;
+    // Fill mode: container owns height via viewport units
+    const containerAttrs = `data-aery-slug="${slug}"\n  data-aery-mode="fill"\n  style="height:100vh"`;
 
     return `<div
   class="aery-embed"
   ${containerAttrs}
 ></div>
 <script async src="${scriptUrl}"></script>`;
-  }, [slug, embedMode]);
+  }, [slug]);
 
   const handleCopyEmbedCode = useCallback(async () => {
     try {
@@ -228,47 +209,11 @@ export default function PublishDialog({
               <div>
                 <div className="text-sm font-semibold">Embed on your site</div>
                 <div className="text-muted-foreground text-xs">
-                  Add the quiz to your website with an embed code
+                  Add your quiz directly to your website
                 </div>
               </div>
 
               <div className="space-y-3 pt-2">
-                <div>
-                  <Label className="text-xs">Display mode</Label>
-                  <RadioGroup
-                    value={embedMode}
-                    onValueChange={value => {
-                      if (value === 'fill' || value === 'grow') {
-                        setEmbedMode(value as 'fill' | 'grow');
-                      }
-                    }}
-                    className="flex justify-between w-full mt-2"
-                  >
-                    <FieldLabel htmlFor="fill-embed">
-                      <Field orientation="horizontal">
-                        <FieldContent>
-                          <FieldTitle className="font-semibold">Fill</FieldTitle>
-                          <FieldDescription>
-                            Fill the parent container and scroll once too large
-                          </FieldDescription>
-                        </FieldContent>
-                        <RadioGroupItem value="fill" id="fill-embed" />
-                      </Field>
-                    </FieldLabel>
-                    <FieldLabel htmlFor="grow-embed">
-                      <Field orientation="horizontal">
-                        <FieldContent>
-                          <FieldTitle className="font-semibold">Grow</FieldTitle>
-                          <FieldDescription>
-                            Component expands the parent container to fit its content
-                          </FieldDescription>
-                        </FieldContent>
-                        <RadioGroupItem value="grow" id="grow-embed" />
-                      </Field>
-                    </FieldLabel>
-                  </RadioGroup>
-                </div>
-
                 <div className="space-y-2">
                   <Label className="text-xs">Embed code</Label>
                   <div className="relative">
@@ -288,7 +233,8 @@ export default function PublishDialog({
                     </Button>
                   </div>
                   <p className="text-muted-foreground text-xs">
-                    Paste this code into your website's HTML or use a custom embed component
+                    Paste this code into your website's HTML or use a custom embed component. Set a
+                    width and height on the container for best results.
                   </p>
                 </div>
               </div>

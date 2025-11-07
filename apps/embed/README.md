@@ -25,7 +25,7 @@ The built script will be deployed to `cdn.tryaery.com/embed/v1.js` and customers
 <div
   class="aery-embed"
   data-aery-slug="my-quiz-slug"
-  data-aery-mode="inline"
+  style="height: 100vh"
 ></div>
 <script async src="https://cdn.tryaery.com/embed/v1.js"></script>
 ```

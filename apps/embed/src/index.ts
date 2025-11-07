@@ -9,9 +9,8 @@
 const RUNTIME_ORIGIN = 'https://quiz.tryaery.com';
 const RUNTIME_PATH_PREFIX = '/q/';
 const SELECTOR = '.aery-embed';
-const DEFAULT_HEIGHT = 600;
 
-type EmbedMode = 'inline' | 'fill';
+type EmbedMode = 'fill';
 
 interface MountOptions {
   el: HTMLElement;
@@ -26,7 +25,6 @@ interface EmbedInstance {
   container: HTMLElement;
   mode: EmbedMode;
   listener: (event: MessageEvent) => void;
-  heightDebounceTimer: number | null;
 }
 
 interface AeryEmbedApi {
@@ -36,24 +34,6 @@ interface AeryEmbedApi {
 
 const instances = new Map<HTMLElement, EmbedInstance>();
 let domainAllowlistChecker: DomainAllowlistChecker | null = null;
-
-function toEmbedMode(value: string | null | undefined): EmbedMode {
-  if (value === 'fill') return 'fill';
-  return 'inline';
-}
-
-function ensurePx(value: string | null | undefined): string {
-  if (!value) {
-    return `${DEFAULT_HEIGHT}px`;
-  }
-
-  const trimmed = value.trim();
-  if (/^\d+$/.test(trimmed)) {
-    return `${trimmed}px`;
-  }
-
-  return trimmed;
-}
 
 function isSecureHost(): boolean {
   // Primary, tamper-resistant platform signal
@@ -89,9 +69,6 @@ function cleanupInstance(container: HTMLElement): void {
   const existing = instances.get(container);
   if (!existing) return;
 
-  if (existing.heightDebounceTimer !== null) {
-    clearTimeout(existing.heightDebounceTimer);
-  }
   window.removeEventListener('message', existing.listener);
   instances.delete(container);
 }
@@ -137,11 +114,8 @@ function callGlobalCallback(container: HTMLElement, attributeName: string, data:
 function createMessageListener(
   container: HTMLElement,
   iframe: HTMLIFrameElement,
-  mode: EmbedMode,
   slug: string
 ): (event: MessageEvent) => void {
-  const DebounceMs = 150;
-
   return (event: MessageEvent) => {
     if (event.origin !== RUNTIME_ORIGIN) {
       return;
@@ -168,65 +142,8 @@ function createMessageListener(
 
     switch (type) {
       case 'AERY_SET_HEIGHT': {
-        if (mode === 'fill') {
-          return;
-        }
-
-        // Type guard: validate height property
-        if (!('height' in data) || typeof data.height !== 'number' || data.height < 0) {
-          return;
-        }
-
-        const height = data.height;
-
-        if (instance.heightDebounceTimer !== null) {
-          clearTimeout(instance.heightDebounceTimer);
-        }
-
-        instance.heightDebounceTimer = window.setTimeout(() => {
-          const target = Math.ceil(height);
-          iframe.style.height = `${target}px`;
-
-          // Framer compatibility: when our loader is running inside a sandboxed
-          // iframe via srcdoc (about:srcdoc), some wrappers only auto-resize
-          // based on the body/html element size inside that srcdoc, not on
-          // the child iframe's size. Help them out by reflecting the content
-          // height to the srcdoc document and sending a compatibility message.
-          try {
-            const isSrcDoc =
-              document.URL === 'about:srcdoc' || document.location.href === 'about:srcdoc';
-            if (isSrcDoc) {
-              // Reflect height on container as well to improve layout signals
-              container.style.height = `${target}px`;
-
-              // Ensure html/body reflect the content height so ResizeObserver on
-              // body (used by some hosts) will observe the correct height.
-              const docEl = document.documentElement as HTMLElement | null;
-              const bodyEl = document.body as HTMLElement | null;
-              if (docEl) docEl.style.height = `${target}px`;
-              if (bodyEl) bodyEl.style.height = `${target}px`;
-
-              // Best-effort: emit a generic message many hosts accept for resizing.
-              // This is additive to the host's own srcdoc script and does not
-              // affect our strict origin checks for inbound messages.
-              try {
-                // Target the parent origin explicitly for safety; for srcdoc,
-                // window.location.origin equals the parent document's origin.
-                window.parent?.postMessage(
-                  { embedHeight: target, source: 'aery' },
-                  window.location.origin
-                );
-              } catch {
-                /* ignore */
-              }
-            }
-          } catch {
-            // ignore srcdoc detection errors
-          }
-
-          instance.heightDebounceTimer = null;
-        }, DebounceMs);
-        break;
+        // Fill mode ignores height updates; container controls height
+        return;
       }
 
       case 'AERY_IFRAME_READY': {
@@ -257,8 +174,7 @@ function createMessageListener(
 
 function mount(options: MountOptions): void {
   const { el, slug } = options;
-  const rawMode = options.mode ?? toEmbedMode(el.getAttribute('data-aery-mode'));
-  const mode = rawMode === 'fill' ? 'fill' : 'inline';
+  const mode: EmbedMode = 'fill';
 
   if (!slug) {
     console.warn('[AeryEmbed] Cannot mount embed without a slug.');
@@ -293,8 +209,8 @@ function mount(options: MountOptions): void {
 
   cleanupInstance(el);
 
-  // In fill mode, we avoid injecting global CSS into the host document.
-  // The container should explicitly control height (e.g., style="height:100vh").
+  // Fill mode: container controls height (e.g., style="height:100vh").
+  // The iframe fills the container's height.
 
   const iframe = document.createElement('iframe');
   iframe.src = createIframeSrc(slug);
@@ -306,39 +222,27 @@ function mount(options: MountOptions): void {
   iframe.style.border = '0';
   iframe.style.width = '100%';
   iframe.style.display = 'block';
+  iframe.style.height = '100%';
 
-  if (mode === 'fill') {
-    // Respect container sizing; iframe fills the container's height.
-    iframe.style.height = '100%';
-    if (!el.style.width) {
-      el.style.width = '100%';
-    }
-    el.style.position = el.style.position || 'relative';
+  if (!el.style.width) {
+    el.style.width = '100%';
+  }
+  el.style.position = el.style.position || 'relative';
 
-    // Warn if no explicit height is provided and computed/box height is zero
-    try {
-      const hasInlineHeight = !!el.style.height;
-      const computed = window.getComputedStyle(el);
-      const computedHeight = parseFloat(computed?.height || '0');
-      const hasBoxHeight = el.offsetHeight > 0;
-      if (!hasInlineHeight && computedHeight <= 0 && !hasBoxHeight) {
-        console.warn(
-          '[AeryEmbed] Fill mode requires a container height (e.g., style="height:100vh").',
-          'Container has no explicit height; embed may not be visible.'
-        );
-      }
-    } catch {
-      // ignore computed style errors
+  // Warn if no explicit height is provided and computed/box height is zero
+  try {
+    const hasInlineHeight = !!el.style.height;
+    const computed = window.getComputedStyle(el);
+    const computedHeight = parseFloat(computed?.height || '0');
+    const hasBoxHeight = el.offsetHeight > 0;
+    if (!hasInlineHeight && computedHeight <= 0 && !hasBoxHeight) {
+      console.warn(
+        '[AeryEmbed] Fill mode requires a container height (e.g., style="height:100vh").',
+        'Container has no explicit height; embed may not be visible.'
+      );
     }
-  } else {
-    const widthAttr = el.getAttribute('data-aery-width');
-    const heightAttr = el.getAttribute('data-aery-height');
-    iframe.style.width = widthAttr ? widthAttr : '100%';
-    iframe.style.height = ensurePx(heightAttr);
-    // Ensure the container itself can expand to available width
-    if (!el.style.width) {
-      el.style.width = '100%';
-    }
+  } catch {
+    // ignore computed style errors
   }
 
   // Apply lazy loading attribute if not explicitly disabled
@@ -350,14 +254,13 @@ function mount(options: MountOptions): void {
   el.innerHTML = '';
   el.appendChild(iframe);
 
-  const listener = createMessageListener(el, iframe, mode, slug);
+  const listener = createMessageListener(el, iframe, slug);
   window.addEventListener('message', listener);
   instances.set(el, {
     iframe,
     container: el,
     mode,
     listener,
-    heightDebounceTimer: null,
   });
 }
 
@@ -365,8 +268,7 @@ function scanAndMount(): void {
   const nodes = document.querySelectorAll<HTMLElement>(SELECTOR);
   nodes.forEach(container => {
     const slug = container.getAttribute('data-aery-slug') ?? '';
-    const mode = toEmbedMode(container.getAttribute('data-aery-mode'));
-    mount({ el: container, slug, mode });
+    mount({ el: container, slug });
   });
 }
 
