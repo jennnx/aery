@@ -12,12 +12,12 @@
  * - Returns hosted quiz URL immediately
  */
 
-import { generateObject } from 'ai';
+import { generateObject, generateText, stepCountIs } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import { ai } from '../lib/ai';
+import { ai, tools } from '../lib/ai';
 import { env } from '../lib/env';
 import {
   addPexelsImageToWelcome,
@@ -261,32 +261,34 @@ async function generateQuizMetadata(params: {
   businessSummary: string;
   businessResearch: string;
 }): Promise<{ title: string; purpose: string }> {
-  const prompt = `You are a quiz marketing expert helping create an engaging lead-gen quiz.
+  const prompt = `You are a quiz marketing expert helping create an engaging lead-generation quiz.
 
-Business Context:
+<business_context>
 - Name: ${params.businessName}
 - Summary: ${params.businessSummary}
+</business_context>
 
-Research:
+<research>
 ${params.businessResearch}
+</research>
 
-Task: Create a compelling quiz that will:
-1. Attract the business's target customers
-2. Help qualify leads
-3. Provide value to quiz takers
-4. Naturally lead to the business's offerings
+<task>
+Your main task is to brainstorm a high-conversion quiz for ${params.businessName}.
 
-Generate a quiz title and purpose that are:
-- Specific and actionable
-- Benefit-focused for the quiz taker
-- Relevant to the business's expertise
-- Engaging enough to drive completion
+There are a few principles that you should stick to when creating lead-gen quizzes:
+1) Value first. BIG Value. What **pain** does this business's ICP face? How can we help them learn/fix/diagnose/analyze something they wish to learn more about?
+2) What works in this industry? Do we have any idea/knowldge about businesses in the same vertical?
+3) Help, not sell: How can we gain the quiz-taker's trust?
 
-The title should be catchy but professional (5-15 words).
-The purpose should explain what value the quiz taker gets (1-2 sentences).`;
+The title should be catchy but professional (5-15 words). NOT clickbaity or cheesy
+The purpose should explain, in about 3 sentences:
+  - What value the quiz-taker gets out of this quiz
+  - Any specific questions to include
+  - Any other details that are critical to guarantee the best results.
+</task>`;
 
   const { object } = await generateObject({
-    model: ai.defaultModel(),
+    model: ai.model('GPT_5'),
     prompt,
     schema: QuizMetadataSchema,
   });
@@ -342,9 +344,6 @@ async function generateBusinessProfile(params: {
   businessUrl: string;
   userId: string;
 }): Promise<{ research: string; summary: string }> {
-  const { generateText } = await import('ai');
-  const { tools } = await import('../lib/ai');
-
   // Generate research using AI tools
   const prompt = `Research this business thoroughly to understand their offerings, target customers, and value proposition.
 
@@ -363,11 +362,12 @@ Provide a comprehensive research report covering:
 
 Be thorough and detailed - this research will be used to create a targeted lead generation quiz.`;
 
-  const { text: research } = await generateText({
+  const result = await generateText({
     model: ai.defaultModel(),
     prompt,
     tools,
     toolChoice: 'auto',
+    stopWhen: stepCountIs(10),
     providerOptions: {
       openrouter: {
         user: params.userId,
@@ -379,7 +379,8 @@ Be thorough and detailed - this research will be used to create a targeted lead 
     },
   });
 
-  if (!research) {
+  if (!result.text) {
+    console.error(result.content);
     throw new Error('Failed to generate business research');
   }
 
@@ -387,7 +388,7 @@ Be thorough and detailed - this research will be used to create a targeted lead 
   const summaryPrompt = `Summarize this business research in 3-4 sentences. Focus on their core offering, target market, and key differentiators.
 
 Research:
-${research}
+${result.text}
 
 Provide a concise summary that captures the essence of the business.`;
 
@@ -400,7 +401,7 @@ Provide a concise summary that captures the essence of the business.`;
   });
 
   return {
-    research,
+    research: result.text,
     summary: object.summary,
   };
 }

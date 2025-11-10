@@ -5,7 +5,13 @@
  * These bypass normal auth and billing flows since they're for demo purposes.
  */
 
-import { createDefaultQuizDraft, QuizDraftPayloadSchema } from '@aery/types';
+import {
+  createDefaultConfig,
+  createDefaultQuizDraft,
+  createDefaultResultsDraft,
+  type QuizDraftPayload,
+  QuizDraftPayloadSchema,
+} from '@aery/types';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import type { Id } from '../_generated/dataModel';
@@ -126,30 +132,34 @@ export const _finalizeMarketingQuiz = zInternalMutation({
       throw new Error('Draft not found');
     }
 
-    // Build the payload
+    // Start with existing draft payload or default
+    const basePayload: QuizDraftPayload =
+      (draft.payload as QuizDraftPayload) ?? createDefaultQuizDraft();
+
+    // Require all three pieces
+    const inputQuestions = Array.isArray(args.questions) ? args.questions : [];
+    if (inputQuestions.length === 0) throw new Error('No questions generated');
+    if (!args.welcome) throw new Error('No welcome screen generated');
+    if (!args.resultsPrompt || args.resultsPrompt.trim() === '')
+      throw new Error('No results prompt generated');
+
+    // Build the payload using proper types, merging with existing config
+    // Note: We cast questions/welcome to satisfy TypeScript; zod will validate them
     const nextPayload = {
-      Q: args.questions,
+      ...basePayload,
+      Q: inputQuestions as QuizDraftPayload['Q'],
       C: {
-        W: args.welcome,
-        theme: {
-          primaryColor: '#3b82f6',
-          backgroundColor: '#ffffff',
-          textColor: '#1f2937',
-          fontFamily: 'inter',
-        },
-        assistant: {
-          enabled: true,
-          logo: {
-            type: 'sparkle',
-          },
-        },
+        ...createDefaultConfig(),
+        ...basePayload.C,
+        welcome: args.welcome as QuizDraftPayload['C']['welcome'],
       },
       results: {
-        mode: 'auto',
+        ...createDefaultResultsDraft(),
+        ...basePayload.results,
         prompt: args.resultsPrompt,
         links: args.links,
       },
-    } as Record<string, unknown>;
+    } satisfies QuizDraftPayload;
 
     const parsed = QuizDraftPayloadSchema.parse(nextPayload);
 

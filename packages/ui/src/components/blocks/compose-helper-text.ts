@@ -121,7 +121,8 @@ function buildUsageGuidelines(): string {
 Write your result primarily in semantic Markdown (headings, paragraphs, lists, etc.), but blocks should be used to enhance the report's readability and visual appeal.
 
 START RULE:
-Every result MUST start with a Preamble block placeholder on its own line. The Preamble component automatically renders the title as a large heading, so never include a manual heading before or with it.
+Your markdown string MUST start with a Preamble block placeholder on its own line.
+The Preamble component automatically renders the title as a large heading, so never include a manual heading before or with it.
 
 CORRECT Pattern:
 \`\`\`markdown
@@ -157,7 +158,7 @@ Your first paragraph...
 Why wrong: Missing required Preamble block entirely.
 
 Recommended Structure:
-1. ALWAYS start with [[BLOCK:preamble]] on its own line (REQUIRED)
+1. ALWAYS start your markdown with [[BLOCK:preamble]] on its own line (REQUIRED)
 2. Follow immediately with either:
   - [[BLOCK:summary]] using bullet-summary component for an executive summary or TLDR as a bulleted list
   - [[BLOCK:summary]] using paragraph-summary component for an executive summary or TLDR as a paragraph
