@@ -12,8 +12,8 @@ import {
 } from '@aery/quiz-ui/components/quiz-layout';
 import type { QuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import type { QuizReleasePayload } from '@aery/types';
-import { cn } from '@aery/ui/lib/utils';
 import type { ChatOption } from '@aery/ui/components/chat-options';
+import { cn } from '@aery/ui/lib/utils';
 import type { QuizMessage } from '../lib/quiz-message-types';
 import { CompletionCta } from './completion-cta';
 
