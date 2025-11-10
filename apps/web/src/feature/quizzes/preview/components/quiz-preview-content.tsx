@@ -12,6 +12,7 @@ import {
 } from '@aery/quiz-ui/components/quiz-layout';
 import type { QuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import type { QuizReleasePayload } from '@aery/types';
+import { cn } from '@aery/ui/lib/utils';
 import type { ChatOption } from '@aery/ui/components/chat-options';
 import type { QuizMessage } from '../lib/quiz-message-types';
 import { CompletionCta } from './completion-cta';
@@ -62,7 +63,12 @@ export function QuizPreviewContent({
   return (
     <Quiz theme={theme} contentClassName="h-full w-full">
       {showProgress && (
-        <div className="sticky top-0 z-20 sm:hidden">
+        <div
+          className={cn(
+            'sticky top-0 z-20 sm:hidden',
+            !businessLogoImageUrl && 'pt-2 min-[375px]:pt-3 min-[414px]:pt-4'
+          )}
+        >
           <QuizProgress current={currentIndex + 1} total={questions.length} />
         </div>
       )}

@@ -13,6 +13,7 @@ import {
 import type { QuestionRenderModel } from '@aery/quiz-ui/models/question-render-model';
 import type { QuestionRelease, QuizReleasePayload } from '@aery/types';
 import type { ChatOption } from '@aery/ui/components/chat-options';
+import { cn } from '@aery/ui/lib/utils';
 import type { RuntimeQuizMessage } from '../lib/build-runtime-quiz-history';
 import { RuntimeCompletionCta } from './runtime-completion-cta';
 
@@ -64,7 +65,12 @@ export function RuntimeQuizContent({
   return (
     <Quiz theme={theme} contentClassName={embedded ? 'h-full w-full' : 'h-full w-full'}>
       {showProgress && questions.length > 0 && (
-        <div className="sticky top-0 z-20 sm:hidden">
+        <div
+          className={cn(
+            'sticky top-0 z-20 sm:hidden',
+            !businessLogoImageUrl && 'pt-2 min-[375px]:pt-3 min-[414px]:pt-4'
+          )}
+        >
           <QuizProgress
             current={Math.min(currentIndex + 1, questions.length)}
             total={questions.length}
