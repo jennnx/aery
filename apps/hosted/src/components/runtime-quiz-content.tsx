@@ -65,12 +65,7 @@ export function RuntimeQuizContent({
   return (
     <Quiz theme={theme} contentClassName={embedded ? 'h-full w-full' : 'h-full w-full'}>
       {showProgress && questions.length > 0 && (
-        <div
-          className={cn(
-            'sticky top-0 z-20 sm:hidden',
-            !businessLogoImageUrl && 'pt-2 min-[375px]:pt-3 min-[414px]:pt-4'
-          )}
-        >
+        <div className="sticky top-0 z-20 sm:hidden">
           <QuizProgress
             current={Math.min(currentIndex + 1, questions.length)}
             total={questions.length}
@@ -84,7 +79,7 @@ export function RuntimeQuizContent({
         </QuizHeader>
       )}
 
-      <QuizContent>
+      <QuizContent className={cn(!businessLogoImageUrl && 'sm:pt-16')}>
         {showProgress && questions.length > 0 && (
           <div className="hidden sm:block">
             <QuizProgress

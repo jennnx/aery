@@ -273,13 +273,17 @@ export const getQuizCreationStatus = zQuery({
 
     try {
       const job = await ctx.db.system.get(jobId);
-      const kind = (job?.state?.kind ?? 'pending') as
+      // If job doesn't exist or doesn't have a valid state, assume idle (quiz is done)
+      if (!job || !job.state || job.state.kind === undefined) {
+        return { state: 'idle' as const, jobId: null };
+      }
+      const kind = job.state.kind as
         | 'pending'
         | 'inProgress'
         | 'success'
         | 'failed'
         | 'canceled';
-      // Map directly to our union with an 'idle' fallback handled above
+      // Map directly to our union
       return { state: kind, jobId } as const;
     } catch {
       // If we cannot read the job, assume idle (defensive)

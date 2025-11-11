@@ -63,12 +63,7 @@ export function QuizPreviewContent({
   return (
     <Quiz theme={theme} contentClassName="h-full w-full">
       {showProgress && (
-        <div
-          className={cn(
-            'sticky top-0 z-20 sm:hidden',
-            !businessLogoImageUrl && 'pt-2 min-[375px]:pt-3 min-[414px]:pt-4'
-          )}
-        >
+        <div className="sticky top-0 z-20 sm:hidden">
           <QuizProgress current={currentIndex + 1} total={questions.length} />
         </div>
       )}
@@ -79,7 +74,7 @@ export function QuizPreviewContent({
         </QuizHeader>
       )}
 
-      <QuizContent>
+      <QuizContent className={cn(!businessLogoImageUrl && 'sm:pt-8')}>
         {showProgress && (
           <div className="hidden sm:block">
             <QuizProgress current={currentIndex + 1} total={questions.length} />
