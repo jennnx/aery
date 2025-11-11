@@ -277,12 +277,7 @@ export const getQuizCreationStatus = zQuery({
       if (!job || !job.state || job.state.kind === undefined) {
         return { state: 'idle' as const, jobId: null };
       }
-      const kind = job.state.kind as
-        | 'pending'
-        | 'inProgress'
-        | 'success'
-        | 'failed'
-        | 'canceled';
+      const kind = job.state.kind as 'pending' | 'inProgress' | 'success' | 'failed' | 'canceled';
       // Map directly to our union
       return { state: kind, jobId } as const;
     } catch {
