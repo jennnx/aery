@@ -126,11 +126,11 @@ export function useAppAuth(): AppAuthState {
     return makeState('loading', { convexAuthenticated: true });
   }
 
-  const status: AppAuthStatus = !authState.isOnboarded
-    ? 'onboarding'
-    : authState.planTier
+  const status: AppAuthStatus = !authState.planTier
+    ? 'no-plan'
+    : authState.isOnboarded
       ? 'authenticated-and-ready'
-      : 'no-plan';
+      : 'onboarding';
 
   return makeState(status, {
     convexAuthenticated: true,

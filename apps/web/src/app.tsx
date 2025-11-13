@@ -5,7 +5,7 @@ import { Toaster } from '@aery/ui/components/sonner';
 import { TooltipProvider } from '@aery/ui/components/tooltip';
 import { useAuth } from '@workos-inc/authkit-react';
 import { useEffect } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { useAppAuth } from '@/hooks/use-app-auth';
 import {
   parsePlanSelectionFromSearch,
@@ -14,11 +14,13 @@ import {
 import OnboardingPage from '@/pages/onboarding';
 import PricingPage from '@/pages/pricing';
 import { NotificationsContainer } from './feature/jobs/components/notifications-container';
+import OnboardingLoadingPage from './feature/onboarding/components/onboarding-loading-page';
 import Spinner from './pages/spinner';
 
 function App() {
   const { status } = useAppAuth();
   const { signIn, isLoading: workosLoading, user: workosUser } = useAuth();
+  const location = useLocation();
 
   // Only trigger WorkOS sign-in if WorkOS itself reports unauthenticated
   useEffect(() => {
@@ -55,6 +57,9 @@ function App() {
   }
 
   if (status === 'onboarding') {
+    if (location.pathname.startsWith('/onboarding/loading')) {
+      return <OnboardingLoadingPage />;
+    }
     return <OnboardingPage />;
   }
 

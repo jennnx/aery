@@ -30,8 +30,6 @@ export type OnboardingLoadingStatePayload = {
   specialRequests: string;
 };
 
-export const ONBOARDING_LOADING_STATE_KEY = 'aery:onboarding-loading-state';
-
 type OnboardingChatProps = {
   testMode?: boolean;
 };
@@ -75,12 +73,6 @@ export function OnboardingChat({ testMode = false }: OnboardingChatProps) {
         researchJobId: businessProfilingJobId ?? null,
         specialRequests: input.specialRequests ?? specialRequests,
       };
-
-      try {
-        sessionStorage.setItem(ONBOARDING_LOADING_STATE_KEY, JSON.stringify(payload));
-      } catch {
-        // best-effort persistence
-      }
 
       const loadingPath = testMode ? '/onboarding/loading?testMode=true' : '/onboarding/loading';
       navigate(loadingPath, {

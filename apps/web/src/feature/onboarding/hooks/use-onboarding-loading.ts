@@ -13,10 +13,7 @@ import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/_generated/dataModel';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import { useEffect, useReducer, useRef } from 'react';
-import {
-  ONBOARDING_LOADING_STATE_KEY,
-  type OnboardingLoadingStatePayload,
-} from '@/feature/onboarding/components/onboarding-chat';
+import type { OnboardingLoadingStatePayload } from '@/feature/onboarding/components/onboarding-chat';
 import {
   type TaskDisplayState,
   useQuizCreationStatus,
@@ -265,11 +262,6 @@ export function useOnboardingLoading({
         }
         if (cancelled) return;
         dispatch({ type: 'COMPLETION_MARKED' });
-        try {
-          sessionStorage.removeItem(ONBOARDING_LOADING_STATE_KEY);
-        } catch {
-          // ignore storage errors
-        }
       } catch (error) {
         console.error('completeOnboarding failed', error);
         if (cancelled) return;

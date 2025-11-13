@@ -1,9 +1,5 @@
-import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
-import {
-  ONBOARDING_LOADING_STATE_KEY,
-  type OnboardingLoadingStatePayload,
-} from '@/feature/onboarding/components/onboarding-chat';
+import type { OnboardingLoadingStatePayload } from '@/feature/onboarding/components/onboarding-chat';
 import { OnboardingLoadingScreen } from '@/feature/onboarding/components/onboarding-loading-screen';
 import { useOnboardingLoading } from '@/feature/onboarding/hooks/use-onboarding-loading';
 import { useAppAuth } from '@/hooks/use-app-auth';
@@ -13,26 +9,9 @@ export default function OnboardingLoadingPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isTestMode = searchParams.get('testMode') === 'true';
-  const locationState = location.state as OnboardingLoadingStatePayload | null;
-  const [persistedState, setPersistedState] = useState<OnboardingLoadingStatePayload | null>(null);
-
-  useEffect(() => {
-    if (locationState) {
-      setPersistedState(locationState);
-      return;
-    }
-    try {
-      const stored = sessionStorage.getItem(ONBOARDING_LOADING_STATE_KEY);
-      if (stored) {
-        setPersistedState(JSON.parse(stored) as OnboardingLoadingStatePayload);
-      }
-    } catch {
-      setPersistedState(null);
-    }
-  }, [locationState]);
-
-  const state = locationState ?? persistedState;
-  const { activeBusinessProfileId } = useAppAuth();
+  const state = (location.state ?? null) as OnboardingLoadingStatePayload | null;
+  const { activeBusinessProfileId, status: authStatus } = useAppAuth();
+  const authLoading = authStatus === 'loading';
 
   const {
     researchDisplayState,
@@ -43,12 +22,16 @@ export default function OnboardingLoadingPage() {
     setCompletionVisible,
     hasError,
   } = useOnboardingLoading({
-    payload: state ?? null,
+    payload: state,
     activeBusinessProfileId,
     testMode: isTestMode,
   });
 
-  if (!(state && activeBusinessProfileId)) {
+  if (!state) {
+    return <Navigate to="/onboarding" replace={true} />;
+  }
+
+  if (!activeBusinessProfileId && !authLoading) {
     return <Navigate to="/onboarding" replace={true} />;
   }
 
