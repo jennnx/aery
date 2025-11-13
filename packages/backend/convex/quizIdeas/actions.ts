@@ -58,15 +58,24 @@ export const ideateQuiz = zAction({
       researchPack: research,
     });
 
-    const { object } = await generateObject({
-      model: ai.defaultModel(),
-      prompt,
-      schema: z.array(ideationOutputSchema),
-    });
-
-    return {
-      object,
-      error: null,
-    };
+    try {
+      const { object } = await generateObject({
+        model: ai.model('GPT_5_1'),
+        prompt,
+        schema: z.object({
+          items: z.array(ideationOutputSchema),
+        }),
+      });
+      // Place result on context for return
+      return {
+        object: object.items,
+        error: null,
+      };
+    } catch (err) {
+      console.error(err);
+      return {
+        error: 'Unknown error',
+      };
+    }
   },
 });

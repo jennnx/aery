@@ -1,5 +1,6 @@
 import {
   createDefaultQuizDraft,
+  createDefaultResultsDraft,
   QuizDraftPayloadSchema,
   validateReleasePayload,
 } from '@aery/types';
@@ -339,6 +340,9 @@ export const finalizeQuizGeneration = zInternalMutation({
       throw new Error('No results prompt generated');
 
     const base = basePayload as Record<string, unknown>;
+    const baseResults =
+      typeof base.results === 'object' && base.results !== null ? base.results : {};
+
     const nextPayload = {
       ...base,
       Q: inputQuestions,
@@ -349,6 +353,8 @@ export const finalizeQuizGeneration = zInternalMutation({
         welcome: args.welcome,
       },
       results: {
+        ...createDefaultResultsDraft(),
+        ...(baseResults as Record<string, unknown>),
         prompt: args.resultsPrompt,
         links: args.links,
       },

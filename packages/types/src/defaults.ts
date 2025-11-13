@@ -4,6 +4,8 @@
 
 import type { QuizTheme } from '.';
 
+export const DEFAULT_RESULTS_MODEL = 'GROK_4_FAST';
+
 export const DEFAULT_RESULTS_PROMPT = `<context>
 You are an expert {{industry consultant / analyst}} from {{company name}}, with deep domain knowledge in {{domain of the quiz, as well as the business}}. You are reviewing the questions and answers from a lead magnet quiz (marketing content the prospect engaged with) completed by a potential prospect, and you must provide actionable, relevant advice.
 </context>

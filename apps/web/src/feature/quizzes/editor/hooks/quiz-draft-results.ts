@@ -4,11 +4,13 @@ import {
   DEFAULT_RESULTS_PROMPT,
   RESULT_PROMPT_MAX_LENGTH,
   type ResultsLink,
+  type ResultsModel,
 } from '@aery/types';
 import type { SliceSet, SliceStoreBase } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 
 export type ResultsSliceActions = {
+  setResultsModel: (model: ResultsModel) => void;
   setResultsPrompt: (prompt: string) => void;
   resetResultsPrompt: () => void;
   setCustomInstructions: (value: string) => void;
@@ -37,6 +39,7 @@ const getResultsBase = (
 
   // Merge, but ensure required fields from defaults are preserved
   return {
+    model: results.model ?? defaults.model,
     prompt: results.prompt ?? defaults.prompt,
     customInstructions: results.customInstructions ?? defaults.customInstructions,
     links: results.links ?? defaults.links,
@@ -48,6 +51,15 @@ const getResultsBase = (
 export const createResultsSlice = <TState extends SliceStoreBase>(
   set: SliceSet<TState>
 ): ResultsSliceActions => ({
+  setResultsModel: model => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        model,
+      };
+    });
+  },
   setResultsPrompt: prompt => {
     mutateDraft(set, (_state, draft) => {
       const base = getResultsBase(draft.results);

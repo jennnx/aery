@@ -3,6 +3,7 @@ import { CanvasLayout } from '../layout/canvas-layout';
 import { SectionHeader } from '../ui/section-header';
 import { CustomInstructionsSection } from './custom-instructions-section';
 import { KnowledgeBaseSection } from './knowledge-base-section';
+import { ResultsModelSection } from './results-model-section';
 import { ResultsPromptSection } from './results-prompt-section';
 
 export default function ResultsCanvas() {
@@ -21,6 +22,7 @@ export default function ResultsCanvas() {
           }
         />
 
+        <ResultsModelSection />
         <CustomInstructionsSection />
         <KnowledgeBaseSection />
         <ResultsPromptSection />

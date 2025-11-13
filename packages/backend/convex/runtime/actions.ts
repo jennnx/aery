@@ -1,15 +1,15 @@
 'use node';
 
-import type { OpenRouterProviderOptions } from '@aery/ai';
 import {
   AnswerSchema,
+  DEFAULT_RESULTS_MODEL,
   QuestionReleaseSchema,
   renderHumanReadableAnswer,
   renderHumanReadableQuestion,
   renderQuestionForRAG,
 } from '@aery/types';
 import { compile } from '@mdx-js/mdx';
-import { generateObject, NoObjectGeneratedError } from 'ai';
+import { generateObject, generateText, NoObjectGeneratedError } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
 import z from 'zod';
 import { api, internal } from '../_generated/api';
@@ -81,6 +81,17 @@ ${renderHumanReadableAnswer(answer, question)}
   return `These are the questions and answers from this session:
 
 ${questionBlocks.join('\n\n')}`;
+}
+
+function extractJsonPayload(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('```')) {
+    const match = trimmed.match(/^```(?:json)?\s*([\s\S]*?)```$/i);
+    if (match?.[1]) {
+      return match[1].trim();
+    }
+  }
+  return trimmed;
 }
 
 async function loadKnowledgeContextBlock(
@@ -166,42 +177,38 @@ async function generateMarkdownResult(params: {
     knowledgeContext,
   });
 
-  let object: z.infer<typeof ResultPlanSchema>;
+  const modelName = context.resultsModel ?? DEFAULT_RESULTS_MODEL;
+  let plan: z.infer<typeof ResultPlanSchema>;
+  let rawText: string | null = null;
+  let normalizedText: string | null = null;
+
   try {
-    const result = await generateObject({
-      model: ai.model('GROK_4_FAST'),
-      schema: ResultPlanSchema,
+    const result = await generateText({
+      model: ai.model(modelName),
       system,
       prompt,
       temperature: 0.6,
-      providerOptions: {
-        openrouter: {
-          reasoning: {
-            effort: 'high',
-            enabled: true,
-          },
-        } satisfies OpenRouterProviderOptions,
-      },
     });
-    object = result.object;
-  } catch (error) {
-    if (NoObjectGeneratedError.isInstance(error)) {
-      console.error('NoObjectGeneratedError in generateMarkdownResult:', {
-        message: error.message,
-        text: error.text,
-        response: error.response,
-        usage: error.usage,
-        finishReason: error.finishReason,
-        cause: error.cause,
-        quizTitle: context.quizTitle,
-        quizPurpose: context.quizPurpose,
-      });
+
+    rawText = result.text?.trim() ?? null;
+    if (!rawText) {
+      throw new Error('LLM returned empty response while generating markdown result');
     }
+
+    normalizedText = extractJsonPayload(rawText);
+    const parsed = JSON.parse(normalizedText);
+    plan = ResultPlanSchema.parse(parsed);
+  } catch (error) {
+    console.error('Error in generateMarkdownResult:', {
+      error,
+      rawText,
+      normalizedText,
+      quizTitle: context.quizTitle,
+      quizPurpose: context.quizPurpose,
+      model: modelName,
+    });
     throw error;
   }
-
-  // Narrow via schema (even though generateObject validated) to avoid type assertions
-  const plan = ResultPlanSchema.parse(object);
   const mdxContent = assembleMdxFromPlan(plan);
 
   // Compile MDX to executable code for client-side rendering
@@ -246,14 +253,6 @@ async function generateLeadScoring(params: {
       system,
       prompt,
       temperature: 0.2,
-      providerOptions: {
-        openrouter: {
-          reasoning: {
-            effort: 'medium',
-            enabled: true,
-          },
-        } satisfies OpenRouterProviderOptions,
-      },
     });
     object = result.object;
   } catch (error) {

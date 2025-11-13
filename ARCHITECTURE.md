@@ -462,7 +462,8 @@ const ai = new AIClient({
 
 **Models:**
 - `GROK_4_FAST` - Default
-- `GPT_5` - OpenAI latest
+- `GPT_5_1_CHAT` - OpenAI latest chat model
+- `GPT_5_1` - OpenAI latest text model
 - `GEMINI_2_5_FLASH` - Google Gemini
 
 ### 6.2 Key Prompts

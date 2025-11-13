@@ -2,13 +2,14 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 
 type OpenRouterClient = ReturnType<typeof createOpenRouter>;
 
-type SupportedModel = 'GROK_4_FAST' | 'GPT_5';
+type SupportedModel = 'GROK_4_FAST' | 'GPT_5_1_CHAT' | 'GPT_5_1';
 const DEFAULT_MODEL: SupportedModel = 'GROK_4_FAST';
 
 export class AIClient {
   static readonly Models = {
     GROK_4_FAST: 'x-ai/grok-4-fast',
-    GPT_5: 'openai/gpt-5',
+    GPT_5_1_CHAT: 'openai/gpt-5.1-chat',
+    GPT_5_1: 'openai/gpt-5.1',
     GEMINI_2_5_FLASH: 'google/gemini-2.5-flash',
   } as const;
 

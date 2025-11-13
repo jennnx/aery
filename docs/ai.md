@@ -15,16 +15,17 @@ import { AIClient } from '@aery/ai';
 
 export const ai = new AIClient({
   apiKey: process.env.OPENROUTER_API_KEY!,
-  defaultModel: 'GROK_4_FAST', // or 'GPT_5'
+  defaultModel: 'GROK_4_FAST', // or 'GPT_5_1_CHAT'
 });
 
 const model = ai.defaultModel(); // Get default model - returns OpenRouter chat model
-const customModel = ai.model('GPT_5'); // Get specific model
+const customModel = ai.model('GPT_5_1'); // Get specific model
 ```
 
 **Available Models:**
 - `GROK_4_FAST` - Default, fast responses
-- `GPT_5` - OpenAI's latest
+- `GPT_5_1_CHAT` - OpenAI's latest chat-optimized model
+- `GPT_5_1` - OpenAI's latest text-only model
 - `GEMINI_2_5_FLASH` - Google's Gemini
 
 ---

@@ -1,6 +1,8 @@
 import {
+  coerceResultsModel,
   QuizReleasePayloadSchema,
   type ResultsLink,
+  type ResultsModel,
   validateDraftAsRelease,
   validateReleasePayload,
 } from '@aery/types';
@@ -29,6 +31,7 @@ export type ResultsImageWithStorageId = {
  * Single source of truth for the runtime context shape.
  */
 export type ResultsRuntimeContext = {
+  resultsModel: ResultsModel;
   resultsPrompt: string;
   customInstructions: string;
   links: ResultsLink[];
@@ -159,6 +162,7 @@ export const getResultsRuntimeContext = zQuery({
     }));
 
     return {
+      resultsModel: coerceResultsModel(payload.results.model),
       resultsPrompt: payload.results.prompt,
       customInstructions: payload.results.customInstructions,
       links: payload.results.links,
@@ -210,6 +214,7 @@ export const getResultsPreviewContext = zQuery({
     }));
 
     return {
+      resultsModel: coerceResultsModel(payload.results.model),
       resultsPrompt: payload.results.prompt,
       customInstructions: payload.results.customInstructions,
       links: payload.results.links,

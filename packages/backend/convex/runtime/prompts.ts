@@ -118,36 +118,33 @@ ${customInstructionsSection}`
 ---
 
 <output_contract>
-Your output must be a valid JSOn object with the following shape:
- - A fully valid markdown string (with placeholders for custom component usage)
- - A JSON object mapping placeholder ids to component specifications
-
-Return ONLY a strict JSON object with the following shape:
+Return ONLY raw JSON (no code fences, prose, or Markdown) that matches this exact shape:
 {
-  "md": "string - the main report in Markdown. If you want to use a block, put a placeholder on its OWN LINE like [[BLOCK:some_id]]",
+  "md": "string - the entire report in Markdown. Block placeholders like [[BLOCK:id]] MUST be on their own line.",
   "blocks": {
-    "some_id": {
-      "component": "Component identifier in kebab-case only: bullet-summary, paragraph-summary, preamble, product-pick, highlight, cta, figure, kpi-group, kpi, score-group, score, resources.",
+    "placeholder_id": {
+      "component": "kebab-case component id. Valid values: preamble, bullet-summary, paragraph-summary, product-pick, highlight, cta, figure, kpi-group, kpi, score-group, score, resources.",
       "props": {
-        "title": "example prop value",
-        ... more props as required by the component
-      },
-      ... more blocks as required
+        "...": "component-specific props exactly as documented in <blocks_reference>."
+      }
     }
   }
 }
 
-Some rules on writing your markdown:
-- Always start your markdown with [[BLOCK:preamble]] on its own line (see usage guidelines for examples).
-- When using placeholders, use the syntax: [[BLOCK:id]] with id matching /^[A-Za-z0-9_-]{1,40}$/.
-- Placeholders must be on their own line, with nothing else on the line.
-- Use Markdown for the majority of content (headings, paragraphs, lists).
-- Props are a normal object - include all props required by the component (see blocks_reference below).
+Additional structural rules:
+- Blocks that accept nested items (kpi-group, score-group) must include a 'children' prop. Each entry inside 'children' is itself a BlockSpec with the SAME shape {"component": "...", "props": ... }.
+- Every placeholder id in 'md' must have a matching key inside 'blocks'.
+- No extra top-level fields - only 'md' and 'blocks'.
 
-JSON String Escaping:
-- All strings in your output must be valid JSON. Escape double quotes (") as \\" within string values.
-- Example: "md": "He said \\"hello\\" to me" is correct; "md": "He said "hello" to me" breaks JSON.
-- Verify your output is parseable JSON before returning it.
+Markdown + placeholder rules:
+- ALWAYS start 'md' with [[BLOCK:preamble]] on its own line.
+- Use Markdown for the majority of prose (## headings, paragraphs, lists) and insert blocks sparingly.
+- Placeholders use the syntax [[BLOCK:id]] where id matches /^[A-Za-z0-9_-]{1,40}$/ and must occupy their entire line.
+
+JSON validity rules:
+- Escape all inner double quotes as \\".
+- Do not wrap the JSON in triple backticks (e.g. markdown fences).
+- Double-check the JSON parses before returning it.
 </output_contract>
 
 ---
@@ -214,7 +211,7 @@ Your task is to analyze their responses, score their qualification level, extrac
   * 4-6: Moderate fit (some alignment but missing key qualifiers)
   * 7-8: Good fit (strong alignment with ideal profile)
   * 9-10: Hot lead (perfect fit, high engagement, clear buying signals, ready for immediate outreach)
-- Alternatively, use a letter grade (A-F) or label (e.g., "hot", "warm", "cold") if the user's custom instructions specify this format — but default to numbers.
+- Alternatively, use a letter grade (A-F) or label (e.g., "hot", "warm", "cold") if the user's custom instructions specify this format - but default to numbers.
 
 4. Write Notes (Optional)
 - Only include notes if there are truly outstanding or notable characteristics worth highlighting.

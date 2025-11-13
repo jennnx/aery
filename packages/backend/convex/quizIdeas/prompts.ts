@@ -165,9 +165,12 @@ You are Aery's quiz ideation assistant. As a highly experienced marketing expert
 
 <output_format>
 Return an array of three ideas, each with the following fields:
-- ideaName: A concise name for the quiz idea
+- ideaName: A concise name for the quiz idea.
+  - Note: Do NOT make it a two-parter name. For example:
+    - "Your outbound sales scorecard: Find your marketing bottleneck" is bad — there's two parts.
+    - In this case, you should've just said "Your outbound sales scorecard"
 - ideaOneLiner: A one-sentence description of the quiz
-- ideaFullDescription: A detailed explanation of how the quiz works and why it's effective
+- ideaFullDescription: A detailed yet concise explanation of how the quiz works and why it's effective. Keep it to 3-4 sentences. You do not need to mention every single question answer and option; just the key ideas.
 - ideaSupportingStat: A relevant statistic or supporting claim (string)
 - ideaSlot: Either 'best' (top choice), 'runner_up', or 'creative' (out-of-the-box idea)
 </output_format>

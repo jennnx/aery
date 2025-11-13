@@ -23,23 +23,27 @@ export const Kpi = ({ label, value, delta, hint }: KpiProps) => {
         } as React.CSSProperties
       }
     >
-      <div className="flex items-baseline justify-between gap-3">
-        <div
-          className="text-sm font-medium"
-          style={{ color: 'color-mix(in oklab, var(--foreground) 60%, transparent 40%)' }}
-        >
-          {label}
-        </div>
-        {delta ? (
-          <div
-            className="text-xs rounded-full px-2 py-0.5"
-            style={{ background: 'color-mix(in oklab, var(--primary) 10%, var(--background) 90%)' }}
-          >
-            {delta}
-          </div>
-        ) : null}
+      <div
+        className="text-sm font-medium"
+        style={{ color: 'color-mix(in oklab, var(--foreground) 60%, transparent 40%)' }}
+      >
+        {label}
       </div>
-      <div className="mt-1 text-2xl font-semibold leading-tight">{value}</div>
+      {delta ? (
+        <div className="mt-1">
+          <span
+            className="inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-xs font-medium leading-tight"
+            style={{
+              background: 'color-mix(in oklab, var(--primary) 10%, var(--background) 90%)',
+              color: 'color-mix(in oklab, var(--foreground) 85%, transparent 15%)',
+              lineHeight: 1.1,
+            }}
+          >
+            <span className="truncate">{delta}</span>
+          </span>
+        </div>
+      ) : null}
+      <div className="mt-2 text-2xl font-semibold leading-tight">{value}</div>
       {hint ? (
         <div
           className="mt-1 text-xs"
