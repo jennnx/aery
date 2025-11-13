@@ -1,13 +1,6 @@
 'use node';
 
-import {
-  AnswerSchema,
-  DEFAULT_RESULTS_MODEL,
-  QuestionReleaseSchema,
-  renderHumanReadableAnswer,
-  renderHumanReadableQuestion,
-  renderQuestionForRAG,
-} from '@aery/types';
+import { AnswerSchema, DEFAULT_RESULTS_MODEL } from '@aery/types';
 import { compile } from '@mdx-js/mdx';
 import { generateObject, generateText, NoObjectGeneratedError } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
@@ -25,63 +18,18 @@ import {
 } from '../quizzes/editor/rag_context';
 import { zAction, zInternalAction } from '../utils/zod';
 import assembleMdxFromPlan from './assemble';
-import { buildLeadProcessingPrompt, buildResultsSingleAgentSystem } from './prompts';
+import {
+  buildLeadProcessingPrompt,
+  buildQuestionAnswerLines,
+  buildResultsSingleAgentSystem,
+  buildResultsUserPrompt,
+} from './prompts';
 import type { LeadScoringContext, ResultsRuntimeContext } from './queries';
 import { LeadProcessingOutputSchema, ResultPlanSchema } from './types';
 
 // ============================================================================
 // Quiz Result Generation
 // ============================================================================
-
-/**
- * Generates a personalized quiz result by synthesizing the respondent's answers
- * using the author-defined results prompt and business profile context.
- *
- * Args:
- * - resultsString: The author-defined prompt that instructs how to analyze answers
- * - quizTitle: The quiz title for context
- * - quizPurpose: The quiz purpose for context
- * - businessProfileSummary: 3-4 sentence summary of the business (from profiling pipeline)
- * - questions: Array of quiz questions with id, type, and prompt text
- * - answers: Array of respondent answers (may be null, strings, numbers, objects, or arrays)
- *
- * Returns the generated result as Markdown-formatted string.
- */
-
-function buildQuestionAnswerLines(
-  context: { questions: unknown[] },
-  answers: Array<z.infer<typeof AnswerSchema> | null>,
-  forRAG: boolean = false
-): string {
-  const questionBlocks: string[] = [];
-
-  for (let i = 0; i < context.questions.length; i += 1) {
-    const qUnknown = context.questions[i];
-    const parsed = QuestionReleaseSchema.safeParse(qUnknown);
-    if (!parsed.success) {
-      continue;
-    }
-
-    const question = parsed.data;
-    const answer = i < answers.length ? answers[i] : undefined;
-
-    // Use RAG-specific rendering for RAG queries to avoid diluting search with all options
-    const questionText = forRAG
-      ? renderQuestionForRAG(question, i)
-      : renderHumanReadableQuestion(question, i);
-
-    questionBlocks.push(`<question_${i + 1}>
-${questionText}
-
-User answered:
-${renderHumanReadableAnswer(answer, question)}
-</question_${i + 1}>`);
-  }
-
-  return `These are the questions and answers from this session:
-
-${questionBlocks.join('\n\n')}`;
-}
 
 function extractJsonPayload(raw: string): string {
   const trimmed = raw.trim();
@@ -109,7 +57,11 @@ async function loadKnowledgeContextBlock(
   }
 
   // Build RAG-specific query without multiple choice options
-  const ragQuery = buildQuestionAnswerLines(params.context, params.answers, true);
+  const ragQuery = buildQuestionAnswerLines(
+    { questions: params.context.questions },
+    params.answers,
+    { forRAG: true }
+  );
   const trimmedQuery = ragQuery.trim();
 
   if (trimmedQuery.length === 0) {
@@ -157,12 +109,16 @@ async function generateMarkdownResult(params: {
 }): Promise<{ content: string; code: string }> {
   const { ctx, context, answers } = params;
 
-  const prompt = buildQuestionAnswerLines(context, answers);
-
   const knowledgeContext = await loadKnowledgeContextBlock(ctx, {
     namespace: context.knowledgeNamespace,
     context,
     answers,
+  });
+
+  const prompt = buildResultsUserPrompt({
+    questions: context.questions,
+    answers,
+    knowledgeContext,
   });
 
   // Build system prompt for markdown generation only (no lead scoring)

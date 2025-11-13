@@ -1,5 +1,71 @@
+import type { Answer } from '@aery/types';
+import {
+  QuestionReleaseSchema,
+  renderHumanReadableAnswer,
+  renderHumanReadableQuestion,
+  renderQuestionForRAG,
+} from '@aery/types';
 import { composeBlockHelperText } from '@aery/ui/components/blocks/compose-helper-text';
 import type { ResultsRuntimeContext } from './queries';
+
+type AnswerValue = Answer | null;
+
+type QuestionContext = { questions: ResultsRuntimeContext['questions'] | unknown[] };
+
+export function buildQuestionAnswerLines(
+  context: QuestionContext,
+  answers: Array<AnswerValue>,
+  options: { forRAG?: boolean } = {}
+): string {
+  const questionBlocks: string[] = [];
+  const useRagFormatting = options.forRAG ?? false;
+
+  for (let i = 0; i < context.questions.length; i += 1) {
+    const parsed = QuestionReleaseSchema.safeParse(context.questions[i]);
+    if (!parsed.success) {
+      continue;
+    }
+
+    const question = parsed.data;
+    const answer = i < answers.length ? answers[i] : undefined;
+
+    const questionText = useRagFormatting
+      ? renderQuestionForRAG(question, i)
+      : renderHumanReadableQuestion(question, i);
+
+    questionBlocks.push(`<question_${i + 1}>
+${questionText}
+
+User answered:
+${renderHumanReadableAnswer(answer, question)}
+</question_${i + 1}>`);
+  }
+
+  return `These are the questions and answers from this session:
+
+${questionBlocks.join('\n\n')}`;
+}
+
+export function buildResultsUserPrompt(params: {
+  questions: ResultsRuntimeContext['questions'];
+  answers: Array<AnswerValue>;
+  knowledgeContext?: string | null;
+}): string {
+  const qaLines = buildQuestionAnswerLines({ questions: params.questions }, params.answers);
+  const trimmedKnowledge = params.knowledgeContext?.trim();
+
+  if (!trimmedKnowledge) {
+    return qaLines;
+  }
+
+  return `Here are the user's answers, as well as research context retrieved for this respondent from trusted sources. Use it to enrich but never contradict the author's instructions.
+
+${trimmedKnowledge}
+
+---
+
+${qaLines}`;
+}
 
 // --- Helper functions for prompt sections ---
 
