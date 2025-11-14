@@ -52,6 +52,7 @@ export default function QuizPreviewPage() {
   const leadScore = useQuizPreviewStore(s => s.leadScore);
   const notes = useQuizPreviewStore(s => s.notes);
   const hasRecordedSubmission = useQuizPreviewStore(s => s.hasRecordedSubmission);
+  const resultGenerationMs = useQuizPreviewStore(s => s.resultGenerationMs);
 
   // Effects and input state
   const effectivePhase = phase ?? 'welcome';
@@ -162,6 +163,9 @@ export default function QuizPreviewPage() {
               displayAeryLogo={displayAeryLogo}
               code={resultCode ?? undefined}
               isLoading={isGeneratingResult}
+              generationSeconds={
+                typeof resultGenerationMs === 'number' ? resultGenerationMs / 1000 : undefined
+              }
             />
           ) : question || showCompletionCta ? (
             <QuizPreviewContent

@@ -17,6 +17,7 @@ type QuizPreviewState = {
   submissionData: string | null;
   leadScore: number | string | null;
   notes: string | null;
+  resultGenerationMs: number | null;
 };
 
 type GenerateResultPreviewFn = ReactAction<typeof api.runtime.actions.generateQuizResultPreview>;
@@ -55,6 +56,7 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
   submissionData: null,
   leadScore: null,
   notes: null,
+  resultGenerationMs: null,
 
   initialize: payload => {
     const hasWelcome = payload.C.welcome.enabled;
@@ -69,6 +71,7 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
       submissionData: null,
       leadScore: null,
       notes: null,
+      resultGenerationMs: null,
     });
   },
 
@@ -102,7 +105,9 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
       return;
     }
 
-    set({ isGeneratingResult: true });
+    const startMs = Date.now();
+
+    set({ isGeneratingResult: true, resultGenerationMs: null });
 
     try {
       // Normalize answers (undefined → null)
@@ -112,11 +117,14 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
       const result = await generateResultPreview({ quizId, answers: normalizedAnswers });
 
       // Update result code, lead data, and stop loading (let UI render immediately)
+      const elapsedMs = Math.max(0, Date.now() - startMs);
+
       set({
         resultCode: result.code,
         leadScore: result.leadScore,
         notes: result.notes ?? null,
         isGeneratingResult: false,
+        resultGenerationMs: elapsedMs,
       });
 
       // Record submission in background (don't block UI rendering)
@@ -140,7 +148,7 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
       }
     } catch (error) {
       console.error('Failed to generate result:', error);
-      set({ isGeneratingResult: false });
+      set({ isGeneratingResult: false, resultGenerationMs: null });
     }
   },
 
@@ -158,6 +166,7 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
         submissionData: null,
         leadScore: null,
         notes: null,
+        resultGenerationMs: null,
       });
     }
   },

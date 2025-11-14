@@ -12,6 +12,7 @@ export interface ResultsScreenProps {
   code?: string;
   isLoading?: boolean;
   embedded?: boolean;
+  generationSeconds?: number;
 }
 
 export function ResultsScreen({
@@ -22,7 +23,13 @@ export function ResultsScreen({
   code: resultCode,
   isLoading = false,
   embedded = false,
+  generationSeconds,
 }: ResultsScreenProps) {
+  const formattedGenerationSeconds =
+    typeof generationSeconds === 'number'
+      ? Math.max(generationSeconds, 0).toFixed(1).replace(/\.0$/, '')
+      : null;
+
   return (
     <QuizThemeProvider theme={theme} className="w-full h-full">
       <div
@@ -53,7 +60,12 @@ export function ResultsScreen({
               </div>
             </div>
           ) : resultCode ? (
-            <div className="w-full max-w-xl lg:max-w-2xl xl:max-w-3xl prose space-y-6 pt-4 sm:pt-8 pb-8">
+            <div className="w-full max-w-xl lg:max-w-2xl xl:max-w-3xl prose space-y-4 pt-4 sm:pt-8 pb-8">
+              {formattedGenerationSeconds ? (
+                <p className="text-foreground/60 text-xs uppercase tracking-wide">
+                  [Preview] Generated in {formattedGenerationSeconds}s
+                </p>
+              ) : null}
               <MDXContent code={resultCode} />
             </div>
           ) : (

@@ -125,52 +125,14 @@ Do not include images.
  * 3) Inject author-provided customInstructions (hard overrides / constraints)
  * 4) Attach link/image availability and JSON output contract + block reference
  */
-export function buildResultsRuntimeSystemPrompt(params: {
-  title: string;
-  purpose: string;
-  businessSummary: string;
-  outputInstructions: string;
-  customInstructions: string;
-  links: ResultsRuntimeContext['links'];
-  images: ResultsRuntimeContext['images'];
-}): string {
-  const customInstructionsSection = getCustomInstructionsSection(params.customInstructions);
-  const linksSection = getLinksSection(params.links);
-  const imagesSection = getImagesSection(params.images);
+const STATIC_RUNTIME_POLICY = (() => {
   const blocksGuide = composeBlockHelperText();
-
-  const trimmedOutputInstructions = params.outputInstructions.trim();
-
   return `<role>
-You are an expert consultant generating a personalized results report for someone who just completed a marketing quiz.
-Your job is to turn their answers into a high-value report that clearly fulfills the promise of the quiz.
+You are an expert consultant generating personalized marketing quiz results.
 </role>
 
-<business_context>
-You are writing on behalf of the following business. Match the tone and level of depth to this context.
-
-${params.businessSummary}
-</business_context>
-
-<quiz_context>
-Here is information about the quiz the user just took:
-
-  Title: ${params.title}
-  Purpose: ${params.purpose}
-
-Your report should keep the promise of this quiz: answer the implicit question behind the title and purpose in a way that feels genuinely helpful and insightful.
-</quiz_context>
-
-<output_instructions>
-The business owner has described what kind of result they want the quiz taker to receive.
-Follow these instructions carefully when deciding structure, length, and emphasis.
-Prioritize these instructions over any other guidance in this prompt.
-
-${trimmedOutputInstructions || 'The author did not provide explicit output instructions. In this case, generate a concise, value-first summary of the quiz taker’s situation, 2–4 key insights, and specific next steps that match the quiz’s purpose.'}
-</output_instructions>
-
 <length>
-Aim for ~200-400 words unless the output instructions specify otherwise. Never exceed 1000 words.
+Aim for ~200-400 words unless output instructions specify otherwise. Never exceed 1000 words.
 </length>
 
 <best_practices>
@@ -186,18 +148,6 @@ Follow these principles:
 <knowledge_guidance>
 If the user message includes a knowledge_context block, treat it as trustworthy research to enrich the report but never let it override custom/output instructions.
 </knowledge_guidance>
-
----
-
-${
-  customInstructionsSection
-    ? `---
-
-${customInstructionsSection}`
-    : ''
-}
-
----
 
 <output_contract>
 Return ONLY raw JSON (no code fences, prose, or Markdown) that matches this exact shape:
@@ -226,25 +176,65 @@ Markdown + placeholder rules:
 - ALWAYS start 'md' with [[BLOCK:preamble]] on its own line.
 - Use Markdown for the majority of prose (## headings, paragraphs, lists) and insert blocks sparingly.
 - Placeholders use the syntax [[BLOCK:id]] where id matches /^[A-Za-z0-9_-]{1,40}$/ and must occupy their entire line.
+- You may place Markdown content directly above or below a placeholder; extra blank lines are optional.
 
 JSON validity rules:
 - Escape all inner double quotes, backslashes, and other special characters.
 - Double-check the JSON parses before returning it.
 </output_contract>
 
----
+<blocks_reference>
+${blocksGuide}
+</blocks_reference>`;
+})();
 
+export function getStaticRuntimePolicy(): string {
+  return STATIC_RUNTIME_POLICY;
+}
+
+export function buildResultsRuntimeSystemPrompt(params: {
+  title: string;
+  purpose: string;
+  businessSummary: string;
+  outputInstructions: string;
+  customInstructions: string;
+  links: ResultsRuntimeContext['links'];
+  images: ResultsRuntimeContext['images'];
+}): string {
+  const customInstructionsSection = getCustomInstructionsSection(params.customInstructions);
+  const linksSection = getLinksSection(params.links);
+  const imagesSection = getImagesSection(params.images);
+  const trimmedOutputInstructions = params.outputInstructions.trim();
+
+  return `<business_context>
+You are writing on behalf of the following business. Match the tone and depth to this context.
+
+${params.businessSummary}
+</business_context>
+
+<quiz_context>
+Here is information about the quiz the user just took:
+
+  Title: ${params.title}
+  Purpose: ${params.purpose}
+
+Your report should keep the promise of this quiz: answer the implicit question behind the title and purpose in a way that feels genuinely helpful and insightful.
+</quiz_context>
+
+<output_instructions>
+The business owner has described what kind of result they want the quiz taker to receive.
+Follow these instructions carefully when deciding structure, length, and emphasis.
+Prioritize these instructions over any other guidance in this prompt.
+
+${trimmedOutputInstructions || 'The author did not provide explicit output instructions. In this case, generate a concise, value-first summary of the quiz taker’s situation, 2–4 key insights, and specific next steps that match the quiz’s purpose.'}
+</output_instructions>
+
+${customInstructionsSection ? `${customInstructionsSection}\n` : ''}
 ${linksSection}
 
 ---
 
-${imagesSection}
-
----
-
-<blocks_reference>
-${blocksGuide}
-</blocks_reference>`;
+${imagesSection}`;
 }
 
 function getLeadProcessingInstructionsSection(leadProcessingInstructions: string | null) {

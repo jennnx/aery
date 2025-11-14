@@ -24,6 +24,7 @@ import {
   buildQuestionAnswerLines,
   buildResultsRuntimeSystemPrompt,
   buildResultsUserPrompt,
+  getStaticRuntimePolicy,
 } from './prompts';
 import type { LeadScoringContext, ResultsRuntimeContext } from './queries';
 import { LeadProcessingOutputSchema, ResultPlanSchema } from './types';
@@ -150,14 +151,13 @@ async function generateMarkdownResult(params: {
     answers,
   });
 
-  const prompt = buildResultsUserPrompt({
+  const userMessage = buildResultsUserPrompt({
     questions: context.questions,
     answers,
     knowledgeContext,
   });
 
-  // Build system prompt for markdown generation only (no lead scoring)
-  const system = buildResultsRuntimeSystemPrompt({
+  const dynamicSystem = buildResultsRuntimeSystemPrompt({
     title: context.quizTitle,
     purpose: context.quizPurpose,
     businessSummary: context.businessSummary,
@@ -175,8 +175,11 @@ async function generateMarkdownResult(params: {
   try {
     const result = await generateText({
       model: ai.model(modelName),
-      system,
-      prompt,
+      messages: [
+        { role: 'system', content: getStaticRuntimePolicy() },
+        { role: 'system', content: dynamicSystem },
+        { role: 'user', content: userMessage },
+      ],
       temperature: 0.6,
       providerOptions: getProviderOptionsForModel(modelName),
     });
