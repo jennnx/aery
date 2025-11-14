@@ -276,8 +276,11 @@ export const getResultsConfig = zQuery({
 
     const lines: string[] = [
       '=== RESULTS CONFIGURATION ===',
-      'Prompt:',
-      results.prompt || '(not set)',
+      'Output Instructions:',
+      results.outputInstructions || '(not set)',
+      '',
+      'Additional Instructions:',
+      results.customInstructions || '(none)',
     ];
 
     return lines.join('\n');

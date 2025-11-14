@@ -1,21 +1,15 @@
-import { RESULT_PROMPT_MAX_LENGTH } from '@aery/types';
-import { generateObject } from 'ai';
-
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
-import { api, internal } from '../_generated/api';
-
-import { ai } from '../lib/ai';
+import { internal } from '../_generated/api';
 import { zAction } from '../utils/zod';
 import {
   addPexelsImageToWelcome,
   generateLinksArray,
+  generateOutputInstructions,
   generateQuestionsFromPrompt,
-  generateResultsPrompt,
   generateWelcomeScreen,
   validateBusinessProfile,
 } from './generation_helpers';
-import { buildResultsAuthorPrompt } from './prompts';
 
 export const generateQuiz = zAction({
   args: {
@@ -40,14 +34,14 @@ export const generateQuiz = zAction({
     const profile = validateBusinessProfile(rawProfile);
 
     // Generate all quiz components in parallel
-    const [questions, welcomeResult, resultsPrompt, links] = await Promise.all([
+    const [questions, welcomeResult, outputInstructions, links] = await Promise.all([
       generateQuestionsFromPrompt(args.prompt),
       generateWelcomeScreen({
         title: args.title,
         purpose: args.purpose,
         businessSummary: profile.summary,
       }),
-      generateResultsPrompt({
+      generateOutputInstructions({
         title: args.title,
         purpose: args.purpose,
         businessResearch: profile.research,
@@ -67,48 +61,10 @@ export const generateQuiz = zAction({
       quizId: args.quizId,
       questions,
       welcome,
-      resultsPrompt,
+      outputInstructions,
       links,
     });
 
     return null;
-  },
-});
-
-export const regenerateResultsPrompt = zAction({
-  args: {
-    quizId: zid('quizzes'),
-    userRequests: z.string().optional(),
-  },
-  handler: async (ctx, args) => {
-    const quiz = await ctx.runQuery(api.quizzes.queries.getQuizMeta, { quizId: args.quizId });
-
-    if (!quiz) throw new Error('Expected quiz, but got none');
-
-    const profile = await ctx.runQuery(api.businessProfiles.queries.getBusinessProfileById, {
-      businessProfileId: quiz.businessProfileId,
-    });
-
-    if (!profile || !profile.research) throw new Error('Expected profile, but got none');
-
-    let prompt = buildResultsAuthorPrompt({
-      title: quiz.title,
-      purpose: quiz.purpose,
-      businessResearch: profile.research,
-    });
-
-    if (args.userRequests) {
-      prompt += `\n\n\n\n<additional_user_requests>In addition to the above, the owner of the business specifically requested the following additional instructions when generating or filling in the results prompt. The user's request comes first. If some of these following instructions require changing the template outside of the fields in the curly braces, please do so: ${args.userRequests}</additional_user_requests>`;
-    }
-
-    const { object } = await generateObject({
-      model: ai.defaultModel(),
-      prompt,
-      schema: z.object({
-        prompt: z.string().max(RESULT_PROMPT_MAX_LENGTH),
-      }),
-    });
-
-    return object.prompt;
   },
 });

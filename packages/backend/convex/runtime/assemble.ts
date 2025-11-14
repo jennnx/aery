@@ -12,6 +12,10 @@ function normalizeComponentTag(identifier: string): string {
 
 function serializePropValue(value: unknown): string {
   if (typeof value === 'string') {
+    // If string contains '<' or '>', use JSX expression to avoid MDX parsing issues
+    if (value.includes('<') || value.includes('>')) {
+      return `{${JSON.stringify(value)}}`;
+    }
     // Escape inner double quotes minimally
     const escaped = value.replace(/"/g, '&quot;');
     return `"${escaped}"`;

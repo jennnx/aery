@@ -480,7 +480,9 @@ ${'url' in welcome.image && welcome.image.url ? `  External URL: ${welcome.image
   const results = payload.results;
   const resultsSection = results
     ? `=== RESULTS CONFIGURATION ===
-Prompt: ${results.prompt || '(not set)'}
+Output Instructions: ${results.outputInstructions || '(not set)'}
+
+Additional Instructions: ${results.customInstructions || '(none)'}
 
 `
     : '';

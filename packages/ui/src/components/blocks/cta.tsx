@@ -39,7 +39,7 @@ export const CtaModule = {
     name,
     oneLiner: 'Call-to-action with button(s)',
     description:
-      'The Cta prompts a clear next step with button(s). Use at the end of reports to offer low-friction actions (e.g., start trial, book demo, view guide). Keep copy helpful, not salesy. Convert action-oriented links (with words like "Sign up", "Start", "Get started", "Schedule", "Book", "Try", "Join") to <Cta> components. Use <Resources> instead for groupings of informational links. If none apply, then please by default keep as a standard Markdown link.',
+      'Prompts next step with buttons. Use at report end for low-friction actions (trial, demo, guide). Keep helpful, not salesy. Convert action links (Sign up, Start, Schedule, Book, Try, Join) to Cta. Use Resources for informational links. Default to Markdown otherwise.',
     props: {
       text: {
         type: 'string',

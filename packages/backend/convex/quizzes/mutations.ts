@@ -310,7 +310,7 @@ export const finalizeQuizGeneration = zInternalMutation({
     quizId: zid('quizzes'),
     questions: z.any(),
     welcome: z.any(),
-    resultsPrompt: z.string(),
+    outputInstructions: z.string().optional(),
     links: z.array(
       z.object({
         id: z.string(),
@@ -332,12 +332,10 @@ export const finalizeQuizGeneration = zInternalMutation({
 
     const basePayload = draft?.payload ?? createDefaultQuizDraft();
 
-    // Require all three pieces
+    // Require core pieces
     const inputQuestions = Array.isArray(args.questions) ? args.questions : [];
     if (inputQuestions.length === 0) throw new Error('No questions generated');
     if (!args.welcome) throw new Error('No welcome screen generated');
-    if (!args.resultsPrompt || args.resultsPrompt.trim() === '')
-      throw new Error('No results prompt generated');
 
     const base = basePayload as Record<string, unknown>;
     const baseResults =
@@ -355,7 +353,9 @@ export const finalizeQuizGeneration = zInternalMutation({
       results: {
         ...createDefaultResultsDraft(),
         ...(baseResults as Record<string, unknown>),
-        prompt: args.resultsPrompt,
+        ...(args.outputInstructions && args.outputInstructions.trim().length > 0
+          ? { outputInstructions: args.outputInstructions.trim() }
+          : {}),
         links: args.links,
       },
     } as Record<string, unknown>;

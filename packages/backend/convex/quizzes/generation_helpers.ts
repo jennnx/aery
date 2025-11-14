@@ -18,7 +18,7 @@ import { env } from '../lib/env';
 import { assignQuestionAndOptionIds } from './assign_ids';
 import { convertLLMQuestionsToDraft } from './llm_to_draft';
 import {
-  buildResultsAuthorPrompt,
+  buildOutputInstructionsPrompt,
   buildWelcomeScreenPrompt,
   quizGenerationSystemPrompt,
 } from './prompts';
@@ -194,33 +194,34 @@ export async function generateWelcomeScreen(params: {
 }
 
 // ============================================================================
-// RESULTS PROMPT GENERATION
+// OUTPUT INSTRUCTIONS GENERATION
 // ============================================================================
 
 /**
- * Generates a results prompt template using LLM.
- * The prompt will be used at runtime to generate personalized results.
+ * Generates default Output instructions using LLM.
+ * These instructions describe what kind of results report the runtime LLM
+ * should generate for quiz takers (structure, focus, tone).
  *
  * @param params - Quiz title, purpose, and business research
- * @returns Generated results prompt string
+ * @returns Generated outputInstructions string
  * @throws Error if LLM generation fails
  */
-export async function generateResultsPrompt(params: {
+export async function generateOutputInstructions(params: {
   title: string;
   purpose: string;
   businessResearch: string;
 }): Promise<string> {
-  const prompt = buildResultsAuthorPrompt(params);
+  const prompt = buildOutputInstructionsPrompt(params);
 
   const { object } = await generateObject({
     model: ai.defaultModel(),
     prompt,
     schema: z.object({
-      prompt: z.string().max(RESULT_PROMPT_MAX_LENGTH),
+      outputInstructions: z.string().max(RESULT_PROMPT_MAX_LENGTH),
     }),
   });
 
-  return object.prompt;
+  return object.outputInstructions;
 }
 
 // ============================================================================

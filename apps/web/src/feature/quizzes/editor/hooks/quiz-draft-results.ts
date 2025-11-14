@@ -1,18 +1,11 @@
 import type { Id } from '@aery/backend/_generated/dataModel';
-import {
-  createDefaultResultsDraft,
-  DEFAULT_RESULTS_PROMPT,
-  RESULT_PROMPT_MAX_LENGTH,
-  type ResultsLink,
-  type ResultsModel,
-} from '@aery/types';
+import { createDefaultResultsDraft, type ResultsLink, type ResultsModel } from '@aery/types';
 import type { SliceSet, SliceStoreBase } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 
 export type ResultsSliceActions = {
   setResultsModel: (model: ResultsModel) => void;
-  setResultsPrompt: (prompt: string) => void;
-  resetResultsPrompt: () => void;
+  setOutputInstructions: (value: string) => void;
   setCustomInstructions: (value: string) => void;
   addLink: (link: ResultsLink) => void;
   updateLink: (id: string, field: 'description' | 'url', value: string) => void;
@@ -24,13 +17,6 @@ export type ResultsSliceActions = {
   removeDocument: (storageId: Id<'_storage'>) => void;
 };
 
-const normalizePrompt = (value: string): string => {
-  if (typeof value !== 'string') return DEFAULT_RESULTS_PROMPT;
-  const coerced = value.replace(/\r\n/g, '\n');
-  if (coerced.length <= RESULT_PROMPT_MAX_LENGTH) return coerced;
-  return coerced.slice(0, RESULT_PROMPT_MAX_LENGTH);
-};
-
 const getResultsBase = (
   results: ReturnType<typeof createDefaultResultsDraft> | undefined
 ): ReturnType<typeof createDefaultResultsDraft> => {
@@ -40,7 +26,7 @@ const getResultsBase = (
   // Merge, but ensure required fields from defaults are preserved
   return {
     model: results.model ?? defaults.model,
-    prompt: results.prompt ?? defaults.prompt,
+    outputInstructions: results.outputInstructions ?? defaults.outputInstructions,
     customInstructions: results.customInstructions ?? defaults.customInstructions,
     links: results.links ?? defaults.links,
     images: results.images ?? defaults.images,
@@ -60,19 +46,13 @@ export const createResultsSlice = <TState extends SliceStoreBase>(
       };
     });
   },
-  setResultsPrompt: prompt => {
+  setOutputInstructions: value => {
     mutateDraft(set, (_state, draft) => {
       const base = getResultsBase(draft.results);
-      const normalized = normalizePrompt(prompt);
       draft.results = {
         ...base,
-        prompt: normalized,
+        outputInstructions: value,
       };
-    });
-  },
-  resetResultsPrompt: () => {
-    mutateDraft(set, (_state, draft) => {
-      draft.results = createDefaultResultsDraft();
     });
   },
   setCustomInstructions: value => {

@@ -5,15 +5,13 @@ import { registry } from './registry';
  * Helper: Format a single prop specification in compact, readable format
  */
 function formatPropCompact(propName: string, spec: PropSpec): string {
-  const parts: string[] = [];
-
   // Build type string
   let typeStr: string = spec.type === 'enum' ? 'string' : spec.type;
 
   // Add enum values if present
   if (spec.type === 'enum' && spec.enumValues && spec.enumValues.length > 0) {
-    const enumStr = spec.enumValues.map(v => `"${v}"`).join(',');
-    typeStr = `enum[${enumStr}]`;
+    const enumStr = spec.enumValues.map(v => `"${v}"`).join('|');
+    typeStr = `enum(${enumStr})`;
   }
 
   // Format array type (for children props)
@@ -22,38 +20,30 @@ function formatPropCompact(propName: string, spec: PropSpec): string {
   }
 
   // Build required/optional string with defaults
-  const requiredStr = spec.required ? 'required' : 'optional';
+  const requiredStr = spec.required ? 'req' : 'opt';
   let constraintStr = requiredStr;
 
   // Add range for numbers
   if (spec.range) {
-    constraintStr += `, range: ${spec.range}`;
+    constraintStr += `, ${spec.range}`;
   }
 
   // Add default value
   if (spec.default !== undefined) {
     const defaultStr =
       typeof spec.default === 'string' ? `"${spec.default}"` : String(spec.default);
-    constraintStr += `, default: ${defaultStr}`;
+    constraintStr += `, default=${defaultStr}`;
   }
 
-  // Build the prop line
-  parts.push(`  • ${propName}: ${typeStr} (${constraintStr})`);
+  // Build single-line prop with description
+  let line = `  ${propName}: ${typeStr} [${constraintStr}] — ${spec.description}`;
 
-  // Description on next line, indented
-  parts.push(`    ${spec.description}`);
-
-  // Add enum note if it's an enum (reminder about case-sensitivity)
-  if (spec.type === 'enum' && spec.enumValues && spec.enumValues.length > 0) {
-    parts.push(`    Note: Case-sensitive - use exact values shown above`);
-  }
-
-  // Additional notes
+  // Add notes if present
   if (spec.notes) {
-    parts.push(`    ${spec.notes}`);
+    line += ` (${spec.notes})`;
   }
 
-  return parts.join('\n');
+  return line;
 }
 
 /**
@@ -62,7 +52,7 @@ function formatPropCompact(propName: string, spec: PropSpec): string {
 function formatPropsCompact(props: Record<string, PropSpec>): string {
   const propEntries = Object.entries(props).map(([name, spec]) => formatPropCompact(name, spec));
 
-  return propEntries.join('\n\n');
+  return propEntries.join('\n');
 }
 
 /**
@@ -124,7 +114,7 @@ START RULE:
 Your markdown string MUST start with a Preamble block placeholder on its own line.
 The Preamble component automatically renders the title as a large heading, so never include a manual heading before or with it.
 
-CORRECT Pattern:
+CORRECT:
 \`\`\`markdown
 [[BLOCK:preamble]]
 
@@ -133,42 +123,19 @@ CORRECT Pattern:
 Your first paragraph starts here...
 \`\`\`
 
-INCORRECT Patterns - DO NOT DO THESE:
+INCORRECT (common mistakes):
+❌ \`# My Title\n\n[[BLOCK:preamble]]\` — Double heading (Preamble renders its own)
+❌ \`# [[BLOCK:preamble]]\` — Placeholders MUST be on their own line, no '#' or '##' or any other text before or after the placeholder
+❌ Starting with manual heading (# My Title) instead of Preamble block
 
-❌ Bad Pattern 1: Manual heading + Preamble
-\`\`\`markdown
-# My Title
+Required Structure (unless custom instructions override):
+1. Start with [[BLOCK:preamble]] on its own line (REQUIRED)
+2. Follow with [[BLOCK:summary]] (bullet-summary or paragraph-summary) OR [[BLOCK:pick]] (product-pick)
+3. Write main content using Markdown (##, ###, paragraphs, lists)
+4. Sprinkle blocks sparingly for specialized UI (highlight, kpi-group, etc.)
+5. End with [[BLOCK:cta]] if appropriate
 
-[[BLOCK:preamble]]
-\`\`\`
-Why wrong: Double heading - Preamble renders its own heading.
-
-❌ Bad Pattern 2: Heading mixed with placeholder
-\`\`\`markdown
-# [[BLOCK:preamble]]
-\`\`\`
-Why wrong: Placeholders MUST be on their own line with nothing else.
-
-❌ Bad Pattern 3: Starting with manual heading instead of Preamble
-\`\`\`markdown
-# My Title
-
-Your first paragraph...
-\`\`\`
-Why wrong: Missing required Preamble block entirely.
-
-Recommended Structure:
-1. ALWAYS start your markdown with [[BLOCK:preamble]] on its own line (REQUIRED)
-2. Follow immediately with either:
-  - [[BLOCK:summary]] using bullet-summary component for an executive summary or TLDR as a bulleted list
-  - [[BLOCK:summary]] using paragraph-summary component for an executive summary or TLDR as a paragraph
-  - [[BLOCK:pick]] using product-pick component if recommending a specific product/solution
-3. Write the "main content" using semantic Markdown (##, ###, paragraphs, lists)
-4. Sprinkle in custom blocks sparingly when needed for specialized UI (e.g., [[BLOCK:highlight]], [[BLOCK:kpi-group]])
-5. End with [[BLOCK:cta]] blocks if CTAs are appropriate
-
-As a general rule of thumb, within the "main content", one block for every 2-3 paragraphs of markdown is a good balance.
-For an average report, you would likely end up with the Preamble, One of [ProductPick, BulletSummary, ParagraphSummary], a CTA, and perhaps 1 or 2 additional blocks.
+Balance: ~1 block per 2-3 paragraphs. Typical report: Preamble + Summary/Pick + 1-2 blocks + optional CTA.
 </usage_guidelines>`;
 }
 
@@ -178,32 +145,24 @@ For an average report, you would likely end up with the Preamble, One of [Produc
 function buildBlockDocumentation(manual: BlockManual): string {
   const propsText = formatPropsCompact(manual.props);
 
-  // Clarify children concept: children array
+  // Only mention children if the block accepts them
   let childrenNote = '';
   if (manual.acceptsChildren) {
     const hasChildrenProp = 'children' in manual.props;
-
     if (hasChildrenProp) {
-      childrenNote =
-        'Accepts children: Yes (via children prop - JSON array of BlockSpec objects in the plan)';
+      childrenNote = '\n\nAccepts children: Yes (via children prop - array of BlockSpec objects)';
     } else {
-      childrenNote = 'Accepts children: Yes';
+      childrenNote = '\n\nAccepts children: Yes';
     }
-  } else {
-    childrenNote = 'Accepts children: No';
   }
 
-  return `═══════════════════════════════════════════════════════════════
-${manual.name}  (use as "component" value)
-═══════════════════════════════════════════════════════════════
-${manual.oneLiner}
-
+  return `════════════════════
+${manual.name} — ${manual.oneLiner}
+════════════════════
 ${manual.description}
 
 Props:
-${propsText}
-
-${childrenNote}
+${propsText}${childrenNote}
 
 Example:
   ${manual.example}`;
@@ -268,7 +227,6 @@ export function composeBlockHelperText(
       !manual.oneLiner ||
       !manual.description ||
       !manual.props ||
-      !manual.visual ||
       !manual.example
     ) {
       continue;

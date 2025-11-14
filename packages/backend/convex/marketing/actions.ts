@@ -22,8 +22,8 @@ import { env } from '../lib/env';
 import {
   addPexelsImageToWelcome,
   generateLinksArray,
+  generateOutputInstructions,
   generateQuestionsFromPrompt,
-  generateResultsPrompt,
   generateWelcomeScreen,
   validateBusinessProfile,
 } from '../quizzes/generation_helpers';
@@ -163,14 +163,14 @@ export const generateMarketingQuiz = zInternalAction({
     });
 
     // Generate all quiz components in parallel
-    const [questions, welcomeResult, resultsPrompt, links] = await Promise.all([
+    const [questions, welcomeResult, outputInstructions, links] = await Promise.all([
       generateQuestionsFromPrompt(questionPrompt),
       generateWelcomeScreen({
         title: metadata.title,
         purpose: metadata.purpose,
         businessSummary: validatedProfile.summary,
       }),
-      generateResultsPrompt({
+      generateOutputInstructions({
         title: metadata.title,
         purpose: metadata.purpose,
         businessResearch: validatedProfile.research,
@@ -197,7 +197,7 @@ export const generateMarketingQuiz = zInternalAction({
       quizId,
       questions,
       welcome,
-      resultsPrompt,
+      outputInstructions,
       links,
     });
 

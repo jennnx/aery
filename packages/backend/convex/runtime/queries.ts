@@ -32,7 +32,7 @@ export type ResultsImageWithStorageId = {
  */
 export type ResultsRuntimeContext = {
   resultsModel: ResultsModel;
-  resultsPrompt: string;
+  outputInstructions: string;
   customInstructions: string;
   links: ResultsLink[];
   images: ResultsImageWithStorageId[];
@@ -163,7 +163,7 @@ export const getResultsRuntimeContext = zQuery({
 
     return {
       resultsModel: coerceResultsModel(payload.results.model),
-      resultsPrompt: payload.results.prompt,
+      outputInstructions: payload.results.outputInstructions,
       customInstructions: payload.results.customInstructions,
       links: payload.results.links,
       images,
@@ -215,7 +215,7 @@ export const getResultsPreviewContext = zQuery({
 
     return {
       resultsModel: coerceResultsModel(payload.results.model),
-      resultsPrompt: payload.results.prompt,
+      outputInstructions: payload.results.outputInstructions,
       customInstructions: payload.results.customInstructions,
       links: payload.results.links,
       images,

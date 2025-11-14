@@ -66,7 +66,7 @@ export const HighlightModule = {
     name,
     oneLiner: 'Callout card for key insights',
     description:
-      "The Highlight draws attention to a single important insight, recommendation, risk, or opportunity. Use it to elevate key findings so they don't get buried.",
+      'Draws attention to important insight, recommendation, risk, or opportunity. Elevates key findings.',
     props: {
       title: {
         type: 'string',
@@ -83,8 +83,7 @@ export const HighlightModule = {
         required: false,
         enumValues: ['neutral', 'success', 'warning', 'destructive'],
         default: 'neutral',
-        description:
-          'Semantic color coding: neutral=general, success=green/wins, warning=orange/risks, destructive=red/critical',
+        description: 'neutral=general, success=wins, warning=risks, destructive=critical',
       },
       body: {
         type: 'string',

@@ -42,10 +42,10 @@ describe('generateQuizPayload', () => {
     expect(payload.C.theme).toHaveProperty('backgroundColor');
   });
 
-  test('results contains prompt and links', () => {
+  test('results contains outputInstructions and links', () => {
     const payload = generateQuizPayload(5);
 
-    expect(payload.results).toHaveProperty('prompt');
+    expect(payload.results).toHaveProperty('outputInstructions');
     expect(payload.results).toHaveProperty('links');
     expect(Array.isArray(payload.results.links)).toBe(true);
   });

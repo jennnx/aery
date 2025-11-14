@@ -152,7 +152,7 @@ export const ScoreModule = {
     name,
     oneLiner: 'Scored assessment display',
     description:
-      'The Score block displays a single 0-100 numeric assessment with a visual representation and quality band. Use within ScoreGroup if there are more than 1 criteria to grade against. If using alone, render standalone. Three variants offer different visual styles.',
+      'Displays 0-100 assessment with visual and quality band. Use in ScoreGroup for multiple criteria, standalone for single. Three visual variants.',
     props: {
       label: {
         type: 'string',
@@ -181,7 +181,7 @@ export const ScoreModule = {
         required: false,
         enumValues: ['ring', 'bar', 'tile'],
         default: 'ring',
-        description: 'Visual style: ring=circular progress, bar=horizontal bar, tile=letter grade',
+        description: 'ring=circular, bar=horizontal, tile=letter grade',
       },
     },
     visual:

@@ -1,6 +1,7 @@
 'use node';
 
-import { AnswerSchema, DEFAULT_RESULTS_MODEL } from '@aery/types';
+import type { OpenRouterProviderOptions } from '@aery/ai';
+import { AnswerSchema, DEFAULT_RESULTS_MODEL, type ResultsModel } from '@aery/types';
 import { compile } from '@mdx-js/mdx';
 import { generateObject, generateText, NoObjectGeneratedError } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
@@ -21,7 +22,7 @@ import assembleMdxFromPlan from './assemble';
 import {
   buildLeadProcessingPrompt,
   buildQuestionAnswerLines,
-  buildResultsSingleAgentSystem,
+  buildResultsRuntimeSystemPrompt,
   buildResultsUserPrompt,
 } from './prompts';
 import type { LeadScoringContext, ResultsRuntimeContext } from './queries';
@@ -30,6 +31,40 @@ import { LeadProcessingOutputSchema, ResultPlanSchema } from './types';
 // ============================================================================
 // Quiz Result Generation
 // ============================================================================
+
+/**
+ * Returns provider options based on the model.
+ * - GPT_5_1 and KIMI_K2_THINKING use low reasoning effort
+ * - GROK_4_FAST uses high reasoning effort
+ * - Other models omit providerOptions entirely
+ */
+function getProviderOptionsForModel(
+  modelName: ResultsModel
+): { openrouter: OpenRouterProviderOptions } | undefined {
+  if (modelName === 'GPT_5_1' || modelName === 'KIMI_K2_THINKING') {
+    return {
+      openrouter: {
+        reasoning: {
+          effort: 'low',
+          enabled: true,
+        },
+      } satisfies OpenRouterProviderOptions,
+    };
+  }
+
+  if (modelName === 'GROK_4_FAST') {
+    return {
+      openrouter: {
+        reasoning: {
+          effort: 'high',
+          enabled: true,
+        },
+      } satisfies OpenRouterProviderOptions,
+    };
+  }
+
+  return undefined;
+}
 
 function extractJsonPayload(raw: string): string {
   const trimmed = raw.trim();
@@ -122,11 +157,11 @@ async function generateMarkdownResult(params: {
   });
 
   // Build system prompt for markdown generation only (no lead scoring)
-  const system = buildResultsSingleAgentSystem({
+  const system = buildResultsRuntimeSystemPrompt({
     title: context.quizTitle,
     purpose: context.quizPurpose,
     businessSummary: context.businessSummary,
-    resultsPrompt: context.resultsPrompt,
+    outputInstructions: context.outputInstructions,
     customInstructions: context.customInstructions,
     links: context.links,
     images: context.images,
@@ -144,6 +179,7 @@ async function generateMarkdownResult(params: {
       system,
       prompt,
       temperature: 0.6,
+      providerOptions: getProviderOptionsForModel(modelName),
     });
 
     rawText = result.text?.trim() ?? null;
@@ -165,6 +201,7 @@ async function generateMarkdownResult(params: {
     });
     throw error;
   }
+
   const mdxContent = assembleMdxFromPlan(plan);
 
   // Compile MDX to executable code for client-side rendering

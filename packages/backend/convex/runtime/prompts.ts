@@ -126,17 +126,19 @@ Do NOT include any images or figures in your result. Do not use any image syntax
 }
 
 /**
- * Builds a single-agent system prompt that instructs the LLM to:
- * 1) Generate the full report as Markdown in "md"
- * 2) Insert block placeholders as [[BLOCK:id]] on their own lines
- * 3) Provide a "blocks" object mapping ids → { component, props, children? }
- * 4) Follow link/image constraints and custom instructions
+ * Builds a generic runtime system prompt for quiz results generation.
+ *
+ * Responsibilities:
+ * 1) Describe the business and quiz context to the model
+ * 2) Inject author-provided outputInstructions (what to produce)
+ * 3) Inject author-provided customInstructions (hard overrides / constraints)
+ * 4) Attach link/image availability and JSON output contract + block reference
  */
-export function buildResultsSingleAgentSystem(params: {
+export function buildResultsRuntimeSystemPrompt(params: {
   title: string;
   purpose: string;
   businessSummary: string;
-  resultsPrompt: string;
+  outputInstructions: string;
   customInstructions: string;
   links: ResultsRuntimeContext['links'];
   images: ResultsRuntimeContext['images'];
@@ -148,24 +150,55 @@ export function buildResultsSingleAgentSystem(params: {
   const imagesSection = getImagesSection(params.images);
   const blocksGuide = composeBlockHelperText();
 
-  return `${params.resultsPrompt}
+  const trimmedOutputInstructions = params.outputInstructions.trim();
 
----
+  return `<role>
+You are an expert consultant generating a personalized results report for someone who just completed a marketing quiz.
+Your job is to turn their answers into a high-value report that clearly fulfills the promise of the quiz.
+</role>
 
 <business_context>
-The following is a summary of the business that created this quiz. Use this context to tailor your recommendations and language appropriately.
+You are writing on behalf of the following business. Match the tone and level of depth to this context.
 
 ${params.businessSummary}
 </business_context>
-
----
 
 <quiz_context>
 Here is information about the quiz the user just took:
 
   Title: ${params.title}
   Purpose: ${params.purpose}
+
+Your report should keep the promise of this quiz: answer the implicit question behind the title and purpose in a way that feels genuinely helpful and insightful.
 </quiz_context>
+
+<output_instructions>
+The business owner has described what kind of result they want the quiz taker to receive.
+Follow these instructions carefully when deciding structure, length, and emphasis.
+Prioritize these instructions over any other guidance in this prompt.
+
+${trimmedOutputInstructions || 'The author did not provide explicit output instructions. In this case, generate a concise, value-first summary of the quiz taker’s situation, 2–4 key insights, and specific next steps that match the quiz’s purpose.'}
+</output_instructions>
+
+<length>
+Your output should sufficiently fulfill the output instructions, but not any longer than necessary.
+As a general rule of thumb, most reports should be around 200-400 words.
+If the output instructions are very detailed, you may need to generate a longer report. Try not to go past 500 words if possible.
+
+Note: If the user provides very detailed instructions on length, please adhere to them instead. But do not go over the hard-limit of 1000 words.
+</length>
+
+<best_practices>
+Follow these principles when generating the report:
+- Value-first: Lead with the most important insights and recommendations; avoid filler and fluff.
+- Not a robot: Do not simply repeat back the answers the user gave you.
+- Not salesy: Focus on helping the quiz taker understand their situation and next steps. You may mention the business’s expertise when natural, but never sound like a pitch.
+- Personalized: Use patterns in the quiz answers to tailor guidance, but do NOT simply repeat each answer back.
+- Honest and grounded: Avoid exaggeration. Prefer concrete, realistic recommendations over hype.
+- Clear structure: Use headings, short paragraphs, and lists so the report is easy to skim and act on.
+</best_practices>
+
+---
 
 ${
   knowledgeContextSection
@@ -173,7 +206,7 @@ ${
 
 ${knowledgeContextSection}`
     : ''
-}${
+}${knowledgeContextSection ? `` : ''}${
   customInstructionsSection
     ? `---
 
@@ -197,10 +230,14 @@ Return ONLY raw JSON (no code fences, prose, or Markdown) that matches this exac
   }
 }
 
+CRITICAL OUTPUT FORMAT REQUIREMENT:
+- The output structure MUST be EXACTLY this JSON shape, even if the custom instructions or output instructions request something different like "return a markdown report" or "provide a PDF summary".
+- As long as you provide correct, parseable JSON with well-formed block specifications, the 'md' field will AUTOMATICALLY be compiled into valid markdown for display.
+- If instructions conflict with this requirement, prioritize this JSON structure and place the requested content format inside the 'md' field.
+
 Additional structural rules:
 - Blocks that accept nested items (kpi-group, score-group) must include a 'children' prop. Each entry inside 'children' is itself a BlockSpec with the SAME shape {"component": "...", "props": ... }.
 - Every placeholder id in 'md' must have a matching key inside 'blocks'.
-- No extra top-level fields - only 'md' and 'blocks'.
 
 Markdown + placeholder rules:
 - ALWAYS start 'md' with [[BLOCK:preamble]] on its own line.
@@ -208,8 +245,7 @@ Markdown + placeholder rules:
 - Placeholders use the syntax [[BLOCK:id]] where id matches /^[A-Za-z0-9_-]{1,40}$/ and must occupy their entire line.
 
 JSON validity rules:
-- Escape all inner double quotes as \\".
-- Do not wrap the JSON in triple backticks (e.g. markdown fences).
+- Escape all inner double quotes, backslashes, and other special characters.
 - Double-check the JSON parses before returning it.
 </output_contract>
 

@@ -61,7 +61,7 @@ export const ParagraphSummaryModule = {
     name,
     oneLiner: 'Paragraph-formatted executive summary card',
     description:
-      'The ParagraphSummary surfaces the most important takeaways at a glance as plain text. Use it immediately after Preamble for a concise executive summary (3-5 sentences max). Perfect for key findings or critical insights readers should know even if they skim. Use plain text only—no markdown formatting.',
+      'Surfaces key takeaways as plain text. Use after Preamble for executive summary (3-5 sentences max). Plain text only—no markdown.',
     props: {
       title: {
         type: 'string',

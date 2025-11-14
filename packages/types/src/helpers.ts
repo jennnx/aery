@@ -8,9 +8,9 @@ import { HEX_COLOR_REGEX } from './constants';
 import {
   DEFAULT_BUSINESS_LOGO,
   DEFAULT_LEAD_SCORING,
+  DEFAULT_OUTPUT_INSTRUCTIONS,
   DEFAULT_QUIZ_THEME,
   DEFAULT_RESULTS_MODEL,
-  DEFAULT_RESULTS_PROMPT,
 } from './defaults';
 
 export const hex = (label: string) =>
@@ -27,16 +27,16 @@ export const createUserTemplateSchema = (allowed: ReadonlyArray<string>) =>
 
 export const createDefaultResultsDraft = (): {
   model: ResultsModel;
-  prompt: string;
   summary?: string;
   hashForSummary?: string;
+  outputInstructions: string;
   customInstructions: string;
   links: ResultsLink[];
   images: ResultsImage[];
   documents: ResultsDocument[];
 } => ({
   model: DEFAULT_RESULTS_MODEL,
-  prompt: DEFAULT_RESULTS_PROMPT,
+  outputInstructions: DEFAULT_OUTPUT_INSTRUCTIONS,
   customInstructions: '',
   links: [],
   images: [],

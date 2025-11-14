@@ -63,7 +63,7 @@ export const BulletSummaryModule = {
     name,
     oneLiner: 'Bullet-point executive summary card',
     description:
-      'The BulletSummary surfaces the most important takeaways at a glance as a bulleted list. Use it immediately after Preamble for a concise executive summary (3-5 bullet points). Perfect for key findings or critical insights readers should know even if they skim.',
+      'Surfaces key takeaways as bulleted list. Use after Preamble for executive summary (3-5 bullet points).',
     props: {
       title: {
         type: 'string',

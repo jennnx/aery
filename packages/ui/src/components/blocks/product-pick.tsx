@@ -218,8 +218,7 @@ export const ProductPickModule = {
         required: false,
         enumValues: ['compact', 'hero', 'simple'],
         default: 'compact',
-        description:
-          'Visual style: compact=horizontal image+text, hero=large image on top, simple=text-only',
+        description: 'compact=horizontal, hero=image on top, simple=text-only',
       },
       imageMaxHeight: {
         type: 'number',

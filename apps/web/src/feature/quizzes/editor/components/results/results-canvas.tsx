@@ -1,10 +1,9 @@
 import { Sparkles } from 'lucide-react';
 import { CanvasLayout } from '../layout/canvas-layout';
 import { SectionHeader } from '../ui/section-header';
-import { CustomInstructionsSection } from './custom-instructions-section';
 import { KnowledgeBaseSection } from './knowledge-base-section';
+import { PromptsSection } from './prompts-section';
 import { ResultsModelSection } from './results-model-section';
-import { ResultsPromptSection } from './results-prompt-section';
 
 export default function ResultsCanvas() {
   return (
@@ -23,9 +22,8 @@ export default function ResultsCanvas() {
         />
 
         <ResultsModelSection />
-        <CustomInstructionsSection />
+        <PromptsSection />
         <KnowledgeBaseSection />
-        <ResultsPromptSection />
       </section>
     </CanvasLayout>
   );

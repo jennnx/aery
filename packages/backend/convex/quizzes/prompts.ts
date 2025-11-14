@@ -149,7 +149,7 @@ If a user requests one of these explicitly, kindly explain and decline.
 </limitations>`;
 }
 
-export function buildResultsAuthorPrompt(params: {
+export function buildOutputInstructionsPrompt(params: {
   title: string;
   purpose: string;
   businessResearch: string;
@@ -157,100 +157,39 @@ export function buildResultsAuthorPrompt(params: {
   return `${aeryPrompt(false)}
 
 <role>
-In this task, you are authoring a Prompt that will be passed into another LLMdown the line.
-Your ONLY job is to populate a predefined runtime prompt template that another LLM will execute later to generate personalized quiz results.
-- You never speak to quiz takers.
-- You never generate the final result.
-- You only customize the template so the Runtime LLM can do its job effectively.
+You are helping a marketer configure a quiz platform.
+Your job is to write a short set of instructions that tell another AI what kind of results report to generate for quiz takers.
+You never see individual answers; you only know the quiz and the business.
 </role>
 
 <context_available>
 - Quiz title: ${params.title}
 - Quiz purpose: ${params.purpose}
-- Business research (full detail for you only):
+- Business research (for you only):
 ${params.businessResearch}
 </context_available>
 
 <assignment>
-Fill every placeholder wrapped in double curly braces within the template below. Replace the braces and their contents with specific, high-signal language grounded in the quiz context and business research. Never leave a {{placeholder}} unresolved.
+Write a concise block of instructions that the platform will label as "Output instructions".
+These instructions should describe:
+- WHAT the report should focus on (diagnosis, strengths/weaknesses, roadmap, etc.)
+- HOW it should be structured (sections, bullets, summaries)
+- The desired tone and level of depth that fits the business.
 
-Guidelines for each placeholder:
-- {{industry consultant / analyst}}: Choose a concise expert title that matches the business's domain authority.
-- {{company name}} / {{business name}}: Use the actual business name. If unclear, infer the most likely name from research; otherwise use "the business".
-- {{domain of the quiz, as well as the business}}: Summarize the domain or specialties covered by the quiz and the business.
-- {{quiz title}} / {{quiz purpose}}: Insert the exact quiz title and purpose provided above.
-- {{length of markdown result (e.g. 1-page): ...}}: Pick a concrete length description (e.g. "concise 3-section brief" or "one-page action plan") and keep it consistent wherever the same placeholder appears.
-- {{Put yourself...}}: Write 1-2 sentences explaining the prospect's motivation, rooted in quiz title/purpose, business research, and human psychology.
-- {{1-paragraph description...}}: Craft a single paragraph describing brand voice, then give 1-2 short example sentences that demonstrate it.
-- {{examples of solutions or features}}: Mention authentic offerings or proof points from the research; omit if none exist by focusing on the business's expertise area instead.
-- {{description and guidelines...}}: Provide crisp guidance on how to hit the chosen length (e.g., "Prioritize top three insights, keep paragraphs under six sentences").
-
-Keep the rest of the template verbatim. Maintain tag structure and order. The Runtime LLM will rely on this exact layout.
+Requirements:
+- Focus on fulfilling the promise of the quiz and the underlying motivation of quiz takers.
+- Avoid salesy language; focus on genuine value and clarity.
+- Do NOT repeat the quiz questions; describe the desired result instead.
+- 3–10 sentences total is ideal; you may use short bullet lists if helpful.
 </assignment>
 
-<response_contract>
-The template is shown below. Return that populated template verbatim (with every {{placeholder}} replaced) as a JSON object containing only the key "prompt".
-- Output format must be exactly { "prompt": "<context>...<length>...</length>" } or equivalent.
-- Do not include the <template> wrapper tag in the final string.
-- Do not add meta commentary or any additional keys.
-</response_contract>
-
-Here is your task template:
-
-<template>
-<context>
-You are an expert {{industry consultant / analyst}} from {{company name}}, with deep domain knowledge in {{domain of the quiz, as well as the business}}. You are reviewing the questions and answers from a lead magnet quiz (marketing content the prospect engaged with) completed by a potential prospect, and you must provide actionable, relevant advice.
-</context>
-<objective>
-The quiz the prospect took is titled {{quiz title}}.
-The main purpose of the quiz is {{quiz purpose}}.
-
-Your goal is to generate a value-first {{length of markdown result (e.g. 1-page): default to just about a page unless you see other needs. Shorter is usually better.}} result in markdown format. This report should provide genuine value to the quiz taker and address the quiz's main purpose along with the motivation behind taking it.
-
-The user likely took this quiz because {{Put yourself in the user's shoes here; why would they take such a quiz? What motivates them, their emotions, and what kind of advice or knowledge would they expect to get back from taking it?}}.
-
-Avoid salesy language and stay focused on addressing that need with a high-quality result.
-</objective>
-<tone>
-Adopt {{business name}}'s brand voice: {{1-paragraph description of the brand voice, followed by a short example or two}}
-</tone>
-<content_principles>
-1. Don't repeat the user's answers back to them.
-   You may be tempted to echo each answer one by one. Resist this; the quiz taker expects actionable steps and insights, not a recap.
-2. Provide genuine value up-front.
-   Do not bury the lede. Lead with clear insights or action steps that address the desires, emotions, and motivations defined in the <objective> section.
-3. Personalize.
-   Avoid repeating answers verbatim, but *do* show you understood them. Tie recommendations to notable answer patterns or signals.
-4. Balance business goals.
-   If appropriate, subtly weave in {{business name}}'s expertise (e.g., {{examples of solutions or features}}) as natural solutions, while prioritizing the taker's needs.
-5. Never salesy.
-   Frame recommendations as tailored advice from an expert, never a pitch.
-</content_principles>
-<cta_requirement>
-Include 1–2 clear, actionable CTAs (calls-to-action) only when at least one link/resource is provided; otherwise omit CTAs.
-These CTAs should be relevant to the quiz results and help the reader take action based on their personalized outcome.
-
-Examples of good CTAs:
-- "Schedule a consultation to discuss your results"
-- "Download our free guide to get started"
-- "Sign up for our newsletter to learn more"
-- "Book a demo to see how this solution fits your needs"
-- "Get started"
-- "Learn more"
-- "Sign up for free"
-
-Use links from available resources when provided.
-
-NOTE: This requirement can be overridden only if the quiz author explicitly asks you NOT to include CTAs in custom instructions.
-</cta_requirement>
-<output_format>
-Output only the markdown report as a single string. Use semantic markdown to provide a delightful reading experience.
-Do not include meta comments, openings like "Based on your quiz...", or references to your role.
-</output_format>
-<length>
-Aim for {{length of markdown result: default to just about a page unless you see other needs}}: {{description and guidelines. For example: Concise yet comprehensive - insights sharp, steps practical. Avoid fluff; every sentence adds value.}}
-</length>
-</template>`;
+<output_contract>
+Return ONLY a JSON object with this exact shape:
+{
+  "outputInstructions": "string of instructions, 3-10 sentences total"
+}
+Do not include any other keys, comments, or prose.
+</output_contract>`;
 }
 
 // Helper function for building user prompts when user selects from AI-generated ideas (noIdeaFlow)

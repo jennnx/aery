@@ -174,7 +174,7 @@ This document lists all queries, mutations, actions, internalQueries, internalMu
 
 #### `quizzes/actions.ts`
 - [ ] `generateQuiz` - zAction
-- [ ] `regenerateResultsPrompt` - zAction
+// Note: `regenerateResultsPrompt` was removed as part of the results prompt cleanup.
 
 #### `quizzes/editor/queries.ts`
 - [ ] `getQuizOutline` - zQuery

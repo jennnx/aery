@@ -66,10 +66,10 @@ businessProfiles: {
    - Suggests Pexels image search term
    - Output: JSON with welcome text + image term
 
-3. **Results Prompt** (`generateResultsPrompt`)
-   - Creates a **meta-prompt** for runtime LLM
-   - Includes placeholders for business context
-   - Output: LLM instructions for personalized result generation
+3. **Output Instructions** (`generateOutputInstructions`)
+   - Creates default author-facing instructions that describe what kind of results report the runtime LLM should generate
+   - Grounded in quiz title, purpose, and business research
+   - Output: concise guidance on structure, tone, and focus for result generation
 
 4. **Links Array** (`generateLinksArray`)
    - Generates relevant CTAs from business context
@@ -87,7 +87,7 @@ Quiz Creation Request
   → Store creationJobId on quiz
   → Action runs in background:
       - Fetch & validate business profile
-      - Parallel LLM calls (questions, welcome, results, links)
+     - Parallel LLM calls (questions, welcome, output instructions, links)
       - Fetch image from Pexels
       - Call finalizeQuizGeneration mutation
       → Updates quiz draft with all components

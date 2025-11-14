@@ -100,7 +100,7 @@ export const _finalizeMarketingQuiz = zInternalMutation({
     quizId: zid('quizzes'),
     questions: z.array(z.unknown()),
     welcome: z.unknown(),
-    resultsPrompt: z.string(),
+    outputInstructions: z.string().optional(),
     links: z.array(
       z.object({
         id: z.string(),
@@ -136,12 +136,10 @@ export const _finalizeMarketingQuiz = zInternalMutation({
     const basePayload: QuizDraftPayload =
       (draft.payload as QuizDraftPayload) ?? createDefaultQuizDraft();
 
-    // Require all three pieces
+    // Require core pieces
     const inputQuestions = Array.isArray(args.questions) ? args.questions : [];
     if (inputQuestions.length === 0) throw new Error('No questions generated');
     if (!args.welcome) throw new Error('No welcome screen generated');
-    if (!args.resultsPrompt || args.resultsPrompt.trim() === '')
-      throw new Error('No results prompt generated');
 
     // Build the payload using proper types, merging with existing config
     // Note: We cast questions/welcome to satisfy TypeScript; zod will validate them
@@ -156,7 +154,9 @@ export const _finalizeMarketingQuiz = zInternalMutation({
       results: {
         ...createDefaultResultsDraft(),
         ...basePayload.results,
-        prompt: args.resultsPrompt,
+        ...(args.outputInstructions && args.outputInstructions.trim().length > 0
+          ? { outputInstructions: args.outputInstructions.trim() }
+          : {}),
         links: args.links,
       },
     } satisfies QuizDraftPayload;

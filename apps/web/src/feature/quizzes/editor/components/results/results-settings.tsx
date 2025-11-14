@@ -40,16 +40,16 @@ export default function ResultsSettings() {
     >
       <div className="space-y-8">
         <Field>
-          <FieldLabel className="text-sm font-semibold">Custom Instructions</FieldLabel>
+          <FieldLabel className="text-sm font-semibold">Additional Instructions</FieldLabel>
           <FieldDescription>
-            Additional guidance for the LLM when generating personalized results
+            Extra guidance for the LLM when generating personalized results
           </FieldDescription>
           <Textarea
             rows={4}
             className="resize-none"
             value={customInstructions}
             onChange={e => setCustomInstructions(e.target.value)}
-            placeholder="Add custom instructions for result generation..."
+            placeholder="Add additional instructions for result generation..."
           />
         </Field>
 

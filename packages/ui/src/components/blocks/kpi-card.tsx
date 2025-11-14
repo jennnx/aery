@@ -65,7 +65,7 @@ export const KpiModule = {
     name,
     oneLiner: 'Individual KPI metric card',
     description:
-      'The Kpi block displays a single key performance indicator with label, prominent value, and optional change indicator or hint. Typically used inside KpiGroup containers for dashboard-style summaries.',
+      'Single KPI with label, value, and optional delta or hint. Typically used in KpiGroup for dashboard summaries.',
     props: {
       label: {
         type: 'string',

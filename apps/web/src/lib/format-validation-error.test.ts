@@ -71,11 +71,11 @@ describe('formatValidationError', () => {
   });
 
   describe('Results errors', () => {
-    test('formats results prompt error', () => {
-      const error = '$.results.prompt: Required';
+    test('formats results outputInstructions error', () => {
+      const error = '$.results.outputInstructions: Required';
       const result = formatValidationError(error);
 
-      expect(result).toBe('Results - Prompt: Required');
+      expect(result).toBe('Results - OutputInstructions: Required');
     });
 
     test('formats results error without field', () => {
@@ -169,10 +169,10 @@ describe('formatValidationError', () => {
     });
 
     test('handles error with multiple colons in message', () => {
-      const error = '$.results.prompt: Error: validation failed: check input';
+      const error = '$.results.outputInstructions: Error: validation failed: check input';
       const result = formatValidationError(error);
 
-      expect(result).toBe('Results - Prompt: Error: validation failed: check input');
+      expect(result).toBe('Results - OutputInstructions: Error: validation failed: check input');
     });
 
     test('handles empty message after colon', () => {
@@ -288,36 +288,6 @@ describe('formatValidationError', () => {
         // Should have exact error about invalid hex color
         expect(formattedErrors).toContain(
           'Theme - Primary Color: primaryColor must be a hex color'
-        );
-      }
-    });
-
-    test('formats validation errors for missing results prompt', () => {
-      const draft = createDefaultQuizDraft();
-
-      // Clear results prompt
-      draft.results.prompt = '';
-
-      draft.Q = [
-        {
-          id: 'q1',
-          type: 'text' as const,
-          prompt: 'Test question',
-          allowCustomInput: true,
-          validation: {},
-          required: true,
-        },
-      ];
-
-      const validation = validateDraftAsRelease(draft);
-
-      expect(validation.ok).toBe(false);
-      if (!validation.ok) {
-        const formattedErrors = validation.errors.map(formatValidationError);
-
-        // Should have exact error about missing results prompt
-        expect(formattedErrors).toContain(
-          'Results - Prompt: results.prompt must contain at least one non-whitespace character'
         );
       }
     });

@@ -8,15 +8,15 @@ export function CustomInstructionsSection() {
 
   return (
     <CanvasSection
-      title="Prompt"
-      subtitle="Additional guidance for the LLM when generating personalized results"
+      title="Additional Instructions"
+      subtitle="Extra guidance for the LLM when generating personalized results"
     >
       <Textarea
         rows={4}
         className="resize-none"
         value={customInstructions}
         onChange={e => setCustomInstructions(e.target.value)}
-        placeholder="Add custom instructions for result generation..."
+        placeholder="Add additional instructions for result generation..."
       />
     </CanvasSection>
   );

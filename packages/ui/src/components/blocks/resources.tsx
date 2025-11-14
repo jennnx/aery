@@ -42,7 +42,7 @@ export const ResourceModule = {
     name,
     oneLiner: 'External resource link card',
     description:
-      'The Resources block displays an external link with title, optional description, and an external link icon. Use it to provide curated references, guides, articles, documentation, or further reading—not for primary CTAs. Use <Cta> for action-oriented links (Sign up, Start, Schedule, etc.). Often used in groups of 3-6 at the end of reports for multiple related informational links. If none apply, then please by default keep as a standard Markdown link.',
+      'External link with title, description, and icon. For references, guides, articles, docs—not CTAs. Use Cta for action links (Sign up, Start, Schedule). Often grouped 3-6 at report end. Default to Markdown if unsure.',
     props: {
       title: {
         type: 'string',

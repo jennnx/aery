@@ -11,7 +11,7 @@
 
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
-import { RESULT_PROMPT_MAX_LENGTH, SPACE_MAX, SPACE_MIN } from './constants';
+import { SPACE_MAX, SPACE_MIN } from './constants';
 import { DEFAULT_RESULTS_MODEL } from './defaults';
 import { createDefaultWelcomeScreen, createUserTemplateSchema, hex } from './helpers';
 import { QuestionDraftSchema, QuestionReleaseSchema } from './questions';
@@ -29,7 +29,12 @@ export const UserTemplateSchema = createUserTemplateSchema(allowedPromptTokensBa
 // RESULTS (R) - Generated personalized quiz results
 // ============================================================================
 
-const ResultsModelValues = ['GROK_4_FAST', 'GPT_5_1'] as const;
+const ResultsModelValues = [
+  'GROK_4_FAST',
+  'GPT_5_1',
+  'KIMI_K2_THINKING',
+  'CLAUDE_SONNET_4_5',
+] as const;
 export const RESULTS_MODEL_VALUES = ResultsModelValues;
 export const ResultsModelSchema = z.enum(ResultsModelValues);
 export type ResultsModel = z.infer<typeof ResultsModelSchema>;
@@ -74,9 +79,17 @@ const ResultsDocumentBaseSchema = z.object({
 
 const ResultsBaseSchema = z.object({
   model: ResultsModelSchema.default(DEFAULT_RESULTS_MODEL),
-  prompt: z.string().max(RESULT_PROMPT_MAX_LENGTH),
   summary: z.string().optional(),
   hashForSummary: z.string().optional(),
+  /**
+   * High-level description of what kind of result the AI should generate.
+   * This is the primary authoring surface going forward.
+   */
+  outputInstructions: z.string().default(''),
+  /**
+   * Additional, specific instructions that should override other guidance.
+   * (Exposed in UI as "Additional instructions".)
+   */
   customInstructions: z.string(),
   links: z.array(ResultsLinkBaseSchema),
   images: z.array(ResultsImageBaseSchema),
@@ -84,7 +97,7 @@ const ResultsBaseSchema = z.object({
 });
 
 export const ResultsDraftSchema = ResultsBaseSchema.omit({
-  prompt: true,
+  outputInstructions: true,
   customInstructions: true,
   links: true,
   images: true,
@@ -93,7 +106,7 @@ export const ResultsDraftSchema = ResultsBaseSchema.omit({
   .partial()
   .extend({
     model: ResultsModelSchema.default(DEFAULT_RESULTS_MODEL),
-    prompt: z.string().max(RESULT_PROMPT_MAX_LENGTH),
+    outputInstructions: z.string().default(''),
     customInstructions: z.string().default(''),
     links: z.array(ResultsLinkBaseSchema).default([]),
     images: z.array(ResultsImageBaseSchema).default([]),
@@ -101,15 +114,7 @@ export const ResultsDraftSchema = ResultsBaseSchema.omit({
   });
 export type ResultsDraft = z.infer<typeof ResultsDraftSchema>;
 
-export const ResultsReleaseSchema = ResultsBaseSchema.extend({
-  prompt: z
-    .string()
-    .min(1, { message: 'results.prompt is required' })
-    .max(RESULT_PROMPT_MAX_LENGTH)
-    .refine(value => /\S/.test(value), {
-      message: 'results.prompt must contain at least one non-whitespace character',
-    }),
-}).superRefine((val, ctx) => {
+export const ResultsReleaseSchema = ResultsBaseSchema.superRefine((val, ctx) => {
   // Validate that each link has non-empty description and valid URL
   val.links.forEach((link, index) => {
     if (!link.description || !/\S/.test(link.description)) {
@@ -612,7 +617,6 @@ export {
   DEFAULT_LEAD_SCORING,
   DEFAULT_QUIZ_THEME,
   DEFAULT_RESULTS_MODEL,
-  DEFAULT_RESULTS_PROMPT,
 } from './defaults';
 export {
   createDefaultConfig,

@@ -32,7 +32,7 @@ export const KpiGroupModule = {
     name,
     oneLiner: 'Grid container for KPI cards',
     description:
-      'The KpiGroup block is a grid container for displaying multiple Kpi components. Use it to present a dashboard-style summary of key metrics in a clean, scannable layout. Typically contains 2-6 Kpi children.',
+      'Grid container for multiple Kpi components. Present dashboard-style summary of key metrics. Typically contains 2-6 Kpi children.',
     props: {
       title: {
         type: 'string',

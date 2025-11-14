@@ -1,4 +1,6 @@
 import { DEFAULT_RESULTS_MODEL, type ResultsModel } from '@aery/types';
+import anthropicLogo from '@/assets/anthropic.svg';
+import moonshotLogo from '@/assets/moonshot.svg';
 import openaiLogo from '@/assets/openai.svg';
 import grokLogo from '@/assets/xai.svg';
 
@@ -19,12 +21,29 @@ const MODEL_OPTION_RECORD: Record<ResultsModel, ResultsModelOption> = {
   GPT_5_1: {
     value: 'GPT_5_1',
     label: 'GPT 5.1',
-    snippet: 'Slower but most capable model',
+    snippet: 'Best at complex reasoning, slow generation',
     logoSrc: openaiLogo,
+  },
+  KIMI_K2_THINKING: {
+    value: 'KIMI_K2_THINKING',
+    label: 'Kimi K2 Thinking',
+    snippet: 'Balance of reasoning and speed',
+    logoSrc: moonshotLogo,
+  },
+  CLAUDE_SONNET_4_5: {
+    value: 'CLAUDE_SONNET_4_5',
+    label: 'Claude Sonnet 4.5',
+    snippet: 'Balance of reasoning and speed',
+    logoSrc: anthropicLogo,
   },
 };
 
-export const RESULTS_MODEL_OPTIONS: ResultsModelOption[] = Object.values(MODEL_OPTION_RECORD);
+export const RESULTS_MODEL_OPTIONS: ResultsModelOption[] = [
+  MODEL_OPTION_RECORD.GROK_4_FAST,
+  MODEL_OPTION_RECORD.CLAUDE_SONNET_4_5,
+  MODEL_OPTION_RECORD.KIMI_K2_THINKING,
+  MODEL_OPTION_RECORD.GPT_5_1,
+];
 
 export function getResultsModelOption(model?: ResultsModel | null): ResultsModelOption {
   const key = model ?? DEFAULT_RESULTS_MODEL;

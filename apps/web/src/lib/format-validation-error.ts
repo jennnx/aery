@@ -4,7 +4,7 @@
  * Transforms validator output like:
  * - "$.Q[0].prompt: Required" → "Question 1: Prompt is required"
  * - "$.Q[2].options[0].label: String must contain at least 1 character(s)" → "Question 3, Option 1: Label must contain at least 1 character"
- * - "$.results.prompt: Required" → "Results: Prompt is required"
+ * - "$.results.outputInstructions: Required" → "Results: OutputInstructions is required"
  * - "$.C.theme.primaryColor: Invalid hex color" → "Theme: Invalid primary color"
  *
  * @param error - JSONPath-formatted error string from validator

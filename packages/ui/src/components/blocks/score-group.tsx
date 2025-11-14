@@ -32,7 +32,7 @@ export const ScoreGroupModule = {
     name,
     oneLiner: 'Container for multiple Score blocks',
     description:
-      'The ScoreGroup is a grid container for displaying multiple Score components together as a cohesive multi-axis assessment. Use it to present 2-6 related scores (e.g., evaluating different aspects of performance, quality, or fit).',
+      'Grid container for multiple Score components as multi-axis assessment. Present 2-6 related scores (performance, quality, fit, etc.).',
     props: {
       title: {
         type: 'string',
