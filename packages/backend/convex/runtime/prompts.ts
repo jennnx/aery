@@ -177,6 +177,7 @@ Markdown + placeholder rules:
 - Use Markdown for the majority of prose (## headings, paragraphs, lists) and insert blocks sparingly.
 - Placeholders use the syntax [[BLOCK:id]] where id matches /^[A-Za-z0-9_-]{1,40}$/ and must occupy their entire line.
 - You may place Markdown content directly above or below a placeholder; extra blank lines are optional.
+- Keep paragraphs tight—use double newlines sparingly to avoid excessive whitespace.
 
 JSON validity rules:
 - Escape all inner double quotes, backslashes, and other special characters.
