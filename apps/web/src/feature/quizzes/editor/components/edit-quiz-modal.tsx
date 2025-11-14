@@ -43,8 +43,8 @@ export function EditQuizModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <form onSubmit={handleSubmit}>
-        <DialogContent className="sm:max-w-[700px]">
+      <DialogContent className="sm:max-w-[700px]">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Edit quiz details</DialogTitle>
           </DialogHeader>
@@ -79,8 +79,8 @@ export function EditQuizModal({
             </DialogClose>
             <Button type="submit">Save changes</Button>
           </DialogFooter>
-        </DialogContent>
-      </form>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }
