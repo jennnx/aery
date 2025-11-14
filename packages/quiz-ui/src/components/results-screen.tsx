@@ -54,15 +54,13 @@ export function ResultsScreen({
             <div className="flex flex-col items-center gap-8 py-20">
               <QuizLoading context="generating" className="flex flex-col items-center gap-8" />
               <div className="flex flex-col items-center gap-2 mt-4">
-                <p className="text-foreground/60 text-xs">
-                  Most results generate within 60 seconds
-                </p>
+                <p className="text-foreground/60 text-xs">Most results generate in 60 seconds</p>
               </div>
             </div>
           ) : resultCode ? (
-            <div className="w-full max-w-xl lg:max-w-2xl xl:max-w-3xl prose space-y-4 pt-4 sm:pt-8 pb-8">
+            <div className="w-full max-w-xl lg:max-w-2xl xl:max-w-3xl prose pt-4 sm:pt-8 pb-8">
               {formattedGenerationSeconds ? (
-                <p className="text-foreground/60 text-xs uppercase tracking-wide">
+                <p className="text-foreground/60 text-xs uppercase tracking-wide pb-2">
                   [Preview] Generated in {formattedGenerationSeconds}s
                 </p>
               ) : null}
