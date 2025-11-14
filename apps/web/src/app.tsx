@@ -21,6 +21,8 @@ function App() {
   const { status } = useAppAuth();
   const { signIn, isLoading: workosLoading, user: workosUser } = useAuth();
   const location = useLocation();
+  const isOnboardingLoadingRoute = location.pathname.startsWith('/onboarding/loading');
+  const canShowOnboardingLoading = status === 'onboarding' || status === 'authenticated-and-ready';
 
   // Only trigger WorkOS sign-in if WorkOS itself reports unauthenticated
   useEffect(() => {
@@ -52,14 +54,15 @@ function App() {
     return <Spinner />;
   }
 
+  if (isOnboardingLoadingRoute && canShowOnboardingLoading) {
+    return <OnboardingLoadingPage />;
+  }
+
   if (status === 'no-plan') {
     return <PricingPage />;
   }
 
   if (status === 'onboarding') {
-    if (location.pathname.startsWith('/onboarding/loading')) {
-      return <OnboardingLoadingPage />;
-    }
     return <OnboardingPage />;
   }
 
