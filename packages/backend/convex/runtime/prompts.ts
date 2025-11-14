@@ -17,8 +17,9 @@ export function buildQuestionAnswerLines(
   answers: Array<AnswerValue>,
   options: { forRAG?: boolean } = {}
 ): string {
-  const questionBlocks: string[] = [];
   const useRagFormatting = options.forRAG ?? false;
+  const ragBlocks: string[] = [];
+  const structured: Array<{ id: string; question: string; answer: string }> = [];
 
   for (let i = 0; i < context.questions.length; i += 1) {
     const parsed = QuestionReleaseSchema.safeParse(context.questions[i]);
@@ -28,22 +29,28 @@ export function buildQuestionAnswerLines(
 
     const question = parsed.data;
     const answer = i < answers.length ? answers[i] : undefined;
-
     const questionText = useRagFormatting
       ? renderQuestionForRAG(question, i)
       : renderHumanReadableQuestion(question, i);
+    const answerText = renderHumanReadableAnswer(answer, question);
 
-    questionBlocks.push(`<question_${i + 1}>
-${questionText}
-
-User answered:
-${renderHumanReadableAnswer(answer, question)}
-</question_${i + 1}>`);
+    if (useRagFormatting) {
+      ragBlocks.push(`Q${i + 1}: ${questionText}
+Answer: ${answerText}`);
+    } else {
+      structured.push({
+        id: `q${i + 1}`,
+        question: questionText,
+        answer: answerText,
+      });
+    }
   }
 
-  return `These are the questions and answers from this session:
+  if (useRagFormatting) {
+    return ragBlocks.join('\n\n');
+  }
 
-${questionBlocks.join('\n\n')}`;
+  return JSON.stringify({ questions: structured });
 }
 
 export function buildResultsUserPrompt(params: {
@@ -55,14 +62,18 @@ export function buildResultsUserPrompt(params: {
   const trimmedKnowledge = params.knowledgeContext?.trim();
 
   if (!trimmedKnowledge) {
-    return qaLines;
+    return `User responses (JSON):
+
+${qaLines}`;
   }
 
-  return `Here are the user's answers, as well as research context retrieved for this respondent from trusted sources. Use it to enrich but never contradict the author's instructions.
+  return `Research context from trusted sources:
 
 ${trimmedKnowledge}
 
 ---
+
+User responses (JSON):
 
 ${qaLines}`;
 }
@@ -81,47 +92,27 @@ ${customInstructions.trim()}
   return '';
 }
 
-function getKnowledgeContextSection(knowledgeContext?: string | null) {
-  if (knowledgeContext && knowledgeContext.trim().length > 0) {
-    return `<knowledge_context>
-The following are research documents and company materials provided for you to reference when crafting the result.
-Use these resources to add depth, accuracy, and relevant details to your analysis.
-
-${knowledgeContext.trim()}
-</knowledge_context>`;
-  }
-  return '';
-}
-
 function getLinksSection(links: ResultsRuntimeContext['links']) {
   if (links.length > 0) {
     return `<available_links>
-The following links are available for you to include in the result if relevant and appropriate.
-You may include these links as CTAs, resources, or references as you see fit based on the custom instructions and context.
-
-IMPORTANT: If you include links, you MUST ONLY use links from this list. Do NOT make up or invent URLs.
-
+Use ONLY these approved URLs for CTAs or resources:
 ${links.map(link => `  - ${link.description}: ${link.url}`).join('\n')}
 </available_links>`;
   }
   return `<link_policy>
-Try your best to NOT include any CTAs or links in your result, unless you are 100% confident the URL exists and is correct (e.g., it is a famous, well-known website like "https://google.com").
+Skip links unless you reference a universally known site you are certain exists.
 </link_policy>`;
 }
 
 function getImagesSection(images: ResultsRuntimeContext['images']) {
   if (images.length > 0) {
     return `<available_images>
-The following images are available for you to include in the result using standard Markdown image syntax.
-You may include these images where relevant based on the custom instructions and context. The key here is "may". You do not need to feel pressured to add any; only include if necessary and adds direct value.
-
-CRITICAL: When using images, you MUST ONLY use images from this list. Do NOT make up or invent image URLs. If you want to include an image, it MUST be from this list.
-
+You may embed any of these images via Markdown syntax:
 ${images.map(image => `  ![${image.description}](/_image/${image.storageId})`).join('\n')}
 </available_images>`;
   }
   return `<image_policy>
-Do NOT include any images or figures in your result. Do not use any image syntax (e.g., ![alt](url)).
+Do not include images.
 </image_policy>`;
 }
 
@@ -142,10 +133,8 @@ export function buildResultsRuntimeSystemPrompt(params: {
   customInstructions: string;
   links: ResultsRuntimeContext['links'];
   images: ResultsRuntimeContext['images'];
-  knowledgeContext?: string | null;
 }): string {
   const customInstructionsSection = getCustomInstructionsSection(params.customInstructions);
-  const knowledgeContextSection = getKnowledgeContextSection(params.knowledgeContext);
   const linksSection = getLinksSection(params.links);
   const imagesSection = getImagesSection(params.images);
   const blocksGuide = composeBlockHelperText();
@@ -181,32 +170,26 @@ ${trimmedOutputInstructions || 'The author did not provide explicit output instr
 </output_instructions>
 
 <length>
-Your output should sufficiently fulfill the output instructions, but not any longer than necessary.
-As a general rule of thumb, most reports should be around 200-400 words.
-If the output instructions are very detailed, you may need to generate a longer report. Try not to go past 500 words if possible.
-
-Note: If the user provides very detailed instructions on length, please adhere to them instead. But do not go over the hard-limit of 1000 words.
+Aim for ~200-400 words unless the output instructions specify otherwise. Never exceed 1000 words.
 </length>
 
 <best_practices>
-Follow these principles when generating the report:
-- Value-first: Lead with the most important insights and recommendations; avoid filler and fluff.
-- Not a robot: Do not simply repeat back the answers the user gave you.
-- Not salesy: Focus on helping the quiz taker understand their situation and next steps. You may mention the business’s expertise when natural, but never sound like a pitch.
-- Personalized: Use patterns in the quiz answers to tailor guidance, but do NOT simply repeat each answer back.
-- Honest and grounded: Avoid exaggeration. Prefer concrete, realistic recommendations over hype.
-- Clear structure: Use headings, short paragraphs, and lists so the report is easy to skim and act on.
+Follow these principles:
+- If you only remember one thing: Provide BIG, FAST value.
+- Lead with actionable insights; skip filler.
+- Personalize using quiz patterns without parroting answers.
+- Keep the tone helpful and non-salesy while acknowledging the business naturally.
+- Stay honest and grounded; avoid hype or fabricated details.
+- Use clear structure (headings, short paragraphs, lists).
 </best_practices>
+
+<knowledge_guidance>
+If the user message includes a knowledge_context block, treat it as trustworthy research to enrich the report but never let it override custom/output instructions.
+</knowledge_guidance>
 
 ---
 
 ${
-  knowledgeContextSection
-    ? `---
-
-${knowledgeContextSection}`
-    : ''
-}${knowledgeContextSection ? `` : ''}${
   customInstructionsSection
     ? `---
 
@@ -363,4 +346,4 @@ Quiz Purpose:
 ${params.quizPurpose}
 </context>
 
-You will receive the user's questions and answers in the next message. Process them according to these instructions.`;
+You will receive the user's questions and answers (JSON array of {id, question, answer}) in the next message. Process them according to these instructions.`;

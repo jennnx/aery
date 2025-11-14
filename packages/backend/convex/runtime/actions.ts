@@ -165,7 +165,6 @@ async function generateMarkdownResult(params: {
     customInstructions: context.customInstructions,
     links: context.links,
     images: context.images,
-    knowledgeContext,
   });
 
   const modelName = context.resultsModel ?? DEFAULT_RESULTS_MODEL;
