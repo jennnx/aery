@@ -5,18 +5,71 @@ import { BlockSpecSchema } from './types';
 
 // Types are imported from ./types
 
+type FenceState = {
+  marker: '`' | '~';
+  length: number;
+} | null;
+
 function normalizeComponentTag(identifier: string): string {
   // Kebab-case only per schema; delegate to centralized map
   return toPascalFromKebab(identifier);
 }
 
+function isSafeStringForAttribute(value: string): boolean {
+  if (value.includes('\n') || value.includes('\r')) {
+    return false;
+  }
+  return !/[<>{}`&"]/u.test(value);
+}
+
+export function sanitizeMarkdownForMDX(md: string): string {
+  const normalized = md.replace(/\r\n?/g, '\n');
+  const lines = normalized.split('\n');
+  let fenceState: FenceState = null;
+  const sanitized: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trimStart();
+    const fenceMatch = trimmed.match(/^(`{3,}|~{3,})/);
+    if (fenceMatch) {
+      const rawMarker = fenceMatch[1];
+      if (!rawMarker) {
+        sanitized.push(line);
+        continue;
+      }
+      const markerChar = rawMarker[0] as '`' | '~';
+      const markerLength = rawMarker.length;
+      if (fenceState && fenceState.marker === markerChar && markerLength >= fenceState.length) {
+        fenceState = null;
+      } else if (!fenceState) {
+        fenceState = { marker: markerChar, length: markerLength };
+      }
+      sanitized.push(line);
+      continue;
+    }
+
+    if (fenceState) {
+      sanitized.push(line);
+      continue;
+    }
+
+    if (line.includes('<')) {
+      sanitized.push(line.replace(/</g, '&lt;'));
+      continue;
+    }
+
+    sanitized.push(line);
+  }
+
+  return sanitized.join('\n');
+}
+
 function serializePropValue(value: unknown): string {
   if (typeof value === 'string') {
-    // If string contains '<' or '>', use JSX expression to avoid MDX parsing issues
-    if (value.includes('<') || value.includes('>')) {
+    if (!isSafeStringForAttribute(value)) {
       return `{${JSON.stringify(value)}}`;
     }
-    // Escape inner double quotes minimally
+    // Escape inner double quotes minimally (should already be safe)
     const escaped = value.replace(/"/g, '&quot;');
     return `"${escaped}"`;
   }
@@ -53,7 +106,7 @@ function renderBlockToMDX(spec: BlockSpec): string {
 }
 
 export function assembleMdxFromPlan(plan: ResultPlan): string {
-  const lines = plan.md.replace(/\r\n?/g, '\n').split('\n');
+  const lines = sanitizeMarkdownForMDX(plan.md).split('\n');
   const out: string[] = [];
 
   for (const line of lines) {

@@ -1,6 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
-import { assembleMdxFromPlan } from '../assemble';
+import { assembleMdxFromPlan, sanitizeMarkdownForMDX } from '../assemble';
 import type { ResultPlan } from '../types';
+
+describe('sanitizeMarkdownForMDX', () => {
+  it('escapes < characters outside code fences', () => {
+    const input = 'Gross margin <5%\nNext line';
+    const output = sanitizeMarkdownForMDX(input);
+    expect(output).toBe('Gross margin &lt;5%\nNext line');
+  });
+
+  it('keeps fenced code blocks untouched while sanitizing the rest', () => {
+    const input = ['```ts', 'const delta = a < b;', '```', 'Outside <3'].join('\n');
+    const output = sanitizeMarkdownForMDX(input);
+    expect(output).toContain('const delta = a < b;');
+    expect(output).toContain('Outside &lt;3');
+  });
+});
 
 describe('assembleMdxFromPlan', () => {
   it('replaces placeholders with rendered components (bullet-summary)', () => {
@@ -141,5 +156,55 @@ describe('assembleMdxFromPlan', () => {
     expect(mdx).toContain('Body paragraph.');
 
     consoleWarnSpy.mockRestore();
+  });
+
+  it('sanitizes markdown and serializes unsafe prop strings safely', () => {
+    const plan: ResultPlan = {
+      md: 'Observation: <5% change.\n\n[[BLOCK:note]]',
+      blocks: {
+        note: {
+          component: 'paragraph-summary',
+          props: {
+            title: 'R&D > Ops',
+            body: 'Use a < b comparison & keep calm.',
+          },
+        },
+      },
+    };
+
+    const mdx = assembleMdxFromPlan(plan);
+
+    expect(mdx).toContain('Observation: &lt;5% change.');
+    expect(mdx).toContain('title={"R&D > Ops"}');
+    expect(mdx).toContain('body={"Use a < b comparison & keep calm."}');
+  });
+
+  it('keeps fenced code blocks untouched while sanitizing surrounding markdown', () => {
+    const plan: ResultPlan = {
+      md: [
+        'Summary <2x compared to plan.',
+        '```md',
+        '<TagShouldStay>',
+        '```',
+        '[[BLOCK:note]]',
+        'Details continue here.',
+      ].join('\n'),
+      blocks: {
+        note: {
+          component: 'paragraph-summary',
+          props: {
+            title: 'Escapes',
+            body: 'Fence test <passed>',
+          },
+        },
+      },
+    };
+
+    const mdx = assembleMdxFromPlan(plan);
+
+    expect(mdx).toContain('Summary &lt;2x compared to plan.');
+    expect(mdx).toContain('```md');
+    expect(mdx).toContain('<TagShouldStay>');
+    expect(mdx).toContain('body={"Fence test <passed>"}');
   });
 });
