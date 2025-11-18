@@ -1,5 +1,6 @@
 import { DEFAULT_RESULTS_MODEL, type ResultsModel } from '@aery/types';
 import anthropicLogo from '@/assets/anthropic.svg';
+import googleLogo from '@/assets/google.svg';
 import moonshotLogo from '@/assets/moonshot.svg';
 import openaiLogo from '@/assets/openai.svg';
 import grokLogo from '@/assets/xai.svg';
@@ -24,6 +25,12 @@ const MODEL_OPTION_RECORD: Record<ResultsModel, ResultsModelOption> = {
     snippet: 'Best at complex reasoning, slow generation',
     logoSrc: openaiLogo,
   },
+  GEMINI_3_PRO: {
+    value: 'GEMINI_3_PRO',
+    label: 'Gemini 3.0 Pro',
+    snippet: "Google's latest advanced model",
+    logoSrc: googleLogo,
+  },
   KIMI_K2_THINKING: {
     value: 'KIMI_K2_THINKING',
     label: 'Kimi K2 Thinking',
@@ -41,6 +48,7 @@ const MODEL_OPTION_RECORD: Record<ResultsModel, ResultsModelOption> = {
 export const RESULTS_MODEL_OPTIONS: ResultsModelOption[] = [
   MODEL_OPTION_RECORD.GROK_4_FAST,
   MODEL_OPTION_RECORD.CLAUDE_SONNET_4_5,
+  MODEL_OPTION_RECORD.GEMINI_3_PRO,
   MODEL_OPTION_RECORD.KIMI_K2_THINKING,
   MODEL_OPTION_RECORD.GPT_5_1,
 ];

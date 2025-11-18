@@ -1,4 +1,4 @@
-import { ideationOutputSchema } from '@aery/ai';
+import { ideationOutputSchema, type OpenRouterProviderOptions } from '@aery/ai';
 import { generateObject } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
@@ -65,6 +65,14 @@ export const ideateQuiz = zAction({
         schema: z.object({
           items: z.array(ideationOutputSchema),
         }),
+        providerOptions: {
+          openrouter: {
+            reasoning: {
+              effort: 'low',
+              enabled: true,
+            },
+          } satisfies OpenRouterProviderOptions,
+        },
       });
       // Place result on context for return
       return {

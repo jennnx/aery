@@ -1,3 +1,4 @@
+import type { OpenRouterProviderOptions } from '@aery/ai';
 import { generateObject } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
@@ -19,12 +20,20 @@ export const generateOnboardingMetadata = zInternalAction({
     const metadataPrompt = createOnboardingMetadataPrompt(args);
 
     const { object: metadata } = await generateObject({
-      model: ai.defaultModel(),
+      model: ai.model('GEMINI_3_PRO'),
       prompt: metadataPrompt,
       schema: z.object({
         title: z.string(),
         purpose: z.string(),
       }),
+      providerOptions: {
+        openrouter: {
+          reasoning: {
+            effort: 'low',
+            enabled: true,
+          },
+        } satisfies OpenRouterProviderOptions,
+      },
     });
 
     return metadata;

@@ -3,6 +3,7 @@
  * Extracted from actions.ts to improve single responsibility and testability.
  */
 
+import type { OpenRouterProviderOptions } from '@aery/ai';
 import type { QuestionDraft } from '@aery/types';
 import {
   LLMQuestionSchema,
@@ -175,9 +176,17 @@ export async function generateWelcomeScreen(params: {
   const prompt = buildWelcomeScreenPrompt(params);
 
   const { object } = await generateObject({
-    model: ai.defaultModel(),
+    model: ai.model('GEMINI_3_PRO'),
     prompt,
     schema: llmWelcomeSchema,
+    providerOptions: {
+      openrouter: {
+        reasoning: {
+          effort: 'low',
+          enabled: true,
+        },
+      } satisfies OpenRouterProviderOptions,
+    },
   });
 
   const parsed = llmWelcomeSchema.parse(object);
@@ -214,11 +223,19 @@ export async function generateOutputInstructions(params: {
   const prompt = buildOutputInstructionsPrompt(params);
 
   const { object } = await generateObject({
-    model: ai.defaultModel(),
+    model: ai.model('GEMINI_3_PRO'),
     prompt,
     schema: z.object({
       outputInstructions: z.string().max(RESULT_PROMPT_MAX_LENGTH),
     }),
+    providerOptions: {
+      openrouter: {
+        reasoning: {
+          effort: 'low',
+          enabled: true,
+        },
+      } satisfies OpenRouterProviderOptions,
+    },
   });
 
   return object.outputInstructions;

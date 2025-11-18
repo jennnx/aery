@@ -46,7 +46,7 @@ export const _internalGenerateChatSummary = zInternalAction({
             enabled: false,
             max_tokens: 0,
           },
-        } as OpenRouterProviderOptions,
+        } satisfies OpenRouterProviderOptions,
       },
     });
 
@@ -232,7 +232,7 @@ export const generateFieldEditSuggestion = zAction({
             enabled: false,
             max_tokens: 0,
           },
-        } as OpenRouterProviderOptions,
+        } satisfies OpenRouterProviderOptions,
       },
     });
     // Validate the result object matches our schema
@@ -354,7 +354,7 @@ const generatePageEditPlan_ = zAction({
         openrouter: {
           user: me.workosUserId,
           reasoning: { enabled: false, max_tokens: 0 },
-        } as OpenRouterProviderOptions,
+        } satisfies OpenRouterProviderOptions,
       },
     });
 
