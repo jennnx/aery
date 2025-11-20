@@ -5,6 +5,7 @@
       "source": "/_image/:storageId",
       "destination": "https://proper-platypus-177.convex.site/getImage?storageId=:storageId"
     },
+    { "source": "/q/:slug", "destination": "/api/og?slug=:slug" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
