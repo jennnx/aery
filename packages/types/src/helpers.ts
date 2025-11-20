@@ -61,6 +61,7 @@ export const createDefaultConfig = (): QuizDraftPayload['C'] => ({
   displayAeryLogo: true,
   assistantLogo: { type: 'sparkle' },
   businessLogo: { ...DEFAULT_BUSINESS_LOGO },
+  socialPreview: {},
   welcome: { enabled: true },
   leads: {
     scoring: { ...DEFAULT_LEAD_SCORING },

@@ -247,6 +247,18 @@ export const BusinessLogoReleaseSchema = BusinessLogoBaseSchema.superRefine((val
   // Allow imageStorageId to persist when disabled so users can toggle freely
 });
 
+// ----------------------------------------------------------------------------
+// Social sharing / Open Graph
+// ----------------------------------------------------------------------------
+
+const SocialPreviewOgImageSchema = z.object({
+  storageId: zid('_storage'),
+});
+
+export const SocialPreviewSchema = z.object({
+  ogImage: SocialPreviewOgImageSchema.optional(),
+});
+
 export const QuizThemeSchema = z.object({
   primaryColor: hex('primaryColor'),
   primaryForegroundColor: hex('primaryForegroundColor').optional(),
@@ -331,6 +343,7 @@ export const BaseConfigSchema = z.object({
   welcome: WelcomeScreenReleaseSchema,
   assistantLogo: AssistantLogoReleaseSchema,
   businessLogo: BusinessLogoReleaseSchema,
+  socialPreview: SocialPreviewSchema.optional(),
   showProgress: z.boolean(),
   displayAeryLogo: z.boolean(),
   theme: QuizThemeSchema,
@@ -346,6 +359,7 @@ export const DraftConfigSchema = BaseConfigSchema.partial().extend({
     enabled: false,
     placement: 'top-left',
   }),
+  socialPreview: SocialPreviewSchema.optional().default({}),
   welcome: WelcomeScreenDraftSchema.optional(),
   leads: z
     .object({
@@ -364,6 +378,7 @@ export type AssistantLogoType = AssistantLogo['type'];
 export type BusinessLogoDraft = z.infer<typeof BusinessLogoDraftSchema>;
 export type BusinessLogo = z.infer<typeof BusinessLogoReleaseSchema>;
 export type BusinessLogoPlacement = BusinessLogo['placement'];
+export type SocialPreviewConfig = z.infer<typeof SocialPreviewSchema>;
 export type WelcomeScreenConfig = z.infer<typeof WelcomeScreenReleaseSchema>;
 export type WelcomeScreenImage = z.infer<typeof WelcomeScreenImageSchema>;
 
@@ -618,6 +633,7 @@ export {
   DEFAULT_LEAD_SCORING,
   DEFAULT_QUIZ_THEME,
   DEFAULT_RESULTS_MODEL,
+  DEFAULT_SOCIAL_PREVIEW_IMAGE_PATH,
 } from './defaults';
 export {
   createDefaultConfig,

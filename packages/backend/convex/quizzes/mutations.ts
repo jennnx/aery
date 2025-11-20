@@ -473,6 +473,26 @@ export const deleteBusinessLogoImage = zMutation({
   },
 });
 
+// Delete custom social preview image blob from storage
+export const deleteSocialPreviewImage = zMutation({
+  args: {
+    quizId: zid('quizzes'),
+    storageId: zid('_storage'),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireAuth(ctx);
+    await ensureQuizOwnedBy(ctx, args.quizId, user.workosUserId);
+
+    try {
+      await ctx.storage.delete(args.storageId);
+    } catch {
+      // Best-effort cleanup; ignore missing files
+    }
+
+    return null;
+  },
+});
+
 // Delete (soft delete) a quiz by setting isDeleted to true and deactivating any active release
 export const deleteQuiz = zMutation({
   args: {

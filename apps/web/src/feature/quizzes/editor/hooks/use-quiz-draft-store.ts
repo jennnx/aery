@@ -18,6 +18,8 @@ import { createQuestionsSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-
 import type { ResultsSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-results';
 import { createResultsSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-results';
 import type { SliceGet, SliceSet } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
+import type { SocialPreviewSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-social-preview';
+import { createSocialPreviewSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-social-preview';
 import type { ThemeSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-theme';
 import { createThemeSlice } from '@/feature/quizzes/editor/hooks/quiz-draft-theme';
 import type { WelcomeSliceActions } from '@/feature/quizzes/editor/hooks/quiz-draft-welcome';
@@ -31,6 +33,7 @@ export type DraftStoreActions = CoreSliceActions &
   ThemeSliceActions &
   WelcomeSliceActions &
   BusinessLogoSliceActions &
+  SocialPreviewSliceActions &
   LeadsSliceActions & {
     // Enhanced actions that coordinate between slices
     removeQuestionWithCleanup: (questionId: string) => string | null;
@@ -76,6 +79,7 @@ export const useQuizDraftStore = create<DraftStore>()(
         ...createThemeSlice(S),
         ...createWelcomeSlice(S),
         ...createBusinessLogoSlice<DraftStore>(S),
+        ...createSocialPreviewSlice<DraftStore>(S),
         ...createLeadsSlice(S),
       };
       return {

@@ -68,6 +68,7 @@ export const getRuntimeReleaseBySlug = zQuery({
       welcomeImageStorageId: zid('_storage').optional(),
       welcomeImageExternalUrl: z.string().url().optional(),
       businessLogoStorageId: zid('_storage').optional(),
+      socialPreviewImageStorageId: zid('_storage').optional(),
       releaseId: zid('quizReleases'),
       payload: QuizReleasePayloadSchema,
     }),
@@ -97,6 +98,7 @@ export const getRuntimeReleaseBySlug = zQuery({
     let welcomeImageStorageId: Id<'_storage'> | undefined;
     let welcomeImageExternalUrl: string | undefined;
     let businessLogoStorageId: Id<'_storage'> | undefined;
+    let socialPreviewImageStorageId: Id<'_storage'> | undefined;
 
     // Get assistant logo storage ID if type is 'image'
     if (payload.C?.assistantLogo?.type === 'image') {
@@ -118,6 +120,10 @@ export const getRuntimeReleaseBySlug = zQuery({
       businessLogoStorageId = payload.C.businessLogo.imageStorageId;
     }
 
+    if (payload.C?.socialPreview?.ogImage?.storageId) {
+      socialPreviewImageStorageId = payload.C.socialPreview.ogImage.storageId;
+    }
+
     return {
       quizId: quiz._id,
       title: quiz.title,
@@ -128,6 +134,7 @@ export const getRuntimeReleaseBySlug = zQuery({
       welcomeImageStorageId,
       welcomeImageExternalUrl,
       businessLogoStorageId,
+      socialPreviewImageStorageId,
     };
   },
 });

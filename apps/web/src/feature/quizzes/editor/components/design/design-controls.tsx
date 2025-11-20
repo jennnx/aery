@@ -22,6 +22,7 @@ import { ColorPickerField } from '../ui/color-picker-field';
 import { DesignSelect } from '../ui/design-select';
 import { AssistantLogoControls } from './assistant-logo-controls';
 import { BusinessLogoControls } from './business-logo-controls';
+import { SocialPreviewControls } from './social-preview-controls';
 
 const FONT_OPTIONS = SUPPORTED_FONTS.map(f => ({
   key: f.key,
@@ -178,6 +179,15 @@ export default function DesignControls() {
               />
             </div>
           </Field>
+        </FieldGroup>
+      </CanvasSection>
+
+      <CanvasSection
+        title="Social sharing"
+        subtitle="Upload an Open Graph image for social previews."
+      >
+        <FieldGroup>
+          <SocialPreviewControls />
         </FieldGroup>
       </CanvasSection>
 
