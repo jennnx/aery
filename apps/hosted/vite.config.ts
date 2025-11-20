@@ -1,7 +1,8 @@
 import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type PluginOption } from 'vite';
+import { defineConfig, loadEnv, type PluginOption } from 'vite';
+import ogHandler, { getSlug as getOgSlug } from './api/og';
 
 // https://vite.dev/config/
 // Cast tailwindcss plugin to PluginOption to avoid TS type mismatches across Vite versions
@@ -54,17 +55,77 @@ const devImageProxy = (): PluginOption => ({
   },
 });
 
-export default defineConfig({
-  plugins: [tw, react(), devImageProxy()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@aery/ui': path.resolve(__dirname, '../../packages/ui/src'),
-      '@aery/types': path.resolve(__dirname, '../../packages/types/src'),
-      '@aery/backend': path.resolve(__dirname, '../../packages/backend/convex'),
+// Dev-only metadata injector to mirror Vercel rewrite for /q/:slug -> /api/og
+// so Open Graph previews can be tested locally.
+const devOgProxy = (): PluginOption => ({
+  name: 'dev-og-proxy',
+  configureServer(server) {
+    server.middlewares.use(async (req, res, next) => {
+      if (!req.url) return next();
+
+      const requestUrl = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
+      const isOgRequest =
+        requestUrl.pathname === '/api/og' || requestUrl.pathname.startsWith('/q/');
+      if (!isOgRequest) return next();
+
+      if (!requestUrl.searchParams.get('slug')) {
+        const slugFromPath = getOgSlug(requestUrl);
+        if (slugFromPath) requestUrl.searchParams.set('slug', slugFromPath);
+      }
+
+      const headers = new Headers();
+      for (const [key, value] of Object.entries(req.headers)) {
+        if (typeof value === 'string') headers.set(key, value);
+        else if (Array.isArray(value)) {
+          for (const v of value) headers.append(key, v);
+        }
+      }
+
+      try {
+        const response = await ogHandler(
+          new Request(requestUrl.toString(), {
+            method: req.method ?? 'GET',
+            headers,
+          })
+        );
+
+        res.statusCode = response.status;
+        for (const [key, value] of response.headers.entries()) {
+          res.setHeader(key, value);
+        }
+
+        const buffer = Buffer.from(await response.arrayBuffer());
+        res.end(buffer);
+        return;
+      } catch (error) {
+        console.error('OG proxy failed', error);
+        res.statusCode = 500;
+        res.end('OG proxy failed');
+        return;
+      }
+    });
+  },
+});
+
+export default defineConfig(({ mode }) => {
+  // LOAD ENV VARS: This ensures the Node process (and your middleware)
+  // can see VITE_CONVEX_URL from your .env file.
+  const env = loadEnv(mode, process.cwd(), '');
+  process.env.VITE_CONVEX_URL = env.VITE_CONVEX_URL;
+  process.env.CONVEX_URL = env.CONVEX_URL;
+
+  return {
+    plugins: [tw, react(), devImageProxy(), devOgProxy()],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
+        '@aery/ui': path.resolve(__dirname, '../../packages/ui/src'),
+        '@aery/types': path.resolve(__dirname, '../../packages/types/src'),
+        '@aery/backend': path.resolve(__dirname, '../../packages/backend/convex'),
+      },
     },
-  },
-  server: {
-    port: 5174,
-  },
+    server: {
+      port: 5174,
+    },
+  };
 });
