@@ -13,7 +13,7 @@ const DEFAULT_MODEL: SupportedModel = 'GROK_4_FAST';
 
 export class AIClient {
   static readonly Models = {
-    GROK_4_FAST: 'x-ai/grok-4-fast',
+    GROK_4_FAST: 'x-ai/grok-4.1-fast',
     GPT_5_1_CHAT: 'openai/gpt-5.1-chat',
     GPT_5_1: 'openai/gpt-5.1',
     GEMINI_2_5_FLASH: 'google/gemini-2.5-flash',

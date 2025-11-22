@@ -15,7 +15,7 @@ export type ResultsModelOption = {
 const MODEL_OPTION_RECORD: Record<ResultsModel, ResultsModelOption> = {
   GROK_4_FAST: {
     value: 'GROK_4_FAST',
-    label: 'Grok 4 Fast',
+    label: 'Grok 4.1 Fast',
     snippet: 'Fastest model great for most tasks',
     logoSrc: grokLogo,
   },

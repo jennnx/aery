@@ -1,0 +1,185 @@
+---
+// biome-ignore-all lint/correctness/noUnusedImports: All imports are used in the Astro template
+import { ArrowRight, CheckCircle2, Linkedin, Mail } from 'lucide-react';
+import { Footer } from '../components/landing/Footer';
+import { Navbar } from '../components/landing/Navbar';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Investors | Aery">
+  <Navbar client:load />
+
+  <main
+    class="min-h-screen pt-24 pb-32 relative overflow-hidden flex flex-col justify-center"
+  >
+    {/* Background subtle gradient */}
+    <div
+      class="absolute top-0 inset-x-0 h-[600px] bg-gradient-to-b from-purple-50/50 to-transparent -z-10"
+    >
+    </div>
+
+    {/* Grid Pattern */}
+    <div
+      class="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px] -z-20"
+    >
+    </div>
+
+    <div class="container mx-auto px-6 max-w-5xl">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        {/* Left Column: The Pitch */}
+        <div class="space-y-8 text-left">
+          <div class="space-y-8">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium border border-primary/20"
+            >
+              <span class="relative flex h-2 w-2">
+                <span
+                  class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"
+                ></span>
+                <span
+                  class="relative inline-flex rounded-full h-2 w-2 bg-primary"
+                ></span>
+              </span>
+              Investor Relations
+            </div>
+
+            <h1
+              class="text-5xl md:text-6xl font-bold tracking-tight text-slate-900 leading-[1.1]"
+            >
+              The future of lead gen is <span class="text-primary"
+                >hyper-personalized.</span
+              >
+            </h1>
+
+            <div class="space-y-6 text-lg text-slate-600 leading-relaxed">
+              <p>
+                Static forms and generic eBooks no longer convert like they used
+                to. Users expect an intelligent, personalized, one-of-one
+                experience.
+              </p>
+              <p>
+                We help marketers convert more leads and lower their customer
+                acquisition costs by replacing static inputs with conversational
+                intelligence.
+              </p>
+            </div>
+
+            <div
+              class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 bg-slate-50 px-3 py-1.5 rounded-md border border-slate-200"
+            >
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Raising Pre-Seed Round
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-4 pt-6">
+            <a
+              href="https://docsend.com/view/ejsmkju4cnzawtac"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center h-12 px-8 text-base font-semibold text-white bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 rounded-md transition-all hover:-translate-y-0.5 duration-300 w-full sm:w-auto gap-2"
+            >
+              View Pitch Deck <ArrowRight className="w-4 h-4 ml-1" />
+            </a>
+
+            <a
+              href="mailto:investors@tryaery.com"
+              class="inline-flex items-center justify-center h-12 px-8 text-base font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:text-primary shadow-sm rounded-md transition-colors w-full sm:w-auto gap-2"
+            >
+              <Mail className="w-4 h-4 mr-1" />
+              Email Us
+            </a>
+          </div>
+        </div>
+
+        {/* Right Column: The Founder/Trust */}
+        <div class="relative mt-8 lg:mt-0">
+          {/* Decorative blob behind */}
+          <div
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-tr from-purple-100/50 via-blue-50/30 to-transparent rounded-full blur-3xl -z-10"
+          >
+          </div>
+
+          <div
+            class="bg-white/80 backdrop-blur-sm border border-slate-200/60 rounded-2xl p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
+          >
+            <div class="flex items-start gap-4 mb-8">
+              <a
+                href="https://www.linkedin.com/in/jaylee96/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="p-3 bg-blue-50 rounded-xl hover:bg-blue-100 transition-colors"
+              >
+                <Linkedin className="w-6 h-6 text-[#0077b5]" />
+              </a>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">
+                  Built by Meta Alumni
+                </h3>
+                <p class="text-sm text-slate-500">
+                  Deep domain expertise in ad-tech & lead gen
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <p class="text-slate-700 leading-relaxed text-base">
+                I spent 3+ years as an engineer at <strong
+                  class="font-semibold text-slate-900">Meta</strong
+                > building the lead generation forms used by millions of advertisers
+                in Ads Manager.
+              </p>
+              <p class="text-slate-700 leading-relaxed text-base">
+                I saw firsthand the limitations of static data collection at
+                scale, and built Aery to solve the qualification problem that
+                forms can't fix.
+              </p>
+            </div>
+
+            <div
+              class="mt-10 pt-8 border-t border-slate-100 flex items-center justify-between"
+            >
+              <div class="flex items-center gap-4">
+                <img
+                  src="/jay.webp"
+                  alt="Jay Lee"
+                  class="w-12 h-12 rounded-full object-cover border border-slate-200 bg-slate-100"
+                />
+                <div>
+                  <div class="font-semibold text-slate-900 text-sm">
+                    Jay Lee
+                  </div>
+                  <div class="text-xs text-slate-500">
+                    Founder, ex-Meta Ads Team
+                  </div>
+                </div>
+              </div>
+              <div
+                class="text-xs font-medium text-primary bg-primary/5 px-3 py-1 rounded-full border border-primary/10"
+              >
+                Founder
+              </div>
+            </div>
+          </div>
+
+          {/* Floating Badge - Static now */}
+          <div
+            class="absolute -bottom-6 -right-6 bg-white border border-slate-100 shadow-lg rounded-lg p-5 flex items-center gap-3"
+          >
+            <div class="bg-green-100 p-1.5 rounded-full">
+              <CheckCircle2 className="w-4 h-4 text-green-600" />
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-900">
+                Active Round
+              </div>
+              <div class="text-[10px] text-slate-500">Open for discussion</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
