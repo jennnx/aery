@@ -1,5 +1,6 @@
 import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
+import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useMemo } from 'react';
 import { useHydrateDraft } from '@/feature/quizzes/editor/hooks/use-hydrate-draft';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
@@ -16,6 +17,28 @@ import {
   buildQuestionHistoryEntry,
   buildQuizHistory,
 } from '@/feature/quizzes/preview/lib/build-quiz-history';
+
+function PageTransition({
+  children,
+  className,
+  ...props
+}: {
+  children: React.ReactNode;
+  className?: string;
+} & React.ComponentProps<typeof motion.div>) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
+      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      exit={{ opacity: 0, y: -20, filter: 'blur(4px)' }}
+      transition={{ duration: 0.5, ease: [0.2, 1, 0.4, 1] }} // "Swift out" curve
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 export default function QuizPreviewPage() {
   const quizId = useQuizId();
@@ -143,50 +166,60 @@ export default function QuizPreviewPage() {
     <div className="flex h-[100dvh] min-h-[100dvh] flex-col bg-slate-100/80 pb-[env(safe-area-inset-bottom)]">
       <PreviewHeader quizId={quizId} quizTitle={quizMeta?.title} onReset={handleReset} />
       <main className="relative min-h-0 flex-1 overflow-hidden">
-        <div className="h-full w-full relative">
-          {welcome.enabled && phase === 'welcome' ? (
-            <WelcomeScreen
-              embedded={false}
-              config={welcome}
-              theme={theme}
-              businessLogoUrl={businessLogoImageUrl ?? undefined}
-              businessLogoPlacement={businessLogo?.placement}
-              imageUrl={resolvedWelcomeImageUrl ?? undefined}
-              onStart={start}
-              displayAeryLogo={displayAeryLogo}
-            />
-          ) : phase === 'complete' ? (
-            <ResultsScreen
-              theme={theme}
-              businessLogoUrl={businessLogoImageUrl ?? undefined}
-              businessLogoPlacement={businessLogo?.placement}
-              displayAeryLogo={displayAeryLogo}
-              code={resultCode ?? undefined}
-              isLoading={isGeneratingResult}
-              generationSeconds={
-                typeof resultGenerationMs === 'number' ? resultGenerationMs / 1000 : undefined
-              }
-            />
-          ) : question || showCompletionCta ? (
-            <QuizPreviewContent
-              theme={theme}
-              showProgress={showProgress}
-              displayAeryLogo={displayAeryLogo}
-              businessLogoImageUrl={businessLogoImageUrl}
-              businessLogoPlacement={businessLogo?.placement}
-              assistantLogoImageUrl={assistantLogoImageUrl}
-              assistantLogo={assistantLogo ?? { type: 'none' }}
-              questions={questions}
-              currentIndex={currentIndex}
-              rendererMessages={rendererMessages}
-              composer={composer}
-              showCompletionCta={showCompletionCta}
-              previewUsageStatus={previewUsageStatus}
-              onShowComplete={handleShowComplete}
-            />
-          ) : (
-            <EmptyState />
-          )}
+        <div className="relative h-full w-full">
+          <AnimatePresence mode="wait">
+            {welcome.enabled && phase === 'welcome' ? (
+              <PageTransition key="welcome" className="h-full w-full">
+                <WelcomeScreen
+                  embedded={false}
+                  config={welcome}
+                  theme={theme}
+                  businessLogoUrl={businessLogoImageUrl ?? undefined}
+                  businessLogoPlacement={businessLogo?.placement}
+                  imageUrl={resolvedWelcomeImageUrl ?? undefined}
+                  onStart={start}
+                  displayAeryLogo={displayAeryLogo}
+                />
+              </PageTransition>
+            ) : phase === 'complete' ? (
+              <PageTransition key="complete" className="h-full w-full">
+                <ResultsScreen
+                  theme={theme}
+                  businessLogoUrl={businessLogoImageUrl ?? undefined}
+                  businessLogoPlacement={businessLogo?.placement}
+                  displayAeryLogo={displayAeryLogo}
+                  code={resultCode ?? undefined}
+                  isLoading={isGeneratingResult}
+                  generationSeconds={
+                    typeof resultGenerationMs === 'number' ? resultGenerationMs / 1000 : undefined
+                  }
+                />
+              </PageTransition>
+            ) : question || showCompletionCta ? (
+              <PageTransition key="quiz" className="h-full w-full">
+                <QuizPreviewContent
+                  theme={theme}
+                  showProgress={showProgress}
+                  displayAeryLogo={displayAeryLogo}
+                  businessLogoImageUrl={businessLogoImageUrl}
+                  businessLogoPlacement={businessLogo?.placement}
+                  assistantLogoImageUrl={assistantLogoImageUrl}
+                  assistantLogo={assistantLogo ?? { type: 'none' }}
+                  questions={questions}
+                  currentIndex={currentIndex}
+                  rendererMessages={rendererMessages}
+                  composer={composer}
+                  showCompletionCta={showCompletionCta}
+                  previewUsageStatus={previewUsageStatus}
+                  onShowComplete={handleShowComplete}
+                />
+              </PageTransition>
+            ) : (
+              <PageTransition key="empty" className="h-full w-full">
+                <EmptyState />
+              </PageTransition>
+            )}
+          </AnimatePresence>
         </div>
         {phase === 'complete' && hasRecordedSubmission && submissionData ? (
           <SubmissionPreviewDialog

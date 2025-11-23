@@ -1,9 +1,9 @@
 import { api } from '@aery/backend/_generated/api';
 import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
-import { ChatThinking } from '@aery/ui/components/chat-thinking';
 import { storageIdToImageUrl } from '@aery/ui/lib/image-processing';
 import { useAction, useMutation, useQuery } from 'convex/react';
+import { AnimatePresence, motion } from 'motion/react';
 import * as React from 'react';
 import { useParams } from 'react-router';
 import { RuntimeQuizContent } from '@/components/runtime-quiz-content';
@@ -17,14 +17,37 @@ import { useQuizRuntimeStore } from '@/state/use-quiz-runtime';
 
 // Helpers
 
+function PageTransition({
+  children,
+  className,
+  ...props
+}: {
+  children: React.ReactNode;
+  className?: string;
+} & React.ComponentProps<typeof motion.div>) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
+      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      exit={{ opacity: 0, y: -20, filter: 'blur(4px)' }}
+      transition={{ duration: 0.5, ease: [0.2, 1, 0.4, 1] }} // "Swift out" curve
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 function LoadingSurface() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-slate-100">
-      <div className="rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-lg backdrop-blur">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <ChatThinking />
-          <p className="text-sm font-medium text-slate-600">Loading quiz…</p>
+    <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#fafafa]">
+      <div className="flex flex-col items-center gap-4">
+        <div className="relative h-12 w-12">
+          <div className="absolute inset-0 rounded-full border-2 border-slate-200" />
+          <div className="absolute inset-0 animate-spin rounded-full border-2 border-slate-800 border-t-transparent" />
         </div>
+        <p className="text-sm font-medium text-slate-400 animate-pulse">Preparing experience...</p>
       </div>
     </div>
   );
@@ -32,10 +55,30 @@ function LoadingSurface() {
 
 function NotPublishedSurface() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-slate-100">
-      <div className="space-y-3 rounded-3xl border border-slate-200 bg-white/90 p-8 text-center shadow-lg backdrop-blur">
-        <h1 className="text-lg font-semibold text-slate-800">Not published</h1>
-        <p className="text-sm text-slate-500">This quiz is not available right now.</p>
+    <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#fafafa] p-4">
+      <div className="max-w-sm text-center space-y-4">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+          <svg
+            className="h-6 w-6 text-slate-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 15v2m0 0v2m0-2h2m-2 0H10m4.34-7a4.97 4.97 0 010 5.83 4.97 4.97 0 01-5.83 0 4.97 4.97 0 010-5.83z"
+            />
+          </svg>
+        </div>
+        <div className="space-y-1">
+          <h1 className="text-lg font-semibold text-slate-900">Not available</h1>
+          <p className="text-sm text-slate-500 leading-relaxed">
+            This quiz is currently not published or has been removed.
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -76,8 +119,6 @@ export default function RuntimeQuiz() {
   const initializedFor = React.useRef<string | null>(null);
   const ensuredSessionFor = React.useRef<string | null>(null);
   const hasNotifiedReady = React.useRef(false);
-
-  // No height messaging in fill-mode embed; parent controls iframe height.
 
   React.useEffect(() => {
     if (releaseId && payload && initializedFor.current !== releaseId) {
@@ -221,112 +262,110 @@ export default function RuntimeQuiz() {
     data.welcomeImageExternalUrl ?? storageIdToImageUrl(data.welcomeImageStorageId ?? null);
   const businessLogoUrl = storageIdToImageUrl(data.businessLogoStorageId ?? null);
 
-  if (phase === 'inProgress' && payload) {
-    // Calculate completion state
-    const allQuestionsAnswered = answers.every(answer => answer !== undefined);
-    const hasCompletedAllQuestions = currentIndex >= payload.Q.length;
-    const showCompletionCta = hasCompletedAllQuestions && allQuestionsAnswered;
+  const containerClass = isEmbedded
+    ? 'w-full h-full min-h-0 overflow-hidden'
+    : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]';
 
-    const composer =
-      !showCompletionCta && handlers.question && handlers.model
-        ? {
-            model: handlers.model,
-            inputValue: handlers.inputValue,
-            onInputChange: handlers.setInputValue,
-            onPick: handlers.onPick,
-            onToggle: handlers.onToggle,
-            onSubmit: handlers.onSubmit,
-            onSkip: handlers.onSkip,
-          }
-        : undefined;
+  return (
+    <AnimatePresence mode="wait">
+      {phase === 'welcome' && payload ? (
+        <PageTransition key="welcome" className={containerClass}>
+          {(() => {
+            const welcomeConfig = payload.C.welcome;
+            if (!welcomeConfig.enabled) {
+              // Immediate start if welcome is disabled
+              // We use a small effect to trigger start to avoid render-loop if possible,
+              // but calling function in render is bad. However, if disabled, we shouldn't even be in 'welcome' phase ideally.
+              // The store defaults to 'welcome'.
+              // We can just render null and effect the start.
+              setTimeout(() => {
+                if (useQuizRuntimeStore.getState().phase === 'welcome') {
+                  start();
+                }
+              }, 0);
+              return null;
+            }
+            return (
+              <WelcomeScreen
+                embedded={isEmbedded}
+                config={welcomeConfig}
+                theme={payload.C.theme}
+                businessLogoUrl={businessLogoUrl ?? undefined}
+                businessLogoPlacement={payload.C.businessLogo?.placement}
+                imageUrl={welcomeImageUrl ?? undefined}
+                onStart={() => {
+                  start();
+                  if (!releaseId) return;
+                  useQuizRuntimeStore.getState().markStartIfNeeded({
+                    releaseId,
+                    delivery: window.self === window.top ? 'hosted' : 'embed',
+                    createSession,
+                    startSession,
+                  });
+                }}
+                displayAeryLogo={payload.C.displayAeryLogo !== false}
+              />
+            );
+          })()}
+        </PageTransition>
+      ) : phase === 'inProgress' && payload ? (
+        <PageTransition key="quiz" className={containerClass}>
+          {(() => {
+            const allQuestionsAnswered = answers.every(answer => answer !== undefined);
+            const hasCompletedAllQuestions = currentIndex >= payload.Q.length;
+            const showCompletionCta = hasCompletedAllQuestions && allQuestionsAnswered;
 
-    return (
-      <div
-        className={
-          isEmbedded
-            ? 'w-full h-full min-h-0 overflow-hidden'
-            : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
-        }
-      >
-        <RuntimeQuizContent
-          theme={payload.C.theme}
-          showProgress={payload.C.showProgress !== false}
-          displayAeryLogo={payload.C.displayAeryLogo !== false}
-          businessLogoImageUrl={businessLogoUrl ?? null}
-          businessLogoPlacement={payload.C.businessLogo?.placement}
-          assistantLogoImageUrl={assistantLogoUrl ?? null}
-          assistantLogo={payload.C.assistantLogo}
-          questions={payload.Q}
-          currentIndex={currentIndex}
-          rendererMessages={rendererMessages}
-          disableMobileSpacer={isEmbedded}
-          composer={composer}
-          showCompletionCta={showCompletionCta}
-          onShowComplete={showResult}
-          embedded={isEmbedded}
-        />
-      </div>
-    );
-  }
+            const composer =
+              !showCompletionCta && handlers.question && handlers.model
+                ? {
+                    model: handlers.model,
+                    inputValue: handlers.inputValue,
+                    onInputChange: handlers.setInputValue,
+                    onPick: handlers.onPick,
+                    onToggle: handlers.onToggle,
+                    onSubmit: handlers.onSubmit,
+                    onSkip: handlers.onSkip,
+                  }
+                : undefined;
 
-  if (phase === 'result' && payload) {
-    return (
-      <div
-        className={
-          isEmbedded
-            ? 'w-full h-full min-h-0 overflow-hidden'
-            : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
-        }
-      >
-        <ResultsScreen
-          theme={payload.C.theme}
-          businessLogoUrl={businessLogoUrl ?? undefined}
-          businessLogoPlacement={payload.C.businessLogo?.placement}
-          displayAeryLogo={payload.C.displayAeryLogo !== false}
-          code={resultCode ?? undefined}
-          isLoading={isGeneratingResult}
-          embedded={isEmbedded}
-        />
-      </div>
-    );
-  }
-
-  if (phase === 'welcome' && payload) {
-    const welcomeConfig = payload.C.welcome;
-    if (!welcomeConfig.enabled) {
-      start();
-      return null;
-    }
-    return (
-      <div
-        className={
-          isEmbedded
-            ? 'w-full h-full min-h-0 overflow-hidden'
-            : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]'
-        }
-      >
-        <WelcomeScreen
-          embedded={isEmbedded}
-          config={welcomeConfig}
-          theme={payload.C.theme}
-          businessLogoUrl={businessLogoUrl ?? undefined}
-          businessLogoPlacement={payload.C.businessLogo?.placement}
-          imageUrl={welcomeImageUrl ?? undefined}
-          onStart={() => {
-            start();
-            if (!releaseId) return;
-            useQuizRuntimeStore.getState().markStartIfNeeded({
-              releaseId,
-              delivery: window.self === window.top ? 'hosted' : 'embed',
-              createSession,
-              startSession,
-            });
-          }}
-          displayAeryLogo={payload.C.displayAeryLogo !== false}
-        />
-      </div>
-    );
-  }
-
-  return <LoadingSurface />;
+            return (
+              <RuntimeQuizContent
+                theme={payload.C.theme}
+                showProgress={payload.C.showProgress !== false}
+                displayAeryLogo={payload.C.displayAeryLogo !== false}
+                businessLogoImageUrl={businessLogoUrl ?? null}
+                businessLogoPlacement={payload.C.businessLogo?.placement}
+                assistantLogoImageUrl={assistantLogoUrl ?? null}
+                assistantLogo={payload.C.assistantLogo}
+                questions={payload.Q}
+                currentIndex={currentIndex}
+                rendererMessages={rendererMessages}
+                disableMobileSpacer={isEmbedded}
+                composer={composer}
+                showCompletionCta={showCompletionCta}
+                onShowComplete={showResult}
+                embedded={isEmbedded}
+              />
+            );
+          })()}
+        </PageTransition>
+      ) : phase === 'result' && payload ? (
+        <PageTransition key="result" className={containerClass}>
+          <ResultsScreen
+            theme={payload.C.theme}
+            businessLogoUrl={businessLogoUrl ?? undefined}
+            businessLogoPlacement={payload.C.businessLogo?.placement}
+            displayAeryLogo={payload.C.displayAeryLogo !== false}
+            code={resultCode ?? undefined}
+            isLoading={isGeneratingResult}
+            embedded={isEmbedded}
+          />
+        </PageTransition>
+      ) : (
+        <motion.div key="loading" exit={{ opacity: 0 }}>
+          <LoadingSurface />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 }

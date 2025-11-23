@@ -1,6 +1,7 @@
 import type { QuizTheme } from '@aery/types';
 import { MDXContent } from '@aery/ui/components/blocks/mdx-content';
 import { QuizLoading } from '@aery/ui/components/quiz-loading';
+import { motion } from 'motion/react';
 import { BusinessLogoHeader } from './business-logo-header';
 import { QuizThemeProvider } from './quiz-theme-provider';
 
@@ -30,8 +31,32 @@ export function ResultsScreen({
       ? Math.max(generationSeconds, 0).toFixed(1).replace(/\.0$/, '')
       : null;
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.2,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: 'spring' as const,
+        stiffness: 50,
+        damping: 20,
+      },
+    },
+  };
+
   return (
-    <QuizThemeProvider theme={theme} className="w-full h-full">
+    <QuizThemeProvider theme={theme} className="h-full w-full">
       <div
         className={
           embedded
@@ -48,28 +73,38 @@ export function ResultsScreen({
           </div>
         )}
         <div
-          className={`flex flex-1 flex-col items-center px-6 py-10 sm:px-8 sm:py-12 ${embedded ? 'overflow-y-auto min-h-0' : ''}`}
+          className={`flex flex-1 flex-col items-center px-6 py-10 sm:px-8 sm:py-12 ${embedded ? 'min-h-0 overflow-y-auto' : ''}`}
         >
           {isLoading ? (
-            <div className="flex flex-col items-center gap-8 py-20">
-              <QuizLoading context="generating" className="flex flex-col items-center gap-8" />
-              <div className="flex flex-col items-center gap-2 mt-4">
-                <p className="text-foreground/60 text-xs">Most results generate in 60 seconds</p>
+            <div className="flex flex-1 flex-col items-center justify-center min-h-[40vh]">
+              <QuizLoading context="generating" />
+              <div className="mt-8 flex flex-col items-center gap-2 opacity-60">
+                <p className="text-xs text-foreground">Most results generate in 60 seconds</p>
               </div>
             </div>
           ) : resultCode ? (
-            <div className="w-full max-w-xl lg:max-w-2xl xl:max-w-3xl prose pt-4 sm:pt-8 pb-8">
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              className="prose w-full max-w-3xl pb-8 pt-4 sm:pt-8"
+            >
               {formattedGenerationSeconds ? (
-                <p className="text-foreground/60 text-xs uppercase tracking-wide pb-2">
-                  [Preview] Generated in {formattedGenerationSeconds}s
-                </p>
+                <motion.p
+                  variants={itemVariants}
+                  className="pb-4 text-xs font-medium tracking-wider text-foreground/40 uppercase"
+                >
+                  Generated in {formattedGenerationSeconds}s
+                </motion.p>
               ) : null}
-              <MDXContent code={resultCode} />
-            </div>
+              <motion.div variants={itemVariants}>
+                <MDXContent code={resultCode} />
+              </motion.div>
+            </motion.div>
           ) : (
             <div className="mx-auto max-w-xl space-y-4 py-20 text-center">
-              <h1 className="text-foreground text-3xl font-semibold sm:text-4xl">Your Results</h1>
-              <p className="text-foreground/70 text-base leading-relaxed">
+              <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">Your Results</h1>
+              <p className="text-base leading-relaxed text-foreground/70">
                 Your personalized results will appear here.
               </p>
             </div>
@@ -82,7 +117,7 @@ export function ResultsScreen({
               href="https://tryaery.com"
               target="_blank"
               rel="noreferrer"
-              className="text-foreground/60 hover:text-foreground/80 inline-flex items-center gap-2 text-xs transition-colors"
+              className="inline-flex items-center gap-2 text-xs text-foreground/40 transition-colors hover:text-foreground/60"
             >
               <span>Made with Aery</span>
             </a>
