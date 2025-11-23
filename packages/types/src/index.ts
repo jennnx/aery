@@ -294,6 +294,7 @@ export const WelcomeScreenBaseSchema = z.object({
   subtitle: z.string().max(400).optional(),
   ctaLabel: z.string().max(80),
   image: WelcomeScreenImageSchema.nullable().optional(),
+  layout: z.enum(['simple', 'split-image', 'split-color']).optional().default('simple'),
 });
 
 export const WelcomeScreenDraftSchema = WelcomeScreenBaseSchema.partial();

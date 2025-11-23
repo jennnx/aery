@@ -132,11 +132,12 @@ Quiz:
 <output_contract>
 Return ONLY a JSON object (no markdown, no comments) with the shape:
 {
-  "welcome": { "title": string, "subtitle"?: string, "ctaLabel": string },
+  "welcome": { "title": string, "subtitle"?: string, "ctaLabel": string, "layout"?: "simple" | "split-image" },
   "imageSearchTerm": string
 }
 - The welcome copy must stay within the provided field limits.
 - The imageSearchTerm must be a short description of the image we should display front-and-center along with the title, subtitle, and CTA. Use a natural language search term that is relevant to the quiz's purpose and audience.
+- "layout" determines the layout style. Use "split-image" if an image would strongly enhance the welcome screen, otherwise use "simple".
 - Do NOT mention images within the welcome copy itself.
 </output_contract>
 

@@ -3,142 +3,145 @@
 import { Footer } from '../components/landing/Footer';
 import { Navbar } from '../components/landing/Navbar';
 import Layout from '../layouts/Layout.astro';
+import PostHogLayout from '../layouts/PostHogLayout.astro';
 ---
 
-<Layout title="Terms of Service - Aery">
-  <Navbar client:load />
-  <main class="pt-32 pb-24">
-    <div class="container mx-auto px-6 max-w-4xl">
-      <h1 class="text-4xl font-bold text-slate-900 mb-8">Terms of Service</h1>
-      <p class="text-slate-500 mb-12">Effective Date: October 30, 2025</p>
+<PostHogLayout>
+  <Layout title="Terms of Service - Aery">
+    <Navbar client:load />
+    <main class="pt-32 pb-24">
+      <div class="container mx-auto px-6 max-w-4xl">
+        <h1 class="text-4xl font-bold text-slate-900 mb-8">Terms of Service</h1>
+        <p class="text-slate-500 mb-12">Effective Date: October 30, 2025</p>
 
-      <div class="prose prose-slate max-w-none">
-        <h2>1. Introduction</h2>
-        <p>
-          Welcome to Aery CO ("Aery," "we," "us," or "our"). These Terms of Service ("Terms") govern your access to and use of our website tryaery.com (the "Site"), our AI-powered SaaS platform for creating and sharing lead magnets (such as ebooks, quizzes, or other marketing tools), and any related services (collectively, the "Services"). By accessing or using the Services, you agree to be bound by these Terms. If you are using the Services on behalf of a company or other entity, you represent that you have the authority to bind that entity to these Terms.
-        </p>
-        <p>
-          If you do not agree with these Terms, you may not use the Services. We may update these Terms from time to time; continued use after changes constitutes acceptance. We'll notify you of material changes via email or a notice on the Site.
-        </p>
+        <div class="prose prose-slate max-w-none">
+          <h2>1. Introduction</h2>
+          <p>
+            Welcome to Aery CO ("Aery," "we," "us," or "our"). These Terms of Service ("Terms") govern your access to and use of our website tryaery.com (the "Site"), our AI-powered SaaS platform for creating and sharing lead magnets (such as ebooks, quizzes, or other marketing tools), and any related services (collectively, the "Services"). By accessing or using the Services, you agree to be bound by these Terms. If you are using the Services on behalf of a company or other entity, you represent that you have the authority to bind that entity to these Terms.
+          </p>
+          <p>
+            If you do not agree with these Terms, you may not use the Services. We may update these Terms from time to time; continued use after changes constitutes acceptance. We'll notify you of material changes via email or a notice on the Site.
+          </p>
 
-        <h2>2. Eligibility</h2>
-        <p>
-          You must be at least 18 years old or the age of majority in your jurisdiction to use the Services. By using the Services, you represent that you meet this requirement and are not barred from using the Services under applicable law.
-        </p>
+          <h2>2. Eligibility</h2>
+          <p>
+            You must be at least 18 years old or the age of majority in your jurisdiction to use the Services. By using the Services, you represent that you meet this requirement and are not barred from using the Services under applicable law.
+          </p>
 
-        <h2>3. Description of Services</h2>
-        <p>
-          Aery provides an AI-driven platform that enables marketers to create, customize, and share lead magnets with their audiences. This includes tools for generating content like ebooks, quizzes, and forms, as well as features for tracking engagement and collecting leads. We may offer free trials, freemium access, or paid subscription plans. Access to certain features may require an account and payment.
-        </p>
-        <p>
-          The Services are provided "as is" and "as available." We reserve the right to modify, suspend, or discontinue any part of the Services at any time, with or without notice.
-        </p>
+          <h2>3. Description of Services</h2>
+          <p>
+            Aery provides an AI-driven platform that enables marketers to create, customize, and share lead magnets with their audiences. This includes tools for generating content like ebooks, quizzes, and forms, as well as features for tracking engagement and collecting leads. We may offer free trials, freemium access, or paid subscription plans. Access to certain features may require an account and payment.
+          </p>
+          <p>
+            The Services are provided "as is" and "as available." We reserve the right to modify, suspend, or discontinue any part of the Services at any time, with or without notice.
+          </p>
 
-        <h2>4. User Accounts</h2>
-        <p>To access the full Services, you must create an account. You agree to:</p>
-        <ul>
-          <li>Provide accurate, current, and complete information during registration.</li>
-          <li>Maintain the security of your account credentials and notify us immediately of any unauthorized use.</li>
-          <li>Be responsible for all activities under your account.</li>
-        </ul>
-        <p>We may suspend or terminate your account for violations of these Terms or for security reasons.</p>
+          <h2>4. User Accounts</h2>
+          <p>To access the full Services, you must create an account. You agree to:</p>
+          <ul>
+            <li>Provide accurate, current, and complete information during registration.</li>
+            <li>Maintain the security of your account credentials and notify us immediately of any unauthorized use.</li>
+            <li>Be responsible for all activities under your account.</li>
+          </ul>
+          <p>We may suspend or terminate your account for violations of these Terms or for security reasons.</p>
 
-        <h2>5. Payment Terms</h2>
-        <p>
-          Certain features of the Services are available only through paid subscriptions. By subscribing, you agree to pay all fees in accordance with our pricing page (available at tryaery.com/pricing or similar). Fees are non-refundable except as required by law.
-        </p>
-        <ul>
-          <li><strong>Billing:</strong> We use third-party processors like Stripe for payments. You authorize recurring charges for your subscription term.</li>
-          <li><strong>Taxes:</strong> You are responsible for any applicable taxes.</li>
-          <li><strong>Changes:</strong> We may adjust pricing with 30 days' notice. Unused prepaid periods are not prorated for downgrades.</li>
-        </ul>
-        <p>If your payment fails, we may suspend your access until resolved.</p>
+          <h2>5. Payment Terms</h2>
+          <p>
+            Certain features of the Services are available only through paid subscriptions. By subscribing, you agree to pay all fees in accordance with our pricing page (available at tryaery.com/pricing or similar). Fees are non-refundable except as required by law.
+          </p>
+          <ul>
+            <li><strong>Billing:</strong> We use third-party processors like Stripe for payments. You authorize recurring charges for your subscription term.</li>
+            <li><strong>Taxes:</strong> You are responsible for any applicable taxes.</li>
+            <li><strong>Changes:</strong> We may adjust pricing with 30 days' notice. Unused prepaid periods are not prorated for downgrades.</li>
+          </ul>
+          <p>If your payment fails, we may suspend your access until resolved.</p>
 
-        <h2>6. Intellectual Property</h2>
-        <h3>Our Rights</h3>
-        <p>
-          The Services, including all software, designs, text, graphics, and AI models (collectively, "Aery IP"), are owned by us or our licensors and protected by copyright, trademark, and other laws. You receive no ownership interest; your use is licensed solely for personal or internal business purposes as permitted under these Terms.
-        </p>
-        <h3>Your Content</h3>
-        <p>
-          You retain ownership of any content you upload, create, or submit to the Services ("User Content"), such as lead magnet designs, audience data, or custom inputs. By submitting User Content, you grant us a worldwide, non-exclusive, royalty-free license to host, display, and process it to provide the Services (e.g., using AI to generate outputs).
-        </p>
-        <p>
-          You represent that your User Content does not infringe third-party rights and complies with these Terms. We are not responsible for your User Content, including any leads collected from shared lead magnets—ensure you have proper consents.
-        </p>
-        <h3>Generated Content</h3>
-        <p>
-          Any output generated by our AI tools (e.g., customized ebooks) is considered User Content for ownership purposes, but we retain rights to use anonymized data from it to improve the Services.
-        </p>
+          <h2>6. Intellectual Property</h2>
+          <h3>Our Rights</h3>
+          <p>
+            The Services, including all software, designs, text, graphics, and AI models (collectively, "Aery IP"), are owned by us or our licensors and protected by copyright, trademark, and other laws. You receive no ownership interest; your use is licensed solely for personal or internal business purposes as permitted under these Terms.
+          </p>
+          <h3>Your Content</h3>
+          <p>
+            You retain ownership of any content you upload, create, or submit to the Services ("User Content"), such as lead magnet designs, audience data, or custom inputs. By submitting User Content, you grant us a worldwide, non-exclusive, royalty-free license to host, display, and process it to provide the Services (e.g., using AI to generate outputs).
+          </p>
+          <p>
+            You represent that your User Content does not infringe third-party rights and complies with these Terms. We are not responsible for your User Content, including any leads collected from shared lead magnets—ensure you have proper consents.
+          </p>
+          <h3>Generated Content</h3>
+          <p>
+            Any output generated by our AI tools (e.g., customized ebooks) is considered User Content for ownership purposes, but we retain rights to use anonymized data from it to improve the Services.
+          </p>
 
-        <h2>7. Prohibited Activities</h2>
-        <p>You agree not to:</p>
-        <ul>
-          <li>Use the Services for illegal purposes or in violation of any law.</li>
-          <li>Reverse engineer, decompile, or attempt to access source code.</li>
-          <li>Upload viruses, malware, or harmful code.</li>
-          <li>Harass, spam, or impersonate others.</li>
-          <li>Collect or share personal data without consent (beyond what's enabled by our tools).</li>
-          <li>Use the Services to create content that is defamatory, obscene, or promotes violence.</li>
-          <li>Exceed usage limits or scrape data without permission.</li>
-        </ul>
-        <p>We may monitor usage for compliance and take action, including terminating accounts, if violations occur.</p>
+          <h2>7. Prohibited Activities</h2>
+          <p>You agree not to:</p>
+          <ul>
+            <li>Use the Services for illegal purposes or in violation of any law.</li>
+            <li>Reverse engineer, decompile, or attempt to access source code.</li>
+            <li>Upload viruses, malware, or harmful code.</li>
+            <li>Harass, spam, or impersonate others.</li>
+            <li>Collect or share personal data without consent (beyond what's enabled by our tools).</li>
+            <li>Use the Services to create content that is defamatory, obscene, or promotes violence.</li>
+            <li>Exceed usage limits or scrape data without permission.</li>
+          </ul>
+          <p>We may monitor usage for compliance and take action, including terminating accounts, if violations occur.</p>
 
-        <h2>8. Third-Party Services</h2>
-        <p>
-          The Services may integrate with or link to third-party sites or services (e.g., Stripe for payments, Posthog for insights). We are not responsible for their content, privacy practices, or availability. Your use of them is at your own risk and subject to their terms.
-        </p>
+          <h2>8. Third-Party Services</h2>
+          <p>
+            The Services may integrate with or link to third-party sites or services (e.g., Stripe for payments, Posthog for insights). We are not responsible for their content, privacy practices, or availability. Your use of them is at your own risk and subject to their terms.
+          </p>
 
-        <h2>9. Termination</h2>
-        <p>
-          You may stop using the Services at any time. We may terminate or suspend your access for any reason, including non-payment or violations, with notice where practicable.
-        </p>
-        <p>Upon termination:</p>
-        <ul>
-          <li>Your right to use the Services ends.</li>
-          <li>We may delete your User Content after 30 days (unless required to retain for legal reasons).</li>
-          <li>Sections that by nature survive (e.g., IP rights, limitations of liability) continue.</li>
-        </ul>
+          <h2>9. Termination</h2>
+          <p>
+            You may stop using the Services at any time. We may terminate or suspend your access for any reason, including non-payment or violations, with notice where practicable.
+          </p>
+          <p>Upon termination:</p>
+          <ul>
+            <li>Your right to use the Services ends.</li>
+            <li>We may delete your User Content after 30 days (unless required to retain for legal reasons).</li>
+            <li>Sections that by nature survive (e.g., IP rights, limitations of liability) continue.</li>
+          </ul>
 
-        <h2>10. Disclaimers and Limitation of Liability</h2>
-        <h3>Disclaimers</h3>
-        <p>
-          THE SERVICES ARE PROVIDED "AS IS" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. WE DO NOT GUARANTEE THAT THE SERVICES WILL BE UNINTERRUPTED, ERROR-FREE, OR SECURE. AI-GENERATED CONTENT MAY CONTAIN INACCURACIES; YOU ARE RESPONSIBLE FOR REVIEWING AND VERIFYING IT.
-        </p>
-        <h3>Limitation of Liability</h3>
-        <p>
-          TO THE FULLEST EXTENT PERMITTED BY LAW, AERY SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING LOST PROFITS, DATA LOSS, OR BUSINESS INTERRUPTION, EVEN IF ADVISED OF THE POSSIBILITY. OUR TOTAL LIABILITY SHALL NOT EXCEED THE AMOUNT YOU PAID US IN THE 12 MONTHS PRECEDING THE CLAIM.
-        </p>
+          <h2>10. Disclaimers and Limitation of Liability</h2>
+          <h3>Disclaimers</h3>
+          <p>
+            THE SERVICES ARE PROVIDED "AS IS" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. WE DO NOT GUARANTEE THAT THE SERVICES WILL BE UNINTERRUPTED, ERROR-FREE, OR SECURE. AI-GENERATED CONTENT MAY CONTAIN INACCURACIES; YOU ARE RESPONSIBLE FOR REVIEWING AND VERIFYING IT.
+          </p>
+          <h3>Limitation of Liability</h3>
+          <p>
+            TO THE FULLEST EXTENT PERMITTED BY LAW, AERY SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING LOST PROFITS, DATA LOSS, OR BUSINESS INTERRUPTION, EVEN IF ADVISED OF THE POSSIBILITY. OUR TOTAL LIABILITY SHALL NOT EXCEED THE AMOUNT YOU PAID US IN THE 12 MONTHS PRECEDING THE CLAIM.
+          </p>
 
-        <h2>11. Indemnification</h2>
-        <p>
-          You agree to indemnify and hold harmless Aery, its affiliates, and their officers, directors, employees, from any claims, losses, or damages arising from your use of the Services, violation of these Terms, or infringement of third-party rights by your User Content.
-        </p>
+          <h2>11. Indemnification</h2>
+          <p>
+            You agree to indemnify and hold harmless Aery, its affiliates, and their officers, directors, employees, from any claims, losses, or damages arising from your use of the Services, violation of these Terms, or infringement of third-party rights by your User Content.
+          </p>
 
-        <h2>12. Governing Law and Dispute Resolution</h2>
-        <p>
-          These Terms are governed by the laws of the State of California, USA, without regard to conflict of laws principles. Any disputes shall be resolved exclusively in the state or federal courts located in San Francisco County, California. You waive any objections to venue or jurisdiction.
-        </p>
-        <p>We encourage informal resolution first—contact us at <a href="mailto:hello@tryaery.com">hello@tryaery.com</a> before escalating.</p>
+          <h2>12. Governing Law and Dispute Resolution</h2>
+          <p>
+            These Terms are governed by the laws of the State of California, USA, without regard to conflict of laws principles. Any disputes shall be resolved exclusively in the state or federal courts located in San Francisco County, California. You waive any objections to venue or jurisdiction.
+          </p>
+          <p>We encourage informal resolution first—contact us at <a href="mailto:hello@tryaery.com">hello@tryaery.com</a> before escalating.</p>
 
-        <h2>13. Miscellaneous</h2>
-        <ul>
-          <li><strong>Entire Agreement:</strong> These Terms, along with our Privacy Policy, constitute the full agreement.</li>
-          <li><strong>Severability:</strong> If any provision is invalid, the rest remain enforceable.</li>
-          <li><strong>No Waiver:</strong> Our failure to enforce a right does not waive it.</li>
-          <li><strong>Assignment:</strong> We may assign these Terms; you may not without our consent.</li>
-          <li><strong>Force Majeure:</strong> We are not liable for delays due to events beyond our control.</li>
-        </ul>
+          <h2>13. Miscellaneous</h2>
+          <ul>
+            <li><strong>Entire Agreement:</strong> These Terms, along with our Privacy Policy, constitute the full agreement.</li>
+            <li><strong>Severability:</strong> If any provision is invalid, the rest remain enforceable.</li>
+            <li><strong>No Waiver:</strong> Our failure to enforce a right does not waive it.</li>
+            <li><strong>Assignment:</strong> We may assign these Terms; you may not without our consent.</li>
+            <li><strong>Force Majeure:</strong> We are not liable for delays due to events beyond our control.</li>
+          </ul>
 
-        <h2>Contact Us</h2>
-        <p>For questions, concerns, or rights requests, reach out to:</p>
-        <p>
-          <strong>Email:</strong> <a href="mailto:hello@tryaery.com">hello@tryaery.com</a><br />
-          <strong>Address:</strong> 2261 Market Street, STE 86656, San Francisco CA 94114, United States
-        </p>
-        <p>Thank you for trusting us with your data. We're here to help marketers like you succeed while respecting your privacy.</p>
+          <h2>Contact Us</h2>
+          <p>For questions, concerns, or rights requests, reach out to:</p>
+          <p>
+            <strong>Email:</strong> <a href="mailto:hello@tryaery.com">hello@tryaery.com</a><br />
+            <strong>Address:</strong> 2261 Market Street, STE 86656, San Francisco CA 94114, United States
+          </p>
+          <p>Thank you for trusting us with your data. We're here to help marketers like you succeed while respecting your privacy.</p>
+        </div>
       </div>
-    </div>
-  </main>
-  <Footer />
-</Layout>
+    </main>
+    <Footer />
+  </Layout>
+</PostHogLayout>

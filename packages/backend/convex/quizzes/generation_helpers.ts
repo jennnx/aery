@@ -62,6 +62,7 @@ const PexelsPhotoSchema = z.object({
     .object({
       large2x: z.string().optional(),
       landscape: z.string().optional(),
+      portrait: z.string().optional(),
     })
     .optional(),
 });
@@ -157,6 +158,7 @@ const llmWelcomeSchema = z.object({
     ctaLabel: true,
     title: true,
     subtitle: true,
+    layout: true,
   }),
   imageSearchTerm: z.string().trim().min(1).max(100),
 });
@@ -194,6 +196,7 @@ export async function generateWelcomeScreen(params: {
   const welcome = WelcomeScreenReleaseSchema.parse({
     ...parsed.welcome,
     enabled: true,
+    layout: parsed.welcome.layout ?? 'simple',
   } satisfies z.infer<typeof WelcomeScreenReleaseSchema>);
 
   return {
@@ -252,7 +255,10 @@ export async function generateOutputInstructions(params: {
  * @param searchTerm - Search query for Pexels API
  * @returns Image URL or null if not found
  */
-export async function fetchPexelsImage(searchTerm: string): Promise<string | null> {
+export async function fetchPexelsImage(
+  searchTerm: string,
+  orientation: 'landscape' | 'portrait' = 'landscape'
+): Promise<string | null> {
   const query = searchTerm.trim().slice(0, 80);
   if (!query) {
     return null;
@@ -260,7 +266,7 @@ export async function fetchPexelsImage(searchTerm: string): Promise<string | nul
 
   try {
     const response = await fetch(
-      `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=1&orientation=landscape`,
+      `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=1&orientation=${orientation}`,
       {
         headers: {
           Authorization: env.PEXELS_API_KEY,
@@ -274,9 +280,11 @@ export async function fetchPexelsImage(searchTerm: string): Promise<string | nul
 
     const data = PexelsSearchResponseSchema.parse(await response.json());
     const photo = data.photos?.[0];
-    const candidateUrl = photo?.src?.large2x ?? photo?.src?.landscape ?? null;
 
-    return candidateUrl;
+    if (orientation === 'portrait') {
+      return photo?.src?.portrait ?? photo?.src?.large2x ?? null;
+    }
+    return photo?.src?.large2x ?? photo?.src?.landscape ?? null;
   } catch {
     // Silently fail - image is optional
     return null;
@@ -300,7 +308,8 @@ export async function addPexelsImageToWelcome(
     return welcome;
   }
 
-  const imageUrl = await fetchPexelsImage(imageSearchTerm);
+  const orientation = welcome.layout === 'split-image' ? 'portrait' : 'landscape';
+  const imageUrl = await fetchPexelsImage(imageSearchTerm, orientation);
 
   if (!imageUrl) {
     return welcome;

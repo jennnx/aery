@@ -10,6 +10,13 @@ import {
 } from '@aery/ui/components/field';
 import { ImageUploader } from '@aery/ui/components/image-uploader';
 import { Input } from '@aery/ui/components/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@aery/ui/components/select';
 import { Switch } from '@aery/ui/components/switch';
 import { Textarea } from '@aery/ui/components/textarea';
 import { processImageForUpload } from '@aery/ui/lib/image-processing';
@@ -78,6 +85,7 @@ export function WelcomeCanvas() {
   const setSubtitle = useQuizDraftStore(s => s.setWelcomeSubtitle);
   const setCtaLabel = useQuizDraftStore(s => s.setWelcomeCtaLabel);
   const setImage = useQuizDraftStore(s => s.setWelcomeImage);
+  const setLayout = useQuizDraftStore(s => s.setWelcomeLayout);
   const welcome = useMemo(() => getWelcomeConfig(draft), [draft]);
   const welcomeImage = welcome.image ?? null;
   const { externalUrl: welcomeExternalUrl, storageId: welcomeImageStorageId } =
@@ -258,14 +266,51 @@ export function WelcomeCanvas() {
                   />
                 )}
               </Field>
-              <ImageControls
-                disabled={uploading}
-                uploading={uploading}
-                imageUrl={welcomeExternalUrl ?? welcomeImageUrl ?? null}
-                localPreview={localPreview}
-                onUpload={handleUpload}
-                onRemove={handleRemove}
-              />
+              <Field>
+                <FieldLabel className="text-sm font-medium">Layout style</FieldLabel>
+                <Select
+                  value={welcome.layout ?? 'simple'}
+                  onValueChange={val => setLayout(val as 'simple' | 'split-image' | 'split-color')}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue>
+                      {(val: unknown) => {
+                        const value = val as string;
+                        if (value === 'simple') return 'Simple (Centered)';
+                        if (value === 'split-image') return 'Split Screen (Image)';
+                        if (value === 'split-color') return 'Split Screen (Color)';
+                        return 'Select a layout';
+                      }}
+                    </SelectValue>
+                    <Select.Icon />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="simple">Simple (Centered)</SelectItem>
+                    <SelectItem value="split-image">Split Screen (Image)</SelectItem>
+                    <SelectItem value="split-color">Split Screen (Color)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+
+              {welcome.layout === 'split-image' && (
+                <ImageControls
+                  disabled={uploading}
+                  uploading={uploading}
+                  imageUrl={welcomeExternalUrl ?? welcomeImageUrl ?? null}
+                  localPreview={localPreview}
+                  onUpload={handleUpload}
+                  onRemove={handleRemove}
+                />
+              )}
+
+              {welcome.layout === 'split-color' && (
+                <div className="rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+                  <p>
+                    This layout uses your theme&apos;s primary color for the split screen
+                    background. You can change this color in the <strong>Design</strong> tab.
+                  </p>
+                </div>
+              )}
             </FieldGroup>
           ) : (
             <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/70 p-6 text-center">

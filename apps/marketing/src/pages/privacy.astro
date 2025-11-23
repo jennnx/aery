@@ -3,121 +3,124 @@
 import { Footer } from '../components/landing/Footer';
 import { Navbar } from '../components/landing/Navbar';
 import Layout from '../layouts/Layout.astro';
+import PostHogLayout from '../layouts/PostHogLayout.astro';
 ---
 
-<Layout title="Privacy Policy - Aery">
-  <Navbar client:load />
-  <main class="pt-32 pb-24">
-    <div class="container mx-auto px-6 max-w-4xl">
-      <h1 class="text-4xl font-bold text-slate-900 mb-8">Privacy Policy</h1>
-      <p class="text-slate-500 mb-12">Effective Date: October 30, 2025</p>
+<PostHogLayout>
+  <Layout title="Privacy Policy - Aery">
+    <Navbar client:load />
+    <main class="pt-32 pb-24">
+      <div class="container mx-auto px-6 max-w-4xl">
+        <h1 class="text-4xl font-bold text-slate-900 mb-8">Privacy Policy</h1>
+        <p class="text-slate-500 mb-12">Effective Date: October 30, 2025</p>
 
-      <div class="prose prose-slate max-w-none">
-        <h2>1. Introduction</h2>
-        <p>
-          At Aery CO ("we," "us," or "our"), we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website tryaery.com, use our AI-powered SaaS platform for creating and sharing lead magnets (such as ebooks, quizzes, or other marketing tools), or interact with our services (collectively, the "Services"). By accessing or using our Services, you agree to the practices described in this policy.
-        </p>
-        <p>
-          We operate in compliance with applicable laws, including the California Consumer Privacy Act (CCPA). If you have questions, please contact us at <a href="mailto:hello@tryaery.com">hello@tryaery.com</a>.
-        </p>
+        <div class="prose prose-slate max-w-none">
+          <h2>1. Introduction</h2>
+          <p>
+            At Aery CO ("we," "us," or "our"), we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website tryaery.com, use our AI-powered SaaS platform for creating and sharing lead magnets (such as ebooks, quizzes, or other marketing tools), or interact with our services (collectively, the "Services"). By accessing or using our Services, you agree to the practices described in this policy.
+          </p>
+          <p>
+            We operate in compliance with applicable laws, including the California Consumer Privacy Act (CCPA). If you have questions, please contact us at <a href="mailto:hello@tryaery.com">hello@tryaery.com</a>.
+          </p>
 
-        <h2>2. Information We Collect</h2>
-        <p>We collect information to provide, improve, and secure our Services. The types of information we collect fall into the following categories:</p>
+          <h2>2. Information We Collect</h2>
+          <p>We collect information to provide, improve, and secure our Services. The types of information we collect fall into the following categories:</p>
 
-        <h3>Personal Information</h3>
-        <ul>
-          <li><strong>Account and Contact Information:</strong> When you create an account or sign up for our Services, we collect your name, email address, and other basic contact details you provide.</li>
-          <li><strong>Payment Information:</strong> If you subscribe to a paid plan, we collect billing details such as your payment method (e.g., credit card information). Note: We do not store full payment details ourselves; this is handled securely by our third-party payment processor (see Section 4 for details).</li>
-        </ul>
+          <h3>Personal Information</h3>
+          <ul>
+            <li><strong>Account and Contact Information:</strong> When you create an account or sign up for our Services, we collect your name, email address, and other basic contact details you provide.</li>
+            <li><strong>Payment Information:</strong> If you subscribe to a paid plan, we collect billing details such as your payment method (e.g., credit card information). Note: We do not store full payment details ourselves; this is handled securely by our third-party payment processor (see Section 4 for details).</li>
+          </ul>
 
-        <h3>Usage and Technical Information</h3>
-        <ul>
-          <li><strong>Activity Data:</strong> As you interact with our platform (e.g., creating lead magnets, sharing links with your audience, or logging in), we collect details about your usage, such as features accessed, time spent, and interactions.</li>
-          <li><strong>Device and Log Data:</strong> We automatically collect information about your device, browser type, IP address, operating system, and referral sources to ensure smooth functionality and detect issues.</li>
-        </ul>
-        <p>
-          We do not collect sensitive personal information (e.g., health data or financial account numbers beyond billing) unless you voluntarily provide it in lead magnet content, in which case you are responsible for obtaining necessary consents from your audience.
-        </p>
+          <h3>Usage and Technical Information</h3>
+          <ul>
+            <li><strong>Activity Data:</strong> As you interact with our platform (e.g., creating lead magnets, sharing links with your audience, or logging in), we collect details about your usage, such as features accessed, time spent, and interactions.</li>
+            <li><strong>Device and Log Data:</strong> We automatically collect information about your device, browser type, IP address, operating system, and referral sources to ensure smooth functionality and detect issues.</li>
+          </ul>
+          <p>
+            We do not collect sensitive personal information (e.g., health data or financial account numbers beyond billing) unless you voluntarily provide it in lead magnet content, in which case you are responsible for obtaining necessary consents from your audience.
+          </p>
 
-        <h2>3. How We Use Your Information</h2>
-        <p>We use the information we collect to deliver and enhance our Services in the following ways:</p>
-        <ul>
-          <li><strong>Provide and Maintain Services:</strong> To create accounts, process payments, enable lead magnet creation and sharing, and personalize your experience (e.g., saving your projects).</li>
-          <li><strong>Improve Our Platform:</strong> To analyze usage patterns, troubleshoot errors, and develop new features based on how marketers like you use our AI tools.</li>
-          <li><strong>Communicate with You:</strong> To send service updates, billing confirmations, or promotional emails about new features. You can opt out of marketing emails at any time.</li>
-          <li><strong>Security and Compliance:</strong> To prevent fraud, enforce our terms, and comply with legal obligations.</li>
-          <li><strong>Analytics:</strong> To understand overall platform performance and user trends (e.g., popular lead magnet types).</li>
-        </ul>
-        <p>We process this information based on your consent (e.g., account creation), contractual necessity (e.g., billing), or our legitimate interests (e.g., improving Services).</p>
+          <h2>3. How We Use Your Information</h2>
+          <p>We use the information we collect to deliver and enhance our Services in the following ways:</p>
+          <ul>
+            <li><strong>Provide and Maintain Services:</strong> To create accounts, process payments, enable lead magnet creation and sharing, and personalize your experience (e.g., saving your projects).</li>
+            <li><strong>Improve Our Platform:</strong> To analyze usage patterns, troubleshoot errors, and develop new features based on how marketers like you use our AI tools.</li>
+            <li><strong>Communicate with You:</strong> To send service updates, billing confirmations, or promotional emails about new features. You can opt out of marketing emails at any time.</li>
+            <li><strong>Security and Compliance:</strong> To prevent fraud, enforce our terms, and comply with legal obligations.</li>
+            <li><strong>Analytics:</strong> To understand overall platform performance and user trends (e.g., popular lead magnet types).</li>
+          </ul>
+          <p>We process this information based on your consent (e.g., account creation), contractual necessity (e.g., billing), or our legitimate interests (e.g., improving Services).</p>
 
-        <h2>4. Cookies and Tracking Technologies</h2>
-        <p>Our Services use cookies and similar technologies (e.g., web beacons) primarily for essential functionality, such as maintaining your login session, remembering preferences, and ensuring secure access to your account.</p>
-        <ul>
-          <li><strong>Essential Cookies:</strong> These are necessary for the site to work and cannot be disabled (e.g., authentication tokens).</li>
-          <li><strong>Analytics Cookies:</strong> We may use limited third-party tools for aggregated insights, but we do not use them for targeted advertising.</li>
-        </ul>
-        <p>You can manage cookies through your browser settings. Disabling them may limit functionality.</p>
+          <h2>4. Cookies and Tracking Technologies</h2>
+          <p>Our Services use cookies and similar technologies (e.g., web beacons) primarily for essential functionality, such as maintaining your login session, remembering preferences, and ensuring secure access to your account.</p>
+          <ul>
+            <li><strong>Essential Cookies:</strong> These are necessary for the site to work and cannot be disabled (e.g., authentication tokens).</li>
+            <li><strong>Analytics Cookies:</strong> We may use limited third-party tools for aggregated insights, but we do not use them for targeted advertising.</li>
+          </ul>
+          <p>You can manage cookies through your browser settings. Disabling them may limit functionality.</p>
 
-        <h2>5. Sharing Your Information</h2>
-        <p>We do not sell your personal information. We may share it in limited circumstances:</p>
-        <ul>
-          <li><strong>Service Providers:</strong> With trusted third parties who help us operate our Services, under strict confidentiality:
-            <ul>
-              <li>Auth: WorkOS's Authkit</li>
-              <li>Payments: Stripe for processing subscriptions.</li>
-              <li>Analytics: Posthog for usage insights (anonymized where possible).</li>
-              <li>Hosting and Email: Vercel and Convex for cloud services and Resend for transactional emails.</li>
-            </ul>
-          </li>
-          <li><strong>Business Transfers:</strong> In the event of a merger, acquisition, or sale of assets, your information may be transferred as part of that transaction.</li>
-          <li><strong>Legal Requirements:</strong> If required by law, subpoena, or to protect our rights, safety, or property.</li>
-          <li><strong>With Your Consent:</strong> For any other purpose with your explicit approval.</li>
-        </ul>
-        <p>Our third-party providers are contractually obligated to protect your data and use it only for the purposes we specify. Data shared with them may be processed in the US or other countries with adequate protections.</p>
+          <h2>5. Sharing Your Information</h2>
+          <p>We do not sell your personal information. We may share it in limited circumstances:</p>
+          <ul>
+            <li><strong>Service Providers:</strong> With trusted third parties who help us operate our Services, under strict confidentiality:
+              <ul>
+                <li>Auth: WorkOS's Authkit</li>
+                <li>Payments: Stripe for processing subscriptions.</li>
+                <li>Analytics: Posthog for usage insights (anonymized where possible).</li>
+                <li>Hosting and Email: Vercel and Convex for cloud services and Resend for transactional emails.</li>
+              </ul>
+            </li>
+            <li><strong>Business Transfers:</strong> In the event of a merger, acquisition, or sale of assets, your information may be transferred as part of that transaction.</li>
+            <li><strong>Legal Requirements:</strong> If required by law, subpoena, or to protect our rights, safety, or property.</li>
+            <li><strong>With Your Consent:</strong> For any other purpose with your explicit approval.</li>
+          </ul>
+          <p>Our third-party providers are contractually obligated to protect your data and use it only for the purposes we specify. Data shared with them may be processed in the US or other countries with adequate protections.</p>
 
-        <h2>6. Data Security</h2>
-        <p>We take reasonable measures to protect your information, including encryption for data in transit (e.g., HTTPS), access controls, and regular security audits. However, no system is completely secure, so we cannot guarantee absolute security. Please use strong passwords and keep your account details confidential.</p>
+          <h2>6. Data Security</h2>
+          <p>We take reasonable measures to protect your information, including encryption for data in transit (e.g., HTTPS), access controls, and regular security audits. However, no system is completely secure, so we cannot guarantee absolute security. Please use strong passwords and keep your account details confidential.</p>
 
-        <h2>7. Data Retention</h2>
-        <p>We retain your information only as long as necessary:</p>
-        <ul>
-          <li><strong>Account data:</strong> While your account is active, plus 30 days after deletion for backups.</li>
-          <li><strong>Billing data:</strong> For 7 years to comply with tax laws.</li>
-          <li><strong>Usage logs:</strong> Up to 12 months for analytics and security.</li>
-        </ul>
-        <p>You can request deletion at any time (see Section 7).</p>
+          <h2>7. Data Retention</h2>
+          <p>We retain your information only as long as necessary:</p>
+          <ul>
+            <li><strong>Account data:</strong> While your account is active, plus 30 days after deletion for backups.</li>
+            <li><strong>Billing data:</strong> For 7 years to comply with tax laws.</li>
+            <li><strong>Usage logs:</strong> Up to 12 months for analytics and security.</li>
+          </ul>
+          <p>You can request deletion at any time (see Section 7).</p>
 
-        <h2>8. Your Privacy Rights</h2>
-        <p>As a California resident, you have rights under the CCPA:</p>
-        <ul>
-          <li><strong>Access:</strong> Request details about the personal information we collect, use, or share about you.</li>
-          <li><strong>Deletion:</strong> Request deletion of your personal information (subject to exceptions, e.g., legal obligations).</li>
-          <li><strong>Opt-Out of Sales:</strong> We do not sell data, but you can opt out of any future sharing for monetary value.</li>
-          <li><strong>Non-Discrimination:</strong> We won't discriminate against you for exercising these rights.</li>
-        </ul>
-        <p>
-          To exercise these rights, email <a href="mailto:hello@tryaery.com">hello@tryaery.com</a> with your name, email, and request details. We will respond within 45 days (extendable if needed). We may verify your identity before processing.
-        </p>
-        <p>If you're in the EU or other regions with similar laws (e.g., GDPR), you may have additional rights like rectification or objection—contact us for assistance.</p>
+          <h2>8. Your Privacy Rights</h2>
+          <p>As a California resident, you have rights under the CCPA:</p>
+          <ul>
+            <li><strong>Access:</strong> Request details about the personal information we collect, use, or share about you.</li>
+            <li><strong>Deletion:</strong> Request deletion of your personal information (subject to exceptions, e.g., legal obligations).</li>
+            <li><strong>Opt-Out of Sales:</strong> We do not sell data, but you can opt out of any future sharing for monetary value.</li>
+            <li><strong>Non-Discrimination:</strong> We won't discriminate against you for exercising these rights.</li>
+          </ul>
+          <p>
+            To exercise these rights, email <a href="mailto:hello@tryaery.com">hello@tryaery.com</a> with your name, email, and request details. We will respond within 45 days (extendable if needed). We may verify your identity before processing.
+          </p>
+          <p>If you're in the EU or other regions with similar laws (e.g., GDPR), you may have additional rights like rectification or objection—contact us for assistance.</p>
 
-        <h2>9. Children's Privacy</h2>
-        <p>Our Services are not intended for children under 13 (or 16 in some jurisdictions). We do not knowingly collect data from children. If we learn we have, we'll delete it promptly. Parents/guardians: Contact us if you believe your child has provided information.</p>
+          <h2>9. Children's Privacy</h2>
+          <p>Our Services are not intended for children under 13 (or 16 in some jurisdictions). We do not knowingly collect data from children. If we learn we have, we'll delete it promptly. Parents/guardians: Contact us if you believe your child has provided information.</p>
 
-        <h2>10. International Users</h2>
-        <p>Our Services are hosted in the US. If you access them from outside the US, your information may be transferred to and processed in the US, where privacy laws may differ. By using our Services, you consent to this transfer.</p>
+          <h2>10. International Users</h2>
+          <p>Our Services are hosted in the US. If you access them from outside the US, your information may be transferred to and processed in the US, where privacy laws may differ. By using our Services, you consent to this transfer.</p>
 
-        <h2>11. Changes to This Privacy Policy</h2>
-        <p>We may update this policy to reflect changes in our practices or laws. We'll notify you via email or site notice for material changes, with the new effective date at the top. Continued use after changes means acceptance.</p>
+          <h2>11. Changes to This Privacy Policy</h2>
+          <p>We may update this policy to reflect changes in our practices or laws. We'll notify you via email or site notice for material changes, with the new effective date at the top. Continued use after changes means acceptance.</p>
 
-        <h2>Contact Us</h2>
-        <p>For questions, concerns, or rights requests, reach out to:</p>
-        <p>
-          <strong>Email:</strong> <a href="mailto:hello@tryaery.com">hello@tryaery.com</a><br />
-          <strong>Address:</strong> 2261 Market Street, STE 86656, San Francisco CA 94114, United States
-        </p>
-        <p>Thank you for trusting us with your data. We're here to help marketers like you succeed while respecting your privacy.</p>
+          <h2>Contact Us</h2>
+          <p>For questions, concerns, or rights requests, reach out to:</p>
+          <p>
+            <strong>Email:</strong> <a href="mailto:hello@tryaery.com">hello@tryaery.com</a><br />
+            <strong>Address:</strong> 2261 Market Street, STE 86656, San Francisco CA 94114, United States
+          </p>
+          <p>Thank you for trusting us with your data. We're here to help marketers like you succeed while respecting your privacy.</p>
+        </div>
       </div>
-    </div>
-  </main>
-  <Footer />
-</Layout>
+    </main>
+    <Footer />
+  </Layout>
+</PostHogLayout>

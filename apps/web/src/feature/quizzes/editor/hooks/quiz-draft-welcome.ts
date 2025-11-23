@@ -9,6 +9,7 @@ export type WelcomeSliceActions = {
   setWelcomeSubtitle: (subtitle: string) => void;
   setWelcomeCtaLabel: (label: string) => void;
   setWelcomeImage: (image: WelcomeScreenImage | null) => void;
+  setWelcomeLayout: (layout: 'simple' | 'split-image' | 'split-color') => void;
 };
 
 export const createWelcomeSlice = <TState extends SliceStoreBase>(
@@ -42,5 +43,7 @@ export const createWelcomeSlice = <TState extends SliceStoreBase>(
     setWelcomeSubtitle: subtitle => updateWelcome({ subtitle }),
     setWelcomeCtaLabel: label => updateWelcome({ ctaLabel: label }),
     setWelcomeImage: image => updateWelcome({ image }),
+    setWelcomeLayout: (layout: 'simple' | 'split-image' | 'split-color') =>
+      updateWelcome({ layout }),
   };
 };

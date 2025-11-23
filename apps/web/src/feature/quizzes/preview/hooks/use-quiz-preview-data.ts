@@ -30,6 +30,7 @@ export function useQuizPreviewData() {
         subtitle: '',
         ctaLabel: '',
         image: null,
+        layout: 'simple' as const,
       };
     return payload.C.welcome;
   }, [payload]);

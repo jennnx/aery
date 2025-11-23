@@ -49,6 +49,7 @@ export const createDefaultWelcomeScreen = () => ({
   subtitle: 'Take a quick quiz so we can personalize your recommendations.',
   ctaLabel: "Let's begin",
   image: null,
+  layout: 'simple' as const,
 });
 
 /**

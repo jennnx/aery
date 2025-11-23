@@ -13,21 +13,23 @@ import { QuizDemo } from '../components/landing/QuizDemo';
 import { Stats } from '../components/landing/Stats';
 import { UseCases } from '../components/landing/UseCases';
 import Layout from '../layouts/Layout.astro';
+import PostHogLayout from '../layouts/PostHogLayout.astro';
 ---
-
-<Layout title="Aery - The AI Quiz Builder for B2B SaaS">
-  <Navbar client:load />
-  <main>
-    <Hero client:load />
-    <HowItWorks client:visible />
-    <UseCases client:visible />
-    <BookDemoSection client:visible />
-    <Features client:visible />
-    <QuizDemo client:visible />
-    <Stats />
-    <Pricing client:visible />
-    <FAQ client:visible />
-    <CTA client:visible />
-  </main>
-  <Footer />
-</Layout>
+<PostHogLayout>
+  <Layout title="Aery - The AI Quiz Builder for B2B SaaS">
+    <Navbar client:load />
+    <main>
+      <Hero client:load />
+      <HowItWorks client:visible />
+      <UseCases client:visible />
+      <BookDemoSection client:visible />
+      <Features client:visible />
+      <QuizDemo client:visible />
+      <Stats />
+      <Pricing client:visible />
+      <FAQ client:visible />
+      <CTA client:visible />
+    </main>
+    <Footer />
+  </Layout>
+</PostHogLayout>

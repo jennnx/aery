@@ -74,6 +74,7 @@ export function getWelcomeConfig(draft: QuizDraftPayload | null): WelcomeScreenC
     subtitle,
     ctaLabel: typeof raw.ctaLabel === 'string' ? raw.ctaLabel : DEFAULT_WELCOME_SCREEN.ctaLabel,
     image: sanitizeImage(raw.image),
+    layout: raw.layout ?? DEFAULT_WELCOME_SCREEN.layout,
   };
 
   return config;

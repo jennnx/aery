@@ -95,6 +95,9 @@ export function QuizThemeProvider({ theme, className, children }: QuizThemeProvi
     ['--quiz-space-6' as never]: createSpacing(24),
     ['--quiz-space-8' as never]: createSpacing(32),
     ['--quiz-space-10' as never]: createSpacing(40),
+    ['--quiz-space-12' as never]: createSpacing(48),
+    ['--quiz-space-16' as never]: createSpacing(64),
+    ['--quiz-space-20' as never]: createSpacing(80),
     // Chat-specific subtle tokens (neutrals-forward)
     ['--chat-accent' as never]: theme.primaryColor,
     ['--chat-accent-foreground' as never]: theme.primaryForegroundColor ?? '#ffffff',
