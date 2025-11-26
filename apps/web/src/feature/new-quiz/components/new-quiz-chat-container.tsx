@@ -255,7 +255,7 @@ export function NewQuizChatContainer({ flow }: NewQuizChatContainerProps) {
   return (
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
-        <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-16 sm:px-6 lg:px-8">
+        <ConversationContent className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pb-16 sm:px-6 lg:px-8">
           {messages.map(message => (
             <div key={message.id}>{renderNewQuizMessage(message)}</div>
           ))}
@@ -270,7 +270,7 @@ export function NewQuizChatContainer({ flow }: NewQuizChatContainerProps) {
         <ConversationScrollButton />
       </Conversation>
 
-      <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
         <NewQuizInput
           ref={promptInputRef}
           value={inputValue}

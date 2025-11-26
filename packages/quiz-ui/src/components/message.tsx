@@ -26,13 +26,13 @@ export const UserMessage: React.FC<UserMessageProps> = ({
 }) => (
   <MessageComponent
     from="user"
-    className={cn('px-2 sm:px-4', messageClassName, 'justify-end [&_div]:max-w-[75ch]')}
+    className={cn('px-2 sm:px-4', messageClassName, 'justify-end [&_div]:max-w-[85ch]')}
   >
     <MessageContent
       variant="contained"
       className={cn(
-        'bg-[var(--chat-accent)] text-[var(--chat-accent-foreground)] shadow-sm',
-        'rounded-md px-3 py-2 text-[0.95rem] leading-relaxed sm:px-3.5 sm:py-2.5',
+        'bg-muted/50 text-foreground shadow-none ring-1 ring-border/50',
+        'rounded-2xl rounded-br-sm px-5 py-3.5 text-[1.05rem] leading-relaxed',
         messageContentClassName
       )}
     >
@@ -55,23 +55,31 @@ export const AssistantMessage: React.FC<CommonMessageProps & { avatarLayoutId?: 
     <MessageComponent
       from="assistant"
       className={cn(
-        'items-start justify-start gap-3 px-2 sm:gap-3 sm:px-4',
-        '[&_div]:max-w-[75ch]',
+        'items-start justify-start gap-4 px-2 sm:gap-5 sm:px-4',
+        '[&_div]:max-w-[85ch]',
         messageClassName
       )}
     >
       {showAvatar ? (
         avatarLayoutId ? (
           <motion.div layoutId={avatarLayoutId}>
-            <AssistantAvatar config={assistantLogoConfig} imageUrl={assistantLogoSrc} />
+            <AssistantAvatar
+              config={assistantLogoConfig}
+              imageUrl={assistantLogoSrc}
+              className="h-10 w-10"
+            />
           </motion.div>
         ) : (
-          <AssistantAvatar config={assistantLogoConfig} imageUrl={assistantLogoSrc} />
+          <AssistantAvatar
+            config={assistantLogoConfig}
+            imageUrl={assistantLogoSrc}
+            className="h-10 w-10"
+          />
         )
       ) : null}
       <MessageContent
         className={cn(
-          'w-full text-[0.95rem] leading-relaxed',
+          'w-full text-[1.05rem] leading-relaxed text-foreground/90',
           '[&_div]:font-normal [&_p]:font-normal [&_span]:font-normal [&>*]:font-normal',
           'rounded-none',
           messageContentClassName

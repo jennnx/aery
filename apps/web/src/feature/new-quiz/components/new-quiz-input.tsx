@@ -33,18 +33,25 @@ export function NewQuizInput({
       onSubmit={onSubmit}
       value={value}
       onValueChange={onValueChange}
+      maxHeight={280}
     >
-      <PromptInputTextarea disabled={disabled} aria-disabled={disabled} onKeyDown={onKeyDown} />
-      <PromptInputActions className="justify-end pt-2">
+      <PromptInputTextarea
+        disabled={disabled}
+        aria-disabled={disabled}
+        onKeyDown={onKeyDown}
+        placeholder="Type a message..."
+      />
+      <PromptInputActions className="justify-end p-2">
         <PromptInputAction tooltip="Send Message" side="top">
           <Button
             size="icon"
             variant="default"
-            className="rounded-md"
+            className="h-8 w-8 rounded-full shadow-sm transition-all hover:scale-105 active:scale-95"
             type="button"
             onClick={() => onSubmit?.()}
+            disabled={disabled || !value.trim()}
           >
-            <ArrowUp />
+            <ArrowUp className="h-4 w-4" />
           </Button>
         </PromptInputAction>
       </PromptInputActions>

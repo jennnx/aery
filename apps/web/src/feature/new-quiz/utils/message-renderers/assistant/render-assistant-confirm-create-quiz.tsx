@@ -57,7 +57,10 @@ export function renderAssistantConfirmCreateQuizPart(
   switch (part.state) {
     case 'input-streaming': {
       return (
-        <div key={`${callId}-loading`} className="text-muted-foreground ml-11 text-sm">
+        <div
+          key={`${callId}-loading`}
+          className="text-muted-foreground ml-12 text-sm font-medium animate-pulse"
+        >
           Loading confirmation request...
         </div>
       );
@@ -102,7 +105,7 @@ export function renderAssistantConfirmCreateQuizPart(
     }
     case 'output-error': {
       return (
-        <div key={`${callId}-error`} className="text-destructive ml-11 text-sm">
+        <div key={`${callId}-error`} className="text-destructive ml-12 text-sm font-medium">
           Error: {part.errorText}
         </div>
       );

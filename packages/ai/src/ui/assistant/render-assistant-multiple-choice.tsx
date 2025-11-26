@@ -86,7 +86,7 @@ export function renderAssistantMultipleChoiceToolPart<TOOLS extends UITools>(
             messageId={message.id}
             options={opts}
             disabled={o.disabled}
-            className="ml-11 max-w-[90%]"
+            className="ml-12 mt-3 w-full max-w-[600px]"
             onOptionClick={option => {
               o.onMultipleChoiceSelect?.({
                 toolCallId: callId,
@@ -122,7 +122,7 @@ export function renderAssistantMultipleChoiceToolPart<TOOLS extends UITools>(
             options={opts}
             disabled={true}
             selectedOptionId={selectedId ?? undefined}
-            className="ml-11 max-w-[90%]"
+            className="ml-12 mt-3 w-full max-w-[600px]"
             onOptionClick={() => {}}
           />
           <UserMessage

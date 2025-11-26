@@ -52,34 +52,36 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
 
   return (
     <div key={`${callId}-confirm`}>
-      <Card className="ml-11">
-        <CardHeader>
-          <CardTitle>
-            {title && title.trim().length > 0 ? `Confirm: ${title}` : 'Confirm quiz creation'}
+      <Card className="ml-12 border-border/60 shadow-sm transition-all hover:border-border/80">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-lg font-medium">
+            {title && title.trim().length > 0 ? title : 'Confirm quiz creation'}
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-base">
             Review the summary and expand to view full details before proceeding.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           {summary ? (
-            <div className="space-y-1">
-              <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+            <div className="space-y-2">
+              <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 Summary
               </div>
-              <div className="text-sm whitespace-pre-wrap">{summary}</div>
+              <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground/90">
+                {summary}
+              </div>
             </div>
           ) : null}
 
-          <div className="mt-4 space-y-2">
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label
                 htmlFor={`${callId}-purpose`}
-                className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
+                className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
               >
                 Purpose
               </Label>
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-[11px] text-muted-foreground">
                 Internal guide for Aery's AI
               </span>
             </div>
@@ -89,7 +91,7 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
               disabled={disabled}
               onChange={event => setPurpose(event.target.value)}
               placeholder="Describe what this quiz should accomplish."
-              className="text-sm"
+              className="min-h-[100px] resize-y text-base"
               rows={4}
             />
           </div>
@@ -97,19 +99,21 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
           {fullDetails ? (
             <Collapsible defaultOpen={false}>
               <CollapsibleContent>
-                <div className="mt-4 space-y-1">
-                  <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                <div className="mt-6 space-y-2">
+                  <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     Full details
                   </div>
-                  <div className="text-sm whitespace-pre-wrap">{fullDetails}</div>
+                  <div className="whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">
+                    {fullDetails}
+                  </div>
                 </div>
               </CollapsibleContent>
-              <div className="pt-2">
+              <div className="pt-4">
                 <CollapsibleTrigger asChild={true}>
                   <Button
-                    variant="link"
+                    variant="ghost"
                     size="sm"
-                    className="group text-primary h-auto p-0 text-xs underline-offset-4 hover:underline"
+                    className="h-auto p-0 text-sm font-medium text-muted-foreground hover:text-foreground"
                   >
                     <span className="group-data-[state=open]:hidden">Show details</span>
                     <span className="hidden group-data-[state=open]:inline">Hide details</span>
@@ -119,9 +123,15 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
             </Collapsible>
           ) : null}
         </CardContent>
-        <CardFooter>
-          <div className="ml-auto flex gap-2">
-            <Button disabled={disabled} variant="default" onClick={handleConfirm}>
+        <CardFooter className="bg-muted/30 px-6 py-4">
+          <div className="ml-auto flex gap-3">
+            <Button
+              disabled={disabled}
+              variant="default"
+              onClick={handleConfirm}
+              className="min-w-[100px] text-base shadow-sm"
+              size="lg"
+            >
               {selected === 'confirm' ? 'Confirmed' : 'Confirm'}
             </Button>
           </div>

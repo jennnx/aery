@@ -40,7 +40,7 @@ export function renderAssistantChooseIdeaToolPart<TOOLS extends UITools>(
     const ideas = part.input.ideas;
 
     return (
-      <div key={`${message.id}-ci-${index}`} className="mt-12 ml-11">
+      <div key={`${message.id}-ci-${index}`} className="mt-12 ml-12">
         <ChooseIdeaCarousel
           callId={callId}
           ideas={ideas}
@@ -53,7 +53,7 @@ export function renderAssistantChooseIdeaToolPart<TOOLS extends UITools>(
 
   if (state === 'output-available') {
     return (
-      <div key={`${message.id}-ci-out-${index}`} className="mt-2 ml-11">
+      <div key={`${message.id}-ci-out-${index}`} className="mt-2 ml-12">
         success
       </div>
     );
@@ -61,7 +61,7 @@ export function renderAssistantChooseIdeaToolPart<TOOLS extends UITools>(
 
   if (state === 'output-error') {
     return (
-      <div key={`${message.id}-ci-error-${index}`} className="mt-2 ml-11">
+      <div key={`${message.id}-ci-error-${index}`} className="mt-2 ml-12">
         <div className="text-destructive text-sm">Error: {part.errorText}</div>
       </div>
     );

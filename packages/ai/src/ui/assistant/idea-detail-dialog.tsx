@@ -8,8 +8,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@aery/ui/components/dialog';
-import { RainbowButton } from '@aery/ui/components/rainbow-button';
 import { Separator } from '@aery/ui/components/separator';
+import { ShinyButton } from '@aery/ui/components/shiny-button';
 import { ArrowRight, Sparkles, TrendingUp } from 'lucide-react';
 import type { ChooseIdeaItem } from '../../tools/new-quiz/choose-idea';
 import {
@@ -112,7 +112,7 @@ export function IdeaDetailDialog({ idea, disabled, onCreate }: IdeaDetailDialogP
           <div className="flex-1">
             <p className="text-muted-foreground text-sm">Ready to bring this quiz to life?</p>
           </div>
-          <RainbowButton
+          <ShinyButton
             size="default"
             className="group flex items-center gap-2"
             disabled={disabled}
@@ -123,7 +123,7 @@ export function IdeaDetailDialog({ idea, disabled, onCreate }: IdeaDetailDialogP
             <Sparkles className="h-4 w-4" />
             <span className="mt-1 font-normal">Create Quiz</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </RainbowButton>
+          </ShinyButton>
         </div>
       </DialogContent>
     </Dialog>

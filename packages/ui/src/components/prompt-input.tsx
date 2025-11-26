@@ -98,7 +98,7 @@ function PromptInput({
         <label
           htmlFor={id}
           className={cn(
-            'border-input bg-background block cursor-text rounded-3xl border p-2 shadow-xs',
+            'border-input bg-background block cursor-text rounded-2xl border shadow-sm transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20',
             className
           )}
           onClick={() => textareaRef.current?.focus()}
@@ -135,15 +135,19 @@ function PromptInputTextarea({
 
   useEffect(() => {
     if (disableAutosize) return;
-
     if (!textareaRef.current) return;
+
+    // We need to read value to satisfy the linter and ensure we re-measure when it changes.
+    // Although we operate on the ref, the ref's content is driven by value.
+    const _ = value;
+
     textareaRef.current.style.height = 'auto';
     textareaRef.current.style.height =
       typeof maxHeight === 'number'
         ? `${Math.min(textareaRef.current.scrollHeight, maxHeight)}px`
         : `min(${textareaRef.current.scrollHeight}px, ${maxHeight})`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [maxHeight, disableAutosize, textareaRef.current]);
+  }, [maxHeight, disableAutosize, textareaRef.current, value]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(e);
@@ -164,7 +168,7 @@ function PromptInputTextarea({
       onChange={e => setValue(e.target.value)}
       onKeyDown={handleKeyDown}
       className={cn(
-        'text-primary min-h-[44px] w-full resize-none border-none bg-transparent shadow-none outline-none focus-visible:ring-0 focus-visible:ring-offset-0',
+        'text-foreground placeholder:text-muted-foreground min-h-[56px] w-full resize-none border-none bg-transparent px-4 py-4 text-lg shadow-none outline-none focus-visible:ring-0 focus-visible:ring-offset-0 no-scrollbar',
         className
       )}
       rows={1}

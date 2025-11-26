@@ -1,7 +1,7 @@
 import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import { Card, CardContent, CardHeader } from '@aery/ui/components/card';
-import { RainbowButton } from '@aery/ui/components/rainbow-button';
+import { ShinyButton } from '@aery/ui/components/shiny-button';
 import { AnimatePresence, motion } from '@aery/ui/lib/motion';
 import { ChevronRight, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -244,50 +244,51 @@ export function ChooseIdeaCarousel({ callId, ideas, disabled, onCreate }: Choose
               'group h-full w-full overflow-hidden',
               'transition-all duration-300',
               'outline-muted-foreground/10 flex flex-col outline',
-              'shadow-sm hover:-translate-y-0.5 hover:shadow-lg',
+              'shadow-sm hover:-translate-y-1 hover:shadow-xl',
               'border-border/60 ring-border/50 ring-1',
+              'bg-background',
               slotHoverBorder[active.ideaSlot],
             ].join(' ')}
           >
-            <CardHeader className="space-y-2 p-5 pb-4">
+            <CardHeader className="space-y-4 p-6 pb-4">
               <div className="flex items-center justify-between">
                 <Badge
                   variant="outline"
                   className={[
-                    'border-border/60 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium',
+                    'border-border/60 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase',
                     slotAccentText[active.ideaSlot],
                   ].join(' ')}
                 >
                   {(() => {
                     const Icon = slotIcons[active.ideaSlot];
-                    return <Icon className="mr-1 h-3 w-3" aria-hidden="true" />;
+                    return <Icon className="mr-1 h-3.5 w-3.5" aria-hidden="true" />;
                   })()}
                   {slotLabels[active.ideaSlot]}
                 </Badge>
               </div>
-              <div className="space-y-2">
-                <h3 className="line-clamp-2 text-base leading-tight font-semibold tracking-tight text-balance transition-colors duration-200">
+              <div className="space-y-3">
+                <h3 className="line-clamp-2 text-lg leading-snug font-semibold tracking-tight text-balance text-foreground transition-colors duration-200">
                   {active.ideaName}
                 </h3>
-                <p className="text-muted-foreground line-clamp-3 text-sm leading-relaxed text-pretty transition-colors duration-200">
+                <p className="text-muted-foreground line-clamp-4 text-base leading-relaxed text-pretty transition-colors duration-200">
                   {active.ideaOneLiner}
                 </p>
               </div>
             </CardHeader>
-            <CardContent className="flex flex-1 flex-col justify-end p-5 pt-0">
-              <div className="mt-2 flex flex-col gap-2">
-                <RainbowButton
-                  size="sm"
-                  className="group flex w-full items-center gap-2"
+            <CardContent className="flex flex-1 flex-col justify-end p-6 pt-0">
+              <div className="mt-4 flex flex-col gap-3">
+                <ShinyButton
+                  size="default"
+                  className="group flex h-11 w-full items-center gap-2 rounded-xl text-sm font-medium"
                   onClick={() => {
                     if (onCreate) onCreate(active);
                     else console.log('Create quiz with idea:', active.ideaName);
                   }}
                   disabled={disabled}
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span className="mt-0.5 font-normal">Create Quiz</span>
-                </RainbowButton>
+                  <Sparkles className="h-4 w-4" />
+                  <span className="mt-0.5">Create Quiz</span>
+                </ShinyButton>
                 <IdeaDetailDialog idea={active} onCreate={onCreate} disabled={disabled} />
               </div>
             </CardContent>

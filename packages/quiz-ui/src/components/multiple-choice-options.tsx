@@ -18,11 +18,10 @@ type Props = Omit<ComponentPropsWithoutRef<'div'>, 'onClick'> & {
 };
 
 const optionBaseClass = cn(
-  'group relative flex w-full items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--border)] px-3 py-1 text-left text-sm text-foreground/85 backdrop-blur-sm transition-colors duration-150',
+  'group relative flex w-full items-center gap-4 rounded-xl border border-border/60 px-4 py-3 text-left text-base transition-all duration-200',
   // Minimal surface and hover using theme variables
-  'bg-[color-mix(in_oklab,var(--background)_98%,black_2%)] shadow-[0_1px_0_rgba(15,23,42,0.04)]',
-  'hover:border-[color-mix(in_oklab,var(--chat-accent)_36%,var(--border)_64%)] hover:bg-[color-mix(in_oklab,var(--chat-accent)_6%,var(--background)_94%)] hover:text-foreground',
-  'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--chat-accent)]',
+  'bg-background shadow-sm hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5',
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
   'disabled:cursor-not-allowed disabled:opacity-60'
 );
 
@@ -64,16 +63,14 @@ export const MultipleChoiceOptions = forwardRef<HTMLDivElement, Props>(
               data-selected={isSelected}
               className={cn(
                 optionBaseClass,
-                'sm:px-3.5 sm:py-1.5',
-                isSelected &&
-                  'text-foreground border-[var(--chat-accent)] bg-[color-mix(in_oklab,var(--chat-accent)_10%,var(--background)_90%)]'
+                isSelected && 'border-primary ring-1 ring-primary bg-primary/5'
               )}
               onClick={handleClick(option)}
             >
-              <span className="text-foreground/70 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_96%,white_4%)] text-[11px] font-semibold transition-colors duration-150 group-data-[selected=true]:border-[var(--chat-accent)] group-data-[selected=true]:bg-[var(--chat-accent)] group-data-[selected=true]:text-[var(--chat-accent-foreground)]">
+              <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md border border-border bg-muted/30 text-xs font-semibold text-muted-foreground transition-colors duration-200 group-hover:border-primary/50 group-hover:text-foreground group-data-[selected=true]:border-primary group-data-[selected=true]:bg-primary group-data-[selected=true]:text-primary-foreground">
                 {displayLetter}
               </span>
-              <span className="text-foreground/90 flex-1 text-[calc(0.85rem_*_var(--quiz-font-scale,1))] font-medium">
+              <span className="flex-1 font-medium text-foreground/80 group-hover:text-foreground group-data-[selected=true]:text-foreground">
                 {option.label}
               </span>
             </button>
