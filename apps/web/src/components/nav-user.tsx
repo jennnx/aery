@@ -21,7 +21,7 @@ export function NavUser() {
     <SidebarMenu>
       <SidebarMenuItem>
         <UserMenu
-          triggerClassName="peer/menu-button hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex h-12 w-full items-center gap-2 rounded-md p-2 text-left text-sm outline-hidden"
+          triggerClassName="peer/menu-button hover:bg-sidebar-accent/70 transition-colors duration-150 flex h-11 w-full items-center gap-2.5 rounded-lg p-2 px-2.5 text-left text-sm outline-hidden"
           trigger={
             <>
               <Avatar className="h-8 w-8 rounded-lg">

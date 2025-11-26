@@ -30,10 +30,9 @@ const DEFAULT_ITEMS: ReadonlyArray<NavItem> = [
 export function NavMain({ items = DEFAULT_ITEMS }: NavMainProps) {
   const location = useLocation();
   return (
-    <SidebarGroup>
-      <SidebarGroupContent className="flex flex-col gap-2">
-        {/* New Quiz quick action lives in the header per spec; leaving list clean */}
-        <SidebarMenu>
+    <SidebarGroup className="pt-4">
+      <SidebarGroupContent>
+        <SidebarMenu className="gap-0.5">
           {items.map(item => {
             const isRoot = item.to === '/';
             const isActive = isRoot
@@ -63,11 +62,11 @@ export function NewQuizButton() {
         <SidebarMenuButton
           asChild={true}
           tooltip="New Quiz"
-          className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground duration-200 ease-linear"
+          className="border border-primary/20 bg-primary/5 text-primary hover:bg-primary hover:text-primary-foreground hover:border-primary active:bg-primary/90 active:text-primary-foreground transition-all duration-200 [&>svg]:opacity-100"
         >
           <NavLink to="/quizzes/new">
-            <Plus />
-            <span>New Quiz</span>
+            <Plus className="size-4" />
+            <span className="text-[16px] font-medium">New Quiz</span>
           </NavLink>
         </SidebarMenuButton>
       </SidebarMenuItem>

@@ -10,19 +10,22 @@ import { UniversalMainPadding } from './common/universal-main-padding';
 
 function AppHeader() {
   return (
-    <header className="bg-background/95 border-foreground/10 flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-      <UniversalMainPadding>
+    <header className="bg-background flex h-14 shrink-0 items-center gap-2 border-b border-border/50 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+      <UniversalMainPadding className="py-0">
         <div className="flex h-full items-center justify-between">
           <div className="flex items-center gap-2">
             <Tooltip>
               <TooltipTrigger asChild={true}>
-                <SidebarTrigger className="-ml-1" />
+                <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
               </TooltipTrigger>
               <TooltipContent>
                 <span>{getOS() === 'macOS' ? '⌘' : 'Ctrl'} + B</span>
               </TooltipContent>
             </Tooltip>
-            <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+            <Separator
+              orientation="vertical"
+              className="mx-2 data-[orientation=vertical]:h-4 bg-border/60"
+            />
             <AppBreadcrumb />
           </div>
           <BusinessProfileSelector />

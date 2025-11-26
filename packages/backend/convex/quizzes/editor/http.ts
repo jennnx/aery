@@ -361,7 +361,7 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
 
     // Stream the response
     const responseStream = streamText({
-      model: ai.defaultModel(),
+      model: ai.model('GPT_5_1_CHAT'),
       messages: convertToModelMessages(preparedMessages),
       tools,
       stopWhen: stepCountIs(10),

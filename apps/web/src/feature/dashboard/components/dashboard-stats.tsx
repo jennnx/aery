@@ -1,5 +1,4 @@
 import { api } from '@aery/backend/_generated/api';
-import { Card, CardDescription, CardHeader, CardTitle } from '@aery/ui/components/card';
 import { Skeleton } from '@aery/ui/components/skeleton';
 import { useQuery } from 'convex/react';
 import { useMemo } from 'react';
@@ -51,11 +50,11 @@ export function DashboardStats({ range }: DashboardStatsProps) {
         value: integerFormatter.format(data.impressions),
       },
       {
-        label: 'Completion Rate',
+        label: 'Completion rate',
         value: formatPercent(data.completionRate),
       },
       {
-        label: 'Average Lead Score',
+        label: 'Avg. lead score',
         value: formatAverageLeadScore(data.averageLeadScore),
       },
     ];
@@ -64,33 +63,25 @@ export function DashboardStats({ range }: DashboardStatsProps) {
   const skeletonIds = useMemo(() => Array.from({ length: 4 }, (_, i) => `skeleton-${i}`), []);
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
       {isLoading
         ? skeletonIds.map(id => (
-            <Card
-              key={id}
-              className="border-border/50 ring-border/40 @container/card flex h-full flex-col border shadow-sm ring-1"
-            >
-              <CardHeader className="gap-4 p-8">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-8 w-32" />
-              </CardHeader>
-            </Card>
+            <div key={id} className="rounded-xl border border-border/60 bg-card/80 p-5 lg:p-6">
+              <Skeleton className="mb-3 h-3.5 w-20" />
+              <Skeleton className="mb-2 h-8 w-20" />
+              <Skeleton className="h-3 w-16" />
+            </div>
           ))
         : cards.map(card => (
-            <Card
+            <div
               key={card.label}
-              className="border-border/50 ring-border/40 @container/card flex h-full border shadow-sm ring-1"
+              className="rounded-xl border border-border/60 bg-card/80 p-5 transition-colors hover:border-border lg:p-6"
             >
-              <CardHeader className="">
-                <CardDescription className="text-muted-foreground text-sm">
-                  {card.label}
-                </CardDescription>
-                <CardTitle className="text-3xl font-semibold tracking-tight">
-                  {card.value}
-                </CardTitle>
-              </CardHeader>
-            </Card>
+              <p className="text-sm text-muted-foreground">{card.label}</p>
+              <p className="mt-2 text-3xl font-semibold tracking-tight text-foreground tabular-nums">
+                {card.value}
+              </p>
+            </div>
           ))}
     </div>
   );

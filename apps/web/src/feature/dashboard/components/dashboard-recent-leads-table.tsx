@@ -1,14 +1,6 @@
 import { api } from '@aery/backend/_generated/api';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@aery/ui/components/card';
 import { useQuery } from 'convex/react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { LeadsDataTable } from '@/components/leads-data-table';
@@ -71,12 +63,19 @@ export function DashboardRecentLeadsTable({ range }: Props) {
   };
 
   return (
-    <Card className="border-border/50 bg-card/80 ring-border/40 flex h-full flex-col border shadow-sm ring-1">
-      <CardHeader className="gap-2 px-8 pt-10 pb-4">
-        <CardTitle>Recent leads</CardTitle>
-        <CardDescription>Latest submissions within this date range</CardDescription>
-      </CardHeader>
-      <CardContent className="px-6 pt-2 pb-6 sm:px-8">
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-base font-medium text-foreground">Recent leads</h3>
+        <Link
+          to="/leads"
+          className="group inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          View all
+          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+
+      <div className="rounded-xl border border-border/60 bg-card/80">
         <LeadsDataTable
           leads={leads}
           isLoading={isLoading}
@@ -87,16 +86,7 @@ export function DashboardRecentLeadsTable({ range }: Props) {
           canNextPage={canNextPage}
           onPageChange={handlePageChange}
         />
-      </CardContent>
-      <CardFooter className="flex items-center justify-end px-8 pt-0 pb-8">
-        <Link
-          to="/leads"
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary transition hover:underline"
-        >
-          View all leads
-          <ArrowUpRight className="size-3.5" />
-        </Link>
-      </CardFooter>
-    </Card>
+      </div>
+    </section>
   );
 }

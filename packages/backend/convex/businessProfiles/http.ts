@@ -34,7 +34,7 @@ export const profileFlowToolSet = {
 export type ProfileFlowToolSet = InferUITools<typeof profileFlowToolSet>;
 
 const profileAgent = new Agent({
-  model: ai.defaultModel(),
+  model: ai.model('GPT_5_1_CHAT'),
   system: profileFlowPrompt,
   tools: profileFlowToolSet,
   stopWhen: stepCountIs(6),

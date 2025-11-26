@@ -1,12 +1,4 @@
 import { api } from '@aery/backend/_generated/api';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@aery/ui/components/card';
 import { Progress } from '@aery/ui/components/progress';
 import { toast } from '@aery/ui/components/sonner';
 import { useAction, useQuery } from 'convex/react';
@@ -22,12 +14,12 @@ function formatQuotaLabel(used: number, limit: number | null) {
 }
 
 function formatResetLabel(periodEnd: number | null) {
-  if (!periodEnd) return 'Usage resets at the end of your billing cycle';
+  if (!periodEnd) return 'Resets at end of billing cycle';
   const formatter = new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
   });
-  return `Resets on ${formatter.format(new Date(periodEnd))}`;
+  return `Resets ${formatter.format(new Date(periodEnd))}`;
 }
 
 export function DashboardUsageCard() {
@@ -100,62 +92,71 @@ export function DashboardUsageCard() {
   const isLoading = usage === undefined;
 
   return (
-    <Card className="border-border/50 bg-card/80 ring-border/40 flex h-full flex-col border shadow-sm ring-1">
-      <CardHeader className="gap-2 px-8 pt-10 pb-4">
-        <CardTitle className="">Plan usage</CardTitle>
-        <CardDescription className="text-muted-foreground/80 text-sm">{resetLabel}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col justify-center gap-10 px-8">
-        <div className="space-y-4">
-          <div className="flex items-baseline justify-between text-sm font-medium">
-            <span>Leads collected</span>
-            <span className="text-muted-foreground text-sm">
-              {isLoading ? '—' : formatQuotaLabel(leadStats.used, leadStats.limit)}
-            </span>
-          </div>
-          {isLoading ? (
-            <div className="bg-muted/40 h-3 w-full animate-pulse rounded-full" />
-          ) : (
-            <Progress
-              value={leadStats.percent}
-              aria-label="Leads collected usage"
-              className="bg-muted/40 h-3"
-              indicatorClassName="bg-[linear-gradient(90deg,var(--chart-1),var(--primary))]"
-            />
-          )}
+    <div className="flex h-full flex-col">
+      <div className="mb-4">
+        <h3 className="text-base font-medium text-foreground">Plan usage</h3>
+      </div>
+
+      <div className="flex flex-1 flex-col rounded-xl border border-border/60 bg-card/80 p-6 lg:p-8">
+        <div className="flex flex-1 flex-col justify-center gap-8">
+          <UsageBar
+            label="Leads collected"
+            value={isLoading ? null : formatQuotaLabel(leadStats.used, leadStats.limit)}
+            percent={leadStats.percent}
+            isLoading={isLoading}
+            variant="primary"
+          />
+          <UsageBar
+            label="AI credits"
+            value={isLoading ? null : formatQuotaLabel(aiStats.used, aiStats.limit)}
+            percent={aiStats.percent}
+            isLoading={isLoading}
+            variant="secondary"
+          />
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-baseline justify-between text-sm font-medium">
-            <span>AI credits used</span>
-            <span className="text-muted-foreground text-sm">
-              {isLoading ? '—' : formatQuotaLabel(aiStats.used, aiStats.limit)}
-            </span>
-          </div>
-          {isLoading ? (
-            <div className="bg-muted/40 h-3 w-full animate-pulse rounded-full" />
-          ) : (
-            <Progress
-              value={aiStats.percent}
-              aria-label="AI credits usage"
-              className="bg-muted/40 h-3"
-              indicatorClassName="bg-[linear-gradient(90deg,var(--chart-2),var(--primary))]"
-            />
-          )}
-        </div>
-      </CardContent>
-      {promotionalCopy && (
-        <CardFooter>
+        <p className="mt-6 text-xs text-muted-foreground">{resetLabel}</p>
+
+        {promotionalCopy && (
           <button
             type="button"
-            className="bg-primary/10 text-primary group flex w-full cursor-pointer items-center justify-start gap-3 rounded-2xl px-5 py-4 text-sm font-medium"
+            className="mt-8 flex w-full cursor-pointer items-center gap-3 rounded-lg bg-primary/5 px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
             onClick={() => handleUpgrade()}
           >
-            <Gift className="h-4 w-4" aria-hidden={true} />
-            <span className="underline-offset-4 group-hover:underline">{promotionalCopy}</span>
+            <Gift className="size-4" aria-hidden={true} />
+            <span>{promotionalCopy}</span>
           </button>
-        </CardFooter>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type UsageBarProps = {
+  label: string;
+  value: string | null;
+  percent: number;
+  isLoading: boolean;
+  variant: 'primary' | 'secondary';
+};
+
+function UsageBar({ label, value, percent, isLoading, variant }: UsageBarProps) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-baseline justify-between text-sm">
+        <span className="font-medium text-foreground">{label}</span>
+        <span className="text-muted-foreground tabular-nums">{value ?? '—'}</span>
+      </div>
+      {isLoading ? (
+        <div className="h-2 w-full animate-pulse rounded-full bg-muted/40" />
+      ) : (
+        <Progress
+          value={percent}
+          aria-label={`${label} usage`}
+          className="h-2 bg-muted/30"
+          indicatorClassName={variant === 'primary' ? 'bg-primary/80' : 'bg-chart-2/80'}
+        />
       )}
-    </Card>
+    </div>
   );
 }

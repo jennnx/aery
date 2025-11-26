@@ -27,7 +27,7 @@ const onboardingTools = {
 export type OnboardingToolSet = InferUITools<typeof onboardingTools>;
 
 const onboardingAgent = new Agent({
-  model: ai.defaultModel(),
+  model: ai.model('GPT_5_1_CHAT'),
   system: onboardingPrompt,
   tools: onboardingTools,
 });

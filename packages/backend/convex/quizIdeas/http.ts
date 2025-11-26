@@ -20,7 +20,7 @@ const createYesIdeaAgent = ({
   businessSummary: string;
 }) =>
   new Agent({
-    model: ai.defaultModel(),
+    model: ai.model('GPT_5_1_CHAT'),
     system: yesIdeaPrompt({ businessName, businessSummary }),
     tools: createQuizIdeasToolSet,
   });
@@ -33,7 +33,7 @@ const createNoIdeaAgent = ({
   businessSummary: string;
 }) =>
   new Agent({
-    model: ai.defaultModel(),
+    model: ai.model('GPT_5_1_CHAT'),
     system: noIdeaPrompt({ businessName, businessSummary }),
     tools: createQuizIdeasToolSet,
   });

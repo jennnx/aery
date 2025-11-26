@@ -18,20 +18,20 @@ import { NavUser } from '@/components/nav-user';
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader className="px-3">
+      <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild={true}
-              className="my-2 !bg-transparent data-[slot=sidebar-menu-button]:!py-4"
+              className="mt-4 mb-3 !bg-transparent hover:!bg-transparent data-[slot=sidebar-menu-button]:!h-auto data-[slot=sidebar-menu-button]:!py-1"
             >
               <Link to="/" aria-label="Go to home">
                 <picture>
-                  <source srcSet="/aery_logo_full.webp" type="image/webp" />
+                  <source srcSet="/aery_logo_horizontal.webp" type="image/webp" />
                   <img
-                    src="/aery_logo_full.png"
+                    src="/aery_logo_horizontal.webp"
                     alt="Aery"
-                    className="h-20 w-auto"
+                    className="h-7 w-auto"
                     decoding="async"
                     fetchPriority="high"
                     draggable="false"
@@ -43,7 +43,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
         <NewQuizButton />
       </SidebarHeader>
-      <SidebarContent className="px-1">
+      <SidebarContent>
         <NavMain />
         <div className="mt-auto">
           <NavBottom />

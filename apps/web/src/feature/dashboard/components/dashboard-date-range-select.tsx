@@ -1,6 +1,3 @@
-import { Button } from '@aery/ui/components/button';
-import { ButtonGroup } from '@aery/ui/components/button-group';
-
 import {
   DASHBOARD_DATE_RANGE_OPTIONS,
   type DashboardDateRangeValue,
@@ -14,27 +11,32 @@ type DashboardDateRangeSelectProps = {
 
 export function DashboardDateRangeSelect({ value, onValueChange }: DashboardDateRangeSelectProps) {
   return (
-    <ButtonGroup aria-label="Dashboard date range">
+    <fieldset
+      className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/30 p-1"
+      aria-label="Dashboard date range"
+    >
       {DASHBOARD_DATE_RANGE_OPTIONS.map(option => {
         const isActive = option.value === value;
         return (
-          <Button
+          <button
             key={option.value}
-            variant={isActive ? 'default' : 'outline'}
-            size="sm"
+            type="button"
             onClick={() => {
               if (!isActive) {
                 onValueChange(option.value);
               }
             }}
-            className="px-3"
-            type="button"
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-all ${
+              isActive
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
             aria-pressed={isActive}
           >
             {getDashboardDateRangeLabel(option.value)}
-          </Button>
+          </button>
         );
       })}
-    </ButtonGroup>
+    </fieldset>
   );
 }

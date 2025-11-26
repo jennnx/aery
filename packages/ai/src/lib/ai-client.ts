@@ -6,6 +6,7 @@ type SupportedModel =
   | 'GROK_4_FAST'
   | 'GPT_5_1_CHAT'
   | 'GPT_5_1'
+  | 'GPT_OSS_120B'
   | 'GEMINI_3_PRO'
   | 'KIMI_K2_THINKING'
   | 'CLAUDE_SONNET_4_5';
@@ -16,6 +17,7 @@ export class AIClient {
     GROK_4_FAST: 'x-ai/grok-4.1-fast',
     GPT_5_1_CHAT: 'openai/gpt-5.1-chat',
     GPT_5_1: 'openai/gpt-5.1',
+    GPT_OSS_120B: 'openai/gpt-oss-120b',
     GEMINI_2_5_FLASH: 'google/gemini-2.5-flash',
     GEMINI_3_PRO: 'google/gemini-3-pro-preview',
     KIMI_K2_THINKING: 'moonshotai/kimi-k2-thinking',
