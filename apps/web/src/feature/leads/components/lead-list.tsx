@@ -141,7 +141,7 @@ export default function LeadList() {
 
   return (
     <UniversalMainPadding>
-      <div className="space-y-6 pb-8">
+      <div className="space-y-6 pb-8 pt-3 lg:pt-4">
         {/* Header */}
         <div>
           <h1 className="text-2xl font-semibold">Leads</h1>

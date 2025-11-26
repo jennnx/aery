@@ -23,16 +23,21 @@ import { useNavigate } from 'react-router';
 import { useAppAuth } from '@/hooks/use-app-auth';
 import type { NewQuizIdeaMessage } from '../hooks/use-create-new-quiz-idea-chat';
 import { useNewQuizIdeaChat } from '../hooks/use-create-new-quiz-idea-chat';
-import { createNewQuizInitialMessages } from '../utils/create-new-quiz-flow-initial-message';
+import { getInitialUserMessage } from '../utils/create-new-quiz-flow-initial-message';
 import { renderNewQuizMessage as renderNewQuizMessageUtil } from '../utils/render-new-quiz-message';
 import { NewQuizInput } from './new-quiz-input';
+import type { QuizFlow } from './quiz-flow-selection';
 
-export function NewQuizChatContainer() {
+type NewQuizChatContainerProps = {
+  flow: QuizFlow;
+};
+
+export function NewQuizChatContainer({ flow }: NewQuizChatContainerProps) {
   const promptInputRef = useRef<PromptInputHandle>(null);
   const [inputValue, setInputValue] = useState('');
-  const [loadingDelayDone, setLoadingDelayDone] = useState(false);
   const [ideating, setIdeating] = useState(false);
   const [userRequests, setUserRequests] = useState<string>('');
+  const hasSentInitialMessage = useRef(false);
 
   const { activeBusinessProfileId } = useAppAuth();
   const navigate = useNavigate();
@@ -42,20 +47,24 @@ export function NewQuizChatContainer() {
 
   const ideateQuizAction = useAction(api.quizIdeas.actions.ideateQuiz);
 
+  // Start with empty messages - we'll send the initial user message on mount
+  const emptyMessages = useMemo(() => [] as NewQuizIdeaMessage[], []);
+
   const { messages, sendMessage, addToolResult, status, ready } = useNewQuizIdeaChat({
-    initialMessages: createNewQuizInitialMessages(),
+    initialMessages: emptyMessages,
+    flow,
   });
 
-  const resetInput = useCallback(() => setInputValue(''), []);
+  // Send the initial user message once when the chat is ready
+  const initialUserMessage = useMemo(() => getInitialUserMessage(flow), [flow]);
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      setLoadingDelayDone(true);
-    }, 750);
+    if (ready && !hasSentInitialMessage.current) {
+      hasSentInitialMessage.current = true;
+      void sendMessage({ text: initialUserMessage });
+    }
+  }, [ready, sendMessage, initialUserMessage]);
 
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, []);
+  const resetInput = useCallback(() => setInputValue(''), []);
 
   const currentMultipleChoiceTool = useMemo(
     () => getCurrentMultipleChoiceTool(messages),
@@ -233,16 +242,27 @@ export function NewQuizChatContainer() {
     [handleConfirmCreateQuiz, renderOptions]
   );
 
+  // Show loading indicator when:
+  // 1. Status is 'submitted' (waiting for response from server)
+  // 2. Status is 'streaming' but no messages have arrived yet
+  // 3. Ideating (running ideation action in background)
+  const isWaitingForFirstContent = status === 'streaming' && messages.length === 0;
+  const showLoading = status === 'submitted' || isWaitingForFirstContent || ideating;
+
+  // Determine the loading text based on state
+  const loadingText = ideating ? 'Brainstorming' : 'Thinking';
+
   return (
     <div className="flex h-full flex-col pb-8">
       <Conversation className="min-h-0 w-full flex-1">
         <ConversationContent className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-16 sm:px-6 lg:px-8">
-          {loadingDelayDone &&
-            messages.map(message => <div key={message.id}>{renderNewQuizMessage(message)}</div>)}
-          {(!loadingDelayDone || status === 'submitted') && (
+          {messages.map(message => (
+            <div key={message.id}>{renderNewQuizMessage(message)}</div>
+          ))}
+          {showLoading && (
             <AssistantMessage
               messageContentClassName="mt-1"
-              message={<Loader variant="loading-dots" text="Thinking" />}
+              message={<Loader variant="loading-dots" text={loadingText} />}
               assistantLogoSrc="/aery_logo.webp"
             />
           )}

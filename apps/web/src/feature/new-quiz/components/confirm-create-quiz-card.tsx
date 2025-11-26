@@ -1,4 +1,3 @@
-import { AssistantMessage } from '@aery/quiz-ui/components/message';
 import { Button } from '@aery/ui/components/button';
 import {
   Card,
@@ -20,27 +19,21 @@ import { type FC, useEffect, useState } from 'react';
 export type ConfirmCreateQuizCardProps = {
   callId: string;
   title?: string;
-  shortMessage?: string;
   summary?: string;
   fullDetails: string;
   disabled: boolean;
   selected?: 'confirm' | 'edit';
   onConfirm: (args: { toolCallId: string; purpose: string }) => void;
-  assistantLogoSrc?: string;
-  messageContentClassName?: string;
 };
 
 export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
   callId,
   title,
-  shortMessage,
   summary,
   fullDetails,
   disabled,
   selected,
   onConfirm,
-  assistantLogoSrc,
-  messageContentClassName,
 }) => {
   const [purpose, setPurpose] = useState(summary ?? '');
 
@@ -59,15 +52,7 @@ export const ConfirmCreateQuizCard: FC<ConfirmCreateQuizCardProps> = ({
 
   return (
     <div key={`${callId}-confirm`}>
-      {shortMessage ? (
-        <AssistantMessage
-          messageContentClassName={messageContentClassName ?? 'mt-1'}
-          message={shortMessage}
-          assistantLogoSrc={assistantLogoSrc ?? '/aery_logo.webp'}
-        />
-      ) : null}
-
-      <Card className="mt-2 ml-11">
+      <Card className="ml-11">
         <CardHeader>
           <CardTitle>
             {title && title.trim().length > 0 ? `Confirm: ${title}` : 'Confirm quiz creation'}

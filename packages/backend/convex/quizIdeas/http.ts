@@ -10,7 +10,7 @@ import { cors } from '../utils/cors';
 import { noIdeaPrompt, yesIdeaPrompt } from './prompts';
 import { createQuizIdeasToolSet, type QuizIdeasToolSet } from './tools';
 
-type ConversationRoute = 'needsRouting' | 'hasIdea' | 'noIdea';
+type QuizFlow = 'hasIdea' | 'noIdea';
 
 const createYesIdeaAgent = ({
   businessName,
@@ -37,34 +37,6 @@ const createNoIdeaAgent = ({
     system: noIdeaPrompt({ businessName, businessSummary }),
     tools: createQuizIdeasToolSet,
   });
-
-function determineRoute(
-  messages: ReadonlyArray<UIMessage<unknown, never, QuizIdeasToolSet>>
-): ConversationRoute {
-  const message = messages.at(0);
-  if (!message) {
-    return 'needsRouting';
-  }
-
-  const userAnswer = message.parts?.find(p => p.type === 'tool-createMultipleChoiceMessageTool')
-    ?.output?.chosenOption;
-
-  if (!userAnswer) {
-    return 'needsRouting';
-  }
-
-  const normalized = userAnswer.toLowerCase();
-
-  if (normalized.startsWith('yes')) {
-    return 'hasIdea';
-  }
-
-  if (normalized.startsWith('no')) {
-    return 'noIdea';
-  }
-
-  throw new Error('Invalid route');
-}
 
 function streamHasIdeaAgent(
   incomingMessages: UIMessage<unknown, never, QuizIdeasToolSet>[],
@@ -141,12 +113,12 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
 
   const body = (await request.json()) as {
     messages: UIMessage<unknown, never, QuizIdeasToolSet>[];
+    flow: QuizFlow;
   };
-  const { messages: incomingMessages } = body;
+  const { messages: incomingMessages, flow } = body;
 
-  const route = determineRoute(incomingMessages);
-
-  if (route === 'hasIdea') {
+  // Route based on the flow parameter from the client
+  if (flow === 'hasIdea') {
     return streamHasIdeaAgent(
       incomingMessages,
       typeof userId === 'string' ? userId : 'UNKNOWN',
@@ -154,15 +126,12 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
       result.summary ?? 'No summary available'
     );
   }
-  if (route === 'noIdea') {
-    return streamNoIdeaAgent(
-      incomingMessages,
-      typeof userId === 'string' ? userId : 'UNKNOWN',
-      result.name,
-      result.summary ?? 'No summary available'
-    );
-  }
 
-  // Typescript happy
-  throw new Error('Invalid route');
+  // Default to noIdea flow
+  return streamNoIdeaAgent(
+    incomingMessages,
+    typeof userId === 'string' ? userId : 'UNKNOWN',
+    result.name,
+    result.summary ?? 'No summary available'
+  );
 });

@@ -59,7 +59,7 @@ export function renderAssistantMultipleChoiceToolPart<TOOLS extends UITools>(
         <AssistantMessage
           key={`${message.id}-mc-loading-${index}`}
           messageContentClassName={o.messageContentClassName ?? 'mt-1'}
-          message={<Loader variant="text-shimmer" text="Thinking" />}
+          message={<Loader variant="loading-dots" text="Thinking" />}
           assistantLogoSrc={o.assistantLogoSrc ?? '/aery_logo.webp'}
         />
       );

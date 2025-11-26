@@ -12,14 +12,8 @@ import { ideationOutputSchema } from './start-ideation';
 
 export const chooseIdeaToolName = 'chooseIdea';
 export const chooseIdeaTool = tool({
-  description: `Display three quiz ideas to the user in a rich, interactive UI.
-    Each idea is represented by a card. They can interact with the card directly to end the flow
-    (and conversation) and create the quiz with the given idea. Before calling this tool, make sure you
-    send the user a short message that explains they should be able to see the ideas below,
-    and they can interact with them to choose the one they want to create the quiz with.
-    The user can also continue typing in the conversation instead of interacting with the cards to ask for modifications
-    or re-try the ideation process with modified details.
-     `,
+  description:
+    'Displays quiz idea cards in the UI. You MUST call this tool to show the ideas - they will NOT appear otherwise. After a brief intro message, immediately call this tool with the ideas array.',
   inputSchema: z.object({
     ideas: z.array(ideationOutputSchema),
   }),

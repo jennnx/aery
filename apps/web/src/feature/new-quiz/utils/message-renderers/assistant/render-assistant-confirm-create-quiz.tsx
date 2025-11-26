@@ -3,8 +3,6 @@ import ConfirmCreateQuizCard from '../../../components/confirm-create-quiz-card'
 import type { NewQuizIdeaMessage } from '../../../hooks/use-create-new-quiz-idea-chat';
 
 export type AssistantConfirmCreateQuizRenderOptions = {
-  assistantLogoSrc?: string;
-  messageContentClassName?: string;
   /** Called when user confirms creation */
   onConfirm: (args: {
     toolCallId: string;
@@ -16,8 +14,8 @@ export type AssistantConfirmCreateQuizRenderOptions = {
 
 /**
  * Render assistant confirmation UI for the `confirmCreateQuiz` tool call.
- * Shows the shortMessage as a normal assistant message, then a confirmation card
- * containing the summary and fullDetails with Confirm/Edit actions.
+ * Displays a confirmation card containing the summary and fullDetails with Confirm action.
+ * The assistant message should be sent as a separate text part before this tool call.
  */
 export function renderAssistantConfirmCreateQuizPart(
   message: NewQuizIdeaMessage,
@@ -31,7 +29,6 @@ export function renderAssistantConfirmCreateQuizPart(
   const renderConfirmationUi = (args: {
     callId: string;
     title: string;
-    shortMessage: string;
     summary: string;
     fullDetails: string;
     disabled: boolean;
@@ -41,7 +38,6 @@ export function renderAssistantConfirmCreateQuizPart(
       key={`${message.id}-confirm-${index}`}
       callId={args.callId}
       title={args.title}
-      shortMessage={args.shortMessage}
       summary={args.summary}
       fullDetails={args.fullDetails}
       disabled={args.disabled}
@@ -54,8 +50,6 @@ export function renderAssistantConfirmCreateQuizPart(
           fullDetails: args.fullDetails,
         })
       }
-      assistantLogoSrc={options?.assistantLogoSrc}
-      messageContentClassName={options?.messageContentClassName}
     />
   );
 
@@ -71,14 +65,12 @@ export function renderAssistantConfirmCreateQuizPart(
     case 'input-available': {
       const input = part.input as {
         title?: string;
-        shortMessage?: string;
         summary?: string;
         fullDetails?: string;
       };
       return renderConfirmationUi({
         callId,
         title: typeof input?.title === 'string' ? input.title : '',
-        shortMessage: typeof input?.shortMessage === 'string' ? input.shortMessage : '',
         summary: typeof input?.summary === 'string' ? input.summary : '',
         fullDetails: typeof input?.fullDetails === 'string' ? input.fullDetails : '',
         disabled: false,
@@ -87,7 +79,6 @@ export function renderAssistantConfirmCreateQuizPart(
     case 'output-available': {
       const input = part.input as {
         title?: string;
-        shortMessage?: string;
         summary?: string;
         fullDetails?: string;
       };
@@ -103,7 +94,6 @@ export function renderAssistantConfirmCreateQuizPart(
       return renderConfirmationUi({
         callId,
         title: typeof input?.title === 'string' ? input.title : '',
-        shortMessage: typeof input?.shortMessage === 'string' ? input.shortMessage : '',
         summary: typeof input?.summary === 'string' ? input.summary : '',
         fullDetails: typeof input?.fullDetails === 'string' ? input.fullDetails : '',
         disabled: true,

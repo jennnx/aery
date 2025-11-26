@@ -7,7 +7,7 @@ import { ProfilesList } from '@/feature/profiles/components/profiles-list';
 export default function ProfilesPage() {
   return (
     <UniversalMainPadding>
-      <div className="mb-6 flex items-end justify-between">
+      <div className="mb-6 flex items-end justify-between pt-3 lg:pt-4">
         <h1 className="text-2xl font-semibold tracking-tight">Profiles</h1>
         <Link to="/profiles/new">
           <Button className="gap-2">

@@ -41,34 +41,27 @@ export function renderAssistantStartIdeationToolPart<TOOLS extends UITools>(
   if (state === 'input-available') {
     const { researchStarted } = options ?? {};
     return (
-      <div key={`${message.id}-sr-${index}`}>
-        <AssistantMessage
-          messageContentClassName={'mt-1'}
-          message={input.shortMessage}
-          assistantLogoSrc={'/aery_logo.webp'}
-        />
-        <div className="mt-2 ml-16 flex items-center gap-3">
-          <Button
-            onClick={() => {
-              if (!researchStarted) options?.onStartIdeation?.(input, part.toolCallId);
-            }}
-            disabled={researchStarted}
-            className="!text-primary-foreground cursor-pointer"
-          >
-            {researchStarted ? (
-              <div className="flex items-center gap-2">
-                <span>Ideating</span>
-                <LoaderCircleIcon className="size-4 animate-spin" />
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <span>Start Ideation</span>
-                <Wand2 className="size-4" />
-                <span>15</span>
-              </div>
-            )}
-          </Button>
-        </div>
+      <div key={`${message.id}-sr-${index}`} className="mt-2 ml-11">
+        <Button
+          onClick={() => {
+            if (!researchStarted) options?.onStartIdeation?.(input, part.toolCallId);
+          }}
+          disabled={researchStarted}
+          className="!text-primary-foreground cursor-pointer"
+        >
+          {researchStarted ? (
+            <div className="flex items-center gap-2">
+              <span>Ideating</span>
+              <LoaderCircleIcon className="size-4 animate-spin" />
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span>Start Ideation</span>
+              <Wand2 className="size-4" />
+              <span>15</span>
+            </div>
+          )}
+        </Button>
       </div>
     );
   }

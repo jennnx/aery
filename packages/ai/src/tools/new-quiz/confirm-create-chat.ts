@@ -6,13 +6,9 @@ import { getLastAssistant, isCustomToolPart } from '../../utils';
 export const confirmCreateQuizToolName = 'confirmCreateQuiz' as const;
 export const confirmCreateQuizTool = tool({
   description:
-    'Only call this tool when the user explicitly stated that they have a specific quiz idea in mind. This tool displays your shortMessage, then a confirmation component to the user with your provided summary and full details. The component has a single Confirm action. Let the user know they can type in the chat if they want any adjustments before confirming. The summary should be 2–3 sentences describing what the quiz is about, any specific goals the user mentioned (if any), and what the outcome is for the end user.',
+    'Displays a confirmation card for the user to review before creating their quiz. Call this after sending a text message summarizing their idea.',
   inputSchema: z.object({
     title: z.string().min(1).describe('The proposed title for the new quiz.'),
-    shortMessage: z
-      .string()
-      .min(1)
-      .describe('Short message to display to the user above the confirmation component.'),
     summary: z
       .string()
       .min(1)

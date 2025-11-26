@@ -4,11 +4,14 @@ import { Button } from '@aery/ui/components/button';
 import { Loader } from '@aery/ui/components/loader';
 import { useQuery } from 'convex/react';
 import { AlertCircle } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { Container } from '@/components/common/container';
 import { NewQuizChatContainer } from './new-quiz-chat-container';
+import { type QuizFlow, QuizFlowSelection } from './quiz-flow-selection';
 
 export default function NewQuizPage() {
+  const [selectedFlow, setSelectedFlow] = useState<QuizFlow | null>(null);
   const canCreate = useQuery(api.billing.usage.domains.queries.canUserCreateNewQuiz);
 
   // Loading state
@@ -48,10 +51,18 @@ export default function NewQuizPage() {
     );
   }
 
-  // User has credits - show the chat
+  // User has credits - show flow selection or chat
+  if (!selectedFlow) {
+    return (
+      <Container className="flex h-full flex-col" fullWidth={true} withPadding={false}>
+        <QuizFlowSelection onSelect={setSelectedFlow} />
+      </Container>
+    );
+  }
+
   return (
     <Container className="flex h-full flex-col pt-8" fullWidth={true} withPadding={false}>
-      <NewQuizChatContainer />
+      <NewQuizChatContainer flow={selectedFlow} />
     </Container>
   );
 }

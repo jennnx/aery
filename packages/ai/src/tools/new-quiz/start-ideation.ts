@@ -14,17 +14,12 @@ export const ideationOutputSchema = z.object({
 
 export const confirmIdeateQuizTool = tool({
   description:
-    'Only call this tool when the user does NOT have an idea on the kind of quiz they wish to make. Calling this tool will display a confirmation button to the user with the text `Start Brainstorming`. Provide a short message that will be rendered above the CTA, as well as details learned from your current conversation. Once the button is clicked, our AI will generate three concrete quiz ideas and return them as quiz outputs. It will take about one minute, and the user should stay on this page while it finishes loading.',
+    'Displays a "Start Brainstorming" button. Call this after sending a text message summarizing what you learned. When clicked, AI generates three quiz ideas (~1 minute).',
   inputSchema: z.object({
-    shortMessage: z
-      .string()
-      .describe(
-        'A short message to be rendered above the CTA, explaining what the user can expect from the brainstorming process.'
-      ),
     details: z
       .string()
       .describe(
-        "Details learned from your conversation with the user. Provide as much relevant information as possible — this will ensure the quiz ideas are as accurate and relevant as possible. You do NOT need to include any information that wasn't explicitly provided by the user (e.g. pre-existing business summary)."
+        'Details learned from the conversation. Include relevant information the user provided to ensure accurate quiz ideas.'
       ),
   }),
   outputSchema: z.array(z.string()),

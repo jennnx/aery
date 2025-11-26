@@ -4,15 +4,18 @@ import { type UseChatHelpers, type UseChatOptions, useChat } from '@ai-sdk/react
 import { useAuth } from '@workos-inc/authkit-react';
 import { lastAssistantMessageIsCompleteWithToolCalls, type UIMessage } from 'ai';
 import { useCallback, useMemo } from 'react';
+import type { QuizFlow } from '../components/quiz-flow-selection';
 
 export type NewQuizIdeaMessage = UIMessage<unknown, never, QuizIdeasToolSet>;
 
 type AeryChatOptions = Omit<UseChatOptions<NewQuizIdeaMessage>, 'transport'> & {
   initialMessages: NewQuizIdeaMessage[];
+  flow: QuizFlow;
 };
 
 export function useNewQuizIdeaChat({
   initialMessages,
+  flow,
   ...opts
 }: AeryChatOptions): UseChatHelpers<NewQuizIdeaMessage> & {
   ready: boolean;
@@ -34,12 +37,17 @@ export function useNewQuizIdeaChat({
 
   const sendAutomaticallyWhen = lastAssistantMessageIsCompleteWithToolCalls;
 
+  // Body to pass with each request - includes the flow so server knows which agent to use
+  const bodyWithFlow = useMemo(() => ({ flow }), [flow]);
+
   const chat = useChat<NewQuizIdeaMessage>({
     ...opts,
     transport,
     messages: initialMessages ?? [],
     sendAutomaticallyWhen,
-  });
+    // Pass the flow to the server with each request
+    body: bodyWithFlow,
+  } as Parameters<typeof useChat<NewQuizIdeaMessage>>[0]);
 
   const ready = !authLoading && chat.status === 'ready';
 
@@ -47,19 +55,10 @@ export function useNewQuizIdeaChat({
 
   const sendMessage = useCallback(
     async (args?: ChatSendMessageArgs) => {
-      if (!args) {
-        await chat.sendMessage(args);
-        return;
-      }
-
-      if ('text' in args && typeof args.text === 'string') {
-        await chat.sendMessage(args);
-        return;
-      }
-
-      await chat.sendMessage(args);
+      // Pass the flow in the body with every message
+      await chat.sendMessage(args, { body: bodyWithFlow });
     },
-    [chat]
+    [chat, bodyWithFlow]
   );
 
   return {

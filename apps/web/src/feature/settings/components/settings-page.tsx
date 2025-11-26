@@ -14,7 +14,7 @@ export default function SettingsPage() {
 
   return (
     <UniversalMainPadding>
-      <div>
+      <div className="pt-3 lg:pt-4">
         <h1 className="text-xl font-semibold">Settings</h1>
         <div className="mt-4">
           <Tabs value={current} onValueChange={val => navigate(`/settings/${val}`)}>

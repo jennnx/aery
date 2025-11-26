@@ -21,7 +21,7 @@ export default function Dashboard() {
       <UniversalMainPadding>
         <div className="mx-auto flex max-w-screen-xl flex-col pb-20">
           {/* Header Section */}
-          <header className="mb-8 lg:mb-10">
+          <header className="mb-8 pt-3 lg:mb-10 lg:pt-4">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <h1 className="text-2xl font-semibold tracking-tight text-foreground lg:text-3xl">
                 {greeting}

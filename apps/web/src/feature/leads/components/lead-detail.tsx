@@ -241,7 +241,7 @@ export default function LeadDetail() {
 
   return (
     <UniversalMainPadding>
-      <div className="mx-auto max-w-5xl space-y-8 pb-12">
+      <div className="mx-auto max-w-5xl space-y-8 pb-12 pt-3 lg:pt-4">
         {/* Back Button */}
         <div>
           <Button variant="ghost" size="sm" asChild>

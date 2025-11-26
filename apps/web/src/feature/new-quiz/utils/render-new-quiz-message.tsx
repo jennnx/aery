@@ -57,8 +57,6 @@ export function renderNewQuizMessage(
 
   const confirmNodes = confirmParts.map((part, index) =>
     renderAssistantConfirmCreateQuizPart(message, part, index, {
-      assistantLogoSrc: options.assistantLogoSrc,
-      messageContentClassName: options.messageContentClassName,
       onConfirm: handlers.onConfirm,
     })
   );

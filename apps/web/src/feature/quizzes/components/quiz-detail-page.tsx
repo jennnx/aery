@@ -110,7 +110,7 @@ function OverviewSection({
 
   return (
     <Card className="border-border/50 bg-card/80 shadow-sm">
-      <CardContent className="flex flex-col gap-6 p-8">
+      <CardContent className="flex flex-col gap-6 p-8 pt-9 lg:pt-10">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-3">
