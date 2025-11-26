@@ -45,74 +45,95 @@ export function ProfileResearchSection({
 }: ProfileResearchSectionProps) {
   return (
     <Collapsible open={isOpen} onOpenChange={onOpenChange} className="w-full">
-      <Card className="bg-background/60 border-border/60 border shadow-sm">
+      <Card className="bg-card/50 border-border/40 border shadow-sm transition-all duration-200">
         <CardHeader className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <CardTitle>Full Research</CardTitle>
-            <CardDescription>Structured notes from Aery's agents</CardDescription>
+          <div className="space-y-1">
+            <CardTitle className="text-base font-semibold">Full Research</CardTitle>
+            <CardDescription>Structured notes and insights gathered by Aery.</CardDescription>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
             {isEditing ? (
               <>
-                <Button variant="outline" size="sm" onClick={onCancel} disabled={isSaving}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onCancel}
+                  disabled={isSaving}
+                  className="h-8 text-xs"
+                >
                   Cancel
                 </Button>
-                <Button size="sm" onClick={onSave} disabled={isSaving || !isChanged}>
-                  {isSaving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+                <Button
+                  size="sm"
+                  onClick={onSave}
+                  disabled={isSaving || !isChanged}
+                  className="h-8 text-xs"
+                >
+                  {isSaving ? <Loader2 className="mr-2 size-3 animate-spin" /> : null}
                   Save
                 </Button>
               </>
             ) : (
               <Button
                 variant="ghost"
-                size="icon"
+                size="sm"
+                className="h-8 w-8 p-0"
                 onClick={onStartEditing}
                 aria-label="Edit business research"
               >
-                <Pencil className="size-4" />
+                <Pencil className="size-3.5 text-muted-foreground" />
               </Button>
             )}
             <CollapsibleTrigger asChild={true}>
               <Button
                 variant="ghost"
-                className="gap-2 text-sm"
+                size="sm"
+                className="h-8 gap-2 text-xs text-muted-foreground hover:text-foreground"
                 aria-expanded={isOpen}
                 disabled={isEditing}
               >
-                {isOpen ? 'Hide details' : 'View details'}
+                {isOpen ? 'Hide' : 'Show'}
                 <ChevronDown
-                  className={cn('size-4 transition-transform', isOpen && 'rotate-180')}
+                  className={cn(
+                    'size-3.5 transition-transform duration-200',
+                    isOpen && 'rotate-180'
+                  )}
                 />
               </Button>
             </CollapsibleTrigger>
           </div>
         </CardHeader>
-        <CollapsibleContent>
-          <CardContent className="pt-0">
+        <CollapsibleContent className="animate-accordion-down overflow-hidden data-[state=closed]:animate-accordion-up">
+          <CardContent className="pt-0 pb-6">
             {isEditing ? (
-              <div className="border-border/60 bg-muted/30 text-foreground rounded-2xl border p-4">
+              <div className="border-border/60 bg-background/50 text-foreground rounded-xl border p-1">
                 <MarkdownEditor
                   value={researchDraft}
                   onChange={onResearchDraftChange}
                   namespace="BusinessResearchEditor"
                   ariaLabel="Business research"
-                  contentClassName="min-h-[280px]"
+                  contentClassName="min-h-[400px] px-4 py-3"
                   className="border-none bg-transparent shadow-none"
                   placeholder={
-                    <div className="pointer-events-none px-4 py-3 text-sm text-slate-400 select-none">
+                    <div className="pointer-events-none px-4 py-3 text-sm text-muted-foreground/50 select-none">
                       Capture the highlights, structure with headings, and use lists for clarity.
                     </div>
                   }
                 />
               </div>
             ) : research ? (
-              <div className="border-border/60 bg-muted/30 text-foreground rounded-2xl border p-6 text-sm leading-6 break-words whitespace-pre-wrap">
+              <div className="border-border/40 bg-muted/10 text-foreground rounded-xl border p-6 text-sm leading-7 break-words whitespace-pre-wrap">
                 <Response>{research}</Response>
               </div>
             ) : (
-              <p className="text-muted-foreground text-sm">
-                Once Aery's agents finish researching, the full transcript will be available here.
-              </p>
+              <div className="flex flex-col items-center justify-center py-12 text-center border-border/40 bg-muted/10 border border-dashed rounded-xl">
+                <div className="bg-muted/20 p-3 rounded-full mb-3">
+                  <Loader2 className="size-5 text-muted-foreground/50 animate-spin" />
+                </div>
+                <p className="text-muted-foreground text-sm">
+                  Aery is currently gathering research for this profile.
+                </p>
+              </div>
             )}
           </CardContent>
         </CollapsibleContent>

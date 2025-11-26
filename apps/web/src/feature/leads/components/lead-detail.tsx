@@ -58,33 +58,37 @@ export default function LeadDetail() {
 
   if (leadData === undefined) {
     return (
-      <UniversalMainPadding>
-        <div className="mx-auto max-w-5xl space-y-6">
-          <LeadDetailSkeleton />
-        </div>
-      </UniversalMainPadding>
+      <div className="min-h-full bg-gradient-to-b from-muted/30 via-background to-background">
+        <UniversalMainPadding>
+          <div className="mx-auto max-w-5xl space-y-6">
+            <LeadDetailSkeleton />
+          </div>
+        </UniversalMainPadding>
+      </div>
     );
   }
 
   if (leadData === null) {
     return (
-      <UniversalMainPadding>
-        <div className="mx-auto max-w-5xl space-y-6">
-          <div>
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/leads">
-                <ArrowLeft className="mr-2 size-4" />
-                Back to Leads
-              </Link>
-            </Button>
+      <div className="min-h-full bg-gradient-to-b from-muted/30 via-background to-background">
+        <UniversalMainPadding>
+          <div className="mx-auto max-w-5xl space-y-6">
+            <div>
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/leads">
+                  <ArrowLeft className="mr-2 size-4" />
+                  Back to Leads
+                </Link>
+              </Button>
+            </div>
+            <Card className="border-border/50 bg-card/80 shadow-sm">
+              <CardContent className="p-12 text-center">
+                <p className="text-muted-foreground">Lead not found</p>
+              </CardContent>
+            </Card>
           </div>
-          <Card className="border-border/50 bg-card/80 shadow-sm">
-            <CardContent className="p-12 text-center">
-              <p className="text-muted-foreground">Lead not found</p>
-            </CardContent>
-          </Card>
-        </div>
-      </UniversalMainPadding>
+        </UniversalMainPadding>
+      </div>
     );
   }
 
@@ -240,232 +244,240 @@ export default function LeadDetail() {
   }
 
   return (
-    <UniversalMainPadding>
-      <div className="mx-auto max-w-5xl space-y-8 pb-12 pt-3 lg:pt-4">
-        {/* Back Button */}
-        <div>
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/leads">
-              <ArrowLeft className="mr-2 size-4" />
-              Back to Leads
-            </Link>
-          </Button>
-        </div>
-
-        {/* Header */}
-        <div className="space-y-3">
-          <h1 className="text-3xl font-semibold tracking-tight">Lead Detail</h1>
-          <p className="text-sm text-muted-foreground">
-            Submitted {formatDateTime(lead.createdAt)}
-          </p>
-        </div>
-
-        {/* Quiz Context + Lead Score/Notes */}
-        <Card className="border-border/50 bg-card/80 shadow-sm">
-          <CardContent className="space-y-6 p-6">
-            {/* Quiz Info */}
-            <div className="space-y-2">
-              <p className="text-xs font-medium tracking-wide text-muted-foreground">From quiz</p>
-              <Link
-                to={`/quizzes/${quiz._id}`}
-                className="inline-flex items-center text-lg font-medium text-primary transition hover:underline"
-              >
-                {quiz.title}
+    <div className="min-h-full bg-gradient-to-b from-muted/30 via-background to-background">
+      <UniversalMainPadding>
+        <div className="mx-auto max-w-5xl space-y-8 pb-12 pt-3 lg:pt-4">
+          {/* Back Button */}
+          <div>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/leads">
+                <ArrowLeft className="mr-2 size-4" />
+                Back to Leads
               </Link>
-            </div>
+            </Button>
+          </div>
 
-            {/* Divider */}
-            <div className="border-border/50 border-t" />
+          {/* Header */}
+          <div className="space-y-3">
+            <h1 className="text-3xl font-semibold tracking-tight">Lead Detail</h1>
+            <p className="text-sm text-muted-foreground">
+              Submitted {formatDateTime(lead.createdAt)}
+            </p>
+          </div>
 
-            {/* Lead Score and Notes */}
-            <div className="grid gap-6 sm:grid-cols-2">
-              <div className="space-y-2">
-                <p className="text-xs font-medium tracking-wide text-muted-foreground">
-                  Lead score
-                </p>
-                <div>
-                  {typeof lead.leadScore === 'number' ? (
-                    <Badge
-                      variant={
-                        lead.leadScore >= 7
-                          ? 'default'
-                          : lead.leadScore >= 4
-                            ? 'secondary'
-                            : 'outline'
-                      }
-                      className="text-base font-semibold"
-                    >
-                      {lead.leadScore}
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="text-base font-semibold">
-                      {lead.leadScore}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-medium tracking-wide text-muted-foreground">AI notes</p>
-                <p className="text-sm leading-relaxed">
-                  {lead.notes && lead.notes.trim().length > 0 ? lead.notes : '—'}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* PII Section */}
-        {piiFields.length > 0 && (
+          {/* Quiz Context + Lead Score/Notes */}
           <Card className="border-border/50 bg-card/80 shadow-sm">
-            <CardHeader className="pb-4 flex flex-row items-center justify-between gap-4">
-              <CardTitle className="text-base">Contact Information</CardTitle>
-              {renderSyncBadges()}
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                {piiFields.map(field => (
-                  <div key={field} className="space-y-1">
-                    <p className="text-xs font-medium tracking-wide text-muted-foreground">
-                      {PII_FIELD_LABELS[field]}
-                    </p>
-                    <p className="text-sm">{lead.pii[field]}</p>
+            <CardContent className="space-y-6 p-6">
+              {/* Quiz Info */}
+              <div className="space-y-2">
+                <p className="text-xs font-medium tracking-wide text-muted-foreground">From quiz</p>
+                <Link
+                  to={`/quizzes/${quiz._id}`}
+                  className="inline-flex items-center text-lg font-medium text-primary transition hover:underline"
+                >
+                  {quiz.title}
+                </Link>
+              </div>
+
+              {/* Divider */}
+              <div className="border-border/50 border-t" />
+
+              {/* Lead Score and Notes */}
+              <div className="grid gap-6 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                    Lead score
+                  </p>
+                  <div>
+                    {typeof lead.leadScore === 'number' ? (
+                      <Badge
+                        variant={
+                          lead.leadScore >= 7
+                            ? 'default'
+                            : lead.leadScore >= 4
+                              ? 'secondary'
+                              : 'outline'
+                        }
+                        className="text-base font-semibold"
+                      >
+                        {lead.leadScore}
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-base font-semibold">
+                        {lead.leadScore}
+                      </Badge>
+                    )}
                   </div>
-                ))}
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                    AI notes
+                  </p>
+                  <p className="text-sm leading-relaxed">
+                    {lead.notes && lead.notes.trim().length > 0 ? lead.notes : '—'}
+                  </p>
+                </div>
               </div>
             </CardContent>
           </Card>
-        )}
 
-        {/* Metadata Section */}
-        <Card className="border-border/50 bg-card/80 shadow-sm">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-base">Metadata</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-6 sm:grid-cols-3">
-              <div className="space-y-2">
-                <p className="text-xs font-medium tracking-wide text-muted-foreground">
-                  Quiz duration
-                </p>
-                <p className="text-sm leading-relaxed">{formatShortDuration(durationMs)}</p>
-              </div>
-              <div className="space-y-2">
-                <p className="text-xs font-medium tracking-wide text-muted-foreground">
-                  Generation time
-                </p>
-                <p className="text-sm leading-relaxed">{formatShortDuration(resultGenerationMs)}</p>
-              </div>
-              <div className="space-y-2">
-                <p className="text-xs font-medium tracking-wide text-muted-foreground">Referrer</p>
-                <p className="text-sm leading-relaxed">{sessionMeta?.referrer || '—'}</p>
-              </div>
-            </div>
+          {/* PII Section */}
+          {piiFields.length > 0 && (
+            <Card className="border-border/50 bg-card/80 shadow-sm">
+              <CardHeader className="pb-4 flex flex-row items-center justify-between gap-4">
+                <CardTitle className="text-base">Contact Information</CardTitle>
+                {renderSyncBadges()}
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {piiFields.map(field => (
+                    <div key={field} className="space-y-1">
+                      <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                        {PII_FIELD_LABELS[field]}
+                      </p>
+                      <p className="text-sm">{lead.pii[field]}</p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
-            <div className="grid gap-6 sm:grid-cols-3">
-              <div className="space-y-2">
-                <p className="text-xs font-medium tracking-wide text-muted-foreground">Host</p>
-                <p className="text-sm leading-relaxed">{sessionMeta?.embedHost || '—'}</p>
-              </div>
-              <div className="space-y-2">
-                <p className="text-xs font-medium tracking-wide text-muted-foreground">UTM</p>
-                <div className="text-sm leading-relaxed">
-                  {(['source', 'medium', 'campaign', 'content', 'term'] as const)
-                    .map(k => ({ key: k, val: sessionMeta?.utm?.[k] }))
-                    .filter(item => (item.val ?? '').toString().trim().length > 0)
-                    .map(item => (
-                      <div key={item.key} className="flex items-center gap-2">
-                        <Badge variant="secondary" className="text-2xs uppercase">
-                          {item.key}
-                        </Badge>
-                        <span>{String(item.val)}</span>
-                      </div>
-                    ))}
-                  {(!sessionMeta?.utm ||
-                    !Object.values(sessionMeta.utm).some(
-                      v => (v ?? '').toString().trim().length > 0
-                    )) &&
-                    '—'}
+          {/* Metadata Section */}
+          <Card className="border-border/50 bg-card/80 shadow-sm">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-base">Metadata</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-6 sm:grid-cols-3">
+                <div className="space-y-2">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                    Quiz duration
+                  </p>
+                  <p className="text-sm leading-relaxed">{formatShortDuration(durationMs)}</p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                    Generation time
+                  </p>
+                  <p className="text-sm leading-relaxed">
+                    {formatShortDuration(resultGenerationMs)}
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                    Referrer
+                  </p>
+                  <p className="text-sm leading-relaxed">{sessionMeta?.referrer || '—'}</p>
                 </div>
               </div>
-              <div className="space-y-2">
-                <p className="text-xs font-medium tracking-wide text-muted-foreground">
-                  User agent
-                </p>
-                <p className="text-sm leading-relaxed break-words">
-                  {(sessionMeta?.userAgent || '—').slice(0, 200)}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
 
-        {/* Quiz Replay */}
-        <Card className="border-border/50 bg-card/80 shadow-sm">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-base">Quiz Answers</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            {questionsData.map((item, index) => {
-              if (!item.parsed.success) {
+              <div className="grid gap-6 sm:grid-cols-3">
+                <div className="space-y-2">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground">Host</p>
+                  <p className="text-sm leading-relaxed">{sessionMeta?.embedHost || '—'}</p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground">UTM</p>
+                  <div className="text-sm leading-relaxed">
+                    {(['source', 'medium', 'campaign', 'content', 'term'] as const)
+                      .map(k => ({ key: k, val: sessionMeta?.utm?.[k] }))
+                      .filter(item => (item.val ?? '').toString().trim().length > 0)
+                      .map(item => (
+                        <div key={item.key} className="flex items-center gap-2">
+                          <Badge variant="secondary" className="text-2xs uppercase">
+                            {item.key}
+                          </Badge>
+                          <span>{String(item.val)}</span>
+                        </div>
+                      ))}
+                    {(!sessionMeta?.utm ||
+                      !Object.values(sessionMeta.utm).some(
+                        v => (v ?? '').toString().trim().length > 0
+                      )) &&
+                      '—'}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                    User agent
+                  </p>
+                  <p className="text-sm leading-relaxed break-words">
+                    {(sessionMeta?.userAgent || '—').slice(0, 200)}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Quiz Replay */}
+          <Card className="border-border/50 bg-card/80 shadow-sm">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-base">Quiz Answers</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              {questionsData.map((item, index) => {
+                if (!item.parsed.success) {
+                  return (
+                    <Card key={item.id} className="border-border/40 bg-muted/30">
+                      <CardContent className="p-6">
+                        <p className="text-sm text-muted-foreground">
+                          Question {index + 1}: Unable to parse
+                        </p>
+                      </CardContent>
+                    </Card>
+                  );
+                }
+
+                const question = item.parsed.data;
+                const answer = submission.answers[index];
+                const answerText = renderHumanReadableAnswer(answer, question);
+
                 return (
-                  <Card key={item.id} className="border-border/40 bg-muted/30">
-                    <CardContent className="p-6">
-                      <p className="text-sm text-muted-foreground">
-                        Question {index + 1}: Unable to parse
+                  <Card key={question.id} className="border-border/40 bg-muted/30">
+                    <CardContent className="space-y-5 p-6">
+                      {/* Question Header */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="secondary" className="font-mono text-xs">
+                          Q{index + 1}
+                        </Badge>
+                        <Badge variant="outline" className="text-xs">
+                          {getQuestionTypeLabel(question.type)}
+                        </Badge>
+                      </div>
+
+                      {/* Question Prompt */}
+                      <p className="text-sm font-medium leading-relaxed text-muted-foreground">
+                        {question.prompt}
                       </p>
+
+                      {/* Answer */}
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                          Answer
+                        </p>
+                        <p className="text-base leading-relaxed">{answerText}</p>
+                      </div>
                     </CardContent>
                   </Card>
                 );
-              }
+              })}
+            </CardContent>
+          </Card>
 
-              const question = item.parsed.data;
-              const answer = submission.answers[index];
-              const answerText = renderHumanReadableAnswer(answer, question);
-
-              return (
-                <Card key={question.id} className="border-border/40 bg-muted/30">
-                  <CardContent className="space-y-5 p-6">
-                    {/* Question Header */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary" className="font-mono text-xs">
-                        Q{index + 1}
-                      </Badge>
-                      <Badge variant="outline" className="text-xs">
-                        {getQuestionTypeLabel(question.type)}
-                      </Badge>
-                    </div>
-
-                    {/* Question Prompt */}
-                    <p className="text-sm font-medium leading-relaxed text-muted-foreground">
-                      {question.prompt}
-                    </p>
-
-                    {/* Answer */}
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium tracking-wide text-muted-foreground">
-                        Answer
-                      </p>
-                      <p className="text-base leading-relaxed">{answerText}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </CardContent>
-        </Card>
-
-        {/* View Result Button */}
-        <div className="flex justify-end">
-          <Button asChild>
-            <Link to={`/leads/${leadId}/results`} className="gap-2">
-              View AI Generated Results
-              <ArrowUpRight className="size-4" />
-            </Link>
-          </Button>
+          {/* View Result Button */}
+          <div className="flex justify-end">
+            <Button asChild>
+              <Link to={`/leads/${leadId}/results`} className="gap-2">
+                View AI Generated Results
+                <ArrowUpRight className="size-4" />
+              </Link>
+            </Button>
+          </div>
         </div>
-      </div>
-    </UniversalMainPadding>
+      </UniversalMainPadding>
+    </div>
   );
 }
 

@@ -140,44 +140,46 @@ export default function LeadList() {
   }, [rowSelection, leads]);
 
   return (
-    <UniversalMainPadding>
-      <div className="space-y-6 pb-8 pt-3 lg:pt-4">
-        {/* Header */}
-        <div>
-          <h1 className="text-2xl font-semibold">Leads</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            View and manage all leads from your quizzes
-          </p>
+    <div className="min-h-full bg-gradient-to-b from-muted/30 via-background to-background">
+      <UniversalMainPadding>
+        <div className="space-y-6 pb-8 pt-3 lg:pt-4">
+          {/* Header */}
+          <div>
+            <h1 className="text-2xl font-semibold">Leads</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              View and manage all leads from your quizzes
+            </p>
+          </div>
+
+          {/* Filters */}
+          <LeadsFilters
+            quizFilter={quizFilter}
+            searchText={searchText}
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            selectedLeads={selectedLeads}
+            onQuizChange={handleQuizChange}
+            onSearchChange={handleSearchChange}
+            onDateRangeChange={handleDateRangeChange}
+          />
+
+          {/* Data Table */}
+          <LeadsDataTable
+            leads={leads}
+            isLoading={!leadsData && activeBusinessProfileId !== undefined}
+            enablePagination={true}
+            currentPage={page}
+            totalCount={totalCount}
+            canPreviousPage={canPreviousPage}
+            canNextPage={canNextPage}
+            onPageChange={handlePageChange}
+            sortBy={sortBy}
+            sortOrder={sortOrder}
+            onSortChange={handleSortChange}
+            onRowSelectionChange={setRowSelection}
+          />
         </div>
-
-        {/* Filters */}
-        <LeadsFilters
-          quizFilter={quizFilter}
-          searchText={searchText}
-          dateFrom={dateFrom}
-          dateTo={dateTo}
-          selectedLeads={selectedLeads}
-          onQuizChange={handleQuizChange}
-          onSearchChange={handleSearchChange}
-          onDateRangeChange={handleDateRangeChange}
-        />
-
-        {/* Data Table */}
-        <LeadsDataTable
-          leads={leads}
-          isLoading={!leadsData && activeBusinessProfileId !== undefined}
-          enablePagination={true}
-          currentPage={page}
-          totalCount={totalCount}
-          canPreviousPage={canPreviousPage}
-          canNextPage={canNextPage}
-          onPageChange={handlePageChange}
-          sortBy={sortBy}
-          sortOrder={sortOrder}
-          onSortChange={handleSortChange}
-          onRowSelectionChange={setRowSelection}
-        />
-      </div>
-    </UniversalMainPadding>
+      </UniversalMainPadding>
+    </div>
   );
 }

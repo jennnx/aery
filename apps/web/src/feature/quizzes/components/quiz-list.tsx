@@ -8,81 +8,112 @@ export function QuizList() {
   const quizzes = useQuery(api.quizzes.queries.listForActiveProfile, {});
 
   if (!quizzes) {
-    return <div className="text-muted-foreground text-sm">Loading…</div>;
+    return (
+      <div className="text-muted-foreground py-12 text-center text-sm">Loading your quizzes…</div>
+    );
   }
 
   if (quizzes.length === 0) {
     return (
-      <div className="border-border/60 rounded-xl border border-dashed p-10 text-center">
-        <div className="space-y-2">
-          <p className="text-sm font-medium">No quizzes yet</p>
-          <p className="text-muted-foreground text-xs">
-            Create your first quiz from the sidebar to get started.
-          </p>
+      <div className="border-border/40 bg-muted/10 flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed p-10 text-center">
+        <div className="max-w-md space-y-4">
+          <div className="bg-muted/20 mx-auto flex size-12 items-center justify-center rounded-full">
+            <span className="text-2xl">✨</span>
+          </div>
+          <div className="space-y-1">
+            <p className="text-lg font-medium">No quizzes yet</p>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              Create your first quiz to start capturing leads and engaging your audience.
+            </p>
+          </div>
+          <div className="pt-2">
+            <Button asChild={true}>
+              <Link to="/quizzes/new">Create Quiz</Link>
+            </Button>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-6 sm:grid-cols-2 lg:gap-8 xl:grid-cols-3">
       {quizzes.map(q => {
         const isActive = q.activeReleaseId !== null;
 
         return (
           <Card
             key={q._id}
-            className="group border-border/60 hover:border-primary/40 flex h-full flex-col justify-between transition duration-200 hover:-translate-y-1 hover:shadow-xl"
+            className="group border-border/40 bg-card/50 hover:border-primary/20 hover:bg-card hover:shadow-sm relative flex h-full flex-col justify-between overflow-hidden transition-all duration-300"
           >
             <Link
               to={`/quizzes/${q._id}`}
-              className="focus-visible:ring-primary flex flex-1 flex-col focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="focus-visible:ring-primary absolute inset-0 z-10 rounded-xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              <div className="flex flex-1 flex-col gap-6 p-6">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 space-y-3 text-left">
-                    <h2 className="text-foreground group-hover:text-primary line-clamp-2 text-lg font-semibold tracking-tight transition-colors">
-                      {q.title}
-                    </h2>
-                    <p className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">
-                      {q.purpose || 'No description provided yet.'}
-                    </p>
-                  </div>
-                  <span className="border-border/60 bg-muted text-muted-foreground inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium">
-                    <span
-                      className={`size-1.5 rounded-full ${isActive ? 'bg-emerald-500/80' : 'bg-amber-500/80'}`}
-                    />
-                    {isActive ? 'Active' : 'Draft'}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-4 text-sm">
-                  <div className="space-y-1">
-                    <p className="text-muted-foreground text-xs tracking-wide ">Leads</p>
-                    <p className="font-medium">{q.leads}</p>
-                  </div>
-                  <div className="bg-border/60 hidden h-10 w-px sm:block" />
-                  <div className="space-y-1">
-                    <p className="text-muted-foreground text-xs tracking-wide ">Created</p>
-                    <p className="font-medium">
-                      {new Date(q._creationTime).toLocaleDateString(undefined, {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <span className="sr-only">View details for {q.title}</span>
             </Link>
 
-            <div className="border-border/60 bg-muted/40 flex items-center justify-end gap-2 border-t px-6 py-4">
-              <Button variant="ghost" size="sm" asChild={true}>
-                <Link to={`/quizzes/${q._id}`}>Details</Link>
-              </Button>
-              <Button variant="default" size="default" asChild={true}>
-                <Link to={`/quiz/${q._id}/edit`}>Edit</Link>
-              </Button>
+            <div className="flex flex-1 flex-col gap-6 p-6 md:p-8">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 space-y-2 text-left">
+                  <h2 className="text-foreground text-xl font-semibold tracking-tight transition-colors">
+                    {q.title}
+                  </h2>
+                  <p className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">
+                    {q.purpose || 'No description provided yet.'}
+                  </p>
+                </div>
+                <div
+                  className={`relative flex size-2.5 shrink-0 rounded-full ${
+                    isActive ? 'bg-emerald-500' : 'bg-amber-500'
+                  }`}
+                >
+                  {isActive && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-auto grid grid-cols-2 gap-4 border-t border-border/30 pt-6">
+                <div className="space-y-0.5">
+                  <p className="text-muted-foreground text-xs font-medium">Leads</p>
+                  <p className="text-xl font-medium tabular-nums">{q.leads}</p>
+                </div>
+                <div className="space-y-0.5">
+                  <p className="text-muted-foreground text-xs font-medium">Created</p>
+                  <p className="text-sm font-medium">
+                    {new Date(q._creationTime).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-muted/10 group-hover:bg-muted/20 flex items-center justify-between gap-2 border-t border-border/30 px-6 py-3 transition-colors md:px-8">
+              <span className="text-muted-foreground/80 text-xs font-medium">
+                {isActive ? 'Live' : 'Draft'}
+              </span>
+              <div className="relative z-20 flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 px-2 text-xs hover:bg-background/80"
+                  asChild={true}
+                >
+                  <Link to={`/quizzes/${q._id}`}>Analytics</Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 border-border/40 bg-background/50 px-3 text-xs hover:bg-background"
+                  asChild={true}
+                >
+                  <Link to={`/quiz/${q._id}/edit`}>Edit Quiz</Link>
+                </Button>
+              </div>
             </div>
           </Card>
         );

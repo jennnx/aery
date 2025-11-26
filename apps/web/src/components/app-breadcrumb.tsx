@@ -6,7 +6,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@aery/ui/components/breadcrumb';
-import { Button } from '@aery/ui/components/button';
 import * as React from 'react';
 import { Link, type UIMatch, useMatches } from 'react-router';
 import { type BreadcrumbHandle, extractCrumbs } from '@/lib/breadcrumbs';
@@ -17,17 +16,6 @@ export default function AppBreadcrumb() {
   const crumbs = extractCrumbs(matches);
   const isEmpty = crumbs.length === 0;
 
-  const renderLink = React.useCallback(
-    (to: string, node: React.ReactNode) => (
-      <BreadcrumbLink asChild={true}>
-        <Button variant="ghost" asChild={true}>
-          <Link to={to}>{node}</Link>
-        </Button>
-      </BreadcrumbLink>
-    ),
-    []
-  );
-
   // Render a single crumb item (kept flat to avoid nested ternaries)
   function renderCrumbItem(
     crumb: { key: string; node: React.ReactNode; href?: string },
@@ -35,30 +23,41 @@ export default function AppBreadcrumb() {
   ) {
     const isFirst = index === 0;
     const isLast = index === crumbs.length - 1;
-    const className = isFirst ? 'hidden md:block' : undefined;
+    const className = isFirst ? 'hidden md:flex' : undefined;
     const defaultHref = matches[index]?.pathname ?? '#';
     const href = crumb.href ?? defaultHref;
 
     const content = isLast ? (
-      <BreadcrumbPage>{crumb.node}</BreadcrumbPage>
+      <BreadcrumbPage className="font-medium text-foreground">{crumb.node}</BreadcrumbPage>
     ) : (
-      renderLink(href, crumb.node)
+      <BreadcrumbLink asChild={true}>
+        <Link
+          to={href}
+          className="rounded-md px-1.5 py-0.5 text-muted-foreground/70 transition-colors duration-150 hover:text-foreground"
+        >
+          {crumb.node}
+        </Link>
+      </BreadcrumbLink>
     );
 
     return (
       <React.Fragment key={crumb.key}>
         <BreadcrumbItem className={className}>{content}</BreadcrumbItem>
-        {!isLast && <BreadcrumbSeparator className={isFirst ? 'hidden md:block' : undefined} />}
+        {!isLast && (
+          <BreadcrumbSeparator
+            className={`text-muted-foreground/40 ${isFirst ? 'hidden md:flex' : ''}`}
+          />
+        )}
       </React.Fragment>
     );
   }
 
   return (
     <Breadcrumb>
-      <BreadcrumbList>
+      <BreadcrumbList className="gap-1 sm:gap-1.5">
         {isEmpty ? (
           <BreadcrumbItem>
-            <BreadcrumbPage>Home</BreadcrumbPage>
+            <BreadcrumbPage className="font-medium text-foreground">Home</BreadcrumbPage>
           </BreadcrumbItem>
         ) : (
           crumbs.map(renderCrumbItem)

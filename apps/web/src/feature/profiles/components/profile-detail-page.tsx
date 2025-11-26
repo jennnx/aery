@@ -51,61 +51,77 @@ export default function ProfileDetailPage() {
 
   if (isLoading) {
     return (
-      <UniversalMainPadding className="py-8 pb-16">
-        <ProfileLoadingState />
-      </UniversalMainPadding>
+      <div className="min-h-full bg-background">
+        <UniversalMainPadding className="py-8 lg:py-12">
+          <div className="mx-auto w-full max-w-5xl">
+            <ProfileLoadingState />
+          </div>
+        </UniversalMainPadding>
+      </div>
     );
   }
 
   if (!profile) {
     return (
-      <UniversalMainPadding className="py-8 pb-16">
-        <ProfileNotFoundState />
-      </UniversalMainPadding>
+      <div className="min-h-full bg-background">
+        <UniversalMainPadding className="py-8 lg:py-12">
+          <div className="mx-auto w-full max-w-5xl">
+            <ProfileNotFoundState />
+          </div>
+        </UniversalMainPadding>
+      </div>
     );
   }
 
   return (
-    <UniversalMainPadding className="overflow-y-auto py-8 pb-16">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <ProfileHeader
-          name={profile.name}
-          logoUrl={profile.logoUrl}
-          websiteUrl={profile.websiteUrl}
-          isActive={isActive}
-          isSwitching={isSwitching}
-          onSwitch={handleSwitchProfile}
-        />
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <ProfileSummaryCard
-            summary={profile.summary}
-            isEditing={isEditingSummary}
-            summaryDraft={summaryDraft}
-            onSummaryDraftChange={setSummaryDraft}
-            isSaving={isSavingSummary}
-            isChanged={isSummaryChanged}
-            onStartEditing={handleStartEditingSummary}
-            onCancel={handleCancelSummary}
-            onSave={handleSaveSummary}
+    <div className="min-h-full bg-background">
+      <UniversalMainPadding className="overflow-y-auto py-8 lg:py-12">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 pb-16">
+          <ProfileHeader
+            name={profile.name}
+            logoUrl={profile.logoUrl}
+            websiteUrl={profile.websiteUrl}
+            isActive={isActive}
+            isSwitching={isSwitching}
+            onSwitch={handleSwitchProfile}
           />
-          <ProfileMetadataCard websiteUrl={profile.websiteUrl} isActive={isActive} />
-        </div>
 
-        <ProfileResearchSection
-          research={profile.research}
-          isOpen={isResearchOpen}
-          onOpenChange={setIsResearchOpen}
-          isEditing={isEditingResearch}
-          researchDraft={researchDraft}
-          onResearchDraftChange={setResearchDraft}
-          isSaving={isSavingResearch}
-          isChanged={isResearchChanged}
-          onStartEditing={handleStartEditing}
-          onCancel={handleCancel}
-          onSave={handleSave}
-        />
-      </div>
-    </UniversalMainPadding>
+          <div className="grid gap-10">
+            <div className="grid gap-10 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <ProfileSummaryCard
+                  summary={profile.summary}
+                  isEditing={isEditingSummary}
+                  summaryDraft={summaryDraft}
+                  onSummaryDraftChange={setSummaryDraft}
+                  isSaving={isSavingSummary}
+                  isChanged={isSummaryChanged}
+                  onStartEditing={handleStartEditingSummary}
+                  onCancel={handleCancelSummary}
+                  onSave={handleSaveSummary}
+                />
+              </div>
+              <div>
+                <ProfileMetadataCard websiteUrl={profile.websiteUrl} isActive={isActive} />
+              </div>
+            </div>
+
+            <ProfileResearchSection
+              research={profile.research}
+              isOpen={isResearchOpen}
+              onOpenChange={setIsResearchOpen}
+              isEditing={isEditingResearch}
+              researchDraft={researchDraft}
+              onResearchDraftChange={setResearchDraft}
+              isSaving={isSavingResearch}
+              isChanged={isResearchChanged}
+              onStartEditing={handleStartEditing}
+              onCancel={handleCancel}
+              onSave={handleSave}
+            />
+          </div>
+        </div>
+      </UniversalMainPadding>
+    </div>
   );
 }

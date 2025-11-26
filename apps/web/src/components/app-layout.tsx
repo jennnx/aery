@@ -1,4 +1,3 @@
-import { Separator } from '@aery/ui/components/separator';
 import { SidebarProvider, SidebarTrigger } from '@aery/ui/components/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@aery/ui/components/tooltip';
 import { Outlet } from 'react-router';
@@ -6,31 +5,27 @@ import AppBreadcrumb from '@/components/app-breadcrumb';
 import { AppSidebar } from '@/components/app-sidebar';
 import { getOS } from '@/lib/get-operating-system';
 import { BusinessProfileSelector } from './common/business-profile-selector';
-import { UniversalMainPadding } from './common/universal-main-padding';
 
 function AppHeader() {
   return (
-    <header className="bg-background flex h-14 shrink-0 items-center gap-2 border-b border-border/50 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-      <UniversalMainPadding className="py-0">
-        <div className="flex h-full items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild={true}>
-                <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <span>{getOS() === 'macOS' ? '⌘' : 'Ctrl'} + B</span>
-              </TooltipContent>
-            </Tooltip>
-            <Separator
-              orientation="vertical"
-              className="mx-2 data-[orientation=vertical]:h-4 bg-border/60"
-            />
-            <AppBreadcrumb />
-          </div>
-          <BusinessProfileSelector />
+    <header className="relative z-10 flex h-14 shrink-0 items-center transition-[height] duration-200 ease-out group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+      {/* Subtle bottom fade instead of hard border */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent" />
+
+      <div className="flex h-full w-full items-center justify-between px-4 md:px-6 lg:px-8">
+        <div className="flex items-center gap-3">
+          <Tooltip>
+            <TooltipTrigger asChild={true}>
+              <SidebarTrigger className="-ml-1 size-8 rounded-md text-muted-foreground/70 transition-colors duration-150 hover:bg-muted/60 hover:text-foreground" />
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={8}>
+              <span className="text-xs">{getOS() === 'macOS' ? '⌘' : 'Ctrl'} + B</span>
+            </TooltipContent>
+          </Tooltip>
+          <AppBreadcrumb />
         </div>
-      </UniversalMainPadding>
+        <BusinessProfileSelector />
+      </div>
     </header>
   );
 }

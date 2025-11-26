@@ -16,35 +16,37 @@ export function ProfileMetadataCard({ websiteUrl, isActive }: ProfileMetadataCar
   const websiteInfo = formatWebsite(websiteUrl);
 
   return (
-    <Card className="bg-background/60 border-border/60 border shadow-sm">
+    <Card className="bg-card/50 border-border/40 border shadow-sm h-full">
       <CardHeader>
-        <CardTitle>Metadata</CardTitle>
-        <CardDescription>Key details</CardDescription>
+        <div className="space-y-1">
+          <CardTitle className="text-base font-semibold">Details</CardTitle>
+          <CardDescription>Key business information.</CardDescription>
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="space-y-3 text-sm">
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-muted-foreground">Status</span>
-            <span className="inline-flex items-center gap-1">
+        <div className="space-y-4 text-sm">
+          <div className="flex items-center justify-between gap-4 pb-4 border-b border-border/40 last:border-0 last:pb-0">
+            <span className="text-muted-foreground font-medium">Status</span>
+            <div className="flex items-center gap-2">
               <span
-                className={`inline-block size-1.5 rounded-full ${isActive ? 'bg-emerald-500/80' : 'bg-amber-500/80'}`}
+                className={`inline-block size-2 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-amber-500'}`}
               />
-              {isActive ? 'Active' : 'Inactive'}
-            </span>
+              <span className="font-medium">{isActive ? 'Active' : 'Inactive'}</span>
+            </div>
           </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-muted-foreground">Website</span>
+          <div className="flex items-center justify-between gap-4 pb-4 border-b border-border/40 last:border-0 last:pb-0">
+            <span className="text-muted-foreground font-medium">Website</span>
             {websiteInfo ? (
               <a
                 href={websiteInfo.href}
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-foreground truncate text-right"
+                className="hover:text-primary font-medium transition-colors truncate text-right"
               >
                 {websiteInfo.label}
               </a>
             ) : (
-              <span>—</span>
+              <span className="text-muted-foreground">—</span>
             )}
           </div>
         </div>

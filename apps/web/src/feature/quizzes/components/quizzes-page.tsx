@@ -6,23 +6,27 @@ import { QuizList } from './quiz-list';
 
 export default function QuizzesPage() {
   return (
-    <UniversalMainPadding>
-      <div className="mb-6 flex items-end justify-between pt-3 lg:pt-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Quizzes</h1>
-          <p className="text-muted-foreground text-sm">Projects you've created</p>
+    <div className="min-h-full bg-background">
+      <UniversalMainPadding>
+        <div className="mb-12 flex items-end justify-between pt-8 lg:pt-12">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Quizzes</h1>
+            <p className="text-muted-foreground text-lg">
+              Manage your projects and track performance.
+            </p>
+          </div>
+          <Link to="/quizzes/new">
+            <Button className="h-10 gap-2 px-5 shadow-sm transition-all hover:shadow-md">
+              <Plus className="h-4 w-4" />
+              Create Quiz
+            </Button>
+          </Link>
         </div>
-        <Link to="/quizzes/new">
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" />
-            New Quiz
-          </Button>
-        </Link>
-      </div>
 
-      <div>
-        <QuizList />
-      </div>
-    </UniversalMainPadding>
+        <div>
+          <QuizList />
+        </div>
+      </UniversalMainPadding>
+    </div>
   );
 }

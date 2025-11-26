@@ -11,7 +11,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@aery/ui/components/alert-dialog';
-import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import {
   Card,
@@ -25,7 +24,7 @@ import { toast } from '@aery/ui/components/sonner';
 import { cn } from '@aery/ui/lib/utils';
 import { useMutation, useQuery } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
-import { ArrowUpRight, Eye, Pencil, TimerReset } from 'lucide-react';
+import { ArrowUpRight, Eye, Pencil, Trash2 } from 'lucide-react';
 import * as React from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
@@ -68,11 +67,13 @@ export default function QuizDetailPage() {
   // Show loading skeleton while query is pending or if no data
   if (detail === undefined || detail === null) {
     return (
-      <UniversalMainPadding className="py-10">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 pb-16">
-          <QuizDetailSkeleton />
-        </div>
-      </UniversalMainPadding>
+      <div className="min-h-full bg-background">
+        <UniversalMainPadding className="py-8 lg:py-12">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 pb-16">
+            <QuizDetailSkeleton />
+          </div>
+        </UniversalMainPadding>
+      </div>
     );
   }
 
@@ -80,15 +81,27 @@ export default function QuizDetailPage() {
   const trend = buildTrend(detail.trend);
 
   return (
-    <UniversalMainPadding className="py-10">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 pb-16">
-        <OverviewSection overview={detail.quiz} quizIdParam={quizId} />
-        <MetricsSection metrics={metrics} />
-        <PerformanceSection data={trend} />
-        <RecentLeadsSection leads={detail.recentLeads} quizIdParam={quizId} />
-        <DangerZone quizId={quizId} onDelete={deleteQuiz} onDeleted={() => navigate('/quizzes')} />
-      </div>
-    </UniversalMainPadding>
+    <div className="min-h-full bg-background">
+      <UniversalMainPadding className="py-8 lg:py-12">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 pb-16">
+          <OverviewSection overview={detail.quiz} quizIdParam={quizId} />
+
+          <div className="grid gap-10">
+            <MetricsSection metrics={metrics} />
+            <PerformanceSection data={trend} />
+            <RecentLeadsSection leads={detail.recentLeads} quizIdParam={quizId} />
+
+            <div className="pt-10 border-t border-border/40">
+              <DangerZone
+                quizId={quizId}
+                onDelete={deleteQuiz}
+                onDeleted={() => navigate('/quizzes')}
+              />
+            </div>
+          </div>
+        </div>
+      </UniversalMainPadding>
+    </div>
   );
 }
 
@@ -109,82 +122,81 @@ function OverviewSection({
   const editHref = quizIdParam ? `/quiz/${quizIdParam}/edit` : '#';
 
   return (
-    <Card className="border-border/50 bg-card/80 shadow-sm">
-      <CardContent className="flex flex-col gap-6 p-8 pt-9 lg:pt-10">
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center gap-3">
-              <Badge
-                variant="secondary"
-                className={cn(
-                  'rounded-full px-3 py-1 text-xs font-semibold',
-                  overview.status === 'active'
-                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-100'
-                    : 'bg-muted text-muted-foreground'
-                )}
-              >
-                {overview.status === 'active' ? 'Active' : 'Draft'}
-              </Badge>
-              <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-                <TimerReset className="size-3.5" />
-                Updated {formatRelative(overview.updatedAt)}
-              </div>
-            </div>
-            <div className="space-y-3">
-              <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-                {overview.title}
-              </h1>
-              <p className="text-muted-foreground text-base leading-relaxed md:text-lg">
-                {overview.purpose}
-              </p>
-            </div>
-            {overview.liveUrl ? (
-              <a
-                href={overview.liveUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-medium text-primary transition hover:underline"
-              >
-                {overview.liveUrl}
-                <ArrowUpRight className="size-3.5" />
-              </a>
-            ) : null}
+    <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+      <div className="space-y-4 md:max-w-2xl">
+        <div className="flex items-center gap-3">
+          <div
+            className={cn(
+              'flex items-center gap-2 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors',
+              overview.status === 'active'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300'
+                : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300'
+            )}
+          >
+            <span
+              className={cn(
+                'relative flex size-1.5 rounded-full',
+                overview.status === 'active' ? 'bg-emerald-500' : 'bg-amber-500'
+              )}
+            >
+              {overview.status === 'active' && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              )}
+            </span>
+            {overview.status === 'active' ? 'Live' : 'Draft'}
           </div>
-          <div className="flex flex-shrink-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-            <Button variant="outline" className="gap-2" asChild={true}>
-              <Link to={previewHref}>
-                <Eye className="size-4" />
-                Preview
-              </Link>
-            </Button>
-            <Button className="gap-2" asChild={true}>
-              <Link to={editHref}>
-                <Pencil className="size-4" />
-                Edit quiz
-              </Link>
-            </Button>
-          </div>
+          <span className="text-muted-foreground text-sm">
+            Updated {formatRelative(overview.updatedAt)}
+          </span>
         </div>
-      </CardContent>
-    </Card>
+
+        <div className="space-y-2">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{overview.title}</h1>
+          <p className="text-muted-foreground text-lg leading-relaxed">{overview.purpose}</p>
+        </div>
+
+        {overview.liveUrl && (
+          <a
+            href={overview.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-primary hover:text-primary/80 inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:underline underline-offset-4"
+          >
+            {overview.liveUrl}
+            <ArrowUpRight className="size-3.5" />
+          </a>
+        )}
+      </div>
+
+      <div className="flex items-center gap-3">
+        <Button variant="outline" className="h-9 gap-2 px-4 shadow-sm" asChild>
+          <Link to={previewHref}>
+            <Eye className="size-4" />
+            Preview
+          </Link>
+        </Button>
+        <Button className="h-9 gap-2 px-4 shadow-sm" asChild>
+          <Link to={editHref}>
+            <Pencil className="size-4" />
+            Edit Quiz
+          </Link>
+        </Button>
+      </div>
+    </div>
   );
 }
 
 function MetricsSection({ metrics }: { metrics: Metric[] }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
       {metrics.map(metric => (
-        <Card
+        <div
           key={metric.id}
-          className="border-border/40 bg-card/70 shadow-sm transition hover:border-border/80"
+          className="rounded-xl border border-border/40 bg-card/50 p-5 transition-colors hover:bg-card hover:shadow-sm"
         >
-          <CardContent className="flex flex-col gap-3 p-6">
-            <span className="text-xs font-medium tracking-wide text-muted-foreground">
-              {metric.label}
-            </span>
-            <span className="text-3xl font-semibold tracking-tight">{metric.value}</span>
-          </CardContent>
-        </Card>
+          <p className="text-muted-foreground text-sm font-medium mb-2">{metric.label}</p>
+          <p className="text-2xl font-semibold tracking-tight text-foreground">{metric.value}</p>
+        </div>
       ))}
     </div>
   );
@@ -192,55 +204,64 @@ function MetricsSection({ metrics }: { metrics: Metric[] }) {
 
 function PerformanceSection({ data }: { data: TrendPoint[] }) {
   return (
-    <Card className="border-border/50 bg-card/80 shadow-sm">
-      <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
-        <CardTitle className="text-base font-semibold">Performance (last 7 days)</CardTitle>
-        <CardDescription>Leads captured for this quiz over the past week.</CardDescription>
+    <Card className="border-border/40 shadow-sm">
+      <CardHeader className="border-b border-border/40 p-6">
+        <CardTitle className="text-base font-semibold">Performance</CardTitle>
+        <CardDescription>Lead generation over the last 7 days.</CardDescription>
       </CardHeader>
-      <CardContent className="h-[280px] px-3 pb-8 pt-2 sm:px-8">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ left: 12, right: 12, top: 12, bottom: 16 }}>
-            <defs>
-              <linearGradient id="quiz-detail-trend" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-chart-1)" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="var(--color-chart-1)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" vertical={false} />
-            <XAxis
-              dataKey="label"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
-            />
-            <Tooltip
-              cursor={{ stroke: 'var(--color-chart-1)', strokeDasharray: '4 4' }}
-              contentStyle={{
-                background: 'var(--color-card)',
-                border: '1px solid var(--color-border)',
-                borderRadius: '0.75rem',
-                boxShadow: 'var(--shadow-md)',
-                color: 'var(--color-foreground)',
-              }}
-              labelStyle={{ color: 'var(--color-muted-foreground)' }}
-              formatter={value => [`${value as number} leads`, '']}
-            />
-            <Area
-              type="monotone"
-              dataKey="leads"
-              stroke="var(--color-chart-1)"
-              strokeWidth={2}
-              fill="url(#quiz-detail-trend)"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+      <CardContent className="p-6 pl-0">
+        <div className="h-[300px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={data} margin={{ left: 0, right: 12, top: 12, bottom: 0 }}>
+              <defs>
+                <linearGradient id="quiz-detail-trend" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.15} />
+                  <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                strokeDasharray="4 4"
+                vertical={false}
+                stroke="hsl(var(--border) / 0.5)"
+              />
+              <XAxis
+                dataKey="label"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={12}
+                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tickMargin={12}
+                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                width={40}
+              />
+              <Tooltip
+                cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1, strokeDasharray: '4 4' }}
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--card))',
+                  borderColor: 'hsl(var(--border))',
+                  borderRadius: '0.5rem',
+                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                  color: 'hsl(var(--foreground))',
+                }}
+                itemStyle={{ color: 'hsl(var(--foreground))' }}
+                labelStyle={{ color: 'hsl(var(--muted-foreground))', marginBottom: '0.25rem' }}
+                formatter={value => [`${value} leads`, '']}
+              />
+              <Area
+                type="monotone"
+                dataKey="leads"
+                stroke="hsl(var(--primary))"
+                strokeWidth={2}
+                fill="url(#quiz-detail-trend)"
+                activeDot={{ r: 4, strokeWidth: 0 }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
       </CardContent>
     </Card>
   );
@@ -256,23 +277,22 @@ function RecentLeadsSection({
   const leadsHref = quizIdParam ? `/leads?quiz=${encodeURIComponent(quizIdParam)}` : '/leads';
 
   return (
-    <Card className="border-border/50 bg-card/80 shadow-sm">
-      <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
-        <CardTitle className="text-base font-semibold">Recent leads</CardTitle>
-        <CardDescription>Latest 10 submissions captured by this quiz.</CardDescription>
+    <Card className="border-border/40 shadow-sm overflow-hidden">
+      <CardHeader className="flex flex-row items-center justify-between border-b border-border/40 p-6">
+        <div className="space-y-1.5">
+          <CardTitle className="text-base font-semibold">Recent Leads</CardTitle>
+          <CardDescription>Latest submissions from this quiz.</CardDescription>
+        </div>
+        <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs font-medium" asChild>
+          <Link to={leadsHref}>
+            View All
+            <ArrowUpRight className="size-3" />
+          </Link>
+        </Button>
       </CardHeader>
-      <CardContent className="p-6 pt-4">
+      <CardContent className="p-0">
         <LeadsDataTable leads={leads} isLoading={false} enablePagination={false} />
       </CardContent>
-      <div className="flex items-center justify-end px-6 pb-6 pt-0">
-        <Link
-          to={leadsHref}
-          className="inline-flex items-center gap-2 text-sm font-medium text-primary transition hover:underline"
-        >
-          View all leads for this quiz
-          <ArrowUpRight className="size-3.5" />
-        </Link>
-      </div>
     </Card>
   );
 }
@@ -310,46 +330,52 @@ function DangerZone({
   };
 
   return (
-    <Card className="border-border/60 bg-card shadow-sm">
-      <CardHeader className="gap-2 p-6 pb-3">
-        <CardTitle className="text-base font-semibold">Danger zone</CardTitle>
-        <CardDescription className="text-sm text-muted-foreground">
-          Click the button below to delete this quiz.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="p-6 pt-0">
-        <AlertDialog>
-          <AlertDialogTrigger asChild={true}>
-            <Button
-              variant="outline"
-              className="text-red-500 font-light hover:bg-red-400 hover:text-white"
-              disabled={isDeleting || !quizId}
-            >
-              {isDeleting ? 'Deleting...' : 'Delete quiz'}
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete this quiz?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will hide the quiz from your quiz list. Your leads and analytics will be
-                preserved, but the quiz will no longer be accessible to you or the public.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="bg-red-500 hover:bg-red-600"
+    <div className="space-y-4">
+      <h3 className="text-sm font-medium text-foreground/80 px-1">Advanced</h3>
+      <Card className="border-red-200/40 bg-red-50/10 dark:border-red-900/20 dark:bg-red-950/5 shadow-none">
+        <CardContent className="flex items-center justify-between p-6">
+          <div className="space-y-1">
+            <h4 className="text-sm font-medium text-foreground">Delete this quiz</h4>
+            <p className="text-xs text-muted-foreground max-w-[240px]">
+              This action cannot be undone. This will permanently delete the quiz and remove all
+              associated data.
+            </p>
+          </div>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
+                disabled={isDeleting || !quizId}
               >
-                {isDeleting ? 'Deleting...' : 'Delete quiz'}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </CardContent>
-    </Card>
+                <Trash2 className="mr-2 size-4" />
+                Delete
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this quiz?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will hide the quiz from your quiz list. Your leads and analytics will be
+                  preserved, but the quiz will no longer be accessible to you or the public.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDelete}
+                  disabled={isDeleting}
+                  className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+                >
+                  {isDeleting ? 'Deleting...' : 'Delete Quiz'}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
@@ -362,27 +388,25 @@ function buildMetrics(metrics: NonNullable<QuizDetailResponse>['metrics']): Metr
   const averageLeadScoreDisplay = formatAverageLeadScore(averageLeadScore);
   const averageLeadScoreValue = averageLeadScoreDisplay === '' ? '—' : averageLeadScoreDisplay;
 
-  // duration formatting provided by shared util
-
   return [
     {
       id: 'leads',
-      label: 'Leads',
+      label: 'Leads Generated',
       value: NUMBER_FORMATTER.format(leadCount),
     },
     {
       id: 'averageLeadScore',
-      label: 'Average lead score',
+      label: 'Avg. Score',
       value: averageLeadScoreValue,
     },
     {
       id: 'impressions',
-      label: 'Impressions',
+      label: 'Total Views',
       value: NUMBER_FORMATTER.format(impressions),
     },
     {
       id: 'avgCompletionTime',
-      label: 'Avg. completion time',
+      label: 'Completion Time',
       value: formatShortDuration(avgCompletionMs),
     },
   ];
@@ -427,87 +451,83 @@ function QuizDetailSkeleton() {
   return (
     <>
       {/* Overview Skeleton */}
-      <Card className="border-border/50 bg-card/80 shadow-sm">
-        <CardContent className="flex flex-col gap-6 p-8">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="space-y-5 flex-1">
-              <div className="flex flex-wrap items-center gap-3">
-                <Skeleton className="h-6 w-16 rounded-full" />
-                <Skeleton className="h-4 w-32" />
-              </div>
-              <div className="space-y-3">
-                <Skeleton className="h-10 w-3/4" />
-                <Skeleton className="h-5 w-full" />
-                <Skeleton className="h-5 w-2/3" />
-              </div>
+      <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+        <div className="space-y-4 w-full md:max-w-2xl">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-6 w-20 rounded-full" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-10 w-3/4" />
+            <Skeleton className="h-6 w-full" />
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-9 w-24" />
+          <Skeleton className="h-9 w-28" />
+        </div>
+      </div>
+
+      <div className="grid gap-10">
+        {/* Metrics Skeleton */}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[1, 2, 3, 4].map(i => (
+            <div key={i} className="rounded-xl border border-border/40 bg-card/50 p-5">
+              <Skeleton className="h-3 w-20 mb-2" />
+              <Skeleton className="h-8 w-16" />
+            </div>
+          ))}
+        </div>
+
+        {/* Performance Chart Skeleton */}
+        <Card className="border-border/40 shadow-sm">
+          <CardHeader className="border-b border-border/40 p-6">
+            <Skeleton className="h-5 w-32 mb-1.5" />
+            <Skeleton className="h-4 w-48" />
+          </CardHeader>
+          <CardContent className="p-6">
+            <Skeleton className="h-[300px] w-full" />
+          </CardContent>
+        </Card>
+
+        {/* Recent Leads Skeleton */}
+        <Card className="border-border/40 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between border-b border-border/40 p-6">
+            <div className="space-y-1.5">
+              <Skeleton className="h-5 w-32" />
               <Skeleton className="h-4 w-48" />
             </div>
-            <div className="flex flex-shrink-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-              <Skeleton className="h-10 w-28" />
-              <Skeleton className="h-10 w-28" />
+            <Skeleton className="h-8 w-20" />
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y divide-border/40">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="flex items-center justify-between p-6">
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-40" />
+                  </div>
+                  <Skeleton className="h-8 w-24" />
+                </div>
+              ))}
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* Metrics Skeleton */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[1, 2, 3, 4].map(i => (
-          <Card key={i} className="border-border/40 bg-card/70 shadow-sm">
-            <CardContent className="flex flex-col gap-3 p-6">
-              <Skeleton className="h-3 w-24" />
+        {/* Danger Zone Skeleton */}
+        <div className="pt-10 border-t border-border/40 space-y-4">
+          <Skeleton className="h-4 w-20" />
+          <Card className="border-border/40 shadow-none">
+            <CardContent className="flex items-center justify-between p-6">
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-3 w-48" />
+              </div>
               <Skeleton className="h-9 w-20" />
             </CardContent>
           </Card>
-        ))}
-      </div>
-
-      {/* Performance Chart Skeleton */}
-      <Card className="border-border/50 bg-card/80 shadow-sm">
-        <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
-          <Skeleton className="h-5 w-48" />
-          <Skeleton className="h-4 w-64" />
-        </CardHeader>
-        <CardContent className="h-[280px] px-3 pb-8 pt-2 sm:px-8">
-          <Skeleton className="h-full w-full" />
-        </CardContent>
-      </Card>
-
-      {/* Recent Leads Skeleton */}
-      <Card className="border-border/50 bg-card/80 shadow-sm">
-        <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-4 w-56" />
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="divide-y divide-border/50">
-            {[1, 2, 3, 4, 5].map(i => (
-              <div key={i} className="flex items-center justify-between gap-4 p-6">
-                <div className="space-y-2 flex-1">
-                  <Skeleton className="h-4 w-40" />
-                  <Skeleton className="h-3 w-48" />
-                </div>
-                <Skeleton className="h-3 w-24" />
-                <Skeleton className="h-6 w-20" />
-              </div>
-            ))}
-          </div>
-        </CardContent>
-        <div className="flex items-center justify-end px-6 pb-6 pt-4">
-          <Skeleton className="h-4 w-48" />
         </div>
-      </Card>
-
-      {/* Danger Zone Skeleton */}
-      <Card className="border-border/60 bg-card shadow-sm">
-        <CardHeader className="gap-2 p-6 pb-3">
-          <Skeleton className="h-5 w-24" />
-          <Skeleton className="h-4 w-full" />
-        </CardHeader>
-        <CardContent className="p-6 pt-0">
-          <Skeleton className="h-10 w-32" />
-        </CardContent>
-      </Card>
+      </div>
     </>
   );
 }
