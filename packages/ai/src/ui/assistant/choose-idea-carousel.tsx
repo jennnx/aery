@@ -250,43 +250,44 @@ export function ChooseIdeaCarousel({ callId, ideas, disabled, onCreate }: Choose
               slotHoverBorder[active.ideaSlot],
             ].join(' ')}
           >
-            <CardHeader className="space-y-4 p-6 pb-4">
+            <CardHeader className="space-y-2 p-4 pb-3 sm:space-y-4 sm:p-6 sm:pb-4">
               <div className="flex items-center justify-between">
                 <Badge
                   variant="outline"
                   className={[
-                    'border-border/60 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase',
+                    'border-border/60 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase',
+                    'sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px]',
                     slotAccentText[active.ideaSlot],
                   ].join(' ')}
                 >
                   {(() => {
                     const Icon = slotIcons[active.ideaSlot];
-                    return <Icon className="mr-1 h-3.5 w-3.5" aria-hidden="true" />;
+                    return <Icon className="mr-1 h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />;
                   })()}
                   {slotLabels[active.ideaSlot]}
                 </Badge>
               </div>
-              <div className="space-y-3">
-                <h3 className="line-clamp-2 text-lg leading-snug font-semibold tracking-tight text-balance text-foreground transition-colors duration-200">
+              <div className="space-y-2 sm:space-y-3">
+                <h3 className="line-clamp-2 text-base leading-tight font-semibold tracking-tight text-balance text-foreground transition-colors duration-200 sm:text-lg sm:leading-snug">
                   {active.ideaName}
                 </h3>
-                <p className="text-muted-foreground line-clamp-4 text-base leading-relaxed text-pretty transition-colors duration-200">
+                <p className="text-muted-foreground line-clamp-3 text-sm leading-relaxed text-pretty transition-colors duration-200 sm:line-clamp-4 sm:text-base">
                   {active.ideaOneLiner}
                 </p>
               </div>
             </CardHeader>
-            <CardContent className="flex flex-1 flex-col justify-end p-6 pt-0">
-              <div className="mt-4 flex flex-col gap-3">
+            <CardContent className="flex flex-1 flex-col justify-end p-4 pt-0 sm:p-6 sm:pt-0">
+              <div className="mt-2 flex flex-col gap-2 sm:mt-4 sm:gap-3">
                 <ShinyButton
                   size="default"
-                  className="group flex h-11 w-full items-center gap-2 rounded-xl text-sm font-medium"
+                  className="group flex h-9 w-full items-center gap-2 rounded-xl text-sm font-medium sm:h-11"
                   onClick={() => {
                     if (onCreate) onCreate(active);
                     else console.log('Create quiz with idea:', active.ideaName);
                   }}
                   disabled={disabled}
                 >
-                  <Sparkles className="h-4 w-4" />
+                  <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   <span className="mt-0.5">Create Quiz</span>
                 </ShinyButton>
                 <IdeaDetailDialog idea={active} onCreate={onCreate} disabled={disabled} />

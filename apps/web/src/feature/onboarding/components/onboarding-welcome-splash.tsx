@@ -1,10 +1,11 @@
-import { motion } from 'motion/react';
+import { cn } from '@aery/ui/lib/utils';
+import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useReducer } from 'react';
 import { TestModeBadge } from '@/feature/onboarding/components/test-mode-badge';
 import { useTypewriter } from '@/hooks/use-typewriter';
 
-const WELCOME_TEXT_1 = 'Hey, welcome!';
-const WELCOME_TEXT_2 = "Let's get started setting up your account!";
+const WELCOME_TEXT_1 = 'Welcome to Aery';
+const WELCOME_TEXT_2 = "Let's create something great together.";
 
 type Stage = 'hidden' | 'peek' | 'pause' | 'reveal';
 
@@ -69,17 +70,13 @@ export function OnboardingWelcomeSplash({ onStart, testMode }: OnboardingWelcome
     const timers: Array<ReturnType<typeof setTimeout>> = [];
     // Single source of truth timeline
     const timeline: Array<{ delay: number; action: MachineAction }> = [
-      { delay: 1000, action: { type: 'SET_STAGE', stage: 'peek' } }, // t=1.0s
-      { delay: 1500, action: { type: 'SET_STAGE', stage: 'pause' } }, // t=1.5s
-      { delay: 2500, action: { type: 'SET_STAGE', stage: 'reveal' } }, // t=2.5s
-      // 0.5s after reveal (t=3.0s), start typing first line
-      { delay: 3000, action: { type: 'SHOW_TYPE1' } },
-      // Mark typed1 as done after ~1.5s of typing (t=4.5s)
-      { delay: 4500, action: { type: 'TYPED1_DONE' } },
-      // Start typing second line at t=5.0s
-      { delay: 5000, action: { type: 'SHOW_TYPE2' } },
-      // Reveal button at t=7.0s
-      { delay: 7000, action: { type: 'SHOW_BUTTON' } },
+      { delay: 800, action: { type: 'SET_STAGE', stage: 'peek' } },
+      { delay: 1300, action: { type: 'SET_STAGE', stage: 'pause' } },
+      { delay: 2200, action: { type: 'SET_STAGE', stage: 'reveal' } },
+      { delay: 2800, action: { type: 'SHOW_TYPE1' } },
+      { delay: 4200, action: { type: 'TYPED1_DONE' } },
+      { delay: 4600, action: { type: 'SHOW_TYPE2' } },
+      { delay: 6400, action: { type: 'SHOW_BUTTON' } },
     ];
 
     for (const item of timeline) {
@@ -95,22 +92,32 @@ export function OnboardingWelcomeSplash({ onStart, testMode }: OnboardingWelcome
 
   // Animation variants for the cat image
   const variants = {
-    hidden: { opacity: 0, y: '40%' },
+    hidden: { opacity: 0, y: '50%', scale: 0.9 },
     peek: {
       opacity: 1,
-      y: '30%',
+      y: '35%',
+      scale: 0.95,
       transition: {
-        duration: 0.5,
-        ease: [0.4, 0, 0.2, 1] as [number, number, number, number],
+        duration: 0.6,
+        ease: [0.22, 1, 0.36, 1] as const,
       },
     },
-    pause: { opacity: 1, y: '34%' },
+    pause: {
+      opacity: 1,
+      y: '38%',
+      scale: 0.95,
+      transition: {
+        duration: 0.3,
+        ease: 'easeOut' as const,
+      },
+    },
     reveal: {
       opacity: 1,
       y: '0%',
+      scale: 1,
       transition: {
-        duration: 1.5,
-        ease: [0.4, 0, 0.2, 1] as [number, number, number, number],
+        duration: 1.2,
+        ease: [0.22, 1, 0.36, 1] as const,
       },
     },
   };
@@ -125,92 +132,284 @@ export function OnboardingWelcomeSplash({ onStart, testMode }: OnboardingWelcome
 
   const handleStart = useCallback(async () => {
     dispatch({ type: 'START_TRANSITION' });
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    await new Promise(resolve => setTimeout(resolve, 1200));
     onStart();
   }, [onStart]);
 
-  // Typewriter effects
+  // Typewriter effects with slightly faster timing for elegance
   const typed1 = useTypewriter(
     WELCOME_TEXT_1,
     machine.showType1,
-    Math.floor(1000 / WELCOME_TEXT_1.length)
+    Math.floor(900 / WELCOME_TEXT_1.length)
   );
   const typed2 = useTypewriter(
     WELCOME_TEXT_2,
     machine.showType2,
-    Math.floor(1500 / WELCOME_TEXT_2.length)
+    Math.floor(1200 / WELCOME_TEXT_2.length)
   );
 
   return (
-    <div className="flex h-screen flex-col items-center justify-center">
+    <div className="relative flex h-screen flex-col items-center justify-center overflow-hidden">
+      {/* Atmospheric Background */}
+      <AtmosphericBackground />
+
+      {/* Test Mode Badge */}
       {testMode && <TestModeBadge />}
-      <motion.div className="relative h-32 w-32 overflow-visible">
-        {/* Cat image with scale-down and fade-out transition */}
-        <motion.img
-          src={catSrc}
-          alt="Cat"
-          className="absolute top-0 left-0 h-full w-full object-contain"
-          initial="hidden"
-          animate={
-            machine.startTransition
-              ? {
-                  scale: 0.5,
-                  opacity: 0,
-                  y: '0%',
-                }
-              : machine.stage
-          }
-          variants={variants}
-          transition={
-            machine.startTransition
-              ? {
-                  scale: { duration: 0.8, ease: [0.4, 0, 0.2, 1] },
-                  opacity: { duration: 0.6, delay: 0.4, ease: 'easeInOut' },
-                }
-              : undefined
-          }
-        />
-        {/* Aery logo with fade-in transition */}
-        <motion.img
-          src="/aery_logo.webp"
-          alt="Aery Logo"
-          className="absolute top-0 left-0 h-full w-full object-contain"
-          layoutId="onboarding-cat"
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{
-            opacity: machine.startTransition ? 1 : 0,
-            scale: 0.5,
-          }}
-          transition={{
-            opacity: { duration: 0.6, delay: 0.5, ease: 'easeInOut' },
-            scale: { duration: 0.8, ease: [0.4, 0, 0.2, 1] },
-            layout: { duration: 1 },
-          }}
-        />
-      </motion.div>
-      <div className="mt-12 flex min-h-40 flex-col items-center">
-        <div className="h-16">
-          <h1 className="min-h-12 text-center text-4xl font-bold">{typed1}</h1>
+
+      {/* Main Content */}
+      <motion.div
+        className="relative z-10 flex flex-col items-center"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8, delay: 0.2 }}
+      >
+        {/* Cat/Logo Container */}
+        <div className="relative h-28 w-28 sm:h-32 sm:w-32">
+          {/* Cat image with scale-down and fade-out transition */}
+          <motion.img
+            src={catSrc}
+            alt="Aery mascot"
+            className="absolute top-0 left-0 h-full w-full object-contain drop-shadow-lg"
+            initial="hidden"
+            animate={
+              machine.startTransition
+                ? {
+                    scale: 0.6,
+                    opacity: 0,
+                    y: '0%',
+                    filter: 'blur(4px)',
+                  }
+                : machine.stage
+            }
+            variants={variants}
+            transition={
+              machine.startTransition
+                ? {
+                    scale: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.5, delay: 0.3, ease: 'easeOut' },
+                    filter: { duration: 0.4, delay: 0.2 },
+                  }
+                : undefined
+            }
+          />
+          {/* Aery logo with fade-in transition */}
+          <motion.img
+            src="/aery_logo.webp"
+            alt="Aery Logo"
+            className="absolute top-0 left-0 h-full w-full object-contain drop-shadow-lg"
+            layoutId="onboarding-cat"
+            initial={{ opacity: 0, scale: 0.6, filter: 'blur(4px)' }}
+            animate={{
+              opacity: machine.startTransition ? 1 : 0,
+              scale: machine.startTransition ? 1 : 0.6,
+              filter: machine.startTransition ? 'blur(0px)' : 'blur(4px)',
+            }}
+            transition={{
+              opacity: { duration: 0.5, delay: 0.4, ease: 'easeOut' },
+              scale: { duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] },
+              filter: { duration: 0.5, delay: 0.4 },
+              layout: { duration: 0.8 },
+            }}
+          />
         </div>
-        <div className="h-16">
-          <h2 className="min-h-10 text-center text-2xl font-medium">{typed2}</h2>
-        </div>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: machine.showButton ? 1 : 0 }}
-          transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
-        >
-          {machine.showButton && (
-            <button
-              className="cursor-pointer rounded-lg bg-black px-8 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-neutral-800"
-              type="button"
-              onClick={handleStart}
+
+        {/* Text Content */}
+        <div className="mt-10 flex min-h-36 flex-col items-center sm:mt-12 sm:min-h-40">
+          {/* Primary Heading */}
+          <div className="h-12 sm:h-14">
+            <h1
+              className={cn(
+                'text-center text-2xl font-medium tracking-tight text-foreground sm:text-3xl',
+                'transition-colors duration-300'
+              )}
             >
-              Let&apos;s go!
-            </button>
+              {typed1}
+              {machine.showType1 && !machine.typed1Done && (
+                <motion.span
+                  className="ml-0.5 inline-block h-6 w-0.5 bg-primary/70"
+                  animate={{ opacity: [1, 0] }}
+                  transition={{ duration: 0.5, repeat: Number.POSITIVE_INFINITY }}
+                />
+              )}
+            </h1>
+          </div>
+
+          {/* Secondary Text */}
+          <div className="h-10 sm:h-12">
+            <p className="text-center text-base text-muted-foreground sm:text-lg">
+              {typed2}
+              {machine.showType2 && !machine.showButton && (
+                <motion.span
+                  className="ml-0.5 inline-block h-4 w-0.5 bg-muted-foreground/50"
+                  animate={{ opacity: [1, 0] }}
+                  transition={{ duration: 0.5, repeat: Number.POSITIVE_INFINITY }}
+                />
+              )}
+            </p>
+          </div>
+
+          {/* CTA Button */}
+          <AnimatePresence>
+            {machine.showButton && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-6 sm:mt-8"
+              >
+                <StartButton onClick={handleStart} disabled={machine.startTransition} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </motion.div>
+
+      {/* Subtle progress indicator during animation */}
+      <AnimatePresence>
+        {!machine.showButton && !machine.startTransition && (
+          <motion.div
+            className="absolute bottom-12 left-1/2 -translate-x-1/2 sm:bottom-16"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <ProgressDots stage={machine.stage} showType1={machine.showType1} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// Atmospheric Background Component
+function AtmosphericBackground() {
+  return (
+    <>
+      {/* Base gradient */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background via-background to-muted/20" />
+
+      {/* Top subtle gradient accent */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,_oklch(0.85_0.05_280_/_0.15),_transparent)]" />
+
+      {/* Soft ambient orb - primary color */}
+      <motion.div
+        className="pointer-events-none absolute left-1/2 top-1/3 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.03] blur-3xl"
+        animate={{
+          scale: [1, 1.05, 1],
+          opacity: [0.5, 0.7, 0.5],
+        }}
+        transition={{
+          duration: 8,
+          repeat: Number.POSITIVE_INFINITY,
+          ease: 'easeInOut',
+        }}
+      />
+
+      {/* Secondary ambient accent */}
+      <motion.div
+        className="pointer-events-none absolute right-1/4 bottom-1/4 h-[400px] w-[400px] rounded-full bg-secondary/[0.02] blur-3xl"
+        animate={{
+          scale: [1, 1.08, 1],
+          opacity: [0.3, 0.5, 0.3],
+        }}
+        transition={{
+          duration: 10,
+          repeat: Number.POSITIVE_INFINITY,
+          ease: 'easeInOut',
+          delay: 2,
+        }}
+      />
+
+      {/* Subtle grid pattern */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.015]"
+        style={{
+          backgroundImage: `
+            linear-gradient(to right, var(--foreground) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--foreground) 1px, transparent 1px)
+          `,
+          backgroundSize: '80px 80px',
+        }}
+      />
+    </>
+  );
+}
+
+// Start Button Component
+function StartButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(
+        'group relative overflow-hidden rounded-full',
+        'bg-foreground text-background',
+        'px-8 py-3 text-sm font-medium tracking-wide',
+        'shadow-lg shadow-foreground/10',
+        'transition-all duration-300 ease-out',
+        'hover:shadow-xl hover:shadow-foreground/15',
+        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+        'disabled:pointer-events-none disabled:opacity-70'
+      )}
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+    >
+      {/* Shimmer effect on hover */}
+      <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-background/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+
+      <span className="relative flex items-center gap-2">
+        Get Started
+        <motion.svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="transition-transform duration-300 group-hover:translate-x-0.5"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </motion.svg>
+      </span>
+    </motion.button>
+  );
+}
+
+// Progress Dots Component
+function ProgressDots({ stage, showType1 }: { stage: Stage; showType1: boolean }) {
+  const getActiveIndex = () => {
+    if (showType1) return 2;
+    if (stage === 'reveal') return 1;
+    if (stage === 'peek' || stage === 'pause') return 0;
+    return -1;
+  };
+
+  const activeIndex = getActiveIndex();
+
+  return (
+    <div className="flex items-center gap-2">
+      {[0, 1, 2].map(index => (
+        <motion.div
+          key={index}
+          className={cn(
+            'h-1.5 rounded-full transition-colors duration-500',
+            index <= activeIndex ? 'bg-primary/60' : 'bg-muted-foreground/20'
           )}
-        </motion.div>
-      </div>
+          initial={{ width: 6 }}
+          animate={{
+            width: index === activeIndex ? 24 : 6,
+          }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        />
+      ))}
     </div>
   );
 }

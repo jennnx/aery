@@ -168,7 +168,8 @@ function PromptInputTextarea({
       onChange={e => setValue(e.target.value)}
       onKeyDown={handleKeyDown}
       className={cn(
-        'text-foreground placeholder:text-muted-foreground min-h-[56px] w-full resize-none border-none bg-transparent px-4 py-4 text-lg shadow-none outline-none focus-visible:ring-0 focus-visible:ring-offset-0 no-scrollbar',
+        'text-foreground placeholder:text-muted-foreground min-h-[44px] w-full resize-none border-none bg-transparent px-3 py-3 shadow-none outline-none focus-visible:ring-0 focus-visible:ring-offset-0 no-scrollbar',
+        'sm:min-h-[56px] sm:px-4 sm:py-4 sm:text-lg',
         className
       )}
       rows={1}
