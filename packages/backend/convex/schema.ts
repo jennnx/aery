@@ -381,4 +381,25 @@ export default defineSchema({
   })
     .index('by_storage_id', ['storageId'])
     .index('by_quiz', ['quizId']),
+
+  // Admin quiz generation jobs for tracking progress
+  adminGenerationJobs: defineTable({
+    userId: v.string(),
+    businessUrl: v.string(),
+    title: v.string(),
+    description: v.string(),
+    category: v.string(),
+    status: v.union(
+      v.literal('researching'),
+      v.literal('generating_questions'),
+      v.literal('finalizing'),
+      v.literal('completed'),
+      v.literal('failed')
+    ),
+    businessProfileId: v.optional(v.id('businessProfiles')),
+    quizId: v.optional(v.id('quizzes')),
+    error: v.optional(v.string()),
+    startedAt: v.number(),
+    completedAt: v.optional(v.number()),
+  }).index('by_user', ['userId']),
 });

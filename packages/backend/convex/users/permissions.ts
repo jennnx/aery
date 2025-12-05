@@ -12,6 +12,22 @@ import { requireAuth, type User } from './utils';
 
 type DbCtx = QueryCtx | MutationCtx;
 
+/**
+ * Check if an email is in the admin whitelist.
+ * In dev mode, allows any authenticated user.
+ * In prod mode, checks against ADMIN_EMAILS env var.
+ */
+export function isAdminEmail(email: string): boolean {
+  // In dev mode, allow any authenticated user
+  if (env.DEV) return true;
+
+  // In prod, check against ADMIN_EMAILS env var
+  const allowed = env.ADMIN_EMAILS.split(',')
+    .map((value: string) => value.trim().toLowerCase())
+    .filter((value: string) => Boolean(value));
+  return allowed.includes(email.toLowerCase());
+}
+
 export function isAdmin(user: User): boolean {
   const allowed = env.ADMIN_EMAILS.split(',')
     .map((value: string) => value.trim().toLowerCase())

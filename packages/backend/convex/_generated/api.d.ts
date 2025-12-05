@@ -8,6 +8,9 @@
  * @module
  */
 
+import type * as admin_actions from "../admin/actions.js";
+import type * as admin_mutations from "../admin/mutations.js";
+import type * as admin_queries from "../admin/queries.js";
 import type * as analytics_impressions from "../analytics/impressions.js";
 import type * as analytics_sessions from "../analytics/sessions.js";
 import type * as billing_actions from "../billing/actions.js";
@@ -157,6 +160,9 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  "admin/actions": typeof admin_actions;
+  "admin/mutations": typeof admin_mutations;
+  "admin/queries": typeof admin_queries;
   "analytics/impressions": typeof analytics_impressions;
   "analytics/sessions": typeof analytics_sessions;
   "billing/actions": typeof billing_actions;

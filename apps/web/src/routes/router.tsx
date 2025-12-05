@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import App from '@/app';
 import AppLayout from '@/components/app-layout';
 import type { BreadcrumbHandle } from '@/lib/breadcrumbs';
+import AdminPage from '@/pages/admin';
 import AppErrorBoundary from '@/pages/app-error-boundary';
 import CallbackPage from '@/pages/callback';
 import FeedbackPage from '@/pages/feedback';
@@ -27,6 +28,7 @@ import SettingsProfilePage from '@/pages/settings/profile';
 import SuccessPage from '@/pages/success';
 import AllBlocksPage from '@/pages/test/all-blocks';
 import UILoaderPage from '@/pages/test/ui-loader';
+import AdminGate from '@/routes/admin-gate';
 import DevGate from '@/routes/dev-gate';
 
 const router = createBrowserRouter([
@@ -147,6 +149,16 @@ const router = createBrowserRouter([
           {
             path: 'test/ui-loader',
             element: <UILoaderPage />,
+          },
+        ],
+      },
+      // Admin-only routes
+      {
+        element: <AdminGate />,
+        children: [
+          {
+            path: 'admin',
+            element: <AdminPage />,
           },
         ],
       },
