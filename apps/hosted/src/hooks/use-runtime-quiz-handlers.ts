@@ -10,7 +10,7 @@ type UseRuntimeQuizHandlersOptions = {
   answers: Array<Answer | null>;
   setAnswer: (index: number, answer: Answer | null) => void;
   next: () => void;
-  maybeMarkStart: () => void;
+  maybeCreateSession: () => void;
 };
 
 export function useRuntimeQuizHandlers({
@@ -19,7 +19,7 @@ export function useRuntimeQuizHandlers({
   answers,
   setAnswer,
   next,
-  maybeMarkStart,
+  maybeCreateSession,
 }: UseRuntimeQuizHandlersOptions) {
   const [inputRaw, setInputRaw] = useState('');
 
@@ -72,10 +72,10 @@ export function useRuntimeQuizHandlers({
   const onPick = useCallback(
     (opt: ChatOption) => {
       if (!q || q.type !== 'single') return;
-      maybeMarkStart();
+      maybeCreateSession();
       advance({ source: 'option', optionId: opt.id });
     },
-    [advance, q, maybeMarkStart]
+    [advance, q, maybeCreateSession]
   );
 
   const onToggle = useCallback(
@@ -107,7 +107,7 @@ export function useRuntimeQuizHandlers({
           text: trimmed,
         });
         if (!validation.valid) return;
-        maybeMarkStart();
+        maybeCreateSession();
         advance(validation.normalized);
         return;
       }
@@ -120,7 +120,7 @@ export function useRuntimeQuizHandlers({
         }
         const result = validateAnswerForQuestion(q, value);
         if (!result.valid) return;
-        maybeMarkStart();
+        maybeCreateSession();
         advance(result.normalized);
         return;
       }
@@ -139,7 +139,7 @@ export function useRuntimeQuizHandlers({
         if (!(typeof value === 'number' && Number.isFinite(value))) return;
         const result = validateAnswerForQuestion(q, value);
         if (!result.valid) return;
-        maybeMarkStart();
+        maybeCreateSession();
         advance(result.normalized);
         return;
       }
@@ -162,18 +162,18 @@ export function useRuntimeQuizHandlers({
         if (q.allowCustomInput && trimmed.length > 0) {
           const withCustom = validateAnswerForQuestion(q, augmented);
           if (!withCustom.valid) return;
-          maybeMarkStart();
+          maybeCreateSession();
           advance(withCustom.normalized);
           return;
         }
 
         const validation = validateAnswerForQuestion(q, selected);
         if (!validation.valid) return;
-        maybeMarkStart();
+        maybeCreateSession();
         advance(validation.normalized);
       }
     },
-    [q, inputRaw, allowSkip, advance, answers, currentIndex, maybeMarkStart]
+    [q, inputRaw, allowSkip, advance, answers, currentIndex, maybeCreateSession]
   );
 
   const onSkip = useCallback(() => {

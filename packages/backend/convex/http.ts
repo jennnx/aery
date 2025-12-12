@@ -9,6 +9,7 @@ import { handlePipedriveCallback } from './oauth/pipedrive';
 import { streamOnboardingChat } from './onboarding/http';
 import { streamIdeationChat } from './quizIdeas/http';
 import { streamQuizEditorChat } from './quizzes/editor/http';
+import { streamResultPreview, streamResultRuntime } from './runtime/result_stream';
 import { preflightResponse } from './utils/cors';
 
 const http = httpRouter();
@@ -69,6 +70,30 @@ http.route({
 
 http.route({
   path: '/editor/chat',
+  method: 'OPTIONS',
+  handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
+});
+
+http.route({
+  path: '/runtime/result/preview',
+  method: 'POST',
+  handler: streamResultPreview,
+});
+
+http.route({
+  path: '/runtime/result/preview',
+  method: 'OPTIONS',
+  handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
+});
+
+http.route({
+  path: '/runtime/result/hosted',
+  method: 'POST',
+  handler: streamResultRuntime,
+});
+
+http.route({
+  path: '/runtime/result/hosted',
   method: 'OPTIONS',
   handler: httpAction(async (_: ActionCtx, request: Request) => preflightResponse(request)),
 });

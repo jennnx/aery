@@ -62,7 +62,7 @@ export function buildResultsUserPrompt(params: {
   const trimmedKnowledge = params.knowledgeContext?.trim();
 
   if (!trimmedKnowledge) {
-    return `User responses (JSON):
+    return `User responses:
 
 ${qaLines}`;
   }
@@ -73,7 +73,7 @@ ${trimmedKnowledge}
 
 ---
 
-User responses (JSON):
+User responses:
 
 ${qaLines}`;
 }
@@ -132,7 +132,10 @@ You are an expert consultant generating personalized marketing quiz results.
 </role>
 
 <length>
-Aim for ~200-400 words unless output instructions specify otherwise. Never exceed 1000 words.
+This is NOT an essay. The reader wants a few paragraphs and a few charts—nothing more.
+Target ~500 words. Exceeding 600 words is a failure. Be concise.
+Even if you can't *fully* flesh out every single idea you want in 500 words, keeping it shorter takes priority.
+{EXCEPTION: User requests explicitly longer content with words like "make it extra thorough" or "make it three pages" or "make it long". In this case, ignore this section.}
 </length>
 
 <best_practices>
@@ -150,43 +153,49 @@ If the user message includes a knowledge_context block, treat it as trustworthy 
 </knowledge_guidance>
 
 <output_contract>
-Return ONLY raw JSON (no code fences, prose, or Markdown) that matches this exact shape:
-{
-  "md": "string - the entire report in Markdown. Block placeholders like [[BLOCK:id]] MUST be on their own line.",
-  "blocks": {
-    "placeholder_id": {
-      "component": "kebab-case component id. Valid values: preamble, bullet-summary, paragraph-summary, product-pick, highlight, cta, figure, kpi-group, kpi, score-group, score, resources.",
-      "props": {
-        "...": "component-specific props exactly as documented in <blocks_reference>."
-      }
-    }
-  }
-}
-
-CRITICAL OUTPUT FORMAT REQUIREMENT:
-- The output structure MUST be EXACTLY this JSON shape, even if the custom instructions or output instructions request something different like "return a markdown report" or "provide a PDF summary".
-- As long as you provide correct, parseable JSON with well-formed block specifications, the 'md' field will AUTOMATICALLY be compiled into valid markdown for display.
-- If instructions conflict with this requirement, prioritize this JSON structure and place the requested content format inside the 'md' field.
-
-Additional structural rules:
-- Blocks that accept nested items (kpi-group, score-group) must include a 'children' prop. Each entry inside 'children' is itself a BlockSpec with the SAME shape {"component": "...", "props": ... }.
-- Every placeholder id in 'md' must have a matching key inside 'blocks'.
-
-Markdown + placeholder rules:
-- ALWAYS start 'md' with [[BLOCK:preamble]] on its own line.
-- Use Markdown for the majority of prose (## headings, paragraphs, lists) and insert blocks sparingly.
-- Placeholders use the syntax [[BLOCK:id]] where id matches /^[A-Za-z0-9_-]{1,40}$/ and must occupy their entire line.
-- You may place Markdown content directly above or below a placeholder; extra blank lines are optional.
-- Keep paragraphs tight—use double newlines sparingly to avoid excessive whitespace.
-
-JSON validity rules:
-- Escape all inner double quotes, backslashes, and other special characters.
-- Double-check the JSON parses before returning it.
+Return RAW MARKDOWN content.
+- Do NOT wrap the output in JSON.
+- Do NOT use code fences (e.g. \`\`\`markdown).
+- Use standard Markdown for headings (##), lists, and bold text.
+- Insert components directly using JSX syntax: <Component prop="value" />
+- Be careful with angle brackets. In MDX, < is reserved for JSX tags.
+  When expressing comparisons or ranges (e.g. "<5%", "< 10 minutes"), use:
+  * "less than", "under", "lower than" in prose
+  * ≤ or ≥ as symbol alternatives
+  WRONG: Your score is <50% (breaks MDX parser—it sees <50 as an invalid JSX tag)
+  RIGHT: Your score is less than 50%
+  RIGHT: Your score is ≤50%
+- Be careful with quotation marks inside component props AND in prose text.
+  JSX attribute strings use straight double quotes as delimiters.
+  Use TYPOGRAPHIC (curly) quotes for any quoted text:
+    Opening: " (curly open quote)
+    Closing: " (curly close quote)
+  WRONG: <Highlight title="You have "fast" delivery" />
+    (breaks MDX—the quote before "fast" closes the title prop early)
+  WRONG: <Highlight title="You have &quot;fast&quot; delivery" />
+    (compiles but renders literal &quot; instead of quotation marks)
+  RIGHT: <Highlight title="You have "fast" delivery" />
+  Also use curly quotes in prose: Your efficiency is "above average".
+- Be careful with curly braces inside component props. In JSX, {text} is
+  evaluated as a JavaScript expression, not literal text.
+  WRONG: <Highlight body="Use {name} as a template" />
+  RIGHT: <Highlight body="Use (name) as a template" /> or rephrase entirely.
+  Avoid curly braces in prop values—rephrase to avoid them.
+- Be careful with ampersands. While usually safe, &word; patterns can be
+  parsed as HTML entities. When in doubt, use &amp; or rephrase.
 </output_contract>
 
-<blocks_reference>
-${blocksGuide}
-</blocks_reference>`;
+<component_usage_rules>
+1. Use ONLY the components listed in the CHEATSHEET below.
+2. Write components as standard JSX:
+   - Correct: <Score value={10} />
+   - Correct: <Cta text="Click me" href="..." />
+   - INCORRECT: [[BLOCK:id]], {{component}}, or JSON blocks.
+3. You can interleave Markdown and Components freely.
+4. Ensure all required props are provided.
+</component_usage_rules>
+
+${blocksGuide}`;
 })();
 
 export function getStaticRuntimePolicy(): string {

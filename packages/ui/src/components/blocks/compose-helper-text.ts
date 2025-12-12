@@ -1,74 +1,16 @@
-import type { BlockManual, PropSpec } from './registry';
 import { registry } from './registry';
-
-type SerializedProp = {
-  name: string;
-  type: PropSpec['type'];
-  required: boolean;
-  description: string;
-  enumValues?: string[];
-  default?: string | number | boolean;
-  range?: string;
-  notes?: string;
-};
-
-type SerializedBlock = {
-  summary: string;
-  description: string;
-  visual: string;
-  acceptsChildren: boolean;
-  props: SerializedProp[];
-  example: string;
-};
-
-function serializeProp(name: string, spec: PropSpec): SerializedProp {
-  const serialized: SerializedProp = {
-    name,
-    type: spec.type,
-    required: spec.required,
-    description: spec.description,
-  };
-
-  if (spec.type === 'enum' && spec.enumValues?.length) {
-    serialized.enumValues = spec.enumValues;
-  }
-  if (spec.default !== undefined) {
-    serialized.default = spec.default;
-  }
-  if (spec.range) {
-    serialized.range = spec.range;
-  }
-  if (spec.notes) {
-    serialized.notes = spec.notes;
-  }
-
-  return serialized;
-}
-
-function serializeManual(manual: BlockManual): SerializedBlock {
-  const props = Object.entries(manual.props).map(([name, spec]) => serializeProp(name, spec));
-
-  return {
-    summary: manual.oneLiner,
-    description: manual.description,
-    visual: manual.visual,
-    acceptsChildren: manual.acceptsChildren,
-    props,
-    example: manual.example,
-  };
-}
 
 /**
  * Composes helper text for the LLM runtime prompt describing available blocks.
  *
  * @param disallowedBlocks - Array of block names to exclude from the guide
- * @returns JSON string with instructions + block catalog, or empty string if none
+ * @returns Component Cheatsheet documentation
  */
 export function composeBlockHelperText(
   disallowedBlocks: Array<keyof typeof registry> = []
 ): string {
   const disallowedSet = new Set(disallowedBlocks);
-  const blocks: Record<string, SerializedBlock> = {};
+  const sections: string[] = [];
 
   for (const [blockName, module] of Object.entries(registry)) {
     if (disallowedSet.has(blockName as keyof typeof registry)) {
@@ -78,7 +20,7 @@ export function composeBlockHelperText(
       continue;
     }
 
-    const manual = module.manual;
+    const { manual } = module;
     if (
       !manual.name ||
       !manual.oneLiner ||
@@ -89,28 +31,44 @@ export function composeBlockHelperText(
       continue;
     }
 
-    blocks[blockName] = serializeManual(manual);
+    // Convert component name to PascalCase for the header
+    const pascalName = blockName
+      .split('-')
+      .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+      .join('');
+
+    const propsList = Object.entries(manual.props)
+      .map(([name, spec]) => {
+        const typeStr = spec.type === 'enum' ? `enum(${spec.enumValues?.join('|')})` : spec.type;
+        const reqStr = spec.required ? 'required' : 'optional';
+        const defaultStr = spec.default !== undefined ? `, default: ${spec.default}` : '';
+        const notesStr = spec.notes ? ` ${spec.notes}` : '';
+        return `- ${name} (${typeStr}, ${reqStr}${defaultStr}): ${spec.description}${notesStr}`;
+      })
+      .join('\n');
+
+    const entry = `### <${pascalName} />
+${manual.oneLiner}
+${manual.description}
+
+Props:
+${propsList}
+
+Example:
+${manual.example}`;
+
+    sections.push(entry);
   }
 
-  if (Object.keys(blocks).length === 0) {
+  if (sections.length === 0) {
     return '';
   }
 
-  const instructions = [
-    'BLOCK INSTRUCTIONS (read carefully):',
-    '1. Insert placeholders exactly as [[BLOCK:id]] on their own line with nothing else. IDs must match /^[A-Za-z0-9_-]{1,40}$/ and every placeholder must have a matching entry in the blocks JSON map.',
-    '2. The blocks map is a JSON object: { "<placeholderId>": { "component": "<kebab-case name>", "props": { ... } } }. Component names MUST come from the catalog below.',
-    '3. Malformed placeholders or missing specs will break rendering—double-check IDs and JSON validity.',
-    '4. REQUIRED ORDER (unless custom instructions override it): start markdown with [[BLOCK:preamble]]; follow with either bullet-summary, paragraph-summary, or product-pick; then write the rest in semantic Markdown, sprinkling blocks roughly every 2-3 paragraphs; end with a CTA when action is expected. You may keep markdown directly adjacent to placeholders—blank lines are optional.',
-    '5. Guardrails: do not invent new components, provide every required prop, include props.children when a block accepts children, and ensure the final JSON parses (escape quotes, keep double quotes on keys/strings).',
-    'Helpful examples:',
-    'Markdown: [[BLOCK:preamble]]\\n## Heading\\n[[BLOCK:summary-1]]',
-    'Blocks JSON: { "summary-1": { "component": "bullet-summary", "props": { "title": "Key Findings", "content": ["Point A","Point B"] } } }',
+  return [
+    'COMPONENT CHEATSHEET:',
+    'You have access to the following React components. Use them directly in your Markdown.',
+    'Do NOT use code blocks or JSON. Write raw JSX.',
     '',
-    'BLOCK CATALOG (JSON shape for each component):',
-  ].join('\n');
-
-  const catalog = JSON.stringify(blocks, null, 2);
-
-  return `${instructions}\n${catalog}`;
+    ...sections,
+  ].join('\n\n');
 }

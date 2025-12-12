@@ -20,7 +20,7 @@ const createYesIdeaAgent = ({
   businessSummary: string;
 }) =>
   new Agent({
-    model: ai.model('GPT_5_1_CHAT'),
+    model: ai.model('GPT_5_2_CHAT'),
     system: yesIdeaPrompt({ businessName, businessSummary }),
     tools: createQuizIdeasToolSet,
   });
@@ -33,7 +33,7 @@ const createNoIdeaAgent = ({
   businessSummary: string;
 }) =>
   new Agent({
-    model: ai.model('GPT_5_1_CHAT'),
+    model: ai.model('GPT_5_2_CHAT'),
     system: noIdeaPrompt({ businessName, businessSummary }),
     tools: createQuizIdeasToolSet,
   });
@@ -42,7 +42,8 @@ function streamHasIdeaAgent(
   incomingMessages: UIMessage<unknown, never, QuizIdeasToolSet>[],
   userId: string,
   businessName: string,
-  businessSummary: string
+  businessSummary: string,
+  request: Request
 ): Response | Promise<Response> {
   const hasIdeaAgent = createYesIdeaAgent({
     businessName,
@@ -62,7 +63,7 @@ function streamHasIdeaAgent(
     })
     .toUIMessageStreamResponse();
 
-  const headers = cors(responseStream.headers);
+  const headers = cors(responseStream.headers, request);
   return new Response(responseStream.body, {
     status: responseStream.status,
     headers,
@@ -73,7 +74,8 @@ function streamNoIdeaAgent(
   incomingMessages: UIMessage<unknown, never, QuizIdeasToolSet>[],
   userId: string,
   businessName: string,
-  businessSummary: string
+  businessSummary: string,
+  request: Request
 ): Response {
   const noIdeaAgent = createNoIdeaAgent({
     businessName,
@@ -90,7 +92,7 @@ function streamNoIdeaAgent(
     })
     .toUIMessageStreamResponse();
 
-  const headers = cors(responseStream.headers);
+  const headers = cors(responseStream.headers, request);
   return new Response(responseStream.body, {
     status: responseStream.status,
     headers,
@@ -123,7 +125,8 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
       incomingMessages,
       typeof userId === 'string' ? userId : 'UNKNOWN',
       result.name,
-      result.summary ?? 'No summary available'
+      result.summary ?? 'No summary available',
+      request
     );
   }
 
@@ -132,6 +135,7 @@ export const streamIdeationChat = httpAction(async (ctx, request) => {
     incomingMessages,
     typeof userId === 'string' ? userId : 'UNKNOWN',
     result.name,
-    result.summary ?? 'No summary available'
+    result.summary ?? 'No summary available',
+    request
   );
 });

@@ -66,7 +66,7 @@ export const CtaModule = {
     visual:
       'Primary button (solid fill) with optional secondary button (outline). Optional description text above buttons. Buttons arranged horizontally with gap, flex-wrap enabled.',
     example:
-      '{ "component": "cta", "props": { "text": "Start Free Trial", "href": "https://app.example.com/signup", "secondaryText": "Schedule Demo", "secondaryHref": "https://example.com/demo" } }',
+      '<Cta text="Start Free Trial" href="https://app.example.com/signup" secondaryText="Schedule Demo" secondaryHref="https://example.com/demo" />',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof CtaProps>;

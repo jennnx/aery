@@ -456,14 +456,14 @@ import { generateText, generateObject } from 'ai';
 
 const ai = new AIClient({
   apiKey: process.env.OPENROUTER_API_KEY,
-  defaultModel: 'GROK_4_FAST',
+  defaultModel: 'GROK_4_1_FAST',
 });
 ```
 
 **Models:**
-- `GROK_4_FAST` - Default
-- `GPT_5_1_CHAT` - OpenAI latest chat model
-- `GPT_5_1` - OpenAI latest text model
+- `GROK_4_1_FAST` - Default
+- `GPT_5_2_CHAT` - OpenAI latest chat model
+- `GPT_5_2` - OpenAI latest text model
 - `GEMINI_2_5_FLASH` - Google Gemini
 
 ### 6.2 Key Prompts

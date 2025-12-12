@@ -30,10 +30,9 @@ export const UserTemplateSchema = createUserTemplateSchema(allowedPromptTokensBa
 // ============================================================================
 
 const ResultsModelValues = [
-  'GROK_4_FAST',
-  'GPT_5_1',
+  'GROK_4_1_FAST',
+  'GPT_5_2',
   'GEMINI_3_PRO',
-  'KIMI_K2_THINKING',
   'CLAUDE_SONNET_4_5',
 ] as const;
 export const RESULTS_MODEL_VALUES = ResultsModelValues;

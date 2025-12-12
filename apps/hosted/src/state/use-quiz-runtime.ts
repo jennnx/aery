@@ -1,7 +1,7 @@
 import type { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/types';
 import type { Answer, QuestionRelease, QuizReleasePayload } from '@aery/types';
-import type { ReactAction, ReactMutation } from 'convex/react';
+import type { ReactMutation } from 'convex/react';
 import { create } from 'zustand';
 
 export type RuntimePhase = 'welcome' | 'inProgress' | 'splash' | 'result';
@@ -18,16 +18,9 @@ type QuizRuntimeState = {
   hasRecordedSubmission: boolean;
   sessionId: Id<'quizSessions'> | null;
   delivery: 'hosted' | 'embed' | null;
-  hasMarkedStart: boolean;
 };
 
-type GenerateResultFn = ReactAction<typeof api.runtime.actions.generateQuizResult>;
-
-type StoreSubmissionFn = ReactMutation<typeof api.runtime.mutations.storeSubmission>;
-
 type CreateSessionFn = ReactMutation<typeof api.runtime.mutations.createSession>;
-
-type StartSessionFn = ReactMutation<typeof api.runtime.mutations.startSession>;
 
 type QuizRuntimeActions = {
   initialize: (payload: QuizReleasePayload) => void;
@@ -37,23 +30,14 @@ type QuizRuntimeActions = {
   back: () => void;
   showSplash: () => void;
   showResult: () => void;
-  generateAndRecordResult: (params: {
-    releaseId: Id<'quizReleases'>;
-    generateResult: GenerateResultFn;
-    storeSubmission: StoreSubmissionFn;
-  }) => Promise<string | undefined>;
-  ensureSession: (params: {
+  createSessionIfNeeded: (params: {
     releaseId: Id<'quizReleases'>;
     delivery: 'hosted' | 'embed';
     createSession: CreateSessionFn;
-  }) => Promise<void>;
-  markStartIfNeeded: (params: {
-    releaseId: Id<'quizReleases'>;
-    delivery: 'hosted' | 'embed';
-    createSession: CreateSessionFn;
-    startSession: StartSessionFn;
   }) => Promise<void>;
   reset: () => void;
+  /** Called when streaming completes to store the final result code */
+  setStreamResult: (result: { code: string }) => void;
 };
 
 export type QuizRuntimeStore = QuizRuntimeState & QuizRuntimeActions;
@@ -74,7 +58,6 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
   hasRecordedSubmission: false,
   sessionId: null,
   delivery: null,
-  hasMarkedStart: false,
 
   initialize: payload => {
     const hasWelcome = payload.C.welcome.enabled;
@@ -90,7 +73,6 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
       hasRecordedSubmission: false,
       sessionId: null,
       delivery: null,
-      hasMarkedStart: false,
     });
   },
 
@@ -151,84 +133,15 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
     set({ phase: 'result', completedAt: Date.now() });
   },
 
-  generateAndRecordResult: async ({ releaseId, generateResult, storeSubmission }) => {
+  createSessionIfNeeded: async ({ releaseId, delivery, createSession }) => {
     const state = get();
-
-    // Guard: don't run if already generating or already recorded
-    if (state.isGeneratingResult || state.hasRecordedSubmission) {
-      return undefined;
-    }
-
-    set({ isGeneratingResult: true });
-
-    try {
-      // Normalize answers (undefined → null)
-      const normalizedAnswers = state.answers.map(answer => (answer === undefined ? null : answer));
-
-      // Generate result
-      const result = await generateResult({
-        releaseId,
-        answers: normalizedAnswers,
-        sessionId: get().sessionId ?? undefined,
-      });
-
-      // Update result code and stop loading (let UI render immediately)
-      set({ resultCode: result.code, isGeneratingResult: false });
-
-      // Record submission in background (don't block UI rendering)
-      if (result.content) {
-        const delivery = state.delivery ?? (window.self === window.top ? 'hosted' : 'embed');
-        const sessionId = state.sessionId;
-        if (!sessionId) {
-          console.error('Missing sessionId; cannot record submission');
-          return undefined;
-        }
-        const submissionId = await storeSubmission({
-          submission: {
-            flow: 'hosted',
-            releaseId,
-            sessionId,
-            delivery,
-            answers: normalizedAnswers,
-            resultMdx: result.content,
-          },
-        });
-        set({ hasRecordedSubmission: true });
-        return submissionId;
-      }
-      return undefined;
-    } catch (error) {
-      console.error('Failed to generate result:', error);
-      set({ isGeneratingResult: false });
-      return undefined;
-    }
-  },
-
-  ensureSession: async ({ releaseId, delivery, createSession }) => {
-    const state = get();
+    // If session already exists, we're done (it was already started on creation)
     if (state.sessionId) return;
     try {
-      const { sessionId } = await createSession(buildCreateSessionArgs(releaseId, delivery));
-      set({ sessionId, delivery });
+      const created = await createSession(buildCreateSessionArgs(releaseId, delivery));
+      set({ sessionId: created.sessionId, delivery });
     } catch (error) {
       console.error('Failed to create session:', error);
-    }
-  },
-
-  markStartIfNeeded: async ({ releaseId, delivery, createSession, startSession }) => {
-    const state = get();
-    if (state.hasMarkedStart) return;
-    try {
-      let sessionId = state.sessionId;
-      if (!sessionId) {
-        const created = await createSession(buildCreateSessionArgs(releaseId, delivery));
-        sessionId = created.sessionId;
-        set({ sessionId, delivery });
-      }
-      await startSession({ sessionId });
-      set({ hasMarkedStart: true });
-    } catch (error) {
-      console.error('Failed to mark session started:', error);
     }
   },
 
@@ -245,7 +158,13 @@ export const useQuizRuntimeStore = create<QuizRuntimeStore>((set, get) => ({
       hasRecordedSubmission: false,
       sessionId: null,
       delivery: null,
-      hasMarkedStart: false,
+    });
+  },
+
+  setStreamResult: ({ code }) => {
+    set({
+      resultCode: code,
+      isGeneratingResult: false,
     });
   },
 }));

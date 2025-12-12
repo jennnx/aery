@@ -63,7 +63,7 @@ export const BulletSummaryModule = {
     name,
     oneLiner: 'Bullet-point executive summary card',
     description:
-      'Surfaces key takeaways as bulleted list. Use after Preamble for executive summary (3-5 bullet points).',
+      'Surfaces key takeaways as bulleted list. Use after Preamble for executive summary. Aim for 3 bullets, 4 MAX. This is NOT an outline of the report—it highlights only the most important takeaways.',
     props: {
       title: {
         type: 'string',
@@ -79,13 +79,14 @@ export const BulletSummaryModule = {
       content: {
         type: 'array',
         required: true,
-        description: 'Array of strings, each rendered as a bullet point (typically 3-5 items)',
+        description:
+          'Array of strings, each rendered as a bullet point. Aim for 3, never exceed 4.',
       },
     },
     visual:
       'Rounded card with subtle shadow and light background. Gradient accent bar along top edge. Title is xl semibold. Optional badge is small rounded pill. Bulleted list with relaxed leading.',
     example:
-      '{ "component": "bullet-summary", "props": { "title": "Bottom Line", "badge": "Key Findings", "content": ["Your current funnel has 2–3 quick wins (high ROI)", "Focus on lead nurture to lift conversion in 30–60 days", "Prioritize one channel to avoid dilution"] } }',
+      '<BulletSummary title="Bottom Line" badge="Key Findings" content={["Your current funnel has 2–3 quick wins (high ROI)", "Focus on lead nurture to lift conversion in 30–60 days", "Prioritize one channel to avoid dilution"]} />',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof BulletSummaryProps>;

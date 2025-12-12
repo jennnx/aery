@@ -99,7 +99,7 @@ export const adminGenerateQuiz = zAction({
       );
 
       const { text: research } = await generateText({
-        model: ai.model('GPT_5_1'),
+        model: ai.model('GPT_5_2'),
         prompt: researchPrompt,
         providerOptions: {
           openrouter: {

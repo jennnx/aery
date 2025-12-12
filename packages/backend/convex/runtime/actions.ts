@@ -1,216 +1,20 @@
 'use node';
 
-import type { OpenRouterProviderOptions } from '@aery/ai';
-import { AnswerSchema, DEFAULT_RESULTS_MODEL, type ResultsModel } from '@aery/types';
-import { compile } from '@mdx-js/mdx';
-import { generateObject, generateText, NoObjectGeneratedError } from 'ai';
+import { AnswerSchema } from '@aery/types';
+import { generateObject, NoObjectGeneratedError } from 'ai';
 import { zid } from 'convex-helpers/server/zod';
-import z from 'zod';
+import { z } from 'zod';
 import { api, internal } from '../_generated/api';
 import type { ActionCtx } from '../_generated/server';
-import { ai, rag } from '../lib/ai';
-import {
-  formatKnowledgeSnippets,
-  DEFAULT_CONTEXT as KNOWLEDGE_CONTEXT_WINDOW,
-  DEFAULT_MIN_SCORE as KNOWLEDGE_MIN_SCORE,
-  DEFAULT_LIMIT as KNOWLEDGE_RESULT_LIMIT,
-  PROMPT_SNIPPET_LIMIT,
-  renderKnowledgeContextBlock,
-} from '../quizzes/editor/rag_context';
+import { ai } from '../lib/ai';
 import { zAction, zInternalAction } from '../utils/zod';
-import assembleMdxFromPlan from './assemble';
-import {
-  buildLeadProcessingPrompt,
-  buildQuestionAnswerLines,
-  buildResultsRuntimeSystemPrompt,
-  buildResultsUserPrompt,
-  getStaticRuntimePolicy,
-} from './prompts';
-import type { LeadScoringContext, ResultsRuntimeContext } from './queries';
-import { LeadProcessingOutputSchema, ResultPlanSchema } from './types';
+import { buildLeadProcessingPrompt, buildQuestionAnswerLines } from './prompts';
+import type { LeadScoringContext } from './queries';
+import { LeadProcessingOutputSchema } from './types';
 
 // ============================================================================
-// Quiz Result Generation
+// Lead Scoring
 // ============================================================================
-
-/**
- * Returns provider options based on the model.
- * - GPT_5_1 and KIMI_K2_THINKING use low reasoning effort
- * - GROK_4_FAST uses high reasoning effort
- * - Other models omit providerOptions entirely
- */
-function getProviderOptionsForModel(
-  modelName: ResultsModel
-): { openrouter: OpenRouterProviderOptions } | undefined {
-  if (modelName === 'GPT_5_1' || modelName === 'KIMI_K2_THINKING') {
-    return {
-      openrouter: {
-        reasoning: {
-          effort: 'low',
-          enabled: true,
-        },
-      } satisfies OpenRouterProviderOptions,
-    };
-  }
-
-  if (modelName === 'GROK_4_FAST') {
-    return {
-      openrouter: {
-        reasoning: {
-          effort: 'high',
-          enabled: true,
-        },
-      } satisfies OpenRouterProviderOptions,
-    };
-  }
-
-  return undefined;
-}
-
-function extractJsonPayload(raw: string): string {
-  const trimmed = raw.trim();
-  if (trimmed.startsWith('```')) {
-    const match = trimmed.match(/^```(?:json)?\s*([\s\S]*?)```$/i);
-    if (match?.[1]) {
-      return match[1].trim();
-    }
-  }
-  return trimmed;
-}
-
-async function loadKnowledgeContextBlock(
-  ctx: ActionCtx,
-  params: {
-    namespace: string;
-    context: ResultsRuntimeContext;
-    answers: Array<z.infer<typeof AnswerSchema> | null>;
-  }
-): Promise<string | null> {
-  const trimmedNamespace = params.namespace.trim();
-
-  if (trimmedNamespace.length === 0) {
-    return null;
-  }
-
-  // Build RAG-specific query without multiple choice options
-  const ragQuery = buildQuestionAnswerLines(
-    { questions: params.context.questions },
-    params.answers,
-    { forRAG: true }
-  );
-  const trimmedQuery = ragQuery.trim();
-
-  if (trimmedQuery.length === 0) {
-    return null;
-  }
-
-  try {
-    const { results, entries } = await rag.search(ctx, {
-      namespace: trimmedNamespace,
-      query: trimmedQuery,
-      limit: KNOWLEDGE_RESULT_LIMIT,
-      vectorScoreThreshold: KNOWLEDGE_MIN_SCORE,
-      chunkContext: KNOWLEDGE_CONTEXT_WINDOW,
-    });
-
-    if (!entries || entries.length === 0) {
-      return null;
-    }
-
-    const snippets = formatKnowledgeSnippets({ entries, results }).slice(0, PROMPT_SNIPPET_LIMIT);
-
-    if (snippets.length === 0) {
-      return null;
-    }
-
-    return renderKnowledgeContextBlock(snippets);
-  } catch {
-    return null;
-  }
-}
-
-// Removed Markdown→MDX converter in favor of single-agent JSON plan assembly
-
-/**
- * Helper function that generates markdown result content only.
- * Structures the prompt (without lead scoring) and calls the AI to generate
- * the markdown result and block map.
- *
- * Used by both public runtime and authenticated preview actions.
- */
-async function generateMarkdownResult(params: {
-  ctx: ActionCtx;
-  context: ResultsRuntimeContext;
-  answers: Array<z.infer<typeof AnswerSchema> | null>;
-}): Promise<{ content: string; code: string }> {
-  const { ctx, context, answers } = params;
-
-  const knowledgeContext = await loadKnowledgeContextBlock(ctx, {
-    namespace: context.knowledgeNamespace,
-    context,
-    answers,
-  });
-
-  const userMessage = buildResultsUserPrompt({
-    questions: context.questions,
-    answers,
-    knowledgeContext,
-  });
-
-  const dynamicSystem = buildResultsRuntimeSystemPrompt({
-    title: context.quizTitle,
-    purpose: context.quizPurpose,
-    businessSummary: context.businessSummary,
-    outputInstructions: context.outputInstructions,
-    customInstructions: context.customInstructions,
-    links: context.links,
-    images: context.images,
-  });
-
-  const modelName = context.resultsModel ?? DEFAULT_RESULTS_MODEL;
-  let plan: z.infer<typeof ResultPlanSchema>;
-  let rawText: string | null = null;
-  let normalizedText: string | null = null;
-
-  try {
-    const result = await generateText({
-      model: ai.model(modelName),
-      messages: [
-        { role: 'system', content: getStaticRuntimePolicy() },
-        { role: 'system', content: dynamicSystem },
-        { role: 'user', content: userMessage },
-      ],
-      temperature: 0.6,
-      providerOptions: getProviderOptionsForModel(modelName),
-    });
-
-    rawText = result.text?.trim() ?? null;
-    if (!rawText) {
-      throw new Error('LLM returned empty response while generating markdown result');
-    }
-
-    normalizedText = extractJsonPayload(rawText);
-    const parsed = JSON.parse(normalizedText);
-    plan = ResultPlanSchema.parse(parsed);
-  } catch (error) {
-    console.error('Error in generateMarkdownResult:', {
-      error,
-      rawText,
-      normalizedText,
-      quizTitle: context.quizTitle,
-      quizPurpose: context.quizPurpose,
-      model: modelName,
-    });
-    throw error;
-  }
-
-  const mdxContent = assembleMdxFromPlan(plan);
-
-  // Compile MDX to executable code for client-side rendering
-  const code = String(await compile(mdxContent, { outputFormat: 'function-body' }));
-
-  return { content: mdxContent, code };
-}
 
 /**
  * Helper function that generates lead scoring data only.
@@ -243,7 +47,7 @@ async function generateLeadScoring(params: {
   let object: z.infer<typeof LeadProcessingOutputSchema>;
   try {
     const result = await generateObject({
-      model: ai.model('GROK_4_FAST'),
+      model: ai.model('GROK_4_1_FAST'),
       schema: LeadProcessingOutputSchema,
       system,
       prompt,
@@ -267,108 +71,6 @@ async function generateLeadScoring(params: {
 
   return object;
 }
-
-/**
- * Generates both personalized quiz result AND lead scoring data by calling
- * two separate AI functions in parallel:
- * - One AI generates markdown result only
- * - Another AI generates lead scoring only
- *
- * Used exclusively for preview flow to return both result content and lead data.
- */
-async function generatePreviewResultWithLead(params: {
-  ctx: ActionCtx;
-  context: ResultsRuntimeContext;
-  answers: Array<z.infer<typeof AnswerSchema> | null>;
-}): Promise<{ content: string; code: string; leadScore: number | string; notes: string | null }> {
-  const { ctx, context, answers } = params;
-
-  // Run both AI calls in parallel
-  const [markdownResult, leadScoring] = await Promise.all([
-    generateMarkdownResult({ ctx, context, answers }),
-    generateLeadScoring({
-      ctx,
-      context: {
-        quizPurpose: context.quizPurpose,
-        businessSummary: context.businessSummary,
-        questions: context.questions,
-        leadScoringConfig: context.leadScoringConfig,
-      },
-      answers,
-    }),
-  ]);
-
-  return {
-    content: markdownResult.content,
-    code: markdownResult.code,
-    leadScore: leadScoring.leadScore,
-    notes: leadScoring.notes ?? null,
-  };
-}
-
-export const generateQuizResult = zAction({
-  args: {
-    releaseId: zid('quizReleases'),
-    answers: z.array(z.union([AnswerSchema, z.null()])),
-    sessionId: zid('quizSessions').optional(),
-  },
-  returns: z.object({ content: z.string(), code: z.string() }),
-  handler: async (ctx, args): Promise<{ content: string; code: string }> => {
-    // Load server-side context via zQuery (ownership validated in query)
-    const context: ResultsRuntimeContext = await ctx.runQuery(
-      api.runtime.queries.getResultsRuntimeContext,
-      {
-        releaseId: args.releaseId,
-      }
-    );
-
-    const t0 = Date.now();
-    const result = await generateMarkdownResult({ ctx, context, answers: args.answers });
-    const t1 = Date.now();
-
-    // Best-effort: update session resultGenerationMs if provided
-    if (args.sessionId) {
-      try {
-        const ms = Math.max(0, t1 - t0);
-        await ctx.runMutation(internal.runtime.mutations._internalMarkGenerationMs, {
-          sessionId: args.sessionId,
-          ms,
-        });
-      } catch {
-        // ignore
-      }
-    }
-
-    return result;
-  },
-});
-
-/**
- * Generates a personalized quiz result from a draft for preview purposes.
- * This action requires authentication and validates quiz ownership.
- * Unlike the public runtime version, this works with quizDrafts and requires
- * the user to be logged in as the quiz owner.
- *
- * IMPORTANT: This action generates BOTH result content AND lead scoring data
- * by calling two separate AI functions in parallel for better context separation.
- */
-export const generateQuizResultPreview = zAction({
-  args: {
-    quizId: zid('quizzes'),
-    answers: z.array(z.union([AnswerSchema, z.null()])),
-  },
-  handler: async (ctx, args) => {
-    // Load server-side context via zQuery (auth + ownership validated in query)
-    const context: ResultsRuntimeContext = await ctx.runQuery(
-      api.runtime.queries.getResultsPreviewContext,
-      {
-        quizId: args.quizId,
-      }
-    );
-
-    return generatePreviewResultWithLead({ ctx, context, answers: args.answers });
-  },
-});
 
 export const _internalGenerateLead = zInternalAction({
   args: {
@@ -398,5 +100,29 @@ export const _internalGenerateLead = zInternalAction({
       submissionId,
       leadData,
     });
+  },
+});
+
+export const generateLeadScoringPreview = zAction({
+  args: {
+    quizId: zid('quizzes'),
+    answers: z.array(z.union([AnswerSchema, z.null()])),
+  },
+  returns: z.object({
+    leadScore: LeadProcessingOutputSchema.shape.leadScore,
+    notes: z.union([z.string(), z.null()]),
+  }),
+  handler: async (ctx, { quizId, answers }) => {
+    const context = await ctx.runQuery(api.runtime.queries.getResultsPreviewContext, { quizId });
+
+    const leadScoringContext: LeadScoringContext = {
+      quizPurpose: context.quizPurpose,
+      businessSummary: context.businessSummary,
+      questions: context.questions,
+      leadScoringConfig: context.leadScoringConfig,
+    };
+
+    const leadData = await generateLeadScoring({ ctx, context: leadScoringContext, answers });
+    return { leadScore: leadData.leadScore, notes: leadData.notes ?? null };
   },
 });

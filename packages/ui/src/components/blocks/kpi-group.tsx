@@ -42,15 +42,14 @@ export const KpiGroupModule = {
       children: {
         type: 'array',
         required: true,
-        description: 'Array of BlockSpec objects (typically 2-6 Kpi components)',
-        notes:
-          'Array of nested block specifications. Usually contains Kpi blocks but can contain other small blocks.',
+        description: 'Kpi components (typically 2-6 instances)',
+        notes: 'Usually contains Kpi blocks but can contain other small blocks.',
       },
     },
     visual:
       'Rounded card with light background and border. Optional title at top. Responsive grid: 1 column mobile, 2 columns sm, 3 columns md+. Gap-3 between items.',
     example:
-      '{ "component": "kpi-group", "props": { "title": "Current Performance", "children": [ { "component": "kpi", "props": { "label": "Monthly Visitors", "value": 12500, "delta": "+18%" } }, { "component": "kpi", "props": { "label": "Conversion Rate", "value": "3.2%", "delta": "-5%" } }, { "component": "kpi", "props": { "label": "Avg. Session", "value": "4m 32s" } } ] } }',
+      '<KpiGroup title="Current Performance">\n  <Kpi label="Monthly Visitors" value={12500} delta="+18%" />\n  <Kpi label="Conversion Rate" value="3.2%" delta="-5%" />\n  <Kpi label="Avg. Session" value="4m 32s" />\n</KpiGroup>',
     acceptsChildren: true,
   },
 } satisfies BlockModule<typeof KpiGroupProps>;

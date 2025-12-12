@@ -260,7 +260,7 @@ export const _internalGetSubmissionDetails = zInternalQuery({
     }
 
     const profile = await ctx.db.get(quiz.businessProfileId);
-    if (!profile || !profile.summary) {
+    if (!profile) {
       throw new Error('Invalid profile');
     }
 

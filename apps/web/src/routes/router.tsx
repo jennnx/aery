@@ -27,6 +27,8 @@ import SettingsIntegrationsPage from '@/pages/settings/integrations';
 import SettingsProfilePage from '@/pages/settings/profile';
 import SuccessPage from '@/pages/success';
 import AllBlocksPage from '@/pages/test/all-blocks';
+import GhostEditorTestPage from '@/pages/test/ghost-editor';
+import ReasoningAccordionPage from '@/pages/test/reasoning-accordion';
 import UILoaderPage from '@/pages/test/ui-loader';
 import AdminGate from '@/routes/admin-gate';
 import DevGate from '@/routes/dev-gate';
@@ -149,6 +151,14 @@ const router = createBrowserRouter([
           {
             path: 'test/ui-loader',
             element: <UILoaderPage />,
+          },
+          {
+            path: 'test/reasoning-accordion',
+            element: <ReasoningAccordionPage />,
+          },
+          {
+            path: 'test/ghost-editor',
+            element: <GhostEditorTestPage />,
           },
         ],
       },

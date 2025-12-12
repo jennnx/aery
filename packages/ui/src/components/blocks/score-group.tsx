@@ -42,14 +42,14 @@ export const ScoreGroupModule = {
       children: {
         type: 'array',
         required: true,
-        description: 'Array of BlockSpec objects (typically 2-6 Score components)',
-        notes: 'Array of nested block specifications. MUST contain Score components as children.',
+        description: 'Score components (typically 2-6 instances)',
+        notes: 'MUST contain Score components as children.',
       },
     },
     visual:
       'Rounded card with light background and border. Optional title at top. Responsive grid: 1 column on mobile, 2 columns on desktop. Consistent gap-3 spacing between items.',
     example:
-      '{ "component": "score-group", "props": { "title": "Marketing Performance Assessment", "children": [ { "component": "score", "props": { "label": "Content Quality", "value": 72, "band": "Medium", "variant": "ring" } }, { "component": "score", "props": { "label": "SEO Readiness", "value": 85, "band": "High", "variant": "ring" } }, { "component": "score", "props": { "label": "Conversion Optimization", "value": 58, "band": "Low", "variant": "ring" } }, { "component": "score", "props": { "label": "Analytics Setup", "value": 91, "band": "High", "variant": "ring" } } ] } }',
+      '<ScoreGroup title="Marketing Performance Assessment">\n  <Score label="Content Quality" value={72} band="Medium" variant="ring" />\n  <Score label="SEO Readiness" value={85} band="High" variant="ring" />\n  <Score label="Conversion Optimization" value={58} band="Low" variant="ring" />\n  <Score label="Analytics Setup" value={91} band="High" variant="ring" />\n</ScoreGroup>',
     acceptsChildren: true,
   },
 } satisfies BlockModule<typeof ScoreGroupProps>;

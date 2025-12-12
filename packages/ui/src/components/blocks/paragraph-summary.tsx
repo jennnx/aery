@@ -61,7 +61,7 @@ export const ParagraphSummaryModule = {
     name,
     oneLiner: 'Paragraph-formatted executive summary card',
     description:
-      'Surfaces key takeaways as plain text. Use after Preamble for executive summary (3-5 sentences max). Plain text only—no markdown.',
+      'Surfaces key takeaways as plain text. Use after Preamble for executive summary. Keep to 2-3 sentences. This is NOT an outline of the report—it highlights only the most important takeaways. Plain text only—no markdown.',
     props: {
       title: {
         type: 'string',
@@ -77,13 +77,13 @@ export const ParagraphSummaryModule = {
       body: {
         type: 'string',
         required: true,
-        description: 'Plain text summary body (typically 3-5 sentences). No markdown formatting.',
+        description: 'Plain text summary body. Keep to 2-3 sentences. No markdown formatting.',
       },
     },
     visual:
       'Rounded card with subtle shadow and light background. Gradient accent bar along top edge. Title is xl semibold. Optional badge is small rounded pill. Body text with relaxed leading, preserves line breaks.',
     example:
-      '{ "component": "paragraph-summary", "props": { "title": "Bottom Line", "badge": "Key Findings", "body": "Your current funnel has 2–3 quick wins with high ROI. Focus on lead nurture to lift conversion in 30–60 days. Prioritize one channel to avoid dilution." } }',
+      '<ParagraphSummary title="Bottom Line" badge="Key Findings" body="Your current funnel has 2–3 quick wins with high ROI. Focus on lead nurture to lift conversion in 30–60 days. Prioritize one channel to avoid dilution." />',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof ParagraphSummaryProps>;

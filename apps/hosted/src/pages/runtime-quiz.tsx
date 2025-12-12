@@ -1,6 +1,8 @@
+import { useResultStream } from '@aery/ai/ui';
 import { api } from '@aery/backend/_generated/api';
 import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
+import type { Answer } from '@aery/types';
 import { storageIdToImageUrl } from '@aery/ui/lib/image-processing';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -15,7 +17,9 @@ import {
 } from '@/lib/build-runtime-quiz-history';
 import { useQuizRuntimeStore } from '@/state/use-quiz-runtime';
 
+// ---------------------------------------------------------------------------
 // Helpers
+// ---------------------------------------------------------------------------
 
 function PageTransition({
   children,
@@ -84,6 +88,10 @@ function NotPublishedSurface() {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Main Component
+// ---------------------------------------------------------------------------
+
 export default function RuntimeQuiz() {
   const { slug } = useParams();
   const data = useQuery(
@@ -92,46 +100,132 @@ export default function RuntimeQuiz() {
   );
 
   const payload = data?.payload;
+  const releaseId = data?.releaseId;
+
+  // ---------------------------------------------------------------------------
+  // Store selectors
+  // ---------------------------------------------------------------------------
 
   const phase = useQuizRuntimeStore(s => s.phase);
   const currentIndex = useQuizRuntimeStore(s => s.currentIndex);
   const answers = useQuizRuntimeStore(s => s.answers);
   const resultCode = useQuizRuntimeStore(s => s.resultCode);
   const isGeneratingResult = useQuizRuntimeStore(s => s.isGeneratingResult);
+  const sessionId = useQuizRuntimeStore(s => s.sessionId);
   const initialize = useQuizRuntimeStore(s => s.initialize);
   const start = useQuizRuntimeStore(s => s.start);
   const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
   const next = useQuizRuntimeStore(s => s.next);
   const showResult = useQuizRuntimeStore(s => s.showResult);
-  const generateAndRecordResult = useQuizRuntimeStore(s => s.generateAndRecordResult);
+  const setStreamResult = useQuizRuntimeStore(s => s.setStreamResult);
 
-  // Iframe embed communication
+  // ---------------------------------------------------------------------------
+  // External hooks
+  // ---------------------------------------------------------------------------
+
   const { isEmbedded, sendReady, sendSubmitted, sendError } = useIframeEmbed();
-
-  // Convex actions/mutations
-  const generateResult = useAction(api.runtime.actions.generateQuizResult);
   const storeSubmission = useMutation(api.runtime.mutations.storeSubmission);
   const createSession = useMutation(api.runtime.mutations.createSession);
-  const startSession = useMutation(api.runtime.mutations.startSession);
   const recordImpression = useMutation(api.runtime.mutations.recordImpression);
+  const compileMdxAction = useAction(api.leads.actions.compileMdxForResult);
 
-  const releaseId = data?.releaseId;
-  const initializedFor = React.useRef<string | null>(null);
-  const ensuredSessionFor = React.useRef<string | null>(null);
-  const hasNotifiedReady = React.useRef(false);
+  // ---------------------------------------------------------------------------
+  // Compile MDX wrapper (injected dependency)
+  // ---------------------------------------------------------------------------
+
+  const compileMdx = React.useCallback(
+    async (content: string) => {
+      return compileMdxAction({ markdownContent: content });
+    },
+    [compileMdxAction]
+  );
+
+  // ---------------------------------------------------------------------------
+  // Normalize answers (use ref to avoid recreating on every render)
+  // ---------------------------------------------------------------------------
+
+  const normalizedAnswersRef = React.useRef<Array<Answer | null>>([]);
+  normalizedAnswersRef.current = answers.map(a => (a === undefined ? null : a));
+
+  // ---------------------------------------------------------------------------
+  // Streaming callbacks
+  // ---------------------------------------------------------------------------
+
+  const handleStreamComplete = React.useCallback(
+    (result: { code: string; reasoningText: string; mdxText: string }) => {
+      setStreamResult({ code: result.code });
+    },
+    [setStreamResult]
+  );
+
+  const handleStreamError = React.useCallback(
+    (error: Error) => {
+      console.error('Stream error:', error);
+      if (isEmbedded) {
+        sendError({
+          message: 'Failed to generate result',
+          code: 'RESULT_GENERATION_FAILED',
+        });
+      }
+    },
+    [isEmbedded, sendError]
+  );
+
+  // ---------------------------------------------------------------------------
+  // Result streaming hook (shared from @aery/ai/ui)
+  // ---------------------------------------------------------------------------
+
+  const base = import.meta.env?.VITE_CONVEX_REQUEST_URL as string | undefined;
+  if (!base) throw new Error('VITE_CONVEX_REQUEST_URL is missing. Set it.');
+
+  const {
+    status: streamStatus,
+    reasoningText,
+    mdxText: rawMdxText,
+    resultCode: hookResultCode,
+    startGeneration,
+    ready: streamReady,
+  } = useResultStream({
+    baseUrl: base,
+    mode: 'runtime',
+    releaseId,
+    sessionId,
+    answers: normalizedAnswersRef.current,
+    compileMdx,
+    onComplete: handleStreamComplete,
+    onError: handleStreamError,
+  });
+
+  // ---------------------------------------------------------------------------
+  // Refs
+  // ---------------------------------------------------------------------------
+
+  const initializedForRef = React.useRef<string | null>(null);
+  const ensuredSessionForRef = React.useRef<string | null>(null);
+  const hasNotifiedReadyRef = React.useRef(false);
+  const hasStoredSubmissionRef = React.useRef(false);
+  const hasStartedRef = React.useRef(false);
+
+  // ---------------------------------------------------------------------------
+  // Initialize store when release loads
+  // ---------------------------------------------------------------------------
 
   React.useEffect(() => {
-    if (releaseId && payload && initializedFor.current !== releaseId) {
+    if (releaseId && payload && initializedForRef.current !== releaseId) {
       initialize(payload);
-      initializedFor.current = releaseId;
+      initializedForRef.current = releaseId;
     }
   }, [releaseId, payload, initialize]);
 
+  // ---------------------------------------------------------------------------
+  // Iframe embed communication
+  // ---------------------------------------------------------------------------
+
   // Send ready signal when quiz is loaded and initialized
   React.useEffect(() => {
-    if (isEmbedded && payload && !hasNotifiedReady.current) {
+    if (isEmbedded && payload && !hasNotifiedReadyRef.current) {
       sendReady();
-      hasNotifiedReady.current = true;
+      hasNotifiedReadyRef.current = true;
     }
   }, [isEmbedded, payload, sendReady]);
 
@@ -142,12 +236,15 @@ export default function RuntimeQuiz() {
     }
   }, [data, isEmbedded, sendError]);
 
+  // ---------------------------------------------------------------------------
   // Record impression on first load per quiz and device (best-effort)
+  // ---------------------------------------------------------------------------
+
   React.useEffect(() => {
     if (!payload || !data?.quizId) return;
     const quizId = data.quizId;
     const key = `aery:impression:quiz:${quizId}`;
-    if (ensuredSessionFor.current === quizId) return;
+    if (ensuredSessionForRef.current === quizId) return;
     const seen = (() => {
       try {
         return typeof localStorage !== 'undefined' && localStorage.getItem(key) === '1';
@@ -180,72 +277,142 @@ export default function RuntimeQuiz() {
         if (typeof localStorage !== 'undefined') localStorage.setItem(key, '1');
       } catch {}
     }
-    ensuredSessionFor.current = quizId;
+    ensuredSessionForRef.current = quizId;
   }, [payload, data?.quizId, recordImpression]);
 
-  // Generate quiz result and record submission when entering result phase
+  // ---------------------------------------------------------------------------
+  // Submission recording (drives off hook's "complete" state)
+  // ---------------------------------------------------------------------------
+
+  // Reset submission flag when leaving result phase
   React.useEffect(() => {
-    if (phase === 'result' && !resultCode && !isGeneratingResult && releaseId) {
-      generateAndRecordResult({
-        releaseId,
-        generateResult,
-        storeSubmission,
-      })
-        .then(submissionId => {
-          // Notify parent iframe that quiz was submitted
-          if (isEmbedded && submissionId) {
-            sendSubmitted({ submissionId });
-          }
-        })
-        .catch(error => {
-          // Notify parent iframe of error
-          if (isEmbedded) {
-            sendError({
-              message: 'Failed to generate result',
-              code: 'RESULT_GENERATION_FAILED',
-            });
-          }
-          console.error('Failed to generate/record result:', error);
-        });
+    if (phase !== 'result') {
+      hasStoredSubmissionRef.current = false;
     }
+  }, [phase]);
+
+  // Record submission when streaming completes
+  React.useEffect(() => {
+    if (hasStoredSubmissionRef.current) return;
+    if (phase !== 'result') return;
+    if (streamStatus !== 'complete') return;
+    if (!releaseId) return;
+    if (!rawMdxText || rawMdxText.trim().length === 0) return;
+    if (!hookResultCode) return;
+
+    hasStoredSubmissionRef.current = true;
+
+    // Ensure store has the compiled result code for rendering
+    setStreamResult({ code: hookResultCode });
+
+    // Record submission (best-effort)
+    void (async () => {
+      try {
+        const delivery =
+          useQuizRuntimeStore.getState().delivery ??
+          (window.self === window.top ? 'hosted' : 'embed');
+
+        if (!useQuizRuntimeStore.getState().sessionId) {
+          try {
+            await useQuizRuntimeStore.getState().createSessionIfNeeded({
+              releaseId,
+              delivery,
+              createSession,
+            });
+          } catch {
+            // ignore: session is telemetry only; do not block lead capture
+          }
+        }
+
+        const ensuredSessionId = useQuizRuntimeStore.getState().sessionId;
+        const currentAnswers = normalizedAnswersRef.current;
+
+        const submissionId = await storeSubmission({
+          submission: {
+            flow: 'hosted',
+            releaseId,
+            ...(ensuredSessionId ? { sessionId: ensuredSessionId } : {}),
+            delivery,
+            answers: currentAnswers,
+            resultMdx: rawMdxText,
+          },
+        });
+
+        useQuizRuntimeStore.setState({ hasRecordedSubmission: true });
+        if (isEmbedded && submissionId) {
+          sendSubmitted({ submissionId });
+        }
+      } catch (error) {
+        console.error('Failed to record submission:', error);
+        hasStoredSubmissionRef.current = false;
+      }
+    })();
   }, [
     phase,
-    resultCode,
-    isGeneratingResult,
+    streamStatus,
     releaseId,
-    generateAndRecordResult,
-    generateResult,
-    storeSubmission,
+    rawMdxText,
+    hookResultCode,
     isEmbedded,
     sendSubmitted,
-    sendError,
+    createSession,
+    storeSubmission,
+    setStreamResult,
   ]);
 
-  // Build handlers (must be called unconditionally, before early returns)
+  // ---------------------------------------------------------------------------
+  // Start streaming when entering result phase
+  // ---------------------------------------------------------------------------
+
+  React.useEffect(() => {
+    if (
+      phase === 'result' &&
+      streamStatus === 'idle' &&
+      streamReady &&
+      releaseId &&
+      !hasStartedRef.current
+    ) {
+      hasStartedRef.current = true;
+      startGeneration();
+    }
+  }, [phase, streamStatus, streamReady, releaseId, startGeneration]);
+
+  // Reset the started flag when phase changes away from result
+  React.useEffect(() => {
+    if (phase !== 'result') {
+      hasStartedRef.current = false;
+    }
+  }, [phase]);
+
+  // ---------------------------------------------------------------------------
+  // Handlers (must be called unconditionally, before early returns)
+  // ---------------------------------------------------------------------------
+
   const handlers = useRuntimeQuizHandlers({
     payload: payload ?? { Q: [] },
     currentIndex,
     answers,
     setAnswer,
     next,
-    maybeMarkStart: () => {
+    maybeCreateSession: () => {
       if (!releaseId) return;
-      useQuizRuntimeStore.getState().markStartIfNeeded({
+      useQuizRuntimeStore.getState().createSessionIfNeeded({
         releaseId,
         delivery: window.self === window.top ? 'hosted' : 'embed',
         createSession,
-        startSession,
       });
     },
   });
 
+  // ---------------------------------------------------------------------------
   // Build history (must be called unconditionally, before early returns)
+  // ---------------------------------------------------------------------------
+
   const history = React.useMemo(
     () => (payload ? buildRuntimeQuizHistory(payload.Q, answers, currentIndex) : []),
     [answers, currentIndex, payload]
   );
 
-  // Build messages (history + current question)
   const rendererMessages = React.useMemo(
     () => [
       ...history,
@@ -254,8 +421,16 @@ export default function RuntimeQuiz() {
     [history, handlers.question]
   );
 
+  // ---------------------------------------------------------------------------
+  // Early returns
+  // ---------------------------------------------------------------------------
+
   if (data === undefined) return <LoadingSurface />;
   if (data === null) return <NotPublishedSurface />;
+
+  // ---------------------------------------------------------------------------
+  // Derived values
+  // ---------------------------------------------------------------------------
 
   const assistantLogoUrl = storageIdToImageUrl(data.assistantLogoStorageId ?? null);
   const welcomeImageUrl =
@@ -266,6 +441,10 @@ export default function RuntimeQuiz() {
     ? 'w-full h-full min-h-0 overflow-hidden'
     : 'h-[100dvh] min-h-[100dvh] pb-[env(safe-area-inset-bottom)]';
 
+  // ---------------------------------------------------------------------------
+  // Render
+  // ---------------------------------------------------------------------------
+
   return (
     <AnimatePresence mode="wait">
       {phase === 'welcome' && payload ? (
@@ -274,10 +453,6 @@ export default function RuntimeQuiz() {
             const welcomeConfig = payload.C.welcome;
             if (!welcomeConfig.enabled) {
               // Immediate start if welcome is disabled
-              // We use a small effect to trigger start to avoid render-loop if possible,
-              // but calling function in render is bad. However, if disabled, we shouldn't even be in 'welcome' phase ideally.
-              // The store defaults to 'welcome'.
-              // We can just render null and effect the start.
               setTimeout(() => {
                 if (useQuizRuntimeStore.getState().phase === 'welcome') {
                   start();
@@ -296,11 +471,10 @@ export default function RuntimeQuiz() {
                 onStart={() => {
                   start();
                   if (!releaseId) return;
-                  useQuizRuntimeStore.getState().markStartIfNeeded({
+                  useQuizRuntimeStore.getState().createSessionIfNeeded({
                     releaseId,
                     delivery: window.self === window.top ? 'hosted' : 'embed',
                     createSession,
-                    startSession,
                   });
                 }}
                 displayAeryLogo={payload.C.displayAeryLogo !== false}
@@ -359,6 +533,9 @@ export default function RuntimeQuiz() {
             code={resultCode ?? undefined}
             isLoading={isGeneratingResult}
             embedded={isEmbedded}
+            streamStatus={streamStatus}
+            reasoningText={reasoningText}
+            rawMdxText={rawMdxText}
           />
         </PageTransition>
       ) : (

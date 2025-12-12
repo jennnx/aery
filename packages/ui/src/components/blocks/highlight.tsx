@@ -94,7 +94,7 @@ export const HighlightModule = {
     visual:
       'Rounded card with light background and thick left accent border (border-l-4) color-coded by variant. Title is lg semibold. Optional badge is a rounded pill with variant-matched background. Body text at 60% opacity.',
     example:
-      '{ "component": "highlight", "props": { "variant": "success", "title": "Quick Win Opportunity", "badge": "High Impact", "body": "Your blog posts average 2,000+ monthly views but lack any lead capture. Adding a simple content upgrade to your top 5 posts could generate 50-100 new leads per month with minimal effort." } }',
+      '<Highlight variant="success" title="Quick Win Opportunity" badge="High Impact" body="Your blog posts average 2,000+ monthly views but lack any lead capture. Adding a simple content upgrade to your top 5 posts could generate 50-100 new leads per month with minimal effort." />',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof HighlightProps>;

@@ -37,7 +37,8 @@ export const getImage = httpAction(async (ctx: ActionCtx, request: Request) => {
       'CDN-Cache-Control': `public, max-age=${ONE_YEAR}`,
       'Vercel-CDN-Cache-Control': `public, max-age=${ONE_YEAR}`,
       'Content-Type': contentType,
-    })
+    }),
+    request
   );
 
   return new Response(blob, {

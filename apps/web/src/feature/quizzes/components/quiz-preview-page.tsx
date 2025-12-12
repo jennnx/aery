@@ -77,9 +77,16 @@ export default function QuizPreviewPage() {
   const hasRecordedSubmission = useQuizPreviewStore(s => s.hasRecordedSubmission);
   const resultGenerationMs = useQuizPreviewStore(s => s.resultGenerationMs);
 
-  // Effects and input state
+  // Effects and input state (streaming state comes from hook, not store)
   const effectivePhase = phase ?? 'welcome';
-  const { inputValue, setInputValue } = useQuizPreviewEffects({
+  const {
+    inputValue,
+    setInputValue,
+    retryStream,
+    streamStatus,
+    reasoningText,
+    mdxText: rawMdxText,
+  } = useQuizPreviewEffects({
     quizId,
     payload,
     questions,
@@ -193,6 +200,10 @@ export default function QuizPreviewPage() {
                   generationSeconds={
                     typeof resultGenerationMs === 'number' ? resultGenerationMs / 1000 : undefined
                   }
+                  streamStatus={streamStatus}
+                  reasoningText={reasoningText}
+                  rawMdxText={rawMdxText}
+                  onRetry={retryStream}
                 />
               </PageTransition>
             ) : question || showCompletionCta ? (

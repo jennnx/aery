@@ -66,7 +66,7 @@ export const ProductPick = ({
             <h3 className="text-2xl font-semibold leading-tight">{title}</h3>
             {badge ? (
               <span
-                className="text-xs rounded-full px-2 py-0.5"
+                className="shrink-0 whitespace-nowrap text-xs rounded-full px-2 py-0.5"
                 style={{
                   background: 'color-mix(in oklab, var(--primary) 12%, var(--background) 88%)',
                 }}
@@ -101,7 +101,7 @@ export const ProductPick = ({
             <h3 className="text-xl font-semibold leading-tight">{title}</h3>
             {badge ? (
               <span
-                className="text-xs rounded-full px-2 py-0.5"
+                className="shrink-0 whitespace-nowrap text-xs rounded-full px-2 py-0.5"
                 style={{
                   background: 'color-mix(in oklab, var(--primary) 12%, var(--background) 88%)',
                 }}
@@ -147,7 +147,7 @@ export const ProductPick = ({
             <h3 className="text-xl font-semibold leading-tight">{title}</h3>
             {badge ? (
               <span
-                className="text-xs rounded-full px-2 py-0.5"
+                className="shrink-0 whitespace-nowrap text-xs rounded-full px-2 py-0.5"
                 style={{
                   background: 'color-mix(in oklab, var(--primary) 12%, var(--background) 88%)',
                 }}
@@ -230,7 +230,7 @@ export const ProductPickModule = {
     visual:
       'Rounded cards with light background, border, and shadow. HERO: Full-width image on top, title, badge, subtitle, description. COMPACT: Horizontal layout with image on left, text on right. SIMPLE: Text-only, no image.',
     example:
-      '{ "component": "product-pick", "props": { "variant": "hero", "title": "Recommended Product: HubSpot Marketing Hub", "subtitle": "All-in-one marketing platform", "description": "Best fit for your team size and growth trajectory. Combines email, automation, and analytics with strong CRM integration.", "image": "https://example.com/hubspot.png", "href": "https://hubspot.com", "imageMaxHeight": 280 } }',
+      '<ProductPick variant="hero" title="Recommended Product: HubSpot Marketing Hub" subtitle="All-in-one marketing platform" description="Best fit for your team size and growth trajectory. Combines email, automation, and analytics with strong CRM integration." image="https://example.com/hubspot.png" href="https://hubspot.com" imageMaxHeight={280} />',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof ProductPickProps>;

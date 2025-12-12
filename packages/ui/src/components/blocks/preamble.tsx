@@ -89,7 +89,7 @@ export const PreambleModule = {
     visual:
       'Clean vertical stack with generous spacing: eyebrow (small, uppercase, 60% opacity) → title (bold 3xl) → subtitle (60% opacity) → optional full-width bordered image.',
     example:
-      '{ "component": "preamble", "props": { "title": "Your Marketing Stack Analysis", "eyebrow": "Report", "subtitle": "Comprehensive assessment of your current tools and recommendations for optimization" } }',
+      '<Preamble title="Your Marketing Stack Analysis" eyebrow="Report" subtitle="Comprehensive assessment of your current tools and recommendations for optimization" />',
     acceptsChildren: false,
   },
 } satisfies BlockModule<typeof PreambleProps>;

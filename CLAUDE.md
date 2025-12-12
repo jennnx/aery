@@ -165,12 +165,12 @@ import { generateText } from 'ai';
 // Initialize client
 const ai = new AIClient({
   apiKey: process.env.OPENROUTER_API_KEY!,
-  defaultModel: 'GROK_4_FAST',
+  defaultModel: 'GROK_4_1_FAST',
 });
 
 // Get model to use with Vercel AI SDK
 const model = ai.defaultModel();  // Returns OpenRouter chat model
-const customModel = ai.model('GPT_5_1');  // Get specific model
+const customModel = ai.model('GPT_5_2');  // Get specific model
 
 // Use with Vercel AI SDK functions
 const { text } = await generateText({
@@ -180,9 +180,9 @@ const { text } = await generateText({
 ```
 
 **Available Models:**
-- `GROK_4_FAST` - Default, fast responses
-- `GPT_5_1_CHAT` - OpenAI's latest chat-optimized model
-- `GPT_5_1` - OpenAI's latest text-only model
+- `GROK_4_1_FAST` - Default, fast responses
+- `GPT_5_2_CHAT` - OpenAI's latest chat-optimized model
+- `GPT_5_2` - OpenAI's latest text-only model
 - `GEMINI_2_5_FLASH` - Google's Gemini
 
 ### AI Invocation Methods (Vercel AI SDK)

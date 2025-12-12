@@ -310,7 +310,7 @@ function createOnFinishCallbacks(
 export const streamQuizEditorChat = httpAction(async (ctx, request) => {
   const user = await getHttpUserOrNull(ctx);
   if (!user) {
-    return corsResponse('Unauthorized', 401);
+    return corsResponse('Unauthorized', 401, request);
   }
 
   const body = (await request.json()) as {
@@ -361,7 +361,7 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
 
     // Stream the response
     const responseStream = streamText({
-      model: ai.model('GPT_5_1_CHAT'),
+      model: ai.model('GPT_5_2_CHAT'),
       messages: convertToModelMessages(preparedMessages),
       tools,
       stopWhen: stepCountIs(10),
@@ -381,18 +381,19 @@ export const streamQuizEditorChat = httpAction(async (ctx, request) => {
     return corsResponse({
       body: responseStream.body,
       status: responseStream.status,
+      request,
       initialHeaders: responseStream.headers,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (message === 'Chat not found') {
-      return corsResponse('Chat not found', 404);
+      return corsResponse('Chat not found', 404, request);
     }
     if (message === 'Quiz not found') {
-      return corsResponse('Quiz not found', 404);
+      return corsResponse('Quiz not found', 404, request);
     }
     if (message === 'No messages') {
-      return corsResponse('No messages', 400);
+      return corsResponse('No messages', 400, request);
     }
     throw error;
   }

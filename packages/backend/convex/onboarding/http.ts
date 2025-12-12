@@ -27,7 +27,7 @@ const onboardingTools = {
 export type OnboardingToolSet = InferUITools<typeof onboardingTools>;
 
 const onboardingAgent = new Agent({
-  model: ai.model('GPT_5_1_CHAT'),
+  model: ai.model('GPT_5_2_CHAT'),
   system: onboardingPrompt,
   tools: onboardingTools,
 });
@@ -46,7 +46,7 @@ export const streamOnboardingChat = httpAction(async (ctx, request) => {
       messages: convertToModelMessages(messages),
     })
     .toUIMessageStreamResponse();
-  const headers = cors(responseStream.headers);
+  const headers = cors(responseStream.headers, request);
 
   return new Response(responseStream.body, {
     status: responseStream.status,

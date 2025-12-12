@@ -60,7 +60,7 @@ export const ideateQuiz = zAction({
 
     try {
       const { object } = await generateObject({
-        model: ai.model('GPT_5_1'),
+        model: ai.model('GPT_5_2'),
         prompt,
         schema: z.object({
           items: z.array(ideationOutputSchema),

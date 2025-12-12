@@ -34,7 +34,7 @@ export const profileFlowToolSet = {
 export type ProfileFlowToolSet = InferUITools<typeof profileFlowToolSet>;
 
 const profileAgent = new Agent({
-  model: ai.model('GPT_5_1_CHAT'),
+  model: ai.model('GPT_5_2_CHAT'),
   system: profileFlowPrompt,
   tools: profileFlowToolSet,
   stopWhen: stepCountIs(6),
@@ -64,7 +64,7 @@ export const streamProfileChat = httpAction(async (ctx, request) => {
     })
     .toUIMessageStreamResponse();
 
-  const headers = cors(responseStream.headers);
+  const headers = cors(responseStream.headers, request);
   return new Response(responseStream.body, {
     status: responseStream.status,
     headers,

@@ -28,7 +28,7 @@ export function SubmissionPreviewDialog({
     <Dialog>
       <DialogTrigger>
         <Item
-          className="absolute block bottom-4 right-8 cursor-pointer hover:bg-primary/10"
+          className="absolute z-50 block bottom-4 right-8 cursor-pointer hover:bg-primary/10"
           variant={'outline'}
         >
           <ItemContent>

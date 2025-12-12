@@ -17,7 +17,7 @@ const CommonSubmissionArgs = {
 const HostedSubmissionArgs = z.object({
   flow: z.literal('hosted'),
   releaseId: zid('quizReleases'),
-  sessionId: zid('quizSessions'),
+  sessionId: zid('quizSessions').optional(),
   delivery: z.union([z.literal('hosted'), z.literal('embed')]),
   ...CommonSubmissionArgs,
 });
@@ -67,13 +67,15 @@ export const storeSubmission = zMutation({
     });
 
     // Best-effort: mark the session as completed (idempotent)
-    try {
-      const session = await ctx.db.get(submission.sessionId);
-      if (session && !session.completedAt) {
-        await ctx.db.patch(submission.sessionId, { completedAt: Date.now() });
+    if (submission.sessionId) {
+      try {
+        const session = await ctx.db.get(submission.sessionId);
+        if (session && !session.completedAt) {
+          await ctx.db.patch(submission.sessionId, { completedAt: Date.now() });
+        }
+      } catch {
+        // ignore errors
       }
-    } catch {
-      // ignore errors
     }
 
     return result;
@@ -213,7 +215,8 @@ function normalizeEmbedHost(input: string | undefined): string | undefined {
   }
 }
 
-// Create a new session for a release and return its id
+// Create a new session for a release and mark it as started.
+// Returns the session id. The session is created with startedAt set to now.
 export const createSession = zMutation({
   args: {
     releaseId: zid('quizReleases'),
@@ -232,10 +235,12 @@ export const createSession = zMutation({
       throw new Error('Release not found');
     }
 
+    const now = Date.now();
     const sessionId = await ctx.db.insert('quizSessions', {
       quizId: release.quizId,
       releaseId: release._id,
       source,
+      startedAt: now,
       utm: utm ?? undefined,
       referrer: normalizeReferrer(referrer),
       embedHost: normalizeEmbedHost(embedHost),
@@ -243,27 +248,6 @@ export const createSession = zMutation({
     });
 
     return { sessionId };
-  },
-});
-
-// Mark session as started (idempotent, preserves earliest timestamp)
-export const startSession = zMutation({
-  args: { sessionId: zid('quizSessions') },
-  handler: async (ctx, { sessionId }): Promise<void> => {
-    const session = await ctx.db.get(sessionId);
-    if (!session) {
-      throw new Error('Session not found');
-    }
-
-    const now = Date.now();
-    if (session.startedAt === undefined) {
-      await ctx.db.patch(sessionId, { startedAt: now });
-      return;
-    }
-    // Guardrail 7c: overwrite only if new value is earlier
-    if (now < session.startedAt) {
-      await ctx.db.patch(sessionId, { startedAt: now });
-    }
   },
 });
 

@@ -3,24 +3,22 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 type OpenRouterClient = ReturnType<typeof createOpenRouter>;
 
 type SupportedModel =
-  | 'GROK_4_FAST'
-  | 'GPT_5_1_CHAT'
-  | 'GPT_5_1'
+  | 'GROK_4_1_FAST'
+  | 'GPT_5_2_CHAT'
+  | 'GPT_5_2'
   | 'GPT_OSS_120B'
   | 'GEMINI_3_PRO'
-  | 'KIMI_K2_THINKING'
   | 'CLAUDE_SONNET_4_5';
-const DEFAULT_MODEL: SupportedModel = 'GROK_4_FAST';
+const DEFAULT_MODEL: SupportedModel = 'GROK_4_1_FAST';
 
 export class AIClient {
   static readonly Models = {
-    GROK_4_FAST: 'x-ai/grok-4-fast',
-    GPT_5_1_CHAT: 'openai/gpt-5.1-chat',
-    GPT_5_1: 'openai/gpt-5.1',
+    GROK_4_1_FAST: 'x-ai/grok-4.1-fast',
+    GPT_5_2_CHAT: 'openai/gpt-5.2-chat',
+    GPT_5_2: 'openai/gpt-5.2',
     GPT_OSS_120B: 'openai/gpt-oss-120b',
     GEMINI_2_5_FLASH: 'google/gemini-2.5-flash',
     GEMINI_3_PRO: 'google/gemini-3-pro-preview',
-    KIMI_K2_THINKING: 'moonshotai/kimi-k2-thinking',
     CLAUDE_SONNET_4_5: 'anthropic/claude-sonnet-4.5',
   } as const;
 
@@ -41,10 +39,12 @@ export class AIClient {
     const modelId = AIClient.Models[model ?? this.defaultModelName];
 
     if (!modelId) {
-      throw new Error(`Model ${model ?? this.defaultModel} not supported`);
+      throw new Error(`Model ${model ?? this.defaultModelName} not supported`);
     }
 
-    return this.openrouter.chat(modelId);
+    return this.openrouter.chat(modelId, {
+      includeReasoning: true,
+    });
   }
 
   defaultModel(): ReturnType<typeof this.openrouter.chat> {

@@ -14,3 +14,10 @@ export * from './assistant/render-assistant-url-validator';
 export * from './render-assistant-message';
 export * from './render-message';
 export * from './render-user-message';
+// Result streaming hook
+export {
+  type StreamStatus,
+  type UseResultStreamOptions,
+  type UseResultStreamReturn,
+  useResultStream,
+} from './use-result-stream';

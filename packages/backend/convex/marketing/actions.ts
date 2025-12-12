@@ -288,7 +288,7 @@ The purpose should explain, in about 3 sentences:
 </task>`;
 
   const { object } = await generateObject({
-    model: ai.model('GPT_5_1'),
+    model: ai.model('GPT_5_2'),
     prompt,
     schema: QuizMetadataSchema,
   });
