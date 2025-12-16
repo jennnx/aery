@@ -22,6 +22,13 @@ export function useRuntimeQuizHandlers({
   maybeCreateSession,
 }: UseRuntimeQuizHandlersOptions) {
   const [inputRaw, setInputRaw] = useState('');
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  // Clear validation error when input changes
+  const handleInputChange = useCallback((value: string) => {
+    setInputRaw(value);
+    setValidationError(null);
+  }, []);
 
   const q = payload?.Q[currentIndex] ?? null;
   const allowSkip = q ? isQuestionSkippable(q) : false;
@@ -36,8 +43,9 @@ export function useRuntimeQuizHandlers({
     });
   }, [q, answers, currentIndex, allowSkip]);
 
-  // Sync input value with current answer
+  // Sync input value with current answer and clear errors on question change
   useEffect(() => {
+    setValidationError(null);
     if (!q) return;
     const existing = answers[currentIndex];
     if (existing === null || existing === undefined) {
@@ -72,6 +80,7 @@ export function useRuntimeQuizHandlers({
   const onPick = useCallback(
     (opt: ChatOption) => {
       if (!q || q.type !== 'single') return;
+      setValidationError(null);
       maybeCreateSession();
       advance({ source: 'option', optionId: opt.id });
     },
@@ -81,6 +90,7 @@ export function useRuntimeQuizHandlers({
   const onToggle = useCallback(
     (opt: ChatOption) => {
       if (!q || q.type !== 'multi') return;
+      setValidationError(null);
       const current = answers[currentIndex];
       const selectedArr: MultiAnswer = Array.isArray(current) ? [...current] : [];
       const exists = selectedArr.some(e => e.source === 'option' && e.optionId === opt.id);
@@ -106,7 +116,10 @@ export function useRuntimeQuizHandlers({
           source: 'custom',
           text: trimmed,
         });
-        if (!validation.valid) return;
+        if (!validation.valid) {
+          setValidationError(validation.error ?? 'Invalid answer');
+          return;
+        }
         maybeCreateSession();
         advance(validation.normalized);
         return;
@@ -119,7 +132,10 @@ export function useRuntimeQuizHandlers({
           return;
         }
         const result = validateAnswerForQuestion(q, value);
-        if (!result.valid) return;
+        if (!result.valid) {
+          setValidationError(result.error ?? 'Invalid answer');
+          return;
+        }
         maybeCreateSession();
         advance(result.normalized);
         return;
@@ -134,11 +150,20 @@ export function useRuntimeQuizHandlers({
           return;
         }
         const parsed = NumberInputSchema.safeParse(valueToUse);
-        if (!parsed.success) return;
+        if (!parsed.success) {
+          setValidationError('Please enter a valid number');
+          return;
+        }
         const value = parsed.data;
-        if (!(typeof value === 'number' && Number.isFinite(value))) return;
+        if (!(typeof value === 'number' && Number.isFinite(value))) {
+          setValidationError('Please enter a valid number');
+          return;
+        }
         const result = validateAnswerForQuestion(q, value);
-        if (!result.valid) return;
+        if (!result.valid) {
+          setValidationError(result.error ?? 'Invalid answer');
+          return;
+        }
         maybeCreateSession();
         advance(result.normalized);
         return;
@@ -161,14 +186,20 @@ export function useRuntimeQuizHandlers({
 
         if (q.allowCustomInput && trimmed.length > 0) {
           const withCustom = validateAnswerForQuestion(q, augmented);
-          if (!withCustom.valid) return;
+          if (!withCustom.valid) {
+            setValidationError(withCustom.error ?? 'Invalid answer');
+            return;
+          }
           maybeCreateSession();
           advance(withCustom.normalized);
           return;
         }
 
         const validation = validateAnswerForQuestion(q, selected);
-        if (!validation.valid) return;
+        if (!validation.valid) {
+          setValidationError(validation.error ?? 'Invalid answer');
+          return;
+        }
         maybeCreateSession();
         advance(validation.normalized);
       }
@@ -186,7 +217,8 @@ export function useRuntimeQuizHandlers({
     allowSkip,
     model,
     inputValue: inputRaw,
-    setInputValue: setInputRaw,
+    setInputValue: handleInputChange,
+    validationError,
     onPick,
     onToggle,
     onSubmit,

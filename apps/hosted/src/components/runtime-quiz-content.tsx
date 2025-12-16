@@ -33,6 +33,7 @@ type RuntimeQuizContentProps = {
     | {
         model: QuestionRenderModel;
         inputValue: string;
+        error?: string;
         onInputChange: (value: string) => void;
         onPick: (opt: ChatOption) => void;
         onToggle: (opt: ChatOption) => void;

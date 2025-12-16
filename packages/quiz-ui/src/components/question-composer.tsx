@@ -140,6 +140,7 @@ export type QuestionComposerProps = {
   model: QuestionRenderModel;
   logoUrl?: string;
   inputValue?: string; // controlled value from parent when provided
+  error?: string; // validation error message to display
   onPick?: (opt: ChatOption) => void; // single pick
   onToggle?: (opt: ChatOption) => void; // multi toggle
   onInputChange?: (value: string) => void; // text/number input
@@ -148,7 +149,7 @@ export type QuestionComposerProps = {
 };
 
 export function QuestionComposer(props: QuestionComposerProps) {
-  const { model, inputValue, onPick, onToggle, onInputChange, onSubmit, onSkip } = props;
+  const { model, inputValue, error, onPick, onToggle, onInputChange, onSubmit, onSkip } = props;
   const disabled = Boolean(model.disabled);
   // Allow typing for all kinds except when (single | multi) AND custom input is not allowed.
   // "allowTyping" is only meaningful for single/multi; for other kinds it may be undefined.
@@ -294,6 +295,11 @@ export function QuestionComposer(props: QuestionComposerProps) {
             describedById={model.hint ? hintId : undefined}
           />
         ) : null}
+        {error && (
+          <p className="text-[0.8rem] text-red-600" role="alert">
+            {error}
+          </p>
+        )}
         <SkipAndSendRow
           showSkip={true}
           canSkip={model.canSkip}
@@ -355,6 +361,11 @@ export function QuestionComposer(props: QuestionComposerProps) {
             describedById={model.hint ? hintId : undefined}
           />
         ) : null}
+        {error && (
+          <p className="text-[0.8rem] text-red-600" role="alert">
+            {error}
+          </p>
+        )}
         <SkipAndSendRow
           showSkip={true}
           canSkip={model.canSkip}
@@ -414,6 +425,11 @@ export function QuestionComposer(props: QuestionComposerProps) {
             <span>{right}</span>
           </div>
         </div>
+        {error && (
+          <p className="text-[0.8rem] text-red-600" role="alert">
+            {error}
+          </p>
+        )}
         <SkipAndSendRow
           showSkip={true}
           canSkip={model.canSkip}
@@ -466,6 +482,11 @@ export function QuestionComposer(props: QuestionComposerProps) {
           onChange={handleInput}
           onKeyDown={onKeyDown}
         />
+        {error && (
+          <p className="text-[0.8rem] text-red-600" role="alert">
+            {error}
+          </p>
+        )}
         <SkipAndSendRow
           showSkip={true}
           canSkip={model.canSkip}

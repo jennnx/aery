@@ -494,6 +494,7 @@ export default function RuntimeQuiz() {
                 ? {
                     model: handlers.model,
                     inputValue: handlers.inputValue,
+                    error: handlers.validationError ?? undefined,
                     onInputChange: handlers.setInputValue,
                     onPick: handlers.onPick,
                     onToggle: handlers.onToggle,

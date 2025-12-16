@@ -2,7 +2,7 @@ import { buildQuestionRenderModel } from '@aery/quiz-ui/models/question-render-m
 import type { Answer, MultiAnswer, QuestionRelease } from '@aery/types';
 import { isQuestionSkippable, NumberInputSchema, validateAnswerForQuestion } from '@aery/types';
 import type { ChatOption } from '@aery/ui/components/chat-options';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   type PreviewPhase,
   useQuizPreviewStore,
@@ -27,6 +27,9 @@ export function useQuizPreviewHandlers({
 }: UseQuizPreviewHandlersOptions) {
   const setAnswer = useQuizPreviewStore(s => s.setAnswer);
   const next = useQuizPreviewStore(s => s.next);
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const clearValidationError = useCallback(() => setValidationError(null), []);
 
   const question = questions[currentIndex] ?? null;
   const allowSkip = question ? isQuestionSkippable(question) : false;
@@ -54,6 +57,7 @@ export function useQuizPreviewHandlers({
     (opt: ChatOption) => {
       const q = question;
       if (!q || q.type !== 'single') return;
+      setValidationError(null);
       const answer: Answer = { source: 'option', optionId: opt.id };
       advance(q, answer);
     },
@@ -64,6 +68,7 @@ export function useQuizPreviewHandlers({
     (opt: ChatOption) => {
       const q = question;
       if (!q || q.type !== 'multi') return;
+      setValidationError(null);
       const current = Array.isArray(answers[currentIndex])
         ? ([...answers[currentIndex]] as MultiAnswer)
         : [];
@@ -92,7 +97,10 @@ export function useQuizPreviewHandlers({
           source: 'custom',
           text: trimmed,
         });
-        if (!validation.valid) return;
+        if (!validation.valid) {
+          setValidationError(validation.error ?? 'Invalid answer');
+          return;
+        }
         advance(q, validation.normalized);
         return;
       }
@@ -114,13 +122,19 @@ export function useQuizPreviewHandlers({
 
         if (q.allowCustomInput && inputValue.trim().length > 0) {
           const withCustom = validateAnswerForQuestion(q, augmented);
-          if (!withCustom.valid) return;
+          if (!withCustom.valid) {
+            setValidationError(withCustom.error ?? 'Invalid answer');
+            return;
+          }
           advance(q, withCustom.normalized);
           return;
         }
 
         const normalized = validateAnswerForQuestion(q, selected);
-        if (!normalized.valid) return;
+        if (!normalized.valid) {
+          setValidationError(normalized.error ?? 'Invalid answer');
+          return;
+        }
         advance(q, normalized.normalized);
         return;
       }
@@ -135,11 +149,20 @@ export function useQuizPreviewHandlers({
           return;
         }
         const parsed = NumberInputSchema.safeParse(trimmed);
-        if (!parsed.success) return;
+        if (!parsed.success) {
+          setValidationError('Please enter a valid number');
+          return;
+        }
         const numeric = Number(parsed.data);
-        if (!Number.isFinite(numeric)) return;
+        if (!Number.isFinite(numeric)) {
+          setValidationError('Please enter a valid number');
+          return;
+        }
         const normalized = validateAnswerForQuestion(q, numeric);
-        if (!normalized.valid) return;
+        if (!normalized.valid) {
+          setValidationError(normalized.error ?? 'Invalid answer');
+          return;
+        }
         advance(q, normalized.normalized);
         return;
       }
@@ -151,7 +174,10 @@ export function useQuizPreviewHandlers({
           return;
         }
         const normalized = validateAnswerForQuestion(q, trimmed);
-        if (!normalized.valid) return;
+        if (!normalized.valid) {
+          setValidationError(normalized.error ?? 'Invalid answer');
+          return;
+        }
         advance(q, normalized.normalized);
       }
     },
@@ -169,6 +195,8 @@ export function useQuizPreviewHandlers({
     question,
     allowSkip,
     model,
+    validationError,
+    clearValidationError,
     onPick,
     onToggle,
     onSubmit,

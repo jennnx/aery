@@ -96,7 +96,16 @@ export default function QuizPreviewPage() {
   });
 
   // Handlers
-  const { question, model, onPick, onToggle, onSubmit, onSkip } = useQuizPreviewHandlers({
+  const {
+    question,
+    model,
+    validationError,
+    clearValidationError,
+    onPick,
+    onToggle,
+    onSubmit,
+    onSkip,
+  } = useQuizPreviewHandlers({
     questions,
     currentIndex,
     answers,
@@ -104,6 +113,15 @@ export default function QuizPreviewPage() {
     setInputValue,
     phase: effectivePhase,
   });
+
+  // Wrap input change to clear validation error
+  const handleInputChange = useCallback(
+    (value: string) => {
+      setInputValue(value);
+      clearValidationError();
+    },
+    [setInputValue, clearValidationError]
+  );
 
   // Build history
   const history = useMemo(
@@ -161,7 +179,8 @@ export default function QuizPreviewPage() {
       ? {
           model,
           inputValue,
-          onInputChange: setInputValue,
+          error: validationError ?? undefined,
+          onInputChange: handleInputChange,
           onPick,
           onToggle,
           onSubmit,
