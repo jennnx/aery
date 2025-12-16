@@ -16,6 +16,10 @@
     "./ui": {
       "types": "./src/ui/index.ts",
       "default": "./src/ui/index.ts"
+    },
+    "./ui/use-result-stream": {
+      "types": "./src/ui/use-result-stream.ts",
+      "default": "./src/ui/use-result-stream.ts"
     }
   },
   "types": "./src/index.ts",

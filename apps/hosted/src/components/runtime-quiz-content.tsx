@@ -1,5 +1,5 @@
 import { BusinessLogoHeader } from '@aery/quiz-ui/components/business-logo-header';
-import { AssistantMessage, UserMessage } from '@aery/quiz-ui/components/message';
+import { AssistantMessage, UserMessage } from '@aery/quiz-ui/components/message-lite';
 import { QuestionComposer } from '@aery/quiz-ui/components/question-composer';
 import {
   Quiz,

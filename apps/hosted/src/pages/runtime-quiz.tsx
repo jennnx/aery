@@ -1,4 +1,4 @@
-import { useResultStream } from '@aery/ai/ui';
+import { useResultStream } from '@aery/ai/ui/use-result-stream';
 import { api } from '@aery/backend/_generated/api';
 import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';

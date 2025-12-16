@@ -150,18 +150,28 @@ export default async function handler(request: Request): Promise<Response> {
     });
   }
 
+  // Short-circuit for non-bot requests: humans get static HTML immediately.
+  // The SPA will hydrate and fetch quiz data via Convex WebSocket.
+  // This eliminates the Convex HTTP query latency (~200-400ms) for human users.
+  if (!bot) {
+    return new Response(baseHtml, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, s-maxage=31536000, immutable',
+      },
+    });
+  }
+
+  // Bots only: Query Convex and inject OG meta tags for rich social previews.
+  // No caching for bot responses to ensure fresh OG data after quiz republish.
   const convexUrl = process.env.VITE_CONVEX_URL ?? process.env.CONVEX_URL;
   const release = await fetchRuntimeRelease(slug, convexUrl);
   const meta = buildMeta(request, slug, release);
-
-  // If this is a bot, inject meta for rich previews. For regular users, we still
-  // inject the meta tags but keep the SPA experience unchanged.
   const htmlWithMeta = injectMeta(baseHtml, meta);
 
-  const status = release ? 200 : bot ? 404 : 200;
-
   return new Response(htmlWithMeta, {
-    status,
+    status: release ? 200 : 404,
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });
 }
