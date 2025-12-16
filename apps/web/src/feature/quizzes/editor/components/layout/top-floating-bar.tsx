@@ -109,13 +109,13 @@ export default function TopFloatingBar({ onPublishClick, publishDisabled, isPubl
             onValueChange={v => {
               if (v === 'leads') {
                 useEditorStore.getState().jumpToLeads();
-              } else if (v === 'build' || v === 'design' || v === 'results') {
+              } else if (v === 'build' || v === 'design' || v === 'results' || v === 'share') {
                 setActiveTab(v);
               }
             }}
             className="p-1"
           >
-            <TabsList className="relative grid w-full grid-cols-4 bg-transparent">
+            <TabsList className="relative grid w-full grid-cols-5 bg-transparent">
               <TabsTrigger
                 value="build"
                 className="relative z-10 data-[state=active]:bg-transparent data-[state=active]:text-slate-900"
@@ -183,6 +183,23 @@ export default function TopFloatingBar({ onPublishClick, publishDisabled, isPubl
                   />
                 )}
                 <span className="relative z-10">Leads</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="share"
+                className="relative z-10 data-[state=active]:bg-transparent data-[state=active]:text-slate-900"
+              >
+                {activeTab === 'share' && (
+                  <motion.div
+                    layoutId="activeTab"
+                    className="absolute inset-0 rounded-md bg-slate-100"
+                    transition={{
+                      type: 'tween',
+                      duration: 0.3,
+                      ease: 'easeInOut',
+                    }}
+                  />
+                )}
+                <span className="relative z-10">Share</span>
               </TabsTrigger>
             </TabsList>
           </Tabs>

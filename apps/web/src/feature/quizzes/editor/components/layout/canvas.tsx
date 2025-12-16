@@ -6,6 +6,7 @@ import { WelcomeCanvas } from '../build/welcome-canvas';
 import DesignCanvas from '../design/design-canvas';
 import LeadsCanvas from '../leads/leads-canvas';
 import ResultsCanvas from '../results/results-canvas';
+import ShareCanvas from '../share/share-canvas';
 
 export default function Canvas() {
   const activeTab = useEditorStore(s => s.activeTab);
@@ -14,11 +15,14 @@ export default function Canvas() {
   const isLeads = activeTab === 'leads';
   const isDesign = activeTab === 'design';
   const isResults = activeTab === 'results';
+  const isShare = activeTab === 'share';
 
   return (
     <Card className="flex min-h-0 flex-1 flex-col overflow-y-auto border-0 bg-white/95 shadow-lg backdrop-blur">
       <div className="flex flex-1 items-start py-6 md:py-12">
-        {isLeads ? (
+        {isShare ? (
+          <ShareCanvas />
+        ) : isLeads ? (
           <LeadsCanvas />
         ) : isDesign ? (
           <DesignCanvas />

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { readWorkbenchOpen, writeWorkbenchOpen } from './workbench-storage';
 
-export const EDITOR_TABS = ['build', 'design', 'results', 'leads'] as const;
+export const EDITOR_TABS = ['build', 'design', 'results', 'leads', 'share'] as const;
 export type EditorTab = (typeof EDITOR_TABS)[number];
 
 type EditorUiState = {

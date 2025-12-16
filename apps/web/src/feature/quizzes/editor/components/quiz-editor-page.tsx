@@ -276,7 +276,6 @@ export default function QuizEditorPage() {
         open={publishOpen}
         onOpenChange={setPublishOpen}
         quizId={quizId}
-        slug={quizMeta?.slug ?? null}
         isActive={(quizMeta?.activeReleaseId ?? null) !== null}
         isSubmitting={submitting}
         hasUnpublishedChanges={hasChanges ?? false}

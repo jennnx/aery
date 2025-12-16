@@ -2,21 +2,16 @@ import { api } from '@aery/backend/_generated/api';
 import type { Id } from '@aery/backend/types';
 import { Button } from '@aery/ui/components/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@aery/ui/components/dialog';
-import { Input } from '@aery/ui/components/input';
-import { Label } from '@aery/ui/components/label';
-import { Separator } from '@aery/ui/components/separator';
-import { toast } from '@aery/ui/components/sonner';
 import { Switch } from '@aery/ui/components/switch';
 import { useQuery } from 'convex/react';
-import embedManifest from 'embed/manifest.json';
-import { CheckCircle, Copy, Globe } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { CheckCircle, Globe, Share2 } from 'lucide-react';
+import { useCallback } from 'react';
+import { useEditorStore } from '@/feature/quizzes/editor/hooks/use-editor-store';
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   quizId: Id<'quizzes'>;
-  slug: string | null;
   isActive: boolean;
   isSubmitting: boolean;
   hasUnpublishedChanges: boolean;
@@ -30,7 +25,6 @@ export default function PublishDialog({
   open,
   onOpenChange,
   quizId,
-  slug,
   isActive,
   isSubmitting,
   hasUnpublishedChanges,
@@ -39,52 +33,8 @@ export default function PublishDialog({
   onToggleOn,
   onDeactivate,
 }: Props) {
-  const [hostedPageEnabled, setHostedPageEnabled] = useState(true);
-
   const activeRelease = useQuery(api.quizzes.queries.getActiveReleaseInfo, { quizId });
-
-  const runtimeUrl = useMemo(() => {
-    const base = import.meta.env?.VITE_RUNTIME_URL;
-    const resolvedBase =
-      typeof base === 'string' && base.length > 0 ? base : 'http://localhost:5174';
-    const s = slug ?? '';
-    return `${resolvedBase.replace(/\/$/, '')}/q/${s}`;
-  }, [slug]);
-
-  const handleCopyUrl = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(runtimeUrl);
-      toast.success('Link copied');
-    } catch {
-      toast.error('Failed to copy');
-    }
-  }, [runtimeUrl]);
-
-  const embedCode = useMemo(() => {
-    if (!slug) return '';
-
-    // CDN URL with content hash for cache-busting
-    const cdnBase = import.meta.env?.VITE_EMBED_CDN_URL || 'https://cdn.tryaery.com';
-    const scriptUrl = `${cdnBase}/embed/v1-${embedManifest.hash}.js`;
-
-    // Fill mode: container owns height via viewport units
-    const containerAttrs = `data-aery-slug="${slug}"\n  data-aery-mode="fill"\n  style="height:100vh"`;
-
-    return `<div
-  class="aery-embed"
-  ${containerAttrs}
-></div>
-<script async src="${scriptUrl}"></script>`;
-  }, [slug]);
-
-  const handleCopyEmbedCode = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(embedCode);
-      toast.success('Copied to clipboard');
-    } catch {
-      toast.error('Failed to copy');
-    }
-  }, [embedCode]);
+  const setActiveTab = useEditorStore(s => s.setActiveTab);
 
   const handleAvailabilityToggle = useCallback(
     async (checked: boolean) => {
@@ -97,11 +47,10 @@ export default function PublishDialog({
     [onDeactivate, onToggleOn]
   );
 
-  const handleHostedPageToggle = useCallback(async (checked: boolean) => {
-    // Placeholder for future hosted page on/off toggle
-    setHostedPageEnabled(checked);
-    toast.info('Hosted page toggle coming soon');
-  }, []);
+  const handleGoToShare = useCallback(() => {
+    setActiveTab('share');
+    onOpenChange(false);
+  }, [setActiveTab, onOpenChange]);
 
   const publishedDate = activeRelease?.publishedAt
     ? new Date(activeRelease.publishedAt).toLocaleDateString('en-US', {
@@ -114,17 +63,17 @@ export default function PublishDialog({
   const publishedText =
     activeRelease && publishedDate
       ? `Published v${activeRelease.version} on ${publishedDate}`
-      : 'Quiz is not publicly accessible';
+      : 'Not yet published';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle>Publish & Share</DialogTitle>
+          <DialogTitle>Publish</DialogTitle>
         </DialogHeader>
 
-        <div className="grid gap-6">
-          {/* Live/Off Toggle Row */}
+        <div className="grid gap-4">
+          {/* Status Row */}
           <div className="flex items-center justify-between rounded-lg border p-4">
             <div className="flex items-center gap-3">
               {isActive ? (
@@ -137,109 +86,32 @@ export default function PublishDialog({
                 <div className="text-muted-foreground text-xs">{publishedText}</div>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              {isActive && hasAnyRelease && hasUnpublishedChanges && (
-                <Button
-                  onClick={onPublishChanges}
-                  disabled={isSubmitting}
-                  variant="outline"
-                  size="sm"
-                  className="max-w-fit relative"
-                  title={hasUnpublishedChanges ? 'You have unpublished changes' : undefined}
-                >
-                  {isSubmitting ? 'Publishing...' : 'Publish current changes'}
-                  {hasUnpublishedChanges && (
-                    <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-blue-500 ring-2 ring-background" />
-                  )}
-                </Button>
-              )}
-              <Switch
-                checked={isActive}
-                disabled={isSubmitting}
-                onCheckedChange={handleAvailabilityToggle}
-              />
-            </div>
+            <Switch
+              checked={isActive}
+              disabled={isSubmitting}
+              onCheckedChange={handleAvailabilityToggle}
+            />
           </div>
-          <Separator />
-          {/* Share Section */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold">Share your live quiz</h3>
 
-            {/* Option 1: Hosted Page */}
-            <div className="space-y-3 rounded-lg border p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-sm font-semibold">Use Aery's hosted webpage</div>
-                  <div className="text-muted-foreground text-xs">
-                    Share a direct link to your quiz
-                  </div>
-                </div>
-                <Switch
-                  checked={hostedPageEnabled}
-                  onCheckedChange={handleHostedPageToggle}
-                  disabled={!isActive}
-                />
-              </div>
+          {/* Publish Changes Button */}
+          {hasUnpublishedChanges && hasAnyRelease && (
+            <Button onClick={onPublishChanges} disabled={isSubmitting} className="w-full">
+              {isSubmitting ? 'Publishing...' : 'Publish changes'}
+            </Button>
+          )}
 
-              {hostedPageEnabled && (
-                <div className="space-y-2 pt-2">
-                  <Label htmlFor="quiz-url" className="text-xs">
-                    Quiz URL
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input id="quiz-url" readOnly={true} value={runtimeUrl} className="text-sm" />
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleCopyUrl}
-                      aria-label="Copy link"
-                      title="Copy link"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
+          {/* First Publish Button */}
+          {!hasAnyRelease && (
+            <Button onClick={onPublishChanges} disabled={isSubmitting} className="w-full">
+              {isSubmitting ? 'Publishing...' : 'Publish'}
+            </Button>
+          )}
 
-            <Separator />
-
-            {/* Option 2: Embed Widget */}
-            <div className="space-y-3 rounded-lg border p-4">
-              <div>
-                <div className="text-sm font-semibold">Embed on your site</div>
-                <div className="text-muted-foreground text-xs">
-                  Add your quiz directly to your website
-                </div>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                <div className="space-y-2">
-                  <Label className="text-xs">Embed code</Label>
-                  <div className="relative">
-                    <div className="rounded-md bg-muted p-3 text-xs font-mono text-muted-foreground whitespace-pre-wrap break-all">
-                      {embedCode || 'Quiz must have a slug to generate embed code'}
-                    </div>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleCopyEmbedCode}
-                      className="absolute top-2 right-2"
-                      aria-label="Copy embed code"
-                      title="Copy embed code"
-                      disabled={!embedCode || !isActive}
-                    >
-                      <Copy className="h-3 w-3" />
-                    </Button>
-                  </div>
-                  <p className="text-muted-foreground text-xs">
-                    Paste this code into your website's embed component or html. Set a height of at
-                    least 800px on the container for best results.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* Link to Share Tab */}
+          <Button variant="ghost" className="w-full gap-2" onClick={handleGoToShare}>
+            <Share2 className="h-4 w-4" />
+            Manage share options
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

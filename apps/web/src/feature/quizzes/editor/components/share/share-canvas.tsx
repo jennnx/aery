@@ -1,0 +1,143 @@
+import { api } from '@aery/backend/_generated/api';
+import { Button } from '@aery/ui/components/button';
+import { Card } from '@aery/ui/components/card';
+import { Input } from '@aery/ui/components/input';
+import { toast } from '@aery/ui/components/sonner';
+import { Switch } from '@aery/ui/components/switch';
+import { useQuery } from 'convex/react';
+import { Code, Copy, Globe, MousePointerClick, PanelRight, Share2 } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
+import { CanvasLayout } from '../layout/canvas-layout';
+import { SectionHeader } from '../ui/section-header';
+
+type DeploymentVariant = 'hosted' | 'inline' | 'button' | 'sidebar';
+
+const VARIANTS: Array<{
+  id: DeploymentVariant;
+  icon: typeof Globe;
+  title: string;
+  description: string;
+}> = [
+  {
+    id: 'hosted',
+    icon: Globe,
+    title: 'Hosted Page',
+    description: 'Direct link to your quiz',
+  },
+  {
+    id: 'inline',
+    icon: Code,
+    title: 'Inline Embed',
+    description: 'Embed in your website',
+  },
+  {
+    id: 'button',
+    icon: MousePointerClick,
+    title: 'Button',
+    description: 'Opens quiz in a modal',
+  },
+  {
+    id: 'sidebar',
+    icon: PanelRight,
+    title: 'Sidebar',
+    description: 'Slides in from the edge',
+  },
+];
+
+export default function ShareCanvas() {
+  const quizId = useQuizId();
+  const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
+
+  const [enabled, setEnabled] = useState<Record<DeploymentVariant, boolean>>({
+    hosted: true,
+    inline: true,
+    button: false,
+    sidebar: false,
+  });
+
+  const toggleVariant = (id: DeploymentVariant) => {
+    setEnabled(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const runtimeUrl = useMemo(() => {
+    const base = import.meta.env?.VITE_RUNTIME_URL;
+    const resolvedBase =
+      typeof base === 'string' && base.length > 0 ? base : 'http://localhost:5174';
+    const slug = quizMeta?.slug ?? '';
+    return `${resolvedBase.replace(/\/$/, '')}/q/${slug}`;
+  }, [quizMeta?.slug]);
+
+  const handleCopyUrl = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(runtimeUrl);
+      toast.success('Link copied');
+    } catch {
+      toast.error('Failed to copy');
+    }
+  }, [runtimeUrl]);
+
+  return (
+    <CanvasLayout>
+      <section className="flex h-full flex-1 flex-col">
+        <SectionHeader
+          icon={Share2}
+          pillLabel="Share"
+          title="Share Your Quiz"
+          subtitle="Choose how visitors access your quiz"
+        />
+
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {VARIANTS.map(variant => {
+            const Icon = variant.icon;
+            const isEnabled = enabled[variant.id];
+
+            return (
+              <Card
+                key={variant.id}
+                className={`flex flex-col gap-4 p-5 transition-colors ${
+                  isEnabled
+                    ? 'border-indigo-200 bg-indigo-50/50'
+                    : 'border-slate-200 bg-white hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-lg ${
+                        isEnabled ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-medium text-slate-900">{variant.title}</h3>
+                      <p className="text-sm text-slate-500">{variant.description}</p>
+                    </div>
+                  </div>
+
+                  <Switch checked={isEnabled} onCheckedChange={() => toggleVariant(variant.id)} />
+                </div>
+
+                {/* Hosted Page URL */}
+                {variant.id === 'hosted' && isEnabled && quizMeta?.slug && (
+                  <div className="flex items-center gap-2">
+                    <Input readOnly value={runtimeUrl} className="text-sm" />
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleCopyUrl}
+                      aria-label="Copy link"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+    </CanvasLayout>
+  );
+}
