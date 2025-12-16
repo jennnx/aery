@@ -50,7 +50,7 @@ function OptionsBlock(props: {
 function AnswerInput(props: {
   value: string;
   placeholder?: string;
-  type?: 'text' | 'number';
+  type?: 'text' | 'number' | 'email';
   min?: number;
   max?: number;
   step?: number | 'any';
@@ -59,13 +59,17 @@ function AnswerInput(props: {
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   describedById?: string;
 }) {
+  // Map email to text for ChatInput, but use email inputMode for mobile keyboard
+  const inputType = props.type === 'email' ? 'text' : props.type;
+  const inputMode =
+    props.type === 'number' ? 'numeric' : props.type === 'email' ? 'email' : undefined;
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[color-mix(in_oklab,var(--background)_98%,white_2%)] px-2 py-0.5 shadow-[inset_0_1px_0_rgba(15,23,42,0.04)]">
       <ChatInput
         value={props.value}
         onChange={props.onChange}
-        type={props.type}
-        inputMode={props.type === 'number' ? 'numeric' : undefined}
+        type={inputType}
+        inputMode={inputMode}
         min={props.min}
         max={props.max}
         step={props.step as unknown as number | string | undefined}

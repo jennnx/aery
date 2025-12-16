@@ -231,7 +231,11 @@ const LikertQuestionValidationReleaseSchema = LikertQuestionValidationBaseSchema
   }
 );
 
+export const TextFormatSchema = z.enum(['freeform', 'workEmail']);
+export type TextFormat = z.infer<typeof TextFormatSchema>;
+
 const TextQuestionValidationBaseSchema = z.object({
+  format: TextFormatSchema.optional(),
   minLength: z.number().int().min(0).optional(),
   maxLength: z.number().int().min(0).optional(),
   pattern: z.string().optional(),

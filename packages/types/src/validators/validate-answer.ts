@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Answer, QuestionDraft, QuestionRelease } from '../questions';
 import { MultiAnswerSchema, SingleAnswerSchema } from '../questions';
+import { validateWorkEmail } from './email-validation';
 
 type AnswerValidation = {
   valid: boolean;
@@ -203,6 +204,19 @@ export function validateAnswerForQuestionRelease(
         error: 'This QuestionRelease is required',
       };
     }
+
+    // Handle work email format validation
+    const format = q.validation?.format;
+    if (format === 'workEmail') {
+      const emailResult = validateWorkEmail(s);
+      if (!emailResult.valid) {
+        return { valid: false, normalized: null, error: emailResult.error };
+      }
+      // For work email, skip pattern validation (mutually exclusive)
+      return { valid: true, normalized: s };
+    }
+
+    // Standard text validation (freeform or undefined format)
     let TextZ = z.string();
     const minLength = q.validation?.minLength;
     const maxLength = q.validation?.maxLength;

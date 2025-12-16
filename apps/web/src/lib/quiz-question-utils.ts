@@ -1,4 +1,4 @@
-import type { QuestionDraft } from '@aery/types';
+import type { QuestionDraft, TextFormat } from '@aery/types';
 
 export type SingleQ = Extract<QuestionDraft, { type: 'single' }>;
 export type MultiQ = Extract<QuestionDraft, { type: 'multi' }>;
@@ -95,6 +95,7 @@ export function createDefaultQuestion(
 }
 
 export type TextValidation = {
+  format?: TextFormat;
   minLength: number;
   maxLength: number;
   pattern?: string;

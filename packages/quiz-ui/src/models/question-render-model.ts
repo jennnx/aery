@@ -9,7 +9,7 @@ export type QuestionRenderModel = {
   options?: Array<{ id: string; label: string; selected?: boolean }>;
   input?: {
     placeholder?: string;
-    type?: 'text' | 'number';
+    type?: 'text' | 'number' | 'email';
     min?: number;
     max?: number;
     step?: number | 'any';
@@ -177,12 +177,14 @@ function buildText(
   preview: boolean | undefined
 ): QuestionRenderModel {
   const value = typeof answer === 'string' ? answer : '';
+  const isWorkEmail = question.validation?.format === 'workEmail';
   return {
     kind: 'text',
     ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
     input: {
-      type: 'text',
-      placeholder: question.placeholder ?? 'Type your answer',
+      type: isWorkEmail ? 'email' : 'text',
+      placeholder:
+        question.placeholder ?? (isWorkEmail ? 'Enter your work email' : 'Type your answer'),
     },
     canSubmit: value.trim().length > 0 || allowSkip,
     canSkip: allowSkip,

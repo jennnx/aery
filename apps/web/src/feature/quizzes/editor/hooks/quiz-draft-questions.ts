@@ -1,4 +1,4 @@
-import type { ImageVariant, QuestionDraft } from '@aery/types';
+import type { ImageVariant, QuestionDraft, TextFormat } from '@aery/types';
 import type {
   SliceGet,
   SliceSet,
@@ -65,6 +65,7 @@ export type QuestionsSliceActions = {
   setLikertMax: (questionId: string, value: number) => void;
   setLikertLeftLabel: (questionId: string, label: string) => void;
   setLikertRightLabel: (questionId: string, label: string) => void;
+  setTextFormat: (questionId: string, format: TextFormat) => void;
   setTextMinLength: (questionId: string, value: number) => void;
   setTextMaxLength: (questionId: string, value: number) => void;
   setTextPattern: (questionId: string, pattern: string | undefined) => void;
@@ -340,6 +341,21 @@ export const createQuestionsSlice = <
       });
     },
 
+    setTextFormat: (questionId, format) => {
+      withQuestion(questionId, q => {
+        if (!isText(q)) return;
+        const prev = q.validation ?? {};
+        const nextValidation: TextValidation = {
+          format,
+          minLength: (prev.minLength as number | undefined) ?? 0,
+          maxLength: (prev.maxLength as number | undefined) ?? 280,
+          // Clear pattern when switching to workEmail (mutually exclusive)
+          pattern: format === 'workEmail' ? undefined : (prev.pattern as string | undefined),
+        };
+        q.validation = nextValidation;
+      });
+    },
+
     setTextMinLength: (questionId, value) => {
       withQuestion(questionId, q => {
         if (!isText(q)) return;
@@ -347,6 +363,7 @@ export const createQuestionsSlice = <
         const prev = q.validation ?? {};
         const max = Math.max(min, Math.floor((prev.maxLength as number | undefined) ?? 280));
         const nextValidation: TextValidation = {
+          format: prev.format as TextFormat | undefined,
           minLength: min,
           maxLength: max,
           pattern: prev.pattern as string | undefined,
@@ -365,6 +382,7 @@ export const createQuestionsSlice = <
           Math.min(Math.floor((prev.minLength as number | undefined) ?? 0), max)
         );
         const nextValidation: TextValidation = {
+          format: prev.format as TextFormat | undefined,
           minLength: min,
           maxLength: max,
           pattern: prev.pattern as string | undefined,
@@ -380,6 +398,7 @@ export const createQuestionsSlice = <
         const min = typeof current.minLength === 'number' ? (current.minLength as number) : 0;
         const max = typeof current.maxLength === 'number' ? (current.maxLength as number) : 280;
         const nextValidation: TextValidation = {
+          format: current.format as TextFormat | undefined,
           minLength: min,
           maxLength: max,
           pattern,

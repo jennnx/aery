@@ -669,9 +669,19 @@ export {
   QuestionReleaseSchema,
   SingleQuestionDraftSchema,
   SingleQuestionReleaseSchema,
+  type TextFormat,
+  TextFormatSchema,
   TextQuestionDraftSchema,
   TextQuestionReleaseSchema,
 } from './questions';
+// Email validation utilities
+export {
+  extractEmailDomain,
+  isFreeEmailDomain,
+  isValidEmailFormat,
+  validateWorkEmail,
+  type WorkEmailValidationResult,
+} from './validators/email-validation';
 // Answer validation functions
 export { isQuestionSkippable, validateAnswerForQuestion } from './validators/validate-answer';
 export { validateDraftAsRelease } from './validators/validate-draft-as-release';
