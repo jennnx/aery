@@ -1,4 +1,4 @@
-import type { QuestionDraft, QuestionRelease } from '@aery/types';
+import type { ImageVariant, QuestionDraft, QuestionRelease } from '@aery/types';
 
 export type QuestionRenderKind = 'single' | 'multi' | 'likert' | 'text' | 'number';
 
@@ -23,10 +23,11 @@ export type QuestionRenderModel = {
     maxSelections?: number;
   };
   preview: boolean;
+  images?: ImageVariant[];
 };
 
-function buildBase(prompt: string, hint: string | undefined) {
-  return { prompt, hint };
+function buildBase(prompt: string, hint: string | undefined, images?: ImageVariant[]) {
+  return { prompt, hint, images };
 }
 
 function buildSingle(
@@ -64,7 +65,7 @@ function buildSingle(
   } as const;
   return {
     kind: 'single',
-    ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
+    ...buildBase(question.prompt ?? 'Untitled question', question.hintText, question.images),
     options,
     input,
     canSubmit: hasSelection || allowSkip,
@@ -118,7 +119,7 @@ function buildMulti(
   const maxSelections = question.validation?.maxSelections;
   return {
     kind: 'multi',
-    ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
+    ...buildBase(question.prompt ?? 'Untitled question', question.hintText, question.images),
     options,
     input,
     canSubmit,
@@ -145,7 +146,7 @@ function buildLikert(
   const canSubmit = allowSkip || (trimmed.length > 0 && Number.isFinite(n) && n >= min && n <= max);
   return {
     kind: 'likert',
-    ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
+    ...buildBase(question.prompt ?? 'Untitled question', question.hintText, question.images),
     input: {
       type: 'number',
       min,
@@ -180,7 +181,7 @@ function buildText(
   const isWorkEmail = question.validation?.format === 'workEmail';
   return {
     kind: 'text',
-    ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
+    ...buildBase(question.prompt ?? 'Untitled question', question.hintText, question.images),
     input: {
       type: isWorkEmail ? 'email' : 'text',
       placeholder:
@@ -204,7 +205,7 @@ function buildNumber(
   const value = typeof answer === 'number' || typeof answer === 'string' ? String(answer) : '';
   return {
     kind: 'number',
-    ...buildBase(question.prompt ?? 'Untitled question', question.hintText),
+    ...buildBase(question.prompt ?? 'Untitled question', question.hintText, question.images),
     input: {
       type: 'number',
       min: question.validation?.minValue,

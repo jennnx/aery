@@ -6,6 +6,7 @@ import { LikertInput } from './inputs/likert-input';
 import { MultiChoiceInput } from './inputs/multi-choice-input';
 import { SingleChoiceInput } from './inputs/single-choice-input';
 import { TextInput } from './inputs/text-input';
+import { QuestionImages } from './question-images';
 import { QuizAeryBadge } from './quiz-layout';
 
 type Props = {
@@ -53,7 +54,7 @@ export function QuestionCard({
   const showQuestionIndex = false;
 
   return (
-    <div className="flex min-h-full w-full flex-col justify-center px-4 py-8 sm:px-8">
+    <div className="flex min-h-full w-full flex-col justify-start px-4 pt-20 pb-16 sm:px-8 sm:pt-32">
       {/* Navigation Header (Back Button) */}
       <div className="fixed left-0 top-16 z-10 w-full px-4 sm:px-8 pointer-events-none">
         <div className="mx-auto flex w-full max-w-3xl justify-between pointer-events-auto">
@@ -108,6 +109,7 @@ export function QuestionCard({
                 {model.hint}
               </p>
             )}
+            <QuestionImages images={model.images} />
           </div>
 
           {/* Input Area */}
