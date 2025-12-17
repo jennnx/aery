@@ -1,13 +1,7 @@
 import type { QuizTheme } from '@aery/types';
-import {
-  Conversation,
-  ConversationContent,
-  type ConversationProps,
-} from '@aery/ui/components/ai-elements/conversation';
 import { cn } from '@aery/ui/lib/utils';
-import { type ReactNode, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { AERY_LOGO_SRC } from '../assets/aery-logo';
-import { useSpacerHeight } from '../lib/use-spacer-height';
 import { QuizThemeProvider } from './quiz-theme-provider';
 
 // ============================================
@@ -106,61 +100,6 @@ export function QuizContent({ children, className }: QuizContentProps) {
     >
       {children}
     </div>
-  );
-}
-
-// ============================================
-// QuizMessages - Scrollable messages container
-// ============================================
-
-export interface QuizMessagesProps {
-  children: ReactNode;
-  className?: string;
-  disableMobileSpacer?: boolean;
-}
-
-/**
- * QuizMessages - Scrollable messages container with stick-to-bottom behavior
- *
- * Wraps messages in a Conversation component that:
- * - Scrolls when content overflows
- * - Sticks to bottom when new messages arrive
- * - Uses flex-1 to take all available space
- *
- * Usage:
- * ```tsx
- * <QuizMessages>
- *   <AssistantMessage>Question prompt</AssistantMessage>
- *   <UserMessage>User answer</UserMessage>
- * </QuizMessages>
- * ```
- */
-export function QuizMessages({ children, className, disableMobileSpacer }: QuizMessagesProps) {
-  const contextRef: ConversationProps['contextRef'] = useRef(null);
-
-  const spacerHeightRaw = useSpacerHeight(
-    contextRef.current?.scrollRef,
-    contextRef.current?.contentRef,
-    [children]
-  );
-  const spacerHeight = disableMobileSpacer ? 0 : spacerHeightRaw;
-
-  return (
-    <Conversation
-      contextRef={contextRef}
-      className={cn('min-h-0 flex-1 scrollbar-hide', className)}
-      style={
-        {
-          scrollbarWidth: 'none',
-          msOverflowStyle: 'none',
-        } as React.CSSProperties
-      }
-    >
-      <ConversationContent className="flex flex-col gap-4 px-0 pt-2 sm:gap-6 sm:pt-0">
-        {children}
-        {spacerHeight > 0 && <div style={{ height: spacerHeight }} aria-hidden="true" />}
-      </ConversationContent>
-    </Conversation>
   );
 }
 

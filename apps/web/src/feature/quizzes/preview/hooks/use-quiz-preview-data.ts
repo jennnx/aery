@@ -36,13 +36,9 @@ export function useQuizPreviewData() {
   }, [payload]);
 
   const theme = payload?.C.theme ?? DEFAULT_QUIZ_THEME;
-  const assistantLogo = payload?.C.assistantLogo;
-  const assistantLogoStorageId =
-    assistantLogo?.type === 'image' ? (assistantLogo.imageStorageId ?? null) : null;
   const businessLogo = payload?.C.businessLogo;
   const showProgress = payload?.C.showProgress ?? true;
   const displayAeryLogo = payload?.C.displayAeryLogo ?? true;
-  const assistantLogoImageUrl = useStorageUrl(assistantLogoStorageId);
   const businessLogoImageUrl = useStorageUrl(
     businessLogo?.enabled && businessLogo?.imageStorageId ? businessLogo.imageStorageId : null
   );
@@ -62,8 +58,6 @@ export function useQuizPreviewData() {
     validationErrors,
     welcome,
     theme,
-    assistantLogo,
-    assistantLogoImageUrl,
     businessLogo,
     businessLogoImageUrl,
     showProgress,

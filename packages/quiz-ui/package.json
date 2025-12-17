@@ -26,7 +26,6 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./components/question-composer": "./src/components/question-composer.tsx",
     "./models/question-render-model": "./src/models/question-render-model.ts",
     "./components/*": "./src/components/*.tsx",
     "./models/*": "./src/models/*.ts"

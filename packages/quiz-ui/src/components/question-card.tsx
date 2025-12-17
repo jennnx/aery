@@ -19,7 +19,6 @@ type Props = {
   onSubmit?: (value?: string) => void;
   onSkip?: () => void;
   onBack?: () => void;
-  currentAnswer?: unknown;
   isLastQuestion?: boolean;
   canBack?: boolean;
   showAeryBadge?: boolean;
