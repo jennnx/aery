@@ -18,8 +18,8 @@ type Props = Omit<ComponentPropsWithoutRef<'div'>, 'onClick'> & {
 };
 
 const optionBaseClass = cn(
-  'group relative flex w-full items-center gap-3 rounded-xl border border-border/60 px-3 py-2.5 text-left text-sm transition-all duration-200',
-  'sm:gap-4 sm:px-4 sm:py-3 sm:text-base',
+  'group relative flex w-full items-center gap-3 rounded-xl border border-border/60 px-3 py-3 text-left text-base transition-all duration-200',
+  'sm:gap-4 sm:px-4 sm:py-4 sm:text-lg',
   // Minimal surface and hover using theme variables
   'bg-background shadow-sm hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',

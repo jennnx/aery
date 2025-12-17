@@ -22,6 +22,7 @@ type QuizPreviewActions = {
   start: () => void;
   setAnswer: (index: number, answer: Answer | null) => void;
   next: () => void;
+  back: () => void;
   showComplete: () => void;
   reset: () => void;
   setSubmissionPreview: (submissionPreview: string) => void;
@@ -81,6 +82,28 @@ export const useQuizPreviewStore = create<QuizPreviewStore>((set, get) => ({
     const state = get();
     if (state.phase === 'inProgress') {
       set({ currentIndex: state.currentIndex + 1 });
+    }
+  },
+
+  back: () => {
+    const state = get();
+    const { phase, currentIndex, payload } = state;
+    if (phase === 'inProgress') {
+      if (currentIndex > 0) {
+        set({ currentIndex: currentIndex - 1 });
+        return;
+      }
+      if (payload?.C.welcome.enabled) {
+        set({ phase: 'welcome' });
+      }
+      return;
+    }
+    // If we want to return from result to quiz, logic would go here
+    if (phase === 'complete' && payload) {
+      set({
+        phase: 'inProgress',
+        currentIndex: payload.Q.length - 1,
+      });
     }
   },
 

@@ -1,7 +1,7 @@
 import { ResultsScreen } from '@aery/quiz-ui/components/results-screen';
 import { WelcomeScreen } from '@aery/quiz-ui/components/welcome-screen';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useHydrateDraft } from '@/feature/quizzes/editor/hooks/use-hydrate-draft';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
 import { useQuizPreviewStore } from '@/feature/quizzes/editor/hooks/use-quiz-preview-store';
@@ -13,10 +13,6 @@ import { ValidationErrorScreen } from '@/feature/quizzes/preview/components/vali
 import { useQuizPreviewData } from '@/feature/quizzes/preview/hooks/use-quiz-preview-data';
 import { useQuizPreviewEffects } from '@/feature/quizzes/preview/hooks/use-quiz-preview-effects';
 import { useQuizPreviewHandlers } from '@/feature/quizzes/preview/hooks/use-quiz-preview-handlers';
-import {
-  buildQuestionHistoryEntry,
-  buildQuizHistory,
-} from '@/feature/quizzes/preview/lib/build-quiz-history';
 
 function PageTransition({
   children,
@@ -50,8 +46,6 @@ export default function QuizPreviewPage() {
     validationErrors,
     welcome,
     theme,
-    assistantLogo,
-    assistantLogoImageUrl,
     businessLogo,
     businessLogoImageUrl,
     showProgress,
@@ -123,18 +117,15 @@ export default function QuizPreviewPage() {
     [setInputValue, clearValidationError]
   );
 
-  // Build history
-  const history = useMemo(
-    () => buildQuizHistory(questions, answers, currentIndex),
-    [answers, currentIndex, questions]
-  );
+  // Clear validation error when navigating between questions
+  useEffect(() => {
+    // We intentionally trigger this on navigation to ensure errors don't persist
+    if (currentIndex >= 0) {
+      clearValidationError();
+    }
+  }, [currentIndex, clearValidationError]);
 
-  const rendererMessages = useMemo(() => {
-    const isWelcome = phase === 'welcome';
-    if (isWelcome) return [];
-    const currentQ = question;
-    return [...history, ...(currentQ ? [buildQuestionHistoryEntry(currentQ)] : [])];
-  }, [phase, history, question]);
+  // Build history
 
   // Calculate completion state
   const allQuestionsAnswered = answers.every(answer => answer !== undefined);
@@ -233,11 +224,8 @@ export default function QuizPreviewPage() {
                   displayAeryLogo={displayAeryLogo}
                   businessLogoImageUrl={businessLogoImageUrl}
                   businessLogoPlacement={businessLogo?.placement}
-                  assistantLogoImageUrl={assistantLogoImageUrl}
-                  assistantLogo={assistantLogo ?? { type: 'none' }}
                   questions={questions}
                   currentIndex={currentIndex}
-                  rendererMessages={rendererMessages}
                   composer={composer}
                   showCompletionCta={showCompletionCta}
                   previewUsageStatus={previewUsageStatus}
