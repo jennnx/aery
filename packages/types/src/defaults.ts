@@ -9,6 +9,7 @@ export const DEFAULT_RESULTS_MODEL = 'GEMINI_3_PRO';
 export const DEFAULT_OUTPUT_INSTRUCTIONS =
   'Generate a concise, value-first markdown report that explains where the quiz taker stands, highlights 2–4 key insights, and gives specific next steps that match the quiz’s promise.';
 
+/** @deprecated Assistant logo is no longer used in the quiz UI. */
 export const DEFAULT_ASSISTANT_LOGO = {
   type: 'sparkle',
 } as const;

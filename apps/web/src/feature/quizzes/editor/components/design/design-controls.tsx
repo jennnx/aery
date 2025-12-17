@@ -20,7 +20,6 @@ import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft
 import { CanvasSection } from '../ui/canvas-section';
 import { ColorPickerField } from '../ui/color-picker-field';
 import { DesignSelect } from '../ui/design-select';
-import { AssistantLogoControls } from './assistant-logo-controls';
 import { BusinessLogoControls } from './business-logo-controls';
 import { SocialPreviewControls } from './social-preview-controls';
 
@@ -189,13 +188,6 @@ export default function DesignControls() {
         <FieldGroup>
           <SocialPreviewControls />
         </FieldGroup>
-      </CanvasSection>
-
-      <CanvasSection
-        title="Assistant Logo"
-        subtitle="Choose how the assistant appears in chat messages."
-      >
-        <AssistantLogoControls />
       </CanvasSection>
 
       <CanvasSection

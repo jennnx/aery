@@ -78,11 +78,6 @@ export function formatValidationError(error: string): string {
       return `Welcome Screen - ${welcomeProp}: ${message}`;
     }
 
-    // Assistant logo
-    if (parts[0] === 'assistantLogo') {
-      return `Assistant Logo: ${message}`;
-    }
-
     // Generic config field
     const fieldName = camelToWords(field);
     return `Config - ${fieldName}: ${message}`;

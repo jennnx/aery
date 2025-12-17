@@ -64,7 +64,6 @@ export const getRuntimeReleaseBySlug = zQuery({
       quizId: zid('quizzes'),
       title: z.string(),
       slug: z.string(),
-      assistantLogoStorageId: zid('_storage').optional(),
       welcomeImageStorageId: zid('_storage').optional(),
       welcomeImageExternalUrl: z.string().url().optional(),
       businessLogoStorageId: zid('_storage').optional(),
@@ -94,16 +93,10 @@ export const getRuntimeReleaseBySlug = zQuery({
     if (!validation.ok) return null;
 
     const payload = QuizReleasePayloadSchema.parse(release.payload);
-    let assistantLogoStorageId: Id<'_storage'> | undefined;
     let welcomeImageStorageId: Id<'_storage'> | undefined;
     let welcomeImageExternalUrl: string | undefined;
     let businessLogoStorageId: Id<'_storage'> | undefined;
     let socialPreviewImageStorageId: Id<'_storage'> | undefined;
-
-    // Get assistant logo storage ID if type is 'image'
-    if (payload.C?.assistantLogo?.type === 'image') {
-      assistantLogoStorageId = payload.C.assistantLogo.imageStorageId;
-    }
 
     // Get welcome image - can be external URL or storage ID
     const welcomeImage = payload.C.welcome.image ?? null;
@@ -130,7 +123,6 @@ export const getRuntimeReleaseBySlug = zQuery({
       slug: quiz.slug,
       releaseId,
       payload,
-      assistantLogoStorageId,
       welcomeImageStorageId,
       welcomeImageExternalUrl,
       businessLogoStorageId,

@@ -190,24 +190,44 @@ export type ResultsDocument = z.infer<typeof ResultsDocumentBaseSchema>;
 // Branding and visual theme
 // ----------------------------------------------------------------------------
 
+/**
+ * @deprecated Assistant logo is no longer used in the quiz UI.
+ * Kept for backward compatibility with existing quiz payloads.
+ */
 const AssistantLogoSparkleBaseSchema = z.object({
   type: z.literal('sparkle'),
 });
 
+/**
+ * @deprecated Assistant logo is no longer used in the quiz UI.
+ * Kept for backward compatibility with existing quiz payloads.
+ */
 const AssistantLogoInitialsBaseSchema = z.object({
   type: z.literal('initials'),
   initials: z.string().min(1).max(2).default('AE'),
 });
 
+/**
+ * @deprecated Assistant logo is no longer used in the quiz UI.
+ * Kept for backward compatibility with existing quiz payloads.
+ */
 const AssistantLogoImageBaseSchema = z.object({
   type: z.literal('image'),
   imageStorageId: zid('_storage').optional(),
 });
 
+/**
+ * @deprecated Assistant logo is no longer used in the quiz UI.
+ * Kept for backward compatibility with existing quiz payloads.
+ */
 const AssistantLogoNoneBaseSchema = z.object({
   type: z.literal('none'),
 });
 
+/**
+ * @deprecated Assistant logo is no longer used in the quiz UI.
+ * Kept for backward compatibility with existing quiz payloads.
+ */
 export const AssistantLogoDraftSchema = z.discriminatedUnion('type', [
   AssistantLogoSparkleBaseSchema,
   AssistantLogoInitialsBaseSchema,
@@ -215,6 +235,10 @@ export const AssistantLogoDraftSchema = z.discriminatedUnion('type', [
   AssistantLogoNoneBaseSchema,
 ]);
 
+/**
+ * @deprecated Assistant logo is no longer used in the quiz UI.
+ * Kept for backward compatibility with existing quiz payloads.
+ */
 export const AssistantLogoReleaseSchema = z.discriminatedUnion('type', [
   AssistantLogoSparkleBaseSchema,
   AssistantLogoInitialsBaseSchema,
@@ -341,7 +365,8 @@ export type LeadScoringConfig = z.infer<typeof LeadScoringReleaseSchema>;
 
 export const BaseConfigSchema = z.object({
   welcome: WelcomeScreenReleaseSchema,
-  assistantLogo: AssistantLogoReleaseSchema,
+  /** @deprecated Assistant logo is no longer used. Kept for backward compatibility. */
+  assistantLogo: AssistantLogoReleaseSchema.optional(),
   businessLogo: BusinessLogoReleaseSchema,
   socialPreview: SocialPreviewSchema.optional(),
   showProgress: z.boolean(),
@@ -354,7 +379,8 @@ export const BaseConfigSchema = z.object({
 
 export const DraftConfigSchema = BaseConfigSchema.partial().extend({
   theme: QuizThemeSchema,
-  assistantLogo: AssistantLogoDraftSchema.optional().default({ type: 'sparkle' }),
+  /** @deprecated Assistant logo is no longer used. Kept for backward compatibility. */
+  assistantLogo: AssistantLogoDraftSchema.optional(),
   businessLogo: BusinessLogoDraftSchema.optional().default({
     enabled: false,
     placement: 'top-left',
@@ -372,8 +398,11 @@ export const DraftConfigSchema = BaseConfigSchema.partial().extend({
 export const ReleaseConfigSchema = BaseConfigSchema;
 
 // Type exports for Config and related schemas
+/** @deprecated Assistant logo is no longer used in the quiz UI. */
 export type AssistantLogoDraft = z.infer<typeof AssistantLogoDraftSchema>;
+/** @deprecated Assistant logo is no longer used in the quiz UI. */
 export type AssistantLogo = z.infer<typeof AssistantLogoReleaseSchema>;
+/** @deprecated Assistant logo is no longer used in the quiz UI. */
 export type AssistantLogoType = AssistantLogo['type'];
 export type BusinessLogoDraft = z.infer<typeof BusinessLogoDraftSchema>;
 export type BusinessLogo = z.infer<typeof BusinessLogoReleaseSchema>;

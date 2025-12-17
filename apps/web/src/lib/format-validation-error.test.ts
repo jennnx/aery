@@ -122,13 +122,6 @@ describe('formatValidationError', () => {
       expect(result).toBe('Welcome Screen - Subtitle: Too long');
     });
 
-    test('formats assistantLogo error', () => {
-      const error = '$.C.assistantLogo: Invalid logo configuration';
-      const result = formatValidationError(error);
-
-      expect(result).toBe('Assistant Logo: Invalid logo configuration');
-    });
-
     test('formats generic config field error', () => {
       const error = '$.C.showProgress: Expected boolean, received string';
       const result = formatValidationError(error);

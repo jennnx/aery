@@ -60,7 +60,6 @@ export const createDefaultConfig = (): QuizDraftPayload['C'] => ({
   theme: { ...DEFAULT_QUIZ_THEME },
   showProgress: true,
   displayAeryLogo: true,
-  assistantLogo: { type: 'sparkle' },
   businessLogo: { ...DEFAULT_BUSINESS_LOGO },
   socialPreview: {},
   welcome: { enabled: true },
