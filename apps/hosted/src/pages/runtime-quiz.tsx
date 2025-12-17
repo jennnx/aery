@@ -11,10 +11,6 @@ import { useParams } from 'react-router';
 import { RuntimeQuizContent } from '@/components/runtime-quiz-content';
 import { useIframeEmbed } from '@/hooks/use-iframe-embed';
 import { useRuntimeQuizHandlers } from '@/hooks/use-runtime-quiz-handlers';
-import {
-  buildQuestionHistoryEntry,
-  buildRuntimeQuizHistory,
-} from '@/lib/build-runtime-quiz-history';
 import { useQuizRuntimeStore } from '@/state/use-quiz-runtime';
 
 // ---------------------------------------------------------------------------
@@ -116,6 +112,7 @@ export default function RuntimeQuiz() {
   const start = useQuizRuntimeStore(s => s.start);
   const setAnswer = useQuizRuntimeStore(s => s.setAnswer);
   const next = useQuizRuntimeStore(s => s.next);
+  const back = useQuizRuntimeStore(s => s.back);
   const showResult = useQuizRuntimeStore(s => s.showResult);
   const setStreamResult = useQuizRuntimeStore(s => s.setStreamResult);
 
@@ -408,19 +405,6 @@ export default function RuntimeQuiz() {
   // Build history (must be called unconditionally, before early returns)
   // ---------------------------------------------------------------------------
 
-  const history = React.useMemo(
-    () => (payload ? buildRuntimeQuizHistory(payload.Q, answers, currentIndex) : []),
-    [answers, currentIndex, payload]
-  );
-
-  const rendererMessages = React.useMemo(
-    () => [
-      ...history,
-      ...(handlers.question ? [buildQuestionHistoryEntry(handlers.question)] : []),
-    ],
-    [history, handlers.question]
-  );
-
   // ---------------------------------------------------------------------------
   // Early returns
   // ---------------------------------------------------------------------------
@@ -432,7 +416,6 @@ export default function RuntimeQuiz() {
   // Derived values
   // ---------------------------------------------------------------------------
 
-  const assistantLogoUrl = storageIdToImageUrl(data.assistantLogoStorageId ?? null);
   const welcomeImageUrl =
     data.welcomeImageExternalUrl ?? storageIdToImageUrl(data.welcomeImageStorageId ?? null);
   const businessLogoUrl = storageIdToImageUrl(data.businessLogoStorageId ?? null);
@@ -510,15 +493,12 @@ export default function RuntimeQuiz() {
                 displayAeryLogo={payload.C.displayAeryLogo !== false}
                 businessLogoImageUrl={businessLogoUrl ?? null}
                 businessLogoPlacement={payload.C.businessLogo?.placement}
-                assistantLogoImageUrl={assistantLogoUrl ?? null}
-                assistantLogo={payload.C.assistantLogo}
                 questions={payload.Q}
                 currentIndex={currentIndex}
-                rendererMessages={rendererMessages}
-                disableMobileSpacer={isEmbedded}
                 composer={composer}
                 showCompletionCta={showCompletionCta}
                 onShowComplete={showResult}
+                onBack={back}
                 embedded={isEmbedded}
               />
             );

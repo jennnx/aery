@@ -85,7 +85,12 @@ export function QuizPreviewContent({
         </QuizHeader>
       )}
 
-      <QuizContent className={cn('relative min-h-screen', !businessLogoImageUrl && 'sm:pt-0')}>
+      <QuizContent
+        className={cn(
+          'flex h-[100dvh] flex-col overflow-hidden',
+          !businessLogoImageUrl && 'sm:pt-0'
+        )}
+      >
         {/* Render QuestionCard if we have a composer model (meaning active question) */}
         {composer ? (
           <QuestionCard
@@ -103,15 +108,17 @@ export function QuizPreviewContent({
             showAeryBadge={displayAeryLogo}
           />
         ) : showCompletionCta ? (
-          <div className="flex h-full w-full flex-col justify-center">
-            <CompletionCta
-              previewUsageStatus={previewUsageStatus}
-              onShowComplete={onShowComplete}
-              onBack={back}
-            />
+          <div className="flex h-full w-full flex-col">
+            <div className="flex flex-1 flex-col justify-center transition-all duration-500 animate-in fade-in slide-in-from-bottom-4">
+              <CompletionCta
+                previewUsageStatus={previewUsageStatus}
+                onShowComplete={onShowComplete}
+                onBack={back}
+              />
+            </div>
             {displayAeryLogo && (
-              <div className="mt-8 text-center animate-in fade-in duration-700 delay-300 fill-mode-forwards">
-                <QuizAeryBadge className="border-t-0 p-0 opacity-50 hover:opacity-100 transition-opacity" />
+              <div className="flex-none pb-4 text-center animate-in fade-in duration-700 delay-300">
+                <QuizAeryBadge className="border-t-0 p-0 transition-opacity" />
               </div>
             )}
           </div>

@@ -163,8 +163,8 @@ export function QuestionCard({
 
       {/* Footer Branding */}
       {showAeryBadge && (
-        <div className="mt-auto pt-10 text-center opacity-0 animate-in fade-in duration-700 delay-500 fill-mode-forwards">
-          <QuizAeryBadge className="border-t-0 p-0 pb-4 opacity-50 hover:opacity-100 transition-opacity" />
+        <div className="mt-auto pt-10 text-center animate-in fade-in duration-700 delay-500">
+          <QuizAeryBadge className="border-t-0 p-0 pb-4 transition-opacity" />
         </div>
       )}
     </div>

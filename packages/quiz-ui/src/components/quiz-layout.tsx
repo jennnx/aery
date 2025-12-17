@@ -276,7 +276,7 @@ export function QuizAeryBadge({ className }: QuizAeryBadgeProps) {
         href="https://tryaery.com"
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/80 px-3 py-1.5 text-[11px] font-medium text-slate-600 shadow-[0_6px_24px_rgba(15,23,42,0.08)] backdrop-blur transition-colors hover:text-slate-700"
+        className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-900 shadow-sm transition-colors hover:bg-slate-50 hover:text-black"
       >
         <span>Made with Aery</span>
         <img src={AERY_LOGO_SRC} alt="Aery logo" className="h-4 w-4" loading="lazy" />
