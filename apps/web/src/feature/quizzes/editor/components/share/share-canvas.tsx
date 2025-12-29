@@ -1,11 +1,18 @@
 import { api } from '@aery/backend/_generated/api';
 import { Button } from '@aery/ui/components/button';
 import { Card } from '@aery/ui/components/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@aery/ui/components/dialog';
 import { Input } from '@aery/ui/components/input';
 import { toast } from '@aery/ui/components/sonner';
 import { Switch } from '@aery/ui/components/switch';
 import { useQuery } from 'convex/react';
-import { Code, Copy, Globe, MousePointerClick, PanelRight, Share2 } from 'lucide-react';
+import { Check, Code, Copy, Globe, MousePointerClick, PanelRight, Share2 } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
 import { CanvasLayout } from '../layout/canvas-layout';
@@ -45,6 +52,8 @@ const VARIANTS: Array<{
   },
 ];
 
+const EMBED_CDN_URL = import.meta.env.VITE_EMBED_CDN_URL ?? 'https://cdn.tryaery.com';
+
 export default function ShareCanvas() {
   const quizId = useQuizId();
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
@@ -55,6 +64,8 @@ export default function ShareCanvas() {
     button: false,
     sidebar: false,
   });
+  const [embedDialogOpen, setEmbedDialogOpen] = useState(false);
+  const [embedCopied, setEmbedCopied] = useState(false);
 
   const toggleVariant = (id: DeploymentVariant) => {
     setEnabled(prev => ({ ...prev, [id]: !prev[id] }));
@@ -68,6 +79,21 @@ export default function ShareCanvas() {
     return `${resolvedBase.replace(/\/$/, '')}/q/${slug}`;
   }, [quizMeta?.slug]);
 
+  const embedScriptUrl = useMemo(() => {
+    return `${EMBED_CDN_URL}/embed/v1-${__EMBED_HASH__}.js`;
+  }, []);
+
+  const embedCode = useMemo(() => {
+    const slug = quizMeta?.slug ?? '';
+    return `<div class="aery-embed" data-aery-slug="${slug}" style="height: 600px"></div>
+<script async src="${embedScriptUrl}"></script>`;
+  }, [quizMeta?.slug, embedScriptUrl]);
+
+  const embedCodePreview = useMemo(() => {
+    const slug = quizMeta?.slug ?? '';
+    return `<div class="aery-embed" data-aery-slug="${slug}" ...`;
+  }, [quizMeta?.slug]);
+
   const handleCopyUrl = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(runtimeUrl);
@@ -76,6 +102,17 @@ export default function ShareCanvas() {
       toast.error('Failed to copy');
     }
   }, [runtimeUrl]);
+
+  const handleCopyEmbedCode = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(embedCode);
+      setEmbedCopied(true);
+      toast.success('Embed code copied');
+      setTimeout(() => setEmbedCopied(false), 2000);
+    } catch {
+      toast.error('Failed to copy');
+    }
+  }, [embedCode]);
 
   return (
     <CanvasLayout>
@@ -133,11 +170,82 @@ export default function ShareCanvas() {
                     </Button>
                   </div>
                 )}
+
+                {/* Inline Embed Code */}
+                {variant.id === 'inline' && isEnabled && quizMeta?.slug && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEmbedDialogOpen(true)}
+                      className="flex-1 cursor-pointer truncate rounded-md border border-border bg-muted px-3 py-2 text-left font-mono text-xs text-muted-foreground hover:border-primary/30 hover:bg-accent"
+                    >
+                      {embedCodePreview}
+                    </button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleCopyEmbedCode}
+                      aria-label="Copy embed code"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
               </Card>
             );
           })}
         </div>
       </section>
+
+      {/* Embed Code Dialog */}
+      <Dialog open={embedDialogOpen} onOpenChange={setEmbedDialogOpen}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Embed Code</DialogTitle>
+            <DialogDescription>
+              Copy and paste this code into your website where you want the quiz to appear.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="relative">
+              <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-foreground p-4 pr-16 text-sm text-background">
+                <code>{embedCode}</code>
+              </pre>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleCopyEmbedCode}
+                className="absolute top-2 right-2"
+              >
+                {embedCopied ? (
+                  <>
+                    <Check className="mr-1 h-4 w-4" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="mr-1 h-4 w-4" />
+                    Copy
+                  </>
+                )}
+              </Button>
+            </div>
+
+            <div className="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
+              <p className="font-medium text-foreground">How to use</p>
+              <ol className="mt-1 list-inside list-decimal space-y-1">
+                <li>Paste both the div and script tags into your HTML</li>
+                <li>
+                  Adjust the <code className="rounded bg-accent px-1">height</code> value as needed
+                  (e.g., 600px, 100vh)
+                </li>
+                <li>The quiz will load automatically when the page loads</li>
+              </ol>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </CanvasLayout>
   );
 }

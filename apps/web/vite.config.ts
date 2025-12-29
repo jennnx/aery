@@ -1,7 +1,23 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type PluginOption } from 'vite';
+
+/**
+ * Reads embed manifest hash for script URL versioning.
+ * In production builds, the manifest exists from the build pipeline.
+ * In dev, falls back to 'dev' since embed may not be built.
+ */
+function getEmbedHash(): string {
+  try {
+    const manifestPath = path.resolve(__dirname, '../../apps/embed/dist/manifest.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+    return manifest.hash ?? 'dev';
+  } catch {
+    return 'dev';
+  }
+}
 
 // https://vite.dev/config/
 const tw = tailwindcss() satisfies PluginOption;
@@ -50,6 +66,9 @@ const devImageProxy = (): PluginOption => ({
 
 export default defineConfig({
   plugins: [tw, react(), devImageProxy()],
+  define: {
+    __EMBED_HASH__: JSON.stringify(getEmbedHash()),
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
