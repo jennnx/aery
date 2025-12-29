@@ -1,4 +1,5 @@
 import { api } from '@aery/backend/_generated/api';
+import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import { Card } from '@aery/ui/components/card';
 import {
@@ -25,6 +26,7 @@ const VARIANTS: Array<{
   icon: typeof Globe;
   title: string;
   description: string;
+  comingSoon?: boolean;
 }> = [
   {
     id: 'hosted',
@@ -43,12 +45,14 @@ const VARIANTS: Array<{
     icon: MousePointerClick,
     title: 'Button',
     description: 'Opens quiz in a modal',
+    comingSoon: true,
   },
   {
     id: 'sidebar',
     icon: PanelRight,
     title: 'Sidebar',
     description: 'Slides in from the edge',
+    comingSoon: true,
   },
 ];
 
@@ -128,32 +132,50 @@ export default function ShareCanvas() {
           {VARIANTS.map(variant => {
             const Icon = variant.icon;
             const isEnabled = enabled[variant.id];
+            const isComingSoon = variant.comingSoon ?? false;
 
             return (
               <Card
                 key={variant.id}
                 className={`flex flex-col gap-4 p-5 transition-colors ${
-                  isEnabled
-                    ? 'border-indigo-200 bg-indigo-50/50'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
+                  isComingSoon
+                    ? 'border-slate-200 bg-slate-50/50 opacity-60'
+                    : isEnabled
+                      ? 'border-indigo-200 bg-indigo-50/50'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div
                       className={`flex h-10 w-10 items-center justify-center rounded-lg ${
-                        isEnabled ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-500'
+                        isComingSoon
+                          ? 'bg-slate-100 text-slate-400'
+                          : isEnabled
+                            ? 'bg-indigo-100 text-indigo-600'
+                            : 'bg-slate-100 text-slate-500'
                       }`}
                     >
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="font-medium text-slate-900">{variant.title}</h3>
+                      <div className="flex items-center gap-3">
+                        <h3 className="font-medium text-slate-900">{variant.title}</h3>
+                        {isComingSoon && (
+                          <Badge variant="outline" className="text-xs text-slate-400">
+                            Coming Soon
+                          </Badge>
+                        )}
+                      </div>
                       <p className="text-sm text-slate-500">{variant.description}</p>
                     </div>
                   </div>
 
-                  <Switch checked={isEnabled} onCheckedChange={() => toggleVariant(variant.id)} />
+                  <Switch
+                    checked={isEnabled}
+                    onCheckedChange={() => toggleVariant(variant.id)}
+                    disabled={isComingSoon}
+                  />
                 </div>
 
                 {/* Hosted Page URL */}
