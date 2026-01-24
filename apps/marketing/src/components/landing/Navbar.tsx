@@ -44,14 +44,8 @@ export function Navbar() {
           >
             Live Demo
           </a>
-          <a
-            href="/#pricing"
-            className="text-sm font-medium text-slate-600 hover:text-primary transition-colors"
-          >
-            Pricing
-          </a>
           <Button size="sm" variant="shiny" className="rounded-full px-6 font-semibold" asChild>
-            <a href="https://gifted-cherry-14.authkit.app/sign-up">Start for free</a>
+            <a href="/pilot">See the Pilot</a>
           </Button>
         </div>
 
@@ -88,16 +82,8 @@ export function Navbar() {
           >
             Demo Quiz
           </a>
-          {/* biome-ignore lint/a11y/useValidAnchor: These anchors provide navigation and close the menu */}
-          <a
-            href="/#pricing"
-            className="text-base font-medium text-slate-600"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Pricing
-          </a>
           <Button className="w-full" variant="shiny" asChild>
-            <a href="https://gifted-cherry-14.authkit.app/sign-up">Start for free</a>
+            <a href="/pilot">See the Pilot</a>
           </Button>
         </motion.div>
       )}

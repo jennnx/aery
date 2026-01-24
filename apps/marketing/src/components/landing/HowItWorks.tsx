@@ -1,26 +1,26 @@
 import { motion } from 'framer-motion';
-import { Code2, Search, Settings2 } from 'lucide-react';
+import { BarChart3, Search, Wand2 } from 'lucide-react';
 
 const steps = [
   {
     number: '01',
-    title: 'Scan your website',
+    title: 'We analyze your site',
     description:
-      'Enter your URL. Aery analyzes your value proposition, tone, and audience in seconds.',
+      'We study your ICP, top-performing content, and funnel to design a quiz that converts.',
     icon: Search,
   },
   {
     number: '02',
-    title: 'AI builds the quiz',
-    description: 'Our AI agents generate a high-converting quiz based on industry best practices.',
-    icon: Settings2,
+    title: 'We build your quiz',
+    description:
+      'Our team creates a high-converting quiz using AI and industry best practices. Zero work from you.',
+    icon: Wand2,
   },
   {
     number: '03',
-    title: 'Embed & Convert',
-    description:
-      'Copy the snippet to your site, or use our hosted webpage. Start capturing qualified leads immediately.',
-    icon: Code2,
+    title: 'You get more leads',
+    description: 'Quiz goes live on your site. Leads flow to your CRM. You watch pipeline grow.',
+    icon: BarChart3,
   },
 ];
 
@@ -30,11 +30,11 @@ export function HowItWorks() {
       <div className="container mx-auto px-6 relative z-10">
         <div className="text-center max-w-4xl mx-auto mb-20">
           <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-8 md:mb-10">
-            From URL to Lead Gen Engine in minutes
+            We do the work. You close the deals.
           </h2>
           <p className="text-lg text-slate-600">
-            You don't need a developer or a copywriter. <br className="hidden md:block" />
-            Aery does the heavy lifting so you can focus on closing deals.
+            No DIY tools to learn. No copywriting to do. <br className="hidden md:block" />
+            We build, deploy, and optimize your quiz end-to-end.
           </p>
         </div>
 

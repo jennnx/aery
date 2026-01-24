@@ -17,7 +17,7 @@ const buttonVariants = cva(
         link: 'text-primary underline-offset-4 hover:underline',
         white: 'bg-white text-black hover:bg-white/90 shadow-sm',
         shiny:
-          'relative overflow-hidden bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 transition-all duration-300 before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_2s_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent',
+          'relative overflow-hidden bg-primary text-primary-foreground shadow-[0_0_20px_#6366f180] hover:shadow-[0_0_30px_#6366f1,0_0_60px_#6366f160] hover:-translate-y-1 hover:scale-[1.02] transition-all duration-300 before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_2s_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/25 before:to-transparent',
       },
       size: {
         default: 'h-10 px-4 py-2',

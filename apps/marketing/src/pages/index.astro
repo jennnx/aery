@@ -1,6 +1,5 @@
 ---
 // biome-ignore-all lint/correctness/noUnusedImports: All imports are used in the Astro template
-import { BookDemoSection } from '../components/landing/BookDemoSection';
 import { CTA } from '../components/landing/CTA';
 import { FAQ } from '../components/landing/FAQ';
 import { Features } from '../components/landing/Features';
@@ -8,7 +7,6 @@ import { Footer } from '../components/landing/Footer';
 import { Hero } from '../components/landing/Hero';
 import { HowItWorks } from '../components/landing/HowItWorks';
 import { Navbar } from '../components/landing/Navbar';
-import { Pricing } from '../components/landing/Pricing';
 import { QuizDemo } from '../components/landing/QuizDemo';
 import { Stats } from '../components/landing/Stats';
 import { UseCases } from '../components/landing/UseCases';
@@ -22,11 +20,9 @@ import PostHogLayout from '../layouts/PostHogLayout.astro';
       <Hero client:load />
       <HowItWorks client:visible />
       <UseCases client:visible />
-      <BookDemoSection client:visible />
       <Features client:visible />
       <QuizDemo client:visible />
       <Stats />
-      <Pricing client:visible />
       <FAQ client:visible />
       <CTA client:visible />
     </main>

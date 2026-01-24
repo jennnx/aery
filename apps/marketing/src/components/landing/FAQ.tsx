@@ -2,38 +2,38 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '..
 
 const faqs = [
   {
-    question: 'What is Aery?',
+    question: 'What is the $2k pilot?',
     answer:
-      'Aery is an AI app that helps you create and deploy high-converting lead magnet quizzes with ease.',
+      'A 30-day done-for-you engagement. We build and deploy a high-converting quiz on your site. You approve it once and watch the leads come in.',
   },
   {
-    question: 'What key features does Aery provide?',
+    question: 'What do I need to prepare?',
     answer:
-      'Aery helps you research and brainstorm effective quiz ideas from just your website URL. It also provides an intuitive AI-based editor to tweak your quiz, and lets you publish your quiz with one click. Plus, incoming leads are scored and synced in real-time.',
+      'Nothing. One 30-minute call to understand your business, then we handle everything. You just review and approve before launch.',
   },
   {
-    question: 'What kind of prior knowledge do I need?',
+    question: 'How do you guarantee results?',
     answer:
-      'We made Aery as intuitive as possible to use. No coding skills, design skills, or research skills required.',
+      'Two guarantees, both simple: (1) Exit-intent quiz captures 1% of bouncing visitors. (2) Lead magnet replacement beats your current conversion by 30%. Miss either target? Full refund.',
   },
   {
-    question: 'How do I share a quiz made on Aery? Can I use it on my website?',
+    question: 'What happens after the pilot?',
     answer:
-      'Aery gives you two simple ways to share your quiz. You can either use the link to our hosted platform, or embed the quiz on your site. All major website providers (Squarespace, Webflow, Framer, Shopify, etc.) are compatible.',
+      'Continue at $499/month for ongoing optimization, A/B testing, and priority support. No commitment—cancel anytime.',
   },
   {
-    question: 'Do you offer a free trial?',
-    answer: 'We offer a 14-day free trial on all our plans. Start for free today with zero-risk!',
+    question: 'What kind of companies is this for?',
+    answer:
+      'B2B SaaS, 20-500 employees, sales-led GTM, 6,000+ monthly visitors, using HubSpot or Salesforce.',
   },
   {
-    question: 'What is the 15-minute live build demo?',
+    question: 'How long does setup take?',
     answer:
-      "We'll set up your account and build and publish your first quiz in a video call together. Nothing for you to prepare, and totally free of charge. This is also a great time to get any questions or custom requests answered.",
+      'Kickoff to live quiz: 5-7 business days. The 30-day pilot starts when the quiz goes live.',
   },
   {
-    question: 'I have more questions. How can I get in touch?',
-    answer:
-      "Email us at hello@tryaery.com. We'll get back to you in 24 hours. In the meanwhile, start your trial now for completely free.",
+    question: 'How can I get in touch?',
+    answer: 'Take the fit-check quiz or email hello@tryaery.com. We respond within 12 hours.',
   },
 ];
 

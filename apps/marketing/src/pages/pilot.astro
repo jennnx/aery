@@ -1,0 +1,31 @@
+---
+// biome-ignore-all lint/correctness/noUnusedImports: All imports are used in the Astro template
+import { Footer } from '../components/landing/Footer';
+import { Navbar } from '../components/landing/Navbar';
+import { PilotCTA } from '../components/landing/PilotCTA';
+import { PilotFAQ } from '../components/landing/PilotFAQ';
+import { PilotHero } from '../components/landing/PilotHero';
+import { PilotHowItWorks } from '../components/landing/PilotHowItWorks';
+import { PilotPricing } from '../components/landing/PilotPricing';
+import { TheGuarantee } from '../components/landing/TheGuarantee';
+import { WhatYouGet } from '../components/landing/WhatYouGet';
+import { WhoItsFor } from '../components/landing/WhoItsFor';
+import Layout from '../layouts/Layout.astro';
+import PostHogLayout from '../layouts/PostHogLayout.astro';
+---
+<PostHogLayout>
+  <Layout title="The $2k Pilot - Aery">
+    <Navbar client:load />
+    <main>
+      <PilotHero client:load />
+      <WhatYouGet client:visible />
+      <PilotHowItWorks client:visible />
+      <TheGuarantee client:visible />
+      <WhoItsFor client:visible />
+      <PilotPricing client:visible />
+      <PilotFAQ client:visible />
+      <PilotCTA client:visible />
+    </main>
+    <Footer />
+  </Layout>
+</PostHogLayout>

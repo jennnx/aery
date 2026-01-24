@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Calendar, Play, Sparkles, User, Zap } from 'lucide-react';
+import { ArrowRight, Calendar, Sparkles, User, Zap } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { DashboardMockup } from './DashboardMockup';
@@ -30,8 +30,7 @@ export function Hero() {
             className="mb-8 px-4 py-1.5 text-sm font-medium bg-white/80 backdrop-blur-md border border-slate-200/60 shadow-sm text-slate-600 hover:bg-white transition-colors ring-1 ring-slate-200/50 whitespace-normal h-auto text-left"
           >
             <Sparkles className="w-3.5 h-3.5 text-emerald-500 mr-2 fill-emerald-500/10 shrink-0" />
-            <span className="md:hidden">AI quizzes in 90 seconds</span>
-            <span className="hidden md:inline">New: Generate quizzes from URL in 90s</span>
+            30% more leads. Guaranteed.
           </Badge>
         </motion.div>
 
@@ -41,8 +40,8 @@ export function Hero() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 max-w-4xl mb-8 leading-[1.1]"
         >
-          Turn Traffic into <br />
-          <span className="text-primary">Qualified Demos</span>
+          Turn Bouncing Visitors into <br />
+          <span className="text-primary">Qualified Pipeline</span>
         </motion.h1>
 
         <motion.p
@@ -51,8 +50,8 @@ export function Hero() {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="text-lg md:text-xl text-slate-600 max-w-2xl mb-12 leading-relaxed"
         >
-          Replace low-converting static forms with AI-powered quizzes that capture, qualify, and
-          convert leads automatically.
+          Your best content converts 2-3% of visitors. An AI-powered quiz converts 6-10%. We'll
+          build one for you and guarantee results in 30 days.
         </motion.p>
 
         <motion.div
@@ -64,24 +63,13 @@ export function Hero() {
           <Button
             size="lg"
             variant="shiny"
-            className="w-full sm:w-auto rounded-full px-8 h-12 font-semibold tracking-wide shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all duration-300"
+            className="w-full sm:w-auto rounded-full px-8 h-12 font-semibold tracking-wide"
             asChild
           >
-            <a href="https://gifted-cherry-14.authkit.app/sign-up">
-              Start for free
+            <a href="/pilot">
+              See the Pilot Program
               <ArrowRight className="ml-2 w-4 h-4" />
             </a>
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            className="w-full sm:w-auto h-12 px-8 rounded-full text-base font-medium bg-white/60 backdrop-blur-md border-slate-200 hover:bg-white/90 transition-all text-slate-700 hover:shadow-md hover:-translate-y-0.5 hover:border-slate-300"
-            onClick={() =>
-              document.getElementById('demo-quiz')?.scrollIntoView({ behavior: 'smooth' })
-            }
-          >
-            <Play className="mr-2 w-4 h-4 fill-current" />
-            Try a sample quiz
           </Button>
         </motion.div>
 

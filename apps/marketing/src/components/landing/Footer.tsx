@@ -26,8 +26,8 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="/#pricing" className="hover:text-primary">
-                  Pricing
+                <a href="/pilot" className="hover:text-primary">
+                  Pilot Program
                 </a>
               </li>
               <li>
@@ -41,11 +41,6 @@ export function Footer() {
           <div>
             <h4 className="font-bold text-slate-900 mb-6">Resources</h4>
             <ul className="space-y-4 text-sm text-slate-500">
-              <li>
-                <a href="/investors" className="hover:text-primary">
-                  Investors
-                </a>
-              </li>
               <li>
                 <a href="/terms" className="hover:text-primary">
                   Terms
@@ -70,7 +65,7 @@ export function Footer() {
               hello@tryaery.com
             </a>
             <Button size="sm" variant="outline" asChild>
-              <a href="https://gifted-cherry-14.authkit.app/sign-up">Start free trial</a>
+              <a href="/pilot">See the Pilot</a>
             </Button>
           </div>
         </div>

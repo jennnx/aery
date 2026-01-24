@@ -17,40 +17,36 @@ import { cn } from '../../lib/utils';
 const useCases = [
   {
     id: 'conversion',
-    label: 'Conversion',
+    label: 'Exit Intent',
     icon: Users,
     color: 'from-primary/20 to-primary/40',
     lightColor: 'bg-primary',
-    title: 'Stop losing 98% of your traffic',
+    title: 'Capture bouncing visitors',
     description:
-      "Static forms and eBooks don't work like they used to. Replace them with interactive quizzes that engage visitors instantly. Quizzes and assessments perform 3x better than static PDFs or eBooks.",
-    benefits: ['Replace static PDFs', 'Engage cold traffic', 'Increase conversion rate'],
-  },
-  {
-    id: 'qualification',
-    label: 'Qualification',
-    icon: Briefcase,
-    color: 'from-emerald-100 to-emerald-200/50',
-    lightColor: 'bg-emerald-500',
-    title: 'Protect your sales calendar',
-    description:
-      'Stop drowning your AEs in bad leads. Aery acts as your gatekeeper, automatically scoring prospects with rich user provided data.',
-    benefits: [
-      'Auto-score every lead',
-      'Enrich leads with zero-party data',
-      'Real-time sync to your CRM',
-    ],
+      '97% of your visitors leave without converting. Exit-intent quizzes capture them at the moment of departure—turning lost traffic into qualified leads.',
+    benefits: ['Turn exits into leads', 'No intrusive popups', 'Guaranteed 1% capture rate'],
   },
   {
     id: 'activation',
-    label: 'Activation',
+    label: 'Lead Magnet',
     icon: Zap,
     color: 'from-purple-200/50 to-purple-300/80',
     lightColor: 'bg-purple-500',
-    title: 'Deliver instant value',
+    title: 'Upgrade your lead magnet',
     description:
-      'Give every prospect a personalized, AI-generated report based on their answers. Build trust and authority before the first sales call happens.',
-    benefits: ['Personalized insights', 'Build trust instantly', 'Stand out from your competitors'],
+      'Your PDF converts 2%. An interactive quiz with personalized results converts 6%+. Same traffic, 3x the leads.',
+    benefits: ['Replace static PDFs', '30% more leads', 'Personalized results'],
+  },
+  {
+    id: 'qualification',
+    label: 'Qualify & Route',
+    icon: Briefcase,
+    color: 'from-emerald-100 to-emerald-200/50',
+    lightColor: 'bg-emerald-500',
+    title: 'Qualify and route automatically',
+    description:
+      'Stop drowning your AEs in bad leads. Every quiz response is scored and synced to your CRM in real-time with rich zero-party data.',
+    benefits: ['Auto-score every lead', 'Enrich with zero-party data', 'Real-time CRM sync'],
   },
 ];
 
