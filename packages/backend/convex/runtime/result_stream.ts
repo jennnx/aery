@@ -20,7 +20,9 @@ import {
   buildQuestionAnswerLines,
   buildResultsRuntimeSystemPrompt,
   buildResultsUserPrompt,
+  buildSimpleResultsRuntimeSystemPrompt,
   getStaticRuntimePolicy,
+  getStaticSimpleRuntimePolicy,
 } from './prompts';
 import type { ResultsRuntimeContext } from './queries';
 
@@ -112,70 +114,87 @@ export const streamResultPreview = httpAction(async (ctx, request) => {
     return corsResponse(message, 400, request);
   }
 
-  // Load knowledge context (best-effort, non-blocking on failure)
+  const isSimpleMode = context.resultsMode === 'simple';
+
+  // Skip RAG for simple mode (no knowledge context)
   let knowledgeContext: string | null = null;
-  try {
-    const trimmedNamespace = context.knowledgeNamespace.trim();
-    if (trimmedNamespace.length > 0) {
-      const ragQuery = buildQuestionAnswerLines({ questions: context.questions }, answers, {
-        forRAG: true,
-      });
-      const trimmedQuery = ragQuery.trim();
-
-      if (trimmedQuery.length > 0) {
-        const { results, entries } = await rag.search(ctx, {
-          namespace: trimmedNamespace,
-          query: trimmedQuery,
-          limit: KNOWLEDGE_RESULT_LIMIT,
-          vectorScoreThreshold: KNOWLEDGE_MIN_SCORE,
-          chunkContext: KNOWLEDGE_CONTEXT_WINDOW,
+  if (!isSimpleMode) {
+    try {
+      const trimmedNamespace = context.knowledgeNamespace.trim();
+      if (trimmedNamespace.length > 0) {
+        const ragQuery = buildQuestionAnswerLines({ questions: context.questions }, answers, {
+          forRAG: true,
         });
+        const trimmedQuery = ragQuery.trim();
 
-        if (entries && entries.length > 0) {
-          const snippets = formatKnowledgeSnippets({ entries, results }).slice(
-            0,
-            PROMPT_SNIPPET_LIMIT
-          );
-          if (snippets.length > 0) {
-            knowledgeContext = renderKnowledgeContextBlock(snippets);
+        if (trimmedQuery.length > 0) {
+          const { results, entries } = await rag.search(ctx, {
+            namespace: trimmedNamespace,
+            query: trimmedQuery,
+            limit: KNOWLEDGE_RESULT_LIMIT,
+            vectorScoreThreshold: KNOWLEDGE_MIN_SCORE,
+            chunkContext: KNOWLEDGE_CONTEXT_WINDOW,
+          });
+
+          if (entries && entries.length > 0) {
+            const snippets = formatKnowledgeSnippets({ entries, results }).slice(
+              0,
+              PROMPT_SNIPPET_LIMIT
+            );
+            if (snippets.length > 0) {
+              knowledgeContext = renderKnowledgeContextBlock(snippets);
+            }
           }
         }
       }
+    } catch {
+      // Ignore RAG errors, proceed without knowledge context
     }
-  } catch {
-    // Ignore RAG errors, proceed without knowledge context
   }
 
-  // Build prompts
+  // Build prompts based on mode
   const userMessage = buildResultsUserPrompt({
     questions: context.questions,
     answers,
     knowledgeContext,
   });
 
-  const dynamicSystem = buildResultsRuntimeSystemPrompt({
-    title: context.quizTitle,
-    purpose: context.quizPurpose,
-    businessSummary: context.businessSummary,
-    outputInstructions: context.outputInstructions,
-    customInstructions: context.customInstructions,
-    links: context.links,
-    images: context.images,
-  });
+  const staticSystem = isSimpleMode ? getStaticSimpleRuntimePolicy() : getStaticRuntimePolicy();
+
+  const dynamicSystem = isSimpleMode
+    ? buildSimpleResultsRuntimeSystemPrompt({
+        title: context.quizTitle,
+        purpose: context.quizPurpose,
+        businessSummary: context.businessSummary,
+        customInstructions: context.customInstructions,
+        links: context.links,
+      })
+    : buildResultsRuntimeSystemPrompt({
+        title: context.quizTitle,
+        purpose: context.quizPurpose,
+        businessSummary: context.businessSummary,
+        outputInstructions: context.outputInstructions,
+        customInstructions: context.customInstructions,
+        links: context.links,
+        images: context.images,
+      });
 
   // Get model from context with fallback to default
   const modelName = context.resultsModel ?? DEFAULT_RESULTS_MODEL;
   const baseProviderOptions = getProviderOptionsForModel(modelName);
 
+  // Lower temperature for simple mode (more focused)
+  const temperature = isSimpleMode ? 0.4 : 0.6;
+
   // Stream the result with reasoning enabled
   const responseStream = streamText({
     model: ai.model(modelName),
     messages: [
-      { role: 'system' as const, content: getStaticRuntimePolicy() },
+      { role: 'system' as const, content: staticSystem },
       { role: 'system' as const, content: dynamicSystem },
       { role: 'user' as const, content: userMessage },
     ],
-    temperature: 0.6,
+    temperature,
     providerOptions: baseProviderOptions
       ? {
           openrouter: {
@@ -235,56 +254,70 @@ export const streamResultRuntime = httpAction(async (ctx, request) => {
     return corsResponse(message, 400, request);
   }
 
-  // Load knowledge context (best-effort, non-blocking on failure)
+  const isSimpleMode = context.resultsMode === 'simple';
+
+  // Skip RAG for simple mode (no knowledge context)
   let knowledgeContext: string | null = null;
-  try {
-    const trimmedNamespace = context.knowledgeNamespace.trim();
-    if (trimmedNamespace.length > 0) {
-      const ragQuery = buildQuestionAnswerLines({ questions: context.questions }, answers, {
-        forRAG: true,
-      });
-      const trimmedQuery = ragQuery.trim();
-
-      if (trimmedQuery.length > 0) {
-        const { results, entries } = await rag.search(ctx, {
-          namespace: trimmedNamespace,
-          query: trimmedQuery,
-          limit: KNOWLEDGE_RESULT_LIMIT,
-          vectorScoreThreshold: KNOWLEDGE_MIN_SCORE,
-          chunkContext: KNOWLEDGE_CONTEXT_WINDOW,
+  if (!isSimpleMode) {
+    try {
+      const trimmedNamespace = context.knowledgeNamespace.trim();
+      if (trimmedNamespace.length > 0) {
+        const ragQuery = buildQuestionAnswerLines({ questions: context.questions }, answers, {
+          forRAG: true,
         });
+        const trimmedQuery = ragQuery.trim();
 
-        if (entries && entries.length > 0) {
-          const snippets = formatKnowledgeSnippets({ entries, results }).slice(
-            0,
-            PROMPT_SNIPPET_LIMIT
-          );
-          if (snippets.length > 0) {
-            knowledgeContext = renderKnowledgeContextBlock(snippets);
+        if (trimmedQuery.length > 0) {
+          const { results, entries } = await rag.search(ctx, {
+            namespace: trimmedNamespace,
+            query: trimmedQuery,
+            limit: KNOWLEDGE_RESULT_LIMIT,
+            vectorScoreThreshold: KNOWLEDGE_MIN_SCORE,
+            chunkContext: KNOWLEDGE_CONTEXT_WINDOW,
+          });
+
+          if (entries && entries.length > 0) {
+            const snippets = formatKnowledgeSnippets({ entries, results }).slice(
+              0,
+              PROMPT_SNIPPET_LIMIT
+            );
+            if (snippets.length > 0) {
+              knowledgeContext = renderKnowledgeContextBlock(snippets);
+            }
           }
         }
       }
+    } catch {
+      // Ignore RAG errors, proceed without knowledge context
     }
-  } catch {
-    // Ignore RAG errors, proceed without knowledge context
   }
 
-  // Build prompts
+  // Build prompts based on mode
   const userMessage = buildResultsUserPrompt({
     questions: context.questions,
     answers,
     knowledgeContext,
   });
 
-  const dynamicSystem = buildResultsRuntimeSystemPrompt({
-    title: context.quizTitle,
-    purpose: context.quizPurpose,
-    businessSummary: context.businessSummary,
-    outputInstructions: context.outputInstructions,
-    customInstructions: context.customInstructions,
-    links: context.links,
-    images: context.images,
-  });
+  const staticSystem = isSimpleMode ? getStaticSimpleRuntimePolicy() : getStaticRuntimePolicy();
+
+  const dynamicSystem = isSimpleMode
+    ? buildSimpleResultsRuntimeSystemPrompt({
+        title: context.quizTitle,
+        purpose: context.quizPurpose,
+        businessSummary: context.businessSummary,
+        customInstructions: context.customInstructions,
+        links: context.links,
+      })
+    : buildResultsRuntimeSystemPrompt({
+        title: context.quizTitle,
+        purpose: context.quizPurpose,
+        businessSummary: context.businessSummary,
+        outputInstructions: context.outputInstructions,
+        customInstructions: context.customInstructions,
+        links: context.links,
+        images: context.images,
+      });
 
   // Get model from context with fallback to default
   const modelName = context.resultsModel ?? DEFAULT_RESULTS_MODEL;
@@ -292,15 +325,18 @@ export const streamResultRuntime = httpAction(async (ctx, request) => {
   // Track generation time for analytics
   const startMs = Date.now();
 
+  // Lower temperature for simple mode (more focused)
+  const temperature = isSimpleMode ? 0.4 : 0.6;
+
   // Stream the result with reasoning enabled
   const responseStream = streamText({
     model: ai.model(modelName),
     messages: [
-      { role: 'system' as const, content: getStaticRuntimePolicy() },
+      { role: 'system' as const, content: staticSystem },
       { role: 'system' as const, content: dynamicSystem },
       { role: 'user' as const, content: userMessage },
     ],
-    temperature: 0.6,
+    temperature,
     providerOptions: getProviderOptionsForModel(modelName),
     onFinish: async () => {
       // Best-effort: update session resultGenerationMs if provided

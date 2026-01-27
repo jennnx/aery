@@ -1,9 +1,15 @@
 import type { Id } from '@aery/backend/_generated/dataModel';
-import { createDefaultResultsDraft, type ResultsLink, type ResultsModel } from '@aery/types';
+import {
+  createDefaultResultsDraft,
+  type ResultsLink,
+  type ResultsMode,
+  type ResultsModel,
+} from '@aery/types';
 import type { SliceSet, SliceStoreBase } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 import { mutateDraft } from '@/feature/quizzes/editor/hooks/quiz-draft-shared';
 
 export type ResultsSliceActions = {
+  setResultsMode: (mode: ResultsMode) => void;
   setResultsModel: (model: ResultsModel) => void;
   setOutputInstructions: (value: string) => void;
   setCustomInstructions: (value: string) => void;
@@ -25,6 +31,7 @@ const getResultsBase = (
 
   // Merge, but ensure required fields from defaults are preserved
   return {
+    mode: results.mode ?? defaults.mode,
     model: results.model ?? defaults.model,
     outputInstructions: results.outputInstructions ?? defaults.outputInstructions,
     customInstructions: results.customInstructions ?? defaults.customInstructions,
@@ -37,6 +44,15 @@ const getResultsBase = (
 export const createResultsSlice = <TState extends SliceStoreBase>(
   set: SliceSet<TState>
 ): ResultsSliceActions => ({
+  setResultsMode: mode => {
+    mutateDraft(set, (_state, draft) => {
+      const base = getResultsBase(draft.results);
+      draft.results = {
+        ...base,
+        mode,
+      };
+    });
+  },
   setResultsModel: model => {
     mutateDraft(set, (_state, draft) => {
       const base = getResultsBase(draft.results);

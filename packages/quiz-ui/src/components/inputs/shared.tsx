@@ -33,7 +33,7 @@ export function NativeTextInput(props: React.ComponentProps<typeof ChatInput>) {
     <ChatInput
       {...props}
       className={cn(
-        'min-h-[3rem] w-full border-0 bg-transparent px-4 py-3 text-lg placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:ring-offset-0',
+        'min-h-[2.75rem] w-full border-0 bg-transparent px-4 py-2.5 text-base placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:ring-offset-0',
         props.className
       )}
     />

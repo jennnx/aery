@@ -92,19 +92,19 @@ export function QuestionCard({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col gap-12 sm:gap-16 md:gap-20"
+          className="flex flex-col gap-8 sm:gap-10 md:gap-12"
         >
           {/* Header Content */}
-          <div className="flex flex-col gap-8 md:gap-10">
+          <div className="flex flex-col gap-5 md:gap-6">
             {showQuestionIndex && (
               <span className="text-sm font-medium text-primary">Question {1}</span>
             )}
             {/* ID: 2 - Increase font size and use em to respect scale */}
-            <h1 className="font-medium leading-tight text-foreground text-[1.8em] sm:text-[2.2em] md:text-[2.5em] text-balance">
+            <h1 className="font-medium leading-tight text-foreground text-[1.5em] sm:text-[1.75em] md:text-[2em] text-balance">
               {model.prompt}
             </h1>
             {model.hint && (
-              <p className="text-muted-foreground leading-relaxed text-balance text-[1.1em] sm:text-[1.2em]">
+              <p className="text-muted-foreground leading-relaxed text-balance text-[1em] sm:text-[1.1em]">
                 {model.hint}
               </p>
             )}

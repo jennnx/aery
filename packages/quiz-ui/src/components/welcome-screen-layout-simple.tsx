@@ -53,7 +53,7 @@ export function WelcomeScreenLayoutSimple({
           <div className="w-full space-y-[var(--quiz-space-6)] sm:space-y-[var(--quiz-space-8)]">
             <motion.h1
               variants={itemVariants}
-              className="text-4xl font-bold tracking-tight sm:text-5xl xl:text-6xl text-foreground"
+              className="text-3xl font-bold tracking-tight sm:text-4xl xl:text-5xl text-foreground"
               style={{ lineHeight: 1.1 }}
             >
               {config.title}

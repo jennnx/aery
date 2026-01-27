@@ -12,7 +12,7 @@
 import { zid } from 'convex-helpers/server/zod';
 import { z } from 'zod';
 import { SPACE_MAX, SPACE_MIN } from './constants';
-import { DEFAULT_RESULTS_MODEL } from './defaults';
+import { DEFAULT_RESULTS_MODE, DEFAULT_RESULTS_MODEL } from './defaults';
 import { createDefaultWelcomeScreen, createUserTemplateSchema, hex } from './helpers';
 import { QuestionDraftSchema, QuestionReleaseSchema } from './questions';
 import { refineQuestions } from './validators/release/refine-questions';
@@ -33,6 +33,7 @@ const ResultsModelValues = [
   'GROK_4_1_FAST',
   'GPT_5_2',
   'GEMINI_3_PRO',
+  'GEMINI_3_FLASH',
   'CLAUDE_SONNET_4_5',
 ] as const;
 export const RESULTS_MODEL_VALUES = ResultsModelValues;
@@ -43,6 +44,22 @@ export const coerceResultsModel = (value?: unknown): ResultsModel => {
     return value as ResultsModel;
   }
   return DEFAULT_RESULTS_MODEL;
+};
+
+// ----------------------------------------------------------------------------
+// Results mode schema (simple vs full)
+// ----------------------------------------------------------------------------
+
+const ResultsModeValues = ['simple', 'full'] as const;
+export const RESULTS_MODE_VALUES = ResultsModeValues;
+export const ResultsModeSchema = z.enum(ResultsModeValues);
+export type ResultsMode = z.infer<typeof ResultsModeSchema>;
+
+export const coerceResultsMode = (value?: unknown): ResultsMode => {
+  if (typeof value === 'string' && RESULTS_MODE_VALUES.includes(value as ResultsMode)) {
+    return value as ResultsMode;
+  }
+  return DEFAULT_RESULTS_MODE;
 };
 
 // ----------------------------------------------------------------------------
@@ -78,6 +95,7 @@ const ResultsDocumentBaseSchema = z.object({
 // ----------------------------------------------------------------------------
 
 const ResultsBaseSchema = z.object({
+  mode: ResultsModeSchema.default(DEFAULT_RESULTS_MODE),
   model: ResultsModelSchema.default(DEFAULT_RESULTS_MODEL),
   summary: z.string().optional(),
   hashForSummary: z.string().optional(),
@@ -97,6 +115,7 @@ const ResultsBaseSchema = z.object({
 });
 
 export const ResultsDraftSchema = ResultsBaseSchema.omit({
+  mode: true,
   outputInstructions: true,
   customInstructions: true,
   links: true,
@@ -105,6 +124,7 @@ export const ResultsDraftSchema = ResultsBaseSchema.omit({
 })
   .partial()
   .extend({
+    mode: ResultsModeSchema.default(DEFAULT_RESULTS_MODE),
     model: ResultsModelSchema.default(DEFAULT_RESULTS_MODEL),
     outputInstructions: z.string().default(''),
     customInstructions: z.string().default(''),
@@ -661,6 +681,7 @@ export {
   DEFAULT_ASSISTANT_LOGO,
   DEFAULT_LEAD_SCORING,
   DEFAULT_QUIZ_THEME,
+  DEFAULT_RESULTS_MODE,
   DEFAULT_RESULTS_MODEL,
   DEFAULT_SOCIAL_PREVIEW_IMAGE_PATH,
 } from './defaults';

@@ -5,6 +5,7 @@
 import type { QuizTheme } from '.';
 
 export const DEFAULT_RESULTS_MODEL = 'GEMINI_3_PRO';
+export const DEFAULT_RESULTS_MODE = 'full' as const;
 
 export const DEFAULT_OUTPUT_INSTRUCTIONS =
   'Generate a concise, value-first markdown report that explains where the quiz taker stands, highlights 2–4 key insights, and gives specific next steps that match the quiz’s promise.';

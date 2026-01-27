@@ -3,13 +3,21 @@
  */
 
 import { z } from 'zod';
-import type { QuizDraftPayload, ResultsDocument, ResultsImage, ResultsLink, ResultsModel } from '.';
+import type {
+  QuizDraftPayload,
+  ResultsDocument,
+  ResultsImage,
+  ResultsLink,
+  ResultsMode,
+  ResultsModel,
+} from '.';
 import { HEX_COLOR_REGEX } from './constants';
 import {
   DEFAULT_BUSINESS_LOGO,
   DEFAULT_LEAD_SCORING,
   DEFAULT_OUTPUT_INSTRUCTIONS,
   DEFAULT_QUIZ_THEME,
+  DEFAULT_RESULTS_MODE,
   DEFAULT_RESULTS_MODEL,
 } from './defaults';
 
@@ -26,6 +34,7 @@ export const createUserTemplateSchema = (allowed: ReadonlyArray<string>) =>
     }, 'Unsupported placeholder detected in userTemplate');
 
 export const createDefaultResultsDraft = (): {
+  mode: ResultsMode;
   model: ResultsModel;
   summary?: string;
   hashForSummary?: string;
@@ -35,6 +44,7 @@ export const createDefaultResultsDraft = (): {
   images: ResultsImage[];
   documents: ResultsDocument[];
 } => ({
+  mode: DEFAULT_RESULTS_MODE,
   model: DEFAULT_RESULTS_MODEL,
   outputInstructions: DEFAULT_OUTPUT_INSTRUCTIONS,
   customInstructions: '',

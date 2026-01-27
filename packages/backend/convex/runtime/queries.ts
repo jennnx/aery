@@ -1,7 +1,9 @@
 import {
+  coerceResultsMode,
   coerceResultsModel,
   QuizReleasePayloadSchema,
   type ResultsLink,
+  type ResultsMode,
   type ResultsModel,
   validateDraftAsRelease,
   validateReleasePayload,
@@ -31,6 +33,7 @@ export type ResultsImageWithStorageId = {
  * Single source of truth for the runtime context shape.
  */
 export type ResultsRuntimeContext = {
+  resultsMode: ResultsMode;
   resultsModel: ResultsModel;
   outputInstructions: string;
   customInstructions: string;
@@ -161,6 +164,7 @@ export const getResultsRuntimeContext = zQuery({
     }));
 
     return {
+      resultsMode: coerceResultsMode(payload.results.mode),
       resultsModel: coerceResultsModel(payload.results.model),
       outputInstructions: payload.results.outputInstructions,
       customInstructions: payload.results.customInstructions,
@@ -213,6 +217,7 @@ export const getResultsPreviewContext = zQuery({
     }));
 
     return {
+      resultsMode: coerceResultsMode(payload.results.mode),
       resultsModel: coerceResultsModel(payload.results.model),
       outputInstructions: payload.results.outputInstructions,
       customInstructions: payload.results.customInstructions,

@@ -18,8 +18,8 @@ type Props = Omit<ComponentPropsWithoutRef<'div'>, 'onClick'> & {
 };
 
 const optionBaseClass = cn(
-  'group relative flex w-full items-center gap-3 rounded-xl border border-border/60 px-3 py-3 text-left text-base transition-all duration-200',
-  'sm:gap-4 sm:px-4 sm:py-4 sm:text-lg',
+  'group relative flex w-full items-center gap-3 rounded-xl border border-border/60 px-3 py-2.5 text-left text-sm transition-all duration-200',
+  'sm:gap-4 sm:px-4 sm:py-3 sm:text-base',
   // Minimal surface and hover using theme variables
   'bg-background shadow-sm hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
@@ -68,7 +68,7 @@ export const MultipleChoiceOptions = forwardRef<HTMLDivElement, Props>(
               )}
               onClick={handleClick(option)}
             >
-              <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md border border-border bg-muted/30 text-[10px] font-semibold text-muted-foreground transition-colors duration-200 group-hover:border-primary/50 group-hover:text-foreground group-data-[selected=true]:border-primary group-data-[selected=true]:bg-primary group-data-[selected=true]:text-primary-foreground sm:h-7 sm:w-7 sm:text-xs">
+              <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border border-border bg-muted/30 text-[10px] font-semibold text-muted-foreground transition-colors duration-200 group-hover:border-primary/50 group-hover:text-foreground group-data-[selected=true]:border-primary group-data-[selected=true]:bg-primary group-data-[selected=true]:text-primary-foreground sm:h-6 sm:w-6 sm:text-[10px]">
                 {displayLetter}
               </span>
               <span className="flex-1 font-medium text-foreground/80 group-hover:text-foreground group-data-[selected=true]:text-foreground">

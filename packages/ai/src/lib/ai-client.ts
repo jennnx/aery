@@ -8,6 +8,7 @@ type SupportedModel =
   | 'GPT_5_2'
   | 'GPT_OSS_120B'
   | 'GEMINI_3_PRO'
+  | 'GEMINI_3_FLASH'
   | 'CLAUDE_SONNET_4_5';
 const DEFAULT_MODEL: SupportedModel = 'GROK_4_1_FAST';
 
@@ -19,6 +20,7 @@ export class AIClient {
     GPT_OSS_120B: 'openai/gpt-oss-120b',
     GEMINI_2_5_FLASH: 'google/gemini-2.5-flash',
     GEMINI_3_PRO: 'google/gemini-3-pro-preview',
+    GEMINI_3_FLASH: 'google/gemini-3-flash-preview',
     CLAUDE_SONNET_4_5: 'anthropic/claude-sonnet-4.5',
   } as const;
 

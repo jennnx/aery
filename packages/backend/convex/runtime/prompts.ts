@@ -6,6 +6,7 @@ import {
   renderQuestionForRAG,
 } from '@aery/types';
 import { composeBlockHelperText } from '@aery/ui/components/blocks/compose-helper-text';
+import { registry } from '@aery/ui/components/blocks/registry';
 import type { ResultsRuntimeContext } from './queries';
 
 type AnswerValue = Answer | null;
@@ -200,6 +201,66 @@ ${blocksGuide}`;
 
 export function getStaticRuntimePolicy(): string {
   return STATIC_RUNTIME_POLICY;
+}
+
+// --- Simple mode prompt (Fast mode - CTA and Resource blocks only) ---
+
+// Get all block names except 'cta' and 'resources' (note: resources, not resource)
+const SIMPLE_MODE_DISALLOWED_BLOCKS = (
+  Object.keys(registry) as Array<keyof typeof registry>
+).filter(name => name !== 'cta' && name !== 'resources');
+
+const STATIC_SIMPLE_RUNTIME_POLICY = (() => {
+  const blocksGuide = composeBlockHelperText(SIMPLE_MODE_DISALLOWED_BLOCKS);
+  return `<role>
+You are generating quick, personalized quiz results.
+</role>
+
+<length>
+Be extremely concise. Target ~150-200 words maximum.
+Focus on actionable next steps, not lengthy analysis.
+{EXCEPTION: If the user requests longer content via custom instructions, respect their request.}
+</length>
+
+<best_practices>
+- Lead with one key insight from their answers
+- Provide 1-2 specific next steps
+- Use CTA buttons for primary actions
+- Use Resource links for additional reading
+- Keep the tone helpful and non-salesy while acknowledging the business naturally.
+- Stay honest and grounded; avoid hype or fabricated details.
+</best_practices>
+
+<output_contract>
+You are outputting MDX (Markdown + JSX). This means:
+- Use standard Markdown for headings, paragraphs, lists, bold, etc.
+- Insert the available React components using JSX syntax: <Cta text="..." href="..." />
+- Do NOT wrap output in JSON or code fences.
+- Careful with angle brackets in prose (use words like "less than" or ≤ symbol).
+- Use curly quotes for quoted text to avoid breaking MDX parser.
+</output_contract>
+
+${blocksGuide}`;
+})();
+
+export function getStaticSimpleRuntimePolicy(): string {
+  return STATIC_SIMPLE_RUNTIME_POLICY;
+}
+
+export function buildSimpleResultsRuntimeSystemPrompt(params: {
+  title: string;
+  purpose: string;
+  businessSummary: string;
+  customInstructions: string;
+  links: ResultsRuntimeContext['links'];
+}): string {
+  // CRITICAL: Custom instructions get highest priority, same as full mode
+  const customSection = getCustomInstructionsSection(params.customInstructions);
+  const linksSection = getLinksSection(params.links);
+
+  return `${customSection ? `${customSection}\n\n` : ''}<business_context>${params.businessSummary}</business_context>
+<quiz_context>Quiz: ${params.title} | Purpose: ${params.purpose}</quiz_context>
+${linksSection}`;
 }
 
 export function buildResultsRuntimeSystemPrompt(params: {
