@@ -19,6 +19,7 @@ export const generateQuiz = zAction({
     prompt: z.string(),
     title: z.string(),
     purpose: z.string(),
+    userRequests: z.string().optional(),
   },
   returns: z.null(),
   handler: async (ctx, args) => {
@@ -40,11 +41,13 @@ export const generateQuiz = zAction({
         title: args.title,
         purpose: args.purpose,
         businessSummary: profile.summary,
+        userRequests: args.userRequests,
       }),
       generateOutputInstructions({
         title: args.title,
         purpose: args.purpose,
         businessResearch: profile.research,
+        userRequests: args.userRequests,
       }),
       generateLinksArray(rawProfile.name, rawProfile.websiteUrl),
     ]);

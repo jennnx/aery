@@ -111,7 +111,12 @@ export function buildWelcomeScreenPrompt(params: {
   title: string;
   purpose: string;
   businessSummary: string;
+  userRequests?: string;
 }): string {
+  const userRequestsSection = params.userRequests?.trim()
+    ? `\n\nUser's Special Requests:\n${params.userRequests}`
+    : '';
+
   return `${aeryPrompt(false)}
 
 <role>
@@ -126,7 +131,7 @@ ${params.businessSummary}
 
 Quiz:
 - Title: ${params.title}
-- Purpose: ${params.purpose}
+- Purpose: ${params.purpose}${userRequestsSection}
 </context>
 
 <output_contract>
@@ -139,6 +144,7 @@ Return ONLY a JSON object (no markdown, no comments) with the shape:
 - The imageSearchTerm must be a short description of the image we should display front-and-center along with the title, subtitle, and CTA. Use a natural language search term that is relevant to the quiz's purpose and audience.
 - "layout" determines the layout style. Use "split-image" if an image would strongly enhance the welcome screen, otherwise use "simple".
 - Do NOT mention images within the welcome copy itself.
+- If the user provided special requests, ensure they are reflected in the welcome copy (tone, style, wording, etc.).
 </output_contract>
 
 <limitations>
@@ -154,7 +160,12 @@ export function buildOutputInstructionsPrompt(params: {
   title: string;
   purpose: string;
   businessResearch: string;
+  userRequests?: string;
 }): string {
+  const userRequestsSection = params.userRequests?.trim()
+    ? `\n- User's special requests for results:\n${params.userRequests}`
+    : '';
+
   return `${aeryPrompt(false)}
 
 <role>
@@ -167,7 +178,7 @@ You never see individual answers; you only know the quiz and the business.
 - Quiz title: ${params.title}
 - Quiz purpose: ${params.purpose}
 - Business research (for you only):
-${params.businessResearch}
+${params.businessResearch}${userRequestsSection}
 </context_available>
 
 <assignment>
@@ -182,6 +193,7 @@ Requirements:
 - Avoid salesy language; focus on genuine value and clarity.
 - Do NOT repeat the quiz questions; describe the desired result instead.
 - 3–10 sentences total is ideal; you may use short bullet lists if helpful.
+- If the user provided special requests for the results, incorporate them into your instructions.
 </assignment>
 
 <output_contract>

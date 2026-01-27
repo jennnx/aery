@@ -226,6 +226,10 @@ export const beginQuizCreation = zMutation({
       purpose,
     });
 
+    // Extract userRequests from input
+    const userRequests =
+      input.kind === 'noIdea' ? input.idea.userRequests : input.details.userRequests;
+
     // Schedule parallel generator with the unified prompt
     const scheduledId = (await ctx.scheduler.runAfter(0, api.quizzes.actions.generateQuiz, {
       userId: user.workosUserId,
@@ -234,6 +238,7 @@ export const beginQuizCreation = zMutation({
       prompt,
       title,
       purpose,
+      userRequests: userRequests || '',
     })) as Id<'_scheduled_functions'>;
 
     // Store creation job id on the quiz for status checks

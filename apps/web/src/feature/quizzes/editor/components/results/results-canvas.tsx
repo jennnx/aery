@@ -5,8 +5,8 @@ import { CanvasLayout } from '../layout/canvas-layout';
 import { SectionHeader } from '../ui/section-header';
 import { KnowledgeBaseSection } from './knowledge-base-section';
 import { PromptsSection } from './prompts-section';
-import { ResultsModelSection } from './results-model-section';
 import { ResultsModeSection } from './results-mode-section';
+import { ResultsModelSection } from './results-model-section';
 import { SimpleConfigSection } from './simple-config-section';
 
 export default function ResultsCanvas() {

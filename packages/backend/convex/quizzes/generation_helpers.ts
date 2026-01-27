@@ -166,7 +166,7 @@ const llmWelcomeSchema = z.object({
 /**
  * Generates a welcome screen using LLM based on quiz metadata.
  *
- * @param params - Quiz title, purpose, and business summary
+ * @param params - Quiz title, purpose, business summary, and optional user requests
  * @returns Welcome screen config and image search term
  * @throws Error if LLM generation fails or validation fails
  */
@@ -174,6 +174,7 @@ export async function generateWelcomeScreen(params: {
   title: string;
   purpose: string;
   businessSummary: string;
+  userRequests?: string;
 }): Promise<WelcomeGenerationResult> {
   const prompt = buildWelcomeScreenPrompt(params);
 
@@ -214,7 +215,7 @@ export async function generateWelcomeScreen(params: {
  * These instructions describe what kind of results report the runtime LLM
  * should generate for quiz takers (structure, focus, tone).
  *
- * @param params - Quiz title, purpose, and business research
+ * @param params - Quiz title, purpose, business research, and optional user requests
  * @returns Generated outputInstructions string
  * @throws Error if LLM generation fails
  */
@@ -222,6 +223,7 @@ export async function generateOutputInstructions(params: {
   title: string;
   purpose: string;
   businessResearch: string;
+  userRequests?: string;
 }): Promise<string> {
   const prompt = buildOutputInstructionsPrompt(params);
 
