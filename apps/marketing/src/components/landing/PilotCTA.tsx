@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '../ui/button';
 
-const FIT_CHECK_QUIZ_URL = 'https://quiz.tryaery.com/q/pilot-fit-check';
+const FIT_CHECK_QUIZ_URL = 'https://quiz.tryaery.com/q/aery-pilot-program-qualification-quiz';
 
 export function PilotCTA() {
   return (

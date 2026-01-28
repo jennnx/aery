@@ -3,7 +3,7 @@ import { ArrowRight, Shield } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
-const FIT_CHECK_QUIZ_URL = 'https://quiz.tryaery.com/q/pilot-fit-check';
+const FIT_CHECK_QUIZ_URL = 'https://quiz.tryaery.com/q/aery-pilot-program-qualification-quiz';
 
 export function PilotHero() {
   return (
