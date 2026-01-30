@@ -4,6 +4,11 @@ import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import { Card } from '@aery/ui/components/card';
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@aery/ui/components/collapsible';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -20,6 +25,7 @@ import { processImageForUpload } from '@aery/ui/lib/image-processing';
 import { useMutation, useQuery } from 'convex/react';
 import {
   Check,
+  ChevronRight,
   Code,
   Copy,
   Eye,
@@ -639,188 +645,73 @@ export default function ShareCanvas() {
 
         {/* ── Exit Intent Configuration Dialog ───────────────────── */}
         <Dialog open={exitIntentConfigOpen} onOpenChange={setExitIntentConfigOpen}>
-          <DialogContent className="sm:max-w-3xl">
+          <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Exit Intent Settings</DialogTitle>
+              <DialogTitle>Exit Intent Popup</DialogTitle>
               <DialogDescription>
-                Configure when and how the quiz modal appears, then copy the code below.
+                Add a popup that appears when visitors try to leave your page
               </DialogDescription>
             </DialogHeader>
 
-            <div className="grid grid-cols-[1fr,auto] gap-8">
-              {/* ── Left column: form fields ── */}
-              <div className="space-y-5">
-                {/* Trigger Settings */}
-                <div className="space-y-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Trigger Settings
-                  </p>
-
-                  {/* Modal width */}
-                  <div className="space-y-2">
-                    <Label>Modal Width</Label>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        type="number"
-                        min={200}
-                        value={exitIntentConfig.width}
-                        onChange={e =>
-                          setExitIntentConfig(prev => ({ ...prev, width: e.target.value }))
-                        }
-                        className="w-28"
-                      />
-                      <select
-                        value={exitIntentConfig.widthUnit}
-                        onChange={e =>
-                          setExitIntentConfig(prev => ({
-                            ...prev,
-                            widthUnit: e.target.value as 'px' | 'vw',
-                          }))
-                        }
-                        className="border-input h-10 rounded-md border bg-transparent px-3 py-2 text-sm"
-                      >
-                        <option value="px">pixels</option>
-                        <option value="vw">% of screen</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Timing */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Delay before showing (seconds)</Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        value={exitIntentConfig.delay}
-                        onChange={e =>
-                          setExitIntentConfig(prev => ({ ...prev, delay: e.target.value }))
-                        }
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Cooldown period (days)</Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        value={exitIntentConfig.cooldown}
-                        onChange={e =>
-                          setExitIntentConfig(prev => ({ ...prev, cooldown: e.target.value }))
-                        }
-                      />
-                    </div>
-                  </div>
-
-                  {/* Show on mobile */}
-                  <div className="flex items-center justify-between">
-                    <Label>Show on mobile</Label>
-                    <Switch
-                      checked={exitIntentConfig.showOnMobile}
-                      onCheckedChange={v =>
-                        setExitIntentConfig(prev => ({ ...prev, showOnMobile: v }))
-                      }
-                    />
-                  </div>
+            <div className="space-y-6">
+              {/* ── Section 1: Embed Code (hero) ── */}
+              <div className="space-y-3">
+                <p className="text-sm font-medium text-foreground">Add to Your Website</p>
+                <p className="text-sm text-muted-foreground">Paste this code into your website:</p>
+                <div className="relative">
+                  <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-foreground p-4 pr-16 text-sm text-background">
+                    <code>{exitIntentEmbedCode}</code>
+                  </pre>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleCopyExitIntentCode}
+                    className="absolute top-2 right-2"
+                  >
+                    {exitIntentCopied ? (
+                      <>
+                        <Check className="mr-1 h-4 w-4" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="mr-1 h-4 w-4" />
+                        Copy Code
+                      </>
+                    )}
+                  </Button>
                 </div>
-
-                <hr className="border-border" />
-
-                {/* Teaser Content */}
-                <div className="space-y-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Teaser Content
-                  </p>
-
-                  {/* Layout picker */}
-                  <div className="space-y-2">
-                    <Label>Layout</Label>
-                    <div className="flex gap-3">
-                      {/* Text-only thumbnail */}
-                      <button
-                        type="button"
-                        onClick={() => setExitIntentTeaser({ layout: 'text-only' })}
-                        className={`flex h-16 w-24 flex-col items-center justify-center gap-1 rounded-lg border-2 p-2 transition-colors ${
-                          teaserConfig.layout === 'text-only'
-                            ? 'border-indigo-500 bg-indigo-50'
-                            : 'border-border bg-white hover:border-slate-300'
-                        }`}
-                      >
-                        <div className="h-1.5 w-12 rounded-full bg-slate-400" />
-                        <div className="h-1 w-14 rounded-full bg-slate-300" />
-                        <div className="mt-0.5 h-2 w-10 rounded bg-slate-400" />
-                      </button>
-
-                      {/* Split thumbnail */}
-                      <button
-                        type="button"
-                        onClick={() => setExitIntentTeaser({ layout: 'split' })}
-                        className={`flex h-16 w-24 items-center gap-1.5 rounded-lg border-2 p-2 transition-colors ${
-                          teaserConfig.layout === 'split'
-                            ? 'border-indigo-500 bg-indigo-50'
-                            : 'border-border bg-white hover:border-slate-300'
-                        }`}
-                      >
-                        <div className="h-10 w-8 rounded bg-slate-300" />
-                        <div className="flex flex-1 flex-col gap-0.5">
-                          <div className="h-1.5 w-full rounded-full bg-slate-400" />
-                          <div className="h-1 w-full rounded-full bg-slate-300" />
-                          <div className="mt-0.5 h-2 w-6 rounded bg-slate-400" />
-                        </div>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Heading */}
-                  <div className="space-y-2">
-                    <Label>Heading</Label>
-                    <Input
-                      value={teaserConfig.heading}
-                      onChange={e => setExitIntentTeaser({ heading: e.target.value })}
-                    />
-                  </div>
-
-                  {/* Body */}
-                  <div className="space-y-2">
-                    <Label>Body</Label>
-                    <Textarea
-                      value={teaserConfig.body}
-                      onChange={e => setExitIntentTeaser({ body: e.target.value })}
-                      rows={3}
-                    />
-                  </div>
-
-                  {/* CTA text */}
-                  <div className="space-y-2">
-                    <Label>CTA Text</Label>
-                    <Input
-                      value={teaserConfig.ctaText}
-                      onChange={e => setExitIntentTeaser({ ctaText: e.target.value })}
-                    />
-                  </div>
-
-                  {/* Image upload zone (split layout only) */}
-                  {teaserConfig.layout === 'split' && (
-                    <div className="space-y-2">
-                      <Label>Image</Label>
-                      <ImageUploader
-                        onSelect={handleTeaserImageUpload}
-                        remoteUrl={teaserImageUrl ?? undefined}
-                        previewUrl={teaserImagePreviewUrl ?? undefined}
-                        uploading={isUploadingTeaserImage}
-                        accept={{ 'image/*': ['.png', '.jpg', '.jpeg', '.webp'] }}
-                        maxSizeBytes={5 * 1024 * 1024}
-                        onRemove={handleRemoveTeaserImage}
-                      />
-                    </div>
-                  )}
-                </div>
+                <ol className="list-inside list-decimal space-y-1 text-sm text-muted-foreground">
+                  <li>Paste into your website</li>
+                  <li>Appears when visitors move to leave</li>
+                  <li>
+                    Each visitor sees it once every {exitIntentConfig.cooldown} day
+                    {Number(exitIntentConfig.cooldown) === 1 ? '' : 's'}
+                  </li>
+                </ol>
               </div>
 
-              {/* ── Right column: live preview ── */}
-              <div className="sticky top-0 self-start">
-                <p className="mb-2 text-xs font-medium text-muted-foreground">Preview</p>
-                <div className="w-[280px] rounded-xl border border-border bg-white p-6 shadow-sm">
+              <hr className="border-border" />
+
+              {/* ── Section 2: Teaser Preview ── */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-medium text-foreground">Teaser Preview</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setExitIntentConfigOpen(false);
+                      setShowTestPreview(true);
+                    }}
+                  >
+                    <Eye className="mr-1.5 h-4 w-4" />
+                    Test Preview
+                  </Button>
+                </div>
+
+                {/* Live preview card */}
+                <div className="mx-auto w-full max-w-[320px] rounded-xl border border-border bg-white p-6 shadow-sm">
                   {teaserConfig.layout === 'split' ? (
                     <div className="flex gap-4">
                       <div className="flex h-28 w-[40%] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-200">
@@ -866,59 +757,190 @@ export default function ShareCanvas() {
                     </div>
                   )}
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-3 w-full"
-                  onClick={() => {
-                    setExitIntentConfigOpen(false);
-                    setShowTestPreview(true);
-                  }}
-                >
-                  <Eye className="mr-1.5 h-4 w-4" />
-                  Test Preview
-                </Button>
-              </div>
-            </div>
 
-            {/* ── Below both columns: embed code + instructions ── */}
-            <div className="space-y-5 pt-2">
-              {/* Code preview */}
-              <div className="relative">
-                <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-foreground p-4 pr-16 text-sm text-background">
-                  <code>{exitIntentEmbedCode}</code>
-                </pre>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleCopyExitIntentCode}
-                  className="absolute top-2 right-2"
-                >
-                  {exitIntentCopied ? (
-                    <>
-                      <Check className="mr-1 h-4 w-4" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="mr-1 h-4 w-4" />
-                      Copy
-                    </>
-                  )}
-                </Button>
+                {/* Collapsible: Customize Message */}
+                <Collapsible>
+                  <CollapsibleTrigger className="group flex w-full items-center gap-1.5 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground">
+                    <ChevronRight className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-90" />
+                    Customize Message
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <div className="space-y-4 pt-3">
+                      {/* Layout picker */}
+                      <div className="space-y-2">
+                        <Label>Layout</Label>
+                        <div className="flex gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setExitIntentTeaser({ layout: 'text-only' })}
+                            className={`flex h-16 w-24 flex-col items-center justify-center gap-1 rounded-lg border-2 p-2 transition-colors ${
+                              teaserConfig.layout === 'text-only'
+                                ? 'border-indigo-500 bg-indigo-50'
+                                : 'border-border bg-white hover:border-slate-300'
+                            }`}
+                          >
+                            <div className="h-1.5 w-12 rounded-full bg-slate-400" />
+                            <div className="h-1 w-14 rounded-full bg-slate-300" />
+                            <div className="mt-0.5 h-2 w-10 rounded bg-slate-400" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setExitIntentTeaser({ layout: 'split' })}
+                            className={`flex h-16 w-24 items-center gap-1.5 rounded-lg border-2 p-2 transition-colors ${
+                              teaserConfig.layout === 'split'
+                                ? 'border-indigo-500 bg-indigo-50'
+                                : 'border-border bg-white hover:border-slate-300'
+                            }`}
+                          >
+                            <div className="h-10 w-8 rounded bg-slate-300" />
+                            <div className="flex flex-1 flex-col gap-0.5">
+                              <div className="h-1.5 w-full rounded-full bg-slate-400" />
+                              <div className="h-1 w-full rounded-full bg-slate-300" />
+                              <div className="mt-0.5 h-2 w-6 rounded bg-slate-400" />
+                            </div>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Heading */}
+                      <div className="space-y-2">
+                        <Label>Heading</Label>
+                        <Input
+                          value={teaserConfig.heading}
+                          onChange={e => setExitIntentTeaser({ heading: e.target.value })}
+                        />
+                      </div>
+
+                      {/* Body */}
+                      <div className="space-y-2">
+                        <Label>Body</Label>
+                        <Textarea
+                          value={teaserConfig.body}
+                          onChange={e => setExitIntentTeaser({ body: e.target.value })}
+                          rows={3}
+                        />
+                      </div>
+
+                      {/* CTA text */}
+                      <div className="space-y-2">
+                        <Label>CTA Text</Label>
+                        <Input
+                          value={teaserConfig.ctaText}
+                          onChange={e => setExitIntentTeaser({ ctaText: e.target.value })}
+                        />
+                      </div>
+
+                      {/* Image upload (split layout only) */}
+                      {teaserConfig.layout === 'split' && (
+                        <div className="space-y-2">
+                          <Label>Image</Label>
+                          <ImageUploader
+                            onSelect={handleTeaserImageUpload}
+                            remoteUrl={teaserImageUrl ?? undefined}
+                            previewUrl={teaserImagePreviewUrl ?? undefined}
+                            uploading={isUploadingTeaserImage}
+                            accept={{ 'image/*': ['.png', '.jpg', '.jpeg', '.webp'] }}
+                            maxSizeBytes={5 * 1024 * 1024}
+                            onRemove={handleRemoveTeaserImage}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
               </div>
 
-              <div className="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
-                <p className="font-medium text-foreground">How to use</p>
-                <ol className="mt-1 list-inside list-decimal space-y-1">
-                  <li>Paste this code into your website</li>
-                  <li>The quiz will appear when visitors move to leave the page</li>
-                  <li>
-                    Each visitor will only see it once every {exitIntentConfig.cooldown} day
-                    {Number(exitIntentConfig.cooldown) === 1 ? '' : 's'}
-                  </li>
-                </ol>
-              </div>
+              <hr className="border-border" />
+
+              {/* ── Section 3: Advanced Settings (collapsed) ── */}
+              <Collapsible>
+                <CollapsibleTrigger className="group flex w-full items-center gap-1.5 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground">
+                  <ChevronRight className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-90" />
+                  <span>Advanced Settings</span>
+                  {exitIntentConfig.width === DEFAULT_EXIT_INTENT_CONFIG.width &&
+                    exitIntentConfig.widthUnit === DEFAULT_EXIT_INTENT_CONFIG.widthUnit &&
+                    exitIntentConfig.delay === DEFAULT_EXIT_INTENT_CONFIG.delay &&
+                    exitIntentConfig.cooldown === DEFAULT_EXIT_INTENT_CONFIG.cooldown &&
+                    exitIntentConfig.showOnMobile === DEFAULT_EXIT_INTENT_CONFIG.showOnMobile && (
+                      <span className="ml-1 text-xs font-normal text-muted-foreground/60">
+                        — using defaults
+                      </span>
+                    )}
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <div className="space-y-4 pt-3">
+                    {/* Modal width */}
+                    <div className="space-y-2">
+                      <Label>Modal Width</Label>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          min={200}
+                          value={exitIntentConfig.width}
+                          onChange={e =>
+                            setExitIntentConfig(prev => ({ ...prev, width: e.target.value }))
+                          }
+                          className="w-28"
+                        />
+                        <select
+                          value={exitIntentConfig.widthUnit}
+                          onChange={e =>
+                            setExitIntentConfig(prev => ({
+                              ...prev,
+                              widthUnit: e.target.value as 'px' | 'vw',
+                            }))
+                          }
+                          className="border-input h-10 rounded-md border bg-transparent px-3 py-2 text-sm"
+                        >
+                          <option value="px">pixels</option>
+                          <option value="vw">% of screen</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Timing */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Delay before showing (seconds)</Label>
+                        <Input
+                          type="number"
+                          min={0}
+                          value={exitIntentConfig.delay}
+                          onChange={e =>
+                            setExitIntentConfig(prev => ({ ...prev, delay: e.target.value }))
+                          }
+                        />
+                        <p className="text-xs text-muted-foreground">Recommended: 10 seconds</p>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label>Cooldown period (days)</Label>
+                        <Input
+                          type="number"
+                          min={0}
+                          value={exitIntentConfig.cooldown}
+                          onChange={e =>
+                            setExitIntentConfig(prev => ({ ...prev, cooldown: e.target.value }))
+                          }
+                        />
+                        <p className="text-xs text-muted-foreground">Prevents popup fatigue</p>
+                      </div>
+                    </div>
+
+                    {/* Show on mobile */}
+                    <div className="flex items-center justify-between">
+                      <Label>Show on mobile</Label>
+                      <Switch
+                        checked={exitIntentConfig.showOnMobile}
+                        onCheckedChange={v =>
+                          setExitIntentConfig(prev => ({ ...prev, showOnMobile: v }))
+                        }
+                      />
+                    </div>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
             </div>
           </DialogContent>
         </Dialog>
