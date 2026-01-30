@@ -13,13 +13,22 @@ import { Input } from '@aery/ui/components/input';
 import { toast } from '@aery/ui/components/sonner';
 import { Switch } from '@aery/ui/components/switch';
 import { useQuery } from 'convex/react';
-import { Check, Code, Copy, Globe, MousePointerClick, PanelRight, Share2 } from 'lucide-react';
+import {
+  Check,
+  Code,
+  Copy,
+  Globe,
+  LogOut,
+  MousePointerClick,
+  PanelRight,
+  Share2,
+} from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
 import { CanvasLayout } from '../layout/canvas-layout';
 import { SectionHeader } from '../ui/section-header';
 
-type DeploymentVariant = 'hosted' | 'inline' | 'button' | 'sidebar';
+type DeploymentVariant = 'hosted' | 'inline' | 'exit-intent' | 'button' | 'sidebar';
 
 const VARIANTS: Array<{
   id: DeploymentVariant;
@@ -39,6 +48,12 @@ const VARIANTS: Array<{
     icon: Code,
     title: 'Inline Embed',
     description: 'Embed in your website',
+  },
+  {
+    id: 'exit-intent',
+    icon: LogOut,
+    title: 'Exit Intent',
+    description: 'Show quiz when visitors are about to leave',
   },
   {
     id: 'button',
@@ -65,6 +80,7 @@ export default function ShareCanvas() {
   const [enabled, setEnabled] = useState<Record<DeploymentVariant, boolean>>({
     hosted: true,
     inline: true,
+    'exit-intent': true,
     button: false,
     sidebar: false,
   });
@@ -92,6 +108,31 @@ export default function ShareCanvas() {
     return `<div class="aery-embed" data-aery-slug="${slug}" style="height: 600px"></div>
 <script async src="${embedScriptUrl}"></script>`;
   }, [quizMeta?.slug, embedScriptUrl]);
+
+  const exitIntentEmbedCode = useMemo(() => {
+    const slug = quizMeta?.slug ?? '';
+    return `<div class="aery-embed" data-aery-slug="${slug}" data-aery-mode="exit-intent"></div>
+<script async src="${embedScriptUrl}"></script>`;
+  }, [quizMeta?.slug, embedScriptUrl]);
+
+  const [exitIntentDialogOpen, setExitIntentDialogOpen] = useState(false);
+  const [exitIntentCopied, setExitIntentCopied] = useState(false);
+
+  const handleCopyExitIntentCode = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(exitIntentEmbedCode);
+      setExitIntentCopied(true);
+      toast.success('Embed code copied');
+      setTimeout(() => setExitIntentCopied(false), 2000);
+    } catch {
+      toast.error('Failed to copy');
+    }
+  }, [exitIntentEmbedCode]);
+
+  const exitIntentCodePreview = useMemo(() => {
+    const slug = quizMeta?.slug ?? '';
+    return `<div class="aery-embed" data-aery-slug="${slug}" data-aery-mode="exit-intent" ...`;
+  }, [quizMeta?.slug]);
 
   const embedCodePreview = useMemo(() => {
     const slug = quizMeta?.slug ?? '';
@@ -193,6 +234,27 @@ export default function ShareCanvas() {
                   </div>
                 )}
 
+                {/* Exit Intent Embed Code */}
+                {variant.id === 'exit-intent' && isEnabled && quizMeta?.slug && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setExitIntentDialogOpen(true)}
+                      className="flex-1 cursor-pointer truncate rounded-md border border-border bg-muted px-3 py-2 text-left font-mono text-xs text-muted-foreground hover:border-primary/30 hover:bg-accent"
+                    >
+                      {exitIntentCodePreview}
+                    </button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleCopyExitIntentCode}
+                      aria-label="Copy embed code"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+
                 {/* Inline Embed Code */}
                 {variant.id === 'inline' && isEnabled && quizMeta?.slug && (
                   <div className="flex items-center gap-2">
@@ -263,6 +325,53 @@ export default function ShareCanvas() {
                   (e.g., 600px, 100vh)
                 </li>
                 <li>The quiz will load automatically when the page loads</li>
+              </ol>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+      {/* Exit Intent Embed Code Dialog */}
+      <Dialog open={exitIntentDialogOpen} onOpenChange={setExitIntentDialogOpen}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Exit Intent Embed Code</DialogTitle>
+            <DialogDescription>
+              Copy and paste this code into your website. The quiz will appear when visitors are
+              about to leave.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="relative">
+              <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-foreground p-4 pr-16 text-sm text-background">
+                <code>{exitIntentEmbedCode}</code>
+              </pre>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleCopyExitIntentCode}
+                className="absolute top-2 right-2"
+              >
+                {exitIntentCopied ? (
+                  <>
+                    <Check className="mr-1 h-4 w-4" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="mr-1 h-4 w-4" />
+                    Copy
+                  </>
+                )}
+              </Button>
+            </div>
+
+            <div className="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
+              <p className="font-medium text-foreground">How to use</p>
+              <ol className="mt-1 list-inside list-decimal space-y-1">
+                <li>Paste both the div and script tags into your HTML</li>
+                <li>The modal will appear when visitors move to leave the page</li>
+                <li>A 5-day cooldown prevents repeat triggers per visitor</li>
               </ol>
             </div>
           </div>

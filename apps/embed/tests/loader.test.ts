@@ -5,10 +5,11 @@ type ReadyState = 'loading' | 'interactive' | 'complete';
 declare global {
   interface Window {
     AeryEmbed?: {
-      mount?: (options: { el: HTMLElement; slug: string; mode?: 'fill' }) => void;
+      mount?: (options: { el: HTMLElement; slug: string; mode?: 'fill' | 'exit-intent' }) => void;
       setDomainAllowlistChecker?: (
         checker: ((host: string, slug: string) => boolean) | null
       ) => void;
+      triggerExitIntent?: () => void;
     } & Record<string, unknown>;
   }
 }
@@ -112,6 +113,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
+  document.body.style.cssText = '';
   setLocation('https://example.com/');
   Reflect.deleteProperty(document, 'readyState');
   Reflect.deleteProperty(window, 'AeryEmbed');
@@ -493,6 +495,196 @@ describe('Aery Embed Loader', () => {
       const iframe = container.querySelector('iframe');
       expect(iframe).not.toBeNull();
       expect(iframe?.getAttribute('loading')).toBeNull();
+    });
+  });
+
+  describe('Exit Intent', () => {
+    it('does not create an iframe in the container for exit-intent mode', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'ei-test', mode: 'exit-intent' });
+
+      expect(container.querySelector('iframe')).toBeNull();
+    });
+
+    it('suppresses trigger when localStorage cooldown is active', async () => {
+      localStorage.setItem('aery_ei_cooldown-slug', String(Date.now()));
+
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'cooldown-slug', mode: 'exit-intent' });
+
+      // Force trigger via API — should not show modal because suppressed
+      window.AeryEmbed?.triggerExitIntent?.();
+
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+
+      localStorage.removeItem('aery_ei_cooldown-slug');
+    });
+
+    it('does not trigger before arming delay', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'arm-test', mode: 'exit-intent' });
+
+      // Simulate mouseleave immediately (before 10s arm delay)
+      const event = new MouseEvent('mouseleave', { clientY: -10 });
+      document.documentElement.dispatchEvent(event);
+
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+    });
+
+    it('triggers on desktop mouseleave with clientY <= 0 (via triggerExitIntent)', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'desktop-test', mode: 'exit-intent' });
+
+      // Use API trigger (forces armed)
+      window.AeryEmbed?.triggerExitIntent?.();
+
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(dialog).not.toBeNull();
+
+      // Verify modal structure
+      const heading = dialog?.querySelector('h2');
+      expect(heading?.textContent).toContain('Before you go');
+
+      const cta = dialog?.querySelector('button');
+      expect(cta).not.toBeNull();
+
+      const closeBtn = dialog?.querySelector('[aria-label="Close"]');
+      expect(closeBtn).not.toBeNull();
+
+      localStorage.removeItem('aery_ei_desktop-test');
+    });
+
+    it('shows iframe on CTA click (phase 2)', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'phase2-test', mode: 'exit-intent' });
+      window.AeryEmbed?.triggerExitIntent?.();
+
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(dialog).not.toBeNull();
+
+      // Click CTA (first non-close button)
+      const buttons = dialog?.querySelectorAll('button');
+      const ctaButton = Array.from(buttons ?? []).find(
+        b => b.getAttribute('aria-label') !== 'Close'
+      );
+      expect(ctaButton).not.toBeNull();
+      ctaButton?.click();
+
+      const iframe = dialog?.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+      expect(iframe?.src).toContain(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}phase2-test`);
+      expect(iframe?.getAttribute('loading')).toBe('eager');
+
+      localStorage.removeItem('aery_ei_phase2-test');
+    });
+
+    it('closes modal on close button click', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'close-test', mode: 'exit-intent' });
+      window.AeryEmbed?.triggerExitIntent?.();
+
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+
+      const closeBtn = document.querySelector('[aria-label="Close"]') as HTMLButtonElement;
+      closeBtn?.click();
+
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+
+      localStorage.removeItem('aery_ei_close-test');
+    });
+
+    it('closes modal on Escape key', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'esc-test', mode: 'exit-intent' });
+      window.AeryEmbed?.triggerExitIntent?.();
+
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+
+      localStorage.removeItem('aery_ei_esc-test');
+    });
+
+    it('restores scroll position on close', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'scroll-test', mode: 'exit-intent' });
+      window.AeryEmbed?.triggerExitIntent?.();
+
+      // Body should have scroll lock
+      expect(document.body.style.position).toBe('fixed');
+
+      const closeBtn = document.querySelector('[aria-label="Close"]') as HTMLButtonElement;
+      closeBtn?.click();
+
+      // Scroll lock should be removed
+      expect(document.body.style.position).not.toBe('fixed');
+
+      localStorage.removeItem('aery_ei_scroll-test');
+    });
+
+    it('triggers on visibilitychange when returning to page', async () => {
+      vi.useFakeTimers();
+
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'vis-test', mode: 'exit-intent' });
+
+      // Fast-forward arming delay
+      vi.advanceTimersByTime(11_000);
+
+      // Simulate tab hidden then visible
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(dialog).not.toBeNull();
+
+      // Cleanup
+      const closeBtn = document.querySelector('[aria-label="Close"]') as HTMLButtonElement;
+      closeBtn?.click();
+      Reflect.deleteProperty(document, 'hidden');
+      localStorage.removeItem('aery_ei_vis-test');
+      vi.useRealTimers();
     });
   });
 });

@@ -10,7 +10,7 @@ const RUNTIME_ORIGIN = 'https://quiz.tryaery.com';
 const RUNTIME_PATH_PREFIX = '/q/';
 const SELECTOR = '.aery-embed';
 
-type EmbedMode = 'fill';
+type EmbedMode = 'fill' | 'exit-intent';
 
 interface MountOptions {
   el: HTMLElement;
@@ -30,10 +30,17 @@ interface EmbedInstance {
 interface AeryEmbedApi {
   mount: (options: MountOptions) => void;
   setDomainAllowlistChecker: (checker: DomainAllowlistChecker | null) => void;
+  triggerExitIntent: () => void;
 }
 
 const instances = new Map<HTMLElement, EmbedInstance>();
+const exitIntentCleanups = new Map<HTMLElement, () => void>();
 let domainAllowlistChecker: DomainAllowlistChecker | null = null;
+let eiGlobalFired = false;
+const exitIntentInstances = new Map<
+  HTMLElement,
+  { trigger: () => void; setArmed: (v: boolean) => void }
+>();
 
 function isSecureHost(): boolean {
   // Primary, tamper-resistant platform signal
@@ -167,9 +174,287 @@ function createMessageListener(
   };
 }
 
+// ── Exit Intent ──────────────────────────────────────────────
+
+const EI_ARM_DELAY = 10_000;
+const EI_COOLDOWN = 5 * 86_400_000;
+const EI_Z_INDEX = '2147483646';
+
+function eiStorageKey(slug: string): string {
+  return `aery_ei_${slug}`;
+}
+
+function eiIsSuppressed(slug: string): boolean {
+  try {
+    const ts = localStorage.getItem(eiStorageKey(slug));
+    if (ts && Date.now() - Number(ts) < EI_COOLDOWN) return true;
+  } catch {
+    /* private browsing */
+  }
+  return false;
+}
+
+function eiMarkShown(slug: string): void {
+  try {
+    localStorage.setItem(eiStorageKey(slug), String(Date.now()));
+  } catch {
+    /* private browsing */
+  }
+}
+
+function injectExitIntentStyles(): void {
+  if (document.getElementById('aery-ei-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'aery-ei-styles';
+  style.textContent =
+    '@keyframes aeryEiFadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}';
+  document.head.appendChild(style);
+}
+
+interface ExitIntentModal {
+  overlay: HTMLDivElement;
+  close: () => void;
+}
+
+function createExitIntentModal(slug: string, container: HTMLElement): ExitIntentModal {
+  injectExitIntentStyles();
+
+  // Scroll lock
+  const scrollY = window.scrollY;
+  const prevOverflow = document.body.style.overflow;
+  const prevPosition = document.body.style.position;
+  const prevTop = document.body.style.top;
+  const prevWidth = document.body.style.width;
+  document.body.style.position = 'fixed';
+  document.body.style.top = `-${scrollY}px`;
+  document.body.style.width = '100%';
+  document.body.style.overflow = 'hidden';
+
+  // Overlay
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `position:fixed;inset:0;z-index:${EI_Z_INDEX};background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;`;
+
+  // Card
+  const card = document.createElement('div');
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.style.cssText =
+    'background:#fff;border-radius:12px;padding:32px;max-width:420px;width:90vw;position:relative;animation:aeryEiFadeIn .25s ease-out;';
+
+  // Heading
+  const headingId = `aery-ei-heading-${slug}`;
+  card.setAttribute('aria-labelledby', headingId);
+  const heading = document.createElement('h2');
+  heading.id = headingId;
+  heading.textContent = 'Before you go\u2026';
+  heading.style.cssText = 'margin:0 0 8px;font-size:20px;font-weight:600;color:#1a1a1a;';
+
+  // Body
+  const body = document.createElement('p');
+  body.textContent = 'Take a quick quiz and get personalized results — it only takes a minute.';
+  body.style.cssText = 'margin:0 0 20px;font-size:15px;color:#555;line-height:1.5;';
+
+  // CTA
+  const cta = document.createElement('button');
+  cta.type = 'button';
+  cta.textContent = 'Take the Quiz';
+  cta.style.cssText =
+    'display:block;width:100%;padding:12px;border:none;border-radius:8px;background:#4f46e5;color:#fff;font-size:15px;font-weight:500;cursor:pointer;';
+
+  // Close button
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.setAttribute('aria-label', 'Close');
+  closeBtn.textContent = '\u2715';
+  closeBtn.style.cssText =
+    'position:absolute;top:12px;right:12px;background:none;border:none;font-size:18px;cursor:pointer;color:#999;padding:4px 8px;';
+
+  card.appendChild(heading);
+  card.appendChild(body);
+  card.appendChild(cta);
+  card.appendChild(closeBtn);
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+
+  // Focus CTA
+  cta.focus();
+
+  // Focus trap
+  const focusableEls = [cta, closeBtn];
+  function handleTab(e: KeyboardEvent): void {
+    if (e.key !== 'Tab') return;
+    const first = focusableEls[0];
+    const last = focusableEls[focusableEls.length - 1];
+    if (!first || !last) return;
+    if (e.shiftKey) {
+      if (document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else {
+      if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  function close(): void {
+    overlay.remove();
+    document.body.style.overflow = prevOverflow;
+    document.body.style.position = prevPosition;
+    document.body.style.top = prevTop;
+    document.body.style.width = prevWidth;
+    window.scrollTo(0, scrollY);
+    document.removeEventListener('keydown', handleKeydown);
+    document.removeEventListener('keydown', handleTab);
+    cleanupInstance(container);
+  }
+
+  function handleKeydown(e: KeyboardEvent): void {
+    if (e.key === 'Escape') close();
+  }
+
+  // Phase 2: expand to quiz
+  cta.addEventListener('click', () => {
+    card.style.maxWidth = 'min(90vw, 900px)';
+    card.style.height = '80vh';
+    card.style.display = 'flex';
+    card.style.flexDirection = 'column';
+    card.style.padding = '0';
+    card.style.overflow = 'hidden';
+
+    // Keep close button
+    card.innerHTML = '';
+    const closeBtn2 = document.createElement('button');
+    closeBtn2.type = 'button';
+    closeBtn2.setAttribute('aria-label', 'Close');
+    closeBtn2.textContent = '\u2715';
+    closeBtn2.style.cssText =
+      'position:absolute;top:12px;right:12px;background:none;border:none;font-size:18px;cursor:pointer;color:#999;padding:4px 8px;z-index:1;';
+    closeBtn2.addEventListener('click', close);
+    card.appendChild(closeBtn2);
+
+    // Update focus trap targets
+    focusableEls.length = 0;
+    focusableEls.push(closeBtn2);
+
+    const iframe = document.createElement('iframe');
+    iframe.src = createIframeSrc(slug);
+    iframe.setAttribute('loading', 'eager');
+    iframe.setAttribute('allow', 'clipboard-write; encrypted-media;');
+    iframe.setAttribute(
+      'sandbox',
+      'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation'
+    );
+    iframe.style.cssText = 'border:0;width:100%;flex:1;';
+    card.appendChild(iframe);
+
+    // Wire up message listener on original container
+    const listener = createMessageListener(container, iframe, slug);
+    window.addEventListener('message', listener);
+    instances.set(container, { iframe, container, mode: 'exit-intent', listener });
+
+    closeBtn2.focus();
+  });
+
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) close();
+  });
+  document.addEventListener('keydown', handleKeydown);
+  document.addEventListener('keydown', handleTab);
+
+  return { overlay, close };
+}
+
+function armExitIntent(slug: string, container: HTMLElement): (() => void) | undefined {
+  if (eiIsSuppressed(slug)) return;
+
+  let fired = false;
+  let armed = false;
+  const cleanups: Array<() => void> = [];
+
+  function trigger(): void {
+    if (!armed || fired || eiGlobalFired) return;
+    fired = true;
+    eiGlobalFired = true;
+    for (const fn of cleanups) fn();
+    eiMarkShown(slug);
+    createExitIntentModal(slug, container);
+  }
+
+  // Arm after delay
+  const armTimer = setTimeout(() => {
+    armed = true;
+  }, EI_ARM_DELAY);
+  cleanups.push(() => clearTimeout(armTimer));
+
+  // Desktop: mouseleave at top
+  function onMouseLeave(e: MouseEvent): void {
+    if (e.clientY <= 0) trigger();
+  }
+  document.documentElement.addEventListener('mouseleave', onMouseLeave);
+  cleanups.push(() => document.documentElement.removeEventListener('mouseleave', onMouseLeave));
+
+  // Mobile: rapid scroll-up
+  let lastScrollY = 0;
+  let lastScrollTime = 0;
+  let maxScrollY = 0;
+  function onScroll(): void {
+    const now = Date.now();
+    const y = window.scrollY;
+    const pageH = document.documentElement.scrollHeight;
+    if (y > maxScrollY) maxScrollY = y;
+    const scrolledPast25 = maxScrollY > pageH * 0.25;
+    const dt = now - lastScrollTime;
+    const dy = lastScrollY - y; // positive = scrolling up
+    if (scrolledPast25 && dy > 300 && dt < 500) trigger();
+    lastScrollY = y;
+    lastScrollTime = now;
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  cleanups.push(() => window.removeEventListener('scroll', onScroll));
+
+  // Mobile: visibility change (show on return)
+  let wasHidden = false;
+  function onVisibility(): void {
+    if (document.hidden) {
+      wasHidden = true;
+    } else if (wasHidden) {
+      wasHidden = false;
+      trigger();
+    }
+  }
+  document.addEventListener('visibilitychange', onVisibility);
+  cleanups.push(() => document.removeEventListener('visibilitychange', onVisibility));
+
+  // Track this instance for programmatic triggering
+  const setArmed = (v: boolean) => {
+    armed = v;
+  };
+  exitIntentInstances.set(container, { trigger, setArmed });
+
+  return () => {
+    for (const fn of cleanups) fn();
+    exitIntentInstances.delete(container);
+  };
+}
+
+function triggerExitIntent(): void {
+  // Trigger the first available (non-fired) exit-intent instance
+  for (const [, instance] of exitIntentInstances) {
+    instance.setArmed(true);
+    instance.trigger();
+    break;
+  }
+}
+
+// ── Mount ────────────────────────────────────────────────────
+
 function mount(options: MountOptions): void {
   const { el, slug } = options;
-  const mode: EmbedMode = 'fill';
+  const mode: EmbedMode = options.mode ?? 'fill';
 
   if (!slug) {
     console.warn('[AeryEmbed] Cannot mount embed without a slug.');
@@ -199,6 +484,15 @@ function mount(options: MountOptions): void {
 
   if (!isDomainAllowed(slug)) {
     console.warn('[AeryEmbed] Domain not allowed to embed quiz slug:', slug);
+    return;
+  }
+
+  if (mode === 'exit-intent') {
+    cleanupInstance(el);
+    exitIntentCleanups.get(el)?.();
+    exitIntentCleanups.delete(el);
+    const cleanup = armExitIntent(slug, el);
+    if (cleanup) exitIntentCleanups.set(el, cleanup);
     return;
   }
 
@@ -263,7 +557,8 @@ function scanAndMount(): void {
   const nodes = document.querySelectorAll<HTMLElement>(SELECTOR);
   nodes.forEach(container => {
     const slug = container.getAttribute('data-aery-slug') ?? '';
-    mount({ el: container, slug });
+    const mode = (container.getAttribute('data-aery-mode') ?? 'fill') as EmbedMode;
+    mount({ el: container, slug, mode });
   });
 }
 
@@ -289,6 +584,7 @@ if (globalWindow.AeryEmbed?.allowlist) {
 
 const api: AeryEmbedApi = {
   mount,
+  triggerExitIntent,
   setDomainAllowlistChecker: checker => {
     domainAllowlistChecker = checker;
     if (globalWindow.AeryEmbed) {

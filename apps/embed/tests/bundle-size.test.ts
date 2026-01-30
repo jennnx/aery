@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const MAX_SIZE_BYTES = 8 * 1024;
+const MAX_SIZE_BYTES = 10 * 1024;
 
 function resolveBundlePath(): string {
   return join(__dirname, '..', 'dist', 'index.iife.js');

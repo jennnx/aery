@@ -88,7 +88,6 @@ export function Navbar() {
           >
             Demo Quiz
           </a>
-          {/* biome-ignore lint/a11y/useValidAnchor: These anchors provide navigation and close the menu */}
           <a
             href="https://app.tryaery.com"
             className="text-base font-medium text-slate-600"
