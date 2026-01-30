@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '@aery/ui/components/dialog';
 import { Input } from '@aery/ui/components/input';
+import { Label } from '@aery/ui/components/label';
 import { toast } from '@aery/ui/components/sonner';
 import { Switch } from '@aery/ui/components/switch';
 import { useQuery } from 'convex/react';
@@ -21,6 +22,7 @@ import {
   LogOut,
   MousePointerClick,
   PanelRight,
+  Settings,
   Share2,
 } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
@@ -73,6 +75,34 @@ const VARIANTS: Array<{
 
 const EMBED_CDN_URL = import.meta.env.VITE_EMBED_CDN_URL ?? 'https://cdn.tryaery.com';
 
+// ── Inline embed config ─────────────────────────────────────
+interface InlineConfig {
+  height: string;
+  heightUnit: 'px' | 'vh';
+}
+
+const DEFAULT_INLINE_CONFIG: InlineConfig = {
+  height: '600',
+  heightUnit: 'px',
+};
+
+// ── Exit intent config ──────────────────────────────────────
+interface ExitIntentConfig {
+  width: string;
+  widthUnit: 'px' | 'vw';
+  delay: string;
+  cooldown: string;
+  showOnMobile: boolean;
+}
+
+const DEFAULT_EXIT_INTENT_CONFIG: ExitIntentConfig = {
+  width: '900',
+  widthUnit: 'px',
+  delay: '10',
+  cooldown: '5',
+  showOnMobile: true,
+};
+
 export default function ShareCanvas() {
   const quizId = useQuizId();
   const quizMeta = useQuery(api.quizzes.queries.getQuizMeta, { quizId });
@@ -84,8 +114,16 @@ export default function ShareCanvas() {
     button: false,
     sidebar: false,
   });
-  const [embedDialogOpen, setEmbedDialogOpen] = useState(false);
-  const [embedCopied, setEmbedCopied] = useState(false);
+
+  const [inlineConfigOpen, setInlineConfigOpen] = useState(false);
+  const [inlineConfig, setInlineConfig] = useState<InlineConfig>(DEFAULT_INLINE_CONFIG);
+  const [inlineCopied, setInlineCopied] = useState(false);
+
+  const [exitIntentConfigOpen, setExitIntentConfigOpen] = useState(false);
+  const [exitIntentConfig, setExitIntentConfig] = useState<ExitIntentConfig>(
+    DEFAULT_EXIT_INTENT_CONFIG
+  );
+  const [exitIntentCopied, setExitIntentCopied] = useState(false);
 
   const toggleVariant = (id: DeploymentVariant) => {
     setEnabled(prev => ({ ...prev, [id]: !prev[id] }));
@@ -103,20 +141,77 @@ export default function ShareCanvas() {
     return `${EMBED_CDN_URL}/embed/v1-${__EMBED_HASH__}.js`;
   }, []);
 
-  const embedCode = useMemo(() => {
+  // ── Generated embed codes ───────────────────────────────────
+
+  const inlineEmbedCode = useMemo(() => {
     const slug = quizMeta?.slug ?? '';
-    return `<div class="aery-embed" data-aery-slug="${slug}" style="height: 600px"></div>
+    const h = `${inlineConfig.height || DEFAULT_INLINE_CONFIG.height}${inlineConfig.heightUnit}`;
+    return `<div class="aery-embed" data-aery-slug="${slug}" style="height: ${h}"></div>
 <script async src="${embedScriptUrl}"></script>`;
-  }, [quizMeta?.slug, embedScriptUrl]);
+  }, [quizMeta?.slug, embedScriptUrl, inlineConfig.height, inlineConfig.heightUnit]);
 
   const exitIntentEmbedCode = useMemo(() => {
     const slug = quizMeta?.slug ?? '';
-    return `<div class="aery-embed" data-aery-slug="${slug}" data-aery-mode="exit-intent"></div>
-<script async src="${embedScriptUrl}"></script>`;
-  }, [quizMeta?.slug, embedScriptUrl]);
+    const attrs: string[] = [`data-aery-slug="${slug}"`, 'data-aery-mode="exit-intent"'];
 
-  const [exitIntentDialogOpen, setExitIntentDialogOpen] = useState(false);
-  const [exitIntentCopied, setExitIntentCopied] = useState(false);
+    const w = `${exitIntentConfig.width || DEFAULT_EXIT_INTENT_CONFIG.width}${exitIntentConfig.widthUnit}`;
+    attrs.push(`data-aery-ei-width="${w}"`);
+
+    const delayNum = Number(exitIntentConfig.delay);
+    const delayMs =
+      Number.isFinite(delayNum) && delayNum > 0
+        ? Math.round(delayNum * 1000)
+        : Math.round(Number(DEFAULT_EXIT_INTENT_CONFIG.delay) * 1000);
+    attrs.push(`data-aery-ei-delay="${delayMs}"`);
+
+    const cooldownNum = Number(exitIntentConfig.cooldown);
+    const cooldownMs =
+      Number.isFinite(cooldownNum) && cooldownNum > 0
+        ? Math.round(cooldownNum * 86_400_000)
+        : Math.round(Number(DEFAULT_EXIT_INTENT_CONFIG.cooldown) * 86_400_000);
+    attrs.push(`data-aery-ei-cooldown="${cooldownMs}"`);
+
+    if (!exitIntentConfig.showOnMobile) {
+      attrs.push('data-aery-ei-mobile="off"');
+    }
+
+    return `<div class="aery-embed" ${attrs.join(' ')}></div>
+<script async src="${embedScriptUrl}"></script>`;
+  }, [quizMeta?.slug, embedScriptUrl, exitIntentConfig]);
+
+  // ── Preview snippets for cards ──────────────────────────────
+
+  const inlineCodePreview = useMemo(() => {
+    const slug = quizMeta?.slug ?? '';
+    return `<div class="aery-embed" data-aery-slug="${slug}" ...`;
+  }, [quizMeta?.slug]);
+
+  const exitIntentCodePreview = useMemo(() => {
+    const slug = quizMeta?.slug ?? '';
+    return `<div class="aery-embed" data-aery-slug="${slug}" data-aery-mode="exit-intent" ...`;
+  }, [quizMeta?.slug]);
+
+  // ── Copy handlers ───────────────────────────────────────────
+
+  const handleCopyUrl = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(runtimeUrl);
+      toast.success('Link copied');
+    } catch {
+      toast.error('Failed to copy');
+    }
+  }, [runtimeUrl]);
+
+  const handleCopyInlineCode = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(inlineEmbedCode);
+      setInlineCopied(true);
+      toast.success('Embed code copied');
+      setTimeout(() => setInlineCopied(false), 2000);
+    } catch {
+      toast.error('Failed to copy');
+    }
+  }, [inlineEmbedCode]);
 
   const handleCopyExitIntentCode = useCallback(async () => {
     try {
@@ -128,36 +223,6 @@ export default function ShareCanvas() {
       toast.error('Failed to copy');
     }
   }, [exitIntentEmbedCode]);
-
-  const exitIntentCodePreview = useMemo(() => {
-    const slug = quizMeta?.slug ?? '';
-    return `<div class="aery-embed" data-aery-slug="${slug}" data-aery-mode="exit-intent" ...`;
-  }, [quizMeta?.slug]);
-
-  const embedCodePreview = useMemo(() => {
-    const slug = quizMeta?.slug ?? '';
-    return `<div class="aery-embed" data-aery-slug="${slug}" ...`;
-  }, [quizMeta?.slug]);
-
-  const handleCopyUrl = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(runtimeUrl);
-      toast.success('Link copied');
-    } catch {
-      toast.error('Failed to copy');
-    }
-  }, [runtimeUrl]);
-
-  const handleCopyEmbedCode = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(embedCode);
-      setEmbedCopied(true);
-      toast.success('Embed code copied');
-      setTimeout(() => setEmbedCopied(false), 2000);
-    } catch {
-      toast.error('Failed to copy');
-    }
-  }, [embedCode]);
 
   return (
     <CanvasLayout>
@@ -212,11 +277,36 @@ export default function ShareCanvas() {
                     </div>
                   </div>
 
-                  <Switch
-                    checked={isEnabled}
-                    onCheckedChange={() => toggleVariant(variant.id)}
-                    disabled={isComingSoon}
-                  />
+                  <div className="flex items-center gap-2">
+                    {/* Settings icon for inline and exit-intent */}
+                    {variant.id === 'inline' && isEnabled && !isComingSoon && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-slate-400 hover:text-slate-600"
+                        onClick={() => setInlineConfigOpen(true)}
+                        aria-label="Configure inline embed"
+                      >
+                        <Settings className="h-4 w-4" />
+                      </Button>
+                    )}
+                    {variant.id === 'exit-intent' && isEnabled && !isComingSoon && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-slate-400 hover:text-slate-600"
+                        onClick={() => setExitIntentConfigOpen(true)}
+                        aria-label="Configure exit intent"
+                      >
+                        <Settings className="h-4 w-4" />
+                      </Button>
+                    )}
+                    <Switch
+                      checked={isEnabled}
+                      onCheckedChange={() => toggleVariant(variant.id)}
+                      disabled={isComingSoon}
+                    />
+                  </div>
                 </div>
 
                 {/* Hosted Page URL */}
@@ -234,12 +324,33 @@ export default function ShareCanvas() {
                   </div>
                 )}
 
+                {/* Inline Embed Code */}
+                {variant.id === 'inline' && isEnabled && quizMeta?.slug && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setInlineConfigOpen(true)}
+                      className="flex-1 cursor-pointer truncate rounded-md border border-border bg-muted px-3 py-2 text-left font-mono text-xs text-muted-foreground hover:border-primary/30 hover:bg-accent"
+                    >
+                      {inlineCodePreview}
+                    </button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleCopyInlineCode}
+                      aria-label="Copy embed code"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+
                 {/* Exit Intent Embed Code */}
                 {variant.id === 'exit-intent' && isEnabled && quizMeta?.slug && (
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setExitIntentDialogOpen(true)}
+                      onClick={() => setExitIntentConfigOpen(true)}
                       className="flex-1 cursor-pointer truncate rounded-md border border-border bg-muted px-3 py-2 text-left font-mono text-xs text-muted-foreground hover:border-primary/30 hover:bg-accent"
                     >
                       {exitIntentCodePreview}
@@ -254,55 +365,62 @@ export default function ShareCanvas() {
                     </Button>
                   </div>
                 )}
-
-                {/* Inline Embed Code */}
-                {variant.id === 'inline' && isEnabled && quizMeta?.slug && (
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEmbedDialogOpen(true)}
-                      className="flex-1 cursor-pointer truncate rounded-md border border-border bg-muted px-3 py-2 text-left font-mono text-xs text-muted-foreground hover:border-primary/30 hover:bg-accent"
-                    >
-                      {embedCodePreview}
-                    </button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleCopyEmbedCode}
-                      aria-label="Copy embed code"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
               </Card>
             );
           })}
         </div>
       </section>
 
-      {/* Embed Code Dialog */}
-      <Dialog open={embedDialogOpen} onOpenChange={setEmbedDialogOpen}>
+      {/* ── Inline Embed Configuration Dialog ──────────────────── */}
+      <Dialog open={inlineConfigOpen} onOpenChange={setInlineConfigOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Embed Code</DialogTitle>
+            <DialogTitle>Inline Embed Settings</DialogTitle>
             <DialogDescription>
-              Copy and paste this code into your website where you want the quiz to appear.
+              Configure how the quiz appears on your page, then copy the code below.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <div className="space-y-5">
+            {/* Height */}
+            <div className="space-y-2">
+              <Label>Height</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min={100}
+                  value={inlineConfig.height}
+                  onChange={e => setInlineConfig(prev => ({ ...prev, height: e.target.value }))}
+                  className="w-28"
+                />
+                <select
+                  value={inlineConfig.heightUnit}
+                  onChange={e =>
+                    setInlineConfig(prev => ({
+                      ...prev,
+                      heightUnit: e.target.value as 'px' | 'vh',
+                    }))
+                  }
+                  className="border-input h-10 rounded-md border bg-transparent px-3 py-2 text-sm"
+                >
+                  <option value="px">pixels</option>
+                  <option value="vh">% of screen</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Code preview */}
             <div className="relative">
               <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-foreground p-4 pr-16 text-sm text-background">
-                <code>{embedCode}</code>
+                <code>{inlineEmbedCode}</code>
               </pre>
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={handleCopyEmbedCode}
+                onClick={handleCopyInlineCode}
                 className="absolute top-2 right-2"
               >
-                {embedCopied ? (
+                {inlineCopied ? (
                   <>
                     <Check className="mr-1 h-4 w-4" />
                     Copied
@@ -319,29 +437,87 @@ export default function ShareCanvas() {
             <div className="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
               <p className="font-medium text-foreground">How to use</p>
               <ol className="mt-1 list-inside list-decimal space-y-1">
-                <li>Paste both the div and script tags into your HTML</li>
-                <li>
-                  Adjust the <code className="rounded bg-accent px-1">height</code> value as needed
-                  (e.g., 600px, 100vh)
-                </li>
+                <li>Paste this code into your website where you want the quiz to appear</li>
                 <li>The quiz will load automatically when the page loads</li>
               </ol>
             </div>
           </div>
         </DialogContent>
       </Dialog>
-      {/* Exit Intent Embed Code Dialog */}
-      <Dialog open={exitIntentDialogOpen} onOpenChange={setExitIntentDialogOpen}>
+
+      {/* ── Exit Intent Configuration Dialog ───────────────────── */}
+      <Dialog open={exitIntentConfigOpen} onOpenChange={setExitIntentConfigOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Exit Intent Embed Code</DialogTitle>
+            <DialogTitle>Exit Intent Settings</DialogTitle>
             <DialogDescription>
-              Copy and paste this code into your website. The quiz will appear when visitors are
-              about to leave.
+              Configure when and how the quiz modal appears, then copy the code below.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <div className="space-y-5">
+            {/* Modal width */}
+            <div className="space-y-2">
+              <Label>Modal Width</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min={200}
+                  value={exitIntentConfig.width}
+                  onChange={e => setExitIntentConfig(prev => ({ ...prev, width: e.target.value }))}
+                  className="w-28"
+                />
+                <select
+                  value={exitIntentConfig.widthUnit}
+                  onChange={e =>
+                    setExitIntentConfig(prev => ({
+                      ...prev,
+                      widthUnit: e.target.value as 'px' | 'vw',
+                    }))
+                  }
+                  className="border-input h-10 rounded-md border bg-transparent px-3 py-2 text-sm"
+                >
+                  <option value="px">pixels</option>
+                  <option value="vw">% of screen</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Timing */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Delay before showing (seconds)</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={exitIntentConfig.delay}
+                  onChange={e => setExitIntentConfig(prev => ({ ...prev, delay: e.target.value }))}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Cooldown period (days)</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={exitIntentConfig.cooldown}
+                  onChange={e =>
+                    setExitIntentConfig(prev => ({ ...prev, cooldown: e.target.value }))
+                  }
+                />
+              </div>
+            </div>
+
+            {/* Show on mobile */}
+            <div className="flex items-center justify-between">
+              <Label>Show on mobile</Label>
+              <Switch
+                checked={exitIntentConfig.showOnMobile}
+                onCheckedChange={v => setExitIntentConfig(prev => ({ ...prev, showOnMobile: v }))}
+              />
+            </div>
+
+            {/* Code preview */}
             <div className="relative">
               <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-foreground p-4 pr-16 text-sm text-background">
                 <code>{exitIntentEmbedCode}</code>
@@ -369,9 +545,12 @@ export default function ShareCanvas() {
             <div className="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
               <p className="font-medium text-foreground">How to use</p>
               <ol className="mt-1 list-inside list-decimal space-y-1">
-                <li>Paste both the div and script tags into your HTML</li>
-                <li>The modal will appear when visitors move to leave the page</li>
-                <li>A 5-day cooldown prevents repeat triggers per visitor</li>
+                <li>Paste this code into your website</li>
+                <li>The quiz will appear when visitors move to leave the page</li>
+                <li>
+                  Each visitor will only see it once every {exitIntentConfig.cooldown} day
+                  {Number(exitIntentConfig.cooldown) === 1 ? '' : 's'}
+                </li>
               </ol>
             </div>
           </div>

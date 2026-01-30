@@ -176,18 +176,42 @@ function createMessageListener(
 
 // ── Exit Intent ──────────────────────────────────────────────
 
-const EI_ARM_DELAY = 10_000;
-const EI_COOLDOWN = 5 * 86_400_000;
+const EI_DEFAULT_ARM_DELAY = 10_000;
+const EI_DEFAULT_COOLDOWN = 5 * 86_400_000;
+const EI_DEFAULT_WIDTH = 'min(90vw, 900px)';
 const EI_Z_INDEX = '2147483646';
+
+interface ExitIntentConfig {
+  armDelay: number;
+  cooldown: number;
+  mobile: boolean;
+  width: string;
+}
+
+function parseNumericAttr(el: HTMLElement, attr: string, fallback: number): number {
+  const raw = el.getAttribute(attr);
+  if (raw === null) return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function parseExitIntentConfig(el: HTMLElement): ExitIntentConfig {
+  const armDelay = parseNumericAttr(el, 'data-aery-ei-delay', EI_DEFAULT_ARM_DELAY);
+  const cooldown = parseNumericAttr(el, 'data-aery-ei-cooldown', EI_DEFAULT_COOLDOWN);
+  const mobileAttr = el.getAttribute('data-aery-ei-mobile');
+  const mobile = mobileAttr !== 'off';
+  const width = el.getAttribute('data-aery-ei-width') || EI_DEFAULT_WIDTH;
+  return { armDelay, cooldown, mobile, width };
+}
 
 function eiStorageKey(slug: string): string {
   return `aery_ei_${slug}`;
 }
 
-function eiIsSuppressed(slug: string): boolean {
+function eiIsSuppressed(slug: string, cooldown: number): boolean {
   try {
     const ts = localStorage.getItem(eiStorageKey(slug));
-    if (ts && Date.now() - Number(ts) < EI_COOLDOWN) return true;
+    if (ts && Date.now() - Number(ts) < cooldown) return true;
   } catch {
     /* private browsing */
   }
@@ -216,7 +240,11 @@ interface ExitIntentModal {
   close: () => void;
 }
 
-function createExitIntentModal(slug: string, container: HTMLElement): ExitIntentModal {
+function createExitIntentModal(
+  slug: string,
+  container: HTMLElement,
+  config: ExitIntentConfig
+): ExitIntentModal {
   injectExitIntentStyles();
 
   // Scroll lock
@@ -317,7 +345,7 @@ function createExitIntentModal(slug: string, container: HTMLElement): ExitIntent
 
   // Phase 2: expand to quiz
   cta.addEventListener('click', () => {
-    card.style.maxWidth = 'min(90vw, 900px)';
+    card.style.maxWidth = config.width;
     card.style.height = '80vh';
     card.style.display = 'flex';
     card.style.flexDirection = 'column';
@@ -368,8 +396,12 @@ function createExitIntentModal(slug: string, container: HTMLElement): ExitIntent
   return { overlay, close };
 }
 
-function armExitIntent(slug: string, container: HTMLElement): (() => void) | undefined {
-  if (eiIsSuppressed(slug)) return;
+function armExitIntent(
+  slug: string,
+  container: HTMLElement,
+  config: ExitIntentConfig
+): (() => void) | undefined {
+  if (eiIsSuppressed(slug, config.cooldown)) return;
 
   let fired = false;
   let armed = false;
@@ -381,13 +413,13 @@ function armExitIntent(slug: string, container: HTMLElement): (() => void) | und
     eiGlobalFired = true;
     for (const fn of cleanups) fn();
     eiMarkShown(slug);
-    createExitIntentModal(slug, container);
+    createExitIntentModal(slug, container, config);
   }
 
   // Arm after delay
   const armTimer = setTimeout(() => {
     armed = true;
-  }, EI_ARM_DELAY);
+  }, config.armDelay);
   cleanups.push(() => clearTimeout(armTimer));
 
   // Desktop: mouseleave at top
@@ -397,37 +429,39 @@ function armExitIntent(slug: string, container: HTMLElement): (() => void) | und
   document.documentElement.addEventListener('mouseleave', onMouseLeave);
   cleanups.push(() => document.documentElement.removeEventListener('mouseleave', onMouseLeave));
 
-  // Mobile: rapid scroll-up
-  let lastScrollY = 0;
-  let lastScrollTime = 0;
-  let maxScrollY = 0;
-  function onScroll(): void {
-    const now = Date.now();
-    const y = window.scrollY;
-    const pageH = document.documentElement.scrollHeight;
-    if (y > maxScrollY) maxScrollY = y;
-    const scrolledPast25 = maxScrollY > pageH * 0.25;
-    const dt = now - lastScrollTime;
-    const dy = lastScrollY - y; // positive = scrolling up
-    if (scrolledPast25 && dy > 300 && dt < 500) trigger();
-    lastScrollY = y;
-    lastScrollTime = now;
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  cleanups.push(() => window.removeEventListener('scroll', onScroll));
-
-  // Mobile: visibility change (show on return)
-  let wasHidden = false;
-  function onVisibility(): void {
-    if (document.hidden) {
-      wasHidden = true;
-    } else if (wasHidden) {
-      wasHidden = false;
-      trigger();
+  if (config.mobile) {
+    // Mobile: rapid scroll-up
+    let lastScrollY = 0;
+    let lastScrollTime = 0;
+    let maxScrollY = 0;
+    function onScroll(): void {
+      const now = Date.now();
+      const y = window.scrollY;
+      const pageH = document.documentElement.scrollHeight;
+      if (y > maxScrollY) maxScrollY = y;
+      const scrolledPast25 = maxScrollY > pageH * 0.25;
+      const dt = now - lastScrollTime;
+      const dy = lastScrollY - y; // positive = scrolling up
+      if (scrolledPast25 && dy > 300 && dt < 500) trigger();
+      lastScrollY = y;
+      lastScrollTime = now;
     }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    cleanups.push(() => window.removeEventListener('scroll', onScroll));
+
+    // Mobile: visibility change (show on return)
+    let wasHidden = false;
+    function onVisibility(): void {
+      if (document.hidden) {
+        wasHidden = true;
+      } else if (wasHidden) {
+        wasHidden = false;
+        trigger();
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility);
+    cleanups.push(() => document.removeEventListener('visibilitychange', onVisibility));
   }
-  document.addEventListener('visibilitychange', onVisibility);
-  cleanups.push(() => document.removeEventListener('visibilitychange', onVisibility));
 
   // Track this instance for programmatic triggering
   const setArmed = (v: boolean) => {
@@ -491,7 +525,8 @@ function mount(options: MountOptions): void {
     cleanupInstance(el);
     exitIntentCleanups.get(el)?.();
     exitIntentCleanups.delete(el);
-    const cleanup = armExitIntent(slug, el);
+    const eiConfig = parseExitIntentConfig(el);
+    const cleanup = armExitIntent(slug, el, eiConfig);
     if (cleanup) exitIntentCleanups.set(el, cleanup);
     return;
   }
