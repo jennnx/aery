@@ -186,6 +186,11 @@ interface ExitIntentConfig {
   cooldown: number;
   mobile: boolean;
   width: string;
+  teaserHeading: string;
+  teaserBody: string;
+  teaserCtaText: string;
+  teaserLayout: 'text-only' | 'split';
+  teaserImageUrl: string | null;
 }
 
 function parseNumericAttr(el: HTMLElement, attr: string, fallback: number): number {
@@ -201,7 +206,25 @@ function parseExitIntentConfig(el: HTMLElement): ExitIntentConfig {
   const mobileAttr = el.getAttribute('data-aery-ei-mobile');
   const mobile = mobileAttr !== 'off';
   const width = el.getAttribute('data-aery-ei-width') || EI_DEFAULT_WIDTH;
-  return { armDelay, cooldown, mobile, width };
+  const teaserHeading = el.getAttribute('data-aery-ei-heading') ?? 'Before you go\u2026';
+  const teaserBody =
+    el.getAttribute('data-aery-ei-body') ??
+    'Take a quick quiz and get personalized results \u2014 it only takes a minute.';
+  const teaserCtaText = el.getAttribute('data-aery-ei-cta') ?? 'Take the Quiz';
+  const teaserLayout =
+    (el.getAttribute('data-aery-ei-layout') as 'text-only' | 'split') || 'text-only';
+  const teaserImageUrl = el.getAttribute('data-aery-ei-image') || null;
+  return {
+    armDelay,
+    cooldown,
+    mobile,
+    width,
+    teaserHeading,
+    teaserBody,
+    teaserCtaText,
+    teaserLayout,
+    teaserImageUrl,
+  };
 }
 
 function eiStorageKey(slug: string): string {
@@ -269,26 +292,6 @@ function createExitIntentModal(
   card.style.cssText =
     'background:#fff;border-radius:12px;padding:32px;max-width:420px;width:90vw;position:relative;animation:aeryEiFadeIn .25s ease-out;';
 
-  // Heading
-  const headingId = `aery-ei-heading-${slug}`;
-  card.setAttribute('aria-labelledby', headingId);
-  const heading = document.createElement('h2');
-  heading.id = headingId;
-  heading.textContent = 'Before you go\u2026';
-  heading.style.cssText = 'margin:0 0 8px;font-size:20px;font-weight:600;color:#1a1a1a;';
-
-  // Body
-  const body = document.createElement('p');
-  body.textContent = 'Take a quick quiz and get personalized results — it only takes a minute.';
-  body.style.cssText = 'margin:0 0 20px;font-size:15px;color:#555;line-height:1.5;';
-
-  // CTA
-  const cta = document.createElement('button');
-  cta.type = 'button';
-  cta.textContent = 'Take the Quiz';
-  cta.style.cssText =
-    'display:block;width:100%;padding:12px;border:none;border-radius:8px;background:#4f46e5;color:#fff;font-size:15px;font-weight:500;cursor:pointer;';
-
   // Close button
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
@@ -297,10 +300,61 @@ function createExitIntentModal(
   closeBtn.style.cssText =
     'position:absolute;top:12px;right:12px;background:none;border:none;font-size:18px;cursor:pointer;color:#999;padding:4px 8px;';
 
-  card.appendChild(heading);
-  card.appendChild(body);
-  card.appendChild(cta);
-  card.appendChild(closeBtn);
+  // Heading
+  const headingId = `aery-ei-heading-${slug}`;
+  card.setAttribute('aria-labelledby', headingId);
+  const heading = document.createElement('h2');
+  heading.id = headingId;
+  heading.textContent = config.teaserHeading;
+  heading.style.cssText = 'margin:0 0 8px;font-size:20px;font-weight:600;color:#1a1a1a;';
+
+  // Body
+  const body = document.createElement('p');
+  body.textContent = config.teaserBody;
+  body.style.cssText = 'margin:0 0 20px;font-size:15px;color:#555;line-height:1.5;';
+
+  // CTA
+  const cta = document.createElement('button');
+  cta.type = 'button';
+  cta.textContent = config.teaserCtaText;
+  cta.style.cssText =
+    'display:block;width:100%;padding:12px;border:none;border-radius:8px;background:#4f46e5;color:#fff;font-size:15px;font-weight:500;cursor:pointer;';
+
+  if (config.teaserLayout === 'split') {
+    // Split layout: image left, text right
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'display:flex;gap:16px;align-items:center;';
+
+    const imgContainer = document.createElement('div');
+    imgContainer.style.cssText =
+      'width:40%;flex-shrink:0;border-radius:8px;overflow:hidden;background:#e2e8f0;min-height:120px;display:flex;align-items:center;justify-content:center;';
+
+    if (config.teaserImageUrl) {
+      const img = document.createElement('img');
+      img.src = config.teaserImageUrl;
+      img.alt = 'Teaser';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+      imgContainer.appendChild(img);
+    }
+
+    const textContainer = document.createElement('div');
+    textContainer.style.cssText = 'flex:1;';
+    textContainer.appendChild(heading);
+    textContainer.appendChild(body);
+    cta.style.cssText =
+      'display:inline-block;padding:10px 16px;border:none;border-radius:8px;background:#4f46e5;color:#fff;font-size:14px;font-weight:500;cursor:pointer;';
+    textContainer.appendChild(cta);
+
+    wrapper.appendChild(imgContainer);
+    wrapper.appendChild(textContainer);
+    card.appendChild(closeBtn);
+    card.appendChild(wrapper);
+  } else {
+    card.appendChild(closeBtn);
+    card.appendChild(heading);
+    card.appendChild(body);
+    card.appendChild(cta);
+  }
   overlay.appendChild(card);
   document.body.appendChild(overlay);
 

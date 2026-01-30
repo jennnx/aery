@@ -380,6 +380,24 @@ const LeadScoringReleaseSchema = z.discriminatedUnion('mode', [
 export type LeadScoringConfig = z.infer<typeof LeadScoringReleaseSchema>;
 
 // ----------------------------------------------------------------------------
+// Exit intent teaser
+// ----------------------------------------------------------------------------
+
+const ExitIntentTeaserBaseSchema = z.object({
+  layout: z.enum(['text-only', 'split']),
+  heading: z.string().max(160),
+  body: z.string().max(500),
+  ctaText: z.string().max(80),
+  imageStorageId: zid('_storage').optional(),
+});
+
+const ExitIntentTeaserDraftSchema = ExitIntentTeaserBaseSchema.omit({ layout: true })
+  .partial()
+  .extend({ layout: z.enum(['text-only', 'split']) });
+
+const ExitIntentTeaserReleaseSchema = ExitIntentTeaserBaseSchema;
+
+// ----------------------------------------------------------------------------
 // Complete config schema
 // ----------------------------------------------------------------------------
 
@@ -395,6 +413,7 @@ export const BaseConfigSchema = z.object({
   leads: z.object({
     scoring: LeadScoringReleaseSchema,
   }),
+  exitIntentTeaser: ExitIntentTeaserReleaseSchema.optional(),
 });
 
 export const DraftConfigSchema = BaseConfigSchema.partial().extend({
@@ -413,6 +432,7 @@ export const DraftConfigSchema = BaseConfigSchema.partial().extend({
     })
     .optional()
     .default({ scoring: { mode: 'smart' } }),
+  exitIntentTeaser: ExitIntentTeaserDraftSchema.optional(),
 });
 
 export const ReleaseConfigSchema = BaseConfigSchema;
@@ -430,6 +450,7 @@ export type BusinessLogoPlacement = BusinessLogo['placement'];
 export type SocialPreviewConfig = z.infer<typeof SocialPreviewSchema>;
 export type WelcomeScreenConfig = z.infer<typeof WelcomeScreenReleaseSchema>;
 export type WelcomeScreenImage = z.infer<typeof WelcomeScreenImageSchema>;
+export type ExitIntentTeaserDraft = z.infer<typeof ExitIntentTeaserDraftSchema>;
 
 // ============================================================================
 // QUIZ PAYLOADS - Draft and Release

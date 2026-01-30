@@ -1,4 +1,5 @@
 import { api } from '@aery/backend/_generated/api';
+import type { Id } from '@aery/backend/_generated/dataModel';
 import { Badge } from '@aery/ui/components/badge';
 import { Button } from '@aery/ui/components/button';
 import { Card } from '@aery/ui/components/card';
@@ -9,16 +10,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@aery/ui/components/dialog';
+import { ImageUploader } from '@aery/ui/components/image-uploader';
 import { Input } from '@aery/ui/components/input';
 import { Label } from '@aery/ui/components/label';
 import { toast } from '@aery/ui/components/sonner';
 import { Switch } from '@aery/ui/components/switch';
 import { Textarea } from '@aery/ui/components/textarea';
-import { useQuery } from 'convex/react';
+import { processImageForUpload } from '@aery/ui/lib/image-processing';
+import { useMutation, useQuery } from 'convex/react';
 import {
   Check,
   Code,
   Copy,
+  Eye,
   Globe,
   ImageIcon,
   LogOut,
@@ -26,9 +30,14 @@ import {
   PanelRight,
   Settings,
   Share2,
+  X,
 } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { z } from 'zod';
+import { useQuizDraftStore } from '@/feature/quizzes/editor/hooks/use-quiz-draft-store';
 import { useQuizId } from '@/feature/quizzes/editor/hooks/use-quiz-id';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 import { CanvasLayout } from '../layout/canvas-layout';
 import { SectionHeader } from '../ui/section-header';
 
@@ -77,6 +86,14 @@ const VARIANTS: Array<{
 
 const EMBED_CDN_URL = import.meta.env.VITE_EMBED_CDN_URL ?? 'https://cdn.tryaery.com';
 
+function escapeAttr(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 // ── Inline embed config ─────────────────────────────────────
 interface InlineConfig {
   height: string;
@@ -105,20 +122,92 @@ const DEFAULT_EXIT_INTENT_CONFIG: ExitIntentConfig = {
   showOnMobile: true,
 };
 
-// ── Teaser content config ──────────────────────────────────
-interface TeaserConfig {
-  layout: 'text-only' | 'split';
-  heading: string;
-  body: string;
-  ctaText: string;
-}
-
-const DEFAULT_TEASER_CONFIG: TeaserConfig = {
-  layout: 'text-only',
+// ── Teaser content defaults ────────────────────────────────
+const DEFAULT_TEASER_CONFIG = {
+  layout: 'text-only' as const,
   heading: 'Before you go\u2026',
   body: 'Take a quick quiz and get personalized results \u2014 it only takes a minute.',
   ctaText: 'Take the Quiz',
 };
+
+const StorageIdSchema = z.custom<Id<'_storage'>>(value => typeof value === 'string');
+
+function TeaserTestPreview({
+  teaserConfig,
+  imageUrl,
+  onClose,
+}: {
+  teaserConfig: { layout: string; heading: string; body: string; ctaText: string };
+  imageUrl: string | null;
+  onClose: () => void;
+}) {
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: backdrop dismiss overlay
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
+      onClick={e => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={e => {
+        if (e.key === 'Escape') onClose();
+      }}
+    >
+      <div className="relative w-[90vw] max-w-[420px] rounded-xl bg-white p-8 shadow-xl animate-in fade-in zoom-in-95 duration-200">
+        <button
+          type="button"
+          className="absolute top-3 right-3 rounded-md p-1 text-slate-400 hover:text-slate-600"
+          onClick={onClose}
+          aria-label="Close"
+        >
+          <X className="h-5 w-5" />
+        </button>
+
+        {teaserConfig.layout === 'split' ? (
+          <div className="flex gap-5">
+            <div className="flex h-36 w-[40%] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-200">
+              {imageUrl ? (
+                <img src={imageUrl} alt="Teaser" className="h-full w-full object-cover" />
+              ) : (
+                <ImageIcon className="h-8 w-8 text-slate-400" />
+              )}
+            </div>
+            <div className="flex flex-1 flex-col justify-center gap-2">
+              <h2 className="text-lg font-semibold text-slate-900">
+                {teaserConfig.heading || '\u00A0'}
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-500">
+                {teaserConfig.body || '\u00A0'}
+              </p>
+              <button
+                type="button"
+                className="mt-2 self-start rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+                onClick={onClose}
+              >
+                {teaserConfig.ctaText || '\u00A0'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-3 text-center">
+            <h2 className="text-xl font-semibold text-slate-900">
+              {teaserConfig.heading || '\u00A0'}
+            </h2>
+            <p className="text-[15px] leading-relaxed text-slate-500">
+              {teaserConfig.body || '\u00A0'}
+            </p>
+            <button
+              type="button"
+              className="mt-2 w-full rounded-lg bg-indigo-600 px-4 py-3 text-[15px] font-medium text-white hover:bg-indigo-700"
+              onClick={onClose}
+            >
+              {teaserConfig.ctaText || '\u00A0'}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function ShareCanvas() {
   const quizId = useQuizId();
@@ -141,7 +230,34 @@ export default function ShareCanvas() {
     DEFAULT_EXIT_INTENT_CONFIG
   );
   const [exitIntentCopied, setExitIntentCopied] = useState(false);
-  const [teaserConfig, setTeaserConfig] = useState<TeaserConfig>(DEFAULT_TEASER_CONFIG);
+  const [showTestPreview, setShowTestPreview] = useState(false);
+  const [isUploadingTeaserImage, setIsUploadingTeaserImage] = useState(false);
+  const [teaserImagePreviewUrl, setTeaserImagePreviewUrl] = useState<string | null>(null);
+
+  const exitIntentTeaser = useQuizDraftStore(s => s.draft?.C?.exitIntentTeaser);
+  const { setExitIntentTeaser, setExitIntentTeaserImage } = useQuizDraftStore();
+  const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
+
+  const teaserConfig = useMemo(
+    () => ({
+      layout: exitIntentTeaser?.layout ?? DEFAULT_TEASER_CONFIG.layout,
+      heading: exitIntentTeaser?.heading ?? DEFAULT_TEASER_CONFIG.heading,
+      body: exitIntentTeaser?.body ?? DEFAULT_TEASER_CONFIG.body,
+      ctaText: exitIntentTeaser?.ctaText ?? DEFAULT_TEASER_CONFIG.ctaText,
+      imageStorageId: exitIntentTeaser?.imageStorageId,
+    }),
+    [exitIntentTeaser]
+  );
+
+  const teaserImageUrl = useStorageUrl(teaserConfig.imageStorageId ?? null);
+
+  useEffect(() => {
+    return () => {
+      if (teaserImagePreviewUrl?.startsWith('blob:')) {
+        URL.revokeObjectURL(teaserImagePreviewUrl);
+      }
+    };
+  }, [teaserImagePreviewUrl]);
 
   const toggleVariant = (id: DeploymentVariant) => {
     setEnabled(prev => ({ ...prev, [id]: !prev[id] }));
@@ -193,9 +309,25 @@ export default function ShareCanvas() {
       attrs.push('data-aery-ei-mobile="off"');
     }
 
+    if (teaserConfig.heading !== DEFAULT_TEASER_CONFIG.heading) {
+      attrs.push(`data-aery-ei-heading="${escapeAttr(teaserConfig.heading)}"`);
+    }
+    if (teaserConfig.body !== DEFAULT_TEASER_CONFIG.body) {
+      attrs.push(`data-aery-ei-body="${escapeAttr(teaserConfig.body)}"`);
+    }
+    if (teaserConfig.ctaText !== DEFAULT_TEASER_CONFIG.ctaText) {
+      attrs.push(`data-aery-ei-cta="${escapeAttr(teaserConfig.ctaText)}"`);
+    }
+    if (teaserConfig.layout !== DEFAULT_TEASER_CONFIG.layout) {
+      attrs.push(`data-aery-ei-layout="${escapeAttr(teaserConfig.layout)}"`);
+    }
+    if (teaserConfig.imageStorageId && teaserImageUrl) {
+      attrs.push(`data-aery-ei-image="${escapeAttr(teaserImageUrl)}"`);
+    }
+
     return `<div class="aery-embed" ${attrs.join(' ')}></div>
 <script async src="${embedScriptUrl}"></script>`;
-  }, [quizMeta?.slug, embedScriptUrl, exitIntentConfig]);
+  }, [quizMeta?.slug, embedScriptUrl, exitIntentConfig, teaserConfig, teaserImageUrl]);
 
   // ── Preview snippets for cards ──────────────────────────────
 
@@ -242,489 +374,566 @@ export default function ShareCanvas() {
     }
   }, [exitIntentEmbedCode]);
 
+  const handleTeaserImageUpload = useCallback(
+    async (file: File) => {
+      setIsUploadingTeaserImage(true);
+      try {
+        const processed = await processImageForUpload(file, { preset: 'default' });
+        const uploadFile = processed.file ?? file;
+        const url = await generateUploadUrl({});
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': uploadFile.type || 'application/octet-stream' },
+          body: uploadFile,
+        });
+        if (!res.ok) throw new Error(`Upload failed (${res.status})`);
+        const json = await res.json();
+        const parsed = z.object({ storageId: StorageIdSchema }).safeParse(json);
+        if (!parsed.success) throw new Error('Invalid response format');
+
+        const objectUrl = URL.createObjectURL(uploadFile);
+        setTeaserImagePreviewUrl(prev => {
+          if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+          return objectUrl;
+        });
+        setExitIntentTeaserImage(parsed.data.storageId);
+        toast.success('Teaser image uploaded');
+      } catch {
+        toast.error('Upload failed. Please try again.');
+      } finally {
+        setIsUploadingTeaserImage(false);
+      }
+    },
+    [generateUploadUrl, setExitIntentTeaserImage]
+  );
+
+  const handleRemoveTeaserImage = useCallback(() => {
+    setTeaserImagePreviewUrl(prev => {
+      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setExitIntentTeaserImage(null);
+  }, [setExitIntentTeaserImage]);
+
   return (
-    <CanvasLayout>
-      <section className="flex h-full flex-1 flex-col">
-        <SectionHeader
-          icon={Share2}
-          pillLabel="Share"
-          title="Share Your Quiz"
-          subtitle="Choose how visitors access your quiz"
-        />
+    <>
+      <CanvasLayout>
+        <section className="flex h-full flex-1 flex-col">
+          <SectionHeader
+            icon={Share2}
+            pillLabel="Share"
+            title="Share Your Quiz"
+            subtitle="Choose how visitors access your quiz"
+          />
 
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {VARIANTS.map(variant => {
-            const Icon = variant.icon;
-            const isEnabled = enabled[variant.id];
-            const isComingSoon = variant.comingSoon ?? false;
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {VARIANTS.map(variant => {
+              const Icon = variant.icon;
+              const isEnabled = enabled[variant.id];
+              const isComingSoon = variant.comingSoon ?? false;
 
-            return (
-              <Card
-                key={variant.id}
-                className={`flex flex-col gap-4 p-5 transition-colors ${
-                  isComingSoon
-                    ? 'border-slate-200 bg-slate-50/50 opacity-60'
-                    : isEnabled
-                      ? 'border-indigo-200 bg-indigo-50/50'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-lg ${
-                        isComingSoon
-                          ? 'bg-slate-100 text-slate-400'
-                          : isEnabled
-                            ? 'bg-indigo-100 text-indigo-600'
-                            : 'bg-slate-100 text-slate-500'
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" />
+              return (
+                <Card
+                  key={variant.id}
+                  className={`flex flex-col gap-4 p-5 transition-colors ${
+                    isComingSoon
+                      ? 'border-slate-200 bg-slate-50/50 opacity-60'
+                      : isEnabled
+                        ? 'border-indigo-200 bg-indigo-50/50'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-lg ${
+                          isComingSoon
+                            ? 'bg-slate-100 text-slate-400'
+                            : isEnabled
+                              ? 'bg-indigo-100 text-indigo-600'
+                              : 'bg-slate-100 text-slate-500'
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-3">
+                          <h3 className="font-medium text-slate-900">{variant.title}</h3>
+                          {isComingSoon && (
+                            <Badge variant="outline" className="text-xs text-slate-400">
+                              Coming Soon
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-slate-500">{variant.description}</p>
+                      </div>
                     </div>
-                    <div>
-                      <div className="flex items-center gap-3">
-                        <h3 className="font-medium text-slate-900">{variant.title}</h3>
-                        {isComingSoon && (
-                          <Badge variant="outline" className="text-xs text-slate-400">
-                            Coming Soon
-                          </Badge>
+
+                    <div className="flex items-center gap-2">
+                      {/* Settings icon for inline and exit-intent */}
+                      {variant.id === 'inline' && isEnabled && !isComingSoon && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-slate-400 hover:text-slate-600"
+                          onClick={() => setInlineConfigOpen(true)}
+                          aria-label="Configure inline embed"
+                        >
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {variant.id === 'exit-intent' && isEnabled && !isComingSoon && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-slate-400 hover:text-slate-600"
+                          onClick={() => setExitIntentConfigOpen(true)}
+                          aria-label="Configure exit intent"
+                        >
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      )}
+                      <Switch
+                        checked={isEnabled}
+                        onCheckedChange={() => toggleVariant(variant.id)}
+                        disabled={isComingSoon}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Hosted Page URL */}
+                  {variant.id === 'hosted' && isEnabled && quizMeta?.slug && (
+                    <div className="flex items-center gap-2">
+                      <Input readOnly value={runtimeUrl} className="text-sm" />
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleCopyUrl}
+                        aria-label="Copy link"
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* Inline Embed Code */}
+                  {variant.id === 'inline' && isEnabled && quizMeta?.slug && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setInlineConfigOpen(true)}
+                        className="flex-1 cursor-pointer truncate rounded-md border border-border bg-muted px-3 py-2 text-left font-mono text-xs text-muted-foreground hover:border-primary/30 hover:bg-accent"
+                      >
+                        {inlineCodePreview}
+                      </button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleCopyInlineCode}
+                        aria-label="Copy embed code"
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* Exit Intent Embed Code */}
+                  {variant.id === 'exit-intent' && isEnabled && quizMeta?.slug && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setExitIntentConfigOpen(true)}
+                        className="flex-1 cursor-pointer truncate rounded-md border border-border bg-muted px-3 py-2 text-left font-mono text-xs text-muted-foreground hover:border-primary/30 hover:bg-accent"
+                      >
+                        {exitIntentCodePreview}
+                      </button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleCopyExitIntentCode}
+                        aria-label="Copy embed code"
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ── Inline Embed Configuration Dialog ──────────────────── */}
+        <Dialog open={inlineConfigOpen} onOpenChange={setInlineConfigOpen}>
+          <DialogContent className="sm:max-w-xl">
+            <DialogHeader>
+              <DialogTitle>Inline Embed Settings</DialogTitle>
+              <DialogDescription>
+                Configure how the quiz appears on your page, then copy the code below.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-5">
+              {/* Height */}
+              <div className="space-y-2">
+                <Label>Height</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    min={100}
+                    value={inlineConfig.height}
+                    onChange={e => setInlineConfig(prev => ({ ...prev, height: e.target.value }))}
+                    className="w-28"
+                  />
+                  <select
+                    value={inlineConfig.heightUnit}
+                    onChange={e =>
+                      setInlineConfig(prev => ({
+                        ...prev,
+                        heightUnit: e.target.value as 'px' | 'vh',
+                      }))
+                    }
+                    className="border-input h-10 rounded-md border bg-transparent px-3 py-2 text-sm"
+                  >
+                    <option value="px">pixels</option>
+                    <option value="vh">% of screen</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Code preview */}
+              <div className="relative">
+                <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-foreground p-4 pr-16 text-sm text-background">
+                  <code>{inlineEmbedCode}</code>
+                </pre>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleCopyInlineCode}
+                  className="absolute top-2 right-2"
+                >
+                  {inlineCopied ? (
+                    <>
+                      <Check className="mr-1 h-4 w-4" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="mr-1 h-4 w-4" />
+                      Copy
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              <div className="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
+                <p className="font-medium text-foreground">How to use</p>
+                <ol className="mt-1 list-inside list-decimal space-y-1">
+                  <li>Paste this code into your website where you want the quiz to appear</li>
+                  <li>The quiz will load automatically when the page loads</li>
+                </ol>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* ── Exit Intent Configuration Dialog ───────────────────── */}
+        <Dialog open={exitIntentConfigOpen} onOpenChange={setExitIntentConfigOpen}>
+          <DialogContent className="sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>Exit Intent Settings</DialogTitle>
+              <DialogDescription>
+                Configure when and how the quiz modal appears, then copy the code below.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="grid grid-cols-[1fr,auto] gap-8">
+              {/* ── Left column: form fields ── */}
+              <div className="space-y-5">
+                {/* Trigger Settings */}
+                <div className="space-y-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Trigger Settings
+                  </p>
+
+                  {/* Modal width */}
+                  <div className="space-y-2">
+                    <Label>Modal Width</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="number"
+                        min={200}
+                        value={exitIntentConfig.width}
+                        onChange={e =>
+                          setExitIntentConfig(prev => ({ ...prev, width: e.target.value }))
+                        }
+                        className="w-28"
+                      />
+                      <select
+                        value={exitIntentConfig.widthUnit}
+                        onChange={e =>
+                          setExitIntentConfig(prev => ({
+                            ...prev,
+                            widthUnit: e.target.value as 'px' | 'vw',
+                          }))
+                        }
+                        className="border-input h-10 rounded-md border bg-transparent px-3 py-2 text-sm"
+                      >
+                        <option value="px">pixels</option>
+                        <option value="vw">% of screen</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Timing */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Delay before showing (seconds)</Label>
+                      <Input
+                        type="number"
+                        min={0}
+                        value={exitIntentConfig.delay}
+                        onChange={e =>
+                          setExitIntentConfig(prev => ({ ...prev, delay: e.target.value }))
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Cooldown period (days)</Label>
+                      <Input
+                        type="number"
+                        min={0}
+                        value={exitIntentConfig.cooldown}
+                        onChange={e =>
+                          setExitIntentConfig(prev => ({ ...prev, cooldown: e.target.value }))
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  {/* Show on mobile */}
+                  <div className="flex items-center justify-between">
+                    <Label>Show on mobile</Label>
+                    <Switch
+                      checked={exitIntentConfig.showOnMobile}
+                      onCheckedChange={v =>
+                        setExitIntentConfig(prev => ({ ...prev, showOnMobile: v }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <hr className="border-border" />
+
+                {/* Teaser Content */}
+                <div className="space-y-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Teaser Content
+                  </p>
+
+                  {/* Layout picker */}
+                  <div className="space-y-2">
+                    <Label>Layout</Label>
+                    <div className="flex gap-3">
+                      {/* Text-only thumbnail */}
+                      <button
+                        type="button"
+                        onClick={() => setExitIntentTeaser({ layout: 'text-only' })}
+                        className={`flex h-16 w-24 flex-col items-center justify-center gap-1 rounded-lg border-2 p-2 transition-colors ${
+                          teaserConfig.layout === 'text-only'
+                            ? 'border-indigo-500 bg-indigo-50'
+                            : 'border-border bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="h-1.5 w-12 rounded-full bg-slate-400" />
+                        <div className="h-1 w-14 rounded-full bg-slate-300" />
+                        <div className="mt-0.5 h-2 w-10 rounded bg-slate-400" />
+                      </button>
+
+                      {/* Split thumbnail */}
+                      <button
+                        type="button"
+                        onClick={() => setExitIntentTeaser({ layout: 'split' })}
+                        className={`flex h-16 w-24 items-center gap-1.5 rounded-lg border-2 p-2 transition-colors ${
+                          teaserConfig.layout === 'split'
+                            ? 'border-indigo-500 bg-indigo-50'
+                            : 'border-border bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="h-10 w-8 rounded bg-slate-300" />
+                        <div className="flex flex-1 flex-col gap-0.5">
+                          <div className="h-1.5 w-full rounded-full bg-slate-400" />
+                          <div className="h-1 w-full rounded-full bg-slate-300" />
+                          <div className="mt-0.5 h-2 w-6 rounded bg-slate-400" />
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Heading */}
+                  <div className="space-y-2">
+                    <Label>Heading</Label>
+                    <Input
+                      value={teaserConfig.heading}
+                      onChange={e => setExitIntentTeaser({ heading: e.target.value })}
+                    />
+                  </div>
+
+                  {/* Body */}
+                  <div className="space-y-2">
+                    <Label>Body</Label>
+                    <Textarea
+                      value={teaserConfig.body}
+                      onChange={e => setExitIntentTeaser({ body: e.target.value })}
+                      rows={3}
+                    />
+                  </div>
+
+                  {/* CTA text */}
+                  <div className="space-y-2">
+                    <Label>CTA Text</Label>
+                    <Input
+                      value={teaserConfig.ctaText}
+                      onChange={e => setExitIntentTeaser({ ctaText: e.target.value })}
+                    />
+                  </div>
+
+                  {/* Image upload zone (split layout only) */}
+                  {teaserConfig.layout === 'split' && (
+                    <div className="space-y-2">
+                      <Label>Image</Label>
+                      <ImageUploader
+                        onSelect={handleTeaserImageUpload}
+                        remoteUrl={teaserImageUrl ?? undefined}
+                        previewUrl={teaserImagePreviewUrl ?? undefined}
+                        uploading={isUploadingTeaserImage}
+                        accept={{ 'image/*': ['.png', '.jpg', '.jpeg', '.webp'] }}
+                        maxSizeBytes={5 * 1024 * 1024}
+                        onRemove={handleRemoveTeaserImage}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* ── Right column: live preview ── */}
+              <div className="sticky top-0 self-start">
+                <p className="mb-2 text-xs font-medium text-muted-foreground">Preview</p>
+                <div className="w-[280px] rounded-xl border border-border bg-white p-6 shadow-sm">
+                  {teaserConfig.layout === 'split' ? (
+                    <div className="flex gap-4">
+                      <div className="flex h-28 w-[40%] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-200">
+                        {teaserImagePreviewUrl || teaserImageUrl ? (
+                          <img
+                            src={teaserImagePreviewUrl ?? teaserImageUrl ?? ''}
+                            alt="Teaser"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <ImageIcon className="h-6 w-6 text-slate-400" />
                         )}
                       </div>
-                      <p className="text-sm text-slate-500">{variant.description}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {/* Settings icon for inline and exit-intent */}
-                    {variant.id === 'inline' && isEnabled && !isComingSoon && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-slate-400 hover:text-slate-600"
-                        onClick={() => setInlineConfigOpen(true)}
-                        aria-label="Configure inline embed"
-                      >
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                    )}
-                    {variant.id === 'exit-intent' && isEnabled && !isComingSoon && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-slate-400 hover:text-slate-600"
-                        onClick={() => setExitIntentConfigOpen(true)}
-                        aria-label="Configure exit intent"
-                      >
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                    )}
-                    <Switch
-                      checked={isEnabled}
-                      onCheckedChange={() => toggleVariant(variant.id)}
-                      disabled={isComingSoon}
-                    />
-                  </div>
-                </div>
-
-                {/* Hosted Page URL */}
-                {variant.id === 'hosted' && isEnabled && quizMeta?.slug && (
-                  <div className="flex items-center gap-2">
-                    <Input readOnly value={runtimeUrl} className="text-sm" />
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleCopyUrl}
-                      aria-label="Copy link"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
-
-                {/* Inline Embed Code */}
-                {variant.id === 'inline' && isEnabled && quizMeta?.slug && (
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setInlineConfigOpen(true)}
-                      className="flex-1 cursor-pointer truncate rounded-md border border-border bg-muted px-3 py-2 text-left font-mono text-xs text-muted-foreground hover:border-primary/30 hover:bg-accent"
-                    >
-                      {inlineCodePreview}
-                    </button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleCopyInlineCode}
-                      aria-label="Copy embed code"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
-
-                {/* Exit Intent Embed Code */}
-                {variant.id === 'exit-intent' && isEnabled && quizMeta?.slug && (
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setExitIntentConfigOpen(true)}
-                      className="flex-1 cursor-pointer truncate rounded-md border border-border bg-muted px-3 py-2 text-left font-mono text-xs text-muted-foreground hover:border-primary/30 hover:bg-accent"
-                    >
-                      {exitIntentCodePreview}
-                    </button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleCopyExitIntentCode}
-                      aria-label="Copy embed code"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ── Inline Embed Configuration Dialog ──────────────────── */}
-      <Dialog open={inlineConfigOpen} onOpenChange={setInlineConfigOpen}>
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>Inline Embed Settings</DialogTitle>
-            <DialogDescription>
-              Configure how the quiz appears on your page, then copy the code below.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-5">
-            {/* Height */}
-            <div className="space-y-2">
-              <Label>Height</Label>
-              <div className="flex items-center gap-2">
-                <Input
-                  type="number"
-                  min={100}
-                  value={inlineConfig.height}
-                  onChange={e => setInlineConfig(prev => ({ ...prev, height: e.target.value }))}
-                  className="w-28"
-                />
-                <select
-                  value={inlineConfig.heightUnit}
-                  onChange={e =>
-                    setInlineConfig(prev => ({
-                      ...prev,
-                      heightUnit: e.target.value as 'px' | 'vh',
-                    }))
-                  }
-                  className="border-input h-10 rounded-md border bg-transparent px-3 py-2 text-sm"
-                >
-                  <option value="px">pixels</option>
-                  <option value="vh">% of screen</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Code preview */}
-            <div className="relative">
-              <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-foreground p-4 pr-16 text-sm text-background">
-                <code>{inlineEmbedCode}</code>
-              </pre>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleCopyInlineCode}
-                className="absolute top-2 right-2"
-              >
-                {inlineCopied ? (
-                  <>
-                    <Check className="mr-1 h-4 w-4" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="mr-1 h-4 w-4" />
-                    Copy
-                  </>
-                )}
-              </Button>
-            </div>
-
-            <div className="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">How to use</p>
-              <ol className="mt-1 list-inside list-decimal space-y-1">
-                <li>Paste this code into your website where you want the quiz to appear</li>
-                <li>The quiz will load automatically when the page loads</li>
-              </ol>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* ── Exit Intent Configuration Dialog ───────────────────── */}
-      <Dialog open={exitIntentConfigOpen} onOpenChange={setExitIntentConfigOpen}>
-        <DialogContent className="sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Exit Intent Settings</DialogTitle>
-            <DialogDescription>
-              Configure when and how the quiz modal appears, then copy the code below.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="grid grid-cols-[1fr,auto] gap-8">
-            {/* ── Left column: form fields ── */}
-            <div className="space-y-5">
-              {/* Trigger Settings */}
-              <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Trigger Settings
-                </p>
-
-                {/* Modal width */}
-                <div className="space-y-2">
-                  <Label>Modal Width</Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      type="number"
-                      min={200}
-                      value={exitIntentConfig.width}
-                      onChange={e =>
-                        setExitIntentConfig(prev => ({ ...prev, width: e.target.value }))
-                      }
-                      className="w-28"
-                    />
-                    <select
-                      value={exitIntentConfig.widthUnit}
-                      onChange={e =>
-                        setExitIntentConfig(prev => ({
-                          ...prev,
-                          widthUnit: e.target.value as 'px' | 'vw',
-                        }))
-                      }
-                      className="border-input h-10 rounded-md border bg-transparent px-3 py-2 text-sm"
-                    >
-                      <option value="px">pixels</option>
-                      <option value="vw">% of screen</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Timing */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Delay before showing (seconds)</Label>
-                    <Input
-                      type="number"
-                      min={0}
-                      value={exitIntentConfig.delay}
-                      onChange={e =>
-                        setExitIntentConfig(prev => ({ ...prev, delay: e.target.value }))
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Cooldown period (days)</Label>
-                    <Input
-                      type="number"
-                      min={0}
-                      value={exitIntentConfig.cooldown}
-                      onChange={e =>
-                        setExitIntentConfig(prev => ({ ...prev, cooldown: e.target.value }))
-                      }
-                    />
-                  </div>
-                </div>
-
-                {/* Show on mobile */}
-                <div className="flex items-center justify-between">
-                  <Label>Show on mobile</Label>
-                  <Switch
-                    checked={exitIntentConfig.showOnMobile}
-                    onCheckedChange={v =>
-                      setExitIntentConfig(prev => ({ ...prev, showOnMobile: v }))
-                    }
-                  />
-                </div>
-              </div>
-
-              <hr className="border-border" />
-
-              {/* Teaser Content */}
-              <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Teaser Content
-                </p>
-
-                {/* Layout picker */}
-                <div className="space-y-2">
-                  <Label>Layout</Label>
-                  <div className="flex gap-3">
-                    {/* Text-only thumbnail */}
-                    <button
-                      type="button"
-                      onClick={() => setTeaserConfig(prev => ({ ...prev, layout: 'text-only' }))}
-                      className={`flex h-16 w-24 flex-col items-center justify-center gap-1 rounded-lg border-2 p-2 transition-colors ${
-                        teaserConfig.layout === 'text-only'
-                          ? 'border-indigo-500 bg-indigo-50'
-                          : 'border-border bg-white hover:border-slate-300'
-                      }`}
-                    >
-                      <div className="h-1.5 w-12 rounded-full bg-slate-400" />
-                      <div className="h-1 w-14 rounded-full bg-slate-300" />
-                      <div className="mt-0.5 h-2 w-10 rounded bg-slate-400" />
-                    </button>
-
-                    {/* Split thumbnail */}
-                    <button
-                      type="button"
-                      onClick={() => setTeaserConfig(prev => ({ ...prev, layout: 'split' }))}
-                      className={`flex h-16 w-24 items-center gap-1.5 rounded-lg border-2 p-2 transition-colors ${
-                        teaserConfig.layout === 'split'
-                          ? 'border-indigo-500 bg-indigo-50'
-                          : 'border-border bg-white hover:border-slate-300'
-                      }`}
-                    >
-                      <div className="h-10 w-8 rounded bg-slate-300" />
-                      <div className="flex flex-1 flex-col gap-0.5">
-                        <div className="h-1.5 w-full rounded-full bg-slate-400" />
-                        <div className="h-1 w-full rounded-full bg-slate-300" />
-                        <div className="mt-0.5 h-2 w-6 rounded bg-slate-400" />
-                      </div>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Heading */}
-                <div className="space-y-2">
-                  <Label>Heading</Label>
-                  <Input
-                    value={teaserConfig.heading}
-                    onChange={e => setTeaserConfig(prev => ({ ...prev, heading: e.target.value }))}
-                  />
-                </div>
-
-                {/* Body */}
-                <div className="space-y-2">
-                  <Label>Body</Label>
-                  <Textarea
-                    value={teaserConfig.body}
-                    onChange={e => setTeaserConfig(prev => ({ ...prev, body: e.target.value }))}
-                    rows={3}
-                  />
-                </div>
-
-                {/* CTA text */}
-                <div className="space-y-2">
-                  <Label>CTA Text</Label>
-                  <Input
-                    value={teaserConfig.ctaText}
-                    onChange={e => setTeaserConfig(prev => ({ ...prev, ctaText: e.target.value }))}
-                  />
-                </div>
-
-                {/* Image upload zone (split layout only) */}
-                {teaserConfig.layout === 'split' && (
-                  <div className="space-y-2">
-                    <Label>Image</Label>
-                    <div className="flex h-32 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 text-sm text-muted-foreground">
-                      <div className="flex flex-col items-center gap-1">
-                        <ImageIcon className="h-6 w-6 text-slate-400" />
-                        <span>Image upload coming soon</span>
+                      <div className="flex flex-1 flex-col justify-center gap-2">
+                        <h4 className="text-sm font-semibold leading-tight text-slate-900">
+                          {teaserConfig.heading || '\u00A0'}
+                        </h4>
+                        <p className="text-xs leading-relaxed text-slate-500">
+                          {teaserConfig.body || '\u00A0'}
+                        </p>
+                        <button
+                          type="button"
+                          className="mt-1 self-start rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white"
+                        >
+                          {teaserConfig.ctaText || '\u00A0'}
+                        </button>
                       </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* ── Right column: live preview ── */}
-            <div className="sticky top-0 self-start">
-              <p className="mb-2 text-xs font-medium text-muted-foreground">Preview</p>
-              <div className="w-[280px] rounded-xl border border-border bg-white p-6 shadow-sm">
-                {teaserConfig.layout === 'split' ? (
-                  <div className="flex gap-4">
-                    <div className="flex h-28 w-[40%] shrink-0 items-center justify-center rounded-lg bg-slate-200">
-                      <ImageIcon className="h-6 w-6 text-slate-400" />
-                    </div>
-                    <div className="flex flex-1 flex-col justify-center gap-2">
-                      <h4 className="text-sm font-semibold leading-tight text-slate-900">
+                  ) : (
+                    <div className="flex flex-col items-center gap-3 text-center">
+                      <h4 className="text-base font-semibold text-slate-900">
                         {teaserConfig.heading || '\u00A0'}
                       </h4>
-                      <p className="text-xs leading-relaxed text-slate-500">
+                      <p className="text-sm leading-relaxed text-slate-500">
                         {teaserConfig.body || '\u00A0'}
                       </p>
                       <button
                         type="button"
-                        className="mt-1 self-start rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white"
+                        className="mt-1 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white"
                       >
                         {teaserConfig.ctaText || '\u00A0'}
                       </button>
                     </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center gap-3 text-center">
-                    <h4 className="text-base font-semibold text-slate-900">
-                      {teaserConfig.heading || '\u00A0'}
-                    </h4>
-                    <p className="text-sm leading-relaxed text-slate-500">
-                      {teaserConfig.body || '\u00A0'}
-                    </p>
-                    <button
-                      type="button"
-                      className="mt-1 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white"
-                    >
-                      {teaserConfig.ctaText || '\u00A0'}
-                    </button>
-                  </div>
-                )}
+                  )}
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3 w-full"
+                  onClick={() => {
+                    setExitIntentConfigOpen(false);
+                    setShowTestPreview(true);
+                  }}
+                >
+                  <Eye className="mr-1.5 h-4 w-4" />
+                  Test Preview
+                </Button>
               </div>
             </div>
-          </div>
 
-          {/* ── Below both columns: embed code + instructions ── */}
-          <div className="space-y-5 pt-2">
-            {/* Code preview */}
-            <div className="relative">
-              <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-foreground p-4 pr-16 text-sm text-background">
-                <code>{exitIntentEmbedCode}</code>
-              </pre>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleCopyExitIntentCode}
-                className="absolute top-2 right-2"
-              >
-                {exitIntentCopied ? (
-                  <>
-                    <Check className="mr-1 h-4 w-4" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="mr-1 h-4 w-4" />
-                    Copy
-                  </>
-                )}
-              </Button>
-            </div>
+            {/* ── Below both columns: embed code + instructions ── */}
+            <div className="space-y-5 pt-2">
+              {/* Code preview */}
+              <div className="relative">
+                <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-foreground p-4 pr-16 text-sm text-background">
+                  <code>{exitIntentEmbedCode}</code>
+                </pre>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleCopyExitIntentCode}
+                  className="absolute top-2 right-2"
+                >
+                  {exitIntentCopied ? (
+                    <>
+                      <Check className="mr-1 h-4 w-4" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="mr-1 h-4 w-4" />
+                      Copy
+                    </>
+                  )}
+                </Button>
+              </div>
 
-            <div className="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">How to use</p>
-              <ol className="mt-1 list-inside list-decimal space-y-1">
-                <li>Paste this code into your website</li>
-                <li>The quiz will appear when visitors move to leave the page</li>
-                <li>
-                  Each visitor will only see it once every {exitIntentConfig.cooldown} day
-                  {Number(exitIntentConfig.cooldown) === 1 ? '' : 's'}
-                </li>
-              </ol>
+              <div className="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
+                <p className="font-medium text-foreground">How to use</p>
+                <ol className="mt-1 list-inside list-decimal space-y-1">
+                  <li>Paste this code into your website</li>
+                  <li>The quiz will appear when visitors move to leave the page</li>
+                  <li>
+                    Each visitor will only see it once every {exitIntentConfig.cooldown} day
+                    {Number(exitIntentConfig.cooldown) === 1 ? '' : 's'}
+                  </li>
+                </ol>
+              </div>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </CanvasLayout>
+          </DialogContent>
+        </Dialog>
+      </CanvasLayout>
+
+      {/* ── Test Preview Overlay ─────────────────────────────── */}
+      {showTestPreview &&
+        createPortal(
+          <TeaserTestPreview
+            teaserConfig={teaserConfig}
+            imageUrl={teaserImagePreviewUrl ?? teaserImageUrl}
+            onClose={() => setShowTestPreview(false)}
+          />,
+          document.body
+        )}
+    </>
   );
 }

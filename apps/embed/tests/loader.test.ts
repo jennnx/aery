@@ -635,6 +635,101 @@ describe('Aery Embed Loader', () => {
       localStorage.removeItem('aery_ei_esc-test');
     });
 
+    it('uses custom teaser text from data attributes', async () => {
+      const container = document.createElement('div');
+      container.className = 'aery-embed';
+      container.setAttribute('data-aery-slug', 'custom-teaser');
+      container.setAttribute('data-aery-mode', 'exit-intent');
+      container.setAttribute('data-aery-ei-heading', 'Wait!');
+      container.setAttribute('data-aery-ei-body', 'Custom body text here.');
+      container.setAttribute('data-aery-ei-cta', 'Start Now');
+      document.body.appendChild(container);
+
+      const restoreReadyState = mockReadyState('complete');
+      await loadEmbedModule();
+      restoreReadyState();
+
+      window.AeryEmbed?.triggerExitIntent?.();
+
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(dialog).not.toBeNull();
+
+      const heading = dialog?.querySelector('h2');
+      expect(heading?.textContent).toBe('Wait!');
+
+      const bodyEl = dialog?.querySelector('p');
+      expect(bodyEl?.textContent).toBe('Custom body text here.');
+
+      const buttons = dialog?.querySelectorAll('button');
+      const ctaButton = Array.from(buttons ?? []).find(
+        b => b.getAttribute('aria-label') !== 'Close'
+      );
+      expect(ctaButton?.textContent).toBe('Start Now');
+
+      const closeBtn = document.querySelector('[aria-label="Close"]') as HTMLButtonElement;
+      closeBtn?.click();
+      localStorage.removeItem('aery_ei_custom-teaser');
+    });
+
+    it('renders split layout with image', async () => {
+      const container = document.createElement('div');
+      container.className = 'aery-embed';
+      container.setAttribute('data-aery-slug', 'split-test');
+      container.setAttribute('data-aery-mode', 'exit-intent');
+      container.setAttribute('data-aery-ei-layout', 'split');
+      container.setAttribute('data-aery-ei-image', 'https://example.com/image.jpg');
+      document.body.appendChild(container);
+
+      const restoreReadyState = mockReadyState('complete');
+      await loadEmbedModule();
+      restoreReadyState();
+
+      window.AeryEmbed?.triggerExitIntent?.();
+
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(dialog).not.toBeNull();
+
+      const img = dialog?.querySelector('img');
+      expect(img).not.toBeNull();
+      expect(img?.src).toBe('https://example.com/image.jpg');
+
+      const closeBtn = document.querySelector('[aria-label="Close"]') as HTMLButtonElement;
+      closeBtn?.click();
+      localStorage.removeItem('aery_ei_split-test');
+    });
+
+    it('falls back to defaults when no teaser attributes provided', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+
+      window.AeryEmbed?.mount?.({ el: container, slug: 'default-test', mode: 'exit-intent' });
+      window.AeryEmbed?.triggerExitIntent?.();
+
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(dialog).not.toBeNull();
+
+      const heading = dialog?.querySelector('h2');
+      expect(heading?.textContent).toContain('Before you go');
+
+      const bodyEl = dialog?.querySelector('p');
+      expect(bodyEl?.textContent).toContain('Take a quick quiz');
+
+      const buttons = dialog?.querySelectorAll('button');
+      const ctaButton = Array.from(buttons ?? []).find(
+        b => b.getAttribute('aria-label') !== 'Close'
+      );
+      expect(ctaButton?.textContent).toBe('Take the Quiz');
+
+      // No img element in text-only layout
+      expect(dialog?.querySelector('img')).toBeNull();
+
+      const closeBtn = document.querySelector('[aria-label="Close"]') as HTMLButtonElement;
+      closeBtn?.click();
+      localStorage.removeItem('aery_ei_default-test');
+    });
+
     it('restores scroll position on close', async () => {
       await loadEmbedModule();
 
