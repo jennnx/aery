@@ -389,6 +389,11 @@ const ExitIntentTeaserBaseSchema = z.object({
   body: z.string().max(500),
   ctaText: z.string().max(80),
   imageStorageId: zid('_storage').optional(),
+  modalWidth: z.number().min(200).optional(),
+  modalWidthUnit: z.enum(['px', 'vw']).optional(),
+  delaySeconds: z.number().min(0).optional(),
+  cooldownDays: z.number().min(0).optional(),
+  showOnMobile: z.boolean().optional(),
 });
 
 const ExitIntentTeaserDraftSchema = ExitIntentTeaserBaseSchema.omit({ layout: true })

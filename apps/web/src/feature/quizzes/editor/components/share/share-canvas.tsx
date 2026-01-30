@@ -232,9 +232,6 @@ export default function ShareCanvas() {
   const [inlineCopied, setInlineCopied] = useState(false);
 
   const [exitIntentConfigOpen, setExitIntentConfigOpen] = useState(false);
-  const [exitIntentConfig, setExitIntentConfig] = useState<ExitIntentConfig>(
-    DEFAULT_EXIT_INTENT_CONFIG
-  );
   const [exitIntentCopied, setExitIntentCopied] = useState(false);
   const [showTestPreview, setShowTestPreview] = useState(false);
   const [isUploadingTeaserImage, setIsUploadingTeaserImage] = useState(false);
@@ -243,6 +240,34 @@ export default function ShareCanvas() {
   const exitIntentTeaser = useQuizDraftStore(s => s.draft?.C?.exitIntentTeaser);
   const { setExitIntentTeaser, setExitIntentTeaserImage } = useQuizDraftStore();
   const generateUploadUrl = useMutation(api.uploads.generateUploadUrl);
+
+  const exitIntentConfig = useMemo<ExitIntentConfig>(
+    () => ({
+      width: String(exitIntentTeaser?.modalWidth ?? DEFAULT_EXIT_INTENT_CONFIG.width),
+      widthUnit: exitIntentTeaser?.modalWidthUnit ?? DEFAULT_EXIT_INTENT_CONFIG.widthUnit,
+      delay: String(exitIntentTeaser?.delaySeconds ?? DEFAULT_EXIT_INTENT_CONFIG.delay),
+      cooldown: String(exitIntentTeaser?.cooldownDays ?? DEFAULT_EXIT_INTENT_CONFIG.cooldown),
+      showOnMobile: exitIntentTeaser?.showOnMobile ?? DEFAULT_EXIT_INTENT_CONFIG.showOnMobile,
+    }),
+    [exitIntentTeaser]
+  );
+
+  const setExitIntentConfig = useCallback(
+    (updater: (prev: ExitIntentConfig) => ExitIntentConfig) => {
+      const next = updater(exitIntentConfig);
+      const widthNum = Number(next.width);
+      const delayNum = Number(next.delay);
+      const cooldownNum = Number(next.cooldown);
+      setExitIntentTeaser({
+        modalWidth: Number.isFinite(widthNum) ? widthNum : undefined,
+        modalWidthUnit: next.widthUnit,
+        delaySeconds: Number.isFinite(delayNum) ? delayNum : undefined,
+        cooldownDays: Number.isFinite(cooldownNum) ? cooldownNum : undefined,
+        showOnMobile: next.showOnMobile,
+      });
+    },
+    [exitIntentConfig, setExitIntentTeaser]
+  );
 
   const teaserConfig = useMemo(
     () => ({
