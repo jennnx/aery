@@ -441,9 +441,9 @@ function PilotHero() {
           className="text-base md:text-lg max-w-2xl mb-10 leading-[1.75] font-normal"
           style={{ fontFamily: FONT_BODY, color: COLORS.slate500 }}
         >
-          Aery's Pilot Program is a done-for-you, 30-day experiment. We build and deploy a
-          high-converting quiz on your site in 2 days, run it for 30 days with a guaranteed
-          performance target, and if we miss it — you pay nothing.
+          We build your first quiz within 24 hours and go live within 48 hours of approval. You pay
+          $2,000 upfront. We run and optimize it for 30 days. If we miss the agreed target, you get a
+          full refund.
         </motion.p>
 
         {/* CTA */}
@@ -650,14 +650,14 @@ const pilotSteps = [
     number: '03',
     title: 'We build, you approve',
     description:
-      'We create the quiz in 2 days. You review it once, request changes, and approve when ready.',
+      'First quiz delivered within 24 hours. You review it once, request changes, and approve when ready.',
     icon: CheckCircle2,
   },
   {
     number: '04',
     title: 'Launch & monitor',
     description:
-      'Quiz goes live on your site. We monitor daily and optimize for 30 days to hit your target.',
+      'Go-live within 48 hours of quiz approval and access granted. We monitor daily and optimize for 30 days to hit your target.',
     icon: Play,
   },
 ];
@@ -711,7 +711,7 @@ function PilotHowItWorks() {
             className="text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-white mb-5 tracking-tight leading-tight"
             style={{ fontFamily: FONT_HEADING }}
           >
-            From fit-check to live quiz in under two weeks.
+            From fit-check to live quiz in days, not weeks.
           </motion.h2>
           <motion.p
             variants={fadeUp}
@@ -937,9 +937,131 @@ function TheGuarantee() {
           </div>
 
           {/* Closer */}
-          <p className="text-lg font-medium text-white" style={{ fontFamily: FONT_BODY }}>
-            Miss the target? Full refund. No word games, no fine print.
+          <p className="text-lg font-medium text-white mb-8" style={{ fontFamily: FONT_BODY }}>
+            You pay $2,000 upfront. If we miss the agreed target by day 30, we refund 100% of the
+            pilot fee.
           </p>
+
+          {/* Verified Lead Definition (#7) */}
+          <div
+            className="rounded-xl p-6 mb-6"
+            style={{
+              backgroundColor: 'rgba(255,255,255,0.05)',
+              border: '1px solid rgba(255,255,255,0.08)',
+            }}
+          >
+            <p
+              className="text-[11px] font-semibold tracking-[0.2em] uppercase mb-4"
+              style={{ fontFamily: FONT_BODY, color: COLORS.slate400 }}
+            >
+              What counts as a "verified lead"
+            </p>
+            <ul className="space-y-2">
+              {[
+                'Work email (no personal domains)',
+                'Deduped (best effort)',
+                'Filtered for junk, spam, and low-quality answers',
+                'Synced to your CRM with quiz answers + qualification score',
+                'Reported separately from existing conversions (net-new impact)',
+              ].map(item => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle2
+                    className="w-4 h-4 shrink-0 mt-0.5"
+                    style={{ color: COLORS.emeraldLight }}
+                  />
+                  <span
+                    className="text-sm leading-[1.6]"
+                    style={{ color: 'rgba(255,255,255,0.65)', fontFamily: FONT_BODY }}
+                  >
+                    {item}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Measurement & Attribution (#8) */}
+          <div
+            className="rounded-xl p-6 mb-6"
+            style={{
+              backgroundColor: 'rgba(255,255,255,0.05)',
+              border: '1px solid rgba(255,255,255,0.08)',
+            }}
+          >
+            <p
+              className="text-[11px] font-semibold tracking-[0.2em] uppercase mb-4"
+              style={{ fontFamily: FONT_BODY, color: COLORS.slate400 }}
+            >
+              How we measure success
+            </p>
+            <ul className="space-y-2">
+              {[
+                'Baseline window: prior 28 days of your existing conversion data',
+                'What counts: unique verified leads (see above)',
+                'Tracked via: your CRM + Aery analytics dashboard',
+                'Pre/post comparison as default measurement method',
+                'Minimum traffic threshold agreed during strategy call',
+              ].map(item => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle2
+                    className="w-4 h-4 shrink-0 mt-0.5"
+                    style={{ color: COLORS.emeraldLight }}
+                  />
+                  <span
+                    className="text-sm leading-[1.6]"
+                    style={{ color: 'rgba(255,255,255,0.65)', fontFamily: FONT_BODY }}
+                  >
+                    {item}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Guarantee Terms Summary (#11) */}
+          <div
+            className="rounded-xl p-6"
+            style={{
+              backgroundColor: 'rgba(255,255,255,0.05)',
+              border: '1px solid rgba(255,255,255,0.08)',
+            }}
+          >
+            <p
+              className="text-[11px] font-semibold tracking-[0.2em] uppercase mb-4"
+              style={{ fontFamily: FONT_BODY, color: COLORS.slate400 }}
+            >
+              Pilot guarantee terms (summary)
+            </p>
+            <ul className="space-y-2 mb-4">
+              {[
+                'Success metric defined and agreed before kickoff',
+                'Measurement method: pre/post with 28-day baseline',
+                'Refund issued within 14 business days if target is missed',
+                'If traffic drops below the agreed threshold, pilot extends at no cost',
+                'Tracking issues caused by site changes are resolved collaboratively',
+              ].map(item => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle2
+                    className="w-4 h-4 shrink-0 mt-0.5"
+                    style={{ color: COLORS.emeraldLight }}
+                  />
+                  <span
+                    className="text-sm leading-[1.6]"
+                    style={{ color: 'rgba(255,255,255,0.65)', fontFamily: FONT_BODY }}
+                  >
+                    {item}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <a
+              href="/terms#pilot-fees"
+              className="text-sm font-medium transition-colors"
+              style={{ color: COLORS.primaryLight, fontFamily: FONT_BODY }}
+            >
+              Full Pilot Guarantee Terms →
+            </a>
+          </div>
         </motion.div>
 
         {/* Bottom note */}
@@ -964,6 +1086,375 @@ function TheGuarantee() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
+   SECTION: CHOOSE YOUR PILOT TYPE (#6)
+   ═══════════════════════════════════════════════════════════════════ */
+
+const pilotTypes = [
+  {
+    title: 'Replace a gated PDF magnet',
+    bestIf: 'You actively promote a lead magnet (PDF, ebook, whitepaper)',
+    measure: '30% more leads from the same traffic',
+    timeline: 'Go-live within 48 hours of approval',
+    icon: Sparkles,
+  },
+  {
+    title: 'Replace exit-intent popup',
+    bestIf: 'You have an existing exit popup that underperforms',
+    measure: '1% of bouncing visitors captured',
+    timeline: 'Go-live within 48 hours of approval',
+    icon: Globe,
+  },
+  {
+    title: 'Add exit-intent on pricing/demo pages',
+    bestIf: 'You have high-intent pages with 1k+ monthly visitors',
+    measure: '1% of bouncing high-intent visitors captured',
+    timeline: 'Go-live within 48 hours of approval',
+    icon: Target,
+  },
+  {
+    title: 'Ad-to-quiz replacement',
+    bestIf: 'You run LinkedIn/paid ads to a gated PDF or whitepaper',
+    measure: 'Lower CPL vs. current ad-to-PDF flow',
+    timeline: 'Go-live within 48 hours of approval + ad setup',
+    icon: TrendingUp,
+  },
+];
+
+function ChoosePilotType() {
+  return (
+    <section className="py-32 md:py-44 relative overflow-hidden bg-white">
+      <div className="relative mx-auto max-w-6xl px-6 z-10">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' as MarginType }}
+          className="text-center max-w-3xl mx-auto mb-16"
+        >
+          <motion.p
+            variants={fadeUp}
+            custom={0}
+            className="text-[11px] font-semibold tracking-[0.2em] uppercase mb-4"
+            style={{ fontFamily: FONT_BODY, color: COLORS.primary }}
+          >
+            Pick Your Pilot
+          </motion.p>
+          <motion.h2
+            variants={fadeUp}
+            custom={0.05}
+            className="text-3xl md:text-4xl lg:text-[2.75rem] font-bold tracking-tight mb-5 leading-tight"
+            style={{ fontFamily: FONT_HEADING, color: COLORS.slate900 }}
+          >
+            Choose your pilot type
+          </motion.h2>
+          <motion.p
+            variants={fadeUp}
+            custom={0.1}
+            className="text-base md:text-lg leading-[1.75]"
+            style={{ fontFamily: FONT_BODY, color: COLORS.slate500 }}
+          >
+            Pick the entry point that matches your funnel. We'll tailor the pilot around it.
+          </motion.p>
+        </motion.div>
+
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-60px' as MarginType }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+        >
+          {pilotTypes.map(pt => (
+            <motion.div
+              key={pt.title}
+              variants={staggerItem}
+              className="group relative rounded-xl border p-7 transition-all duration-300"
+              style={{
+                borderColor: COLORS.slate200,
+                backgroundColor: COLORS.white,
+                boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.03)',
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.borderColor = `${COLORS.primary}25`;
+                e.currentTarget.style.boxShadow = `0 12px 40px -12px ${COLORS.primary}12`;
+                e.currentTarget.style.transform = 'translateY(-3px)';
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.borderColor = COLORS.slate200;
+                e.currentTarget.style.boxShadow =
+                  '0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.03)';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              <div
+                className="w-11 h-11 rounded-xl flex items-center justify-center mb-5"
+                style={{ backgroundColor: `${COLORS.primary}08` }}
+              >
+                <pt.icon className="w-5 h-5" style={{ color: COLORS.primary }} />
+              </div>
+              <h3
+                className="text-lg font-bold mb-4 tracking-tight"
+                style={{ fontFamily: FONT_HEADING, color: COLORS.slate900 }}
+              >
+                {pt.title}
+              </h3>
+              <ul className="space-y-2.5">
+                <li className="flex items-start gap-2.5">
+                  <span
+                    className="text-xs font-semibold uppercase tracking-wide shrink-0 mt-0.5"
+                    style={{ color: COLORS.slate400, fontFamily: FONT_BODY }}
+                  >
+                    Best if:
+                  </span>
+                  <span
+                    className="text-sm leading-[1.6]"
+                    style={{ color: COLORS.slate600, fontFamily: FONT_BODY }}
+                  >
+                    {pt.bestIf}
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span
+                    className="text-xs font-semibold uppercase tracking-wide shrink-0 mt-0.5"
+                    style={{ color: COLORS.slate400, fontFamily: FONT_BODY }}
+                  >
+                    Success:
+                  </span>
+                  <span
+                    className="text-sm font-medium leading-[1.6]"
+                    style={{ color: COLORS.emerald, fontFamily: FONT_BODY }}
+                  >
+                    {pt.measure}
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span
+                    className="text-xs font-semibold uppercase tracking-wide shrink-0 mt-0.5"
+                    style={{ color: COLORS.slate400, fontFamily: FONT_BODY }}
+                  >
+                    Timeline:
+                  </span>
+                  <span
+                    className="text-sm leading-[1.6]"
+                    style={{ color: COLORS.slate600, fontFamily: FONT_BODY }}
+                  >
+                    {pt.timeline}
+                  </span>
+                </li>
+              </ul>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SECTION: WHAT WE NEED FROM YOU (#9)
+   ═══════════════════════════════════════════════════════════════════ */
+
+const accessItems = [
+  {
+    icon: Globe,
+    text: 'One web owner with GTM or CMS access',
+    detail: 'So we can install the quiz on your site',
+  },
+  {
+    icon: Settings2,
+    text: 'One CRM admin (HubSpot access)',
+    detail: 'So we can sync leads and set up reporting',
+  },
+  {
+    icon: Wand2,
+    text: 'Branding assets (optional)',
+    detail: 'Logo, brand colors, fonts — we can pull these from your site if needed',
+  },
+  {
+    icon: BarChart3,
+    text: 'Existing lead magnet or popup link (if applicable)',
+    detail: 'So we can benchmark current performance for the pilot',
+  },
+];
+
+function AccessRequirements() {
+  return (
+    <section className="py-32 md:py-44 relative overflow-hidden bg-white">
+      <div className="relative mx-auto max-w-3xl px-6 z-10">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' as MarginType }}
+          className="text-center max-w-3xl mx-auto mb-12"
+        >
+          <motion.p
+            variants={fadeUp}
+            custom={0}
+            className="text-[11px] font-semibold tracking-[0.2em] uppercase mb-4"
+            style={{ fontFamily: FONT_BODY, color: COLORS.primary }}
+          >
+            Requirements
+          </motion.p>
+          <motion.h2
+            variants={fadeUp}
+            custom={0.05}
+            className="text-3xl md:text-4xl font-bold tracking-tight mb-5 leading-tight"
+            style={{ fontFamily: FONT_HEADING, color: COLORS.slate900 }}
+          >
+            What we need from you
+          </motion.h2>
+          <motion.p
+            variants={fadeUp}
+            custom={0.1}
+            className="text-base md:text-lg leading-[1.75]"
+            style={{ fontFamily: FONT_BODY, color: COLORS.slate500 }}
+          >
+            Zero dev work required. Here's everything we need to get started.
+          </motion.p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, ease: EASE }}
+          className="rounded-2xl p-8 md:p-10"
+          style={{
+            backgroundColor: COLORS.slate50,
+            border: `1px solid ${COLORS.slate200}`,
+            boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.03)',
+          }}
+        >
+          <ul className="space-y-6">
+            {accessItems.map((item, i) => (
+              <motion.li
+                key={item.text}
+                initial={{ opacity: 0, x: -10 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 * i, duration: 0.5, ease: EASE }}
+                className="flex items-start gap-4"
+              >
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: `${COLORS.primary}10` }}
+                >
+                  <item.icon className="w-5 h-5" style={{ color: COLORS.primary }} />
+                </div>
+                <div>
+                  <span
+                    className="font-semibold"
+                    style={{ fontFamily: FONT_HEADING, color: COLORS.slate900 }}
+                  >
+                    {item.text}
+                  </span>
+                  <p
+                    className="text-sm mt-0.5"
+                    style={{ fontFamily: FONT_BODY, color: COLORS.slate500 }}
+                  >
+                    {item.detail}
+                  </p>
+                </div>
+              </motion.li>
+            ))}
+          </ul>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SECTION: UX SAFETY GUARDRAILS (#10)
+   ═══════════════════════════════════════════════════════════════════ */
+
+const guardrails = [
+  'Shown only on exit intent (desktop) or equivalent signals (mobile)',
+  'Frequency caps — visitors never see the same quiz twice in a session',
+  'Kill switch — instantly disable the quiz if anything goes wrong',
+  'Performance monitoring — page speed and error tracking throughout',
+];
+
+function UXGuardrails() {
+  return (
+    <section
+      className="py-32 md:py-44 relative overflow-hidden"
+      style={{ backgroundColor: COLORS.slate50 }}
+    >
+      <div className="relative mx-auto max-w-3xl px-6 z-10">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' as MarginType }}
+          className="text-center max-w-3xl mx-auto mb-12"
+        >
+          <motion.p
+            variants={fadeUp}
+            custom={0}
+            className="text-[11px] font-semibold tracking-[0.2em] uppercase mb-4"
+            style={{ fontFamily: FONT_BODY, color: COLORS.primary }}
+          >
+            UX Safety
+          </motion.p>
+          <motion.h2
+            variants={fadeUp}
+            custom={0.05}
+            className="text-3xl md:text-4xl font-bold tracking-tight mb-5 leading-tight"
+            style={{ fontFamily: FONT_HEADING, color: COLORS.slate900 }}
+          >
+            Your site stays safe
+          </motion.h2>
+          <motion.p
+            variants={fadeUp}
+            custom={0.1}
+            className="text-base md:text-lg leading-[1.75]"
+            style={{ fontFamily: FONT_BODY, color: COLORS.slate500 }}
+          >
+            We take UX and performance seriously. Every pilot includes these guardrails by default.
+          </motion.p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, ease: EASE }}
+          className="rounded-2xl p-8 md:p-10"
+          style={{
+            backgroundColor: COLORS.white,
+            border: `1px solid ${COLORS.slate200}`,
+            boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.03)',
+          }}
+        >
+          <ul className="space-y-4">
+            {guardrails.map((item, i) => (
+              <motion.li
+                key={item}
+                initial={{ opacity: 0, x: -10 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 * i, duration: 0.5, ease: EASE }}
+                className="flex items-start gap-3"
+              >
+                <CheckCircle2
+                  className="w-5 h-5 shrink-0 mt-0.5"
+                  style={{ color: COLORS.emerald }}
+                />
+                <span
+                  className="text-[15px] leading-[1.75]"
+                  style={{ fontFamily: FONT_BODY, color: COLORS.slate600 }}
+                >
+                  {item}
+                </span>
+              </motion.li>
+            ))}
+          </ul>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
    SECTION: WHO IT'S FOR
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -975,13 +1466,18 @@ const fitCriteria = [
   },
   {
     icon: TrendingUp,
-    text: 'Sales-led GTM',
-    detail: 'Leads flow to a sales team',
+    text: 'Sales-led GTM with a reachable demand gen owner',
+    detail: 'Leads flow to a sales team and someone owns the funnel',
   },
   {
     icon: Globe,
-    text: 'Traffic to a high-intent page',
-    detail: '1,000+ monthly visitors to a landing page, or ad budget to run a test',
+    text: 'Active lead magnet or high-intent page with 1k+ monthly traffic',
+    detail: 'You promote a gated PDF, or have a pricing/demo page with real traffic',
+  },
+  {
+    icon: Settings2,
+    text: 'Can route leads into HubSpot',
+    detail: 'Salesforce support coming soon',
   },
 ];
 
@@ -1090,12 +1586,7 @@ function WhoItsFor() {
               ))}
             </ul>
 
-            <div className="mt-8 pt-6" style={{ borderTop: `1px solid ${COLORS.slate100}` }}>
-              <p className="text-sm" style={{ fontFamily: FONT_BODY, color: COLORS.slate500 }}>
-                Using <span style={{ fontWeight: 600, color: COLORS.slate700 }}>HubSpot</span> or{' '}
-                <span style={{ fontWeight: 600, color: COLORS.slate700 }}>Salesforce</span> for CRM
-              </p>
-            </div>
+            <div className="mt-8 pt-6" style={{ borderTop: `1px solid ${COLORS.slate100}` }} />
           </div>
 
           {/* Escape hatch */}
@@ -1145,14 +1636,16 @@ const pilotIncludes = [
   'Installation on your site',
   '30-day monitoring & optimization',
   'Performance report with recommendations',
-  'CRM integration (HubSpot/Salesforce)',
+  'CRM integration (HubSpot)',
 ];
 
 const afterPilotIncludes = [
-  'Continued quiz hosting & delivery',
-  'Ongoing optimization & A/B testing',
-  'Priority support',
-  'Additional quizzes at request',
+  'Quiz hosting & delivery',
+  'Unlimited quizzes',
+  'Self-serve A/B testing tools',
+  'Analytics & reporting dashboard',
+  'CRM sync + lead qualification',
+  'Support + SLA',
 ];
 
 function PilotPricing() {
@@ -1200,7 +1693,7 @@ function PilotPricing() {
             className="text-base md:text-lg leading-[1.75]"
             style={{ fontFamily: FONT_BODY, color: COLORS.slate500 }}
           >
-            Pay once for the pilot. Continue month-to-month if you like the results.
+            Pay once for the pilot. If the pilot works, continue self-serve at $499/mo.
           </motion.p>
         </motion.div>
 
@@ -1295,7 +1788,7 @@ function PilotPricing() {
                   fontFamily: FONT_BODY,
                 }}
               >
-                Start Your Pilot
+                Check If You Qualify
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </a>
             </div>
@@ -1322,7 +1815,7 @@ function PilotPricing() {
                 fontFamily: FONT_BODY,
               }}
             >
-              After Pilot
+              Core (Self-Serve)
             </div>
 
             <div className="mb-6">
@@ -1384,7 +1877,8 @@ function PilotPricing() {
                 fontFamily: FONT_BODY,
               }}
             >
-              Only available after completing the pilot. We want to prove value first.
+              After the pilot, you choose how you want to run Aery. Core is self-serve — you run it
+              yourself with fast support and SLA.
             </p>
           </motion.div>
         </div>
@@ -1404,19 +1898,19 @@ const pilotFaqs = [
   },
   {
     q: 'How does the guarantee work exactly?',
-    a: "Before we start, we mutually agree on a specific success metric. Usually it's one of two things: a 30% lift in conversion rate (if we're replacing your lead magnet) or 1% of bouncing visitors captured (if we're adding an exit-intent quiz). We track results together. If we miss the target after 30 days, you get a full refund -- no hoops, no fine print.",
+    a: "You pay $2,000 upfront. Before we start, we mutually agree on a specific success metric — typically a 30% lift in conversion (for lead magnet replacement) or 1% of bouncing visitors captured (for exit-intent). We measure against a 28-day baseline using your CRM and Aery's analytics. If we miss the target after 30 days, we refund 100% of the pilot fee within 14 business days. Full terms are linked in our Terms of Service.",
   },
   {
     q: "What counts as a 'verified lead'?",
-    a: 'Work email, non-duplicate, filtered for spam and students. Shows up in your CRM. We define exactly what counts together before launch.',
+    a: 'A verified lead has a work email (no personal domains), is deduped, filtered for junk/spam and low-quality answers, and is synced to your CRM with quiz answers and a qualification score. We report Aery leads separately from your existing conversions so you can see the net-new impact.',
   },
   {
     q: 'Do I have to commit to $499/mo after the pilot?',
-    a: "No. The pilot is standalone. If you want to continue, it's month-to-month. Cancel anytime.",
+    a: "No. The pilot is standalone. If you want to continue, Core is $499/mo month-to-month. Cancel anytime, no commitment.",
   },
   {
-    q: 'What if the pilot works -- what happens next?',
-    a: "If you're happy, you can continue at $499/mo. We keep optimizing, run A/B tests, and add quizzes as needed. No long-term contract.",
+    q: 'What if the pilot works — what happens next?',
+    a: "We hand over the quiz and a playbook with templates and a 30/60/90 day plan. You move to Core ($499/mo) — that's self-serve with unlimited quizzes, A/B testing tools, analytics, CRM sync, and support with SLA. You run it yourself. No long-term contract.",
   },
 ];
 
@@ -1571,6 +2065,100 @@ function PilotFAQ() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
+   SECTION: SECURITY & COMPLIANCE (#18)
+   ═══════════════════════════════════════════════════════════════════ */
+
+const securityItems = [
+  'All data encrypted in transit (TLS 1.2+)',
+  'Data processed by Convex (database), Vercel (hosting), and OpenRouter (AI inference)',
+  'We do not sell or share your data with third parties',
+  'User content deleted within 30 days of account termination',
+  'DPA available on request',
+];
+
+function SecurityCompliance() {
+  return (
+    <section className="py-32 md:py-44 relative overflow-hidden bg-white">
+      <div className="relative mx-auto max-w-3xl px-6 z-10">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' as MarginType }}
+          className="text-center max-w-3xl mx-auto mb-12"
+        >
+          <motion.p
+            variants={fadeUp}
+            custom={0}
+            className="text-[11px] font-semibold tracking-[0.2em] uppercase mb-4"
+            style={{ fontFamily: FONT_BODY, color: COLORS.primary }}
+          >
+            Security
+          </motion.p>
+          <motion.h2
+            variants={fadeUp}
+            custom={0.05}
+            className="text-3xl md:text-4xl font-bold tracking-tight mb-5 leading-tight"
+            style={{ fontFamily: FONT_HEADING, color: COLORS.slate900 }}
+          >
+            Built for B2B review
+          </motion.h2>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, ease: EASE }}
+          className="rounded-2xl p-8 md:p-10"
+          style={{
+            backgroundColor: COLORS.slate50,
+            border: `1px solid ${COLORS.slate200}`,
+            boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.03)',
+          }}
+        >
+          <ul className="space-y-4">
+            {securityItems.map((item, i) => (
+              <motion.li
+                key={item}
+                initial={{ opacity: 0, x: -10 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 * i, duration: 0.5, ease: EASE }}
+                className="flex items-start gap-3"
+              >
+                <Shield className="w-5 h-5 shrink-0 mt-0.5" style={{ color: COLORS.emerald }} />
+                <span
+                  className="text-[15px] leading-[1.75]"
+                  style={{ fontFamily: FONT_BODY, color: COLORS.slate600 }}
+                >
+                  {item}
+                </span>
+              </motion.li>
+            ))}
+          </ul>
+          <div className="mt-6 flex gap-4">
+            <a
+              href="/privacy"
+              className="text-sm font-medium transition-colors"
+              style={{ color: COLORS.primary, fontFamily: FONT_BODY }}
+            >
+              Privacy Policy →
+            </a>
+            <a
+              href="/terms"
+              className="text-sm font-medium transition-colors"
+              style={{ color: COLORS.primary, fontFamily: FONT_BODY }}
+            >
+              Terms of Service →
+            </a>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
    SECTION: CTA (gradient mesh + particles)
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -1650,7 +2238,7 @@ function PilotCTA() {
                 fontFamily: FONT_BODY,
               }}
             >
-              Get Started
+              Check If You Qualify
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
             </a>
           </div>
@@ -1697,8 +2285,8 @@ function Footer() {
               <img src="/aery_logo_text_gradient.svg" alt="Aery" className="h-5" />
             </div>
             <p className="text-sm max-w-xs leading-[1.75]" style={{ color: COLORS.slate500 }}>
-              Get more qualified leads with AI-powered interactive quizzes. The second door for your
-              traffic.
+              Aery helps B2B SaaS teams turn existing traffic into verified leads with interactive
+              assessments.
             </p>
           </div>
 
@@ -1810,7 +2398,7 @@ function Footer() {
               className="inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white"
               style={{ backgroundColor: COLORS.primary }}
             >
-              Get Started
+              Check If You Qualify
               <ArrowRight className="w-3 h-3" />
             </a>
           </div>
@@ -1834,12 +2422,16 @@ export function PilotLanding() {
       <NoiseOverlay />
       <Navbar />
       <PilotHero />
+      <ChoosePilotType />
       <WhatYouGet />
       <PilotHowItWorks />
       <TheGuarantee />
+      <AccessRequirements />
+      <UXGuardrails />
       <WhoItsFor />
       <PilotPricing />
       <PilotFAQ />
+      <SecurityCompliance />
       <PilotCTA />
       <Footer />
     </div>

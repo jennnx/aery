@@ -11,8 +11,8 @@ export function Footer() {
               <span className="text-xl font-bold text-slate-900">Aery</span>
             </div>
             <p className="text-slate-500 max-w-xs mb-6">
-              Get more qualified leads with AI-powered interactive quizzes. The second door for your
-              traffic.
+              Aery helps B2B SaaS teams turn existing traffic into verified leads with interactive
+              assessments.
             </p>
             <div className="flex gap-4">{/* Socials would go here */}</div>
           </div>
@@ -65,7 +65,7 @@ export function Footer() {
               hello@tryaery.com
             </a>
             <Button size="sm" variant="outline" asChild>
-              <a href="/pilot">See the Pilot</a>
+              <a href="/pilot">Check If You Qualify</a>
             </Button>
           </div>
         </div>

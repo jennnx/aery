@@ -224,7 +224,7 @@ function Navbar() {
               boxShadow: `0 2px 8px ${COLORS.primary}30`,
             }}
           >
-            See the Pilot
+            Check If You Qualify
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -272,7 +272,7 @@ function Navbar() {
               style={{ backgroundColor: COLORS.primary }}
               onClick={() => setMobileOpen(false)}
             >
-              See the Pilot
+              Check If You Qualify
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </motion.div>
@@ -480,7 +480,7 @@ function Hero() {
             style={{ fontFamily: FONT_BODY }}
           >
             <Sparkles className="w-3.5 h-3.5 text-emerald-500 fill-emerald-500/10" />
-            AI-powered lead generation platform
+            Done-for-you lead generation for B2B SaaS
           </div>
         </motion.div>
 
@@ -492,7 +492,7 @@ function Hero() {
           className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-[-0.03em] text-slate-900 max-w-4xl mb-7 leading-[1.08]"
           style={{ fontFamily: FONT_HEADING }}
         >
-          Turn Bouncing Visitors into{' '}
+          Add Verified Leads from Your Existing Traffic in{' '}
           <span className="relative inline-block">
             <span
               className="bg-clip-text text-transparent"
@@ -500,7 +500,7 @@ function Hero() {
                 backgroundImage: `linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryLight})`,
               }}
             >
-              Qualified Pipeline
+              30 Days
             </span>
             {/* Animated gradient underline from Test 2 */}
             <motion.span
@@ -523,8 +523,8 @@ function Hero() {
           className="text-base md:text-lg text-slate-500 max-w-2xl mb-10 leading-[1.75] font-normal"
           style={{ fontFamily: FONT_BODY }}
         >
-          Create AI-powered quizzes that capture and qualify your visitors — from any URL, in under
-          two minutes. No design skills needed.
+          We build and launch your first Aery quiz for you. After the pilot, you run it yourself
+          with fast support + SLA.
         </motion.p>
 
         {/* CTA -- crisper buttons inspired by Test 1 */}
@@ -535,7 +535,7 @@ function Hero() {
           className="flex flex-col sm:flex-row items-center gap-4"
         >
           <a
-            href={PILOT_URL}
+            href={PILOT_QUIZ_URL}
             className="group inline-flex items-center gap-2.5 rounded-lg px-7 py-3.5 text-[15px] font-semibold text-white transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5"
             style={{
               backgroundColor: COLORS.primary,
@@ -543,18 +543,21 @@ function Hero() {
               fontFamily: FONT_BODY,
             }}
           >
-            See the Pilot
+            Check If You Qualify
+            <span className="text-white/60" style={{ fontFamily: FONT_BODY }}>
+              (2 min)
+            </span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </a>
           <a
-            href={PILOT_QUIZ_URL}
+            href={PILOT_URL}
             className="inline-flex items-center gap-2 rounded-lg px-7 py-3.5 text-[15px] font-semibold text-slate-700 bg-white border border-slate-200 hover:border-slate-300 transition-all duration-200 hover:shadow-md"
             style={{
               fontFamily: FONT_BODY,
               boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
             }}
           >
-            See It in Action
+            Check If You Qualify
           </a>
         </motion.div>
 
@@ -637,7 +640,6 @@ function Hero() {
           <div className="grid grid-cols-3 md:flex md:flex-wrap justify-center items-center gap-8 md:gap-14 opacity-50 grayscale hover:opacity-70 hover:grayscale-0 transition-all duration-700">
             {[
               { src: '/hubspot.svg', alt: 'HubSpot', h: 'h-6 md:h-9' },
-              { src: '/pipedrive.svg', alt: 'Pipedrive', h: 'h-6 md:h-9' },
               { src: '/openai_full.svg', alt: 'OpenAI', h: 'h-5 md:h-7' },
               { src: '/claude_full.svg', alt: 'Anthropic', h: 'h-5 md:h-7' },
               { src: '/gemini_full.svg', alt: 'Google Gemini', h: 'h-5 md:h-7' },
@@ -661,10 +663,20 @@ function Hero() {
    SECTION: PRICING
    ═══════════════════════════════════════════════════════════════════ */
 
-const pricingPoints = [
-  { icon: CheckCircle2, text: 'No code required' },
-  { icon: Zap, text: '2× more leads than static forms' },
-  { icon: TrendingUp, text: '2,000+ free leads included' },
+const pricingSteps = [
+  { number: '01', label: 'Fit-check', detail: 'Take a 2-minute quiz to see if Aery is a good fit.' },
+  {
+    number: '02',
+    label: 'Pilot',
+    detail:
+      'We build and run a quiz on your site for 30 days. $2,000 upfront — full refund if we miss the target.',
+  },
+  {
+    number: '03',
+    label: 'Core',
+    detail:
+      'Keep running your quiz on Aery at $499/mo. Unlimited quizzes, self-serve A/B testing, analytics, and support + SLA.',
+  },
 ];
 
 function Pricing() {
@@ -686,7 +698,7 @@ function Pricing() {
             className="text-[11px] font-semibold tracking-[0.2em] uppercase mb-4"
             style={{ fontFamily: FONT_BODY, color: COLORS.primary }}
           >
-            Pricing
+            Start Here
           </motion.p>
           <motion.h2
             variants={fadeUp}
@@ -694,7 +706,7 @@ function Pricing() {
             className="text-3xl md:text-4xl font-bold text-slate-900 mb-5 tracking-tight"
             style={{ fontFamily: FONT_HEADING }}
           >
-            Get started with the Pilot Program
+            From fit-check to qualified pipeline in 3 steps
           </motion.h2>
           <motion.p
             variants={fadeUp}
@@ -702,8 +714,7 @@ function Pricing() {
             className="text-base md:text-lg text-slate-500 leading-[1.75]"
             style={{ fontFamily: FONT_BODY }}
           >
-            We build, deploy, and optimize your first quiz end-to-end. Self-serve plans are coming
-            soon.
+            We prove ROI first, then you run it yourself.
           </motion.p>
         </motion.div>
 
@@ -718,63 +729,65 @@ function Pricing() {
             boxShadow: '0 20px 60px -12px rgba(0,0,0,0.2)',
           }}
         >
-          <div className="p-10 md:p-14 text-center">
+          <div className="p-10 md:p-14">
             {/* Badge */}
-            <div
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium mb-8"
-              style={{
-                backgroundColor: `${COLORS.emerald}20`,
-                color: COLORS.emeraldLight,
-                fontFamily: FONT_BODY,
-              }}
-            >
-              <Shield className="w-3.5 h-3.5" />
-              Performance Guaranteed
+            <div className="text-center mb-10">
+              <div
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium"
+                style={{
+                  backgroundColor: `${COLORS.emerald}20`,
+                  color: COLORS.emeraldLight,
+                  fontFamily: FONT_BODY,
+                }}
+              >
+                <Shield className="w-3.5 h-3.5" />
+                Performance Guaranteed
+              </div>
             </div>
 
-            {/* Headline */}
-            <h3
-              className="text-2xl md:text-3xl font-bold text-white mb-4 tracking-tight"
-              style={{ fontFamily: FONT_HEADING }}
-            >
-              The Aery Pilot Program
-            </h3>
-            <p
-              className="text-base md:text-lg max-w-xl mx-auto mb-10 leading-[1.75]"
-              style={{ color: 'rgba(255,255,255,0.55)', fontFamily: FONT_BODY }}
-            >
-              We build, deploy, and optimize a high-converting quiz on your site in 30 days. Hit
-              your performance target or get a full refund.
-            </p>
-
-            {/* Proof points */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-10">
-              {pricingPoints.map(point => (
-                <div key={point.text} className="flex items-center gap-2.5">
-                  <point.icon className="w-4 h-4 shrink-0" style={{ color: COLORS.emeraldLight }} />
-                  <span
-                    className="text-sm font-medium"
-                    style={{ color: 'rgba(255,255,255,0.7)', fontFamily: FONT_BODY }}
+            {/* 3-Step Path */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {pricingSteps.map(step => (
+                <div key={step.number} className="text-center md:text-left">
+                  <div
+                    className="inline-flex items-center justify-center w-10 h-10 rounded-full text-sm font-bold text-white mb-4"
+                    style={{
+                      background: `linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark})`,
+                    }}
                   >
-                    {point.text}
-                  </span>
+                    {step.number}
+                  </div>
+                  <h4
+                    className="text-lg font-bold text-white mb-2 tracking-tight"
+                    style={{ fontFamily: FONT_HEADING }}
+                  >
+                    {step.label}
+                  </h4>
+                  <p
+                    className="text-sm leading-[1.75]"
+                    style={{ color: 'rgba(255,255,255,0.6)', fontFamily: FONT_BODY }}
+                  >
+                    {step.detail}
+                  </p>
                 </div>
               ))}
             </div>
 
             {/* CTA */}
-            <a
-              href={PILOT_URL}
-              className="group inline-flex items-center gap-2.5 rounded-lg px-8 py-3.5 text-[15px] font-semibold text-white transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5"
-              style={{
-                backgroundColor: COLORS.primary,
-                boxShadow: `0 4px 20px ${COLORS.primary}40`,
-                fontFamily: FONT_BODY,
-              }}
-            >
-              Learn More &amp; See Pricing
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-            </a>
+            <div className="text-center mt-10">
+              <a
+                href={PILOT_URL}
+                className="group inline-flex items-center gap-2.5 rounded-lg px-8 py-3.5 text-[15px] font-semibold text-white transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5"
+                style={{
+                  backgroundColor: COLORS.primary,
+                  boxShadow: `0 4px 20px ${COLORS.primary}40`,
+                  fontFamily: FONT_BODY,
+                }}
+              >
+                See Pilot Details &amp; Pricing
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </a>
+            </div>
           </div>
         </motion.div>
       </div>
@@ -789,27 +802,27 @@ function Pricing() {
 const steps = [
   {
     number: '01',
-    title: 'Drop in your URL',
+    title: 'Strategy call',
     description:
-      'Aery reads your site, learns your brand, and generates a high-converting quiz tailored to your audience.',
+      'We analyze your site, traffic, and goals. Together we pick the highest-impact quiz approach and set a performance target.',
     icon: Search,
     accent: `${COLORS.primary}10`,
     accentBorder: `${COLORS.primary}20`,
   },
   {
     number: '02',
-    title: 'Customize with AI',
+    title: 'We build, you approve',
     description:
-      'Fine-tune questions, branding, and logic in our visual editor — or let the AI handle it. Ship in minutes.',
+      'We deliver a fully built, conversion-optimized quiz within 24 hours. You review it once and approve when ready.',
     icon: Wand2,
     accent: `${COLORS.emerald}10`,
     accentBorder: `${COLORS.emerald}20`,
   },
   {
     number: '03',
-    title: 'Capture qualified leads',
+    title: 'Launch & prove ROI',
     description:
-      'Embed on your site or share a link. Leads are scored, enriched, and synced to your CRM automatically.',
+      'The quiz goes live on your site. We monitor daily and optimize for 30 days. Leads flow to your CRM automatically.',
     icon: BarChart3,
     accent: '#fef3c710',
     accentBorder: '#fef3c730',
@@ -863,7 +876,7 @@ function HowItWorks() {
             className="text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-white mb-5 tracking-tight leading-tight"
             style={{ fontFamily: FONT_HEADING }}
           >
-            From URL to leads in three steps.
+            How the Aery Pilot works
           </motion.h2>
           <motion.p
             variants={fadeUp}
@@ -871,9 +884,7 @@ function HowItWorks() {
             className="text-base md:text-lg leading-[1.75]"
             style={{ color: 'rgba(255,255,255,0.55)', fontFamily: FONT_BODY }}
           >
-            No blank pages. No coding. No design skills.
-            <br className="hidden md:block" />
-            Aery handles the heavy lifting so you can focus on closing.
+            We handle everything end-to-end. Your time investment: about 90 minutes total.
           </motion.p>
         </motion.div>
 
@@ -1232,7 +1243,7 @@ const features = [
   {
     title: 'Realtime CRM Sync',
     description:
-      'Sync qualified leads instantly to your CRM. Aery integrates seamlessly with HubSpot, Pipedrive, and more.',
+      'Sync qualified leads instantly to your CRM. Aery integrates natively with HubSpot, with Salesforce support coming soon.',
     icon: RefreshCw,
     className: 'md:col-span-2',
     color: 'bg-pink-50 text-pink-600',
@@ -1346,31 +1357,40 @@ function Features() {
 
 const useCases = [
   {
-    id: 'exit-intent',
-    icon: Users,
-    title: 'Exit Intent Capture',
-    tagline: 'Turn bounces into opportunities',
-    description:
-      '97% of your visitors leave without converting. Exit-intent quizzes capture them at the moment of departure -- turning lost traffic into qualified leads.',
-    stat: 'Guaranteed 1% capture rate on bouncing traffic',
-  },
-  {
     id: 'lead-magnet',
     icon: Sparkles,
-    title: 'Interactive Lead Magnets',
-    tagline: 'Upgrade your static PDFs',
+    title: 'Lead Magnet Replacement',
+    tagline: 'Replace your gated PDF',
     description:
-      'Static PDFs and gated whitepapers are easy to ignore. An interactive quiz with personalized results keeps visitors engaged and converts significantly more of them.',
-    stat: 'Interactive quizzes outperform PDFs on average',
+      'Your PDF converts 2%. An interactive quiz with personalized results converts 6%+. Same traffic, 3x the leads.',
+    stat: 'Target: 30% more leads from the same traffic',
   },
   {
-    id: 'qualify-route',
-    icon: Briefcase,
-    title: 'Qualify and Route',
-    tagline: 'Score leads automatically',
+    id: 'exit-intent',
+    icon: Users,
+    title: 'Exit-Intent Quiz',
+    tagline: 'Capture bouncing visitors',
     description:
-      'Stop drowning your AEs in bad leads. Every quiz response is scored and synced to your CRM in real-time with rich zero-party data.',
-    stat: 'Leads arrive pre-scored with full context',
+      '97% of your visitors leave without converting. An exit-intent quiz captures them at the moment of departure — turning lost traffic into qualified leads.',
+    stat: 'Target: 1% of bouncing visitors captured',
+  },
+  {
+    id: 'pricing-exit',
+    icon: TrendingUp,
+    title: 'Pricing/Demo Page Exit Intent',
+    tagline: 'Recover high-intent visitors',
+    description:
+      'Visitors who land on your pricing or demo page are your hottest traffic. Catch the ones who leave before converting with a targeted exit-intent quiz.',
+    stat: 'Target: 1% of bouncing high-intent visitors captured',
+  },
+  {
+    id: 'ad-magnet',
+    icon: Briefcase,
+    title: 'Ad-to-Quiz Replacement',
+    tagline: 'Lower your cost per lead',
+    description:
+      'Replace your LinkedIn ad-to-PDF flow with an ad-to-quiz flow. Interactive quizzes drive higher click-through and better lead quality at a lower CPL.',
+    stat: 'Target: lower CPL vs. current ad-to-PDF flow',
   },
 ];
 
@@ -1392,7 +1412,7 @@ function UseCases() {
             className="text-[11px] font-semibold tracking-[0.2em] uppercase mb-4"
             style={{ fontFamily: FONT_BODY, color: COLORS.primary }}
           >
-            Use Cases
+            Entry Points
           </motion.p>
           <motion.h2
             variants={fadeUp}
@@ -1400,7 +1420,7 @@ function UseCases() {
             className="text-3xl md:text-4xl font-bold text-slate-900 mb-5 tracking-tight"
             style={{ fontFamily: FONT_HEADING }}
           >
-            Solve your funnel's biggest bottlenecks
+            Where Aery plugs into your funnel
           </motion.h2>
           <motion.p
             variants={fadeUp}
@@ -1408,7 +1428,7 @@ function UseCases() {
             className="text-base md:text-lg text-slate-500 leading-[1.75]"
             style={{ fontFamily: FONT_BODY }}
           >
-            Aery plugs into every stage of your revenue funnel without extra ops overhead.
+            Pick the highest-impact entry point for your traffic. We'll build the pilot around it.
           </motion.p>
         </motion.div>
 
@@ -1418,7 +1438,7 @@ function UseCases() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-60px' as MarginType }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
         >
           {useCases.map(uc => (
             <motion.div
@@ -1495,16 +1515,12 @@ function UseCases() {
 
 const faqs = [
   {
-    q: 'How does Aery generate a quiz from my URL?',
-    a: "Aery's AI reads your website, understands your brand, audience, and value props, then generates a fully branded quiz using industry-tested best practices. The whole process takes under two minutes.",
-  },
-  {
-    q: 'Do I need design or coding skills?',
-    a: 'Not at all. Aery handles the design automatically based on your brand. You can fine-tune anything in our visual editor, or chat with the in-editor AI to make changes naturally.',
-  },
-  {
     q: 'What is the Pilot Program?',
-    a: "Our Pilot Program is a 30-day guided engagement where we build, deploy, and optimize a high-converting quiz on your site. It's the fastest way to see results — self-serve is coming soon.",
+    a: "A 30-day done-for-you engagement. We build and deploy a high-converting quiz on your site, monitor it daily, and optimize for 30 days. You pay $2,000 upfront — if we miss the agreed performance target, you get a full refund.",
+  },
+  {
+    q: 'What happens after the pilot?',
+    a: "If the pilot works, you move to Core at $499/mo. That gives you quiz hosting, unlimited quizzes, self-serve A/B testing tools, analytics, CRM sync, and support with SLA. Core is self-serve — you run it yourself. Cancel anytime, no commitment.",
   },
   {
     q: 'How does lead qualification work?',
@@ -1512,15 +1528,15 @@ const faqs = [
   },
   {
     q: 'What kind of companies is this for?',
-    a: 'Marketing teams looking to capture more leads from existing traffic, qualify prospects automatically, and sync everything to their CRM. If you have a website with steady traffic and want to convert more of it into pipeline, Aery is built for you.',
+    a: 'B2B SaaS companies with sales-led GTM, 1,000+ monthly visitors to a high-intent page, and HubSpot or Salesforce as their CRM. If you actively promote a lead magnet or have a high-traffic pricing/demo page, you are a great fit.',
   },
   {
     q: 'What integrations do you support?',
-    a: 'Aery integrates with HubSpot, Salesforce, Pipedrive, Klaviyo, Mailchimp, and more. Leads sync in real-time with rich zero-party data attached.',
+    a: 'Aery integrates natively with HubSpot. Salesforce support is coming soon. Leads sync in real-time with quiz answers and qualification scores attached.',
   },
   {
     q: 'How can I get in touch?',
-    a: 'Try Aery for free at app.tryaery.com, or email hello@tryaery.com. We respond within 12 hours.',
+    a: 'Take the 2-minute fit-check quiz, or email hello@tryaery.com. We respond within 12 hours.',
   },
 ];
 
@@ -1749,11 +1765,11 @@ function CTA() {
             className="text-base md:text-lg max-w-2xl mx-auto mb-10 leading-[1.75]"
             style={{ color: 'rgba(255,255,255,0.55)', fontFamily: FONT_BODY }}
           >
-            See how Aery can grow your pipeline in 30 days.
+            Answer 5 quick questions and we'll schedule your free strategy call within 12 hours.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href={PILOT_URL}
+              href={PILOT_QUIZ_URL}
               className="group inline-flex items-center gap-2.5 rounded-lg px-8 py-3.5 text-[15px] font-semibold text-white transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5"
               style={{
                 backgroundColor: COLORS.primary,
@@ -1761,15 +1777,18 @@ function CTA() {
                 fontFamily: FONT_BODY,
               }}
             >
-              See the Pilot
+              Check If You Qualify
+              <span className="text-white/60" style={{ fontFamily: FONT_BODY }}>
+                (2 min)
+              </span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
             </a>
             <a
-              href={PILOT_QUIZ_URL}
+              href={PILOT_URL}
               className="inline-flex items-center gap-2 rounded-lg px-8 py-3.5 text-[15px] font-semibold text-white border border-white/20 hover:border-white/40 hover:bg-white/5 transition-all duration-200"
               style={{ fontFamily: FONT_BODY }}
             >
-              Take the Fit-Check Quiz
+              Check If You Qualify
             </a>
           </div>
           <p
@@ -1802,8 +1821,8 @@ function Footer() {
               <img src="/aery_logo_text_gradient.svg" alt="Aery" className="h-5" />
             </div>
             <p className="text-sm text-slate-500 max-w-xs leading-[1.75]">
-              Get more qualified leads with AI-powered interactive quizzes. The second door for your
-              traffic.
+              Aery helps B2B SaaS teams turn existing traffic into verified leads with interactive
+              assessments.
             </p>
           </div>
 
@@ -1902,7 +1921,7 @@ function Footer() {
               className="inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white"
               style={{ backgroundColor: COLORS.primary }}
             >
-              See the Pilot
+              Check If You Qualify
               <ArrowRight className="w-3 h-3" />
             </a>
           </div>
