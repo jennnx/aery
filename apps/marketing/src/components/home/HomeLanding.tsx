@@ -664,7 +664,11 @@ function Hero() {
    ═══════════════════════════════════════════════════════════════════ */
 
 const pricingSteps = [
-  { number: '01', label: 'Fit-check', detail: 'Take a 2-minute quiz to see if Aery is a good fit.' },
+  {
+    number: '01',
+    label: 'Fit-check',
+    detail: 'Take a 2-minute quiz to see if Aery is a good fit.',
+  },
   {
     number: '02',
     label: 'Pilot',
@@ -1516,11 +1520,11 @@ function UseCases() {
 const faqs = [
   {
     q: 'What is the Pilot Program?',
-    a: "A 30-day done-for-you engagement. We build and deploy a high-converting quiz on your site, monitor it daily, and optimize for 30 days. You pay $2,000 upfront — if we miss the agreed performance target, you get a full refund.",
+    a: 'A 30-day done-for-you engagement. We build and deploy a high-converting quiz on your site, monitor it daily, and optimize for 30 days. You pay $2,000 upfront — if we miss the agreed performance target, you get a full refund.',
   },
   {
     q: 'What happens after the pilot?',
-    a: "If the pilot works, you move to Core at $499/mo. That gives you quiz hosting, unlimited quizzes, self-serve A/B testing tools, analytics, CRM sync, and support with SLA. Core is self-serve — you run it yourself. Cancel anytime, no commitment.",
+    a: 'If the pilot works, you move to Core at $499/mo. That gives you quiz hosting, unlimited quizzes, self-serve A/B testing tools, analytics, CRM sync, and support with SLA. Core is self-serve — you run it yourself. Cancel anytime, no commitment.',
   },
   {
     q: 'How does lead qualification work?',

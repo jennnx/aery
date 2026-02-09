@@ -442,8 +442,8 @@ function PilotHero() {
           style={{ fontFamily: FONT_BODY, color: COLORS.slate500 }}
         >
           We build your first quiz within 24 hours and go live within 48 hours of approval. You pay
-          $2,000 upfront. We run and optimize it for 30 days. If we miss the agreed target, you get a
-          full refund.
+          $2,000 upfront. We run and optimize it for 30 days. If we miss the agreed target, you get
+          a full refund.
         </motion.p>
 
         {/* CTA */}
@@ -1906,7 +1906,7 @@ const pilotFaqs = [
   },
   {
     q: 'Do I have to commit to $499/mo after the pilot?',
-    a: "No. The pilot is standalone. If you want to continue, Core is $499/mo month-to-month. Cancel anytime, no commitment.",
+    a: 'No. The pilot is standalone. If you want to continue, Core is $499/mo month-to-month. Cancel anytime, no commitment.',
   },
   {
     q: 'What if the pilot works — what happens next?',
