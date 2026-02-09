@@ -51,7 +51,7 @@ export function Navbar() {
             Log in
           </a>
           <Button size="sm" variant="shiny" className="rounded-full px-6 font-semibold" asChild>
-            <a href="/pilot">See the Pilot</a>
+            <a href="/pilot">Check If You Qualify</a>
           </Button>
         </div>
 
@@ -96,7 +96,7 @@ export function Navbar() {
             Log in
           </a>
           <Button className="w-full" variant="shiny" asChild>
-            <a href="/pilot">See the Pilot</a>
+            <a href="/pilot">Check If You Qualify</a>
           </Button>
         </motion.div>
       )}
