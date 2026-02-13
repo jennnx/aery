@@ -9,6 +9,9 @@
 const RUNTIME_ORIGIN = 'https://quiz.tryaery.com';
 const RUNTIME_PATH_PREFIX = '/q/';
 const SELECTOR = '.aery-embed';
+const IFRAME_ALLOW = 'clipboard-write; encrypted-media;';
+const IFRAME_SANDBOX =
+  'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation';
 
 type EmbedMode = 'fill' | 'exit-intent';
 
@@ -270,16 +273,11 @@ function injectExitIntentStyles(): void {
   document.head.appendChild(style);
 }
 
-interface ExitIntentModal {
-  overlay: HTMLDivElement;
-  close: () => void;
-}
-
 function createExitIntentModal(
   slug: string,
   container: HTMLElement,
   config: ExitIntentConfig
-): ExitIntentModal {
+): void {
   injectExitIntentStyles();
 
   // Scroll lock
@@ -440,11 +438,8 @@ function createExitIntentModal(
     const iframe = document.createElement('iframe');
     iframe.src = createIframeSrc(slug);
     iframe.setAttribute('loading', 'eager');
-    iframe.setAttribute('allow', 'clipboard-write; encrypted-media;');
-    iframe.setAttribute(
-      'sandbox',
-      'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation'
-    );
+    iframe.setAttribute('allow', IFRAME_ALLOW);
+    iframe.setAttribute('sandbox', IFRAME_SANDBOX);
     iframe.style.cssText = 'border:0;width:100%;flex:1;';
     card.appendChild(iframe);
 
@@ -462,8 +457,6 @@ function createExitIntentModal(
   });
   document.addEventListener('keydown', handleKeydown);
   document.addEventListener('keydown', handleTab);
-
-  return { overlay, close };
 }
 
 function armExitIntent(
@@ -609,11 +602,8 @@ function mount(options: MountOptions): void {
 
   const iframe = document.createElement('iframe');
   iframe.src = createIframeSrc(slug);
-  iframe.setAttribute('allow', 'clipboard-write; encrypted-media;');
-  iframe.setAttribute(
-    'sandbox',
-    'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation'
-  );
+  iframe.setAttribute('allow', IFRAME_ALLOW);
+  iframe.setAttribute('sandbox', IFRAME_SANDBOX);
   iframe.style.border = '0';
   iframe.style.width = '100%';
   iframe.style.display = 'block';
@@ -768,8 +758,16 @@ const api: AeryEmbedApi = {
   },
 };
 
-globalWindow.AeryEmbed = {
-  ...globalWindow.AeryEmbed,
-  ...api,
-  allowlist: domainAllowlistChecker,
-};
+if (globalWindow.AeryEmbed) {
+  globalWindow.AeryEmbed.mount = api.mount;
+  globalWindow.AeryEmbed.triggerExitIntent = api.triggerExitIntent;
+  globalWindow.AeryEmbed.setDomainAllowlistChecker = api.setDomainAllowlistChecker;
+  globalWindow.AeryEmbed.allowlist = domainAllowlistChecker;
+} else {
+  globalWindow.AeryEmbed = {
+    mount: api.mount,
+    triggerExitIntent: api.triggerExitIntent,
+    setDomainAllowlistChecker: api.setDomainAllowlistChecker,
+    allowlist: domainAllowlistChecker,
+  };
+}
