@@ -22,6 +22,10 @@ async function loadEmbedModule() {
   await import('../src/index');
 }
 
+async function waitForMutationFlush(): Promise<void> {
+  await new Promise(resolve => setTimeout(resolve, 0));
+}
+
 function setLocation(url: string): void {
   const parsed = new URL(url);
   const stub = Object.create(originalLocation) as Location;
@@ -114,6 +118,19 @@ beforeEach(() => {
   vi.restoreAllMocks();
   document.body.innerHTML = '';
   document.body.style.cssText = '';
+  (
+    window as typeof window & {
+      __AERY_EMBED_OBSERVER__?: MutationObserver;
+    }
+  ).__AERY_EMBED_OBSERVER__?.disconnect();
+  Reflect.deleteProperty(
+    window as typeof window & { __AERY_EMBED_OBSERVER__?: MutationObserver },
+    '__AERY_EMBED_OBSERVER__'
+  );
+  Object.defineProperty(window, 'scrollTo', {
+    configurable: true,
+    value: vi.fn(),
+  });
   setLocation('https://example.com/');
   Reflect.deleteProperty(document, 'readyState');
   Reflect.deleteProperty(window, 'AeryEmbed');
@@ -232,6 +249,75 @@ describe('Aery Embed Loader', () => {
     const iframe = container.querySelector('iframe');
     expect(iframe).not.toBeNull();
     expect(iframe?.src).toContain(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}auto-slug`);
+  });
+
+  it('automatically mounts containers added after initialization', async () => {
+    await loadEmbedModule();
+
+    const container = document.createElement('div');
+    container.className = 'aery-embed';
+    container.setAttribute('data-aery-slug', 'dynamic-slug');
+    container.setAttribute('style', 'height: 100vh');
+    document.body.appendChild(container);
+
+    await waitForMutationFlush();
+
+    const iframe = container.querySelector('iframe');
+    expect(iframe).not.toBeNull();
+    expect(iframe?.src).toContain(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}dynamic-slug`);
+  });
+
+  it('mounts when slug attribute is added after the container already exists', async () => {
+    await loadEmbedModule();
+
+    const container = document.createElement('div');
+    container.className = 'aery-embed';
+    container.setAttribute('style', 'height: 100vh');
+    document.body.appendChild(container);
+
+    await waitForMutationFlush();
+    expect(container.querySelector('iframe')).toBeNull();
+
+    container.setAttribute('data-aery-slug', 'late-slug');
+    await waitForMutationFlush();
+
+    const iframe = container.querySelector('iframe');
+    expect(iframe).not.toBeNull();
+    expect(iframe?.src).toContain(`${RUNTIME_ORIGIN}${RUNTIME_PATH_PREFIX}late-slug`);
+  });
+
+  it('cleans up mounted iframe when slug attribute is removed', async () => {
+    await loadEmbedModule();
+
+    const container = document.createElement('div');
+    container.className = 'aery-embed';
+    container.setAttribute('data-aery-slug', 'remove-slug');
+    container.setAttribute('style', 'height: 100vh');
+    document.body.appendChild(container);
+
+    await waitForMutationFlush();
+    expect(container.querySelector('iframe')).not.toBeNull();
+
+    container.removeAttribute('data-aery-slug');
+    await waitForMutationFlush();
+    expect(container.querySelector('iframe')).toBeNull();
+  });
+
+  it('cleans up mounted iframe when embed class is removed', async () => {
+    await loadEmbedModule();
+
+    const container = document.createElement('div');
+    container.className = 'aery-embed';
+    container.setAttribute('data-aery-slug', 'remove-class');
+    container.setAttribute('style', 'height: 100vh');
+    document.body.appendChild(container);
+
+    await waitForMutationFlush();
+    expect(container.querySelector('iframe')).not.toBeNull();
+
+    container.className = '';
+    await waitForMutationFlush();
+    expect(container.querySelector('iframe')).toBeNull();
   });
 
   function simulateIframeMessage(iframe: HTMLIFrameElement, data: Record<string, unknown>): void {
@@ -499,6 +585,26 @@ describe('Aery Embed Loader', () => {
   });
 
   describe('Exit Intent', () => {
+    it('auto-mounts dynamically inserted exit-intent containers', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      container.className = 'aery-embed';
+      container.setAttribute('data-aery-slug', 'dynamic-ei');
+      container.setAttribute('data-aery-mode', 'exit-intent');
+      document.body.appendChild(container);
+
+      await waitForMutationFlush();
+      window.AeryEmbed?.triggerExitIntent?.();
+
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(dialog).not.toBeNull();
+
+      const closeBtn = document.querySelector('[aria-label="Close"]') as HTMLButtonElement;
+      closeBtn?.click();
+      localStorage.removeItem('aery_ei_dynamic-ei');
+    });
+
     it('does not create an iframe in the container for exit-intent mode', async () => {
       await loadEmbedModule();
 
@@ -508,6 +614,30 @@ describe('Aery Embed Loader', () => {
       window.AeryEmbed?.mount?.({ el: container, slug: 'ei-test', mode: 'exit-intent' });
 
       expect(container.querySelector('iframe')).toBeNull();
+    });
+
+    it('removes existing fill iframe when mode changes to exit-intent', async () => {
+      await loadEmbedModule();
+
+      const container = document.createElement('div');
+      container.className = 'aery-embed';
+      container.setAttribute('data-aery-slug', 'mode-switch');
+      container.setAttribute('style', 'height: 100vh');
+      document.body.appendChild(container);
+      await waitForMutationFlush();
+
+      expect(container.querySelector('iframe')).not.toBeNull();
+
+      container.setAttribute('data-aery-mode', 'exit-intent');
+      await waitForMutationFlush();
+
+      expect(container.querySelector('iframe')).toBeNull();
+
+      window.AeryEmbed?.triggerExitIntent?.();
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+
+      (document.querySelector('[aria-label="Close"]') as HTMLButtonElement | null)?.click();
+      localStorage.removeItem('aery_ei_mode-switch');
     });
 
     it('suppresses trigger when localStorage cooldown is active', async () => {
@@ -780,6 +910,62 @@ describe('Aery Embed Loader', () => {
       Reflect.deleteProperty(document, 'hidden');
       localStorage.removeItem('aery_ei_vis-test');
       vi.useRealTimers();
+    });
+
+    it('allows exit intent to trigger again after SPA route changes', async () => {
+      await loadEmbedModule();
+
+      const first = document.createElement('div');
+      first.className = 'aery-embed';
+      first.setAttribute('data-aery-slug', 'spa-first');
+      first.setAttribute('data-aery-mode', 'exit-intent');
+      document.body.appendChild(first);
+      await waitForMutationFlush();
+
+      window.AeryEmbed?.triggerExitIntent?.();
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+      (document.querySelector('[aria-label="Close"]') as HTMLButtonElement | null)?.click();
+
+      setLocation('https://example.com/next-route');
+
+      const second = document.createElement('div');
+      second.className = 'aery-embed';
+      second.setAttribute('data-aery-slug', 'spa-second');
+      second.setAttribute('data-aery-mode', 'exit-intent');
+      document.body.appendChild(second);
+      await waitForMutationFlush();
+
+      window.AeryEmbed?.triggerExitIntent?.();
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+
+      (document.querySelector('[aria-label="Close"]') as HTMLButtonElement | null)?.click();
+      localStorage.removeItem('aery_ei_spa-first');
+      localStorage.removeItem('aery_ei_spa-second');
+    });
+
+    it('allows manual exit-intent mounts to trigger again after route changes', async () => {
+      await loadEmbedModule();
+
+      const first = document.createElement('div');
+      document.body.appendChild(first);
+      window.AeryEmbed?.mount?.({ el: first, slug: 'manual-first', mode: 'exit-intent' });
+
+      window.AeryEmbed?.triggerExitIntent?.();
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+      (document.querySelector('[aria-label="Close"]') as HTMLButtonElement | null)?.click();
+
+      setLocation('https://example.com/another-route');
+
+      const second = document.createElement('div');
+      document.body.appendChild(second);
+      window.AeryEmbed?.mount?.({ el: second, slug: 'manual-second', mode: 'exit-intent' });
+
+      window.AeryEmbed?.triggerExitIntent?.();
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+      (document.querySelector('[aria-label="Close"]') as HTMLButtonElement | null)?.click();
+
+      localStorage.removeItem('aery_ei_manual-first');
+      localStorage.removeItem('aery_ei_manual-second');
     });
   });
 });

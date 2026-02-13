@@ -36,11 +36,12 @@ interface AeryEmbedApi {
 const instances = new Map<HTMLElement, EmbedInstance>();
 const exitIntentCleanups = new Map<HTMLElement, () => void>();
 let domainAllowlistChecker: DomainAllowlistChecker | null = null;
-let eiGlobalFired = false;
+let eiFiredPageKey: string | null = null;
 const exitIntentInstances = new Map<
   HTMLElement,
   { trigger: () => void; setArmed: (v: boolean) => void }
 >();
+let embedObserver: MutationObserver | null = null;
 
 function isSecureHost(): boolean {
   // Primary, tamper-resistant platform signal
@@ -80,6 +81,13 @@ function cleanupInstance(container: HTMLElement): void {
   instances.delete(container);
 }
 
+function cleanupContainer(container: HTMLElement): void {
+  cleanupInstance(container);
+  exitIntentCleanups.get(container)?.();
+  exitIntentCleanups.delete(container);
+  exitIntentInstances.delete(container);
+}
+
 function createIframeSrc(slug: string): string {
   // Try to capture the embedding page's origin for server-side validation
   let parentOrigin = '';
@@ -98,6 +106,10 @@ function createIframeSrc(slug: string): string {
 function dispatchCustomEvent(container: HTMLElement, eventName: string, detail: unknown): void {
   const event = new CustomEvent(eventName, { detail });
   container.dispatchEvent(event);
+}
+
+function getPageKey(): string {
+  return `${window.location.pathname}${window.location.search}`;
 }
 
 function callGlobalCallback(container: HTMLElement, attributeName: string, data: unknown): void {
@@ -387,10 +399,14 @@ function createExitIntentModal(
     document.body.style.position = prevPosition;
     document.body.style.top = prevTop;
     document.body.style.width = prevWidth;
-    window.scrollTo(0, scrollY);
+    try {
+      window.scrollTo(0, scrollY);
+    } catch {
+      // Some host/test environments do not implement scroll restoration.
+    }
     document.removeEventListener('keydown', handleKeydown);
     document.removeEventListener('keydown', handleTab);
-    cleanupInstance(container);
+    cleanupContainer(container);
   }
 
   function handleKeydown(e: KeyboardEvent): void {
@@ -462,9 +478,11 @@ function armExitIntent(
   const cleanups: Array<() => void> = [];
 
   function trigger(): void {
-    if (!armed || fired || eiGlobalFired) return;
+    const pageKey = getPageKey();
+    if (!armed || fired || eiFiredPageKey === pageKey) return;
     fired = true;
-    eiGlobalFired = true;
+    eiFiredPageKey = pageKey;
+    exitIntentInstances.delete(container);
     for (const fn of cleanups) fn();
     eiMarkShown(slug);
     createExitIntentModal(slug, container, config);
@@ -576,16 +594,15 @@ function mount(options: MountOptions): void {
   }
 
   if (mode === 'exit-intent') {
-    cleanupInstance(el);
-    exitIntentCleanups.get(el)?.();
-    exitIntentCleanups.delete(el);
+    el.innerHTML = '';
+    cleanupContainer(el);
     const eiConfig = parseExitIntentConfig(el);
     const cleanup = armExitIntent(slug, el, eiConfig);
     if (cleanup) exitIntentCleanups.set(el, cleanup);
     return;
   }
 
-  cleanupInstance(el);
+  cleanupContainer(el);
 
   // Fill mode: container controls height (e.g., style="height:100vh").
   // The iframe fills the container's height.
@@ -645,14 +662,83 @@ function mount(options: MountOptions): void {
 function scanAndMount(): void {
   const nodes = document.querySelectorAll<HTMLElement>(SELECTOR);
   nodes.forEach(container => {
-    const slug = container.getAttribute('data-aery-slug') ?? '';
-    const mode = (container.getAttribute('data-aery-mode') ?? 'fill') as EmbedMode;
-    mount({ el: container, slug, mode });
+    mountFromAttributes(container);
+  });
+}
+
+function mountFromAttributes(container: HTMLElement): void {
+  const slug = container.getAttribute('data-aery-slug') ?? '';
+  const modeAttr = container.getAttribute('data-aery-mode');
+  const mode: EmbedMode = modeAttr === 'exit-intent' ? 'exit-intent' : 'fill';
+  mount({ el: container, slug, mode });
+}
+
+function forEachEmbedElement(node: Node, callback: (container: HTMLElement) => void): void {
+  if (!(node instanceof HTMLElement)) return;
+  if (node.matches(SELECTOR)) callback(node);
+  node.querySelectorAll<HTMLElement>(SELECTOR).forEach(callback);
+}
+
+function observeEmbeds(): void {
+  if (typeof MutationObserver === 'undefined') return;
+  if (!document.documentElement) return;
+
+  const internalWindow = window as typeof window & {
+    __AERY_EMBED_OBSERVER__?: MutationObserver;
+  };
+  internalWindow.__AERY_EMBED_OBSERVER__?.disconnect();
+  embedObserver = null;
+
+  embedObserver = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'childList') {
+        record.addedNodes.forEach(node => {
+          forEachEmbedElement(node, mountFromAttributes);
+        });
+        record.removedNodes.forEach(node => {
+          forEachEmbedElement(node, cleanupContainer);
+        });
+        continue;
+      }
+
+      if (record.type === 'attributes') {
+        const target = record.target;
+        if (!(target instanceof HTMLElement)) continue;
+        if (!target.matches(SELECTOR)) {
+          if (
+            instances.has(target) ||
+            exitIntentCleanups.has(target) ||
+            exitIntentInstances.has(target)
+          ) {
+            target.innerHTML = '';
+            cleanupContainer(target);
+          }
+          continue;
+        }
+        const slug = target.getAttribute('data-aery-slug');
+        if (!slug) {
+          target.innerHTML = '';
+          cleanupContainer(target);
+          continue;
+        }
+        mountFromAttributes(target);
+      }
+    }
+  });
+
+  internalWindow.__AERY_EMBED_OBSERVER__ = embedObserver;
+
+  embedObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class', 'data-aery-slug', 'data-aery-mode'],
   });
 }
 
 function main(): void {
   scanAndMount();
+  observeEmbeds();
 }
 
 if (document.readyState === 'loading') {

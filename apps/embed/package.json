@@ -12,13 +12,16 @@
     "lint": "biome lint .",
     "check-types": "tsc --noEmit",
     "test": "pnpm run build && vitest run",
-    "test:watch": "pnpm run build && vitest --watch"
+    "test:watch": "pnpm run build && vitest --watch",
+    "test:e2e": "pnpm run build && playwright test",
+    "test:e2e:headed": "pnpm run build && playwright test --headed"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
     "@aery/typescript-config": "workspace:*",
+    "@playwright/test": "^1.58.2",
     "@types/node": "^22.16.0",
     "jsdom": "^26.1.0",
     "tsdown": "^0.15.6",
