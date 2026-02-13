@@ -3,6 +3,7 @@ import App from '@/app';
 import AppLayout from '@/components/app-layout';
 import type { BreadcrumbHandle } from '@/lib/breadcrumbs';
 import AdminPage from '@/pages/admin';
+import AdminPilotsPage from '@/pages/admin_pilots';
 import AppErrorBoundary from '@/pages/app-error-boundary';
 import CallbackPage from '@/pages/callback';
 import FeedbackPage from '@/pages/feedback';
@@ -169,6 +170,10 @@ const router = createBrowserRouter([
           {
             path: 'admin',
             element: <AdminPage />,
+          },
+          {
+            path: 'admin/pilots',
+            element: <AdminPilotsPage />,
           },
         ],
       },

@@ -11,8 +11,10 @@ import {
   createDefaultResultsDraft,
   type QuizDraftPayload,
   QuizDraftPayloadSchema,
+  validateReleasePayload,
 } from '@aery/types';
 import { zid } from 'convex-helpers/server/zod';
+import stringify from 'fast-json-stable-stringify';
 import { z } from 'zod';
 import type { Id } from '../_generated/dataModel';
 import { zInternalMutation, zInternalQuery } from '../utils/zod';
@@ -229,5 +231,76 @@ export const _getMarketingQuiz = zInternalQuery({
       title: quiz.title,
       purpose: quiz.purpose,
     };
+  },
+});
+
+/**
+ * Publish a marketing quiz draft without auth.
+ *
+ * Follows the core logic of publishDraft from quizzes/mutations.ts
+ * but without user authentication (used by pilot generation flow).
+ */
+export const _publishMarketingDraft = zInternalMutation({
+  args: {
+    quizId: zid('quizzes'),
+    userId: z.string(),
+  },
+  handler: async (ctx, args) => {
+    const draft = await ctx.db
+      .query('quizDrafts')
+      .withIndex('by_quiz', q => q.eq('quizId', args.quizId))
+      .unique();
+
+    if (!draft) {
+      return { ok: false as const, code: 'NOT_FOUND', message: 'No draft to publish' };
+    }
+
+    const payloadToPublish = draft.payload;
+
+    // Strict validation for Release
+    const validation = validateReleasePayload(payloadToPublish);
+    if (!validation.ok) {
+      return {
+        ok: false as const,
+        code: 'VALIDATION_ERROR',
+        errors: validation.errors,
+      };
+    }
+
+    // Determine next version and detect identical content
+    const latest = await ctx.db
+      .query('quizReleases')
+      .withIndex('by_quiz_version', q => q.eq('quizId', args.quizId))
+      .order('desc')
+      .take(1);
+
+    const latestRelease = latest[0] ?? null;
+    const nextVersion = latestRelease ? latestRelease.version + 1 : 1;
+
+    if (latestRelease) {
+      const prevCanonical = stringify(latestRelease.payload);
+      const nextCanonical = stringify(payloadToPublish);
+      if (prevCanonical === nextCanonical) {
+        return {
+          ok: false as const,
+          code: 'NO_CHANGES',
+          message: 'Draft payload is identical to the previous release',
+        };
+      }
+    }
+
+    // Insert release
+    const releaseId = await ctx.db.insert('quizReleases', {
+      quizId: args.quizId,
+      version: nextVersion,
+      publishedAt: Date.now(),
+      publishedBy: args.userId,
+      payload: payloadToPublish,
+    });
+
+    // Activate newly published release
+    await ctx.db.patch(args.quizId, { activeReleaseId: releaseId });
+
+    return { ok: true as const, releaseId, version: nextVersion };
   },
 });

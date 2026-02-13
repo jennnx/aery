@@ -7,6 +7,7 @@ import { getImage } from './images/http';
 import { handleHubspotCallback } from './oauth/hubspot';
 import { handlePipedriveCallback } from './oauth/pipedrive';
 import { streamOnboardingChat } from './onboarding/http';
+import { pilotCtaHandler, pilotCtaPreflight } from './pilot/http';
 import { streamIdeationChat } from './quizIdeas/http';
 import { streamQuizEditorChat } from './quizzes/editor/http';
 import { streamResultPreview, streamResultRuntime } from './runtime/result_stream';
@@ -135,6 +136,19 @@ http.route({
       return new Response('Webhook error', { status: 500 });
     }
   }),
+});
+
+// Pilot CTA recording
+http.route({
+  path: '/pilot/cta',
+  method: 'POST',
+  handler: pilotCtaHandler,
+});
+
+http.route({
+  path: '/pilot/cta',
+  method: 'OPTIONS',
+  handler: pilotCtaPreflight,
 });
 
 // Image/file retrieval endpoint

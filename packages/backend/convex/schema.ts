@@ -382,6 +382,46 @@ export default defineSchema({
     .index('by_storage_id', ['storageId'])
     .index('by_quiz', ['quizId']),
 
+  // Pilot prospect pages for outreach
+  pilotProspects: defineTable({
+    slug: v.string(),
+    userId: v.string(), // Admin's WorkOS ID
+
+    companyName: v.string(),
+    companyUrl: v.string(),
+    contactName: v.string(),
+    contactEmail: v.optional(v.string()),
+    offerType: v.string(), // e.g. "hero-magnet", "exit-intent", "ad-library", "high-intent"
+
+    // Quiz (populated after generation)
+    quizId: v.optional(v.id('quizzes')),
+    quizSlug: v.optional(v.string()),
+    businessProfileId: v.optional(v.id('businessProfiles')),
+
+    // Media
+    mediaType: v.optional(v.union(v.literal('loom'), v.literal('screenshot'))),
+    mediaUrl: v.optional(v.string()), // Loom URL
+    mediaStorageId: v.optional(v.id('_storage')), // Screenshot
+
+    // Generation progress
+    generationStatus: v.union(
+      v.literal('pending'),
+      v.literal('researching'),
+      v.literal('generating_questions'),
+      v.literal('finalizing'),
+      v.literal('publishing'),
+      v.literal('completed'),
+      v.literal('failed')
+    ),
+    generationError: v.optional(v.string()),
+
+    // CTA response from prospect
+    ctaResponse: v.optional(v.union(v.literal('booked'), v.literal('not_now'), v.literal('no'))),
+    ctaRespondedAt: v.optional(v.number()),
+  })
+    .index('by_slug', ['slug'])
+    .index('by_user', ['userId']),
+
   // Admin quiz generation jobs for tracking progress
   adminGenerationJobs: defineTable({
     userId: v.string(),

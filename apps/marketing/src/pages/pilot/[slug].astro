@@ -1,0 +1,39 @@
+---
+export const prerender = false;
+
+import { api } from '@aery/backend/_generated/api';
+import { ConvexHttpClient } from 'convex/browser';
+import ClientPilotPage from '../../components/pilot/ClientPilotPage';
+import Layout from '../../layouts/Layout.astro';
+
+const { slug } = Astro.params;
+const convexUrl = import.meta.env.CONVEX_URL;
+
+if (!convexUrl || !slug) {
+  return Astro.redirect('/404');
+}
+
+const client = new ConvexHttpClient(convexUrl);
+
+let pilot = null;
+try {
+  pilot = await client.query(api.pilot.queries.getPilotBySlug, { slug });
+} catch {
+  // Query failed — treat as not found
+}
+
+if (!pilot) {
+  return Astro.redirect('/404');
+}
+
+const convexSiteUrl = import.meta.env.CONVEX_SITE_URL ?? '';
+---
+
+<Layout title={`${pilot.companyName} — Aery Pilot`}>
+  <ClientPilotPage
+    client:load
+    pilot={pilot}
+    convexSiteUrl={convexSiteUrl}
+    slug={slug}
+  />
+</Layout>
